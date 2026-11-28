@@ -1524,6 +1524,29 @@
      "worlds": 180000
     }
    ]
+  },
+  {
+   "commit": "8de5812f7a50458edb754ff7da5f174ac30c2f25",
+   "key": "775b910d62d096ea",
+   "real_data": false,
+   "received_ts": 1795892682.0447462,
+   "results": [
+    {
+     "config": {
+      "batches": "250",
+      "cands": 20000,
+      "field": 300000,
+      "kernel": "score",
+      "name": "score",
+      "require_kind": "classic",
+      "worlds": 160000
+     },
+     "error": "Traceback (most recent call last):\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 537, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 410, in main\n    X, idx, w, label = inputs(args, np)\n                       ~~~~~~^^^^^^^^^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 198, in inputs\n    raise RuntimeError(\"no real slate to benchmark: a board built since 2026-11-26 leaves both its \"\n                       \"cached worlds and its evaluator artifact\")\nRuntimeError: no real slate to benchmark: a board built since 2026-11-26 leaves both its cached worlds and its evaluator artifact\n[bench] no cached worlds hold this artifact's slate\n",
+     "report": null,
+     "wall_s": 4.9
+    }
+   ],
+   "ts": 1795892681.4139197
   }
  ]
 }
