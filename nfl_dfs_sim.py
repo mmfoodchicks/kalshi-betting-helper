@@ -50,7 +50,11 @@ def _cached(key, ttl, fn, keep=None):
         # process: the PC builds its boards inside the worker, so every pool a cycle simulated -- each
         # showdown's, the classic's -- stayed in memory until the cycle ended, the classic's alone ~3.8 GB
         # of Python floats at 180,000 worlds and ~10 GB at the deep profile's 550,000.
-        for k in [k for k, v in _cache.items() if now - v[0] >= v[2]]:
+        # Only this function's own (ts, val, ttl) entries: board() keeps its week boards in the same dict as
+        # (ts, val) pairs, and reading v[2] off one raised "tuple index out of range" out of the NEXT week's
+        # build (the owner's week 12 Pick 6 view, 2026-11-28; week 1 had been cached before this sweep).
+        # list() first: web workers' threads write this dict while a sweep reads it (racing's sweep, 2026).
+        for k in [k for k, v in list(_cache.items()) if len(v) > 2 and now - v[0] >= v[2]]:
             _cache.pop(k, None)
         _cache[key] = (now, val, ttl)
     return val
