@@ -1,6 +1,435 @@
 {
  "errors": [
   {
+   "code": "TOURN-attempt",
+   "id": 2973,
+   "last_ts": 1795884713.9182842,
+   "msg": "dg 157066 (Build from the tab): the build failed (ArgumentError: argument 1: TypeError: expected LP__MS instance instead of pointer to _Mem)",
+   "n": 1,
+   "path": "157066",
+   "pid": 345,
+   "tb": "",
+   "ts": 1795884713.9182842
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2972,
+   "last_ts": 1795884324.941487,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 311,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795884324.941487
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2971,
+   "last_ts": 1795884322.621313,
+   "msg": "Total: the model sits +4.1 points off Kalshi's mid over 129 rungs in 11 games",
+   "n": 1,
+   "path": "Total",
+   "pid": 311,
+   "tb": "",
+   "ts": 1795884322.621313
+  },
+  {
+   "code": "KAL-candles",
+   "id": 2970,
+   "last_ts": 1795883226.5872896,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 324,
+   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi.py\", line 219, in build\n    d = _get_json(f\"{BASE}/series/{series}/markets/{ticker}/candlesticks\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1795883226.5872896
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2968,
+   "last_ts": 1795882493.7624114,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 2,
+   "path": null,
+   "pid": 311,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795882296.0127504
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2969,
+   "last_ts": 1795882491.8775835,
+   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 129 rungs in 11 games",
+   "n": 1,
+   "path": "Total",
+   "pid": 311,
+   "tb": "",
+   "ts": 1795882491.8775835
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2967,
+   "last_ts": 1795882294.087552,
+   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 128 rungs in 11 games",
+   "n": 2,
+   "path": "Total",
+   "pid": 298,
+   "tb": "",
+   "ts": 1795882294.087552
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2966,
+   "last_ts": 1795880481.58585,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 298,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795880481.58585
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2965,
+   "last_ts": 1795880479.517674,
+   "msg": "Total: the model sits +4.2 points off Kalshi's mid over 128 rungs in 11 games",
+   "n": 2,
+   "path": "Total",
+   "pid": 298,
+   "tb": "",
+   "ts": 1795880479.517674
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2964,
+   "last_ts": 1795878666.0595255,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 2,
+   "path": null,
+   "pid": 298,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795877845.2553344
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2963,
+   "last_ts": 1795878664.1994798,
+   "msg": "Total: the model sits +4.2 points off Kalshi's mid over 128 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 298,
+   "tb": "",
+   "ts": 1795877843.096012
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2962,
+   "last_ts": 1795876031.7918136,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 274,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795876031.7918136
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2961,
+   "last_ts": 1795876029.7443693,
+   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 128 rungs in 11 games",
+   "n": 2,
+   "path": "Total",
+   "pid": 274,
+   "tb": "",
+   "ts": 1795876029.7443693
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2960,
+   "last_ts": 1795874206.004196,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 2,
+   "path": null,
+   "pid": 274,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795873644.3700979
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2959,
+   "last_ts": 1795874204.3099418,
+   "msg": "Total: the model sits +4.2 points off Kalshi's mid over 127 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 274,
+   "tb": "",
+   "ts": 1795873642.34638
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2958,
+   "last_ts": 1795871829.3962703,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 221,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795871829.3962703
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2957,
+   "last_ts": 1795871827.3512542,
+   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 126 rungs in 11 games",
+   "n": 2,
+   "path": "Total",
+   "pid": 221,
+   "tb": "",
+   "ts": 1795871827.3512542
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2956,
+   "last_ts": 1795870013.4601035,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 221,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795870013.4601035
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2955,
+   "last_ts": 1795870011.6931255,
+   "msg": "Total: the model sits +4.5 points off Kalshi's mid over 115 rungs in 11 games",
+   "n": 2,
+   "path": "Total",
+   "pid": 221,
+   "tb": "",
+   "ts": 1795870011.6931255
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2954,
+   "last_ts": 1795868195.9217987,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 221,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795868195.9217987
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2953,
+   "last_ts": 1795868193.5407543,
+   "msg": "Total: the model sits +4.4 points off Kalshi's mid over 113 rungs in 11 games",
+   "n": 1,
+   "path": "Total",
+   "pid": 221,
+   "tb": "",
+   "ts": 1795868193.5407543
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2952,
+   "last_ts": 1795866826.7550259,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 201,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795866826.7550259
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2951,
+   "last_ts": 1795866824.8283713,
+   "msg": "Total: the model sits +4.4 points off Kalshi's mid over 113 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 201,
+   "tb": "",
+   "ts": 1795866824.8283713
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2950,
+   "last_ts": 1795865008.3628597,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 201,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795865008.3628597
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2949,
+   "last_ts": 1795865006.5550597,
+   "msg": "Total: the model sits +4.6 points off Kalshi's mid over 114 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 201,
+   "tb": "",
+   "ts": 1795865006.5550597
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2947,
+   "last_ts": 1795863194.2303758,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 2,
+   "path": null,
+   "pid": 201,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795862733.3489022
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2948,
+   "last_ts": 1795863192.1905618,
+   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 114 rungs in 11 games",
+   "n": 1,
+   "path": "Total",
+   "pid": 201,
+   "tb": "",
+   "ts": 1795863192.1905618
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2946,
+   "last_ts": 1795862731.7301595,
+   "msg": "Total: the model sits +4.5 points off Kalshi's mid over 114 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 172,
+   "tb": "",
+   "ts": 1795862731.7301595
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2945,
+   "last_ts": 1795860916.7356997,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 172,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795860916.7356997
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2944,
+   "last_ts": 1795860915.2898786,
+   "msg": "Total: the model sits +4.6 points off Kalshi's mid over 113 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 172,
+   "tb": "",
+   "ts": 1795860915.2898786
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2943,
+   "last_ts": 1795859099.1788144,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 172,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795859099.1788144
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2942,
+   "last_ts": 1795859097.5123413,
+   "msg": "Total: the model sits +4.6 points off Kalshi's mid over 113 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 172,
+   "tb": "",
+   "ts": 1795859097.5123413
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2941,
+   "last_ts": 1795857285.7106473,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 2,
+   "path": null,
+   "pid": 172,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795856430.0043538
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2940,
+   "last_ts": 1795857283.905341,
+   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 113 rungs in 11 games",
+   "n": 4,
+   "path": "Total",
+   "pid": 172,
+   "tb": "",
+   "ts": 1795856428.073535
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2939,
+   "last_ts": 1795854612.5419707,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 152,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795854612.5419707
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2938,
+   "last_ts": 1795854610.7612615,
+   "msg": "Total: the model sits +4.5 points off Kalshi's mid over 111 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 152,
+   "tb": "",
+   "ts": 1795854610.7612615
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 2936,
+   "last_ts": 1795852790.2688475,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 2,
+   "path": null,
+   "pid": 152,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1795852575.2762759
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2937,
+   "last_ts": 1795852787.2410314,
+   "msg": "Total: the model sits +4.7 points off Kalshi's mid over 110 rungs in 11 games",
+   "n": 1,
+   "path": "Total",
+   "pid": 152,
+   "tb": "",
+   "ts": 1795852787.2410314
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 2935,
+   "last_ts": 1795852573.191738,
+   "msg": "Total: the model sits +4.7 points off Kalshi's mid over 111 rungs in 11 games",
+   "n": 3,
+   "path": "Total",
+   "pid": 122,
+   "tb": "",
+   "ts": 1795852573.191738
+  },
+  {
    "code": "FIELDCAP-dk",
    "id": 2934,
    "last_ts": 1795850764.1622717,
@@ -2683,76 +3112,32 @@
    "pid": 18180,
    "tb": "",
    "ts": 1795280223.6017592
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2690,
-   "last_ts": 1795274452.9382665,
-   "msg": "Total: the model sits +4.0 points off Kalshi's mid over 147 rungs in 12 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 18161,
-   "tb": "",
-   "ts": 1795274452.9382665
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2689,
-   "last_ts": 1795262801.5902708,
-   "msg": "Total: the model sits +4.0 points off Kalshi's mid over 144 rungs in 12 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 18106,
-   "tb": "",
-   "ts": 1795262801.5902708
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2688,
-   "last_ts": 1795253332.498413,
-   "msg": "Total: the model sits +4.1 points off Kalshi's mid over 143 rungs in 12 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 18088,
-   "tb": "",
-   "ts": 1795253332.498413
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2687,
-   "last_ts": 1795252258.0203307,
-   "msg": "Total: the model sits +4.2 points off Kalshi's mid over 144 rungs in 12 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 18064,
-   "tb": "",
-   "ts": 1795252258.0203307
   }
  ],
- "generated_at": 1795851823.4587693,
+ "generated_at": 1795884937.1119707,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795252258.0203307,
-   "last_msg": "Total: the model sits +4.5 points off Kalshi's mid over 110 rungs in 11 games",
-   "last_ts": 1795850762.4813495,
-   "n": 374,
-   "variants": 234
-  },
-  {
-   "code": "KAL-candles",
-   "first_ts": 1795669446.6964319,
-   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1795708718.4207604,
-   "n": 6,
-   "variants": 3
+   "first_ts": 1795280223.6017592,
+   "last_msg": "Total: the model sits +4.1 points off Kalshi's mid over 129 rungs in 11 games",
+   "last_ts": 1795884322.621313,
+   "n": 416,
+   "variants": 250
   },
   {
    "code": "FIELDCAP-dk",
    "first_ts": 1795844523.30536,
    "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1795850764.1622717,
-   "n": 5,
+   "last_ts": 1795884324.941487,
+   "n": 28,
+   "variants": 21
+  },
+  {
+   "code": "KAL-candles",
+   "first_ts": 1795669446.6964319,
+   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "last_ts": 1795883226.5872896,
+   "n": 7,
    "variants": 4
   },
   {
@@ -2792,6 +3177,14 @@
    "first_ts": 1795802390.648922,
    "last_msg": "TimeoutExpired: Command '['/usr/local/bin/python3.11', '-c', \"import os\\ntry:\\n    os.nice(10)\\nexcept (AttributeError, OSError):\\n    pass\\nimport sys, pickle, importlib\\n_out = os.fdopen(os.dup(1), 'wb')\\nos.dup2(2, 1)\\nsys.stdout = sys.stderr\\na, kw = pickle.loads(sys.stdin.buffer.read())\\n_out.write(pickle.dumps(getattr(importlib.import_module('calibrate'), 'write_params')(*a, **kw)))\\n_out.flush()\"]' timed out after 1800 seconds",
    "last_ts": 1795802390.648922,
+   "n": 1,
+   "variants": 1
+  },
+  {
+   "code": "TOURN-attempt",
+   "first_ts": 1795884713.9182842,
+   "last_msg": "dg 157066 (Build from the tab): the build failed (ArgumentError: argument 1: TypeError: expected LP__MS instance instead of pointer to _Mem)",
+   "last_ts": 1795884713.9182842,
    "n": 1,
    "variants": 1
   }
