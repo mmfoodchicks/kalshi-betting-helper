@@ -38,7 +38,7 @@
   "fees_included": true,
   "graded": 806,
   "losses": 380,
-  "pending": 1376,
+  "pending": 1378,
   "roi_bets": 806,
   "roi_edge_pct": -0.9,
   "roi_pct": -6.3,
@@ -184,7 +184,7 @@
     "fees_included": true,
     "graded": 452,
     "losses": 229,
-    "pending": 673,
+    "pending": 675,
     "roi_bets": 452,
     "roi_edge_pct": -13.7,
     "roi_pct": -7.6,
@@ -389,11 +389,11 @@
  },
  "market": {
   "close": {
-   "avg_capture_c": 0.26,
-   "flat_pct": 3.7,
-   "n": 792,
+   "avg_capture_c": 0.31,
+   "flat_pct": 3.4,
+   "n": 826,
    "ready": true,
-   "toward_pct": 47.9
+   "toward_pct": 48.1
   },
   "vs_market": {
    "beats_market": false,

@@ -2,11 +2,11 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 416 | 11-28 16:45 | Total: the model sits +4.1 points off Kalshi's mid over 129 rungs in 11 games |
-| `FIELDCAP-dk` | 28 | 11-28 16:45 | HTTPError: HTTP Error 403: Forbidden |
+| `NFL-DRIFT` | 416 | 11-28 18:05 | Total: the model sits +4.3 points off Kalshi's mid over 128 rungs in 11 games |
+| `FIELDCAP-dk` | 31 | 11-28 18:05 | HTTPError: HTTP Error 403: Forbidden |
 | `KAL-candles` | 7 | 11-28 16:27 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-log` | 4 | 11-28 17:55 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 3 | 11-28 04:14 | TimeoutError: The read operation timed out |
-| `CRYPTO-log` | 2 | 11-27 13:55 | HTTPError: HTTP Error 429: Too Many Requests |
 | `MXR-grade-fetch` | 2 | 11-26 05:05 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-grade` | 1 | 11-27 13:19 | HTTPError: HTTP Error 429: Too Many Requests |
 | `MXR-params` | 1 | 11-27 17:59 | TimeoutExpired: Command '['/usr/local/bin/python3.11', '-c', "import os\ntry:\n    os.nice(10)\nexcept (AttributeError,  |

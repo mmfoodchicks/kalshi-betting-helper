@@ -1428,6 +1428,75 @@
      "ts": 1795884713
     }
    ]
+  },
+  {
+   "kind": "build_memory",
+   "real_data": true,
+   "received_ts": 1795885334.7322254,
+   "results": [
+    {
+     "build": "classic",
+     "build_added_gb": null,
+     "dg": 157066,
+     "error": "ArgumentError: argument 1: TypeError: expected LP__MS instance instead of pointer to _Mem",
+     "process_peak_gb": 0.06,
+     "process_scope": "this process only; the build's pool workers are child processes",
+     "process_start_gb": 0.06,
+     "sample_s": 1.0,
+     "seconds": 0.0,
+     "system_peak_used_gb": null,
+     "system_start_used_gb": null,
+     "system_total_gb": null,
+     "system_unreadable_samples": 2,
+     "ts": 1795885334
+    }
+   ]
+  },
+  {
+   "kind": "build_memory",
+   "real_data": true,
+   "received_ts": 1795885951.5910966,
+   "results": [
+    {
+     "build": "classic",
+     "build_added_gb": null,
+     "dg": 157066,
+     "error": "ArgumentError: argument 1: TypeError: expected LP__MS instance instead of pointer to _Mem",
+     "process_peak_gb": 0.06,
+     "process_scope": "this process only; the build's pool workers are child processes",
+     "process_start_gb": 0.06,
+     "sample_s": 1.0,
+     "seconds": 0.0,
+     "system_peak_used_gb": null,
+     "system_start_used_gb": null,
+     "system_total_gb": null,
+     "system_unreadable_samples": 2,
+     "ts": 1795885951
+    }
+   ]
+  },
+  {
+   "kind": "build_memory",
+   "real_data": true,
+   "received_ts": 1795886573.7294014,
+   "results": [
+    {
+     "build": "classic",
+     "build_added_gb": null,
+     "dg": 157066,
+     "error": "ArgumentError: argument 1: TypeError: expected LP__MS instance instead of pointer to _Mem",
+     "process_peak_gb": 0.06,
+     "process_scope": "this process only; the build's pool workers are child processes",
+     "process_start_gb": 0.06,
+     "sample_s": 1.0,
+     "seconds": 0.0,
+     "system_peak_used_gb": null,
+     "system_start_used_gb": null,
+     "system_total_gb": null,
+     "system_unreadable_samples": 2,
+     "ts": 1795886573
+    }
+   ]
   }
  ]
 }
