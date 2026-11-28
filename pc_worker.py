@@ -2166,6 +2166,48 @@ def eval_main():
         time.sleep(EVAL_POLL_S)
 
 
+def _task_dk_relay(url, tok, fetch=None, post=None):
+    """DraftKings refuses the server's address on api.draftkings.com (2026-11-28, dk_relay): fetch, from
+    this PC, each read the server was refused in the last six hours and post it gzipped through the token
+    door. Only urls dk_relay allows are fetched, whatever the server's list says; a copy the server already
+    holds younger than its refresh age is skipped. `"dk_relay": false` in vigil-pc.cfg stops it. Never
+    raises (a boards pass stands). `fetch`/`post` are for tests. Returns how many copies were posted."""
+    if _cfg_value("dk_relay") is False:
+        return 0
+    import gzip
+    import dk_relay
+    import racing
+    fetch = fetch or (lambda u: racing._get_json(u, timeout=30))
+    post = post or (lambda u, body: _api(url, tok, "/api/dk/relay", data=body,
+                                         headers={"Content-Type": "application/octet-stream", "X-Relay-Url": u}))
+    try:
+        got = _api(url, tok, "/api/dk/relay/wanted", timeout=30)
+    except Exception as e:
+        print(f"[vigil-pc] DraftKings relay: the server's list could not be read ({type(e).__name__})")
+        return 0
+    refresh = float(got.get("refresh_s") or dk_relay.REFRESH_S)
+    sent = 0
+    for w in (got.get("wanted") or [])[:dk_relay.MAX_WANTED]:
+        u = (w or {}).get("url")
+        if not dk_relay.allowed(u):
+            continue                                    # never a url outside the patterns
+        a = w.get("relay_age")
+        if a is not None and a < refresh:
+            continue
+        try:
+            body = gzip.compress(json.dumps(fetch(u), separators=(",", ":")).encode("utf-8"))
+            if len(body) > dk_relay.MAX_BODY:
+                print(f"[vigil-pc] DraftKings relay: {u[-50:]} is {len(body)} bytes gzipped; not sent")
+                continue
+            post(u, body)
+            sent += 1
+        except Exception as e:
+            print(f"[vigil-pc] DraftKings relay: {u[-50:]} failed ({type(e).__name__}: {e})")
+    if sent:
+        print(f"[vigil-pc] DraftKings relay: {sent} read(s) the server was refused, sent from this PC")
+    return sent
+
+
 def boards_main():
     """One boards pass alone: every board builder the server serves, then the
     boards upload (pc_loop runs it every BOARDS_S in its own process, beside the
@@ -2175,6 +2217,7 @@ def boards_main():
     url, tok = _config()
     t0 = time.time()
     _fetch_params(url, tok)                 # the server's calibration, before anything builds
+    _task_dk_relay(url, tok)                # DraftKings' reads the server was refused (dk_relay), first: seconds
     try:
         _task_boards()
     finally:

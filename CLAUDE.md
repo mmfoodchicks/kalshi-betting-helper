@@ -1293,6 +1293,19 @@ its slate locks (`starts_ts`). pc_loop's git runs with prompts off (`GIT_TERMINA
 on a sign-in window. `vigil-pc.bat` is frozen on purpose (cmd reads .bat by byte offset,
 so a self-pulling batch file corrupts itself); all logic lives in Python.
 
+- **The DraftKings relay** (2026-11-28, `dk_relay.py`, guards `tests/guards_auto_dk_relay.py` RL1-RL9). From 05:42
+  UTC that day api.draftkings.com answered the SERVER 403 on every draftables read (the lobby on www.draftkings.com
+  still answered it; both answered the PC): the picker and the sheet's pool said "no DraftKings slate posted" and a
+  Build with picks could not be queued. `dk._get` now records a refused read of an allowed url (draftables, contest
+  detail, numeric ids only) and serves the PC's copy when one arrived within 30 minutes; the PC's boards pass
+  (`_task_dk_relay`, first thing, every 5 min) fetches each url refused in the last 6 h and posts it gzipped through
+  the token door (`/api/dk/relay`, size checked before and after inflating). A copy is never newer than its arrival
+  on the server, so a pre-kickoff freeze never reads past its own moment. Off on the PC (`VIGIL_PC_WORKER`);
+  `"dk_relay": false` in vigil-pc.cfg stops it. Every dk read's FAILURE is held 60 s, never the 10-15 minute TTL
+  (`dk._lobby_cached`: racing._cached keeps a None like any answer). The same morning: memprobe declared
+  GlobalMemoryStatusEx's argtypes on ctypes.windll's SHARED kernel32 and pc_worker._ram_gb's own structure then
+  raised ArgumentError, killing the main slate's classic build before its first world -- memprobe now calls only its
+  own WinDLL instances (`tests/guards_auto_memprobe_win.py`).
 - **Resumable builds** (2026-11-26, `build_ckpt.py`; the owner closes `vigil-pc.bat` whenever he
   needs the PC). On the PC only (`VIGIL_CKPT_DIR`, set where the worker RUNS, inside pc-simcache;
   `"checkpoints": false` in vigil-pc.cfg switches it off; the server and the suite never have it).

@@ -2103,8 +2103,43 @@ def api_dfs_slate():
     except Exception as e:
         return jsonify({"error": f"dk slate failed: {e}"}), 502
     if not s:
+        import dk_relay
+        if dk_relay.refused_recently():
+            # "no slate posted" over a slate DraftKings was showing the owner was the old answer to a refusal
+            # (2026-11-28): say what happened, and that the PC relays the pool (dk_relay) within its 5-minute pass
+            pc = _pc_status()
+            return jsonify({"error": "DraftKings refused this server's request for the player pool. "
+                                     + ("Your PC fetches it for the server within about 5 minutes; try again then."
+                                        if (pc or {}).get("state") not in (None, "off") else
+                                        "Your PC relays it when it is on; until then paste DraftKings' salary CSV.")}), 503
         return jsonify({"error": f"no DraftKings slate posted for {sport} right now"}), 404
     return jsonify(s)
+
+
+@app.route("/api/dk/relay/wanted")
+def api_dk_relay_wanted():
+    """The PC's boards pass asks which DraftKings reads this server was refused (dk_relay). Token door only."""
+    import dk_relay
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    return jsonify({"wanted": dk_relay.wanted(), "refresh_s": dk_relay.REFRESH_S})
+
+
+@app.route("/api/dk/relay", methods=["POST"])
+def api_dk_relay_put():
+    """The PC's copy of one refused DraftKings read: gzipped JSON, its url in X-Relay-Url (checked against
+    dk_relay's patterns, the size before and after inflating, an object). Token door only."""
+    import dk_relay
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    if (request.content_length or 0) > dk_relay.MAX_BODY:
+        return jsonify({"error": "too large"}), 413
+    try:
+        ok, why = dk_relay.put(request.headers.get("X-Relay-Url") or "", request.get_data(cache=False))
+    except OSError as e:
+        errlog.note("DK-relay-put", e)
+        return jsonify({"error": f"store failed: {type(e).__name__}"}), 502
+    return jsonify({"ok": True}) if ok else (jsonify({"error": why}), 400)
 
 
 @app.route("/api/dfs/slates")

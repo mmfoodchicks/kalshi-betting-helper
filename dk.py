@@ -90,7 +90,25 @@ _UNAVAILABLE = {"IL", "IR", "OUT", "O", "PUP", "NFI", "NA", "SUSP", "SUS"}
 
 
 def _get(url, timeout=25):
-    return racing._get_json(url, timeout=timeout)
+    """DraftKings' JSON. A refused read of an api.draftkings.com url the relay allows (draftables, contest
+    detail) falls back to the copy the PC relayed (dk_relay: DraftKings refused the server's address from
+    2026-11-28 while it answered the PC) and asks the PC for a fresh one; with no copy the error stands."""
+    try:
+        return racing._get_json(url, timeout=timeout)
+    except Exception as e:
+        import dk_relay
+        if not (dk_relay.enabled() and dk_relay.allowed(url)):
+            raise
+        try:
+            dk_relay.want(url)
+            got = dk_relay.get(url)
+        except OSError as e2:
+            errlog.note("DK-relay", e2, path=url[-60:])
+            got = None
+        if got is None:
+            errlog.note("DK-refused", e, path=url[-60:])
+            raise
+        return got
 
 
 # A single-game slate's teams, off DraftKings' own contest names ("NFL
@@ -159,8 +177,9 @@ def slates(sport):
 
 
 # racing._cached keeps a None for the full TTL like any answer, so the "next call retries" the comments above
-# promise never happened: one failed or empty lobby read hid every slate for 10-15 minutes ("no DraftKings slate
-# posted for NFL" on 2026-11-28 while DraftKings listed the Sunday slate). A failed read is kept this long.
+# promise never happened: one failed or empty lobby read hid every slate for 10-15 minutes. A failed read --
+# the lobby, a pool, a contest, a shape -- is kept this long, so a copy the PC relays (dk_relay, within its
+# 5-minute pass) is read a minute later, not ten.
 _LOBBY_RETRY_S = 60
 
 
@@ -337,7 +356,7 @@ def contest_detail(contest_id):
                 # silently, and payout_grid would have priced the schedule
                 # short with nothing saying so
                 "payouts": tiers}
-    return racing._cached(("dk_contest", cid), 600, build)
+    return _lobby_cached(("dk_contest", cid), 600, build)
 
 
 # Sports where DK sells Showdown (one game, a 1.5x captain plus flex) as a
@@ -379,7 +398,7 @@ def slate_shape(draft_group_id, sport=None):
                 "showdown": bool(cap and n_games == 1
                                  and (sport or "").lower() in _SHOWDOWN_SPORTS),
                 "n_players": len(slots), "n_rows": len(rows)}
-    return racing._cached(("dk_shape", draft_group_id, (sport or "").lower()), 600, build)
+    return _lobby_cached(("dk_shape", draft_group_id, (sport or "").lower()), 600, build)
 
 
 def players(draft_group_id):
@@ -445,7 +464,7 @@ def players(draft_group_id):
                 # listed, so this is what lets us drop him from the pool.
                 "available": not (x.get("isDisabled") or status in _UNAVAILABLE)}
         return list(seen.values()) or None
-    return racing._cached(("dk_players", draft_group_id), 600, build) or []
+    return _lobby_cached(("dk_players", draft_group_id), 600, build) or []
 
 
 def _export_game(game, starts):
