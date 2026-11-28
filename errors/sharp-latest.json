@@ -3,7 +3,7 @@
   "cfb": {
    "abandoned": 0,
    "close": {
-    "avg_capture_c": 0.31,
+    "avg_capture_c": 0.32,
     "flat_pct": 3.4,
     "n": 826,
     "ready": true,
@@ -25,11 +25,11 @@
   "cfb_ats": {
    "abandoned": 0,
    "close": {
-    "avg_capture_c": 0.02,
-    "flat_pct": 10.8,
-    "n": 370,
+    "avg_capture_c": -0.01,
+    "flat_pct": 10.7,
+    "n": 375,
     "ready": true,
-    "toward_pct": 43.8
+    "toward_pct": 43.5
    },
    "graded": 806,
    "logged": 906,
@@ -544,7 +544,7 @@
    "abandoned": 57,
    "close": {
     "avg_capture_c": 0.21,
-    "flat_pct": 7.0,
+    "flat_pct": 6.9,
     "n": 4335,
     "ready": true,
     "toward_pct": 47.9
@@ -565,14 +565,14 @@
   "soccer_btts": {
    "abandoned": 8,
    "close": {
-    "avg_capture_c": 0.46,
+    "avg_capture_c": 0.45,
     "flat_pct": 10.0,
     "n": 1547,
     "ready": true,
     "toward_pct": 50.7
    },
    "graded": 1817,
-   "logged": 2145,
+   "logged": 2152,
    "vs_market": {
     "beats_market": false,
     "edge": -0.0025,
@@ -591,7 +591,7 @@
     "ready": false
    },
    "graded": 5988,
-   "logged": 7302,
+   "logged": 7311,
    "shadow": true,
    "vs_market": {
     "beats_market": false,
@@ -670,7 +670,7 @@
     "toward_pct": 55.9
    },
    "graded": 47408,
-   "logged": 53668,
+   "logged": 53688,
    "vs_market": {
     "beats_market": true,
     "edge": 0.0269,
@@ -745,7 +745,7 @@
     "ready": false
    },
    "graded": 5878,
-   "logged": 10624,
+   "logged": 10636,
    "shadow": true,
    "vs_market": {
     "beats_market": true,

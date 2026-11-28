@@ -389,7 +389,7 @@
  },
  "market": {
   "close": {
-   "avg_capture_c": 0.31,
+   "avg_capture_c": 0.32,
    "flat_pct": 3.4,
    "n": 826,
    "ready": true,

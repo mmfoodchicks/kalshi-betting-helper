@@ -2,8 +2,8 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 416 | 11-28 18:05 | Total: the model sits +4.3 points off Kalshi's mid over 128 rungs in 11 games |
-| `FIELDCAP-dk` | 31 | 11-28 18:05 | HTTPError: HTTP Error 403: Forbidden |
+| `NFL-DRIFT` | 417 | 11-28 18:39 | Total: the model sits +4.5 points off Kalshi's mid over 129 rungs in 11 games |
+| `FIELDCAP-dk` | 33 | 11-28 18:39 | HTTPError: HTTP Error 403: Forbidden |
 | `KAL-candles` | 7 | 11-28 16:27 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-log` | 4 | 11-28 17:55 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 3 | 11-28 04:14 | TimeoutError: The read operation timed out |
