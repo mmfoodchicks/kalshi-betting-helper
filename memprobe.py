@@ -20,7 +20,19 @@ Two Windows readings were wrong on the PC's deep probe (2026-11-27) and are fixe
       and the total within 2% of this process's first good reading -- against a second reader
       (GetPerformanceInfo) when the first fails, and when both fail the sample is None and counted
       (ANOMALIES), so a report says "unreadable" instead of a wrong figure.
+
+A third broke the build itself (2026-11-28, the Sunday main slate's PC build: "ArgumentError: argument 1:
+TypeError: expected LP__MS instance instead of pointer to _Mem"). ctypes.windll.kernel32 is ONE object per
+process and so is each of its function pointers: declaring GlobalMemoryStatusEx's argtypes there with this
+module's structure made every other caller's own structure an error -- pc_worker._ram_gb, whose profile check
+runs after the Watch has started, raised and the build died before its first world. Each reading also
+redefined its structure on every call, so the Watch thread and the build thread could swap the declared type
+under each other. Now this module calls only its OWN WinDLL instances (_libs: ctypes keeps one function object
+per library instance, so nothing set here is seen by any other caller), every structure is made once
+(_structs), pc_worker reads the machine's total through total_gb, and an ArgumentError is a failed reading
+(counted), never an exception out of a build.
 """
+import ctypes
 import os
 import threading
 import time
@@ -31,25 +43,72 @@ ANOMALIES = {"n": 0, "last": None}       # samples no reader could give sanely, 
 _FIRST_TOTAL = [None]
 
 
-def _win_process_rss(k32, psapi):
-    """WorkingSetSize of this process through the Win32 API objects given (ctypes.windll's, or a guard's
-    stand-ins), with every type declared: the pseudo-handle is a 64-bit HANDLE, never a 32-bit int."""
-    import ctypes
-    from ctypes import wintypes
+_WIN = {}                                # the private libraries and structures (_libs, _structs), made once
+_WIN_LOCK = threading.Lock()
+# A reading that fails: the OS calls' own errors, a garbled answer, and ctypes refusing an argument's type
+# (ArgumentError is not a TypeError -- the build died on one).
+_READ_ERRORS = (OSError, ValueError, KeyError, AttributeError, IndexError, TypeError, ctypes.ArgumentError)
 
-    class _PMC(ctypes.Structure):
-        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
-                    ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
-                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
-                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
-                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-                    ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+
+def _nt():
+    return os.name == "nt"
+
+
+def _structs():
+    """The three Win32 structures, each class made ONCE: a class per call let two threads declare different
+    classes on one function between each other's declaration and call."""
+    with _WIN_LOCK:
+        if "PMC" not in _WIN:
+            from ctypes import wintypes
+
+            class _PMC(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                            ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                            ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+
+            class _MS(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+            class _PI(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD), ("CommitTotal", ctypes.c_size_t),
+                            ("CommitLimit", ctypes.c_size_t), ("CommitPeak", ctypes.c_size_t),
+                            ("PhysicalTotal", ctypes.c_size_t), ("PhysicalAvailable", ctypes.c_size_t),
+                            ("SystemCache", ctypes.c_size_t), ("KernelTotal", ctypes.c_size_t),
+                            ("KernelPaged", ctypes.c_size_t), ("KernelNonpaged", ctypes.c_size_t),
+                            ("PageSize", ctypes.c_size_t), ("HandleCount", wintypes.DWORD),
+                            ("ProcessCount", wintypes.DWORD), ("ThreadCount", wintypes.DWORD)]
+            _WIN.update(PMC=_PMC, MS=_MS, PI=_PI)
+        return _WIN
+
+
+def _libs():
+    """(kernel32, psapi): this module's OWN ctypes.WinDLL instances, made once, never ctypes.windll's shared
+    ones -- a type declared on a shared function pointer is every caller's in the process (the docstring)."""
+    with _WIN_LOCK:
+        if "k32" not in _WIN:
+            _WIN["k32"] = ctypes.WinDLL("kernel32")
+            _WIN["psapi"] = ctypes.WinDLL("psapi")
+        return _WIN["k32"], _WIN["psapi"]
+
+
+def _win_process_rss(k32, psapi):
+    """WorkingSetSize of this process through the Win32 API objects given (this module's private ones, or a
+    guard's stand-ins), with every type declared: the pseudo-handle is a 64-bit HANDLE, never a 32-bit int."""
+    from ctypes import wintypes
+    PMC = _structs()["PMC"]
     k32.GetCurrentProcess.argtypes = []
     k32.GetCurrentProcess.restype = wintypes.HANDLE
-    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(_PMC), wintypes.DWORD]
+    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
     psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
-    pmc = _PMC()
-    pmc.cb = ctypes.sizeof(_PMC)
+    pmc = PMC()
+    pmc.cb = ctypes.sizeof(PMC)
     h = k32.GetCurrentProcess()
     if psapi.GetProcessMemoryInfo(h, ctypes.byref(pmc), pmc.cb):
         return int(pmc.WorkingSetSize)
@@ -59,31 +118,23 @@ def _win_process_rss(k32, psapi):
 def process_rss():
     """This process's resident memory in bytes, or None (the build's pool workers are not in it)."""
     try:
-        if os.name == "nt":
-            import ctypes
-            return _win_process_rss(ctypes.windll.kernel32, ctypes.windll.psapi)
+        if _nt():
+            return _win_process_rss(*_libs())
         with open("/proc/self/statm") as fh:
             return int(fh.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
-    except (OSError, ValueError, AttributeError, IndexError, TypeError):
+    except _READ_ERRORS:
         return None
 
 
 def _win_global_status():
-    """(in use, total) bytes from GlobalMemoryStatusEx."""
-    import ctypes
+    """(in use, total) bytes from GlobalMemoryStatusEx (this module's private kernel32)."""
     from ctypes import wintypes
-
-    class _MS(ctypes.Structure):
-        _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
-                    ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
-                    ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
-                    ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
-                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
-    k32 = ctypes.windll.kernel32
-    k32.GlobalMemoryStatusEx.argtypes = [ctypes.POINTER(_MS)]
+    MS = _structs()["MS"]
+    k32 = _libs()[0]
+    k32.GlobalMemoryStatusEx.argtypes = [ctypes.POINTER(MS)]
     k32.GlobalMemoryStatusEx.restype = wintypes.BOOL
-    ms = _MS()
-    ms.dwLength = ctypes.sizeof(_MS)
+    ms = MS()
+    ms.dwLength = ctypes.sizeof(MS)
     if k32.GlobalMemoryStatusEx(ctypes.byref(ms)):
         return int(ms.ullTotalPhys - ms.ullAvailPhys), int(ms.ullTotalPhys)
     return None, None
@@ -91,26 +142,31 @@ def _win_global_status():
 
 def _win_performance_info():
     """(in use, total) bytes from psapi's GetPerformanceInfo (pages x PageSize): the second reader."""
-    import ctypes
     from ctypes import wintypes
-
-    class _PI(ctypes.Structure):
-        _fields_ = [("cb", wintypes.DWORD), ("CommitTotal", ctypes.c_size_t), ("CommitLimit", ctypes.c_size_t),
-                    ("CommitPeak", ctypes.c_size_t), ("PhysicalTotal", ctypes.c_size_t),
-                    ("PhysicalAvailable", ctypes.c_size_t), ("SystemCache", ctypes.c_size_t),
-                    ("KernelTotal", ctypes.c_size_t), ("KernelPaged", ctypes.c_size_t),
-                    ("KernelNonpaged", ctypes.c_size_t), ("PageSize", ctypes.c_size_t),
-                    ("HandleCount", wintypes.DWORD), ("ProcessCount", wintypes.DWORD),
-                    ("ThreadCount", wintypes.DWORD)]
-    psapi = ctypes.windll.psapi
-    psapi.GetPerformanceInfo.argtypes = [ctypes.POINTER(_PI), wintypes.DWORD]
+    PI = _structs()["PI"]
+    psapi = _libs()[1]
+    psapi.GetPerformanceInfo.argtypes = [ctypes.POINTER(PI), wintypes.DWORD]
     psapi.GetPerformanceInfo.restype = wintypes.BOOL
-    pi = _PI()
-    pi.cb = ctypes.sizeof(_PI)
+    pi = PI()
+    pi.cb = ctypes.sizeof(PI)
     if psapi.GetPerformanceInfo(ctypes.byref(pi), pi.cb):
         page = int(pi.PageSize)
         return int(pi.PhysicalTotal - pi.PhysicalAvailable) * page, int(pi.PhysicalTotal) * page
     return None, None
+
+
+def total_gb():
+    """This machine's physical memory in GB, or None when it cannot be read: GlobalMemoryStatusEx through this
+    module's private kernel32 on Windows (pc_worker._ram_gb's own call on the shared one is gone), sysconf
+    elsewhere. Never raises."""
+    try:
+        if _nt():
+            total = _win_global_status()[1]
+        else:
+            total = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        return total / _GB if total and total > 0 else None
+    except _READ_ERRORS:
+        return None
 
 
 def _proc_meminfo():
@@ -123,7 +179,7 @@ def _proc_meminfo():
 
 
 def _readers():
-    return (_win_global_status, _win_performance_info) if os.name == "nt" else (_proc_meminfo,)
+    return (_win_global_status, _win_performance_info) if _nt() else (_proc_meminfo,)
 
 
 def sane(used, total, first=None):
@@ -145,7 +201,7 @@ def system_used(readers=None):
     for rd in (readers or _readers()):
         try:
             used, total = rd()
-        except (OSError, ValueError, KeyError, AttributeError, IndexError, TypeError):
+        except _READ_ERRORS:
             continue
         if sane(used, total, _FIRST_TOTAL[0]):
             if _FIRST_TOTAL[0] is None:

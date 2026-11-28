@@ -102,22 +102,16 @@ def _ram_gb():
     v = _cfg_value("ram_gb")
     if isinstance(v, (int, float)) and not isinstance(v, bool) and 1 <= v <= 4096:
         return float(v)
+    # Through memprobe's private reader, never a call of our own on ctypes.windll's SHARED kernel32: memprobe's
+    # Watch had declared that pointer's argument type with its structure, our structure then raised ArgumentError
+    # (not one of the errors caught here) and the Sunday main slate's build died before its first world
+    # (2026-11-28, "expected LP__MS instance instead of pointer to _Mem"). Never raises: a build stands.
     try:
-        if os.name == "nt":
-            import ctypes
-
-            class _Mem(ctypes.Structure):
-                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong)] + [
-                    (n, ctypes.c_ulonglong) for n in ("ullTotalPhys", "ullAvailPhys", "ullTotalPageFile",
-                                                      "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual",
-                                                      "ullAvailExtendedVirtual")]
-            m = _Mem()
-            m.dwLength = ctypes.sizeof(_Mem)
-            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
-                return m.ullTotalPhys / 1024 ** 3
-            return None
-        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024 ** 3
-    except (AttributeError, OSError, ValueError):
+        import memprobe
+        return memprobe.total_gb()
+    except Exception as e:
+        import errlog
+        errlog.note("PC-ram", e)
         return None
 
 

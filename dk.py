@@ -111,7 +111,8 @@ def slates(sport):
     def build():
         try:
             d = _get(_LOBBY.format(sport=code))
-        except Exception:
+        except Exception as e:
+            errlog.note("DK-lobby-fetch", e, path=f"slates:{sport}")
             return None
         out = []
         allowed = _LINEUP_TYPES.get((sport or "").lower())
@@ -154,7 +155,22 @@ def slates(sport):
                         msg=f"{sport}: lobby answered with no draft groups")
             return None
         return out
-    return racing._cached(("dk_slates", sport), 900, build) or []
+    return _lobby_cached(("dk_slates", sport), 900, build) or []
+
+
+# racing._cached keeps a None for the full TTL like any answer, so the "next call retries" the comments above
+# promise never happened: one failed or empty lobby read hid every slate for 10-15 minutes ("no DraftKings slate
+# posted for NFL" on 2026-11-28 while DraftKings listed the Sunday slate). A failed read is kept this long.
+_LOBBY_RETRY_S = 60
+
+
+def _lobby_cached(key, ttl, build):
+    val = racing._cached(key, ttl, build)
+    if val is None:
+        hit = racing._form_cache.get(key)
+        if hit and hit[1] is None:
+            racing._form_cache[key] = (hit[0], None, min(ttl, _LOBBY_RETRY_S))
+    return val
 
 
 # Two Sunday main slates start seven days apart; any two untagged main-size
@@ -212,7 +228,8 @@ def contests(sport, draft_group_id=None):
     def build():
         try:
             d = _get(_LOBBY.format(sport=code))
-        except Exception:
+        except Exception as e:
+            errlog.note("DK-lobby-fetch", e, path=f"contests:{sport}")
             return None
         out = []
         for c in d.get("Contests") or []:
@@ -227,9 +244,16 @@ def contests(sport, draft_group_id=None):
                     "id": c.get("id")})
             except (TypeError, ValueError):
                 continue
+        if not out:
+            # The same blink slates() refuses to cache: an empty contest list cached for ten minutes gave
+            # every slate n_contests 0, and the tab's slate picker -- which lists only slates with contests --
+            # read "no DraftKings slate posted for NFL" while DraftKings showed the Sunday slate (2026-11-28).
+            # A posted slate always carries contests; treat none as a failed fetch so the next call retries.
+            errlog.note("DK-contests-empty", msg=f"{sport}: lobby answered with no contests")
+            return None
         out.sort(key=lambda x: -(x["prize_pool"] or 0))
         return out
-    rows = racing._cached(("dk_contests", sport), 600, build) or []
+    rows = _lobby_cached(("dk_contests", sport), 600, build) or []
     if draft_group_id:
         rows = [r for r in rows if str(r.get("draft_group_id")) == str(draft_group_id)]
     return rows
