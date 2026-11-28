@@ -5672,6 +5672,20 @@ def api_pick6_players():
         return jsonify({"players": [], "why": f"the player list could not be read ({type(e).__name__})"})
 
 
+@app.route("/api/opportunity")
+def api_opportunity():
+    """The injury-opportunity screen (opportunity.py): who gains from a teammate ruled out, by what the models
+    already apply. Reads published boards and Sleeper's week (cached 15 minutes a worker)."""
+    import opportunity
+    sport = (request.args.get("sport") or "").lower()
+    date = request.args.get("date") or clock.mt_date(time.time()).isoformat()
+    try:
+        return jsonify(opportunity.board(sport, date))
+    except Exception as e:
+        errlog.note("OPP-route", e, path=f"{sport} {date}")
+        return jsonify({"rows": [], "why": f"the list could not be built ({type(e).__name__})"})
+
+
 @app.route("/api/pick6/quote", methods=["POST"])
 def api_pick6_quote():
     """Vigil's modeled chance for each side DraftKings offers at the owner's line, and the call. Saves nothing."""

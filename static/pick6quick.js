@@ -28,7 +28,7 @@ function p6qShow(el) {
   if (!_p6q[id]) {
     _p6q[id] = { sport: el.dataset.sport || "nfl", canSwitch: el.dataset.switch === "1", date: _p6qToday(),
       players: [], why: null, player: "", stat: "", line: "", offered: "both", be: _p6qBE(),
-      quote: null, msg: "", bad: false, days: [], stats: [], beDefault: 57.7, busy: false };
+      quote: null, msg: "", bad: false, days: [], stats: [], beDefault: 57.7, busy: false, opp: null, oppOpen: true };
     el.addEventListener("click", (ev) => _p6qClick(id, ev));
     el.addEventListener("change", (ev) => _p6qChange(id, ev));
     el.addEventListener("input", (ev) => _p6qInput(id, ev));
@@ -37,6 +37,7 @@ function p6qShow(el) {
   _p6qLoadMeta(id);
   _p6qLoadPlayers(id);
   _p6qLoadList(id);
+  _p6qLoadOpp(id);
 }
 
 async function _p6qGet(url) {
@@ -65,14 +66,28 @@ async function _p6qLoadPlayers(id) {
   const s = _p6q[id];
   s.players = []; s.why = "loading who is playing...";
   _p6qDraw(id);
+  const want = s.sport + "|" + s.date;
   const d = await _p6qGet(`/api/pick6/players?sport=${encodeURIComponent(s.sport)}&date=${encodeURIComponent(s.date)}`);
+  if (s.sport + "|" + s.date !== want) return;          // a slower answer for the previous choice
   s.players = d.players || [];
   s.why = d.error || d.why || null;
   _p6qDraw(id);
 }
+async function _p6qLoadOpp(id) {
+  const s = _p6q[id];
+  s.opp = { loading: true, rows: [] };
+  _p6qDraw(id);
+  const want = s.sport + "|" + s.date;
+  const d = await _p6qGet(`/api/opportunity?sport=${encodeURIComponent(s.sport)}&date=${encodeURIComponent(s.date)}`);
+  if (s.sport + "|" + s.date !== want) return;          // an answer for a sport or date no longer shown
+  s.opp = d.error ? { rows: [], why: d.error } : d;
+  _p6qDraw(id);
+}
 async function _p6qLoadList(id) {
   const s = _p6q[id];
+  const want = s.sport;
   const d = await _p6qGet(`/api/pick6/singles?sport=${encodeURIComponent(s.sport)}&days=14`);
+  if (s.sport !== want) return;
   s.days = d.days || [];
   if (d.breakeven_default) s.beDefault = d.breakeven_default;
   _p6qDraw(id);
@@ -136,6 +151,41 @@ function _p6qResult(id, s) {
   </div>`;
 }
 
+// The injury-opportunity screen (opportunity.py): who gains from a teammate ruled out, by what the models already
+// apply -- NBA the Matchups engine's teammates-out term, NFL Sleeper's projected share against his own recent share.
+// "Check" fills the picker with the player and the prop that moved; the owner types DraftKings' line.
+const _P6Q_OPP_SHOW = 12;
+const _P6Q_OPP_STAT = { pts: "pts", reb: "reb", ast: "ast", fg3m: "tpm", targets: "rec", carries: "rush_yd" };
+function _p6qOppRow(s, r, i) {
+  const what = s.sport === "nba"
+    ? (r.boosts || []).map((b) => `+${_p6qEsc(b.delta)} ${_p6qEsc(b.label)}${b.projected != null ? ` (proj ${_p6qEsc(b.projected)})` : ""}`).join(" · ")
+    : (r.moves || []).map((m) => `${_p6qEsc(m.what)} ${_p6qEsc(m.proj)} projected: ${_p6qEsc(m.proj_share)}% of the team's vs ${_p6qEsc(m.recent_share)}% his last ${_p6qEsc(m.window)} games (+${_p6qEsc(m.jump)})`).join(" · ");
+  const outs = s.sport === "nba"
+    ? (r.teammates_out || []).map((n) => _p6qEsc(n)).join(", ")
+    : (r.out || []).map((o) => `${_p6qEsc(o.name)} <span class="small">(${_p6qEsc(o.why || "")}${o.recent_tgt_share != null ? `, ${_p6qEsc(o.recent_tgt_share)}% of targets` : ""}${o.recent_car_share != null && o.recent_car_share >= 5 ? `, ${_p6qEsc(o.recent_car_share)}% of carries` : ""})</span>`).join(", ");
+  const opp = (r.opp_out || []).length ? `<div class="small p6q-oppout">${_p6qEsc(r.opp)} missing (no measured effect): ${(r.opp_out || []).map((n) => _p6qEsc(n)).join(", ")}</div>` : "";
+  return `<div class="p6q-opprow">
+    <div class="p6q-oppname"><b>${_p6qEsc(r.player)}</b> <span class="small">${_p6qEsc(r.pos || "")} ${_p6qEsc(r.team || "")} v ${_p6qEsc(r.opp || "")}${r.start_ts ? " · " + _p6qEsc(_p6qWhen(r.start_ts)) : ""}</span>
+      <button type="button" data-p6qact="oppcheck" data-i="${Number(i)}">Check</button></div>
+    <div class="small">${what}</div>
+    <div class="small">Out: ${outs}</div>${opp}
+  </div>`;
+}
+function _p6qOpp(id, s) {
+  const o = s.opp;
+  if (!o) return "";
+  const head = `<h3 class="p6q-h3"><button type="button" class="p6q-fold" data-p6qact="oppfold" aria-expanded="${s.oppOpen ? "true" : "false"}">${s.oppOpen ? "▾" : "▸"}</button> Injury opportunities <span class="small">${o.rows ? o.rows.length : 0}</span></h3>`;
+  if (!s.oppOpen) return head;
+  if (o.loading) return head + `<div class="small p6q-hint">reading who is out...</div>`;
+  // the strongest OPP_SHOW first (a Sunday lists ~40: a phone scroll of 8,600 px), the rest one tap away
+  const all = o.rows || [];
+  const rows = all.slice(0, s.oppAll ? all.length : _P6Q_OPP_SHOW).map((r, i) => _p6qOppRow(s, r, i)).join("")
+    + (all.length > _P6Q_OPP_SHOW ? `<button type="button" class="p6q-more" data-p6qact="oppall">${s.oppAll ? "Show the top " + _P6Q_OPP_SHOW : "Show all " + all.length}</button>` : "");
+  return head + `<div class="small p6q-hint">${_p6qEsc(o.source || "")}</div>`
+    + (o.caveat ? `<div class="small p6q-caveat">${_p6qEsc(o.caveat)}</div>` : "")
+    + (rows || `<div class="small p6q-hint">${_p6qEsc(o.why || "nothing to list")}</div>`);
+}
+
 function _p6qChip(p) {
   const r = p.result || "pending";
   const t = { hit: "✓ hit", miss: "✗ miss", void: "void", tie: "tie (void)", review: "needs your review", pending: "pending" }[r] || r;
@@ -164,7 +214,7 @@ function _p6qDraw(id) {
   const pos = key && act.selectionStart != null ? act.selectionStart : null;
   el.innerHTML = `<h2>🎯 Pick 6 quick picker</h2>${_p6qForm(id, s)}
     ${s.msg ? `<div class="small p6q-msg${s.bad ? " neg" : ""}">${_p6qEsc(s.msg)}</div>` : ""}
-    ${_p6qResult(id, s)}${_p6qList(id, s)}`;
+    ${_p6qResult(id, s)}${_p6qOpp(id, s)}${_p6qList(id, s)}`;
   if (key) {
     const f = el.querySelector(`[data-p6q="${key}"]`);
     if (f) { f.focus(); if (pos != null && f.setSelectionRange && f.type !== "number" && f.type !== "date") { try { f.setSelectionRange(pos, pos); } catch (e) { /* not a text field */ } } }
@@ -185,8 +235,8 @@ function _p6qInput(id, ev) {
 function _p6qChange(id, ev) {
   const s = _p6q[id], k = ev.target.getAttribute("data-p6q");
   if (!k) return;
-  if (k === "sport") { s.sport = ev.target.value; s.player = ""; s.stat = ""; s.quote = null; s.stats = (s.allStats || {})[s.sport] || []; _p6qLoadPlayers(id); _p6qLoadList(id); return; }
-  if (k === "date") { s.date = ev.target.value || _p6qToday(); s.quote = null; _p6qLoadPlayers(id); return; }
+  if (k === "sport") { s.sport = ev.target.value; s.player = ""; s.stat = ""; s.quote = null; s.stats = (s.allStats || {})[s.sport] || []; _p6qLoadPlayers(id); _p6qLoadList(id); _p6qLoadOpp(id); return; }
+  if (k === "date") { s.date = ev.target.value || _p6qToday(); s.quote = null; _p6qLoadPlayers(id); _p6qLoadOpp(id); return; }
   if (k === "player") { s.player = ev.target.value; s.quote = null; _p6qDraw(id); return; }
   if (k === "stat") { s.stat = ev.target.value; s.quote = null; _p6qDraw(id); return; }
   if (k === "offered") { s.offered = ev.target.value; s.quote = null; _p6qDraw(id); return; }
@@ -199,6 +249,19 @@ async function _p6qClick(id, ev) {
   const b = ev.target.closest("[data-p6qact]");
   if (!b) return;
   const s = _p6q[id], act = b.getAttribute("data-p6qact");
+  if (act === "oppfold") { s.oppOpen = !s.oppOpen; _p6qDraw(id); return; }
+  if (act === "oppall") { s.oppAll = !s.oppAll; _p6qDraw(id); return; }
+  if (act === "oppcheck") {
+    const r = ((s.opp || {}).rows || [])[Number(b.getAttribute("data-i"))];
+    if (!r) return;
+    const top = s.sport === "nba" ? ((r.boosts || [])[0] || {}).stat : ((r.moves || [])[0] || {}).what;
+    s.player = r.player || ""; s.stat = _P6Q_OPP_STAT[top] || ""; s.line = ""; s.quote = null;
+    s.msg = "Type DraftKings' line for " + (r.player || "him") + ", then Check."; s.bad = false;
+    _p6qDraw(id);
+    const f = document.querySelector(`#${id} [data-p6q="line"]`);
+    if (f) { f.scrollIntoView({ block: "center" }); f.focus(); }
+    return;
+  }
   if (act === "clear") { s.player = ""; s.stat = ""; s.line = ""; s.offered = "both"; s.quote = null; s.msg = ""; _p6qDraw(id); return; }
   if (act === "check") {
     s.busy = true; s.msg = ""; _p6qDraw(id);

@@ -1106,6 +1106,16 @@ data-only `sim-history` branch (which never deploys):
   rungs within 0.006 (600 random markets: all priced, worst 0.002 off; the 0.1-minute rounding can cross a minutes
   bin, so both sides of the edge are tried). Pre-game only; points, rebounds, assists, threes, PRA/P+R/P+A/R+A; the
   caveat (Kalshi's books beat the engine held out) rides every NBA figure.
+  **Injury opportunities** (2026-11-28, `opportunity.py`, `/api/opportunity`, a fold in the quick picker; guards
+  `tests/guards_auto_opportunity.py` OP1-OP3). The owner: who to take advantage of when a receiver or a power forward
+  is out. A SCREEN of what the models already apply, never a new number: NBA, the Matchups engine's shipped
+  teammates-out factor per player (delta_mean, mult; an upper bound -- ESPN's "Out" in production) beside who is out;
+  NFL, Sleeper's projected share of the team's targets (carries) against his own last 6 (3) games with the team
+  (nfl_usage.trailing), on teams where a REGULAR (10% of targets or 20% of carries) has no projection this week --
+  Sleeper drops a man ruled out, so nfl_game_sim.availability (which only sees projected men) never listed him; the
+  first live run found 1 row that way, 40 this way -- or is in that check's doubt list; a regular projected for
+  another team was traded and is no absence. Opposing absences are shown as information with no number. "Check" fills
+  the picker with the player and the prop that moved. DraftKings sets lines after the news: candidates, not an edge.
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece
