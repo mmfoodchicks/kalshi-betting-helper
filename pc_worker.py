@@ -2237,6 +2237,8 @@ def boards_main():
 
 
 if __name__ == "__main__":
+    import pcstamp
+    pcstamp.install()                 # the local date and time on every console line (the owner, 2026-11-28)
     # This process and every child it starts (deep_cache.run_child passes the
     # environment on) is the PC: a builder that plays more games here than the
     # server can afford reads it (nfl_game_sim.deep_n). Set where the worker

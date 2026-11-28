@@ -302,4 +302,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import pcstamp
+    pcstamp.install()                 # the local date and time on every console line (the owner, 2026-11-28)
     main()
