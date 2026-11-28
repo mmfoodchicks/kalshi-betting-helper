@@ -1091,6 +1091,21 @@ data-only `sim-history` branch (which never deploys):
   the card; an entry settles only when every pick is decided and the record counts nothing in review. The record
   (SQL sums, 95% Wilson): outright accuracy (voids not a hit, stated), accuracy on non-void picks, void frequency
   by cause (did not play, tie, pardon, by hand), Vigil's calibration, paper ROI (void refunds are Pick6 credits).
+  **The quick picker** (2026-11-28; `pick6_ledger.quote` / `add_single` / `singles` / `quick_players`, `pick6_nba.py`,
+  `static/pick6quick.js`, guards `tests/guards_auto_pick6_quick.py` P6Q1-P6Q6). The owner: player (who plays that MT
+  date, game not started), prop, line, the sides DraftKings offers (Higher / Lower / both) -> Vigil's modeled chance of
+  each and the call (both: the likelier side, take or pass against the break-even; one: take or fade), then Clear or
+  Save to a daily list that grades itself (NBA off ESPN's box, NFL off Sleeper's -- its snap counts carry the
+  participation rule). The break-even is (1 / all-correct payout)^(1 / picks), default 2 picks at 3x (57.7%), the
+  owner's own kept in his browser. A saved pick is an entry of one pick (`entry_type` "single", no stake, no
+  schedule): graded and counted per pick, left out of the entries' list and the paper ROI (DraftKings' one-pick refund
+  rule is an entry's). Mounted at the top of the NFL tab's Pick 6 view and as a card on the NBA tab. **NBA now has a
+  Pick 6 figure**: `pick6_nba` rebuilds the Matchups engine's published distribution (negative binomial over the
+  committed minutes nodes; `nb_sf_all` / `mixture_sf` copied line for line, P6Q1 holds them equal -- importing
+  nba_matchup in a web worker costs 13 MB) at ANY line, and refuses unless the rebuild reproduces the engine's own
+  rungs within 0.006 (600 random markets: all priced, worst 0.002 off; the 0.1-minute rounding can cross a minutes
+  bin, so both sides of the edge are tried). Pre-game only; points, rebounds, assists, threes, PRA/P+R/P+A/R+A; the
+  caveat (Kalshi's books beat the engine held out) rides every NBA figure.
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece

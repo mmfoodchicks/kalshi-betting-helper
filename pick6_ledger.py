@@ -193,10 +193,12 @@ MODEL_KINDS = {
     "nfl_week_lean": "NFL week board (continuous model): the Pick 6 view's own lean line",
     "mlb_sheet": "the baseball Pick 6 sheet's game sim",
     "lol_board": "the LoL Pick 6 board",
+    "nba_matchup": "the Matchups tab's NBA engine: its published per-player distribution, any line (pick6_nba)",
 }
 # Each pricer's source text opens with these (the migration reads old rows' kinds back from them).
 _KIND_PREFIX = (("nfl_week_hist", "NFL week sim"), ("nfl_week_lean", "NFL Pick 6 board"),
-                ("mlb_sheet", "baseball Pick 6 sheet"), ("lol_board", "LoL Pick 6 board"))
+                ("mlb_sheet", "baseball Pick 6 sheet"), ("lol_board", "LoL Pick 6 board"),
+                ("nba_matchup", "NBA matchup engine"))
 # Shown wherever a week-board probability is (this ledger's NFL picks, its rules; static/app.js's Pick 6
 # view carries the same text, guard P15 holds the two equal). Measured 2026-11-27 against 257 real games,
 # 2025 weeks 1-12 and 2026 weeks 1-5 (research/data/nfl_discrete_alloc_eval.json, moments -> spread ->
@@ -640,7 +642,14 @@ def _lol_prob(game_date, pick, now):
     return None, "Vigil's LoL board has no lean for this player and stat"
 
 
-_PRICERS = {"nfl": _nfl_prob, "mlb": _mlb_prob, "lol": _lol_prob}
+def _nba_prob(game_date, pick, now):
+    """The Matchups tab's NBA engine at the owner's exact line (pick6_nba: its published distribution, rebuilt
+    and checked against the engine's own rungs; pre-game only). Read off the published board -- never a build."""
+    import pick6_nba
+    return pick6_nba.price(game_date, pick, now, _norm)
+
+
+_PRICERS = {"nfl": _nfl_prob, "mlb": _mlb_prob, "lol": _lol_prob, "nba": _nba_prob}
 
 
 def model_prob(sport, game_date, pick, historical=False, now=None):
@@ -733,11 +742,25 @@ def settle(n_picks, results, rows):
 
 
 def _settle_entry(c, entry_id, now):
-    e = c.execute("SELECT n_picks, schedule, stake FROM pick6_entries WHERE id=?", (entry_id,)).fetchone()
+    e = c.execute("SELECT n_picks, schedule, stake, entry_type FROM pick6_entries WHERE id=?", (entry_id,)).fetchone()
     if not e:
         return
     results = [r["result"] for r in c.execute(
         "SELECT result FROM pick6_picks WHERE entry_id=? ORDER BY idx", (entry_id,))]
+    if e["entry_type"] == "single":
+        # a quick pick: no stake and no payout schedule -- DraftKings' refund rule (an entry left with one pick)
+        # is an entry's, not a pick's. Settled once graded; the per-pick record is the only place it counts.
+        r = results[0] if results else "pending"
+        if r in ("pending", "review"):
+            c.execute("""UPDATE pick6_entries SET status='open', n_live=NULL, n_hit=NULL, payout_x=NULL, payout=NULL,
+                         pnl=NULL, credits=0, settled_at=NULL, why=?, refunded=0 WHERE id=?""",
+                      ("waiting for your review" if r == "review" else "to grade after the game", entry_id))
+        else:
+            live = 0 if r in ("void", "tie") else 1
+            c.execute("""UPDATE pick6_entries SET status='settled', n_live=?, n_hit=?, payout_x=NULL, payout=NULL,
+                         pnl=NULL, credits=0, settled_at=?, why=?, refunded=0 WHERE id=?""",
+                      (live, 1 if r == "hit" else 0, int(now), "a quick pick: graded, no stake", entry_id))
+        return
     st, n, k, x, credits, why = settle(e["n_picks"], results, json.loads(e["schedule"]))
     if st == "settled":
         pay = round(e["stake"] * x, 2)
@@ -1514,7 +1537,9 @@ def listing(limit=30, offset=0, ids=None):
         if ids:
             q = c.execute(f"SELECT * FROM pick6_entries WHERE id IN ({','.join('?' * len(ids))})", list(ids))
         else:
-            q = c.execute("SELECT * FROM pick6_entries ORDER BY id DESC LIMIT ? OFFSET ?", (limit, max(0, int(offset))))
+            # the entries only: the quick picker's single picks have their own list (singles)
+            q = c.execute("SELECT * FROM pick6_entries WHERE COALESCE(entry_type, '') != ? ORDER BY id DESC "
+                          "LIMIT ? OFFSET ?", ("single", limit, max(0, int(offset))))
         entries = [dict(r) for r in q]
         if not entries:
             return []
@@ -1527,8 +1552,9 @@ def listing(limit=30, offset=0, ids=None):
                                p_outright, p_tie, model_kind FROM pick6_picks
                                WHERE entry_id IN ({','.join('?' * len(by))}) ORDER BY entry_id, idx""", list(by)):
             p = dict(r)
-            # said beside the figure itself: the week board's More / Less figures are overconfident
-            p["model_caveat"] = WEEK_BOARD_CAVEAT if (p["model_kind"] or "").startswith("nfl_week") else None
+            # said beside the figure itself: the week board's More / Less figures are overconfident, and
+            # Kalshi's books beat the NBA engine on its held-out test
+            p["model_caveat"] = _model_caveat(p["model_kind"])
             ev = json.loads(p.pop("evidence")) if p.get("evidence") else None
             p["evidence"] = _ev_text(ev) if ev else None
             p["decisions"] = list(DECISIONS.get(p["review"] or "", ())) if p["result"] == "review" else []
@@ -1587,12 +1613,15 @@ def record():
         roi = []
         for r in c.execute("""SELECT sport, COUNT(*) n, SUM(stake) st, SUM(payout) pay, SUM(pnl) pnl,
                               SUM(payout > 0) cashed, SUM(credits) cr FROM pick6_entries
-                              WHERE status = 'settled' GROUP BY sport ORDER BY n DESC"""):
+                              WHERE status = 'settled' AND COALESCE(entry_type, '') != 'single'
+                              GROUP BY sport ORDER BY n DESC"""):
             roi.append(_roi_row(r, r["sport"]))
         rt = c.execute("""SELECT COUNT(*) n, SUM(stake) st, SUM(payout) pay, SUM(pnl) pnl, SUM(payout > 0) cashed,
-                          SUM(credits) cr FROM pick6_entries WHERE status = 'settled'""").fetchone()
+                          SUM(credits) cr FROM pick6_entries WHERE status = 'settled'
+                          AND COALESCE(entry_type, '') != 'single'""").fetchone()
         st = {r["status"]: {"n": int(r["n"]), "stake": round(r["st"] or 0, 2)} for r in c.execute(
-            "SELECT status, COUNT(*) n, SUM(stake) st FROM pick6_entries GROUP BY status")}
+            "SELECT status, COUNT(*) n, SUM(stake) st FROM pick6_entries WHERE COALESCE(entry_type, '') != 'single' "
+            "GROUP BY status")}
         rv = {r["review"] or "other": int(r["n"]) for r in c.execute(
             "SELECT review, COUNT(*) n FROM pick6_picks WHERE result = 'review' GROUP BY review")}
         research = []
@@ -1671,3 +1700,238 @@ def meta():
                        for k, v in PARDON.items()},
             "kinds": [{"key": k, "label": v["label"], "sports": list(v["sports"] or []), "req": v["req"]}
                       for k, v in KINDS.items()]}
+
+
+# ---- the quick picker (2026-11-28) ------------------------------------------------------------------------------
+# The owner: "a selector I can put a player in that's playing. Then I select the prop type, receptions, receiving
+# yards etc. Then the over under like 1.5 or 15.5 because some props either give you the choice of higher, lower,
+# or both ... If I select both it tells me out of the 2 which is the best to pick with the modeled % chance of that
+# happening. If it's only higher or lower it just tells me the percentage chance of that happening and if to fade
+# or do it. Then I can either hit clear to clear the entry or save to add entry then it gets put in my daily list
+# and graded afterwards."
+# A saved quick pick is an entry of one pick (entry_type SINGLE, no stake, no payout schedule): the grader, the
+# participation and tie rules and the per-pick record are the entries' own; the entries' list and the paper ROI
+# leave singles out (a single has no stake to return).
+QUICK_SPORTS = ("nfl", "nba")
+SINGLE = "single"
+# The per-pick rate an entry needs to break even is (1 / all-correct payout) ^ (1 / picks): the form's default is
+# a 2-pick entry paying 3x (57.7%); the owner sets his own (the tab keeps it in his browser).
+DEFAULT_BREAKEVEN = round(100 * (1.0 / 3.0) ** 0.5, 1)
+OFFERED = ("both", "more", "less")
+
+
+def _model_caveat(kind):
+    if (kind or "").startswith("nfl_week"):
+        return WEEK_BOARD_CAVEAT
+    if kind == "nba_matchup":
+        import pick6_nba
+        return pick6_nba.CAVEAT
+    return None
+
+
+def _quick_pick(d, need_side, today=None):
+    """The quick picker's form -> (sport, game date, pick) or ValueError naming the first problem."""
+    if not isinstance(d, dict):
+        raise ValueError("send the pick as a JSON object")
+    sport = str(d.get("sport") or "").strip().lower()
+    if sport not in QUICK_SPORTS:
+        raise ValueError("the quick picker covers NFL and NBA (other sports: the entry form below)")
+    try:
+        gd = datetime.date.fromisoformat(str(d.get("game_date") or ""))
+    except ValueError:
+        raise ValueError("game date must be YYYY-MM-DD") from None
+    today = today or _today_et()
+    if gd > today + datetime.timedelta(days=14) or gd < today - datetime.timedelta(days=400):
+        raise ValueError("game date must be within the last 400 days or the next 14")
+    player = _clean_text(d.get("player"), 60, "the player", required=True)
+    stat = str(d.get("stat") or "").strip()
+    stats = SPORTS[sport]["stats"]
+    if stat not in stats:
+        raise ValueError(f"pick a {sport.upper()} prop type")
+    try:
+        line = float(d.get("line"))
+    except (TypeError, ValueError):
+        raise ValueError("the line must be a number (like 1.5 or 15.5)") from None
+    if not (math.isfinite(line) and 0 <= line <= 100000) or abs(line * 100 - round(line * 100)) > 1e-6:
+        raise ValueError("the line must be 0 to 100,000 with at most two decimals")
+    pick = {"player": player, "stat": stat, "stat_label": stats[stat][0], "line": round(line, 2), "kind": "full"}
+    if need_side:
+        side = str(d.get("side") or "").strip().capitalize()
+        if side not in ("More", "Less"):
+            raise ValueError("the side must be More (higher) or Less (lower)")
+        pick["side"] = side
+    return sport, gd, pick
+
+
+def quote(d, now=None, today=None, pricer=None):
+    """Vigil's figure for each side DraftKings offers at the owner's line, and the call: with both sides
+    offered, the likelier side (and whether it clears the break-even); with one, take it or fade it. Saves
+    nothing."""
+    now = now or time.time()
+    today = today or _today_et()
+    sport, gd, base = _quick_pick(d, need_side=False, today=today)
+    offered = str(d.get("offered") or "both").strip().lower()
+    if offered not in OFFERED:
+        raise ValueError("offered must be both, more or less")
+    try:
+        be = float(d.get("breakeven") if d.get("breakeven") not in (None, "") else DEFAULT_BREAKEVEN)
+    except (TypeError, ValueError):
+        raise ValueError("the break-even must be a percent") from None
+    if not (1.0 <= be <= 99.0):
+        raise ValueError("the break-even must be between 1% and 99%")
+    pricer = pricer or model_prob
+    sides = {}
+    for side in ("More", "Less"):
+        if offered != "both" and side.lower() != offered:
+            continue
+        got = pricer(sport, gd.isoformat(), dict(base, side=side), historical=gd < today, now=now)
+        extra = got[2] if len(got) > 2 else {}
+        sides[side] = {"p": got[0], "src": got[1], "model": extra.get("model"),
+                       "p_outright": extra.get("p_outright"), "p_tie": extra.get("p_tie"), "proj": extra.get("proj")}
+    figs = {s: v for s, v in sides.items() if v["p"] is not None}
+    lab = {"More": "Higher", "Less": "Lower"}
+    if not figs:
+        why = next(iter(sides.values()))["src"] if sides else "no side offered"
+        verdict = {"call": "none", "side": None, "p": None, "text": f"No Vigil figure: {why}."}
+    elif offered == "both":
+        best = max(figs, key=lambda s: figs[s]["p"])
+        p = figs[best]["p"]
+        ok = 100 * p >= be
+        verdict = {"call": "take" if ok else "pass", "side": best, "p": p,
+                   "text": (f"{lab[best]} is the better side: {100 * p:.1f}% modeled"
+                            + (f", clearing the {be:g}% a pick needs." if ok else
+                               f", under the {be:g}% a pick needs: neither side is worth it."))}
+    else:
+        s = next(iter(figs))
+        p = figs[s]["p"]
+        ok = 100 * p >= be
+        verdict = {"call": "take" if ok else "fade", "side": s, "p": p,
+                   "text": (f"Take it: {lab[s]} at {100 * p:.1f}% modeled clears the {be:g}% a pick needs." if ok else
+                            f"Fade it: {lab[s]} at {100 * p:.1f}% modeled is under the {be:g}% a pick needs.")}
+    kinds = {v["model"] for v in sides.values() if v.get("model")}
+    return {"sport": sport, "game_date": gd.isoformat(), "player": base["player"], "stat": base["stat"],
+            "stat_label": base["stat_label"], "line": base["line"], "offered": offered, "breakeven": be,
+            "sides": sides, "verdict": verdict,
+            "caveat": next((c for c in (_model_caveat(k) for k in sorted(kinds)) if c), None),
+            "historical": gd < today}
+
+
+def add_single(d, now=None, today=None, pricer=None):
+    """Save one quick pick to the owner's daily list, priced at the moment it is saved (the entries' rule)."""
+    _ensure()
+    now = now or time.time()
+    today = today or _today_et()
+    sport, gd, p = _quick_pick(d, need_side=True, today=today)
+    hist = gd < today
+    with store._lock, store._conn() as c:
+        dup = c.execute("""SELECT e.id FROM pick6_entries e JOIN pick6_picks p ON p.entry_id = e.id
+                           WHERE e.entry_type = ? AND e.sport = ? AND e.game_date = ? AND p.stat = ? AND p.line = ?
+                             AND p.side = ? AND lower(p.player) = lower(?)""",
+                        (SINGLE, sport, gd.isoformat(), p["stat"], p["line"], p["side"], p["player"])).fetchone()
+    if dup:
+        raise ValueError("that pick is already on your list for that day")
+    got = (pricer or model_prob)(sport, gd.isoformat(), p, historical=hist, now=now)
+    extra = got[2] if len(got) > 2 else {}
+    p_model = got[0]
+    with store._lock, store._conn() as c:
+        cur = c.execute("""INSERT INTO pick6_entries (created_at, sport, game_date, entry_type, schedule, stake,
+                           n_picks, historical, status, notes) VALUES (?,?,?,?, '[]', 0, 1, ?, 'open', ?)""",
+                        (int(now), sport, gd.isoformat(), SINGLE, 1 if hist else 0,
+                         _clean_text(d.get("notes"), 200, "notes")))
+        eid = cur.lastrowid
+        c.execute("""INSERT INTO pick6_picks (entry_id, idx, sport, player, stat, stat_label, line, side,
+                     p_model, model_src, kind, p_outright, p_tie, model_kind, result, note)
+                     VALUES (?,0,?,?,?,?,?,?,?,?, 'full', ?,?,?, 'pending', NULL)""",
+                  (eid, sport, p["player"], p["stat"], p["stat_label"], p["line"], p["side"], p_model, got[1],
+                   extra.get("p_outright"), extra.get("p_tie"), extra.get("model") if p_model is not None else None))
+    return entry(eid)
+
+
+def singles(sport=None, days=14, today=None):
+    """The owner's daily list: his quick picks of the last `days` days (and any ahead), newest day first, each
+    day with its tally."""
+    _ensure()
+    today = today or _today_et()
+    since = (today - datetime.timedelta(days=max(0, min(int(days), 120)))).isoformat()
+    q = "SELECT id FROM pick6_entries WHERE entry_type = ? AND game_date >= ?"
+    args = [SINGLE, since]
+    if sport:
+        q += " AND sport = ?"
+        args.append(sport)
+    with store._lock, store._conn() as c:
+        ids = [r["id"] for r in c.execute(q + " ORDER BY game_date DESC, id DESC LIMIT 400", args)]
+    rows = listing(ids=ids) if ids else []
+    rows.sort(key=lambda e: (e["game_date"], e["id"]), reverse=True)
+    days_out = []
+    for e in rows:
+        if not days_out or days_out[-1]["date"] != e["game_date"]:
+            days_out.append({"date": e["game_date"], "picks": [], "hits": 0, "misses": 0, "voids": 0, "open": 0})
+        dd = days_out[-1]
+        for p in e["picks"]:
+            dd["picks"].append(dict(p, entry_id=e["id"], sport=e["sport"], created_at=e["created_at"]))
+            r = p["result"]
+            if r == "hit":
+                dd["hits"] += 1
+            elif r == "miss":
+                dd["misses"] += 1
+            elif r in ("void", "tie"):
+                dd["voids"] += 1
+            else:
+                dd["open"] += 1
+    return {"days": days_out, "breakeven_default": DEFAULT_BREAKEVEN}
+
+
+def quick_players(sport, game_date, now=None):
+    """Who is playing on `game_date` (Mountain time) with a Vigil figure, for the picker's selector:
+    {players: [{name, team, opp, pos, game, start_ts, stats}], why}. Reads the published boards only."""
+    now = now or time.time()
+    if sport == "nba":
+        import pick6_nba
+        rows, why = pick6_nba.players(game_date, _norm, now)
+        return {"players": rows, "why": why}
+    if sport != "nfl":
+        return {"players": [], "why": "the quick picker covers NFL and NBA"}
+    import boardshare
+    import nfl_dfs_sim
+    import nfl_game_sim
+    import nfl_live
+    week = nfl_game_sim.current_week(day=game_date)
+    season = nfl_dfs_sim._season()
+    board, _age = boardshare.get(f"nfl_sim_board_{season}_w{week}_0", _MODEL_MAX_AGE_S)
+    if not board or not board.get("games"):
+        return {"players": [], "why": f"no NFL week-{week} board built in the last 6 h (open the Sim view, or the PC builds it)"}
+    dists, _da = boardshare.get(nfl_dfs_sim.dists_name(season, week), _MODEL_MAX_AGE_S)
+    dd = (dists or {}).get("dists") or {}
+    lean = {}
+    for pr in board.get("props") or []:
+        lean.setdefault(pr.get("player"), set()).add(pr.get("stat"))
+    lab = {"pass yds": "pass_yd", "rush yds": "rush_yd", "rec yds": "rec_yd", "receptions": "rec"}
+    kick = {}
+    try:
+        for g in nfl_live.schedule(week, int(season)) or []:
+            if g.get("home") and g.get("away"):
+                kick[frozenset((nfl_dfs_sim.espn_abbr(g["home"]), nfl_dfs_sim.espn_abbr(g["away"])))] = g
+    except Exception as e:
+        errlog.note("P6Q-schedule", e)
+    out = []
+    for s in board["games"]:
+        for p in s.get("players") or []:
+            sg = kick.get(frozenset((nfl_dfs_sim.espn_abbr(p.get("team") or ""), nfl_dfs_sim.espn_abbr(p.get("opp") or ""))))
+            st_iso = (sg or {}).get("date")
+            if sg and nfl_game_sim._et_day(st_iso) != game_date:
+                continue
+            start_ts = None
+            if st_iso:
+                try:
+                    start_ts = datetime.datetime.fromisoformat(str(st_iso).replace("Z", "+00:00")).timestamp()
+                except ValueError:
+                    start_ts = None
+            if (start_ts and now >= start_ts) or str((sg or {}).get("state") or "") in ("in", "post"):
+                continue
+            stats = sorted(dd.get(p["name"], {}).keys()) or sorted(lab[x] for x in lean.get(p["name"], ()) if x in lab)
+            if not stats:
+                continue
+            out.append({"name": p["name"], "team": p.get("team"), "opp": p.get("opp"), "pos": p.get("pos"),
+                        "game": s.get("label"), "start_ts": start_ts, "stats": {k: None for k in stats}})
+    out.sort(key=lambda r: (r["start_ts"] or 0, r["game"] or "", r["name"]))
+    return {"players": out, "why": None if out else f"no week-{week} game on {game_date} that has not started"}

@@ -1,0 +1,199 @@
+"""Vigil's NBA figure at ANY Pick6 line (2026-11-28; the owner: "where is nba's pick 6").
+
+The Matchups tab's NBA engine (nba_matchup.py) publishes, for every player in the day's games, each market's
+fitted distribution: a negative binomial in his projected minutes, mixed over the committed minutes
+distribution's nodes (`dist.params` -- the adjusted per-minute rate, the minutes, phi and kappa). This module
+rebuilds that survival function from the published parameters and the committed fit's nodes, so a line Kalshi
+does not list (Pick6's 24.5 points, 7.5 rebounds) is priced by the same distribution the tab prices Kalshi's
+rungs with. It never builds: it reads the published board (the index and the game's piece), and refuses, with
+the reason, a player whose game has started (a pre-game figure only), a market the engine does not price, and a
+rebuild that does not reproduce the engine's own published rungs within REPRO_TOL (the minutes are published
+to 0.1, the rate to six significant figures; the nodes are chosen by the minutes' bin).
+
+The two functions below are nba_matchup.nb_sf_all and mixture_sf line for line (guard P6Q1 holds them equal
+on random inputs): importing nba_matchup in a web worker pulls its data modules (13 MB measured) for two
+loops a pick.
+
+Honesty: Kalshi's tight books beat this engine on its held-out 2025-26 test (log loss 0.542 vs 0.556) and
+betting its edges lost 14% (research/reports/nba_matchup.md). CAVEAT is shown beside every figure.
+"""
+import json
+import math
+import os
+
+# the ledger's NBA stat keys -> the engine's market names (nba_matchup.STAT_NAME)
+STAT_MARKET = {"pts": "pts", "reb": "reb", "ast": "ast", "tpm": "fg3m", "pra": "pra", "pr": "pr", "pa": "pa",
+               "ra": "ra"}
+REPRO_TOL = 0.006
+CAVEAT = ("From the Matchups tab's NBA engine. On its held-out 2025-26 test Kalshi's tight books beat it (log loss "
+          "0.542 vs 0.556) and betting its edges lost 14% (research/reports/nba_matchup.md): read it as a second "
+          "opinion, not an edge.")
+_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research", "data", "nba_matchup")
+_P = {}
+
+
+def _params():
+    if not _P:
+        for name in ("params.json", "coefs.json"):
+            with open(os.path.join(_DATA, name)) as fh:
+                _P.update(json.load(fh))
+    return _P
+
+
+def nb_sf_all(mu, phi, kappa, kmax):
+    """[P(Y >= k) for k = 0 .. kmax] for a negative binomial with mean mu and
+    variance phi*mu + kappa*mu^2 (Poisson when that is not above mu)."""
+    mu = max(mu, 1e-9)
+    v = phi * mu + kappa * mu * mu
+    out = [1.0] * (kmax + 1)
+    if v <= mu * (1.0 + 1e-9):
+        pm = math.exp(-mu)
+        cdf = 0.0
+        for k in range(1, kmax + 1):
+            cdf += pm
+            out[k] = max(0.0, 1.0 - cdf)
+            pm *= mu / k
+        return out
+    r = mu * mu / (v - mu)
+    p = r / (r + mu)
+    pm = math.exp(r * math.log(p))
+    cdf = 0.0
+    q = 1.0 - p
+    for k in range(1, kmax + 1):
+        cdf += pm
+        out[k] = max(0.0, 1.0 - cdf)
+        pm *= (k - 1 + r) / k * q
+    return out
+
+
+def mixture_sf(rate, m_hat, nodes, phi, kappa, kmax):
+    """P(stat >= k) mixed over the minutes nodes (equal mass)."""
+    acc = [0.0] * (kmax + 1)
+    for q in nodes:
+        sf = nb_sf_all(rate * m_hat * q, phi, kappa, kmax)
+        for k in range(kmax + 1):
+            acc[k] += sf[k]
+    n = float(len(nodes))
+    out = [a / n for a in acc]
+    for k in range(1, kmax + 1):
+        if out[k] > out[k - 1]:
+            out[k] = out[k - 1]
+    return out
+
+
+def nodes_for(m_hat, P=None):
+    """The committed minutes nodes the engine used at this minutes figure (nba_matchup.min_nodes under the
+    shipped minutes model)."""
+    P = P or _params()
+    key = "min_dist6" if ((P.get("shipped") or {}).get("minutes") or "m1") == "m6" else "min_dist"
+    for b in P[key]:
+        if b["lo"] <= m_hat < b["hi"]:
+            return b["nodes"]
+    return P[key][-1]["nodes"]
+
+
+def _board(game_date):
+    import boardshare
+    import matchups
+    return boardshare.get(matchups.index_name("nba", game_date), None)
+
+
+def players(game_date, norm, now):
+    """[{name, team, opp, pos, game, start_ts, stats: {ledger stat: projected mean}}] for every player on the
+    NBA board of `game_date` (Mountain time) whose game has not started; (rows, why-none)."""
+    import matchups
+    idx, _age = _board(game_date)
+    if not idx or not idx.get("players"):
+        return [], (f"no NBA matchup board for {game_date}: the Matchups tab builds today's and tomorrow's "
+                    "(Mountain time)")
+    inv = {v: k for k, v in STAT_MARKET.items()}
+    games = {str(g.get("game_id")): g for g in idx.get("games") or []}
+    out = []
+    for p in idx["players"]:
+        g = games.get(str(p.get("game_id")))
+        if not g or matchups.game_started(g, now):
+            continue
+        stats = {inv[m["stat"]]: m.get("adjusted_mean") for m in p.get("markets") or [] if m.get("stat") in inv}
+        if not stats:
+            continue
+        out.append({"name": p.get("name"), "team": p.get("team"), "opp": p.get("opp"), "pos": p.get("pos"),
+                    "status": p.get("status"), "game": g.get("label") or f"{p.get('team')} v {p.get('opp')}",
+                    "start_ts": g.get("start_ts"), "stats": stats})
+    out.sort(key=lambda r: (r["start_ts"] or 0, r["game"], -(r["stats"].get("pts") or 0)))
+    return out, (None if out else "every game on that board has started")
+
+
+def price(game_date, pick, now, norm):
+    """(P(this side), source, extras) at the owner's exact line, or (None, why)."""
+    import matchups
+    m = STAT_MARKET.get(pick["stat"])
+    if m is None:
+        return None, ("Vigil's NBA engine prices points, rebounds, assists, threes and the PRA / P+R / P+A / R+A "
+                      "combos only")
+    idx, age = _board(game_date)
+    if not idx or not idx.get("players"):
+        return None, (f"no NBA matchup board for {game_date}: the Matchups tab builds today's and tomorrow's "
+                      "(Mountain time)")
+    nm = norm(pick["player"])
+    rows = [p for p in idx["players"] if norm(p.get("name")) == nm]
+    if not rows:
+        return None, f"the NBA board for {game_date} has no {pick['player']} (check the spelling, or he is not in a game that day)"
+    if len(rows) > 1:
+        return None, f"two players on the {game_date} board match {pick['player']}: not priced"
+    row = rows[0]
+    g = {str(x.get("game_id")): x for x in idx.get("games") or []}.get(str(row.get("game_id")))
+    if not g:
+        return None, "the board has no start time for his game: no pre-game figure"
+    if matchups.game_started(g, now):
+        return None, "his game has started: Vigil gives a pre-game figure only"
+    piece, _pa = matchups.game("nba", game_date, row.get("game_id"))
+    full = [p for p in (piece or {}).get("players") or [] if norm(p.get("name")) == nm]
+    if len(full) != 1:
+        return None, "the board's game detail for him is missing (the next build restores it)"
+    mk = next((x for x in full[0].get("markets") or [] if x.get("stat") == m), None)
+    prm = ((mk or {}).get("dist") or {}).get("params") or {}
+    rate, mins, phi, kappa = prm.get("rate_adj"), prm.get("minutes"), prm.get("phi"), prm.get("kappa")
+    if mk is None or None in (rate, mins, phi, kappa):
+        return None, f"the NBA engine gives him no {pick['stat_label'].lower()} distribution"
+    P = _params()
+    rungs = [ln for ln in mk.get("lines") or [] if isinstance(ln.get("p"), (int, float))]
+    if not rungs:
+        return None, "the board publishes none of this market's own rungs to check the rebuild against: not priced"
+    L = float(pick["line"])
+    kmax = max(int(math.floor(L)) + 2, max(int(ln["k"]) for ln in rungs) + 1)
+    # The minutes are published to 0.1, so a figure within 0.05 of a minutes bin's edge may have been built with
+    # the neighbouring bin's nodes (25 of 2,000 random markets, measured): try both, keep the one that
+    # reproduces the engine's own rungs; the worst rebuild error otherwise was 0.0024 (REPRO_TOL 0.006).
+    best = None
+    for mm in sorted({float(mins), float(mins) - 0.05, float(mins) + 0.0499}):
+        nodes = nodes_for(mm, P)
+        if prm.get("minutes_nodes") and len(nodes) != int(prm["minutes_nodes"]):
+            continue
+        sf_c = mixture_sf(float(rate), float(mins), nodes, float(phi), float(kappa), kmax)
+        err = max(abs(sf_c[int(ln["k"])] - float(ln["p"])) for ln in rungs)
+        if best is None or err < best[0]:
+            best = (err, sf_c)
+    if best is None:
+        return None, "the engine's minutes nodes have changed since the board was built: not priced"
+    sf = best[1]
+    if best[0] > REPRO_TOL:
+        bad = max(rungs, key=lambda ln: abs(sf[int(ln["k"])] - float(ln["p"])))
+        return None, (f"the rebuilt distribution does not reproduce the engine's own {bad['k']}+ figure "
+                      f"({100 * sf[int(bad['k'])]:.1f}% vs {100 * float(bad['p']):.1f}%): not priced")
+    proj = mk.get("adjusted_mean")
+    tag = (f"NBA matchup engine, {game_date}, board {int((age or 0) // 60)} min old, any line"
+           + (f", projected {proj}" if proj is not None else ""))
+    extra = {"model": "nba_matchup", "proj": proj}
+    if abs(L - round(L)) > 1e-9:
+        p_more = sf[int(math.floor(L)) + 1]
+        return (p_more if pick["side"] == "More" else 1.0 - p_more), tag, extra
+    k = int(round(L))
+    more, less = sf[k + 1], 1.0 - sf[k]
+    tie = max(0.0, sf[k] - sf[k + 1])
+    if tie >= 1.0:
+        return None, f"{tag}: every modeled outcome ties this line"
+    side_p = more if pick["side"] == "More" else less
+    cond = side_p / (1.0 - tie)
+    return (cond, (f"{tag}, whole line: More {100 * more:.1f}%, exactly {k} {100 * tie:.1f}% (a tie is void), Less "
+                   f"{100 * less:.1f}%; {pick['side']} {100 * cond:.1f}% if not a tie"),
+            dict(extra, p_outright=round(side_p, 4), p_tie=round(tie, 4)))

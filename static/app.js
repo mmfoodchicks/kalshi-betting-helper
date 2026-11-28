@@ -3154,6 +3154,9 @@ function initNFL() {
       $("nflComboBox").classList.toggle("hidden", s !== "week");
       // The Pick6 paper ledger (static/pick6log.js) sits under the Pick 6 view, for every sport.
       $("p6LedgerBox").classList.toggle("hidden", s !== "pick6");
+      // The quick picker (static/pick6quick.js) sits at the top of the Pick 6 view.
+      $("p6QuickNFL").classList.toggle("hidden", s !== "pick6");
+      if (s === "pick6" && typeof p6qShow === "function") p6qShow($("p6QuickNFL"));
       if (s === "pick6" && typeof p6LedgerShow === "function") p6LedgerShow();
       if (s === "week") { initNFLWeek(); return; }
       if (simViews.includes(s)) { _nflSimView = s; initNFLSim(); return; }
@@ -3630,6 +3633,7 @@ function initNBA() {
     dt.addEventListener("change", () => { _nbaData = null; $("nbaResults").dataset.loaded = ""; loadNBA(0); });
   }
   if (!$("nbaResults").dataset.loaded) { $("nbaResults").dataset.loaded = "1"; loadNBA(0); }
+  if (typeof p6qShow === "function") p6qShow($("p6QuickNBA"));      // the NBA Pick 6 quick picker
 }
 async function loadNBA(attempt) {
   attempt = attempt || 0;

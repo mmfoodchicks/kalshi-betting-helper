@@ -57,7 +57,8 @@ def _asset_version():
     page reload fetches the new UI without needing a server restart."""
     try:
         latest = max(os.path.getmtime(os.path.join(_STATIC_DIR, f))
-                     for f in ("app.js", "matchups.js", "nflview.js", "dfspick.js", "pick6log.js", "style.css",
+                     for f in ("app.js", "matchups.js", "nflview.js", "dfspick.js", "pick6log.js", "pick6quick.js",
+                               "style.css",
                                "sw.js"))
         return str(int(latest))
     except OSError:
@@ -5655,6 +5656,55 @@ def api_pick6_ledger_grade():
         errlog.note("P6L-grade", e)
         return jsonify({"error": f"grading failed: {e}"}), 502
     return jsonify({"graded": n, "busy": n is None})
+
+
+@app.route("/api/pick6/players")
+def api_pick6_players():
+    """The quick picker's selector: who plays on a date (Mountain time) with a Vigil figure, games not started.
+    Reads published boards only."""
+    import pick6_ledger
+    sport = (request.args.get("sport") or "").lower()
+    date = request.args.get("date") or clock.mt_date(time.time()).isoformat()
+    try:
+        return jsonify(pick6_ledger.quick_players(sport, date))
+    except Exception as e:
+        errlog.note("P6Q-players", e, path=f"{sport} {date}")
+        return jsonify({"players": [], "why": f"the player list could not be read ({type(e).__name__})"})
+
+
+@app.route("/api/pick6/quote", methods=["POST"])
+def api_pick6_quote():
+    """Vigil's modeled chance for each side DraftKings offers at the owner's line, and the call. Saves nothing."""
+    import pick6_ledger
+    try:
+        return jsonify(pick6_ledger.quote(request.get_json(force=True, silent=True)))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/pick6/single", methods=["POST"])
+def api_pick6_single():
+    """Save one quick pick to the owner's daily list (graded off the box score like an entry's picks)."""
+    import pick6_ledger
+    try:
+        return jsonify(pick6_ledger.add_single(request.get_json(force=True, silent=True))), 201
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/pick6/singles")
+def api_pick6_singles():
+    import pick6_ledger
+    sport = (request.args.get("sport") or "").lower() or None
+    try:
+        days = int(request.args.get("days", 14))
+    except ValueError:
+        return jsonify({"error": "bad days"}), 400
+    try:
+        return jsonify(pick6_ledger.singles(sport=sport, days=days))
+    except Exception as e:
+        errlog.note("P6Q-list", e)
+        return jsonify({"error": f"the list could not be read: {e}"}), 502
 
 
 @app.route("/api/pick6/ledger/<int:entry_id>", methods=["DELETE"])

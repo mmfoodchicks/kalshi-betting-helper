@@ -396,7 +396,10 @@ def run(ck):
         m_line = L.model_prob("nfl", "2026-11-29", pk(line=79.5))
         m_hist = L.model_prob("nfl", "2026-11-20", pk(), historical=True)
         m_stat = L.model_prob("nfl", "2026-11-29", pk(stat="pass_td"))
+        # NBA has a model since 2026-11-28 (pick6_nba, guards_auto_pick6_quick): with no board it says so
         m_nba = L.model_prob("nba", "2026-11-29", pk(stat="pts"))
+        m_nhl = L.model_prob("nhl", "2026-11-29", pk(stat="custom"))
+        m_none = L.model_prob("wnba", "2026-11-29", pk(stat="pts"))
         xs = [60.2, 74.5, 74.6, 80.0, 91.3, 70.0, 75.1, 74.4]
         pieces["dists"] = ({"n": len(xs), "dists": {"Ja'Marr Chase": {
             "rec_yd": nfl_dfs_sim.stat_hist(xs), "rush_rec_yd": nfl_dfs_sim.stat_hist([x + 3 for x in xs])}}}, 300)
@@ -413,8 +416,9 @@ def run(ck):
        "its game date, a stat it does not price, or a sport with no Pick 6 model",
        m_same[0] == 0.61 and "week 13" in m_same[1] and m_other[0] == 0.39 and m_line[0] is None
        and "74.5 only" in m_line[1] and m_hist == (None, "saved after its game date: no pre-game figure")
-       and m_stat[0] is None and m_nba[0] is None and "no NBA Pick 6 model" in m_nba[1],
-       str([m_same, m_other, m_line, m_stat, m_nba]))
+       and m_stat[0] is None and m_nba[0] is None and "no NBA matchup board" in m_nba[1]
+       and m_none[0] is None and "no WNBA Pick 6 model" in m_none[1] and m_nhl[0] is None,
+       str([m_same, m_other, m_line, m_stat, m_nba, m_none]))
     ck("P8a with the week sim's histograms ANY half-point line is priced exactly (79.5: 2 of 8 worlds over; the Less "
        "side at 74.5: 4 of 8 at or under), the yardage sums too (rush + rec at 77.5) -- each a figure, its source "
        "and its model kind (no outright or tie: a half-point line has none) -- and a stat the sim gives him none "
@@ -969,7 +973,7 @@ def _run_v4(ck):
        lean[0] == 0.61 and lean[2] == {"model": "nfl_week_lean"}
        and half[0] == round(nfl_dfs_sim.hist_over(h, len(xs), 79.5), 4) and half[2]["model"] == "nfl_week_hist"
        and whole[0] == round(mt["more"] / (1 - mt["tie"]), 4) and whole[2]["model"] == "nfl_week_hist"
-       and set(L.MODEL_KINDS) == {"nfl_week_hist", "nfl_week_lean", "mlb_sheet", "lol_board"}
+       and set(L.MODEL_KINDS) == {"nfl_week_hist", "nfl_week_lean", "mlb_sheet", "lol_board", "nba_matchup"}
        and all(k in L.MODEL_KINDS for k, _ in L._KIND_PREFIX)
        and '{"model": "mlb_sheet"}' in inspect.getsource(L._mlb_prob)
        and '{"model": "lol_board"}' in inspect.getsource(L._lol_prob),

@@ -1,0 +1,223 @@
+// The Pick 6 quick picker (2026-11-28; pick6_ledger.quote / add_single / singles, pick6_nba.py). The owner: pick a
+// player who is playing, the prop, the line, whether DraftKings offers Higher, Lower or both; Vigil gives the
+// modeled chance of each side offered and the call (the likelier side, or take / fade against the break-even a
+// pick needs); Clear, or Save to the daily list, which grades itself off the box score. Mounted wherever a
+// <div class="p6q" data-sport="nfl|nba"> sits (the NFL tab's Pick 6 view, the NBA tab). No inline handlers;
+// every string escaped.
+const _p6q = {};          // per mount id: state
+
+function _p6qEsc(x) {
+  return String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function _p6qToday() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(new Date()); }
+function _p6qPct(p) { return p == null ? "-" : `${(Math.round(p * 1000) / 10).toFixed(1)}%`; }
+function _p6qWhen(ts) {
+  if (!ts) return "";
+  return new Date(ts * 1000).toLocaleString("en-US", { timeZone: "America/Denver", weekday: "short", hour: "numeric", minute: "2-digit" }) + " MT";
+}
+const _P6Q_LAB = { More: "Higher", Less: "Lower" };
+const _P6Q_BE_KEY = "p6q_breakeven";
+function _p6qBE() {
+  try { const v = parseFloat(localStorage.getItem(_P6Q_BE_KEY)); return isFinite(v) && v >= 1 && v <= 99 ? v : null; } catch (e) { return null; }
+}
+
+// Opens (or refreshes) one mount.
+function p6qShow(el) {
+  if (!el) return;
+  const id = el.id;
+  if (!_p6q[id]) {
+    _p6q[id] = { sport: el.dataset.sport || "nfl", canSwitch: el.dataset.switch === "1", date: _p6qToday(),
+      players: [], why: null, player: "", stat: "", line: "", offered: "both", be: _p6qBE(),
+      quote: null, msg: "", bad: false, days: [], stats: [], beDefault: 57.7, busy: false };
+    el.addEventListener("click", (ev) => _p6qClick(id, ev));
+    el.addEventListener("change", (ev) => _p6qChange(id, ev));
+    el.addEventListener("input", (ev) => _p6qInput(id, ev));
+  }
+  _p6qDraw(id);
+  _p6qLoadMeta(id);
+  _p6qLoadPlayers(id);
+  _p6qLoadList(id);
+}
+
+async function _p6qGet(url) {
+  try { const r = await fetch(url); return await r.json(); } catch (e) { return { error: "unavailable" }; }
+}
+async function _p6qPost(url, body) {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+    if (!r.ok && !d.error) d.error = `HTTP ${r.status}`;
+    return d;
+  } catch (e) { return { error: "unavailable" }; }
+}
+
+async function _p6qLoadMeta(id) {
+  const s = _p6q[id];
+  if (s.stats.length) return;
+  const d = await _p6qGet("/api/pick6/ledger?limit=1");
+  const sp = (d.sports || []).find((x) => x.key === s.sport);
+  s.allStats = {};
+  for (const x of d.sports || []) s.allStats[x.key] = x.stats || [];
+  s.stats = sp ? sp.stats : [];
+  _p6qDraw(id);
+}
+async function _p6qLoadPlayers(id) {
+  const s = _p6q[id];
+  s.players = []; s.why = "loading who is playing...";
+  _p6qDraw(id);
+  const d = await _p6qGet(`/api/pick6/players?sport=${encodeURIComponent(s.sport)}&date=${encodeURIComponent(s.date)}`);
+  s.players = d.players || [];
+  s.why = d.error || d.why || null;
+  _p6qDraw(id);
+}
+async function _p6qLoadList(id) {
+  const s = _p6q[id];
+  const d = await _p6qGet(`/api/pick6/singles?sport=${encodeURIComponent(s.sport)}&days=14`);
+  s.days = d.days || [];
+  if (d.breakeven_default) s.beDefault = d.breakeven_default;
+  _p6qDraw(id);
+}
+
+function _p6qPlayer(s) {
+  const n = (s.player || "").trim().toLowerCase();
+  return s.players.find((p) => (p.name || "").toLowerCase() === n) || null;
+}
+function _p6qStatsFor(s) {
+  const p = _p6qPlayer(s);
+  const all = (s.allStats && s.allStats[s.sport]) || s.stats || [];
+  if (!p || !p.stats) return all.map((x) => Object.assign({ priced: null }, x));
+  return all.map((x) => Object.assign({ priced: Object.prototype.hasOwnProperty.call(p.stats, x.key) }, x));
+}
+
+function _p6qForm(id, s) {
+  const opts = s.players.map((p) => `<option value="${_p6qEsc(p.name)}">${_p6qEsc(p.pos || "")} ${_p6qEsc(p.team || "")} v ${_p6qEsc(p.opp || "")} · ${_p6qEsc(p.game || "")}${p.start_ts ? " · " + _p6qEsc(_p6qWhen(p.start_ts)) : ""}</option>`).join("");
+  const stats = _p6qStatsFor(s);
+  const statOpts = [`<option value="">prop type</option>`].concat(stats.map((x) =>
+    `<option value="${_p6qEsc(x.key)}"${x.key === s.stat ? " selected" : ""}>${_p6qEsc(x.label)}${x.priced === false ? " (no Vigil figure)" : ""}</option>`)).join("");
+  const off = [["both", "Both offered"], ["more", "Higher only"], ["less", "Lower only"]].map(([k, l]) =>
+    `<option value="${k}"${s.offered === k ? " selected" : ""}>${l}</option>`).join("");
+  const sportSel = s.canSwitch ? `<select data-p6q="sport" aria-label="sport">${["nfl", "nba"].map((k) =>
+    `<option value="${k}"${s.sport === k ? " selected" : ""}>${k.toUpperCase()}</option>`).join("")}</select>` : "";
+  return `<div class="p6q-form">
+    ${sportSel}
+    <input type="date" data-p6q="date" value="${_p6qEsc(s.date)}" aria-label="game date"/>
+    <input list="${id}-pl" data-p6q="player" value="${_p6qEsc(s.player)}" placeholder="player (type to search)" aria-label="player" autocomplete="off"/>
+    <datalist id="${id}-pl">${opts}</datalist>
+    <select data-p6q="stat" aria-label="prop type">${statOpts}</select>
+    <input type="number" step="0.5" min="0" inputmode="decimal" data-p6q="line" value="${_p6qEsc(s.line)}" placeholder="line, e.g. 15.5" aria-label="line"/>
+    <select data-p6q="offered" aria-label="sides offered">${off}</select>
+    <label class="small p6q-be">pick needs <input type="number" step="0.1" min="1" max="99" data-p6q="be" value="${_p6qEsc(s.be == null ? s.beDefault : s.be)}" aria-label="break-even percent"/>%</label>
+    <button type="button" class="primary" data-p6qact="check"${s.busy ? " disabled" : ""}>Check</button>
+    <button type="button" data-p6qact="clear">Clear</button>
+  </div>
+  <div class="small p6q-hint">${s.why ? _p6qEsc(s.why) : `${s.players.length} players with a Vigil figure on ${_p6qEsc(s.date)} (games not yet started). Anyone can be typed: a player Vigil does not price is saved without a figure and still graded.`}
+    The break-even is the chance each pick needs: (1 / the all-correct payout)^(1 / picks), e.g. 2 picks paying 3x needs 57.7%.</div>`;
+}
+
+function _p6qResult(id, s) {
+  const q = s.quote;
+  if (!q) return "";
+  const v = q.verdict || {};
+  const cls = v.call === "take" ? "pos" : (v.call === "fade" || v.call === "pass") ? "neg" : "";
+  const sideRows = ["More", "Less"].filter((k) => q.sides[k]).map((k) => {
+    const x = q.sides[k];
+    const tie = x.p_tie != null ? ` <span class="small">(exactly the line: ${_p6qPct(x.p_tie)}, a void; ${_p6qEsc(_P6Q_LAB[k])} outright ${_p6qPct(x.p_outright)})</span>` : "";
+    const best = v.side === k && v.call === "take" ? " p6q-best" : "";     // green means "take" only
+    return `<div class="p6q-side${best}"><b>${_p6qEsc(_P6Q_LAB[k])} ${_p6qEsc(q.line)}</b> <span class="p6q-p">${_p6qPct(x.p)}</span>${tie}
+      <button type="button" class="${v.side === k && v.call === "take" ? "primary" : ""}" data-p6qact="save" data-side="${k}">Save ${_p6qEsc(_P6Q_LAB[k])}</button></div>`;
+  }).join("");
+  const src = Object.values(q.sides).map((x) => x.src).filter(Boolean)[0] || "";
+  return `<div class="p6q-result">
+    <div class="p6q-head">${_p6qEsc(q.player)} · ${_p6qEsc(q.stat_label)}${q.historical ? " · <i>a past date: no pre-game figure</i>" : ""}</div>
+    ${sideRows}
+    <div class="p6q-call ${cls}">${_p6qEsc(v.text || "")}</div>
+    <div class="small" style="color:var(--muted)">${_p6qEsc(src)}</div>
+    ${q.caveat ? `<div class="small p6q-caveat">${_p6qEsc(q.caveat)}</div>` : ""}
+  </div>`;
+}
+
+function _p6qChip(p) {
+  const r = p.result || "pending";
+  const t = { hit: "✓ hit", miss: "✗ miss", void: "void", tie: "tie (void)", review: "needs your review", pending: "pending" }[r] || r;
+  return `<span class="p6q-chip p6q-${_p6qEsc(r)}">${_p6qEsc(t)}</span>`;
+}
+function _p6qList(id, s) {
+  if (!s.days.length) return `<div class="small" style="color:var(--muted);margin-top:8px">Your daily list is empty: saved picks show here and grade themselves after the game (NBA off ESPN's box score, NFL off Sleeper's official weekly box).</div>`;
+  return `<h3 class="p6q-h3">Your daily list</h3>` + s.days.map((d) => {
+    const tally = `${d.hits} hit · ${d.misses} miss${d.voids ? ` · ${d.voids} void` : ""}${d.open ? ` · ${d.open} open` : ""}`;
+    const rows = d.picks.map((p) => `<div class="p6q-row">
+        <span class="p6q-who">${_p6qEsc(p.player)} <span class="small">${_p6qEsc(p.stat_label)}</span></span>
+        <span class="p6q-pick">${_p6qEsc(_P6Q_LAB[p.side] || p.side)} ${_p6qEsc(p.line)}</span>
+        <span class="p6q-vig" title="${_p6qEsc(p.model_src || "")}">${p.p_model == null ? "no figure" : _p6qPct(p.p_model)}</span>
+        ${_p6qChip(p)}${p.actual != null ? ` <span class="small">actual ${_p6qEsc(p.actual)}</span>` : ""}
+        ${p.result === "pending" ? `<button type="button" class="p6q-del" data-p6qact="del" data-entry="${Number(p.entry_id)}" aria-label="remove">×</button>` : ""}
+      </div>`).join("");
+    return `<div class="p6q-day"><div class="p6q-dayhead"><b>${_p6qEsc(d.date)}</b> <span class="small">${_p6qEsc(tally)}</span></div>${rows}</div>`;
+  }).join("") + `<div class="small" style="color:var(--muted)">A pick in review needs your answer in the ledger below the NFL tab's Pick 6 view (it carries the evidence). The record there counts these picks too.</div>`;
+}
+
+function _p6qDraw(id) {
+  const el = document.getElementById(id), s = _p6q[id];
+  if (!el || !s) return;
+  // keep focus and caret on the field being typed in
+  const act = document.activeElement, key = act && el.contains(act) ? act.getAttribute("data-p6q") : null;
+  const pos = key && act.selectionStart != null ? act.selectionStart : null;
+  el.innerHTML = `<h2>🎯 Pick 6 quick picker</h2>${_p6qForm(id, s)}
+    ${s.msg ? `<div class="small p6q-msg${s.bad ? " neg" : ""}">${_p6qEsc(s.msg)}</div>` : ""}
+    ${_p6qResult(id, s)}${_p6qList(id, s)}`;
+  if (key) {
+    const f = el.querySelector(`[data-p6q="${key}"]`);
+    if (f) { f.focus(); if (pos != null && f.setSelectionRange && f.type !== "number" && f.type !== "date") { try { f.setSelectionRange(pos, pos); } catch (e) { /* not a text field */ } } }
+  }
+}
+
+function _p6qInput(id, ev) {
+  const s = _p6q[id], k = ev.target.getAttribute("data-p6q");
+  if (!k) return;
+  if (k === "player") { s.player = ev.target.value; s.quote = null; }
+  else if (k === "line") { s.line = ev.target.value; s.quote = null; }
+  else if (k === "be") {
+    const v = parseFloat(ev.target.value);
+    if (isFinite(v) && v >= 1 && v <= 99) { s.be = v; try { localStorage.setItem(_P6Q_BE_KEY, String(v)); } catch (e) { /* private window */ } }
+    return;
+  }
+}
+function _p6qChange(id, ev) {
+  const s = _p6q[id], k = ev.target.getAttribute("data-p6q");
+  if (!k) return;
+  if (k === "sport") { s.sport = ev.target.value; s.player = ""; s.stat = ""; s.quote = null; s.stats = (s.allStats || {})[s.sport] || []; _p6qLoadPlayers(id); _p6qLoadList(id); return; }
+  if (k === "date") { s.date = ev.target.value || _p6qToday(); s.quote = null; _p6qLoadPlayers(id); return; }
+  if (k === "player") { s.player = ev.target.value; s.quote = null; _p6qDraw(id); return; }
+  if (k === "stat") { s.stat = ev.target.value; s.quote = null; _p6qDraw(id); return; }
+  if (k === "offered") { s.offered = ev.target.value; s.quote = null; _p6qDraw(id); return; }
+}
+function _p6qBody(s, extra) {
+  return Object.assign({ sport: s.sport, game_date: s.date, player: (s.player || "").trim(), stat: s.stat, line: s.line,
+    offered: s.offered, breakeven: s.be == null ? s.beDefault : s.be }, extra || {});
+}
+async function _p6qClick(id, ev) {
+  const b = ev.target.closest("[data-p6qact]");
+  if (!b) return;
+  const s = _p6q[id], act = b.getAttribute("data-p6qact");
+  if (act === "clear") { s.player = ""; s.stat = ""; s.line = ""; s.offered = "both"; s.quote = null; s.msg = ""; _p6qDraw(id); return; }
+  if (act === "check") {
+    s.busy = true; s.msg = ""; _p6qDraw(id);
+    const d = await _p6qPost("/api/pick6/quote", _p6qBody(s));
+    s.busy = false;
+    if (d.error) { s.msg = d.error; s.bad = true; s.quote = null; } else { s.quote = d; s.bad = false; }
+    _p6qDraw(id); return;
+  }
+  if (act === "save") {
+    const d = await _p6qPost("/api/pick6/single", _p6qBody(s, { side: b.getAttribute("data-side") }));
+    if (d.error) { s.msg = d.error; s.bad = true; _p6qDraw(id); return; }
+    s.msg = "Saved: " + s.player + " " + _P6Q_LAB[b.getAttribute("data-side")] + " " + s.line + "."; s.bad = false;   // escaped where drawn
+    s.player = ""; s.line = ""; s.quote = null;
+    _p6qLoadList(id); return;
+  }
+  if (act === "del") {
+    const eid = Number(b.getAttribute("data-entry"));
+    if (!eid || !confirm("Remove this pick from your list?")) return;
+    try { await fetch(`/api/pick6/ledger/${eid}`, { method: "DELETE" }); } catch (e) { /* the list reload says */ }
+    _p6qLoadList(id);
+  }
+}
