@@ -1105,7 +1105,12 @@ data-only `sim-history` branch (which never deploys):
   nba_matchup in a web worker costs 13 MB) at ANY line, and refuses unless the rebuild reproduces the engine's own
   rungs within 0.006 (600 random markets: all priced, worst 0.002 off; the 0.1-minute rounding can cross a minutes
   bin, so both sides of the edge are tried). Pre-game only; points, rebounds, assists, threes, PRA/P+R/P+A/R+A; the
-  caveat (Kalshi's books beat the engine held out) rides every NBA figure.
+  caveat (Kalshi's books beat the engine held out) rides every NBA figure. **His record at the line** (the owner's
+  "proven" stat, `pick6_ledger.proven`, guard P6Q7): over / exactly / under in his games this season and his last 5,
+  shown beside the figure and never in it. NBA: the engine now publishes each market's `season_values` in the game
+  PIECES (never the index); NFL: each completed week's Sleeper box (the grader's own source, participation rule
+  applied) kept once in the deep store (`p6_nfllog_<season>_wNN`) by the hourly tick (`warm_nfl_log`, 3 weeks a pass),
+  never fetched on the owner's click. Live check: 11 weeks in 3.8 s; Chase 74.5 receiving yards over in 6 of 10.
   **Injury opportunities** (2026-11-28, `opportunity.py`, `/api/opportunity`, a fold in the quick picker; guards
   `tests/guards_auto_opportunity.py` OP1-OP3). The owner: who to take advantage of when a receiver or a power forward
   is out. A SCREEN of what the models already apply, never a new number: NBA, the Matchups engine's shipped

@@ -146,6 +146,7 @@ function _p6qResult(id, s) {
     <div class="p6q-head">${_p6qEsc(q.player)} · ${_p6qEsc(q.stat_label)}${q.historical ? " · <i>a past date: no pre-game figure</i>" : ""}</div>
     ${sideRows}
     <div class="p6q-call ${cls}">${_p6qEsc(v.text || "")}</div>
+    ${_p6qRecord(q)}
     <div class="small" style="color:var(--muted)">${_p6qEsc(src)}</div>
     ${q.caveat ? `<div class="small p6q-caveat">${_p6qEsc(q.caveat)}</div>` : ""}
   </div>`;
@@ -184,6 +185,17 @@ function _p6qOpp(id, s) {
   return head + `<div class="small p6q-hint">${_p6qEsc(o.source || "")}</div>`
     + (o.caveat ? `<div class="small p6q-caveat">${_p6qEsc(o.caveat)}</div>` : "")
     + (rows || `<div class="small p6q-hint">${_p6qEsc(o.why || "nothing to list")}</div>`);
+}
+
+// His own record at this line this season (the owner's "proven" stat): information beside the figure, never in it.
+function _p6qRecord(q) {
+  const r = q.record || {};
+  if (!r.n) return `<div class="small p6q-rec">His record at ${_p6qEsc(q.line)}: ${_p6qEsc(r.why || "no games yet")}</div>`;
+  const pct = (k) => Math.round(100 * k / r.n);
+  const parts = [`Higher in <b>${Number(r.over)} of ${Number(r.n)}</b> (${pct(r.over)}%)`, `Lower in <b>${Number(r.under)} of ${Number(r.n)}</b> (${pct(r.under)}%)`];
+  if (r.at) parts.push(`exactly ${_p6qEsc(q.line)} in ${Number(r.at)}`);
+  const last = (r.recent || []).map((x) => _p6qEsc(x)).join(", ");
+  return `<div class="small p6q-rec">His record at ${_p6qEsc(q.line)} this season: ${parts.join(" · ")}${last ? ` · last ${(r.recent || []).length}: ${last}` : ""}${r.why ? ` <span class="p6q-muted">(${_p6qEsc(r.why)})</span>` : ""}</div>`;
 }
 
 function _p6qChip(p) {

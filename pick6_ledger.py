@@ -1390,6 +1390,10 @@ def tick():
     if not _grade_lock.acquire(blocking=False):
         return 0
     try:
+        try:
+            warm_nfl_log()                    # the quick picker's NFL record: completed weeks, once each
+        except Exception as e:
+            errlog.note("P6Q-nfllog", e)
         return grade_due(now=now)
     finally:
         _grade_lock.release()
@@ -1809,7 +1813,13 @@ def quote(d, now=None, today=None, pricer=None):
                    "text": (f"Take it: {lab[s]} at {100 * p:.1f}% modeled clears the {be:g}% a pick needs." if ok else
                             f"Fade it: {lab[s]} at {100 * p:.1f}% modeled is under the {be:g}% a pick needs.")}
     kinds = {v["model"] for v in sides.values() if v.get("model")}
+    try:
+        record = proven(sport, gd.isoformat(), base)
+    except Exception as e:
+        errlog.note("P6Q-proven", e, path=f"{sport} {base['stat']}")
+        record = {"n": 0, "why": "his record could not be read"}
     return {"sport": sport, "game_date": gd.isoformat(), "player": base["player"], "stat": base["stat"],
+            "record": record,
             "stat_label": base["stat_label"], "line": base["line"], "offered": offered, "breakeven": be,
             "sides": sides, "verdict": verdict,
             "caveat": next((c for c in (_model_caveat(k) for k in sorted(kinds)) if c), None),
@@ -1935,3 +1945,105 @@ def quick_players(sport, game_date, now=None):
                         "game": s.get("label"), "start_ts": start_ts, "stats": {k: None for k in stats}})
     out.sort(key=lambda r: (r["start_ts"] or 0, r["game"] or "", r["name"]))
     return {"players": out, "why": None if out else f"no week-{week} game on {game_date} that has not started"}
+
+
+# ---- his own record at the line (2026-11-28) ---------------------------------------------------------------------
+# The owner: "show the 'proven' stat for each one I put in there, I know logistically and realistically that stat
+# doesnt matter but for me I would like to see if I am putting in one that they have done every game or almost
+# never." Information beside Vigil's figure, never in it. NBA: the Matchups board's own season values
+# (pick6_nba.season_values). NFL: each COMPLETED regular-season week's Sleeper box -- the grader's own source --
+# kept once per week in the deep store by the hourly tick (warm_nfl_log), never fetched on the owner's click.
+NFL_LOG_KEY = "p6_nfllog_{season}_w{week:02d}"
+NFL_LOG_FIELDS = tuple(sorted({f for v in _NFL.values() for f in v[2]}))
+NFL_LOG_PER_TICK = 3                  # weeks fetched a pass (eleven to fill a season from nothing: four passes)
+
+
+def nfl_week_log(rows):
+    """{norm name: [team, {field: value}]} for every QB / RB / WR / TE of a week who met the participation rule
+    (nfl_participation: a snap, or any recorded stat) -- a game he sat out is not a game of his record."""
+    out = {}
+    for r in rows or []:
+        pl = r.get("player") or {}
+        st = r.get("stats") or {}
+        pos = pl.get("position")
+        if pos not in ("QB", "RB", "WR", "TE"):
+            continue
+        nm = _norm(f"{pl.get('first_name', '')} {pl.get('last_name', '')}")
+        if not nm or nfl_participation(st, pos)[0] != "met":
+            continue
+        out[nm] = [r.get("team"), {f: float(st.get(f) or 0) for f in NFL_LOG_FIELDS}]
+    return out
+
+
+def warm_nfl_log(today=None, limit=NFL_LOG_PER_TICK, fetch=None):
+    """Keep each completed regular-season week's box once (a week before the current one is final: Monday night
+    is in its week, and the week turns on Tuesday). Returns how many weeks it stored."""
+    import deep_cache
+    import dfslog
+    import nfl_game_sim
+    import racing
+    fetch = fetch or racing._get_json
+    today = today or _today_et()
+    season = int(nfl_game_sim._season())
+    cur = nfl_game_sim.current_week(day=today.isoformat())
+    done = 0
+    for wk in range(1, int(cur)):
+        key = NFL_LOG_KEY.format(season=season, week=wk)
+        if deep_cache.load(key)[0] is not None:
+            continue
+        if done >= limit:
+            break
+        url = dfslog._SLEEPER_STATS.format(season=season, week=wk) + "".join(
+            f"&position[]={p}" for p in ("QB", "RB", "WR", "TE"))
+        try:
+            rows = fetch(url)
+        except Exception as e:
+            errlog.note("P6Q-nfllog", e, path=f"{season} w{wk}")
+            break
+        if rows:
+            deep_cache.save(key, nfl_week_log(rows))
+            done += 1
+    return done
+
+
+def _nfl_season_values(game_date, pick):
+    """(his values of the pick's stat in each completed week he played, oldest first, or None, why none)."""
+    import deep_cache
+    import nfl_game_sim
+    fields = _NFL[pick["stat"]][2] if pick.get("stat") in _NFL else None
+    if not fields:
+        return None, "no record for this prop"
+    season = int(nfl_game_sim._season())
+    week = int(nfl_game_sim.current_week(day=game_date))
+    nm = _norm(pick["player"])
+    vals, missing = [], 0
+    for wk in range(1, week):
+        log = deep_cache.load(NFL_LOG_KEY.format(season=season, week=wk))[0]
+        if log is None:
+            missing += 1
+            continue
+        row = log.get(nm)
+        if row:
+            vals.append(sum(float(row[1].get(f) or 0) for f in fields))
+    if missing:
+        return (vals or None), f"{missing} past week{'s' if missing != 1 else ''} not read yet (filled hourly)"
+    return vals, None
+
+
+def proven(sport, game_date, pick):
+    """His own record at this line this season: {n, over, at, under, recent (last 5, oldest first), why}. Shown
+    beside the figure; nothing reads it into one."""
+    if sport == "nba":
+        import pick6_nba
+        vals, why = pick6_nba.season_values(game_date, pick, _norm)
+    elif sport == "nfl":
+        vals, why = _nfl_season_values(game_date, pick)
+    else:
+        return {"n": 0, "why": "no record for this sport"}
+    if not vals:
+        return {"n": 0, "why": why or "no games this season yet"}
+    L = float(pick["line"])
+    over = sum(1 for v in vals if v > L)
+    at = sum(1 for v in vals if v == L)
+    return {"n": len(vals), "over": over, "at": at, "under": len(vals) - over - at,
+            "recent": [round(v, 1) for v in vals[-5:]], "why": why}

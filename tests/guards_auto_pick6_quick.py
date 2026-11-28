@@ -217,6 +217,81 @@ def run(ck):
        r1.status_code == 400 and "NFL and NBA" in (r1.get_json() or {}).get("error", "") and r2.status_code == 200
        and 'id="p6QuickNFL"' in html and 'id="p6QuickNBA"' in html and "/static/pick6quick.js" in html
        and not raw and not re.search(r"\son[a-z]+=", js), str(raw[:5]))
+    _proven_checks(ck)
+
+
+def _proven_checks(ck):
+    """P6Q7: his own record at the line (the owner's "proven" stat), beside the figure and never in it."""
+    import datetime
+    import boardshare
+    import deep_cache
+    import matchups
+    import nba_matchup as N
+    import nfl_game_sim
+    import pick6_ledger as L
+    P = N.params()
+    now = time.time()
+    idx, piece, _sf = _nba_board(N, P, now + 3600)
+    piece["players"][0]["markets"][0]["season_values"] = [20, 25, 30, 24, 26, 18]
+    store_ = {"matchups_nba_2026-11-28": (idx, 60.0), "matchups_nba_2026-11-28_g401": (piece, 60.0)}
+    saved_get = boardshare.get
+    boardshare.get = lambda name, max_age=None: store_.get(name, (None, None))
+    try:
+        pk = {"player": "Jalen Brunson", "stat": "pts", "stat_label": "Points", "line": 24.5, "kind": "full"}
+        half = L.proven("nba", "2026-11-28", pk)
+        whole = L.proven("nba", "2026-11-28", dict(pk, line=25.0))
+        piece["players"][0]["markets"][0].pop("season_values")
+        old_board = L.proven("nba", "2026-11-28", pk)
+    finally:
+        boardshare.get = saved_get
+    # NFL: the hourly tick keeps each completed week once, from the grader's own Sleeper source
+    mem = {}
+
+    def row(first, last, pos, team, **st):
+        return {"team": team, "player": {"first_name": first, "last_name": last, "position": pos}, "stats": st}
+    weeks = {1: [row("Ja'Marr", "Chase", "WR", "CIN", rec=7, rec_yd=88, off_snp=60),
+                 row("Sat", "Out", "WR", "CIN", gp=0), row("Kick", "Er", "K", "CIN", fgm=2, off_snp=0, st_snp=9)],
+             2: [row("Ja'Marr", "Chase", "WR", "CIN", rec=3, rec_yd=41, off_snp=58)],
+             3: [row("Ja'Marr", "Chase", "WR", "CIN", rec=9, rec_yd=120, off_snp=61)]}
+    calls = []
+
+    def fetch(url):
+        wk = int(url.split("/")[-1].split("?")[0])
+        calls.append(wk)
+        return weeks[wk]
+    saved = (deep_cache.load, deep_cache.save, nfl_game_sim.current_week, nfl_game_sim._season)
+    deep_cache.load = lambda key, max_age=None: (mem.get(key), 0.0 if key in mem else None)
+    deep_cache.save = lambda key, payload: mem.__setitem__(key, payload)
+    nfl_game_sim.current_week = lambda preseason=False, day=None: 4
+    nfl_game_sim._season = lambda: "2026"
+    try:
+        n1 = L.warm_nfl_log(today=datetime.date(2026, 10, 1), limit=2, fetch=fetch)
+        part = L.proven("nfl", "2026-10-04", {"player": "JaMarr Chase", "stat": "rec_yd", "line": 59.5})
+        n2 = L.warm_nfl_log(today=datetime.date(2026, 10, 1), limit=2, fetch=fetch)
+        n3 = L.warm_nfl_log(today=datetime.date(2026, 10, 1), limit=2, fetch=fetch)
+        full = L.proven("nfl", "2026-10-04", {"player": "JaMarr Chase", "stat": "rec_yd", "line": 59.5})
+        rec = L.proven("nfl", "2026-10-04", {"player": "JaMarr Chase", "stat": "rec", "line": 3.0})
+    finally:
+        deep_cache.load, deep_cache.save, nfl_game_sim.current_week, nfl_game_sim._season = saved
+    wk1 = mem.get(L.NFL_LOG_KEY.format(season=2026, week=1)) or {}
+    ix = matchups.index_of({"players": [dict(piece["players"][0], markets=[dict(piece["players"][0]["markets"][0],
+                                                                                  season_values=[1, 2])])]})
+    src = open(os.path.join(_ROOT, "nba_matchup.py")).read()
+    js = open(os.path.join(_ROOT, "static", "pick6quick.js")).read()
+    ck("P6Q7 his own record at the line: NBA off the board's season values (24.5 over 3 of 6; at a whole 25 one "
+       "game exactly on it), a board built before the values says it waits for the next build; NFL off each "
+       "completed week's Sleeper box kept once by the hourly tick (a few weeks a pass, never refetched; a man who "
+       "sat or a kicker is no game of a skill player's record), half the weeks read says how many are still to "
+       "come; the scanner's index never carries the values; the result shows the record",
+       (half["n"], half["over"], half["under"], half["at"]) == (6, 3, 3, 0) and half["recent"] == [25.0, 30.0, 24.0, 26.0, 18.0]
+       and (whole["over"], whole["at"], whole["under"]) == (2, 1, 3) and old_board["n"] == 0
+       and "next build" in old_board["why"] and n1 == 2 and calls[:2] == [1, 2] and part["n"] == 2
+       and "1 past week" in (part["why"] or "") and n2 == 1 and n3 == 0 and calls == [1, 2, 3]
+       and (full["n"], full["over"], full["under"]) == (3, 2, 1) and full["why"] is None
+       and (rec["over"], rec["at"], rec["under"]) == (2, 1, 0) and set(wk1) == {"jamarr chase"}
+       and "season_values" not in str(ix["players"][0]["markets"]) and '"season_values": [_round(v, 1) for v in vals_szn]' in src
+       and "_p6qRecord(q)" in js,
+       str([half, whole, old_board, n1, n2, n3, calls, part, full, rec, sorted(wk1)]))
 
 
 def _nba_box(L, box):

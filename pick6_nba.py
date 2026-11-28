@@ -197,3 +197,26 @@ def price(game_date, pick, now, norm):
     return (cond, (f"{tag}, whole line: More {100 * more:.1f}%, exactly {k} {100 * tie:.1f}% (a tie is void), Less "
                    f"{100 * less:.1f}%; {pick['side']} {100 * cond:.1f}% if not a tie"),
             dict(extra, p_outright=round(side_p, 4), p_tie=round(tie, 4)))
+
+
+def season_values(game_date, pick, norm):
+    """(this season's values of his market, oldest first, or None, why none) off the same published board the
+    figure reads -- his own record, shown beside Vigil's figure and never in it. A game already started still
+    shows it (it holds only games before the board's date)."""
+    import boardshare
+    import matchups
+    m = STAT_MARKET.get(pick["stat"])
+    if m is None:
+        return None, "no record for this prop (the NBA board keeps points, rebounds, assists, threes and the combos)"
+    idx, _age = boardshare.get(matchups.index_name("nba", game_date), None)
+    nm = norm(pick["player"])
+    rows = [p for p in (idx or {}).get("players") or [] if norm(p.get("name")) == nm]
+    if len(rows) != 1:
+        return None, "not on the NBA board for that date"
+    piece, _pa = matchups.game("nba", game_date, rows[0].get("game_id"))
+    full = [p for p in (piece or {}).get("players") or [] if norm(p.get("name")) == nm]
+    mk = next((x for x in (full[0].get("markets") if len(full) == 1 else None) or [] if x.get("stat") == m), None)
+    vals = (mk or {}).get("season_values")
+    if vals is None:
+        return None, "the board was built before it carried game logs (the next build, within six hours, does)"
+    return [float(v) for v in vals], None

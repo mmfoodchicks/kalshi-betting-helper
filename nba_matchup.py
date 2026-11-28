@@ -1074,7 +1074,11 @@ def player_payload(pid, name, team, opp, game_id, home, sn, book, P, ctx, hist, 
                                             else _sig(P["coefs"][m].get("_icpt", 0.0)),
                                             "minutes_nodes": len(pred["nodes"]),
                                             **({"sd": _round(mk["sd"], 2)} if m == "dk" else {})}},
-                        "fit_multiplier": _sig(mk.get("fit_mult")), "lines": lines})
+                        "fit_multiplier": _sig(mk.get("fit_mult")), "lines": lines,
+                        # this season's games, oldest first: the Pick 6 picker's hit record at ANY line (the owner's
+                        # "proven" stat, 2026-11-28; pick6_nba.season_values). Game pieces only -- the scanner's
+                        # index copies a market's stat, means and lines, never this.
+                        **({"season_values": [_round(v, 1) for v in vals_szn]} if m != "dk" else {})})
     comps = []
     sc, neff, sw, used = pred["comps"]["pts"]
     prior = [h for h in hist if h[0] < day_n]
