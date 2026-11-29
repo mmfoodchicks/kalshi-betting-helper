@@ -209,6 +209,12 @@ def run(ck):
        "counted, the rest highest modeled chance first, 50 shown, every board string escaped, and the stat filter "
        "narrows it; the Sim view asks for week 0 until the owner picks a week",
        out.get("ok") is True or out.get("skipped") is True, str(out))
+    lean_pick = _run_lean_rows(qjs)
+    ck("P6L7 one pick a player on both lists (Pick6 takes one; the owner, 2026-11-29): the NFL list keeps a player's "
+       "best prop only (P6L4's harness: DUP's 89.85% receiving yards shown once, his 89.8% receptions not), and the "
+       "NBA rows, run in node off pick6quick.js's own _p6qLeanRows, keep each player's first (best) row, per stat "
+       "when the filter picks one",
+       lean_pick.get("ok") is True or lean_pick.get("skipped") is True, str(lean_pick))
     ck("P6L5 the quick picker switched to NBA shows the NBA list in its card (/api/pick6/leans) and hides the NFL "
        "list below it (#nflSimBox.p6q-nba) in the Pick 6 view only (app.js re-sets the class on every view "
        "change); a lean's Check fills the player, the prop and Vigil's line and prices it; the rows keep their "
@@ -318,14 +324,34 @@ for (let i = 0; i < 70; i++) props.push({ player: 'P' + i, team: 'BUF', stat: i 
 for (let i = 0; i < 6; i++) props.push({ player: 'GONE' + i, team: 'DET', stat: 'rec yds', line: 50.5, side: 'More', prob: 89.9,
   proj: 60, matchup: 'DET @ DAL', started: true });
 props.push({ player: '<img src=x>', team: 'SEA', stat: 'receptions', line: 2.5, side: 'Less', prob: 52.1, proj: 2, matchup: 'x', started: null });
+props.push({ player: 'DUP', team: 'NE', stat: 'receptions', line: 4.5, side: 'Less', prob: 89.8, proj: 4, matchup: 'x', started: false });
+props.push({ player: 'DUP', team: 'NE', stat: 'rec yds', line: 40.5, side: 'Less', prob: 89.85, proj: 38, matchup: 'x', started: false });
 new Function('$', 'props', code + '\nrenderNFLPick6({ props });\n' +
   'const html = $("nflSimResults").innerHTML;\n' +
   'const probs = [...html.matchAll(/<b>([0-9.]+)%<\\/b>/g)].map((m) => parseFloat(m[1]));\n' +
   'const sorted = probs.every((p, i) => i === 0 || probs[i - 1] >= p);\n' +
   'const recOnly = (() => { _nflP6Stat = "rec yds"; renderNFLPick6({ props }); const h = $("nflSimResults").innerHTML; _nflP6Stat = ""; return [...h.matchAll(/p6stat">([^<·]+) ·/g)].map((m) => m[1].trim()); })();\n' +
-  'console.log(JSON.stringify({ n: probs.length, sorted, top: probs[0], gone: /GONE/.test(html), hiddenNote: /6 props on games already kicked off are hidden/.test(html), escaped: !/<img src=x>/.test(html), recOnly: [...new Set(recOnly)] }));'
+  'console.log(JSON.stringify({ n: probs.length, sorted, top: probs[0], gone: /GONE/.test(html), hiddenNote: /6 props on games already kicked off are hidden/.test(html), escaped: !/<img src=x>/.test(html), recOnly: [...new Set(recOnly)], dup: (html.match(/>DUP </g) || []).length, dupBest: /DUP <span class="p6stat">rec yds/.test(html) }));'
 )($, props);
 """
+
+
+def _run_lean_rows(qjs):
+    node = shutil.which("node")
+    if not node:
+        return {"skipped": True}
+    fn = re.search(r"function _p6qLeanRows\(s\) \{[\s\S]*?\n\}\n", qjs).group(0)
+    rows = [{"player": "A", "team": "X", "stat": "tpm", "prob": 70}, {"player": "B", "team": "Y", "stat": "reb", "prob": 65},
+            {"player": "A", "team": "X", "stat": "ast", "prob": 60}, {"player": "A", "team": "Z", "stat": "pts", "prob": 58},
+            {"player": "B", "team": "Y", "stat": "ast", "prob": 55}]
+    code = ("const _P6Q_LEAN_SHOW = 50;" + fn + "const L = " + json.dumps({"rows": rows}) + ";"
+            "console.log(JSON.stringify([_p6qLeanRows({ leans: L, leanStat: '' }).map((r) => r.player + r.stat),"
+            "_p6qLeanRows({ leans: L, leanStat: 'ast' }).map((r) => r.player + r.stat)]));")
+    try:
+        out = json.loads(subprocess.run([node, "-e", code], capture_output=True, text=True, timeout=30).stdout.strip())
+    except Exception as e:
+        return {"error": repr(e)}
+    return {"ok": out == [["Atpm", "Breb", "Apts"], ["Aast", "Bast"]], "out": out}
 
 
 def _run_render(js_src):
@@ -339,8 +365,7 @@ def _run_render(js_src):
     except Exception as e:
         return {"error": repr(e)}
     ok = (got["n"] == 50 and got["sorted"] and not got["gone"] and got["hiddenNote"] and got["escaped"]
-          and got["recOnly"] == ["rec yds"] and math.isclose(got["top"], max(
-              round((52 + ((i * 37) % 380) / 10) * 10) / 10 for i in range(70))))
+          and got["recOnly"] == ["rec yds"] and got["dup"] == 1 and got["dupBest"] and math.isclose(got["top"], 89.85))
     week0 = "const wk = userPicked ? sel.value : 0;" in js_src and "if (d.week && sel && !userPicked) sel.value = d.week;" in js_src
     return dict(got, ok=ok and week0, week0=week0)
 

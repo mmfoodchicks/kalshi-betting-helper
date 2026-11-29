@@ -1139,6 +1139,8 @@ data-only `sim-history` branch (which never deploys):
   boxes (`pick6_ledger.nfl_list_records`, weeks read once a worker per 10 min, regular season only), NBA off the
   board's `season_values` -- worded by `p6qRecText` (Lower 3.5 "under 4 in 7 of 10 games", Higher 3.5 "4+ in ...").
   Shown beside the figure, never in it. Shipped on targeted guards at the owner's word (no full suite before the push; CI runs it).
+  **One pick a player** (2026-11-29, P6L7; the owner: "pick6 only allows 1 pick per player"): both lists keep each
+  player's best row only (the highest figure; within the chosen stat when the filter picks one).
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece

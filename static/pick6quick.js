@@ -221,8 +221,12 @@ function _p6qOpp(id, s) {
 
 const _P6Q_LEAN_SHOW = 50;
 const _P6Q_LEAN_STAT = { pts: "points", reb: "rebounds", ast: "assists", tpm: "threes", pra: "PRA" };
+// Pick6 takes one pick a player (the owner, 2026-11-29): his best row only (the rows come highest first)
 function _p6qLeanRows(s) {
-  return ((s.leans || {}).rows || []).filter((r) => !s.leanStat || r.stat === s.leanStat).slice(0, _P6Q_LEAN_SHOW);
+  const seen = new Set();
+  return ((s.leans || {}).rows || []).filter((r) => !s.leanStat || r.stat === s.leanStat)
+    .filter((r) => { const k = r.player + "|" + r.team; if (seen.has(k)) return false; seen.add(k); return true; })
+    .slice(0, _P6Q_LEAN_SHOW);
 }
 function _p6qLeans(id, s) {
   const o = s.leans;
@@ -239,7 +243,7 @@ function _p6qLeans(id, s) {
       <span class="p6prob"><b>${Number(r.prob).toFixed(1)}%</b><span class="p6proj">proj ${_p6qEsc(r.proj)}</span></span>
       <button type="button" data-p6qact="leancheck" data-i="${Number(i)}">Check</button></div>`).join("");
   const gone = o.started_games ? ` · ${Number(o.started_games)} of ${Number(o.games)} games already started are left off` : "";
-  return head + `<div class="row p6q-leanbar">${pick}<span class="small">Highest modeled chance first, the top ${_p6qLeanRows(s).length}${gone}</span></div>`
+  return head + `<div class="row p6q-leanbar">${pick}<span class="small">Highest modeled chance first, one pick a player (his best: Pick6 takes one), the top ${_p6qLeanRows(s).length}${gone}</span></div>`
     + `<div class="small p6q-hint">${_p6qEsc(o.line_rule || "")}. Threes lean hardest: a shooter's count is small, so no line splits him evenly.</div>`
     + (o.caveat ? `<div class="small p6q-caveat">${_p6qEsc(o.caveat)}</div>` : "")
     + (rows ? `<div class="p6list">${rows}</div>` : `<div class="small p6q-hint">${_p6qEsc(o.why || "nothing to list")}</div>`);

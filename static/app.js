@@ -4537,7 +4537,10 @@ function renderNFLPick6(d) {
   if (!live.length) { $("nflSimResults").innerHTML = `<div class="empty">Every game this week has kicked off: nothing left to pick (${gone} props hidden).</div>`; return; }
   const stats = [...new Set(live.map((p) => p.stat))];
   if (_nflP6Stat && !stats.includes(_nflP6Stat)) _nflP6Stat = "";
-  const shown = live.filter((p) => !_nflP6Stat || p.stat === _nflP6Stat).sort((a, b) => b.prob - a.prob).slice(0, 50);
+  // Pick6 takes one pick a player (the owner, 2026-11-29): his best prop only, the highest modeled chance
+  const seen = new Set();
+  const shown = live.filter((p) => !_nflP6Stat || p.stat === _nflP6Stat).sort((a, b) => b.prob - a.prob)
+    .filter((p) => { const k = p.player + "|" + p.team; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 50);
   const rows = shown.map((p) => `<div class="p6row p6row-nfl" style="cursor:default">
       <span class="p6side ${p.side === "More" ? "more" : "less"}">${escapeHtml(p.side)} ${escapeHtml(p.line)}</span>
       <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}${p.rec && p.rec.n && typeof p6qRecText === "function" ? ` · <span class="p6rec">${escapeHtml(p6qRecText(p.side, p.line, p.rec))}</span>` : ""}</span></span>
@@ -4548,7 +4551,7 @@ function renderNFLPick6(d) {
   $("nflSimResults").innerHTML =
     `<div class="small" style="margin:2px 0 8px">Correlation-aware prop More/Less from the game sim (yards &amp; receptions). DK &amp; PrizePicks set the line - take ours where it clears theirs. Same-game legs are correlated - the sim already knows.</div>
      ${_nflWeekCaveat(NFL_WEEK_PROP_CAVEAT)}
-     <div class="row" style="gap:8px;align-items:center;margin:0 0 6px">${pick}<span class="small">Highest modeled chance first, the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}</span></div>
+     <div class="row" style="gap:8px;align-items:center;margin:0 0 6px">${pick}<span class="small">Highest modeled chance first, one pick a player (his best: Pick6 takes one), the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}</span></div>
      <div class="p6list">${rows}</div>`;
   $("nflP6Stat").addEventListener("change", (ev) => { _nflP6Stat = ev.target.value; renderNFLPick6(d); });
 }
