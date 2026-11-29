@@ -5127,8 +5127,19 @@ def _nfl_props_started(data, now=None):
         for t in (game.get("home"), game.get("away")):
             if t:
                 by_team[nfl_dfs_sim.espn_abbr(t)] = started
+    # his record on the prop's side of its line this season (the owner's "proven" stat; pick6_ledger, read from the
+    # stored weekly boxes, never fetched here) -- regular season only
+    recs = [None] * len(props)
+    if not data.get("preseason"):
+        try:
+            import pick6_ledger
+            recs = pick6_ledger.nfl_list_records(props, int(data.get("season") or nfl_dfs_sim._season()),
+                                                 int(data.get("week") or 1), now)
+        except Exception as e:
+            errlog.note("NFLSIM-rec", e)
     out = dict(data)
-    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or ""))) for p in props]
+    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")), rec=r)
+                    for p, r in zip(props, recs)]
     return out
 
 

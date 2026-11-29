@@ -287,12 +287,16 @@ def _lean_rows(idx, game_date, now):
                 side, prob = ("More", p_more) if p_more >= 0.5 else ("Less", 1.0 - p_more)
                 if not (LEAN_BAND[0] <= prob <= LEAN_BAND[1]):
                     continue
+                # his record on this side of this line (the quick picker's "proven" counts: pick6_ledger.side_count)
+                vals = mk.get("season_values")
+                rec = ({"n": len(vals), "hit": sum(1 for v in vals if (v > L if side == "More" else v < L))}
+                       if vals else None)
                 rows.append({"player": p.get("name"), "team": p.get("team"), "opp": p.get("opp"),
                              "pos": p.get("pos"), "stat": stat, "line": L, "side": side,
                              "prob": round(100.0 * prob, 1), "proj": round(float(mean), 1),
                              "game": g.get("label") or f"{p.get('team')} v {p.get('opp')}",
                              "game_id": gid, "start_ts": g.get("start_ts"),
-                             "status": st if st not in ("", "active", "unknown") else None})
+                             "status": st if st not in ("", "active", "unknown") else None, "rec": rec})
     return rows, skipped
 
 
@@ -305,9 +309,11 @@ def leans(game_date, now):
     if not idx or not idx.get("players"):
         return {"rows": [], "why": (f"no NBA matchup board for {game_date}: the Matchups tab builds today's and "
                                     "tomorrow's (Mountain time)"), "caveat": CAVEAT}
-    stamp = int(now - (age or 0)) // 60          # the board file's publish minute: a rebuild recomputes
+    # the board file's publish time: a rebuild (minutes apart) recomputes; a few seconds of clock between two
+    # reads of one file never does (a whole-minute key flipped when two reads straddled a minute)
+    stamp = now - (age or 0)
     hit = _LEANS.get(game_date)
-    if hit is None or hit[0] != stamp or now - hit[1] >= LEAN_TTL_S:
+    if hit is None or abs(hit[0] - stamp) > 30 or now - hit[1] >= LEAN_TTL_S:
         rows, skipped = _lean_rows(idx, game_date, now)
         rows.sort(key=lambda r: (-r["prob"], r["player"] or "", r["stat"]))
         for d in [d for d in _LEANS if d != game_date]:

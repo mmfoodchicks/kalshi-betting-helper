@@ -4540,7 +4540,7 @@ function renderNFLPick6(d) {
   const shown = live.filter((p) => !_nflP6Stat || p.stat === _nflP6Stat).sort((a, b) => b.prob - a.prob).slice(0, 50);
   const rows = shown.map((p) => `<div class="p6row p6row-nfl" style="cursor:default">
       <span class="p6side ${p.side === "More" ? "more" : "less"}">${escapeHtml(p.side)} ${escapeHtml(p.line)}</span>
-      <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}</span></span>
+      <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}${p.rec && p.rec.n && typeof p6qRecText === "function" ? ` · <span class="p6rec">${escapeHtml(p6qRecText(p.side, p.line, p.rec))}</span>` : ""}</span></span>
       <span class="p6game">${escapeHtml(p.matchup)}</span>
       <span class="p6prob"><b>${p.prob}%</b><span class="p6proj">proj ${escapeHtml(p.proj)}</span></span></div>`).join("");
   const pick = `<select id="nflP6Stat" aria-label="prop type"><option value="">Every prop</option>${stats.map((s) =>

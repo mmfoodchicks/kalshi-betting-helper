@@ -1134,6 +1134,11 @@ data-only `sim-history` branch (which never deploys):
   same figure; 52-90% band; ten games 0.11 s, cached 10 min a worker. The NFL tab's picker on NBA draws it in its
   card and hides the NFL list (`#nflSimBox.p6q-nba`, re-set by app.js on every view change). Threes lead it: a
   shooter's count is small, no line splits him evenly.
+  **His record on each row** (2026-11-29, P6L6; the owner: "the number of games he's gotten under 4 receptions if
+  it's a point 5 number round up"): `rec` {n, hit} on the row's own side of its line -- NFL off the stored weekly
+  boxes (`pick6_ledger.nfl_list_records`, weeks read once a worker per 10 min, regular season only), NBA off the
+  board's `season_values` -- worded by `p6qRecText` (Lower 3.5 "under 4 in 7 of 10 games", Higher 3.5 "4+ in ...").
+  Shown beside the figure, never in it. Shipped on targeted guards at the owner's word (no full suite before the push; CI runs it).
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece

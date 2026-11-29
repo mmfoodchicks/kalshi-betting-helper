@@ -218,6 +218,86 @@ def run(ck):
        and 'p6qSportOf("p6QuickNFL") === "nba"' in js and "sel.dataset.userSet" in js
        and "#nflSimBox.p6q-nba #nflSimResults" in css and ".p6row.p6row-nfl { grid-template-columns: 70px 1fr auto; }" in css
        and not re.search(r"\son[a-z]+=", qjs))
+    _rec_checks(ck)
+
+
+def _rec_checks(ck):
+    """P6L6: his record on each list row's side of its line (the owner: "the number of games he's gotten under 4
+    receptions if it's a point 5 number round up")."""
+    import deep_cache
+    import pick6_ledger as L
+    import pick6_nba as Q
+    logs = {1: {"greg dulcich": ["MIA", {"rec": 2.0, "rec_yd": 18.0}]},
+            2: {"greg dulcich": ["MIA", {"rec": 5.0, "rec_yd": 61.0}], "chris olave": ["NO", {"rec": 6.0}]},
+            3: {"greg dulcich": ["MIA", {"rec": 3.0, "rec_yd": 30.0}]}}
+    saved_load = deep_cache.load
+    deep_cache.load = lambda key, max_age=None: next(
+        ((v, 1.0) for w, v in logs.items() if key == L.NFL_LOG_KEY.format(season=2026, week=w)), (None, None))
+    L._LIST_REC.clear()
+    try:
+        props = [{"player": "Greg Dulcich", "stat": "receptions", "line": 3.5, "side": "Less"},
+                 {"player": "Greg Dulcich", "stat": "receptions", "line": 3.5, "side": "More"},
+                 {"player": "Greg Dulcich", "stat": "rec yds", "line": 34.5, "side": "Less"},
+                 {"player": "Nobody Here", "stat": "receptions", "line": 3.5, "side": "Less"},
+                 {"player": "Greg Dulcich", "stat": "fantasy pts", "line": 3.5, "side": "Less"}]
+        recs = L.nfl_list_records(props, 2026, 4)
+        import app as A
+        import nfl_live
+        saved_sched = nfl_live.schedule
+        nfl_live.schedule = lambda wk, ssn, seasontype=2: []
+        try:
+            served = A._nfl_props_started({"season": 2026, "week": 4, "props": [dict(props[0], team="MIA")]})
+            pre = A._nfl_props_started({"season": 2026, "week": 4, "preseason": True,
+                                        "props": [dict(props[0], team="MIA")]})
+        finally:
+            nfl_live.schedule = saved_sched
+    finally:
+        deep_cache.load = saved_load
+        L._LIST_REC.clear()
+    # the NBA rows: the count off the market's own season values, the quick picker's side_count
+    import nba_matchup as N
+    P = N.params()
+    now = time.time()
+    mk = _market(N, P, "tpm", 0.035, 33.0)              # a 1.2-a-game shooter: threes lean past the 52% band
+    mk["season_values"] = [0.0, 2.0, 1.0, 3.0, 1.0, 0.0, 2.0]
+    pl = {"name": "Record Guy", "team": "NYK", "opp": "BOS", "pos": "G", "game_id": "701",
+          "status": {"value": "active"}, "markets": [mk]}
+    import boardshare
+    st = {"matchups_nba_2026-11-29": ({"players": [dict(pl, markets=[])], "games": [
+        {"game_id": "701", "start_ts": now + 3600, "label": "BOS @ NYK"}]}, 60.0),
+          "matchups_nba_2026-11-29_g701": ({"players": [pl]}, 60.0)}
+    saved_get = boardshare.get
+    boardshare.get = lambda name, max_age=None: st.get(name, (None, None))
+    Q._LEANS.clear()
+    try:
+        rows = Q.leans("2026-11-29", now)["rows"]
+    finally:
+        boardshare.get = saved_get
+        Q._LEANS.clear()
+    nba_ok = bool(rows) and all(r["rec"] == L.side_count(mk["season_values"], r["line"], r["side"]) for r in rows)
+    # the words: a .5 line reads as the whole number past it
+    words = {}
+    node = shutil.which("node")
+    if node:
+        qsrc = open(os.path.join(_ROOT, "static", "pick6quick.js")).read()
+        fn = re.search(r"function p6qRecText\(side, line, rec\) \{[\s\S]*?\n\}\n", qsrc).group(0)
+        cases = [["Less", 3.5, {"n": 10, "hit": 7}], ["More", 3.5, {"n": 10, "hit": 3}],
+                 ["Less", 54.5, {"n": 9, "hit": 5}], ["More", 4, {"n": 8, "hit": 2}], ["Less", 3.5, {"n": 0, "hit": 0}]]
+        res = subprocess.run([node, "-e", fn + "console.log(JSON.stringify(" + json.dumps(cases)
+                              + ".map((c) => p6qRecText(c[0], c[1], c[2]))));"], capture_output=True, text=True, timeout=30)
+        words = {"out": json.loads(res.stdout.strip() or "null")}
+    else:
+        words = {"skipped": True}
+    ck("P6L6 each list row carries his record this season on its own side of its line: Greg Dulcich's 2, 5, 3 "
+       "receptions are under 4 in 2 of 3 and 4+ in 1 of 3 (a .5 line read as the whole number past it), his "
+       "receiving yards counted the same way, a player with no stored game and a stat the list does not carry get "
+       "nothing; /api/nfl/sim attaches it (regular season only); the NBA rows count the board's own season values "
+       "exactly as the quick picker does",
+       recs == [{"n": 3, "hit": 2}, {"n": 3, "hit": 1}, {"n": 3, "hit": 2}, None, None]
+       and served["props"][0]["rec"] == {"n": 3, "hit": 2} and pre["props"][0]["rec"] is None and nba_ok
+       and (words.get("skipped") or words.get("out") == ["under 4 in 7 of 10 games", "4+ in 3 of 10 games",
+                                                         "under 55 in 5 of 9 games", "over 4 in 2 of 8 games", ""]),
+       str([recs, served["props"][0].get("rec"), pre["props"][0].get("rec"), nba_ok, words]))
 
 
 _HARNESS = r"""

@@ -42,6 +42,15 @@ function p6qShow(el) {
   _p6qLoadOpp(id);
   _p6qLoadLeans(id);
 }
+// His record this season on a list row's side of its line (the owner: "the number of games he's gotten under 4
+// receptions if it's a point 5 number round up"): a .5 line reads as the whole number past it -- Lower 3.5 is
+// "under 4", Higher 3.5 is "4+". app.js's NFL list calls it too.
+function p6qRecText(side, line, rec) {
+  if (!rec || !rec.n) return "";
+  const L = Number(line), half = Math.abs(L - Math.round(L)) > 1e-9, k = half ? Math.ceil(L) : L;
+  const what = side === "More" ? (half ? `${k}+` : `over ${k}`) : `under ${k}`;
+  return `${what} in ${Number(rec.hit)} of ${Number(rec.n)} games`;
+}
 // Which sport a mount is on (app.js asks for the NFL tab's, to keep its NFL list hidden while this one says NBA).
 function p6qSportOf(id) { return (_p6q[id] || {}).sport; }
 // The NFL tab's mount: on NBA its card shows the NBA list and the NFL list below it hides (CSS .p6q-nba).
@@ -225,7 +234,7 @@ function _p6qLeans(id, s) {
     `<option value="${_p6qEsc(k)}"${k === s.leanStat ? " selected" : ""}>${_p6qEsc(_P6Q_LEAN_STAT[k] || k)}</option>`).join("")}</select>`;
   const rows = _p6qLeanRows(s).map((r, i) => `<div class="p6row p6row-nfl p6row-lean" style="cursor:default">
       <span class="p6side ${r.side === "More" ? "more" : "less"}">${_p6qEsc(_P6Q_LAB[r.side] || r.side)} ${_p6qEsc(r.line)}</span>
-      <span class="p6name">${_p6qEsc(r.player)} <span class="p6stat">${_p6qEsc(_P6Q_LEAN_STAT[r.stat] || r.stat)} · ${_p6qEsc(r.team)}${r.status ? " · " + _p6qEsc(r.status) : ""}</span></span>
+      <span class="p6name">${_p6qEsc(r.player)} <span class="p6stat">${_p6qEsc(_P6Q_LEAN_STAT[r.stat] || r.stat)} · ${_p6qEsc(r.team)}${r.status ? " · " + _p6qEsc(r.status) : ""}${r.rec && r.rec.n ? ` · <span class="p6rec">${_p6qEsc(p6qRecText(r.side, r.line, r.rec))}</span>` : ""}</span></span>
       <span class="p6game">${_p6qEsc(r.game)}${r.start_ts ? " · " + _p6qEsc(_p6qWhen(r.start_ts)) : ""}</span>
       <span class="p6prob"><b>${Number(r.prob).toFixed(1)}%</b><span class="p6proj">proj ${_p6qEsc(r.proj)}</span></span>
       <button type="button" data-p6qact="leancheck" data-i="${Number(i)}">Check</button></div>`).join("");

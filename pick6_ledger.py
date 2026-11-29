@@ -2047,3 +2047,50 @@ def proven(sport, game_date, pick):
     at = sum(1 for v in vals if v == L)
     return {"n": len(vals), "over": over, "at": at, "under": len(vals) - over - at,
             "recent": [round(v, 1) for v in vals[-5:]], "why": why}
+
+
+# ---- his record on the Pick 6 LISTS (2026-11-29; the owner: "add the proven stat ... the number of games he's gotten
+# under 4 receptions if it's a point 5 number round up") -------------------------------------------------------------
+# proven()'s counts -- each completed regular-season week's Sleeper box, a game he sat out not a game -- for every prop
+# on the week board at once: the stored weeks are read once a worker every LIST_REC_TTL_S, never once a prop.
+LIST_STAT = {"pass yds": "pass_yd", "rush yds": "rush_yd", "rec yds": "rec_yd", "receptions": "rec"}
+LIST_REC_TTL_S = 600
+_LIST_REC = {}
+
+
+def side_count(vals, line, side):
+    """{n, hit}: his games this season and how many landed on `side` of `line` (More: above it, Less: below it; a
+    whole-number line's exact value is neither)."""
+    L = float(line)
+    return {"n": len(vals), "hit": sum(1 for v in vals if (v > L if side == "More" else v < L))}
+
+
+def _nfl_weeks(season, week, now=None):
+    """[{norm name: {field: value}}] for each of weeks 1 .. week-1 whose box is stored (warm_nfl_log, hourly)."""
+    import deep_cache
+    now = time.time() if now is None else now
+    key = (int(season), int(week))
+    hit = _LIST_REC.get(key)
+    if hit and now - hit[0] < LIST_REC_TTL_S:
+        return hit[1]
+    weeks = []
+    for wk in range(1, int(week)):
+        log = deep_cache.load(NFL_LOG_KEY.format(season=int(season), week=wk))[0]
+        if log:
+            weeks.append({nm: row[1] for nm, row in log.items()})
+    _LIST_REC.clear()                       # one week board's at a time: a few hundred players x 11 weeks
+    _LIST_REC[key] = (now, weeks)
+    return weeks
+
+
+def nfl_list_records(props, season, week, now=None):
+    """Each week-board prop's {n, hit} on its own side of its own line, or None (no stored week, no game of his, or a
+    stat the list does not carry)."""
+    weeks = _nfl_weeks(season, week, now)
+    out = []
+    for p in props:
+        stat = LIST_STAT.get(p.get("stat"))
+        nm = _norm(p.get("player"))
+        vals = [sum(float(w[nm].get(f) or 0) for f in _NFL[stat][2]) for w in weeks if nm in w] if stat else []
+        out.append(side_count(vals, p["line"], p["side"]) if vals else None)
+    return out
