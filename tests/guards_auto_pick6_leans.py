@@ -225,6 +225,44 @@ def run(ck):
        and "#nflSimBox.p6q-nba #nflSimResults" in css and ".p6row.p6row-nfl { grid-template-columns: 70px 1fr auto; }" in css
        and not re.search(r"\son[a-z]+=", qjs))
     _rec_checks(ck)
+    _tested_checks(ck)
+
+
+def _tested_checks(ck):
+    """P6L8: the tested hit rate beside each NFL list row -- the week board's own calls like it, scored on 257 real
+    games -- read off the test's own table, its definition pinned beside the number."""
+    import pick6_ledger as L
+    ev = json.load(open(L.TESTED_EVAL))
+    src = open(os.path.join(_ROOT, "research", "nfl_discrete_alloc_eval.py")).read()
+    rel = {st: ev["lines"]["legacy"][st]["reliability"] for st in ("rec", "rec_yd", "rush_yd", "pass_yd")}
+    at_bins = all(abs(L.tested_rate(lab, "More", 100 * b["mean_p"]) - 100 * b["hit"]) < 0.051
+                  for lab, st in L.LIST_STAT.items() for b in rel[st] if b["n"])
+    sides = all(abs(L.tested_rate(lab, "Less", 100 * (1 - b["mean_p"])) - 100 * (1 - b["hit"])) < 0.051
+                for lab, st in L.LIST_STAT.items() for b in rel[st] if b["n"])
+    b6, b7 = rel["rec_yd"][6], rel["rec_yd"][7]
+    mid = (b6["mean_p"] + b7["mean_p"]) / 2
+    interp = abs(L.tested_rate("rec yds", "More", 100 * mid) - 100 * (b6["hit"] + b7["hit"]) / 2) < 0.051
+    flat = L.tested_rate("receptions", "More", 99.9) == round(100 * rel["rec"][-1]["hit"], 1)
+    import app as A
+    import nfl_live
+    saved = nfl_live.schedule
+    nfl_live.schedule = lambda wk, ssn, seasontype=2: []
+    try:
+        served = A._nfl_props_started({"season": 2026, "week": 4, "preseason": True, "props": [
+            {"player": "X", "team": "BUF", "stat": "rec yds", "line": 54.5, "side": "More", "prob": 75.0}]})
+    finally:
+        nfl_live.schedule = saved
+    ck("P6L8 the tested hit rate (the owner, 2026-11-29: shown the week board's figures run too extreme, \"is there "
+       "anything we can do about it now\" -- \"sure\"): each NFL list row carries the share of the week board's calls "
+       "like it that hit in the 257-game test, read off that test's own table (lines.legacy.<stat>.reliability: the "
+       "board's P(stat > L) on a grid of half lines around the projection, against whether it went over) -- exactly "
+       "the table at every bin, its complement for Less, linear between bins, flat past the ends, None for a stat the "
+       "test did not score; the route attaches it beside the figure, which never moves",
+       ev["meta"]["games"] == 257 and "prob[p][s].add(float((c[s] > L).mean()), 1 if act[s] > L else 0)" in src
+       and "def _lines(stat, mean):" in src and at_bins and sides and interp and flat
+       and L.tested_rate("fantasy pts", "More", 60) is None
+       and served["props"][0]["tested"] == L.tested_rate("rec yds", "More", 75.0) and served["props"][0]["prob"] == 75.0,
+       str([at_bins, sides, interp, flat, served["props"][0].get("tested")]))
 
 
 def _rec_checks(ck):
@@ -314,12 +352,14 @@ const code = [
   pick(/const NFL_WEEK_PROP_CAVEAT = [^\n]*\n/),
   pick(/function _nflWeekCaveat\(text\) \{[\s\S]*?\n\}\n/),
   pick(/let _nflP6Stat = "";\n/),
+  pick(/let _nflP6Sort = "vigil";\n/),
+  pick(/const _NFL_P6_TESTED_NOTE = [^\n]*\n/),
   pick(/function renderNFLPick6\(d\) \{[\s\S]*?\n\}\n/),
 ].join('\n');
 const els = {};
 const $ = (id) => (els[id] = els[id] || { innerHTML: '', listeners: [], addEventListener(t, f) { this.listeners.push(f); } });
 const props = [];
-for (let i = 0; i < 70; i++) props.push({ player: 'P' + i, team: 'BUF', stat: i % 2 ? 'rec yds' : 'receptions', line: 4.5,
+for (let i = 0; i < 70; i++) props.push({ player: 'P' + i, team: 'BUF', tested: 40 + i * 0.5, stat: i % 2 ? 'rec yds' : 'receptions', line: 4.5,
   side: i % 3 ? 'More' : 'Less', prob: Math.round((52 + ((i * 37) % 380) / 10) * 10) / 10, proj: 4, matchup: 'KC @ BUF', started: false });
 for (let i = 0; i < 6; i++) props.push({ player: 'GONE' + i, team: 'DET', stat: 'rec yds', line: 50.5, side: 'More', prob: 89.9,
   proj: 60, matchup: 'DET @ DAL', started: true });
@@ -331,7 +371,8 @@ new Function('$', 'props', code + '\nrenderNFLPick6({ props });\n' +
   'const probs = [...html.matchAll(/<b>([0-9.]+)%<\\/b>/g)].map((m) => parseFloat(m[1]));\n' +
   'const sorted = probs.every((p, i) => i === 0 || probs[i - 1] >= p);\n' +
   'const recOnly = (() => { _nflP6Stat = "rec yds"; renderNFLPick6({ props }); const h = $("nflSimResults").innerHTML; _nflP6Stat = ""; return [...h.matchAll(/p6stat">([^<·]+) ·/g)].map((m) => m[1].trim()); })();\n' +
-  'console.log(JSON.stringify({ n: probs.length, sorted, top: probs[0], gone: /GONE/.test(html), hiddenNote: /6 props on games already kicked off are hidden/.test(html), escaped: !/<img src=x>/.test(html), recOnly: [...new Set(recOnly)], dup: (html.match(/>DUP </g) || []).length, dupBest: /DUP <span class="p6stat">rec yds/.test(html) }));'
+  'const byTested = (() => { _nflP6Sort = "tested"; renderNFLPick6({ props }); const h = $("nflSimResults").innerHTML; _nflP6Sort = "vigil"; return [...h.matchAll(/tested ([0-9]+)%/g)].map((m) => parseInt(m[1], 10)); })();\n' +
+  'console.log(JSON.stringify({ byTested, n: probs.length, sorted, top: probs[0], gone: /GONE/.test(html), hiddenNote: /6 props on games already kicked off are hidden/.test(html), escaped: !/<img src=x>/.test(html), recOnly: [...new Set(recOnly)], dup: (html.match(/>DUP </g) || []).length, dupBest: /DUP <span class="p6stat">rec yds/.test(html) }));'
 )($, props);
 """
 
@@ -365,7 +406,9 @@ def _run_render(js_src):
     except Exception as e:
         return {"error": repr(e)}
     ok = (got["n"] == 50 and got["sorted"] and not got["gone"] and got["hiddenNote"] and got["escaped"]
-          and got["recOnly"] == ["rec yds"] and got["dup"] == 1 and got["dupBest"] and math.isclose(got["top"], 89.85))
+          and got["recOnly"] == ["rec yds"] and got["dup"] == 1 and got["dupBest"] and math.isclose(got["top"], 89.85)
+          and len(got["byTested"]) == 50 and got["byTested"] == sorted(got["byTested"], reverse=True)
+          and got["byTested"][0] == 75)                 # P69's 74.5, shown whole
     week0 = "const wk = userPicked ? sel.value : 0;" in js_src and "if (d.week && sel && !userPicked) sel.value = d.week;" in js_src
     return dict(got, ok=ok and week0, week0=week0)
 

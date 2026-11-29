@@ -1141,6 +1141,13 @@ data-only `sim-history` branch (which never deploys):
   Shown beside the figure, never in it. Shipped on targeted guards at the owner's word (no full suite before the push; CI runs it).
   **One pick a player** (2026-11-29, P6L7; the owner: "pick6 only allows 1 pick per player"): both lists keep each
   player's best row only (the highest figure; within the chosen stat when the filter picks one).
+  **The tested hit rate** (2026-11-29, P6L8; the owner, shown the week board's figures run too extreme: "is there
+  anything we can do about it now"): each NFL list row carries `tested` (`pick6_ledger.tested_rate`) -- the share of
+  the week board's calls like it that hit in the 257-game test (`research/data/nfl_discrete_alloc_eval.json`,
+  lines.legacy: P(stat > L) on a grid of half lines around the projection vs whether it went over), piecewise-linear
+  between that table's bins, its own side. More on receptions and yards ran far under its figure (a 75% receiving
+  yards More hit 55%), Less near or above it (70%), passing yards about right. Display only, with a "sort by tested
+  hit rate" option: the figure never moves, nothing is refitted, the registered test (`nfl_wb_dist`) is untouched.
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece

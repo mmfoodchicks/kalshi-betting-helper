@@ -4529,6 +4529,10 @@ function renderNFLBest(d) {
 // once it has kicked off (the route marks each prop `started` off ESPN's schedule; unknown stays). A stat filter
 // keeps the lowest-variance stat from being the whole list once it is sorted by the figure alone.
 let _nflP6Stat = "";
+// "tested": the share of the week board's calls like a row's that hit in its 257-game test (pick6_ledger.tested_rate,
+// the route's `tested`); the owner can sort by it -- the figure itself never moves (2026-11-29)
+let _nflP6Sort = "vigil";
+const _NFL_P6_TESTED_NOTE = "Tested = how often the week board's calls like this one hit in a 257-game test (2025-26): Higher picks on receptions and yards ran well under their figure, Lower picks near or above it, passing yards about right. Your figure is unchanged.";
 function renderNFLPick6(d) {
   const all = d.props || [];
   if (!all.length) { $("nflSimResults").innerHTML = `<div class="empty">No prop leans this week.</div>`; return; }
@@ -4537,23 +4541,26 @@ function renderNFLPick6(d) {
   if (!live.length) { $("nflSimResults").innerHTML = `<div class="empty">Every game this week has kicked off: nothing left to pick (${gone} props hidden).</div>`; return; }
   const stats = [...new Set(live.map((p) => p.stat))];
   if (_nflP6Stat && !stats.includes(_nflP6Stat)) _nflP6Stat = "";
-  // Pick6 takes one pick a player (the owner, 2026-11-29): his best prop only, the highest modeled chance
+  // Pick6 takes one pick a player (the owner, 2026-11-29): his best prop only, by the chosen sort
   const seen = new Set();
-  const shown = live.filter((p) => !_nflP6Stat || p.stat === _nflP6Stat).sort((a, b) => b.prob - a.prob)
+  const key = (p) => (_nflP6Sort === "tested" ? (p.tested == null ? -1 : p.tested) : p.prob);
+  const shown = live.filter((p) => !_nflP6Stat || p.stat === _nflP6Stat).sort((a, b) => key(b) - key(a) || b.prob - a.prob)
     .filter((p) => { const k = p.player + "|" + p.team; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 50);
   const rows = shown.map((p) => `<div class="p6row p6row-nfl" style="cursor:default">
       <span class="p6side ${p.side === "More" ? "more" : "less"}">${escapeHtml(p.side)} ${escapeHtml(p.line)}</span>
       <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}${p.rec && p.rec.n && typeof p6qRecText === "function" ? ` · <span class="p6rec">${escapeHtml(p6qRecText(p.side, p.line, p.rec))}</span>` : ""}</span></span>
       <span class="p6game">${escapeHtml(p.matchup)}</span>
-      <span class="p6prob"><b>${p.prob}%</b><span class="p6proj">proj ${escapeHtml(p.proj)}</span></span></div>`).join("");
+      <span class="p6prob"><b>${p.prob}%</b>${p.tested != null ? `<span class="p6tested" title="how often calls like this hit in the 257-game test">tested ${Number(p.tested).toFixed(0)}%</span>` : ""}<span class="p6proj">proj ${escapeHtml(p.proj)}</span></span></div>`).join("");
   const pick = `<select id="nflP6Stat" aria-label="prop type"><option value="">Every prop</option>${stats.map((s) =>
     `<option value="${escapeHtml(s)}"${s === _nflP6Stat ? " selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>`;
   $("nflSimResults").innerHTML =
     `<div class="small" style="margin:2px 0 8px">Correlation-aware prop More/Less from the game sim (yards &amp; receptions). DK &amp; PrizePicks set the line - take ours where it clears theirs. Same-game legs are correlated - the sim already knows.</div>
      ${_nflWeekCaveat(NFL_WEEK_PROP_CAVEAT)}
-     <div class="row" style="gap:8px;align-items:center;margin:0 0 6px">${pick}<span class="small">Highest modeled chance first, one pick a player (his best: Pick6 takes one), the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}</span></div>
+     <div class="row" style="gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap">${pick}<select id="nflP6Sort" aria-label="sort"><option value="vigil"${_nflP6Sort === "vigil" ? " selected" : ""}>Sort: Vigil's %</option><option value="tested"${_nflP6Sort === "tested" ? " selected" : ""}>Sort: tested hit rate</option></select><span class="small">${_nflP6Sort === "tested" ? "Highest tested hit rate first" : "Highest modeled chance first"}, one pick a player (his best: Pick6 takes one), the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}</span></div>
+     <div class="small" style="color:var(--muted);margin:0 0 6px">${escapeHtml(_NFL_P6_TESTED_NOTE)}</div>
      <div class="p6list">${rows}</div>`;
   $("nflP6Stat").addEventListener("change", (ev) => { _nflP6Stat = ev.target.value; renderNFLPick6(d); });
+  $("nflP6Sort").addEventListener("change", (ev) => { _nflP6Sort = ev.target.value; renderNFLPick6(d); });
 }
 async function loadNFL() {
   try {

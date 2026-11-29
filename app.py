@@ -5137,9 +5137,17 @@ def _nfl_props_started(data, now=None):
                                                  int(data.get("week") or 1), now)
         except Exception as e:
             errlog.note("NFLSIM-rec", e)
+    # the share of the week board's calls like each one that hit in its 257-game test (pick6_ledger.tested_rate:
+    # display only, beside the figure, which never moves)
+    tested = [None] * len(props)
+    try:
+        import pick6_ledger
+        tested = [pick6_ledger.tested_rate(p.get("stat"), p.get("side"), p.get("prob")) for p in props]
+    except Exception as e:
+        errlog.note("NFLSIM-tested", e)
     out = dict(data)
-    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")), rec=r)
-                    for p, r in zip(props, recs)]
+    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")), rec=r, tested=t)
+                    for p, r, t in zip(props, recs, tested)]
     return out
 
 

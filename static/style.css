@@ -1516,3 +1516,5 @@ body.nv-lock { overflow: hidden; }
 }
 /* his record on the row's side of its line, on the Pick 6 lists */
 .p6stat .p6rec { color: var(--text); }
+/* the week board's tested hit rate beside its figure on the NFL Pick 6 list */
+.p6prob .p6tested { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; }

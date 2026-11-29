@@ -30,6 +30,7 @@ file (store.DB_PATH):
 import datetime
 import json
 import math
+import os
 import re
 import threading
 import time
@@ -2094,3 +2095,54 @@ def nfl_list_records(props, season, week, now=None):
         vals = [sum(float(w[nm].get(f) or 0) for f in _NFL[stat][2]) for w in weeks if nm in w] if stat else []
         out.append(side_count(vals, p["line"], p["side"]) if vals else None)
     return out
+
+
+# ---- the tested hit rate beside each NFL list row (2026-11-29; the owner, shown that the week board's More / Less
+# figures run too extreme, asked whether anything could be done now) ---------------------------------------------
+# research/nfl_discrete_alloc_eval.py scored the week board's own model ("legacy": nfl_dfs_sim.simulate_game, the
+# list's source) on 257 real games, 2025 weeks 1-12 and 2026 weeks 1-5: for every half line L on a grid around each
+# player's PROJECTION (receptions the projection rounded +-3; yards every 10, passing yards every 25, +-4 steps) its
+# P(stat > L) against whether the stat went over, in ten bins of that forecast (lines.legacy.<stat>.reliability:
+# each bin's mean forecast `mean_p` and the share that went over, `hit`). tested_rate puts a row's P(over) on the
+# piecewise-linear curve through those (mean_p, hit) points, held flat past the end bins, and reads its own side
+# (Less = 1 - over). What it showed: More runs far above its hit rate on receptions and yards (a 75% receiving-yards
+# More hit 55%), Less close to or under it (75% hit 70%) -- real yardage is skewed, most games under the mean --
+# and passing yards is about right. DISPLAY ONLY: the row's figure never moves, nothing is refitted, and the
+# registered replacement test (research/data/nfl_wb_dist/prereg.json) is untouched. Descriptive: one pooled history
+# of grid lines, not the list's own lines.
+TESTED_EVAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research", "data", "nfl_discrete_alloc_eval.json")
+_TESTED = {}
+
+
+def _tested_curves():
+    if not _TESTED:
+        with open(TESTED_EVAL) as fh:
+            legacy = json.load(fh)["lines"]["legacy"]
+        for st, x in legacy.items():
+            pts = sorted((float(b["mean_p"]), float(b["hit"])) for b in x["reliability"]
+                         if b.get("n") and b.get("mean_p") is not None and b.get("hit") is not None)
+            if pts:
+                _TESTED[st] = pts
+    return _TESTED
+
+
+def tested_rate(stat_label, side, prob_pct):
+    """The share of the week board's calls like this one that hit in the 257-game test, in percent (its stat, its
+    side, its figure), or None for a stat the test did not score."""
+    st = LIST_STAT.get(stat_label)
+    pts = _tested_curves().get(st) if st else None
+    if not pts or prob_pct is None:
+        return None
+    p = float(prob_pct) / 100.0
+    p_over = p if side == "More" else 1.0 - p
+    if p_over <= pts[0][0]:
+        h = pts[0][1]
+    elif p_over >= pts[-1][0]:
+        h = pts[-1][1]
+    else:
+        h = None
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if x0 <= p_over <= x1:
+                h = y0 if x1 == x0 else y0 + (y1 - y0) * (p_over - x0) / (x1 - x0)
+                break
+    return round(100.0 * (h if side == "More" else 1.0 - h), 1)
