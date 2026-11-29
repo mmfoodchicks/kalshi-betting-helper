@@ -988,6 +988,7 @@ def _pc_pick_checks(ck):
        and W._cl_sims(now + 2000, plain, now=now, picked=True) == W._CL_SIMS_QUICK, str((built, rep)))
     # a press the builder refused is not rebuilt every cycle: most picker refusals come after the slate's
     # simulation, and every cycle repeated one ahead of the scheduled boards (round-2 review, MAJOR 2)
+    watches0 = _live_watches()
     tries, st_r = [], {}
     req_r = req(7171, "classic")
     listed_r = {7171: {"draft_group_id": 7171, "games": 10, "contest_type": 21, "starts": "near"}}
@@ -1038,6 +1039,24 @@ def _pc_pick_checks(ck):
        "outage would have held the pick past lock; a request gone takes its refusal record with it",
        n_press == 2 and len(tries) == 3 and W._PICK_RETRY_S == 6 * 3600 and n_transient == 2 and n_wait == 3
        and n_cap == 4 and pruned, str((tries, st_r, tries2, st_2)))
+    left = [w for w in _live_watches() if w not in watches0]
+    ck("a build the builder refused leaves no memory Watch running (2026-11-29): both build paths stop the Watch "
+       "they started when nothing lands -- the seven refused builds above each left a thread reading the machine's "
+       "memory once a second, and one raced memprobe's guard",
+       len(tries) + len(tries2) >= 7 and not left and "_mem_stop(mem)" in inspect.getsource(W._task_classic_tourney)
+       and "_mem_stop(mem)" in inspect.getsource(W._picked_builds), f"{len(left)} Watch threads left running")
+
+
+def _live_watches():
+    """The memprobe.Watch objects whose sampling thread is alive in this process."""
+    import threading
+    import memprobe
+    out = []
+    for t in threading.enumerate():
+        o = getattr(getattr(t, "_target", None), "__self__", None)
+        if isinstance(o, memprobe.Watch) and t.is_alive():
+            out.append(o)
+    return out
 
 
 def _js_checks(ck):

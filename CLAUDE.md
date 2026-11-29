@@ -1412,7 +1412,7 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
     byte-identical, every score, bucket, ranking, tie and field mass equal; a row holding -0.0 stays
     float64 while built, since int32 has none). **Measured on the PC**: every tournament build carries
     `memory` (memprobe: process and machine peaks) beside the estimate and posts a `build_memory`
-    report to `/api/pc/bench`; `_task_profile_probe` runs ONE unattended deep probe
+    report to `/api/pc/bench` (a build that lands nothing stops its Watch, `_mem_stop`: until 2026-11-29 each refused build left a thread sampling memory once a second, and the picker guard's seven raced memprobe's MW3); `_task_profile_probe` runs ONE unattended deep probe
     (`research/profile_probe.py`: interrupted, resumed and fresh builds; resumed must equal fresh) only
     when its whole budget ends 3 h before any slate and outside the Saturday window, after the cycle's
     syncs, its process tree stopped at the cap.

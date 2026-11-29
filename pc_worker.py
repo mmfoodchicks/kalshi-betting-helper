@@ -1047,6 +1047,20 @@ def _mem_watch():
         return None
 
 
+def _mem_stop(mem):
+    """Stop a build's Watch with no report: the builder returned nothing, so there is no board to stamp and no
+    build to measure. Without it every refused build left a thread reading the machine's memory once a second
+    until the process exited (found 2026-11-29: the picker guard's refused builds left eight running, and one
+    raced memprobe's own guard)."""
+    if mem is None:
+        return
+    try:
+        mem.stop()
+    except Exception as e:
+        import errlog
+        errlog.note("PCMEM-stop", e)
+
+
 def _mem_report(url, tok, art, prof, mem, dg, kind, error=None):
     """The build's measured memory (memprobe) beside pc_profiles' estimate for it: stamped on the board as
     `memory` and posted once to /api/pc/bench as a "build_memory" report, so the owner's real builds test the
@@ -1225,6 +1239,7 @@ def _picked_builds(url, tok, kind, picked, listed):
             _report_attempt(url, tok, dg, req, f"the picked build failed ({type(e).__name__}: {e})", kind=kind)
             continue
         if not art:
+            _mem_stop(mem)
             why_r = dfs_tourney.last_refusal() or "nothing to build"
             _report_attempt(url, tok, dg, req, why_r, kind=kind)
             if why_r.startswith("player picker:"):
@@ -1327,6 +1342,7 @@ def _task_classic_tourney(url, tok):
             _report_attempt(url, tok, dg, wanted.get(dg), f"the build failed ({type(e).__name__}: {e})")
             continue
         if not art:
+            _mem_stop(mem)
             why_not = dfs_tourney.last_refusal() or "nothing to build"
             print(f"[vigil-pc] classic tourney {dg}: nothing to build ({why_not})")
             _report_attempt(url, tok, dg, wanted.get(dg), why_not)

@@ -95,6 +95,14 @@ def run(ck):
        msgs[0] is not None and msgs[0] == msgs[1] and "expected LP_A instance instead of pointer to B" in msgs[0]
        and ctypes.CDLL(None).strlen is not ctypes.CDLL(None).strlen, str(msgs))
 
+    # Hermetic: a Watch another guard left running reads THIS machine's memory, and one reading taken before the
+    # stand-ins go in and judged after _reset() sets the first total to this machine's -- every stand-in reading is
+    # then refused as a changed total (the 2026-11-29 suite: 463 unreadable samples). Stop them first; the picker
+    # guard holds the build paths to leaving none.
+    for t in threading.enumerate():
+        o = getattr(getattr(t, "_target", None), "__self__", None)
+        if isinstance(o, M.Watch):
+            o.stop()
     shared = types.SimpleNamespace(kernel32=_Lib(), psapi=_Lib())         # ctypes.windll: one per process
     had_windll, had_windll_v = hasattr(ctypes, "windll"), getattr(ctypes, "windll", None)
     had_wdll, had_wdll_v = hasattr(ctypes, "WinDLL"), getattr(ctypes, "WinDLL", None)
