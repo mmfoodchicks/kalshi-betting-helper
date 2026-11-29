@@ -92,6 +92,44 @@ def nodes_for(m_hat, P=None):
     return P[key][-1]["nodes"]
 
 
+def _market_sf(mk, kmax_min, P=None):
+    """(P(stat >= k) for k = 0 .. kmax, None) rebuilt from one market's published parameters and checked
+    against the market's own published rungs, or (None, why). kmax covers kmax_min and every rung. The quick
+    picker's figure and the leans list both come through here, so a lean and a Check of that line agree."""
+    P = P or _params()
+    prm = ((mk or {}).get("dist") or {}).get("params") or {}
+    rate, mins, phi, kappa = prm.get("rate_adj"), prm.get("minutes"), prm.get("phi"), prm.get("kappa")
+    rungs = [ln for ln in mk.get("lines") or [] if isinstance(ln.get("p"), (int, float))]
+    if not rungs:
+        return None, "the board publishes none of this market's own rungs to check the rebuild against: not priced"
+    kmax = max(int(kmax_min), max(int(ln["k"]) for ln in rungs) + 1)
+    # The minutes are published to 0.1, so a figure within 0.05 of a minutes bin's edge may have been built with
+    # the neighbouring bin's nodes (25 of 2,000 random markets, measured): try both, keep the one that
+    # reproduces the engine's own rungs; the worst rebuild error otherwise was 0.0024 (REPRO_TOL 0.006).
+    # Two of the three usually fall in the same bin (the same nodes, the same answer): each node set is
+    # rebuilt once, in the same order, so the choice is the three-way loop's exactly.
+    best, seen = None, []
+    for mm in sorted({float(mins), float(mins) - 0.05, float(mins) + 0.0499}):
+        nodes = nodes_for(mm, P)
+        if prm.get("minutes_nodes") and len(nodes) != int(prm["minutes_nodes"]):
+            continue
+        if any(nodes is n or nodes == n for n in seen):
+            continue
+        seen.append(nodes)
+        sf_c = mixture_sf(float(rate), float(mins), nodes, float(phi), float(kappa), kmax)
+        err = max(abs(sf_c[int(ln["k"])] - float(ln["p"])) for ln in rungs)
+        if best is None or err < best[0]:
+            best = (err, sf_c)
+    if best is None:
+        return None, "the engine's minutes nodes have changed since the board was built: not priced"
+    sf = best[1]
+    if best[0] > REPRO_TOL:
+        bad = max(rungs, key=lambda ln: abs(sf[int(ln["k"])] - float(ln["p"])))
+        return None, (f"the rebuilt distribution does not reproduce the engine's own {bad['k']}+ figure "
+                      f"({100 * sf[int(bad['k'])]:.1f}% vs {100 * float(bad['p']):.1f}%): not priced")
+    return sf, None
+
+
 def _board(game_date):
     import boardshare
     import matchups
@@ -155,31 +193,10 @@ def price(game_date, pick, now, norm):
     rate, mins, phi, kappa = prm.get("rate_adj"), prm.get("minutes"), prm.get("phi"), prm.get("kappa")
     if mk is None or None in (rate, mins, phi, kappa):
         return None, f"the NBA engine gives him no {pick['stat_label'].lower()} distribution"
-    P = _params()
-    rungs = [ln for ln in mk.get("lines") or [] if isinstance(ln.get("p"), (int, float))]
-    if not rungs:
-        return None, "the board publishes none of this market's own rungs to check the rebuild against: not priced"
     L = float(pick["line"])
-    kmax = max(int(math.floor(L)) + 2, max(int(ln["k"]) for ln in rungs) + 1)
-    # The minutes are published to 0.1, so a figure within 0.05 of a minutes bin's edge may have been built with
-    # the neighbouring bin's nodes (25 of 2,000 random markets, measured): try both, keep the one that
-    # reproduces the engine's own rungs; the worst rebuild error otherwise was 0.0024 (REPRO_TOL 0.006).
-    best = None
-    for mm in sorted({float(mins), float(mins) - 0.05, float(mins) + 0.0499}):
-        nodes = nodes_for(mm, P)
-        if prm.get("minutes_nodes") and len(nodes) != int(prm["minutes_nodes"]):
-            continue
-        sf_c = mixture_sf(float(rate), float(mins), nodes, float(phi), float(kappa), kmax)
-        err = max(abs(sf_c[int(ln["k"])] - float(ln["p"])) for ln in rungs)
-        if best is None or err < best[0]:
-            best = (err, sf_c)
-    if best is None:
-        return None, "the engine's minutes nodes have changed since the board was built: not priced"
-    sf = best[1]
-    if best[0] > REPRO_TOL:
-        bad = max(rungs, key=lambda ln: abs(sf[int(ln["k"])] - float(ln["p"])))
-        return None, (f"the rebuilt distribution does not reproduce the engine's own {bad['k']}+ figure "
-                      f"({100 * sf[int(bad['k'])]:.1f}% vs {100 * float(bad['p']):.1f}%): not priced")
+    sf, why = _market_sf(mk, int(math.floor(L)) + 2)
+    if sf is None:
+        return None, why
     proj = mk.get("adjusted_mean")
     tag = (f"NBA matchup engine, {game_date}, board {int((age or 0) // 60)} min old, any line"
            + (f", projected {proj}" if proj is not None else ""))
@@ -220,3 +237,91 @@ def season_values(game_date, pick, norm):
     if vals is None:
         return None, "the board was built before it carried game logs (the next build, within six hours, does)"
     return [float(v) for v in vals], None
+
+
+# ---- the leans list (2026-11-29; the owner: "have this list in pick6 change to NBA players") -------------------
+# The NFL tab's Pick 6 list is the week board's prop leans: a half-point line near each player's projection, the
+# likelier side and its modeled chance, sorted highest first. This is that list for the NBA board -- points,
+# rebounds, assists, threes and PRA (projection floors keep out a bench player's 0.5-assist line), priced by
+# _market_sf, the quick picker's own rebuild, so Check at that line reads the same figure; the NFL week board's
+# band (52-90%); players whose game has not started.
+# THE LINE is the half point where the engine's split is nearest even -- where a book posts it -- not the NFL
+# list's projection rounded down plus 0.5: NBA counts are small, and on a synthetic ten-game night that rule
+# filled 42 of the top 50 with "Less 1.5 threes" at a 1.0 projection (74%), a line DraftKings would post at 0.5.
+# The line is still Vigil's guess at DraftKings': theirs can differ, and Check prices theirs.
+LEAN_STATS = (("pts", 8.0), ("reb", 3.0), ("ast", 2.0), ("tpm", 1.0), ("pra", 12.0))
+LEAN_BAND = (0.52, 0.90)                 # nfl_dfs_sim._build_board's band for the NFL list
+LEAN_TTL_S = 600
+_LEANS = {}                              # game_date -> (board stamp, built_ts, rows, skipped); a few dates at most
+
+
+def _lean_rows(idx, game_date, now):
+    """Every lean on the board's games not yet started (one game piece read at a time; nothing kept but the
+    rows). (rows, skipped) -- skipped counts markets whose rebuild was refused."""
+    import matchups
+    P = _params()
+    games = {str(g.get("game_id")): g for g in idx.get("games") or []}
+    rows, skipped = [], 0
+    for gid, g in games.items():
+        if matchups.game_started(g, now):
+            continue
+        piece, _pa = matchups.game("nba", game_date, gid)
+        for p in (piece or {}).get("players") or []:
+            st = p.get("status")
+            st = (st.get("value") if isinstance(st, dict) else st) or ""
+            if st == "out":
+                continue
+            mks = {m.get("stat"): m for m in p.get("markets") or []}
+            for stat, floor_mean in LEAN_STATS:
+                mk = mks.get(STAT_MARKET[stat])
+                mean = (mk or {}).get("adjusted_mean")
+                if not isinstance(mean, (int, float)) or mean < floor_mean:
+                    continue
+                sf, _why = _market_sf(mk, int(2 * mean) + 4, P)
+                if sf is None:
+                    skipped += 1
+                    continue
+                # the half line k + 0.5 nearest an even split (More at k + 0.5 is P(stat >= k + 1))
+                k = min(range(len(sf) - 1), key=lambda j: (abs(sf[j + 1] - 0.5), j))
+                L, p_more = k + 0.5, sf[k + 1]
+                side, prob = ("More", p_more) if p_more >= 0.5 else ("Less", 1.0 - p_more)
+                if not (LEAN_BAND[0] <= prob <= LEAN_BAND[1]):
+                    continue
+                rows.append({"player": p.get("name"), "team": p.get("team"), "opp": p.get("opp"),
+                             "pos": p.get("pos"), "stat": stat, "line": L, "side": side,
+                             "prob": round(100.0 * prob, 1), "proj": round(float(mean), 1),
+                             "game": g.get("label") or f"{p.get('team')} v {p.get('opp')}",
+                             "game_id": gid, "start_ts": g.get("start_ts"),
+                             "status": st if st not in ("", "active", "unknown") else None})
+    return rows, skipped
+
+
+def leans(game_date, now):
+    """{rows (highest modeled chance first), started_games, skipped, why, caveat} for the NBA board of
+    `game_date` (Mountain time). Reads the published board only; cached LEAN_TTL_S a worker per board build,
+    and a game that has started since is dropped at every read."""
+    import matchups
+    idx, age = _board(game_date)
+    if not idx or not idx.get("players"):
+        return {"rows": [], "why": (f"no NBA matchup board for {game_date}: the Matchups tab builds today's and "
+                                    "tomorrow's (Mountain time)"), "caveat": CAVEAT}
+    stamp = int(now - (age or 0)) // 60          # the board file's publish minute: a rebuild recomputes
+    hit = _LEANS.get(game_date)
+    if hit is None or hit[0] != stamp or now - hit[1] >= LEAN_TTL_S:
+        rows, skipped = _lean_rows(idx, game_date, now)
+        rows.sort(key=lambda r: (-r["prob"], r["player"] or "", r["stat"]))
+        for d in [d for d in _LEANS if d != game_date]:
+            if len(_LEANS) >= 3:
+                _LEANS.pop(d, None)
+        hit = _LEANS[game_date] = (stamp, now, rows, skipped)
+    games = {str(g.get("game_id")): g for g in idx.get("games") or []}
+    started = sum(1 for g in games.values() if matchups.game_started(g, now))
+    rows = [r for r in hit[2] if not matchups.game_started(games.get(r["game_id"]) or {"state": "post"}, now)]
+    why = None
+    if not rows:
+        why = ("every game on that board has started" if started and started == len(games)
+               else "no player's even-split line reaches 52% either way")
+    return {"rows": rows, "started_games": started, "games": len(games), "skipped": hit[3], "why": why,
+            "line_rule": "each player's line is the half point where Vigil's split is nearest even (where a "
+                         "book posts it); DraftKings' own line can differ, and Check prices theirs",
+            "caveat": CAVEAT}

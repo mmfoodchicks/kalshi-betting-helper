@@ -1121,6 +1121,19 @@ data-only `sim-history` branch (which never deploys):
   first live run found 1 row that way, 40 this way -- or is in that check's doubt list; a regular projected for
   another team was traded and is no absence. Opposing absences are shown as information with no number. "Check" fills
   the picker with the player and the prop that moved. DraftKings sets lines after the news: candidates, not an edge.
+  **The Pick 6 lists** (2026-11-29; guards `tests/guards_auto_pick6_leans.py` P6L1-P6L5). The owner: the NFL list
+  "sorted from highest to lowest", the games already played removed, and an NBA list when the picker switches to NBA.
+  `/api/nfl/sim` marks each week-board prop `started` by its team's kickoff in ESPN's schedule (a copy; the kickoff
+  time decides, not the hour-old cached state; unknown is never hidden) and asks for week 0 = `current_week` until
+  the owner picks a week (the view opened on week 1); the page hides started props (counted), sorts by the figure,
+  shows 50, with a stat filter. The board keeps `PROPS_KEPT` 400 leans (was 80: a Monday kept a handful).
+  `pick6_nba.leans` (`/api/pick6/leans`) is the NBA list: points, rebounds, assists, threes, PRA at the half line
+  where the engine's split is nearest EVEN (the NFL rule, floor(proj)+0.5, filled a synthetic night's top 50 with 42
+  "Less 1.5 threes" at a 1.0 projection), priced by `_market_sf` -- the quick picker's own rebuild, now rebuilding
+  each distinct minutes-node set once (identical to the old three-way loop, P6L1) -- so Check at that line reads the
+  same figure; 52-90% band; ten games 0.11 s, cached 10 min a worker. The NFL tab's picker on NBA draws it in its
+  card and hides the NFL list (`#nflSimBox.p6q-nba`, re-set by app.js on every view change). Threes lead it: a
+  shooter's count is small, no line splits him evenly.
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece

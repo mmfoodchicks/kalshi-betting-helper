@@ -1500,3 +1500,17 @@ body.nv-lock { overflow: hidden; }
 .p6q-more { margin: 6px 0; padding: 3px 12px; font-size: 0.82rem; }
 .p6q-rec { margin: 4px 0 2px; }
 .p6q-muted { color: var(--muted); }
+/* the NFL tab's quick picker on NBA: its card shows the NBA list, the NFL list below it hides (pick6quick.js) */
+#nflSimBox.p6q-nba #nflSimSummary, #nflSimBox.p6q-nba #nflSimResults { display: none; }
+.p6q .p6q-leanbar { gap: 8px; align-items: center; margin: 0 0 6px; flex-wrap: wrap; }
+.p6row.p6row-lean { grid-template-columns: 88px 1fr auto auto auto; }      /* the NBA leans: a Check column */
+.p6row-lean button { padding: 4px 10px; font-size: 0.8rem; }
+@media (max-width: 640px) {
+  /* .p6row's phone rule (a 20px checkbox slot first) came after .p6row-nfl and squeezed the NFL list's More/Less
+     tag under the player's name on a phone; these out-rank it */
+  .p6row.p6row-nfl { grid-template-columns: 70px 1fr auto; }
+  .p6row.p6row-lean { grid-template-columns: 70px 1fr auto auto; }
+  /* the name and the stat on two lines: one line cut the stat off ("Franz Tatum..." lost "threes") */
+  .p6row.p6row-nfl .p6name { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+  .p6row.p6row-nfl .p6stat { display: block; }
+}

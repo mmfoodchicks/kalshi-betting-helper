@@ -1471,6 +1471,7 @@ _board_inflight = set()
 
 
 _BOARD_TTL = 1800
+PROPS_KEPT = 400               # the week board's prop leans kept (was 80; see _build_board)
 
 
 def board(week=1, preseason=False):
@@ -1593,6 +1594,9 @@ def _build_board(season, week, n=4000, preseason=False, with_dists=False):
             seen[p["player"]] = seen.get(p["player"], 0) + 1
             props.append(p)
     stacks.sort(key=lambda x: -x["combined_ceiling"])
+    # The Pick 6 list hides a game once it kicks off and sorts by the figure (2026-11-29, the owner); 80 rows
+    # left a Monday with the one game's handful, so the board carries up to PROPS_KEPT (a week's leans fit:
+    # ~30 a game after the two-a-player cap). The view still shows 50.
     note = ("Correlated per-game Monte Carlo seeded by Sleeper's weekly "
             "projections. Player means are pinned to Sleeper; the sim adds "
             "floor/ceiling shape and same-game correlation (QB<->WR stacks).")
@@ -1607,7 +1611,7 @@ def _build_board(season, week, n=4000, preseason=False, with_dists=False):
                 "names at the top of a DraftKings salary list are the ones who "
                 "will not play.")
     val = {"season": season, "week": week, "n_games": len(sims), "n_sims": n,
-           "games": sims, "ceilings": ceilings[:80], "props": props[:80],
+           "games": sims, "ceilings": ceilings[:80], "props": props[:PROPS_KEPT],
            "stacks": stacks[:16], "has_adp": bool(adp),
            "preseason": bool(preseason), "note": note}
     if with_dists:          # popped by board() into its own piece before the board is cached or shared

@@ -5100,24 +5100,61 @@ def api_nfl_presets():
                     "best": nfl_presets.best_today(payload, records)})
 
 
+def _nfl_props_started(data, now=None):
+    """The week board as served, each prop marked `started` (True / False; None where ESPN's schedule cannot
+    say) by its team's kickoff -- the Pick 6 list hides a game once it has kicked off (the owner, 2026-11-29:
+    "remove the ones that have already played"). A COPY: the cached board is every request's and never changes.
+    The schedule is ESPN's, cached an hour, so the kickoff time decides, not a state an hour old."""
+    import nfl_dfs_sim
+    import nfl_live
+    props = data.get("props") or []
+    if not props:
+        return data
+    now = time.time() if now is None else now
+    try:
+        sched = nfl_live.schedule(int(data.get("week") or 1), int(data.get("season") or nfl_dfs_sim._season()),
+                                  seasontype=1 if data.get("preseason") else 2) or []
+    except Exception as e:
+        errlog.note("NFLSIM-sched", e)
+        sched = []
+    by_team = {}
+    for game in sched:
+        try:
+            ts = datetime.datetime.fromisoformat(str(game.get("date") or "").replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            ts = None
+        started = str(game.get("state") or "") in ("in", "post") or (ts is not None and now >= ts)
+        for t in (game.get("home"), game.get("away")):
+            if t:
+                by_team[nfl_dfs_sim.espn_abbr(t)] = started
+    out = dict(data)
+    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or ""))) for p in props]
+    return out
+
+
 @app.route("/api/nfl/sim")
 def api_nfl_sim():
     """Correlated per-game Monte Carlo seeded by Sleeper weekly projections:
     per-player floor/median/ceiling/boom (sim + best-ball), QB->WR stacks, and
-    same-game-correlated prop over/unders (Pick 6). Non-blocking; polls."""
+    same-game-correlated prop over/unders (Pick 6). Non-blocking; polls.
+    week=0 (or absent) means AUTO, as /api/nfl/slate: the first week with games still to play (the page's
+    default until the owner picks a week; it opened on week 1, every game long played, 2026-11-29)."""
     try:
-        week = int(request.args.get("week", 1))
+        week = int(request.args.get("week", 0))
     except ValueError:
-        week = 1
-    week = max(1, min(18, week))
+        week = 0
     try:
         import nfl_dfs_sim
+        if week < 1:
+            import nfl_game_sim
+            week = nfl_game_sim.current_week(_nfl_preseason())
+        week = max(1, min(18, week))
         data = nfl_dfs_sim.board(week=week, preseason=_nfl_preseason())
     except Exception as e:
         return jsonify({"error": f"nfl sim failed: {e}"}), 502
     if not data:
         return jsonify({"error": "simulating the week in the background - retry shortly"}), 502
-    return jsonify(data)
+    return jsonify(_nfl_props_started(data))
 
 
 @app.route("/api/tennis")
@@ -5670,6 +5707,23 @@ def api_pick6_players():
     except Exception as e:
         errlog.note("P6Q-players", e, path=f"{sport} {date}")
         return jsonify({"players": [], "why": f"the player list could not be read ({type(e).__name__})"})
+
+
+@app.route("/api/pick6/leans")
+def api_pick6_leans():
+    """The NBA Pick 6 list (pick6_nba.leans): each player's even-split line, the likelier side and Vigil's
+    modeled chance, highest first, games not started -- the NFL tab's list for the NBA board. Reads the
+    published board only (a ten-game night 0.11 s measured, cached 10 minutes a worker)."""
+    import pick6_nba
+    sport = (request.args.get("sport") or "").lower()
+    if sport != "nba":
+        return jsonify({"rows": [], "why": "the leans list here is NBA's (the NFL list is the week board's)"}), 400
+    date = request.args.get("date") or clock.mt_date(time.time()).isoformat()
+    try:
+        return jsonify(pick6_nba.leans(date, time.time()))
+    except Exception as e:
+        errlog.note("P6Q-leans", e, path=date)
+        return jsonify({"rows": [], "why": f"the list could not be built ({type(e).__name__})"})
 
 
 @app.route("/api/opportunity")

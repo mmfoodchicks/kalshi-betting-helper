@@ -1,0 +1,276 @@
+"""Guards for the Pick 6 lists (2026-11-29). The owner: the NFL Pick 6 list "sorted from highest to lowest", the
+players whose game has already been played removed ("All PHI, DET, DEN, etc players have already played"), and the
+list changing to NBA players when the quick picker switches to NBA. pick6_nba.leans is the NBA list (each player's
+even-split line, the likelier side, Vigil's chance, games not started); /api/nfl/sim marks each week-board prop
+`started` off ESPN's schedule and the page hides those and sorts the rest.
+
+    python3 tests/guards_auto_pick6_leans.py      # exits 1 on any failed check
+"""
+import json
+import math
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+os.environ.setdefault("VIGIL_NO_BG", "1")
+_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, _ROOT)
+
+
+def _market(N, P, m, rate, m_hat):
+    """One market as nba_matchup publishes it: params rounded its way, its rungs at its own figures."""
+    key = "min_dist6" if N._shipped(P)[1] == "m6" else "min_dist"
+    nodes = N.min_nodes(m_hat, P, key)
+    phi, kappa = P["disp"][m][0], P["disp"][m][1]
+    sf = N.mixture_sf(N._sig(rate), N._round(m_hat, 1), nodes, phi, kappa, max(N.LINES[m]) + 1)
+    return {"stat": N.STAT_NAME[m], "adjusted_mean": round(rate * m_hat, 2),
+            "dist": {"family": "negbin_minutes_mixture",
+                     "params": {"phi": phi, "kappa": kappa, "minutes": N._round(m_hat, 1), "rate_adj": N._sig(rate),
+                                "minutes_nodes": len(nodes)}},
+            "lines": [{"k": k, "p": N._round(sf[k], 4)} for k in N.LINES[m]]}
+
+
+def _old_market_sf(Q, mk, kmax_min, P):
+    """The three-way rebuild exactly as price() ran it before 2026-11-29 (every minutes variant rebuilt, even two
+    that share their nodes) -- frozen here so the de-duplicated helper is held to it."""
+    prm = ((mk or {}).get("dist") or {}).get("params") or {}
+    rate, mins, phi, kappa = prm.get("rate_adj"), prm.get("minutes"), prm.get("phi"), prm.get("kappa")
+    rungs = [ln for ln in mk.get("lines") or [] if isinstance(ln.get("p"), (int, float))]
+    if not rungs:
+        return None, "no rungs"
+    kmax = max(int(kmax_min), max(int(ln["k"]) for ln in rungs) + 1)
+    best = None
+    for mm in sorted({float(mins), float(mins) - 0.05, float(mins) + 0.0499}):
+        nodes = Q.nodes_for(mm, P)
+        if prm.get("minutes_nodes") and len(nodes) != int(prm["minutes_nodes"]):
+            continue
+        sf_c = Q.mixture_sf(float(rate), float(mins), nodes, float(phi), float(kappa), kmax)
+        err = max(abs(sf_c[int(ln["k"])] - float(ln["p"])) for ln in rungs)
+        if best is None or err < best[0]:
+            best = (err, sf_c)
+    if best is None:
+        return None, "nodes"
+    if best[0] > Q.REPRO_TOL:
+        return None, "repro"
+    return best[1], None
+
+
+def run(ck):
+    import boardshare
+    import nba_matchup as N
+    import pick6_ledger as L
+    import pick6_nba as Q
+    P = N.params()
+    rng = random.Random(29)
+
+    # ---- P6L1: the shared rebuild, de-duplicated, is the old three-way loop exactly -------------------------------
+    bins = [b["lo"] for b in P["min_dist6" if N._shipped(P)[1] == "m6" else "min_dist"]][1:]
+    same, refused_same, n = True, True, 0
+    for i in range(160):
+        m = rng.choice(["pts", "reb", "ast", "tpm", "pra"])
+        # a third of the minutes within 0.05 of a bin edge: where the variants' nodes differ
+        mins = (rng.choice(bins) + rng.uniform(-0.05, 0.05)) if i % 3 == 0 else rng.uniform(6, 40)
+        mk = _market(N, P, m, rng.uniform(0.03, 0.9), max(1.0, mins))
+        if i % 11 == 0:
+            mk["dist"]["params"]["rate_adj"] *= 1.3            # tampered: both must refuse
+        for kmin in (2, 30):
+            a, b = Q._market_sf(mk, kmin, P), _old_market_sf(Q, mk, kmin, P)
+            n += 1
+            same &= (a[0] == b[0])
+            refused_same &= ((a[0] is None) == (b[0] is None))
+    ck("P6L1 the quick picker's rebuild now rebuilds each distinct minutes-node set once (two of the three variants "
+       "usually share a bin) and returns the old three-way loop's survival function EXACTLY, and refuses exactly "
+       "where it refused (160 random markets, a third within 0.05 minutes of a bin edge, some tampered)",
+       same and refused_same, f"{n} comparisons")
+
+    # ---- P6L2: the NBA leans list -------------------------------------------------------------------------------
+    now = time.time()
+    g1 = {"game_id": "601", "start_ts": now + 3600, "label": "BOS @ NYK"}
+    g2 = {"game_id": "602", "start_ts": now - 120, "label": "LAL @ GSW"}           # under way: never listed
+    players = []
+    for gid, team, opp in (("601", "NYK", "BOS"), ("601", "BOS", "NYK"), ("602", "GSW", "LAL")):
+        for j in range(5):
+            mins = rng.uniform(16, 37)
+            rates = {"pts": rng.uniform(0.35, 0.85), "reb": rng.uniform(0.1, 0.35), "ast": rng.uniform(0.05, 0.3),
+                     "tpm": rng.uniform(0.02, 0.11)}
+            mks = [_market(N, P, m, r, mins) for m, r in rates.items()]
+            mks.append(_market(N, P, "pra", rates["pts"] + rates["reb"] + rates["ast"], mins))
+            players.append({"name": f"{team} Player {'ABCDE'[j]}", "team": team, "opp": opp, "pos": "G",
+                            "game_id": gid, "status": {"value": "questionable" if j == 1 else "active"},
+                            "markets": mks})
+    players.append({"name": "Ruled Out", "team": "NYK", "opp": "BOS", "pos": "C", "game_id": "601",
+                    "status": {"value": "out"}, "markets": []})
+    bench = _market(N, P, "pts", 0.3, 9.0)                         # a 2.7-point bench line: under the floor
+    players.append({"name": "Bench Guy", "team": "BOS", "opp": "NYK", "pos": "G", "game_id": "601",
+                    "status": {"value": "active"}, "markets": [bench]})
+    idx = {"players": [dict({k: v for k, v in p.items() if k != "markets"}, markets=[
+        {"stat": m["stat"], "adjusted_mean": m["adjusted_mean"], "lines": []} for m in p["markets"]]) for p in players],
+           "games": [g1, g2]}
+    store = {"matchups_nba_2026-11-29": (idx, 300.0),
+             "matchups_nba_2026-11-29_g601": ({"players": [p for p in players if p["game_id"] == "601"]}, 300.0),
+             "matchups_nba_2026-11-29_g602": ({"players": [p for p in players if p["game_id"] == "602"]}, 300.0)}
+    reads = []
+
+    def get(name, max_age=None):
+        reads.append(name)
+        return store.get(name, (None, None))
+    saved_get = boardshare.get
+    boardshare.get = get
+    Q._LEANS.clear()
+    try:
+        d = Q.leans("2026-11-29", now)
+        piece_reads = sum(1 for r in reads if "_g6" in r)
+        d_again = Q.leans("2026-11-29", now + 5)
+        piece_reads_again = sum(1 for r in reads if "_g6" in r) - piece_reads
+        rows = d["rows"]
+        agree, even = True, True
+        for r in rows:
+            pq = Q.price("2026-11-29", {"player": r["player"], "stat": r["stat"], "stat_label": r["stat"],
+                                        "line": r["line"], "side": r["side"], "kind": "full"}, now, L._norm)
+            agree &= pq[0] is not None and abs(round(100 * pq[0], 1) - r["prob"]) < 1e-9
+            mk = next(m for p in players if p["name"] == r["player"] for m in p["markets"]
+                      if m["stat"] == Q.STAT_MARKET[r["stat"]])
+            sf = Q._market_sf(mk, int(2 * mk["adjusted_mean"]) + 4, P)[0]
+            k_best = min(range(len(sf) - 1), key=lambda j: (abs(sf[j + 1] - 0.5), j))
+            even &= r["line"] == k_best + 0.5
+        later = Q.leans("2026-11-29", now + 7200)                  # g1 has tipped off since the build
+        none = Q.leans("2026-11-30", now)
+    finally:
+        boardshare.get = saved_get
+        Q._LEANS.clear()
+    probs = [r["prob"] for r in rows]
+    ck("P6L2 the NBA list: highest modeled chance first; each player's line is the half point where the engine's "
+       "split is nearest even, its figure the quick picker's own at that line and side (Check agrees to the digit); "
+       "points, rebounds, assists, threes and PRA only, inside the NFL list's 52-90% band; a started game, a player "
+       "ruled out and a line under its projection floor are left off; a questionable player keeps his tag; the "
+       "second read inside ten minutes reads no game piece; a game that tips off after the build drops at the next "
+       "read; a date with no board says so",
+       rows and probs == sorted(probs, reverse=True) and agree and even
+       and all(r["game_id"] == "601" for r in rows) and {r["stat"] for r in rows} <= {s for s, _f in Q.LEAN_STATS}
+       and all(52.0 <= r["prob"] <= 90.0 for r in rows)
+       and not any(r["player"] in ("Ruled Out", "Bench Guy") for r in rows)
+       and any(r["status"] == "questionable" for r in rows) and d["started_games"] == 1 and d["games"] == 2
+       and piece_reads == 1 and piece_reads_again == 0 and d_again["rows"] == rows
+       and later["rows"] == [] and "started" in later["why"] and "no NBA matchup board" in none["why"],
+       str([probs[:6], agree, even, piece_reads, piece_reads_again, later.get("why"), none.get("why")]))
+
+    # ---- P6L3: the NFL week board as served marks each prop started -------------------------------------------
+    import app as A
+    import nfl_dfs_sim
+    import nfl_game_sim
+    import nfl_live
+    iso = lambda t: time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(t))   # noqa: E731
+    sched = [{"home": "DAL", "away": "DET", "date": iso(now - 3 * 86400), "state": "post"},
+             {"home": "BUF", "away": "KC", "date": iso(now + 3 * 3600), "state": "pre"},
+             {"home": "WSH", "away": "NYG", "date": iso(now + 3600), "state": "pre"},      # ESPN writes WSH
+             {"home": "CIN", "away": "NO", "date": iso(now - 600), "state": "pre"}]       # kicked off; state stale
+    props = [{"player": p, "team": t, "stat": "rec yds", "line": 50.5, "side": "More", "prob": pr, "proj": 55.0,
+              "matchup": "x"} for p, t, pr in (("A", "DET", 70.0), ("B", "BUF", 55.0), ("C", "WAS", 60.0),
+                                               ("D", "CIN", 65.0), ("E", "SEA", 58.0))]
+    board = {"season": 2026, "week": 12, "games": [{"label": "x", "players": []}], "props": props, "preseason": False}
+    calls = []
+    saved = (nfl_dfs_sim.board, nfl_live.schedule, nfl_game_sim.current_week, A._SIM_TOKEN)
+
+    def fake_board(week=1, preseason=False):
+        calls.append(week)
+        return board
+    nfl_dfs_sim.board = fake_board
+    nfl_live.schedule = lambda wk, ssn, seasontype=2: sched
+    nfl_game_sim.current_week = lambda preseason=False, day=None: 12
+    A._SIM_TOKEN = "guard-token"
+    try:
+        c = A.app.test_client()
+        r = c.get("/api/nfl/sim?week=12", headers={"X-Sim-Token": "guard-token"})
+        r_auto = c.get("/api/nfl/sim", headers={"X-Sim-Token": "guard-token"})
+        r_nl = c.get("/api/pick6/leans?sport=nfl", headers={"X-Sim-Token": "guard-token"})
+    finally:
+        nfl_dfs_sim.board, nfl_live.schedule, nfl_game_sim.current_week, A._SIM_TOKEN = saved
+    st = {p["player"]: p.get("started") for p in (r.get_json() or {}).get("props") or []}
+    src = open(os.path.join(_ROOT, "nfl_dfs_sim.py")).read()
+    ck("P6L3 /api/nfl/sim marks each week-board prop started by its team's kickoff in ESPN's schedule (a finished "
+       "game, and one past its kickoff whose cached state still says pre, are started; Sleeper's WAS matches ESPN's "
+       "WSH; a team not on the schedule is unknown, never hidden), on a COPY -- the cached board is never changed; "
+       "week 0 / no week is the first week with games still to play; the board keeps PROPS_KEPT (400) leans, not 80; "
+       "the leans route is NBA's",
+       st == {"A": True, "B": False, "C": False, "D": True, "E": None} and "started" not in props[0]
+       and calls == [12, 12] and r_auto.status_code == 200 and nfl_dfs_sim.PROPS_KEPT == 400
+       and '"props": props[:PROPS_KEPT]' in src and r_nl.status_code == 400, str([st, calls]))
+
+    # ---- P6L4: the page --------------------------------------------------------------------------------------
+    js = open(os.path.join(_ROOT, "static", "app.js")).read()
+    qjs = open(os.path.join(_ROOT, "static", "pick6quick.js")).read()
+    css = open(os.path.join(_ROOT, "static", "style.css")).read()
+    out = _run_render(js)
+    ck("P6L4 the NFL Pick 6 list, RUN in node off app.js's own renderNFLPick6: the started props are gone and "
+       "counted, the rest highest modeled chance first, 50 shown, every board string escaped, and the stat filter "
+       "narrows it; the Sim view asks for week 0 until the owner picks a week",
+       out.get("ok") is True or out.get("skipped") is True, str(out))
+    ck("P6L5 the quick picker switched to NBA shows the NBA list in its card (/api/pick6/leans) and hides the NFL "
+       "list below it (#nflSimBox.p6q-nba) in the Pick 6 view only (app.js re-sets the class on every view "
+       "change); a lean's Check fills the player, the prop and Vigil's line and prices it; the rows keep their "
+       "Higher/Lower tag clear of the name on a phone",
+       "/api/pick6/leans?sport=nba" in qjs and "function _p6qSwap(id)" in qjs and "function p6qSportOf(id)" in qjs
+       and 'data-p6qact="leancheck"' in qjs and "await _p6qCheck(id)" in qjs
+       and 'p6qSportOf("p6QuickNFL") === "nba"' in js and "sel.dataset.userSet" in js
+       and "#nflSimBox.p6q-nba #nflSimResults" in css and ".p6row.p6row-nfl { grid-template-columns: 70px 1fr auto; }" in css
+       and not re.search(r"\son[a-z]+=", qjs))
+
+
+_HARNESS = r"""
+const src = require('fs').readFileSync(process.argv[process.argv.length - 1], 'utf8');
+const pick = (re) => { const m = src.match(re); if (!m) throw new Error('missing ' + re); return m[0]; };
+const code = [
+  pick(/function escapeHtml\(x\) \{[\s\S]*?\n\}\n/),
+  pick(/const NFL_WEEK_PROP_CAVEAT = [^\n]*\n/),
+  pick(/function _nflWeekCaveat\(text\) \{[\s\S]*?\n\}\n/),
+  pick(/let _nflP6Stat = "";\n/),
+  pick(/function renderNFLPick6\(d\) \{[\s\S]*?\n\}\n/),
+].join('\n');
+const els = {};
+const $ = (id) => (els[id] = els[id] || { innerHTML: '', listeners: [], addEventListener(t, f) { this.listeners.push(f); } });
+const props = [];
+for (let i = 0; i < 70; i++) props.push({ player: 'P' + i, team: 'BUF', stat: i % 2 ? 'rec yds' : 'receptions', line: 4.5,
+  side: i % 3 ? 'More' : 'Less', prob: Math.round((52 + ((i * 37) % 380) / 10) * 10) / 10, proj: 4, matchup: 'KC @ BUF', started: false });
+for (let i = 0; i < 6; i++) props.push({ player: 'GONE' + i, team: 'DET', stat: 'rec yds', line: 50.5, side: 'More', prob: 89.9,
+  proj: 60, matchup: 'DET @ DAL', started: true });
+props.push({ player: '<img src=x>', team: 'SEA', stat: 'receptions', line: 2.5, side: 'Less', prob: 52.1, proj: 2, matchup: 'x', started: null });
+new Function('$', 'props', code + '\nrenderNFLPick6({ props });\n' +
+  'const html = $("nflSimResults").innerHTML;\n' +
+  'const probs = [...html.matchAll(/<b>([0-9.]+)%<\\/b>/g)].map((m) => parseFloat(m[1]));\n' +
+  'const sorted = probs.every((p, i) => i === 0 || probs[i - 1] >= p);\n' +
+  'const recOnly = (() => { _nflP6Stat = "rec yds"; renderNFLPick6({ props }); const h = $("nflSimResults").innerHTML; _nflP6Stat = ""; return [...h.matchAll(/p6stat">([^<·]+) ·/g)].map((m) => m[1].trim()); })();\n' +
+  'console.log(JSON.stringify({ n: probs.length, sorted, top: probs[0], gone: /GONE/.test(html), hiddenNote: /6 props on games already kicked off are hidden/.test(html), escaped: !/<img src=x>/.test(html), recOnly: [...new Set(recOnly)] }));'
+)($, props);
+"""
+
+
+def _run_render(js_src):
+    node = shutil.which("node")
+    if not node:
+        return {"skipped": True, "why": "no node on this machine"}
+    js = os.path.join(_ROOT, "static", "app.js")
+    try:
+        res = subprocess.run([node, "-e", _HARNESS, "--", js], capture_output=True, text=True, timeout=60)
+        got = json.loads(res.stdout.strip().splitlines()[-1])
+    except Exception as e:
+        return {"error": repr(e)}
+    ok = (got["n"] == 50 and got["sorted"] and not got["gone"] and got["hiddenNote"] and got["escaped"]
+          and got["recOnly"] == ["rec yds"] and math.isclose(got["top"], max(
+              round((52 + ((i * 37) % 380) / 10) * 10) / 10 for i in range(70))))
+    week0 = "const wk = userPicked ? sel.value : 0;" in js_src and "if (d.week && sel && !userPicked) sel.value = d.week;" in js_src
+    return dict(got, ok=ok and week0, week0=week0)
+
+
+if __name__ == "__main__":
+    PASS, FAIL = [], []
+
+    def ck(name, cond, detail=""):
+        (PASS if cond else FAIL).append((name, detail))
+        print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"   {detail}"))
+    run(ck)
+    print(f"{len(PASS)} passed, {len(FAIL)} failed")
+    sys.exit(1 if FAIL else 0)

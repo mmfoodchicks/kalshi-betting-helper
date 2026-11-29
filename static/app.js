@@ -3156,6 +3156,8 @@ function initNFL() {
       $("p6LedgerBox").classList.toggle("hidden", s !== "pick6");
       // The quick picker (static/pick6quick.js) sits at the top of the Pick 6 view.
       $("p6QuickNFL").classList.toggle("hidden", s !== "pick6");
+      // the picker switched to NBA shows the NBA list in its card and hides the NFL one -- in the Pick 6 view only
+      $("nflSimBox").classList.toggle("p6q-nba", s === "pick6" && typeof p6qSportOf === "function" && p6qSportOf("p6QuickNFL") === "nba");
       if (s === "pick6" && typeof p6qShow === "function") p6qShow($("p6QuickNFL"));
       if (s === "pick6" && typeof p6LedgerShow === "function") p6LedgerShow();
       if (s === "week") { initNFLWeek(); return; }
@@ -4440,7 +4442,7 @@ function initNFLSim() {
     let opts = "";
     for (let w = 1; w <= 18; w++) opts += `<option value="${w}">Week ${w}</option>`;
     sel.innerHTML = opts;
-    sel.addEventListener("change", () => { _nflSimData = null; $("nflSimResults").dataset.loaded = ""; loadNFLSim(0); });
+    sel.addEventListener("change", () => { sel.dataset.userSet = "1"; _nflSimData = null; $("nflSimResults").dataset.loaded = ""; loadNFLSim(0); });
   }
   // Same flag the week board and the combo maker use, so the three views of one
   // slate can never end up looking at different season types.
@@ -4455,8 +4457,10 @@ function initNFLSim() {
 }
 async function loadNFLSim(attempt) {
   attempt = attempt || 0;
-  const box = $("nflSimResults"), wk = ($("nflSimWeek") || {}).value || 1;
-  if (!attempt) box.innerHTML = `<div class="empty">Simulating Week ${wk} in the background - ${nflPreseason ? "measured preseason usage" : "Sleeper projections"} + correlated game sims (~10s). Auto-refreshes.</div>`;
+  // week 0 until the owner picks one: the server takes the first week with games still to play (as the week board)
+  const box = $("nflSimResults"), sel = $("nflSimWeek"), userPicked = sel && sel.dataset.userSet;
+  const wk = userPicked ? sel.value : 0;
+  if (!attempt) box.innerHTML = `<div class="empty">Simulating ${userPicked ? `Week ${wk}` : "the current week"} in the background - ${nflPreseason ? "measured preseason usage" : "Sleeper projections"} + correlated game sims (~10s). Auto-refreshes.</div>`;
   try {
     const d = await (await fetch(`/api/nfl/sim?week=${wk}${nflPreQuery()}`)).json();
     if (d.error || !(d.games && d.games.length)) {
@@ -4464,6 +4468,7 @@ async function loadNFLSim(attempt) {
       box.innerHTML = `<div class="empty">${d.error || d.note || "No sim available."}</div>`;
       return;
     }
+    if (d.week && sel && !userPicked) sel.value = d.week;   // reflect the auto pick
     _nflSimData = d;
     renderNFLSim();
   } catch (e) {
@@ -4520,17 +4525,32 @@ function renderNFLBest(d) {
      <div class="small" style="margin:14px 0 6px"><b>🔗 Top stacks</b> - a QB + his two best pass-catchers, combined 90th-percentile ceiling (the correlation is why stacking wins best ball).</div>
      ${stacks}`;
 }
+// The Pick 6 list (2026-11-29, the owner): highest modeled chance first, the 50 strongest, and a game drops out
+// once it has kicked off (the route marks each prop `started` off ESPN's schedule; unknown stays). A stat filter
+// keeps the lowest-variance stat from being the whole list once it is sorted by the figure alone.
+let _nflP6Stat = "";
 function renderNFLPick6(d) {
-  if (!d.props || !d.props.length) { $("nflSimResults").innerHTML = `<div class="empty">No prop leans this week.</div>`; return; }
-  const rows = d.props.slice(0, 50).map((p) => `<div class="p6row p6row-nfl" style="cursor:default">
-      <span class="p6side ${p.side === "More" ? "more" : "less"}">${p.side} ${p.line}</span>
-      <span class="p6name">${p.player} <span class="p6stat">${p.stat} · ${p.team}</span></span>
-      <span class="p6game">${p.matchup}</span>
-      <span class="p6prob"><b>${p.prob}%</b><span class="p6proj">proj ${p.proj}</span></span></div>`).join("");
+  const all = d.props || [];
+  if (!all.length) { $("nflSimResults").innerHTML = `<div class="empty">No prop leans this week.</div>`; return; }
+  const live = all.filter((p) => p.started !== true);
+  const gone = all.length - live.length;
+  if (!live.length) { $("nflSimResults").innerHTML = `<div class="empty">Every game this week has kicked off: nothing left to pick (${gone} props hidden).</div>`; return; }
+  const stats = [...new Set(live.map((p) => p.stat))];
+  if (_nflP6Stat && !stats.includes(_nflP6Stat)) _nflP6Stat = "";
+  const shown = live.filter((p) => !_nflP6Stat || p.stat === _nflP6Stat).sort((a, b) => b.prob - a.prob).slice(0, 50);
+  const rows = shown.map((p) => `<div class="p6row p6row-nfl" style="cursor:default">
+      <span class="p6side ${p.side === "More" ? "more" : "less"}">${escapeHtml(p.side)} ${escapeHtml(p.line)}</span>
+      <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}</span></span>
+      <span class="p6game">${escapeHtml(p.matchup)}</span>
+      <span class="p6prob"><b>${p.prob}%</b><span class="p6proj">proj ${escapeHtml(p.proj)}</span></span></div>`).join("");
+  const pick = `<select id="nflP6Stat" aria-label="prop type"><option value="">Every prop</option>${stats.map((s) =>
+    `<option value="${escapeHtml(s)}"${s === _nflP6Stat ? " selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>`;
   $("nflSimResults").innerHTML =
     `<div class="small" style="margin:2px 0 8px">Correlation-aware prop More/Less from the game sim (yards &amp; receptions). DK &amp; PrizePicks set the line - take ours where it clears theirs. Same-game legs are correlated - the sim already knows.</div>
      ${_nflWeekCaveat(NFL_WEEK_PROP_CAVEAT)}
+     <div class="row" style="gap:8px;align-items:center;margin:0 0 6px">${pick}<span class="small">Highest modeled chance first, the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}</span></div>
      <div class="p6list">${rows}</div>`;
+  $("nflP6Stat").addEventListener("change", (ev) => { _nflP6Stat = ev.target.value; renderNFLPick6(d); });
 }
 async function loadNFL() {
   try {
