@@ -1,12 +1,12 @@
 {
  "ats": {
   "accuracy_pct": 53.0,
-  "brier": 0.246,
+  "brier": 0.2461,
   "brier_baseline": 0.25,
   "calibration": [
    {
-    "actual": 51.3,
-    "n": 855,
+    "actual": 51.4,
+    "n": 864,
     "predicted": 52.7,
     "range": "50-60%"
    },
@@ -29,33 +29,33 @@
     "range": "80-100%"
    }
   ],
-  "clv_avg": -1.0,
-  "clv_n": 902,
+  "clv_avg": -0.99,
+  "clv_n": 911,
   "clv_note": "pre-game closes only",
-  "clv_positive_pct": 21.2,
-  "edge_bets": 121,
+  "clv_positive_pct": 21.3,
+  "edge_bets": 122,
   "edge_threshold": 3.0,
   "fees_included": true,
-  "graded": 902,
-  "losses": 424,
-  "pending": 1291,
-  "roi_bets": 902,
-  "roi_edge_pct": -2.8,
+  "graded": 911,
+  "losses": 428,
+  "pending": 1282,
+  "roi_bets": 911,
+  "roi_edge_pct": -2.0,
   "roi_pct": -5.5,
   "totals_accuracy": null,
-  "wins": 478
+  "wins": 483
  },
  "div": null,
  "divisions": {
   "cross": {
    "ats": {
-    "accuracy_pct": 61.9,
-    "brier": 0.2337,
+    "accuracy_pct": 59.1,
+    "brier": 0.2354,
     "brier_baseline": 0.25,
     "calibration": [
      {
-      "actual": 57.9,
-      "n": 19,
+      "actual": 55.0,
+      "n": 20,
       "predicted": 52.9,
       "range": "50-60%"
      },
@@ -66,19 +66,19 @@
       "range": "60-70%"
      }
     ],
-    "clv_avg": 0.52,
-    "clv_n": 21,
+    "clv_avg": 0.41,
+    "clv_n": 22,
     "clv_note": "pre-game closes only",
-    "clv_positive_pct": 38.1,
+    "clv_positive_pct": 36.4,
     "edge_bets": 9,
     "edge_threshold": 3.0,
     "fees_included": true,
-    "graded": 21,
-    "losses": 8,
-    "pending": 165,
-    "roi_bets": 21,
+    "graded": 22,
+    "losses": 9,
+    "pending": 164,
+    "roi_bets": 22,
     "roi_edge_pct": 49.6,
-    "roi_pct": 16.6,
+    "roi_pct": 11.1,
     "totals_accuracy": null,
     "wins": 13
    },
@@ -158,14 +158,14 @@
   },
   "fbs": {
    "ats": {
-    "accuracy_pct": 50.3,
+    "accuracy_pct": 50.5,
     "brier": 0.2506,
     "brier_baseline": 0.25,
     "calibration": [
      {
-      "actual": 50.1,
-      "n": 535,
-      "predicted": 52.2,
+      "actual": 50.3,
+      "n": 543,
+      "predicted": 52.1,
       "range": "50-60%"
      },
      {
@@ -175,21 +175,21 @@
       "range": "60-70%"
      }
     ],
-    "clv_avg": -0.45,
-    "clv_n": 539,
+    "clv_avg": -0.43,
+    "clv_n": 547,
     "clv_note": "pre-game closes only",
-    "clv_positive_pct": 23.0,
-    "edge_bets": 79,
+    "clv_positive_pct": 23.2,
+    "edge_bets": 80,
     "edge_threshold": 3.0,
     "fees_included": true,
-    "graded": 539,
-    "losses": 268,
-    "pending": 597,
-    "roi_bets": 539,
-    "roi_edge_pct": -14.4,
-    "roi_pct": -5.7,
+    "graded": 547,
+    "losses": 271,
+    "pending": 589,
+    "roi_bets": 547,
+    "roi_edge_pct": -13.0,
+    "roi_pct": -5.4,
     "totals_accuracy": null,
-    "wins": 271
+    "wins": 276
    },
    "regular": {
     "accuracy_pct": 73.2,
@@ -397,12 +397,12 @@
   },
   "vs_market": {
    "beats_market": false,
-   "edge": -0.018,
-   "market_brier": 0.1818,
-   "market_logloss": 0.5398,
-   "model_brier": 0.1899,
-   "model_logloss": 0.5578,
-   "n": 1092,
+   "edge": -0.0176,
+   "market_brier": 0.1823,
+   "market_logloss": 0.5409,
+   "model_brier": 0.1902,
+   "model_logloss": 0.5585,
+   "n": 1100,
    "ready": true
   }
  },
