@@ -1,7 +1,7 @@
 {
  "boards": [
   {
-   "age_s": 13910,
+   "age_s": 26771,
    "built_ts": 1795999631,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
    "dg": 157086,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 40671,
+   "age_s": 53532,
    "built_ts": 1795972867,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157066,
@@ -35,7 +35,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 122101,
+   "age_s": 134962,
    "built_ts": 1795891438,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
    "dg": 157087,
@@ -53,7 +53,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 204276,
+   "age_s": 217137,
    "built_ts": 1795809262,
    "contest": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
    "dg": 157076,
@@ -71,7 +71,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 274530,
+   "age_s": 287390,
    "built_ts": 1795739009,
    "contest": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
    "dg": 157075,
@@ -89,7 +89,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 338112,
+   "age_s": 350973,
    "built_ts": 1795675423,
    "contest": "NFL $400K Second Helping Showdown [$100K to 1st] (PHI @ DAL)",
    "dg": 157074,
@@ -107,7 +107,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 342829,
+   "age_s": 355690,
    "built_ts": 1795670711,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st] (Thu)",
    "dg": 156932,
@@ -123,7 +123,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 365287,
+   "age_s": 378148,
    "built_ts": 1795648250,
    "contest": "NFL Showdown $1M Wednesday Night Showdown [$250K to 1st] (GB @ LAR)",
    "dg": 157072,
@@ -141,7 +141,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 374879,
+   "age_s": 387739,
    "built_ts": 1795638661,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st] (Thu)",
    "dg": 156932,
@@ -157,7 +157,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 531212,
+   "age_s": 544072,
    "built_ts": 1795482322,
    "contest": "NFL Showdown $500K Field General [$100K to 1st] (CIN @ WAS)",
    "dg": 156793,
@@ -175,7 +175,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 619648,
+   "age_s": 632509,
    "built_ts": 1795393888,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (MIN vs SF)",
    "dg": 156792,
@@ -193,7 +193,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 645577,
+   "age_s": 658437,
    "built_ts": 1795367963,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 156561,

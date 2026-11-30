@@ -1,0 +1,1114 @@
+{
+ "contest": {
+  "draft_group_id": 157086,
+  "entry_fee": 25.0,
+  "first_prize": 250000.0,
+  "max_entries": 47058,
+  "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
+  "places_paid": 9854,
+  "prize_pool": 1000000.0,
+  "starts": "2026-11-30T01:20:00.0000000Z"
+ },
+ "contest_id": 198214967,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 4509,
+   "10": 120,
+   "102": 1,
+   "103": 1,
+   "108": 1,
+   "109": 1,
+   "11": 84,
+   "114": 1,
+   "12": 64,
+   "121": 1,
+   "123": 1,
+   "124": 1,
+   "127": 1,
+   "13": 77,
+   "132": 1,
+   "14": 56,
+   "141": 2,
+   "142": 1,
+   "148": 1,
+   "15": 44,
+   "158": 1,
+   "16": 36,
+   "167": 1,
+   "168": 1,
+   "169": 1,
+   "17": 39,
+   "170": 1,
+   "175": 1,
+   "18": 40,
+   "19": 42,
+   "2": 1550,
+   "20": 24,
+   "204": 1,
+   "21": 20,
+   "218": 1,
+   "22": 24,
+   "221": 1,
+   "23": 21,
+   "24": 19,
+   "25": 17,
+   "26": 16,
+   "27": 15,
+   "28": 12,
+   "284": 1,
+   "29": 6,
+   "3": 850,
+   "30": 8,
+   "31": 15,
+   "32": 9,
+   "33": 11,
+   "34": 12,
+   "35": 7,
+   "36": 3,
+   "37": 7,
+   "38": 4,
+   "39": 3,
+   "4": 529,
+   "40": 9,
+   "41": 4,
+   "42": 8,
+   "43": 7,
+   "44": 1,
+   "45": 2,
+   "46": 3,
+   "47": 6,
+   "48": 2,
+   "49": 1,
+   "5": 385,
+   "50": 1,
+   "51": 1,
+   "52": 5,
+   "53": 4,
+   "54": 1,
+   "55": 1,
+   "56": 2,
+   "57": 3,
+   "58": 2,
+   "59": 3,
+   "6": 297,
+   "60": 2,
+   "61": 1,
+   "62": 6,
+   "63": 3,
+   "64": 4,
+   "65": 2,
+   "66": 1,
+   "67": 4,
+   "683": 1,
+   "69": 2,
+   "7": 217,
+   "70": 3,
+   "71": 1,
+   "72": 1,
+   "73": 1,
+   "74": 1,
+   "75": 1,
+   "76": 4,
+   "77": 2,
+   "78": 2,
+   "79": 2,
+   "8": 166,
+   "80": 1,
+   "81": 2,
+   "87": 3,
+   "88": 1,
+   "89": 1,
+   "9": 130,
+   "90": 1,
+   "91": 1,
+   "92": 1,
+   "93": 1,
+   "94": 3,
+   "96": 1,
+   "97": 1,
+   "99": 2
+  },
+  "distinct_lineups": 9641,
+  "distinct_pair_collision": 0.0008672998330635943,
+  "entries_in_duplicated_lineups_pct": 90.41,
+  "max_copies": 683,
+  "most_copied": [
+   {
+    "copies": 683,
+    "lineup": [
+     "Quinshon Judkins",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Michael Mayer"
+    ]
+   },
+   {
+    "copies": 284,
+    "lineup": [
+     "Harold Fannin Jr.",
+     "Andre Szmyt",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 221,
+    "lineup": [
+     "Quinshon Judkins",
+     "Andre Szmyt",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "KC Concepcion Jr."
+    ]
+   },
+   {
+    "copies": 218,
+    "lineup": [
+     "Deshaun Watson",
+     "Ashton Jeanty",
+     "Harold Fannin Jr.",
+     "Jerry Jeudy",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 204,
+    "lineup": [
+     "Harold Fannin Jr.",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 175,
+    "lineup": [
+     "Deshaun Watson",
+     "Ashton Jeanty",
+     "Harold Fannin Jr.",
+     "Jack Bech",
+     "Jerry Jeudy",
+     "KC Concepcion Jr."
+    ]
+   },
+   {
+    "copies": 170,
+    "lineup": [
+     "Harold Fannin Jr.",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Jack Bech",
+     "KC Concepcion Jr.",
+     "Michael Mayer"
+    ]
+   },
+   {
+    "copies": 169,
+    "lineup": [
+     "Quinshon Judkins",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Jack Bech",
+     "Jerry Jeudy"
+    ]
+   },
+   {
+    "copies": 168,
+    "lineup": [
+     "Quinshon Judkins",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Jack Bech",
+     "KC Concepcion Jr."
+    ]
+   },
+   {
+    "copies": 167,
+    "lineup": [
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Jack Bech",
+     "Jerry Jeudy",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 158,
+    "lineup": [
+     "Deshaun Watson",
+     "Ashton Jeanty",
+     "Browns",
+     "Harold Fannin Jr.",
+     "Jerry Jeudy",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 148,
+    "lineup": [
+     "Jack Bech",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Fernando Mendoza",
+     "Jerry Jeudy",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 142,
+    "lineup": [
+     "Deshaun Watson",
+     "Browns",
+     "Harold Fannin Jr.",
+     "KC Concepcion Jr.",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 141,
+    "lineup": [
+     "Harold Fannin Jr.",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Matt Gay",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 141,
+    "lineup": [
+     "Jack Bech",
+     "Deshaun Watson",
+     "Fernando Mendoza",
+     "Harold Fannin Jr.",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 132,
+    "lineup": [
+     "Harold Fannin Jr.",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Jack Bech",
+     "Jerry Jeudy",
+     "Quinshon Judkins"
+    ]
+   },
+   {
+    "copies": 127,
+    "lineup": [
+     "Quinshon Judkins",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Matt Gay"
+    ]
+   },
+   {
+    "copies": 124,
+    "lineup": [
+     "Jack Bech",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Fernando Mendoza",
+     "Harold Fannin Jr.",
+     "Jerry Jeudy"
+    ]
+   },
+   {
+    "copies": 123,
+    "lineup": [
+     "Quinshon Judkins",
+     "Browns",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Jack Bech",
+     "KC Concepcion Jr."
+    ]
+   },
+   {
+    "copies": 121,
+    "lineup": [
+     "Jack Bech",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Fernando Mendoza",
+     "KC Concepcion Jr.",
+     "Michael Mayer"
+    ]
+   }
+  ]
+ },
+ "entries": 47058,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 32.19,
+ "ownership": [
+  {
+   "cpt_pct": 15.69,
+   "dk_pct": {
+    "CPT": 15.67,
+    "FLEX": 63.35
+   },
+   "fpts": 17.4,
+   "name": "Deshaun Watson",
+   "pct": 79.12,
+   "pos": "QB",
+   "salary": 10400,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 16.55,
+   "dk_pct": {
+    "CPT": 16.53,
+    "FLEX": 54.27
+   },
+   "fpts": 13.8,
+   "name": "Ashton Jeanty",
+   "pct": 70.89,
+   "pos": "RB",
+   "salary": 9000,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 18.11,
+   "dk_pct": {
+    "CPT": 18.09,
+    "FLEX": 42.42
+   },
+   "fpts": 8.6,
+   "name": "Quinshon Judkins",
+   "pct": 60.59,
+   "pos": "RB",
+   "salary": 8600,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 11.71,
+   "dk_pct": {
+    "CPT": 11.69,
+    "FLEX": 45.05
+   },
+   "fpts": 10.9,
+   "name": "Harold Fannin Jr.",
+   "pct": 56.81,
+   "pos": "TE",
+   "salary": 8400,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 5.79,
+   "dk_pct": {
+    "CPT": 5.79,
+    "FLEX": 42.46
+   },
+   "fpts": 11.96,
+   "name": "Fernando Mendoza",
+   "pct": 48.31,
+   "pos": "QB",
+   "salary": 10000,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 9.12,
+   "dk_pct": {
+    "CPT": 9.1,
+    "FLEX": 36.57
+   },
+   "fpts": 11.3,
+   "name": "KC Concepcion Jr.",
+   "pct": 45.73,
+   "pos": "WR",
+   "salary": 8000,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 4.2,
+   "dk_pct": {
+    "CPT": 4.2,
+    "FLEX": 27.72
+   },
+   "fpts": 7.0,
+   "name": "Browns",
+   "pct": 31.96,
+   "pos": "DST",
+   "salary": 4400,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 2.76,
+   "dk_pct": {
+    "CPT": 2.76,
+    "FLEX": 26.51
+   },
+   "fpts": 18.3,
+   "name": "Michael Mayer",
+   "pct": 29.3,
+   "pos": "TE",
+   "salary": 4800,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 4.54,
+   "dk_pct": {
+    "CPT": 4.53,
+    "FLEX": 24.13
+   },
+   "fpts": 1.3,
+   "name": "Jack Bech",
+   "pct": 28.7,
+   "pos": "WR",
+   "salary": 5200,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.89,
+   "dk_pct": {
+    "CPT": 0.89,
+    "FLEX": 22.43
+   },
+   "fpts": 8.0,
+   "name": "Andre Szmyt",
+   "pct": 23.35,
+   "pos": "K",
+   "salary": 5000,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 2.96,
+   "dk_pct": {
+    "CPT": 2.96,
+    "FLEX": 19.92
+   },
+   "fpts": 3.4,
+   "name": "Tre Tucker",
+   "pct": 22.91,
+   "pos": "WR",
+   "salary": 6200,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 2.61,
+   "dk_pct": {
+    "CPT": 2.61,
+    "FLEX": 20.2
+   },
+   "fpts": 6.1,
+   "name": "Dylan Sampson",
+   "pct": 22.84,
+   "pos": "RB",
+   "salary": 5600,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 1.74,
+   "dk_pct": {
+    "CPT": 1.73,
+    "FLEX": 18.66
+   },
+   "fpts": 18.0,
+   "name": "Jerry Jeudy",
+   "pct": 20.42,
+   "pos": "WR",
+   "salary": 3600,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 1.75,
+   "dk_pct": {
+    "CPT": 1.75,
+    "FLEX": 16.18
+   },
+   "fpts": 9.0,
+   "name": "Raiders",
+   "pct": 17.95,
+   "pos": "DST",
+   "salary": 3400,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.44,
+   "dk_pct": {
+    "CPT": 0.44,
+    "FLEX": 15.77
+   },
+   "fpts": 13.0,
+   "name": "Matt Gay",
+   "pct": 16.24,
+   "pos": "K",
+   "salary": 4600,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.54,
+   "dk_pct": {
+    "CPT": 0.54,
+    "FLEX": 7.02
+   },
+   "fpts": 1.9,
+   "name": "Mike Washington Jr.",
+   "pct": 7.57,
+   "pos": "RB",
+   "salary": 4000,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.31,
+   "dk_pct": {
+    "CPT": 0.31,
+    "FLEX": 6.91
+   },
+   "fpts": 0.0,
+   "name": "Jalen Nailor",
+   "pct": 7.24,
+   "pos": "WR",
+   "salary": 3200,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.07,
+   "dk_pct": {
+    "CPT": 0.07,
+    "FLEX": 1.96
+   },
+   "fpts": 0.0,
+   "name": "Ian Thomas",
+   "pct": 2.03,
+   "pos": "TE",
+   "salary": 2800,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.05,
+   "dk_pct": {
+    "CPT": 0.05,
+    "FLEX": 1.91
+   },
+   "fpts": -1.0,
+   "name": "Malachi Corley",
+   "pct": 1.96,
+   "pos": "WR",
+   "salary": 1800,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 1.8
+   },
+   "fpts": 7.2,
+   "name": "Tylan Wallace",
+   "pct": 1.8,
+   "pos": "WR",
+   "salary": 1200,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 1.64
+   },
+   "fpts": 0.0,
+   "name": "Isaiah Bond",
+   "pct": 1.65,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.47
+   },
+   "fpts": 0.0,
+   "name": "Blake Whiteheart",
+   "pct": 0.48,
+   "pos": "TE",
+   "salary": 1600,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.45
+   },
+   "fpts": 0.0,
+   "name": "Raheim Sanders",
+   "pct": 0.47,
+   "pos": "RB",
+   "salary": 3000,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.24
+   },
+   "fpts": 0.0,
+   "name": "Malik Benson",
+   "pct": 0.25,
+   "pos": "WR",
+   "salary": 200,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.24
+   },
+   "fpts": 0.0,
+   "name": "Cody White",
+   "pct": 0.25,
+   "pos": "WR",
+   "salary": 2000,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.04,
+   "dk_pct": {
+    "CPT": 0.04,
+    "FLEX": 0.18
+   },
+   "fpts": 0.0,
+   "name": "Brock Bowers",
+   "pct": 0.22,
+   "pos": "TE",
+   "salary": 9800,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.03,
+   "dk_pct": {
+    "CPT": 0.03,
+    "FLEX": 0.15
+   },
+   "fpts": 0.0,
+   "name": "Shedeur Sanders",
+   "pct": 0.18,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.16
+   },
+   "fpts": 2.0,
+   "name": "Connor Heyward",
+   "pct": 0.16,
+   "pos": "RB",
+   "salary": 400,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.1
+   },
+   "fpts": 0.0,
+   "name": "Jaleel McLaughlin",
+   "pct": 0.11,
+   "pos": "RB",
+   "salary": 2400,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.09
+   },
+   "fpts": 0.0,
+   "name": "Dareke Young",
+   "pct": 0.09,
+   "pos": "WR",
+   "salary": 600,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.06
+   },
+   "fpts": 0.0,
+   "name": "Dylan Laube",
+   "pct": 0.06,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.06
+   },
+   "fpts": 0.0,
+   "name": "Carter Runyon",
+   "pct": 0.06,
+   "pos": "TE",
+   "salary": 200,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.06
+   },
+   "fpts": 0.0,
+   "name": "Denzel Boston",
+   "pct": 0.06,
+   "pos": "WR",
+   "salary": 7600,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.05
+   },
+   "fpts": 0.0,
+   "name": "Kansei Matsuzawa",
+   "pct": 0.06,
+   "pos": "K",
+   "salary": 4600,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Aidan O'Connell",
+   "pct": 0.04,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Carsen Ryan",
+   "pct": 0.03,
+   "pos": "TE",
+   "salary": 200,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Zaire Mitchell-Paden",
+   "pct": 0.03,
+   "pos": "TE",
+   "salary": 200,
+   "team": "CLE"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Deven Thompkins",
+   "pct": 0.02,
+   "pos": "WR",
+   "salary": 200,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Patrick Gurd",
+   "pct": 0.02,
+   "pos": "TE",
+   "salary": 200,
+   "team": "LV"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Taylen Green",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "CLE"
+  }
+ ],
+ "points": {
+  "cash_line": 80.0,
+  "first": 101.61,
+  "median": 71.15,
+  "top_0_1pct": 99.509995,
+  "top_10pct": 84.4,
+  "top_1pct": 95.700005
+ },
+ "rank_points": [
+  [
+   1,
+   101.61
+  ],
+  [
+   2,
+   101.61
+  ],
+  [
+   5,
+   101.159996
+  ],
+  [
+   10,
+   99.91
+  ],
+  [
+   20,
+   99.759995
+  ],
+  [
+   50,
+   99.509995
+  ],
+  [
+   100,
+   98.4
+  ],
+  [
+   200,
+   97.21001
+  ],
+  [
+   500,
+   95.700005
+  ],
+  [
+   1000,
+   93.2
+  ],
+  [
+   2000,
+   89.46
+  ],
+  [
+   5000,
+   84.2
+  ],
+  [
+   10000,
+   79.86
+  ],
+  [
+   20000,
+   73.25
+  ],
+  [
+   47058,
+   0.0
+  ]
+ ],
+ "sha256": "4b3174763c054361e92d69e92a7c404913b5093c895806beb6b7958d84890b6e",
+ "shape": {
+  "resolved": 46997,
+  "salary_mean": 48126.1,
+  "salary_median": 49000.0,
+  "team_split_pct": {
+   "3-3": 29.53,
+   "4-2": 48.14,
+   "5-1": 22.33
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Michael Mayer"
+    ],
+    [
+     "FLEX",
+     "Deshaun Watson"
+    ],
+    [
+     "FLEX",
+     "Fernando Mendoza"
+    ],
+    [
+     "FLEX",
+     "Ashton Jeanty"
+    ],
+    [
+     "FLEX",
+     "Matt Gay"
+    ],
+    [
+     "FLEX",
+     "Jerry Jeudy"
+    ]
+   ],
+   "points": 101.61,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Michael Mayer"
+    ],
+    [
+     "FLEX",
+     "Deshaun Watson"
+    ],
+    [
+     "FLEX",
+     "Fernando Mendoza"
+    ],
+    [
+     "FLEX",
+     "Ashton Jeanty"
+    ],
+    [
+     "FLEX",
+     "Matt Gay"
+    ],
+    [
+     "FLEX",
+     "Jerry Jeudy"
+    ]
+   ],
+   "points": 101.61,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Jerry Jeudy"
+    ],
+    [
+     "FLEX",
+     "Deshaun Watson"
+    ],
+    [
+     "FLEX",
+     "Fernando Mendoza"
+    ],
+    [
+     "FLEX",
+     "Ashton Jeanty"
+    ],
+    [
+     "FLEX",
+     "Michael Mayer"
+    ],
+    [
+     "FLEX",
+     "Matt Gay"
+    ]
+   ],
+   "points": 101.46,
+   "rank": 3
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Jerry Jeudy"
+    ],
+    [
+     "FLEX",
+     "Deshaun Watson"
+    ],
+    [
+     "FLEX",
+     "Fernando Mendoza"
+    ],
+    [
+     "FLEX",
+     "Ashton Jeanty"
+    ],
+    [
+     "FLEX",
+     "Michael Mayer"
+    ],
+    [
+     "FLEX",
+     "Matt Gay"
+    ]
+   ],
+   "points": 101.46,
+   "rank": 3
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Deshaun Watson"
+    ],
+    [
+     "FLEX",
+     "Fernando Mendoza"
+    ],
+    [
+     "FLEX",
+     "Ashton Jeanty"
+    ],
+    [
+     "FLEX",
+     "Michael Mayer"
+    ],
+    [
+     "FLEX",
+     "Matt Gay"
+    ],
+    [
+     "FLEX",
+     "Jerry Jeudy"
+    ]
+   ],
+   "points": 101.159996,
+   "rank": 5
+  }
+ ],
+ "with_lineup": 46997
+}

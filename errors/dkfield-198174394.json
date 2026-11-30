@@ -1,0 +1,1127 @@
+{
+ "contest": {
+  "draft_group_id": 157076,
+  "entry_fee": 20.0,
+  "first_prize": 250000.0,
+  "max_entries": 58823,
+  "name": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
+  "places_paid": 12400,
+  "prize_pool": 1000000.0,
+  "starts": "2026-11-27T20:00:00.0000000Z"
+ },
+ "contest_id": 198174394,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 5935,
+   "10": 122,
+   "100": 1,
+   "102": 1,
+   "104": 3,
+   "105": 1,
+   "106": 1,
+   "109": 1,
+   "11": 106,
+   "110": 1,
+   "111": 1,
+   "112": 1,
+   "115": 1,
+   "117": 1,
+   "118": 1,
+   "12": 71,
+   "1206": 1,
+   "122": 1,
+   "127": 1,
+   "129": 1,
+   "13": 70,
+   "134": 1,
+   "14": 62,
+   "144": 1,
+   "15": 56,
+   "152": 1,
+   "154": 1,
+   "155": 1,
+   "16": 54,
+   "160": 1,
+   "161": 1,
+   "162": 1,
+   "165": 2,
+   "166": 1,
+   "17": 37,
+   "175": 1,
+   "176": 1,
+   "18": 49,
+   "184": 2,
+   "186": 1,
+   "188": 2,
+   "189": 1,
+   "19": 30,
+   "190": 1,
+   "197": 1,
+   "2": 1644,
+   "20": 25,
+   "200": 1,
+   "21": 26,
+   "214": 1,
+   "22": 23,
+   "23": 20,
+   "235": 1,
+   "24": 17,
+   "25": 13,
+   "26": 19,
+   "27": 12,
+   "28": 17,
+   "286": 1,
+   "29": 19,
+   "3": 906,
+   "30": 7,
+   "31": 9,
+   "32": 12,
+   "321": 1,
+   "33": 6,
+   "34": 14,
+   "348": 1,
+   "35": 7,
+   "357": 1,
+   "36": 11,
+   "37": 11,
+   "371": 1,
+   "38": 9,
+   "39": 6,
+   "4": 563,
+   "40": 4,
+   "41": 14,
+   "42": 11,
+   "425": 1,
+   "43": 4,
+   "44": 5,
+   "445": 1,
+   "45": 6,
+   "466": 1,
+   "47": 9,
+   "48": 2,
+   "49": 5,
+   "5": 410,
+   "50": 4,
+   "51": 6,
+   "52": 3,
+   "53": 4,
+   "54": 4,
+   "55": 1,
+   "550": 1,
+   "56": 5,
+   "57": 4,
+   "588": 1,
+   "59": 2,
+   "6": 292,
+   "61": 3,
+   "62": 3,
+   "63": 1,
+   "64": 3,
+   "65": 2,
+   "66": 1,
+   "67": 5,
+   "68": 1,
+   "7": 233,
+   "70": 2,
+   "71": 4,
+   "74": 3,
+   "75": 3,
+   "76": 2,
+   "78": 1,
+   "79": 1,
+   "8": 184,
+   "81": 3,
+   "82": 2,
+   "83": 1,
+   "84": 2,
+   "85": 1,
+   "87": 1,
+   "88": 1,
+   "9": 154,
+   "90": 2,
+   "93": 1,
+   "94": 1
+  },
+  "distinct_lineups": 11456,
+  "distinct_pair_collision": 0.0014837737649080617,
+  "entries_in_duplicated_lineups_pct": 89.87,
+  "max_copies": 1206,
+  "most_copied": [
+   {
+    "copies": 1206,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Wil Lutz"
+    ]
+   },
+   {
+    "copies": 588,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Pat Freiermuth",
+     "Wil Lutz"
+    ]
+   },
+   {
+    "copies": 550,
+    "lineup": [
+     "Broncos",
+     "Bo Nix",
+     "Jaylen Waddle",
+     "Jaylen Warren",
+     "Jonah Coleman",
+     "Wil Lutz"
+    ]
+   },
+   {
+    "copies": 466,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Evan Engram",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Rico Dowdle"
+    ]
+   },
+   {
+    "copies": 445,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Chris Boswell",
+     "Jaylen Warren",
+     "Wil Lutz"
+    ]
+   },
+   {
+    "copies": 425,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Evan Engram",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Pat Freiermuth"
+    ]
+   },
+   {
+    "copies": 371,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Pat Bryant"
+    ]
+   },
+   {
+    "copies": 357,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Pat Bryant",
+     "Wil Lutz"
+    ]
+   },
+   {
+    "copies": 348,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Pat Bryant",
+     "Rico Dowdle"
+    ]
+   },
+   {
+    "copies": 321,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Chris Boswell",
+     "Jaylen Warren",
+     "Mason Rudolph"
+    ]
+   },
+   {
+    "copies": 286,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Courtland Sutton",
+     "Evan Engram",
+     "Jaylen Warren"
+    ]
+   },
+   {
+    "copies": 235,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Pat Bryant",
+     "Pat Freiermuth"
+    ]
+   },
+   {
+    "copies": 214,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Evan Engram",
+     "Jaylen Warren",
+     "Wil Lutz"
+    ]
+   },
+   {
+    "copies": 200,
+    "lineup": [
+     "Jaylen Warren",
+     "Bo Nix",
+     "Jonah Coleman",
+     "Mason Rudolph",
+     "Rico Dowdle",
+     "Steelers"
+    ]
+   },
+   {
+    "copies": 197,
+    "lineup": [
+     "Jaylen Warren",
+     "Bo Nix",
+     "Evan Engram",
+     "Jonah Coleman",
+     "Mason Rudolph",
+     "Rico Dowdle"
+    ]
+   },
+   {
+    "copies": 190,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Jaylen Waddle",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Tyler Badie"
+    ]
+   },
+   {
+    "copies": 189,
+    "lineup": [
+     "Jaylen Warren",
+     "Bo Nix",
+     "Evan Engram",
+     "Jonah Coleman",
+     "Mason Rudolph",
+     "Pat Freiermuth"
+    ]
+   },
+   {
+    "copies": 188,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Rico Dowdle",
+     "Steelers"
+    ]
+   },
+   {
+    "copies": 188,
+    "lineup": [
+     "Jonah Coleman",
+     "Bo Nix",
+     "Broncos",
+     "Evan Engram",
+     "Germie Bernard",
+     "Jaylen Warren"
+    ]
+   },
+   {
+    "copies": 186,
+    "lineup": [
+     "Broncos",
+     "Bo Nix",
+     "Chris Boswell",
+     "Jaylen Waddle",
+     "Jaylen Warren",
+     "Jonah Coleman"
+    ]
+   }
+  ]
+ },
+ "entries": 58823,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 32.13,
+ "ownership": [
+  {
+   "cpt_pct": 42.3,
+   "dk_pct": {
+    "CPT": 42.14,
+    "FLEX": 47.51
+   },
+   "fpts": 15.2,
+   "name": "Jonah Coleman",
+   "pct": 89.98,
+   "pos": "RB",
+   "salary": 10000,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 9.68,
+   "dk_pct": {
+    "CPT": 9.65,
+    "FLEX": 67.89
+   },
+   "fpts": 4.46,
+   "name": "Bo Nix",
+   "pct": 77.82,
+   "pos": "QB",
+   "salary": 9600,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 18.68,
+   "dk_pct": {
+    "CPT": 18.62,
+    "FLEX": 58.23
+   },
+   "fpts": 5.6,
+   "name": "Jaylen Warren",
+   "pct": 77.13,
+   "pos": "RB",
+   "salary": 9400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 5.31,
+   "dk_pct": {
+    "CPT": 5.29,
+    "FLEX": 45.01
+   },
+   "fpts": 9.68,
+   "name": "Mason Rudolph",
+   "pct": 50.48,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 5.26,
+   "dk_pct": {
+    "CPT": 5.24,
+    "FLEX": 36.02
+   },
+   "fpts": 6.0,
+   "name": "Broncos",
+   "pct": 41.41,
+   "pos": "DST",
+   "salary": 4600,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 4.44,
+   "dk_pct": {
+    "CPT": 4.42,
+    "FLEX": 28.65
+   },
+   "fpts": 10.3,
+   "name": "Jaylen Waddle",
+   "pct": 33.19,
+   "pos": "WR",
+   "salary": 8400,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.86,
+   "dk_pct": {
+    "CPT": 0.86,
+    "FLEX": 28.44
+   },
+   "fpts": 4.0,
+   "name": "Wil Lutz",
+   "pct": 29.41,
+   "pos": "K",
+   "salary": 5400,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 2.09,
+   "dk_pct": {
+    "CPT": 2.08,
+    "FLEX": 24.28
+   },
+   "fpts": 7.4,
+   "name": "Rico Dowdle",
+   "pct": 26.46,
+   "pos": "RB",
+   "salary": 6400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.81,
+   "dk_pct": {
+    "CPT": 0.81,
+    "FLEX": 21.68
+   },
+   "fpts": 10.0,
+   "name": "Chris Boswell",
+   "pct": 22.57,
+   "pos": "K",
+   "salary": 5200,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 1.52,
+   "dk_pct": {
+    "CPT": 1.51,
+    "FLEX": 19.73
+   },
+   "fpts": 1.1,
+   "name": "Pat Freiermuth",
+   "pct": 21.31,
+   "pos": "TE",
+   "salary": 5800,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.89,
+   "dk_pct": {
+    "CPT": 0.88,
+    "FLEX": 18.95
+   },
+   "fpts": 0.0,
+   "name": "Evan Engram",
+   "pct": 19.91,
+   "pos": "TE",
+   "salary": 3600,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 1.54,
+   "dk_pct": {
+    "CPT": 1.54,
+    "FLEX": 16.59
+   },
+   "fpts": 8.2,
+   "name": "Pat Bryant",
+   "pct": 18.2,
+   "pos": "WR",
+   "salary": 5000,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 1.15,
+   "dk_pct": {
+    "CPT": 1.15,
+    "FLEX": 15.73
+   },
+   "fpts": 28.0,
+   "name": "Steelers",
+   "pct": 16.93,
+   "pos": "DST",
+   "salary": 3800,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 1.47,
+   "dk_pct": {
+    "CPT": 1.46,
+    "FLEX": 14.44
+   },
+   "fpts": 1.4,
+   "name": "Courtland Sutton",
+   "pct": 15.96,
+   "pos": "WR",
+   "salary": 7400,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 1.82,
+   "dk_pct": {
+    "CPT": 1.82,
+    "FLEX": 13.55
+   },
+   "fpts": 12.6,
+   "name": "DK Metcalf",
+   "pct": 15.42,
+   "pos": "WR",
+   "salary": 8000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.82,
+   "dk_pct": {
+    "CPT": 0.82,
+    "FLEX": 10.2
+   },
+   "fpts": 6.8,
+   "name": "Germie Bernard",
+   "pct": 11.06,
+   "pos": "WR",
+   "salary": 7800,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.34,
+   "dk_pct": {
+    "CPT": 0.34,
+    "FLEX": 7.03
+   },
+   "fpts": 0.0,
+   "name": "Darnell Washington",
+   "pct": 7.4,
+   "pos": "TE",
+   "salary": 4400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.17,
+   "dk_pct": {
+    "CPT": 0.16,
+    "FLEX": 5.23
+   },
+   "fpts": 1.1,
+   "name": "Tyler Badie",
+   "pct": 5.42,
+   "pos": "RB",
+   "salary": 200,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.24,
+   "dk_pct": {
+    "CPT": 0.24,
+    "FLEX": 4.78
+   },
+   "fpts": 4.7,
+   "name": "Roman Wilson",
+   "pct": 5.04,
+   "pos": "WR",
+   "salary": 4800,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.37,
+   "dk_pct": {
+    "CPT": 0.37,
+    "FLEX": 4.45
+   },
+   "fpts": 1.7,
+   "name": "Michael Pittman Jr.",
+   "pct": 4.84,
+   "pos": "WR",
+   "salary": 6800,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.12,
+   "dk_pct": {
+    "CPT": 0.12,
+    "FLEX": 3.89
+   },
+   "fpts": -0.2,
+   "name": "Marvin Mims Jr.",
+   "pct": 4.02,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.08,
+   "dk_pct": {
+    "CPT": 0.08,
+    "FLEX": 1.48
+   },
+   "fpts": 0.0,
+   "name": "Max Hurleman",
+   "pct": 1.56,
+   "pos": "WR",
+   "salary": 2000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 1.49
+   },
+   "fpts": 3.7,
+   "name": "Adam Trautman",
+   "pct": 1.5,
+   "pos": "TE",
+   "salary": 2600,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 1.24
+   },
+   "fpts": 1.1,
+   "name": "Troy Franklin",
+   "pct": 1.27,
+   "pos": "WR",
+   "salary": 3400,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.85
+   },
+   "fpts": 1.6,
+   "name": "Nate Adkins",
+   "pct": 0.86,
+   "pos": "TE",
+   "salary": 1600,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.34
+   },
+   "fpts": 2.7,
+   "name": "Cody Schrader",
+   "pct": 0.35,
+   "pos": "RB",
+   "salary": 2400,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.12
+   },
+   "fpts": 0.4,
+   "name": "Adam Prentice",
+   "pct": 0.12,
+   "pos": "RB",
+   "salary": 400,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.08
+   },
+   "fpts": 0.0,
+   "name": "Will Howard",
+   "pct": 0.08,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Marquez Valdes-Scantling",
+   "pct": 0.04,
+   "pos": "WR",
+   "salary": 800,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Robert Tonyan",
+   "pct": 0.04,
+   "pos": "TE",
+   "salary": 600,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Jarrett Stidham",
+   "pct": 0.04,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Lew Nichols",
+   "pct": 0.04,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Aaron Rodgers",
+   "pct": 0.03,
+   "pos": "QB",
+   "salary": 8800,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Lil'Jordan Humphrey",
+   "pct": 0.02,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Riley Nowakowski",
+   "pct": 0.02,
+   "pos": "RB",
+   "salary": 200,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Travis Homer",
+   "pct": 0.01,
+   "pos": "RB",
+   "salary": 200,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Drew Allar",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Sam Ehlinger",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0
+   },
+   "fpts": 0.0,
+   "name": "J.K. Dobbins",
+   "pct": 0.0,
+   "pos": "RB",
+   "salary": 4000,
+   "team": "DEN"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.0
+   },
+   "fpts": 0.0,
+   "name": "Brandon Smith",
+   "pct": 0.0,
+   "pos": "WR",
+   "salary": 200,
+   "team": "PIT"
+  }
+ ],
+ "points": {
+  "cash_line": 59.48,
+  "first": 99.78,
+  "median": 50.36,
+  "top_0_1pct": 91.7,
+  "top_10pct": 71.8,
+  "top_1pct": 85.240005
+ },
+ "rank_points": [
+  [
+   1,
+   99.78
+  ],
+  [
+   2,
+   97.18
+  ],
+  [
+   5,
+   95.479996
+  ],
+  [
+   10,
+   95.08
+  ],
+  [
+   20,
+   95.08
+  ],
+  [
+   50,
+   92.48
+  ],
+  [
+   100,
+   90.18001
+  ],
+  [
+   200,
+   88.68001
+  ],
+  [
+   500,
+   85.479996
+  ],
+  [
+   1000,
+   82.94
+  ],
+  [
+   2000,
+   79.479996
+  ],
+  [
+   5000,
+   73.37
+  ],
+  [
+   10000,
+   63.18
+  ],
+  [
+   20000,
+   54.240005
+  ],
+  [
+   50000,
+   41.56
+  ],
+  [
+   58823,
+   0.0
+  ]
+ ],
+ "sha256": "989f9ef2811f2ae92b0578ae90b6098fa8388398467d7747998c693a65dfea5c",
+ "shape": {
+  "resolved": 58609,
+  "salary_mean": 48201.3,
+  "salary_median": 48900.0,
+  "team_split_pct": {
+   "3-3": 32.19,
+   "4-2": 47.98,
+   "5-1": 19.83
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Steelers"
+    ],
+    [
+     "FLEX",
+     "Jonah Coleman"
+    ],
+    [
+     "FLEX",
+     "Jaylen Waddle"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Mason Rudolph"
+    ],
+    [
+     "FLEX",
+     "Chris Boswell"
+    ]
+   ],
+   "points": 99.78,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Steelers"
+    ],
+    [
+     "FLEX",
+     "Jonah Coleman"
+    ],
+    [
+     "FLEX",
+     "Jaylen Waddle"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Rico Dowdle"
+    ],
+    [
+     "FLEX",
+     "Mason Rudolph"
+    ]
+   ],
+   "points": 97.18,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Steelers"
+    ],
+    [
+     "FLEX",
+     "Jonah Coleman"
+    ],
+    [
+     "FLEX",
+     "Jaylen Waddle"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Rico Dowdle"
+    ],
+    [
+     "FLEX",
+     "Mason Rudolph"
+    ]
+   ],
+   "points": 97.18,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Steelers"
+    ],
+    [
+     "FLEX",
+     "Jonah Coleman"
+    ],
+    [
+     "FLEX",
+     "Jaylen Waddle"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Rico Dowdle"
+    ],
+    [
+     "FLEX",
+     "Mason Rudolph"
+    ]
+   ],
+   "points": 97.18,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Steelers"
+    ],
+    [
+     "FLEX",
+     "Jonah Coleman"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Mason Rudolph"
+    ],
+    [
+     "FLEX",
+     "Chris Boswell"
+    ],
+    [
+     "FLEX",
+     "Broncos"
+    ]
+   ],
+   "points": 95.479996,
+   "rank": 5
+  }
+ ],
+ "with_lineup": 58609
+}
