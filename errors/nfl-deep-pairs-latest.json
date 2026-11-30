@@ -4009,9 +4009,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.2549019607843137,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.23250000000000004,
    "shadow": {
     "nfl_book": {
@@ -4033,9 +4033,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.7450980392156863,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.7675,
    "shadow": {
     "nfl_book": {
@@ -4057,9 +4057,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.27450980392156865,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.24960000000000004,
    "shadow": {
     "nfl_book": {
@@ -4081,9 +4081,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.7254901960784313,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.7504,
    "shadow": {
     "nfl_book": {
@@ -4105,9 +4105,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.8415841584158416,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.8208,
    "shadow": {
     "nfl_book": {
@@ -4129,9 +4129,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.15841584158415842,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.17920000000000003,
    "shadow": {
     "nfl_book": {
@@ -4153,9 +4153,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.2549019607843137,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.3667,
    "shadow": {
     "nfl_book": {
@@ -4177,9 +4177,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.7450980392156863,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.6333,
    "shadow": {
     "nfl_book": {
@@ -4201,9 +4201,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.3431372549019608,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.4888,
    "shadow": {
     "nfl_book": {
@@ -4225,9 +4225,9 @@
    "close_mkt_ts": 1795974698,
    "close_time": 1796148000,
    "event_ts": 1795975200,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.6568627450980392,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.5112,
    "shadow": {
     "nfl_book": {
@@ -4249,9 +4249,9 @@
    "close_mkt_ts": 1795985672,
    "close_time": 1796174400,
    "event_ts": 1795986300,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.504950495049505,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.5713,
    "shadow": {
     "nfl_book": {
@@ -4273,9 +4273,9 @@
    "close_mkt_ts": 1795985672,
    "close_time": 1796174400,
    "event_ts": 1795986300,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.49504950495049505,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.42869999999999997,
    "shadow": {
     "nfl_book": {
@@ -4297,9 +4297,9 @@
    "close_mkt_ts": 1795987095,
    "close_time": 1796160300,
    "event_ts": 1795987500,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.38235294117647056,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.37539999999999996,
    "shadow": {
     "nfl_book": {
@@ -4321,9 +4321,9 @@
    "close_mkt_ts": 1795987095,
    "close_time": 1796160300,
    "event_ts": 1795987500,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.6176470588235294,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.6246,
    "shadow": {
     "nfl_book": {
@@ -4345,9 +4345,9 @@
    "close_mkt_ts": 1795987095,
    "close_time": 1796160300,
    "event_ts": 1795987500,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.22549019607843138,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.3804,
    "shadow": {
     "nfl_book": {
@@ -4369,9 +4369,9 @@
    "close_mkt_ts": 1795987095,
    "close_time": 1796160300,
    "event_ts": 1795987500,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.7745098039215687,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.6195999999999999,
    "shadow": {
     "nfl_book": {
@@ -4389,8 +4389,8 @@
    "ts": 1795497552
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.725,
+   "close_mkt_ts": 1796000864,
    "close_time": 1796148000,
    "event_ts": 1796001600,
    "graded": 0,
@@ -4413,8 +4413,8 @@
    "ts": 1795497552
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.275,
+   "close_mkt_ts": 1796000864,
    "close_time": 1796148000,
    "event_ts": 1796001600,
    "graded": 0,

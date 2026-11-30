@@ -1,16 +1,16 @@
-# Error ledger — updated 2026-11-29
+# Error ledger — updated 2026-11-30
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
 | `NFL-DRIFT` | 453 | 11-29 21:18 | Rush Yds: the model sits -5.4 points off Kalshi's mid over 154 rungs in 4 games |
 | `FIELDCAP-dk` | 41 | 11-28 21:49 | HTTPError: HTTP Error 403: Forbidden |
-| `CRYPTO-log` | 20 | 11-29 20:55 | HTTPError: HTTP Error 429: Too Many Requests |
-| `CRYPTO-grade` | 10 | 11-29 22:04 | HTTPError: HTTP Error 429: Too Many Requests |
-| `DK-refused` | 8 | 11-29 21:00 | HTTPError: HTTP Error 403: Forbidden |
-| `KAL-candles` | 8 | 11-29 18:17 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-log` | 23 | 11-30 04:30 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-grade` | 11 | 11-30 02:19 | HTTPError: HTTP Error 429: Too Many Requests |
+| `KAL-candles` | 10 | 11-30 00:47 | HTTPError: HTTP Error 429: Too Many Requests |
+| `DK-refused` | 9 | 11-29 23:49 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-src` | 3 | 11-28 04:14 | TimeoutError: The read operation timed out |
+| `MXR-grade-fetch` | 3 | 11-30 01:03 | HTTPError: HTTP Error 429: Too Many Requests |
 | `NFLDFS-board-build` | 3 | 11-28 21:21 | IndexError: tuple index out of range |
-| `MXR-grade-fetch` | 2 | 11-26 05:05 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-prev15` | 1 | 11-28 22:20 | HTTPError: HTTP Error 429: Too Many Requests |
 | `DK-contests-empty` | 1 | 11-29 00:34 | lol: lobby answered with no contests |
 | `DK-lobby-empty` | 1 | 11-29 00:34 | lol: lobby answered with no draft groups |
