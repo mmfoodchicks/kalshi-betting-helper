@@ -38,7 +38,11 @@ _DIR = os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR") or os.environ.get("DEE
 # numeric ids: the PC fetches nothing else, whatever the wanted list holds.
 _PATTERNS = (re.compile(r"^https://api\.draftkings\.com/draftgroups/v1/draftgroups/\d{1,9}/draftables\?format=json$"),
              re.compile(r"^https://api\.draftkings\.com/contests/v1/contests/\d{1,12}\?format=json$"))
-WANT_TTL_S = 6 * 3600     # a url refused in the last 6 h is relayed every boards pass
+# A url refused in the last WANT_TTL_S is relayed every boards pass. Was 6 h: on 2026-11-30 draft group 157120,
+# refused at 23:50 and not asked for again for 9.5 h, had dropped off the PC's list, so the owner's next read
+# was refused outright and waited for the next pass. A slate once refused now stays fresh for two days
+# (at most MAX_WANTED urls, re-fetched every REFRESH_S: a few DraftKings reads a minute from the PC).
+WANT_TTL_S = 48 * 3600
 MAX_AGE_S = 1800          # a relayed copy older than this is not served (statuses move before lock)
 REFRESH_S = 240           # the PC re-fetches a wanted url whose copy is older than this (its pass is 300 s)
 MAX_WANTED = 12           # urls handed to the PC per pass

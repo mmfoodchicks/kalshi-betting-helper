@@ -2184,7 +2184,7 @@ def eval_main():
 
 def _task_dk_relay(url, tok, fetch=None, post=None):
     """DraftKings refuses the server's address on api.draftkings.com (2026-11-28, dk_relay): fetch, from
-    this PC, each read the server was refused in the last six hours and post it gzipped through the token
+    this PC, each read the server was refused in the last two days (dk_relay.WANT_TTL_S) and post it gzipped through the token
     door. Only urls dk_relay allows are fetched, whatever the server's list says; a copy the server already
     holds younger than its refresh age is skipped. `"dk_relay": false` in vigil-pc.cfg stops it. Never
     raises (a boards pass stands). `fetch`/`post` are for tests. Returns how many copies were posted."""

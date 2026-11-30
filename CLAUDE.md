@@ -1362,7 +1362,7 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
   still answered it; both answered the PC): the picker and the sheet's pool said "no DraftKings slate posted" and a
   Build with picks could not be queued. `dk._get` now records a refused read of an allowed url (draftables, contest
   detail, numeric ids only) and serves the PC's copy when one arrived within 30 minutes; the PC's boards pass
-  (`_task_dk_relay`, first thing, every 5 min) fetches each url refused in the last 6 h and posts it gzipped through
+  (`_task_dk_relay`, first thing, every 5 min) fetches each url refused in the last 48 h (was 6 h: a slate unread for 9.5 h dropped off and the owner's next read was refused) and posts it gzipped through
   the token door (`/api/dk/relay`, size checked before and after inflating). A copy is never newer than its arrival
   on the server, so a pre-kickoff freeze never reads past its own moment. Off on the PC (`VIGIL_PC_WORKER`);
   `"dk_relay": false` in vigil-pc.cfg stops it. Every dk read's FAILURE is held 60 s, never the 10-15 minute TTL
