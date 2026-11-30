@@ -1,0 +1,3362 @@
+{
+"49ers": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "DST",
+"salary": 3000,
+"team": "SF"
+},
+"A.J. Brown": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 5600,
+"team": "NE"
+},
+"AJ Barner": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "TE",
+"salary": 3400,
+"team": "SEA"
+},
+"AJ Henning": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"Aaron Jones Sr.": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "RB",
+"salary": 5400,
+"team": "MIN"
+},
+"Adam Randall": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "RB",
+"salary": 4000,
+"team": "BAL"
+},
+"Adonai Mitchell": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 4900,
+"team": "NYJ"
+},
+"Adrian Martinez": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "QB",
+"salary": 4000,
+"team": "SEA"
+},
+"Al-Jay Henderson": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "RB",
+"salary": 4000,
+"team": "NYJ"
+},
+"Alec Ingold": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "RB",
+"salary": 4000,
+"team": "LAC"
+},
+"Alec Pierce": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3000,
+"team": "IND"
+},
+"Alvin Kamara": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "RB",
+"salary": 4800,
+"team": "NO"
+},
+"Amar Johnson": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "RB",
+"salary": 4000,
+"team": "LAC"
+},
+"Ameer Abdullah": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "RB",
+"salary": 4000,
+"team": "JAX"
+},
+"Andrei Iosivas": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 3600,
+"team": "CIN"
+},
+"Andrew Beck": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "RB",
+"salary": 4000,
+"team": "NYJ"
+},
+"Andrew DePaola": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "TE",
+"salary": 2500,
+"team": "MIN"
+},
+"Andy Dalton": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "QB",
+"salary": 4000,
+"team": "ATL"
+},
+"Anthony Gould": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3100,
+"team": "IND"
+},
+"Anthony Richardson Sr.": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "QB",
+"salary": 4800,
+"team": "IND"
+},
+"Antonio Williams": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 4300,
+"team": "WAS"
+},
+"Antwane Wells Jr.": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3000,
+"team": "ATL"
+},
+"Arian Smith": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 3000,
+"team": "NYJ"
+},
+"Ashton Dulin": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3300,
+"team": "IND"
+},
+"Athan Kaliakmanis": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "QB",
+"salary": 4000,
+"team": "WAS"
+},
+"Audric Estime": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "RB",
+"salary": 4100,
+"team": "NO"
+},
+"Austin Ekeler": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "RB",
+"salary": 4600,
+"team": "WAS"
+},
+"Austin Hooper": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "TE",
+"salary": 2500,
+"team": "ATL"
+},
+"Austin Trammell": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3000,
+"team": "JAX"
+},
+"Bam Knight": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "RB",
+"salary": 4500,
+"team": "ARI"
+},
+"Barion Brown": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 3000,
+"team": "NO"
+},
+"Beaux Collins": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3000,
+"team": "ATL"
+},
+"Behren Morton": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "QB",
+"salary": 4000,
+"team": "NE"
+},
+"Ben Mann": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "TE",
+"salary": 2500,
+"team": "NYG"
+},
+"Ben Sims": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "TE",
+"salary": 2500,
+"team": "SEA"
+},
+"Ben Sinnott": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "TE",
+"salary": 2500,
+"team": "WAS"
+},
+"Ben Yurosek": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "TE",
+"salary": 2500,
+"team": "MIN"
+},
+"Bengals": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "DST",
+"salary": 3700,
+"team": "CIN"
+},
+"Bhayshul Tuten": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "RB",
+"salary": 7300,
+"team": "JAX"
+},
+"Bijan Robinson": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "RB",
+"salary": 7700,
+"team": "ATL"
+},
+"Brady Boyd": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"Brady Cook": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "QB",
+"salary": 4000,
+"team": "MIA"
+},
+"Brady Russell": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "RB",
+"salary": 4000,
+"team": "SEA"
+},
+"Braelon Allen": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "RB",
+"salary": 5000,
+"team": "NYJ"
+},
+"Brandin Cooks": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Brandon Aiyuk": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Braxton Berrios": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Brayden Willis": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "TE",
+"salary": 2500,
+"team": "SF"
+},
+"Breece Hall": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "RB",
+"salary": 6000,
+"team": "NYJ"
+},
+"Brenden Bates": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "TE",
+"salary": 2500,
+"team": "JAX"
+},
+"Brenen Thompson": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 3000,
+"team": "LAC"
+},
+"Brenton Strange": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "TE",
+"salary": 4100,
+"team": "JAX"
+},
+"Brevin Jordan": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "TE",
+"salary": 2500,
+"team": "HOU"
+},
+"Brian Robinson Jr.": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "RB",
+"salary": 4000,
+"team": "ATL"
+},
+"Brian Thomas Jr.": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3700,
+"team": "JAX"
+},
+"British Brooks": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "RB",
+"salary": 4000,
+"team": "HOU"
+},
+"Brock Purdy": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "QB",
+"salary": 6900,
+"team": "SF"
+},
+"Bryce Lance": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 3000,
+"team": "NO"
+},
+"Bryce Oliver": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 3000,
+"team": "HOU"
+},
+"Bub Means": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"C.J. Stroud": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "QB",
+"salary": 6500,
+"team": "HOU"
+},
+"CJ Donaldson": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "RB",
+"salary": 4000,
+"team": "NO"
+},
+"CJ Williams": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3000,
+"team": "JAX"
+},
+"Cade Klubnik": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "QB",
+"salary": 4000,
+"team": "NYJ"
+},
+"Cade Stover": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "TE",
+"salary": 2500,
+"team": "HOU"
+},
+"Caden Prieskorn": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 2500,
+"team": "CIN"
+},
+"Caleb Douglas": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 4500,
+"team": "MIA"
+},
+"Calvin Austin III": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Calvin Ridley": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 4000,
+"team": "TEN"
+},
+"Cam Grandy": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 2500,
+"team": "CIN"
+},
+"Cam Skattebo": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "RB",
+"salary": 6100,
+"team": "NYG"
+},
+"Cam Ward": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "QB",
+"salary": 5600,
+"team": "TEN"
+},
+"Cameron Latu": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "TE",
+"salary": 2500,
+"team": "NE"
+},
+"Cardinals": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "DST",
+"salary": 2200,
+"team": "ARI"
+},
+"Carlos Washington Jr.": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "RB",
+"salary": 4000,
+"team": "MIA"
+},
+"Carnell Tate": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 5700,
+"team": "TEN"
+},
+"Carson Beck": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "QB",
+"salary": 4700,
+"team": "ARI"
+},
+"Carson Towt": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 2500,
+"team": "IND"
+},
+"Carson Wentz": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "QB",
+"salary": 4000,
+"team": "MIN"
+},
+"Cedric Tillman": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 3000,
+"team": "NO"
+},
+"Chandler Brayboy": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 3000,
+"team": "NE"
+},
+"Chargers": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "DST",
+"salary": 2900,
+"team": "LAC"
+},
+"Charlie Jones": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Charlie Kolar": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "TE",
+"salary": 2700,
+"team": "LAC"
+},
+"Charlie Woerner": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "TE",
+"salary": 2500,
+"team": "ATL"
+},
+"Chase Brown": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "RB",
+"salary": 6400,
+"team": "CIN"
+},
+"Chig Okonkwo": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "TE",
+"salary": 3900,
+"team": "WAS"
+},
+"Chimere Dike": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 3700,
+"team": "TEN"
+},
+"Chip Trayanum": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "RB",
+"salary": 4000,
+"team": "NYJ"
+},
+"Chris Bell": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"Chris Blair": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3000,
+"team": "ATL"
+},
+"Chris Manhertz": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "TE",
+"salary": 2500,
+"team": "NYG"
+},
+"Chris Moore": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 3000,
+"team": "BAL"
+},
+"Chris Olave": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 6900,
+"team": "NO"
+},
+"Chris Rodriguez Jr.": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "RB",
+"salary": 5300,
+"team": "JAX"
+},
+"Christian Kirk": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Christian McCaffrey": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "RB",
+"salary": 8600,
+"team": "SF"
+},
+"Colbie Young": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 3000,
+"team": "CIN"
+},
+"Cole Turner": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "TE",
+"salary": 2500,
+"team": "MIA"
+},
+"Colson Yankoff": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "TE",
+"salary": 2500,
+"team": "WAS"
+},
+"Colts": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "DST",
+"salary": 2400,
+"team": "IND"
+},
+"Commanders": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "DST",
+"salary": 3200,
+"team": "WAS"
+},
+"Cooper Kupp": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3900,
+"team": "SEA"
+},
+"Corey Kiner": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "RB",
+"salary": 4900,
+"team": "NE"
+},
+"Craig Reynolds": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "RB",
+"salary": 4000,
+"team": "WAS"
+},
+"D'Wayne Eskridge": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 3000,
+"team": "MIN"
+},
+"D.J. Montgomery": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3000,
+"team": "IND"
+},
+"DJ Giddens": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "RB",
+"salary": 4400,
+"team": "IND"
+},
+"DJ Herman": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "RB",
+"salary": 4000,
+"team": "MIA"
+},
+"DJ Uiagalelei": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "QB",
+"salary": 4300,
+"team": "LAC"
+},
+"Dalen Cambre": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Dalton Schultz": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "TE",
+"salary": 3500,
+"team": "HOU"
+},
+"Damon Bankston": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "RB",
+"salary": 4000,
+"team": "MIN"
+},
+"Daniel Bellinger": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "TE",
+"salary": 2500,
+"team": "TEN"
+},
+"Dare Ogunbowale": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "RB",
+"salary": 4000,
+"team": "HOU"
+},
+"Darnell Mooney": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3200,
+"team": "NYG"
+},
+"David Martin-Robinson": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "TE",
+"salary": 2500,
+"team": "TEN"
+},
+"David Montgomery": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "RB",
+"salary": 5700,
+"team": "HOU"
+},
+"David Njoku": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "TE",
+"salary": 2900,
+"team": "LAC"
+},
+"Davis Mills": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "QB",
+"salary": 4000,
+"team": "HOU"
+},
+"Davon Booth": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "RB",
+"salary": 4000,
+"team": "IND"
+},
+"De'Von Achane": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "RB",
+"salary": 4000,
+"team": "MIA"
+},
+"De'Zhaun Stribling": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"DeMario Douglas": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 4800,
+"team": "NE"
+},
+"DeeJay Dallas": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "RB",
+"salary": 4000,
+"team": "MIN"
+},
+"Deebo Samuel Sr.": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 5500,
+"team": "SF"
+},
+"Deion Burks": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3200,
+"team": "IND"
+},
+"Demarcus Robinson": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Demond Claiborne": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "RB",
+"salary": 4000,
+"team": "MIN"
+},
+"Derius Davis": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 3000,
+"team": "LAC"
+},
+"Derrick Henry": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "RB",
+"salary": 6700,
+"team": "BAL"
+},
+"Devaughn Vele": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 4700,
+"team": "NO"
+},
+"Devin Culp": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "TE",
+"salary": 2500,
+"team": "MIN"
+},
+"Devin Duvernay": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"Devin Neal": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "RB",
+"salary": 4000,
+"team": "WAS"
+},
+"Devin Singletary": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "RB",
+"salary": 4500,
+"team": "NYG"
+},
+"Devontez Walker": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 3100,
+"team": "BAL"
+},
+"Dillon Bell": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 3000,
+"team": "MIN"
+},
+"Dohnte Meyers": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 3800,
+"team": "CIN"
+},
+"Dolphins": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "DST",
+"salary": 2600,
+"team": "MIA"
+},
+"Dontae Fleming": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Drake London": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 6300,
+"team": "ATL"
+},
+"Drake Maye": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "QB",
+"salary": 4000,
+"team": "NE"
+},
+"Drew Lock": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "QB",
+"salary": 5000,
+"team": "SEA"
+},
+"Drew Ogletree": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 2500,
+"team": "IND"
+},
+"Drew Sample": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 2600,
+"team": "CIN"
+},
+"Durham Smythe": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "TE",
+"salary": 2500,
+"team": "BAL"
+},
+"Dyami Brown": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Dylan Drummond": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3000,
+"team": "ATL"
+},
+"E.J. Jenkins": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "TE",
+"salary": 2500,
+"team": "ATL"
+},
+"Efton Chism III": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 3600,
+"team": "NE"
+},
+"Eli Raridon": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "TE",
+"salary": 3000,
+"team": "NE"
+},
+"Elic Ayomanor": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 4200,
+"team": "TEN"
+},
+"Elijah Arroyo": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "TE",
+"salary": 2500,
+"team": "SEA"
+},
+"Elijah Higgins": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "TE",
+"salary": 2600,
+"team": "ARI"
+},
+"Elijah Sarratt": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 3000,
+"team": "BAL"
+},
+"Emanuel Wilson": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "RB",
+"salary": 4200,
+"team": "SEA"
+},
+"Emari Demercado": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "RB",
+"salary": 4700,
+"team": "HOU"
+},
+"Emmanuel Henderson Jr.": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3000,
+"team": "SEA"
+},
+"Eric Gray": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "RB",
+"salary": 4000,
+"team": "IND"
+},
+"Eric Saubert": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "TE",
+"salary": 2500,
+"team": "SEA"
+},
+"Erick All Jr.": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 2500,
+"team": "CIN"
+},
+"Evan Hull": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "RB",
+"salary": 4000,
+"team": "ARI"
+},
+"Falcons": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "DST",
+"salary": 2500,
+"team": "ATL"
+},
+"Foster Moreau": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "TE",
+"salary": 2500,
+"team": "HOU"
+},
+"Gage Larvadain": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 3000,
+"team": "BAL"
+},
+"Gardner Minshew II": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "QB",
+"salary": 4000,
+"team": "ARI"
+},
+"Garrett Wilson": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 6400,
+"team": "NYJ"
+},
+"Gavin Bartholomew": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "TE",
+"salary": 2800,
+"team": "MIN"
+},
+"Geno Smith": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "QB",
+"salary": 5200,
+"team": "NYJ"
+},
+"George Holani": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "RB",
+"salary": 4000,
+"team": "SEA"
+},
+"George Kittle": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "TE",
+"salary": 6500,
+"team": "SF"
+},
+"Giants": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "DST",
+"salary": 3400,
+"team": "NYG"
+},
+"Graham Mertz": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "QB",
+"salary": 4000,
+"team": "HOU"
+},
+"Grant Finley": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "RB",
+"salary": 4000,
+"team": "NYG"
+},
+"Greg Dulcich": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "TE",
+"salary": 2900,
+"team": "MIA"
+},
+"Gregory Desrosiers": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "RB",
+"salary": 4000,
+"team": "NYG"
+},
+"Gunnar Helm": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "TE",
+"salary": 3300,
+"team": "TEN"
+},
+"Gunner Olszewski": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Harrison Bryant": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 2500,
+"team": "IND"
+},
+"Harrison Wallace III": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3100,
+"team": "ARI"
+},
+"Hendon Hooker": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "QB",
+"salary": 4000,
+"team": "TEN"
+},
+"Hunter Henry": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "TE",
+"salary": 4000,
+"team": "NE"
+},
+"Hunter Long": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "TE",
+"salary": 2500,
+"team": "ARI"
+},
+"Ian Wheeler": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "RB",
+"salary": 4000,
+"team": "LAC"
+},
+"Irvin Charles": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3000,
+"team": "SEA"
+},
+"Isaac Guerendo": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "RB",
+"salary": 4000,
+"team": "SF"
+},
+"Isaiah Davis": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "RB",
+"salary": 4000,
+"team": "NYJ"
+},
+"Isaiah Likely": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "TE",
+"salary": 5900,
+"team": "NYG"
+},
+"Isaiah Williams": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 3400,
+"team": "NYJ"
+},
+"J'Mari Taylor": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "RB",
+"salary": 4000,
+"team": "JAX"
+},
+"J.J. McCarthy": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "QB",
+"salary": 5400,
+"team": "NYG"
+},
+"Ja'Kobi Lane": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 3700,
+"team": "BAL"
+},
+"Ja'Marr Chase": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 8900,
+"team": "CIN"
+},
+"Jack Endries": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 2500,
+"team": "CIN"
+},
+"Jack Stoll": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "TE",
+"salary": 2500,
+"team": "SF"
+},
+"Jack Strand": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "QB",
+"salary": 4000,
+"team": "ATL"
+},
+"Jack Westover": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "TE",
+"salary": 2500,
+"team": "WAS"
+},
+"Jacob Cowing": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Jacob De Jesus": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3000,
+"team": "SEA"
+},
+"Jacoby Brissett": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "QB",
+"salary": 5100,
+"team": "BAL"
+},
+"Jacory Croskey-Merritt": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "RB",
+"salary": 5100,
+"team": "WAS"
+},
+"Jadarian Price": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "RB",
+"salary": 5200,
+"team": "SEA"
+},
+"Jaden Bradley": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Jaguars": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "DST",
+"salary": 4000,
+"team": "JAX"
+},
+"Jahan Dotson": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3400,
+"team": "ATL"
+},
+"Jake Bobo": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3000,
+"team": "SEA"
+},
+"Jake Browning": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "QB",
+"salary": 4000,
+"team": "LAC"
+},
+"Jake Haener": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "QB",
+"salary": 4000,
+"team": "NYG"
+},
+"Jake Tonges": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "TE",
+"salary": 2500,
+"team": "SF"
+},
+"Jakobi Meyers": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 4500,
+"team": "JAX"
+},
+"Jalen Brooks": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"Jalen Cropper": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 3000,
+"team": "NO"
+},
+"Jalen Milroe": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "QB",
+"salary": 4000,
+"team": "SEA"
+},
+"Jalen Reagor": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"Jalen Tolbert": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"Jalin Hyatt": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Jam Miller": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "RB",
+"salary": 4000,
+"team": "ATL"
+},
+"Jamaal Pritchett": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 3000,
+"team": "NYJ"
+},
+"Jamari Thrash": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 3000,
+"team": "TEN"
+},
+"Jameis Winston": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "QB",
+"salary": 4000,
+"team": "NYG"
+},
+"James Conner": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "RB",
+"salary": 4200,
+"team": "ARI"
+},
+"Jared Wayne": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"Jaren Kanak": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "TE",
+"salary": 2500,
+"team": "TEN"
+},
+"Jason Brownlee": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 3000,
+"team": "TEN"
+},
+"Jauan Jennings": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 3800,
+"team": "MIN"
+},
+"Jaxon Smith-Njigba": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 9100,
+"team": "SEA"
+},
+"Jaxson Dart": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "QB",
+"salary": 4000,
+"team": "NYG"
+},
+"Jayden Daniels": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "QB",
+"salary": 6000,
+"team": "WAS"
+},
+"Jayden Higgins": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 3000,
+"team": "HOU"
+},
+"Jaylen Wright": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "RB",
+"salary": 4300,
+"team": "MIA"
+},
+"Jaylin Lane": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Jaylin Noel": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 3000,
+"team": "HOU"
+},
+"Jelani Woods": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "TE",
+"salary": 2500,
+"team": "NYJ"
+},
+"Jeremiyah Love": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "RB",
+"salary": 4000,
+"team": "ARI"
+},
+"Jeremy McNichols": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "RB",
+"salary": 4000,
+"team": "WAS"
+},
+"Jeremy Ruckert": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "TE",
+"salary": 2500,
+"team": "NYJ"
+},
+"Jerome Ford": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "RB",
+"salary": 4000,
+"team": "ARI"
+},
+"Jeshaun Jones": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 3000,
+"team": "MIN"
+},
+"Jets": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "DST",
+"salary": 3100,
+"team": "NYJ"
+},
+"Joe Burrow": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "QB",
+"salary": 7700,
+"team": "CIN"
+},
+"Joe Fagnano": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "QB",
+"salary": 4000,
+"team": "BAL"
+},
+"Joe Flacco": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "QB",
+"salary": 5000,
+"team": "CIN"
+},
+"Joel Wilson": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "TE",
+"salary": 2500,
+"team": "TEN"
+},
+"Joey Aguilar": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "QB",
+"salary": 4000,
+"team": "ARI"
+},
+"John Bates": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "TE",
+"salary": 2500,
+"team": "WAS"
+},
+"Jonathan Taylor": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "RB",
+"salary": 6900,
+"team": "IND"
+},
+"Jordan Addison": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 4300,
+"team": "MIN"
+},
+"Jordan James": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "RB",
+"salary": 4000,
+"team": "SF"
+},
+"Jordan Mason": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "RB",
+"salary": 5000,
+"team": "MIN"
+},
+"Jordan Moore": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 3000,
+"team": "CIN"
+},
+"Jordan Watkins": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3300,
+"team": "SF"
+},
+"Jordyn Tyson": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 5200,
+"team": "NO"
+},
+"Joseph Manjack": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 3000,
+"team": "NYJ"
+},
+"Josh Cameron": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3400,
+"team": "JAX"
+},
+"Josh Cuevas": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "TE",
+"salary": 2500,
+"team": "BAL"
+},
+"Josh Johnson": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "QB",
+"salary": 4200,
+"team": "ARI"
+},
+"Josh Kelly": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 3000,
+"team": "HOU"
+},
+"Josh Oliver": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "TE",
+"salary": 2500,
+"team": "MIN"
+},
+"Joshua Pitsenberger": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "RB",
+"salary": 4000,
+"team": "HOU"
+},
+"Josiah Deguara": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "TE",
+"salary": 2500,
+"team": "LAC"
+},
+"Julian Hill": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "TE",
+"salary": 2500,
+"team": "NE"
+},
+"Julius Chestnut": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "RB",
+"salary": 4000,
+"team": "TEN"
+},
+"Justice Hill": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "RB",
+"salary": 5200,
+"team": "BAL"
+},
+"Justin Herbert": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "QB",
+"salary": 5300,
+"team": "LAC"
+},
+"Justin Jefferson": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 7800,
+"team": "MIN"
+},
+"Justin Joly": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "TE",
+"salary": 2500,
+"team": "MIA"
+},
+"Juwan Johnson": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 3700,
+"team": "NO"
+},
+"K.J. Osborn": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 3000,
+"team": "TEN"
+},
+"Kaelon Black": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "RB",
+"salary": 4800,
+"team": "SF"
+},
+"Kalel Mullings": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "RB",
+"salary": 4000,
+"team": "TEN"
+},
+"Kayshon Boutte": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 4000,
+"team": "HOU"
+},
+"Kaytron Allen": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "RB",
+"salary": 4000,
+"team": "MIA"
+},
+"Ke'Shawn Williams": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 3000,
+"team": "CIN"
+},
+"KeAndre Lambert-Smith": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 3000,
+"team": "LAC"
+},
+"Keaton Mitchell": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "RB",
+"salary": 4100,
+"team": "LAC"
+},
+"Kedon Slovis": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "QB",
+"salary": 4000,
+"team": "ARI"
+},
+"Keenan Allen": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 4100,
+"team": "SF"
+},
+"Kendall Milton": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "RB",
+"salary": 4000,
+"team": "CIN"
+},
+"Kendrick Bourne": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"Kene Nwangwu": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "RB",
+"salary": 4000,
+"team": "NYJ"
+},
+"Kentrel Bullock": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "RB",
+"salary": 4000,
+"team": "CIN"
+},
+"Kenyon Sadiq": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "TE",
+"salary": 2800,
+"team": "NYJ"
+},
+"Kevin Austin Jr.": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 3000,
+"team": "NO"
+},
+"Kevin Coleman Jr.": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"KhaDarel Hodge": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Khalil Dinkins": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "TE",
+"salary": 2500,
+"team": "SF"
+},
+"Khalil Herbert": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "RB",
+"salary": 4200,
+"team": "ATL"
+},
+"Kimani Vidal": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "RB",
+"salary": 4600,
+"team": "LAC"
+},
+"Kirk Cousins": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "QB",
+"salary": 5800,
+"team": "MIN"
+},
+"Kurtis Rourke": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "QB",
+"salary": 4000,
+"team": "SF"
+},
+"Kyle Dixon": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 3000,
+"team": "NE"
+},
+"Kyle Juszczyk": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "RB",
+"salary": 4000,
+"team": "SF"
+},
+"Kyle McCord": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "QB",
+"salary": 4400,
+"team": "MIA"
+},
+"Kyle Pitts Sr.": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "TE",
+"salary": 3800,
+"team": "ATL"
+},
+"Kyle Williams": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 3100,
+"team": "NE"
+},
+"Kylen Granson": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "TE",
+"salary": 2500,
+"team": "TEN"
+},
+"Kyler Murray": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "QB",
+"salary": 4000,
+"team": "MIN"
+},
+"LaJohntay Wester": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 3000,
+"team": "BAL"
+},
+"Ladd McConkey": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 5100,
+"team": "LAC"
+},
+"Lamar Jackson": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "QB",
+"salary": 4000,
+"team": "BAL"
+},
+"Lan Larison": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "RB",
+"salary": 4000,
+"team": "NE"
+},
+"Laquon Treadwell": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3500,
+"team": "IND"
+},
+"LeQuint Allen Jr.": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "RB",
+"salary": 4300,
+"team": "JAX"
+},
+"Lewis Bond": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 3000,
+"team": "HOU"
+},
+"Lucas Scott": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "RB",
+"salary": 4000,
+"team": "BAL"
+},
+"Luke Farrell": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "TE",
+"salary": 2500,
+"team": "SF"
+},
+"Luke Grimm": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 3000,
+"team": "LAC"
+},
+"Luke McCaffrey": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Mac Jones": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "QB",
+"salary": 4000,
+"team": "SF"
+},
+"Mack Hollins": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 3900,
+"team": "NE"
+},
+"Malachi Fields": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3800,
+"team": "NYG"
+},
+"Malik Heath": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Malik McClain": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 3000,
+"team": "NYJ"
+},
+"Malik Nabers": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 7400,
+"team": "NYG"
+},
+"Malik Washington": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 4400,
+"team": "MIA"
+},
+"Malik Willis": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "QB",
+"salary": 4000,
+"team": "MIA"
+},
+"Marcus Mariota": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "QB",
+"salary": 4500,
+"team": "WAS"
+},
+"Mark Andrews": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "TE",
+"salary": 4200,
+"team": "BAL"
+},
+"Marlin Klein": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "TE",
+"salary": 2500,
+"team": "HOU"
+},
+"Marvin Harrison Jr.": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 4200,
+"team": "HOU"
+},
+"Mason Taylor": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "TE",
+"salary": 3000,
+"team": "NYJ"
+},
+"Mason Tipton": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "WR",
+"salary": 3000,
+"team": "NO"
+},
+"Matt Hibner": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "TE",
+"salary": 2500,
+"team": "BAL"
+},
+"Matt Lauter": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 2500,
+"team": "NO"
+},
+"Max Bredeson": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "RB",
+"salary": 4000,
+"team": "MIN"
+},
+"Max Brosmer": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "QB",
+"salary": 4000,
+"team": "MIN"
+},
+"Mecole Hardman Jr.": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3000,
+"team": "IND"
+},
+"Michael Carter": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "RB",
+"salary": 4000,
+"team": "TEN"
+},
+"Michael Penix Jr.": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "QB",
+"salary": 4900,
+"team": "ATL"
+},
+"Michael Wilson": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"Michael Wortham": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3000,
+"team": "JAX"
+},
+"Mike Evans": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 6000,
+"team": "SF"
+},
+"Mike Gesicki": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 3600,
+"team": "CIN"
+},
+"Mitch Tinsley": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 3000,
+"team": "CIN"
+},
+"Mitchell Trubisky": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "QB",
+"salary": 4000,
+"team": "TEN"
+},
+"Mo Alie-Cox": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 2500,
+"team": "IND"
+},
+"Moliki Matavao": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 2500,
+"team": "NO"
+},
+"Montorie Foster Jr.": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3000,
+"team": "SEA"
+},
+"Myles Montgomery": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "RB",
+"salary": 4000,
+"team": "NE"
+},
+"Myles Price": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 3000,
+"team": "MIN"
+},
+"Nate Boerkircher": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "TE",
+"salary": 2500,
+"team": "JAX"
+},
+"Nick DeGennaro": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Nick Kallerup": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "TE",
+"salary": 2500,
+"team": "SEA"
+},
+"Nick Mullens": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "QB",
+"salary": 4000,
+"team": "JAX"
+},
+"Nick Muse": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "TE",
+"salary": 2500,
+"team": "ATL"
+},
+"Nick Singleton": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "RB",
+"salary": 4000,
+"team": "TEN"
+},
+"Nick Vannett": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "TE",
+"salary": 2500,
+"team": "BAL"
+},
+"Nick Westbrook-Ikhine": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3000,
+"team": "IND"
+},
+"Nico Collins": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 7100,
+"team": "HOU"
+},
+"Nikko Remigio": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 3000,
+"team": "HOU"
+},
+"Noah Fant": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 3200,
+"team": "NO"
+},
+"Noah Thomas": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 3000,
+"team": "CIN"
+},
+"Odell Beckham Jr.": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 3000,
+"team": "MIN"
+},
+"Olamide Zaccheaus": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3000,
+"team": "ATL"
+},
+"Ollie Gordon II": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "RB",
+"salary": 5800,
+"team": "MIA"
+},
+"Omar Cooper Jr.": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 5400,
+"team": "NYJ"
+},
+"Omarion Hampton": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "RB",
+"salary": 5600,
+"team": "LAC"
+},
+"Oronde Gadsden II": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "TE",
+"salary": 3100,
+"team": "LAC"
+},
+"Oscar Delp": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 2700,
+"team": "NO"
+},
+"Parker Washington": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 7000,
+"team": "JAX"
+},
+"Patrick Herbert": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "TE",
+"salary": 2500,
+"team": "LAC"
+},
+"Patrick Murtagh": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 2500,
+"team": "NO"
+},
+"Patrick Ricard": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "RB",
+"salary": 4000,
+"team": "NYG"
+},
+"Patriots": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "DST",
+"salary": 2700,
+"team": "NE"
+},
+"Pharaoh Brown": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 2500,
+"team": "IND"
+},
+"Phil Mafah": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "RB",
+"salary": 4000,
+"team": "NYG"
+},
+"Phillip Dorsett II": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"Quentin Johnston": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 4000,
+"team": "LAC"
+},
+"Quentin Moore": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "TE",
+"salary": 2500,
+"team": "WAS"
+},
+"Quez Watkins": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3000,
+"team": "IND"
+},
+"Quinn Ewers": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "QB",
+"salary": 4000,
+"team": "JAX"
+},
+"Quintin Morris": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "TE",
+"salary": 2500,
+"team": "JAX"
+},
+"Rachaad White": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "RB",
+"salary": 5100,
+"team": "WAS"
+},
+"Rasheen Ali": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "RB",
+"salary": 4000,
+"team": "BAL"
+},
+"Rashid Shaheed": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3600,
+"team": "SEA"
+},
+"Rashod Bateman": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 3400,
+"team": "BAL"
+},
+"Ravens": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "DST",
+"salary": 2300,
+"team": "BAL"
+},
+"Reggie Gilliam": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "RB",
+"salary": 4000,
+"team": "NE"
+},
+"Reggie Virgil": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3200,
+"team": "ARI"
+},
+"Rhamondre Stevenson": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "RB",
+"salary": 5900,
+"team": "NE"
+},
+"Ricky Pearsall": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Ricky White III": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3000,
+"team": "SEA"
+},
+"Riley Leonard": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "QB",
+"salary": 4000,
+"team": "IND"
+},
+"Robbie Ouzts": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "RB",
+"salary": 4000,
+"team": "SEA"
+},
+"Robert Henry Jr.": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "RB",
+"salary": 4100,
+"team": "WAS"
+},
+"Romeo Doubs": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 4600,
+"team": "NE"
+},
+"Ronnie Bell": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"Ryan Miller": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "WR",
+"salary": 3000,
+"team": "NE"
+},
+"Saints": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "DST",
+"salary": 2100,
+"team": "NO"
+},
+"Sam Darnold": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "QB",
+"salary": 5500,
+"team": "SEA"
+},
+"Sam Hartman": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "QB",
+"salary": 4000,
+"team": "WAS"
+},
+"Samaje Perine": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "RB",
+"salary": 4400,
+"team": "CIN"
+},
+"Samori Toure": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "WR",
+"salary": 3000,
+"team": "IND"
+},
+"Scott Matlock": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "RB",
+"salary": 4000,
+"team": "LAC"
+},
+"Seahawks": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "DST",
+"salary": 2800,
+"team": "SEA"
+},
+"Sean Clifford": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "QB",
+"salary": 4000,
+"team": "CIN"
+},
+"Sean McKeon": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 2500,
+"team": "IND"
+},
+"Seth McGowan": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "RB",
+"salary": 4900,
+"team": "IND"
+},
+"Seydou Traore": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "TE",
+"salary": 2500,
+"team": "MIA"
+},
+"Shane Buechele": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "QB",
+"salary": 4000,
+"team": "IND"
+},
+"Shawn Bowman": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "TE",
+"salary": 2500,
+"team": "ARI"
+},
+"Shedrick Jackson": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+},
+"Simi Fehoko": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3300,
+"team": "ARI"
+},
+"Sincere McCormick": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "RB",
+"salary": 4000,
+"team": "SF"
+},
+"Skylar Thompson": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "QB",
+"salary": 4000,
+"team": "BAL"
+},
+"Spencer Rattler": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "QB",
+"salary": 4000,
+"team": "NO"
+},
+"Stefon Diggs": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 5800,
+"team": "WAS"
+},
+"Sterling Shepard": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 3500,
+"team": "NYJ"
+},
+"T.J. Hockenson": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "TE",
+"salary": 4300,
+"team": "MIN"
+},
+"Tahj Brooks": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "RB",
+"salary": 4000,
+"team": "CIN"
+},
+"Tai Felton": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "WR",
+"salary": 3300,
+"team": "MIN"
+},
+"Tank Dell": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 4400,
+"team": "HOU"
+},
+"Tanner Arkin": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "TE",
+"salary": 2500,
+"team": "NE"
+},
+"Tanner Conner": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "TE",
+"salary": 2500,
+"team": "NE"
+},
+"Tanner Hudson": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 2500,
+"team": "CIN"
+},
+"Tanner Koziol": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "TE",
+"salary": 2500,
+"team": "JAX"
+},
+"Teagan Quitoriano": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "TE",
+"salary": 2500,
+"team": "ARI"
+},
+"Tee Higgins": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "WR",
+"salary": 7600,
+"team": "CIN"
+},
+"Tejhaun Palmer": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 3000,
+"team": "LAC"
+},
+"Terrell Jennings": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "RB",
+"salary": 4000,
+"team": "NE"
+},
+"Terry McLaurin": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Texans": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "DST",
+"salary": 3300,
+"team": "HOU"
+},
+"Theo Johnson": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "TE",
+"salary": 2500,
+"team": "NYG"
+},
+"Theo Wease Jr.": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 3000,
+"team": "LAC"
+},
+"Thomas Fidone II": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "TE",
+"salary": 2500,
+"team": "NYG"
+},
+"Tim Jones": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3000,
+"team": "JAX"
+},
+"Tim Patrick": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "WR",
+"salary": 3000,
+"team": "NYJ"
+},
+"Tip Reiman": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "TE",
+"salary": 2500,
+"team": "ARI"
+},
+"Titans": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "DST",
+"salary": 2000,
+"team": "TEN"
+},
+"Tommy DeVito": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "QB",
+"salary": 4600,
+"team": "NE"
+},
+"Tony Pollard": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "RB",
+"salary": 6500,
+"team": "TEN"
+},
+"Tory Horton": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "WR",
+"salary": 3000,
+"team": "SEA"
+},
+"Travis Etienne Jr.": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "RB",
+"salary": 5300,
+"team": "NO"
+},
+"Travis Hunter": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3200,
+"team": "JAX"
+},
+"Tre Watson": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "TE",
+"salary": 2500,
+"team": "MIA"
+},
+"Tre' Harris": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "WR",
+"salary": 3900,
+"team": "LAC"
+},
+"TreVeyon Henderson": {
+"game": "NE @ LAC",
+"opp": "LAC",
+"pos": "RB",
+"salary": 4000,
+"team": "NE"
+},
+"Trebor Pena": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "WR",
+"salary": 3000,
+"team": "JAX"
+},
+"Trevor Lawrence": {
+"game": "TEN @ JAX",
+"opp": "TEN",
+"pos": "QB",
+"salary": 6700,
+"team": "JAX"
+},
+"Trey Benson": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "RB",
+"salary": 4000,
+"team": "ARI"
+},
+"Trey Lance": {
+"game": "NE @ LAC",
+"opp": "NE",
+"pos": "QB",
+"salary": 4000,
+"team": "LAC"
+},
+"Trey McBride": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "TE",
+"salary": 6600,
+"team": "ARI"
+},
+"Trey Sermon": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "RB",
+"salary": 4000,
+"team": "ATL"
+},
+"Treylon Burks": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3500,
+"team": "WAS"
+},
+"Treyton Welch": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 2500,
+"team": "NO"
+},
+"Tua Tagovailoa": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "QB",
+"salary": 4000,
+"team": "ATL"
+},
+"Ty Chandler": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "RB",
+"salary": 4000,
+"team": "NO"
+},
+"Ty Pezza": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "TE",
+"salary": 2500,
+"team": "BAL"
+},
+"Tyjae Spears": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "RB",
+"salary": 4000,
+"team": "TEN"
+},
+"Tyler Allgeier": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "RB",
+"salary": 4700,
+"team": "ARI"
+},
+"Tyler Huntley": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "QB",
+"salary": 4000,
+"team": "BAL"
+},
+"Tyler Ott": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "TE",
+"salary": 2500,
+"team": "WAS"
+},
+"Tyler Shough": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "QB",
+"salary": 5700,
+"team": "NO"
+},
+"Tyler Warren": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 4700,
+"team": "IND"
+},
+"Tyren Montgomery": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 3000,
+"team": "TEN"
+},
+"Tyrone Tracy Jr.": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "RB",
+"salary": 4000,
+"team": "NYG"
+},
+"Van Jefferson": {
+"game": "WAS @ ARI",
+"opp": "ARI",
+"pos": "WR",
+"salary": 3000,
+"team": "WAS"
+},
+"Velus Jones Jr.": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "RB",
+"salary": 4000,
+"team": "SEA"
+},
+"Vikings": {
+"game": "ATL @ MIN",
+"opp": "ATL",
+"pos": "DST",
+"salary": 3500,
+"team": "MIN"
+},
+"Vinny Anthony II": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3000,
+"team": "ATL"
+},
+"Wan'Dale Robinson": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 3000,
+"team": "TEN"
+},
+"Wesley Grimes": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Will Kacmarek": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "TE",
+"salary": 2500,
+"team": "MIA"
+},
+"Will Levis": {
+"game": "NYJ @ MIA",
+"opp": "MIA",
+"pos": "QB",
+"salary": 4000,
+"team": "NYJ"
+},
+"Will Mallory": {
+"game": "NYG @ IND",
+"opp": "NYG",
+"pos": "TE",
+"salary": 2500,
+"team": "IND"
+},
+"Will Pauling": {
+"game": "SEA @ SF",
+"opp": "SEA",
+"pos": "WR",
+"salary": 3000,
+"team": "SF"
+},
+"Will Sheppard": {
+"game": "NYJ @ MIA",
+"opp": "NYJ",
+"pos": "WR",
+"salary": 3000,
+"team": "MIA"
+},
+"William Wagner": {
+"game": "NO @ CIN",
+"opp": "NO",
+"pos": "TE",
+"salary": 2500,
+"team": "CIN"
+},
+"Woody Marks": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "RB",
+"salary": 5400,
+"team": "HOU"
+},
+"Xavier Gipson": {
+"game": "NYG @ IND",
+"opp": "IND",
+"pos": "WR",
+"salary": 3000,
+"team": "NYG"
+},
+"Xavier Hutchinson": {
+"game": "BAL @ HOU",
+"opp": "BAL",
+"pos": "WR",
+"salary": 4100,
+"team": "HOU"
+},
+"Xavier Restrepo": {
+"game": "TEN @ JAX",
+"opp": "JAX",
+"pos": "WR",
+"salary": 3000,
+"team": "TEN"
+},
+"Zach Charbonnet": {
+"game": "SEA @ SF",
+"opp": "SF",
+"pos": "RB",
+"salary": 5500,
+"team": "SEA"
+},
+"Zach Wilson": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "QB",
+"salary": 4000,
+"team": "NO"
+},
+"Zach Wood": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "TE",
+"salary": 2500,
+"team": "NO"
+},
+"Zachariah Branch": {
+"game": "ATL @ MIN",
+"opp": "MIN",
+"pos": "WR",
+"salary": 3000,
+"team": "ATL"
+},
+"Zamir White": {
+"game": "NO @ CIN",
+"opp": "CIN",
+"pos": "RB",
+"salary": 4000,
+"team": "NO"
+},
+"Zay Flowers": {
+"game": "BAL @ HOU",
+"opp": "HOU",
+"pos": "WR",
+"salary": 7200,
+"team": "BAL"
+},
+"Zay Jones": {
+"game": "WAS @ ARI",
+"opp": "WAS",
+"pos": "WR",
+"salary": 3000,
+"team": "ARI"
+}
+}

@@ -95,6 +95,18 @@
   "source": "the owner's final export, summarized off the PC and committed (2026-11-26); the export itself stays out of git",
   "starts": "2026-11-24T01:15:00.0000000Z"
  },
+ "198107824": {
+  "cash_line": 136.64,
+  "draft_group_id": 157066,
+  "entries": 140853,
+  "final": true,
+  "first": 217.64,
+  "kind": "classic",
+  "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+  "sha256": "ddbe5a3a3641fa930a0d0c671b74ffca9eb7e7a4455aafb9f5396db227fa0801",
+  "source": "the owner's final export, sent 2026-11-30, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-11-29T18:00:00.0000000Z"
+ },
  "198130093": {
   "cash_line": 71.340004,
   "draft_group_id": 157075,
@@ -118,5 +130,29 @@
   "sha256": "64430b564a767b53ce2cd7f92c54a0f5ab978e667ab35c44a446688a5ca9e8b6",
   "source": "the owner's final export, summarized off the PC and committed (2026-11-26); the export itself stays out of git",
   "starts": "2026-11-26T01:00:00.0000000Z"
+ },
+ "198174394": {
+  "cash_line": 59.48,
+  "draft_group_id": 157076,
+  "entries": 58823,
+  "final": true,
+  "first": 99.78,
+  "kind": "showdown",
+  "name": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
+  "sha256": "989f9ef2811f2ae92b0578ae90b6098fa8388398467d7747998c693a65dfea5c",
+  "source": "the owner's final export, sent 2026-11-30, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-11-27T20:00:00.0000000Z"
+ },
+ "198214967": {
+  "cash_line": 80.0,
+  "draft_group_id": 157086,
+  "entries": 47058,
+  "final": true,
+  "first": 101.61,
+  "kind": "showdown",
+  "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
+  "sha256": "4b3174763c054361e92d69e92a7c404913b5093c895806beb6b7958d84890b6e",
+  "source": "the owner's final export, sent 2026-11-30, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-11-30T01:20:00.0000000Z"
  }
 }

@@ -1,0 +1,1152 @@
+{
+ "contest_id": 198107824,
+ "sha256": "ddbe5a3a3641fa930a0d0c671b74ffca9eb7e7a4455aafb9f5396db227fa0801",
+ "kind": "classic",
+ "entries": 140853,
+ "with_lineup": 140820,
+ "malformed": 0,
+ "points": {
+  "first": 217.64,
+  "top_0_1pct": 191.42,
+  "top_1pct": 173.54001,
+  "top_10pct": 148.09999,
+  "median": 118.4,
+  "cash_line": 136.64
+ },
+ "rank_points": [
+  [
+   1,
+   217.64
+  ],
+  [
+   2,
+   217.6
+  ],
+  [
+   5,
+   209.64
+  ],
+  [
+   10,
+   207.04001
+  ],
+  [
+   20,
+   203.63998
+  ],
+  [
+   50,
+   198.52
+  ],
+  [
+   100,
+   194.02
+  ],
+  [
+   200,
+   189.04001
+  ],
+  [
+   500,
+   182.64
+  ],
+  [
+   1000,
+   176.74
+  ],
+  [
+   2000,
+   170.24
+  ],
+  [
+   5000,
+   160.62001
+  ],
+  [
+   10000,
+   152.5
+  ],
+  [
+   20000,
+   143.32
+  ],
+  [
+   50000,
+   127.02001
+  ],
+  [
+   100000,
+   106.0
+  ],
+  [
+   140853,
+   0.0
+  ]
+ ],
+ "contest": {
+  "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+  "entry_fee": 20.0,
+  "prize_pool": 2500000.0,
+  "first_prize": 1000000.0,
+  "places_paid": 30413,
+  "max_entries": 147058,
+  "draft_group_id": 157066,
+  "starts": "2026-11-29T18:00:00.0000000Z"
+ },
+ "ownership": [
+  {
+   "name": "Chris Rodriguez Jr.",
+   "pct": 46.82,
+   "fpts": 21.8,
+   "dk_pct": {
+    "RB": 41.11,
+    "FLEX": 5.7
+   },
+   "pos": "RB",
+   "team": "JAX",
+   "salary": 5300
+  },
+  {
+   "name": "Jakobi Meyers",
+   "pct": 44.77,
+   "fpts": 12.0,
+   "dk_pct": {
+    "WR": 40.92,
+    "FLEX": 3.84
+   },
+   "pos": "WR",
+   "team": "JAX",
+   "salary": 4500
+  },
+  {
+   "name": "Cam Skattebo",
+   "pct": 37.6,
+   "fpts": 7.3,
+   "dk_pct": {
+    "RB": 34.08,
+    "FLEX": 3.51
+   },
+   "pos": "RB",
+   "team": "NYG",
+   "salary": 6100
+  },
+  {
+   "name": "Justin Jefferson",
+   "pct": 37.31,
+   "fpts": 15.4,
+   "dk_pct": {
+    "WR": 34.39,
+    "FLEX": 2.9
+   },
+   "pos": "WR",
+   "team": "MIN",
+   "salary": 7800
+  },
+  {
+   "name": "Ja'Marr Chase",
+   "pct": 31.77,
+   "fpts": 2.5,
+   "dk_pct": {
+    "WR": 29.39,
+    "FLEX": 2.37
+   },
+   "pos": "WR",
+   "team": "CIN",
+   "salary": 8900
+  },
+  {
+   "name": "Patriots",
+   "pct": 28.34,
+   "fpts": 12.0,
+   "dk_pct": {
+    "DST": 28.33
+   },
+   "pos": "DST",
+   "team": "NE",
+   "salary": 2700
+  },
+  {
+   "name": "Jaxon Smith-Njigba",
+   "pct": 26.75,
+   "fpts": 29.8,
+   "dk_pct": {
+    "WR": 20.31,
+    "FLEX": 6.44
+   },
+   "pos": "WR",
+   "team": "SEA",
+   "salary": 9100
+  },
+  {
+   "name": "Chase Brown",
+   "pct": 25.86,
+   "fpts": 4.0,
+   "dk_pct": {
+    "RB": 22.92,
+    "FLEX": 2.93
+   },
+   "pos": "RB",
+   "team": "CIN",
+   "salary": 6400
+  },
+  {
+   "name": "Breece Hall",
+   "pct": 24.6,
+   "fpts": 2.3,
+   "dk_pct": {
+    "RB": 21.3,
+    "FLEX": 3.29
+   },
+   "pos": "RB",
+   "team": "NYJ",
+   "salary": 6000
+  },
+  {
+   "name": "Antonio Williams",
+   "pct": 22.98,
+   "fpts": 7.2,
+   "dk_pct": {
+    "WR": 17.41,
+    "FLEX": 5.57
+   },
+   "pos": "WR",
+   "team": "WAS",
+   "salary": 4300
+  },
+  {
+   "name": "Nico Collins",
+   "pct": 22.6,
+   "fpts": 19.2,
+   "dk_pct": {
+    "WR": 20.82,
+    "FLEX": 1.77
+   },
+   "pos": "WR",
+   "team": "HOU",
+   "salary": 7100
+  },
+  {
+   "name": "Josh Cameron",
+   "pct": 22.48,
+   "fpts": 10.8,
+   "dk_pct": {
+    "WR": 18.34,
+    "FLEX": 4.14
+   },
+   "pos": "WR",
+   "team": "JAX",
+   "salary": 3400
+  },
+  {
+   "name": "T.J. Hockenson",
+   "pct": 22.4,
+   "fpts": 18.3,
+   "dk_pct": {
+    "TE": 20.49,
+    "FLEX": 1.91
+   },
+   "pos": "TE",
+   "team": "MIN",
+   "salary": 4300
+  },
+  {
+   "name": "Trey McBride",
+   "pct": 20.38,
+   "fpts": 18.7,
+   "dk_pct": {
+    "TE": 15.39,
+    "FLEX": 4.98
+   },
+   "pos": "TE",
+   "team": "ARI",
+   "salary": 6600
+  },
+  {
+   "name": "Trevor Lawrence",
+   "pct": 19.38,
+   "fpts": 16.42,
+   "dk_pct": {
+    "QB": 19.38
+   },
+   "pos": "QB",
+   "team": "JAX",
+   "salary": 6700
+  },
+  {
+   "name": "Jayden Daniels",
+   "pct": 18.97,
+   "fpts": 8.1,
+   "dk_pct": {
+    "QB": 18.97
+   },
+   "pos": "QB",
+   "team": "WAS",
+   "salary": 6000
+  },
+  {
+   "name": "Zay Flowers",
+   "pct": 18.59,
+   "fpts": 25.0,
+   "dk_pct": {
+    "WR": 17.02,
+    "FLEX": 1.56
+   },
+   "pos": "WR",
+   "team": "BAL",
+   "salary": 7200
+  },
+  {
+   "name": "Chig Okonkwo",
+   "pct": 15.57,
+   "fpts": 6.8,
+   "dk_pct": {
+    "TE": 12.97,
+    "FLEX": 2.59
+   },
+   "pos": "TE",
+   "team": "WAS",
+   "salary": 3900
+  },
+  {
+   "name": "Mike Gesicki",
+   "pct": 14.76,
+   "fpts": 2.1,
+   "dk_pct": {
+    "TE": 13.04,
+    "FLEX": 1.72
+   },
+   "pos": "TE",
+   "team": "CIN",
+   "salary": 3600
+  },
+  {
+   "name": "Bijan Robinson",
+   "pct": 14.22,
+   "fpts": 29.3,
+   "dk_pct": {
+    "RB": 12.15,
+    "FLEX": 2.07
+   },
+   "pos": "RB",
+   "team": "ATL",
+   "salary": 7700
+  },
+  {
+   "name": "Vikings",
+   "pct": 13.42,
+   "fpts": 18.0,
+   "dk_pct": {
+    "DST": 13.42
+   },
+   "pos": "DST",
+   "team": "MIN",
+   "salary": 3500
+  },
+  {
+   "name": "C.J. Stroud",
+   "pct": 12.78,
+   "fpts": 27.54,
+   "dk_pct": {
+    "QB": 12.77
+   },
+   "pos": "QB",
+   "team": "HOU",
+   "salary": 6500
+  },
+  {
+   "name": "Malik Nabers",
+   "pct": 12.44,
+   "fpts": 11.7,
+   "dk_pct": {
+    "WR": 11.14,
+    "FLEX": 1.29
+   },
+   "pos": "WR",
+   "team": "NYG",
+   "salary": 7400
+  },
+  {
+   "name": "Isaiah Likely",
+   "pct": 12.14,
+   "fpts": 4.0,
+   "dk_pct": {
+    "TE": 10.72,
+    "FLEX": 1.42
+   },
+   "pos": "TE",
+   "team": "NYG",
+   "salary": 5900
+  },
+  {
+   "name": "Jacory Croskey-Merritt",
+   "pct": 11.93,
+   "fpts": 15.7,
+   "dk_pct": {
+    "RB": 8.75,
+    "FLEX": 3.18
+   },
+   "pos": "RB",
+   "team": "WAS",
+   "salary": 5100
+  },
+  {
+   "name": "Joe Burrow",
+   "pct": 11.17,
+   "fpts": 19.14,
+   "dk_pct": {
+    "QB": 11.17
+   },
+   "pos": "QB",
+   "team": "CIN",
+   "salary": 7700
+  },
+  {
+   "name": "Ollie Gordon II",
+   "pct": 11.05,
+   "fpts": 18.3,
+   "dk_pct": {
+    "RB": 9.47,
+    "FLEX": 1.58
+   },
+   "pos": "RB",
+   "team": "MIA",
+   "salary": 5800
+  },
+  {
+   "name": "Christian McCaffrey",
+   "pct": 10.95,
+   "fpts": 19.1,
+   "dk_pct": {
+    "RB": 8.29,
+    "FLEX": 2.66
+   },
+   "pos": "RB",
+   "team": "SF",
+   "salary": 8600
+  },
+  {
+   "name": "Kirk Cousins",
+   "pct": 10.12,
+   "fpts": 10.24,
+   "dk_pct": {
+    "QB": 10.12
+   },
+   "pos": "QB",
+   "team": "MIN",
+   "salary": 5800
+  },
+  {
+   "name": "Brenton Strange",
+   "pct": 9.79,
+   "fpts": 10.8,
+   "dk_pct": {
+    "TE": 8.74,
+    "FLEX": 1.05
+   },
+   "pos": "TE",
+   "team": "JAX",
+   "salary": 4100
+  },
+  {
+   "name": "Stefon Diggs",
+   "pct": 8.71,
+   "fpts": 13.6,
+   "dk_pct": {
+    "WR": 7.53,
+    "FLEX": 1.18
+   },
+   "pos": "WR",
+   "team": "WAS",
+   "salary": 5800
+  },
+  {
+   "name": "Giants",
+   "pct": 8.31,
+   "fpts": 7.0,
+   "dk_pct": {
+    "DST": 8.31
+   },
+   "pos": "DST",
+   "team": "NYG",
+   "salary": 3400
+  },
+  {
+   "name": "Drake London",
+   "pct": 7.58,
+   "fpts": 19.8,
+   "dk_pct": {
+    "WR": 7.1,
+    "FLEX": 0.48
+   },
+   "pos": "WR",
+   "team": "ATL",
+   "salary": 6300
+  },
+  {
+   "name": "Brian Thomas Jr.",
+   "pct": 7.55,
+   "fpts": 1.7,
+   "dk_pct": {
+    "WR": 6.3,
+    "FLEX": 1.25
+   },
+   "pos": "WR",
+   "team": "JAX",
+   "salary": 3700
+  },
+  {
+   "name": "Chris Olave",
+   "pct": 7.33,
+   "fpts": 22.9,
+   "dk_pct": {
+    "WR": 6.75,
+    "FLEX": 0.58
+   },
+   "pos": "WR",
+   "team": "NO",
+   "salary": 6900
+  },
+  {
+   "name": "Tank Dell",
+   "pct": 7.28,
+   "fpts": 10.4,
+   "dk_pct": {
+    "WR": 6.2,
+    "FLEX": 1.08
+   },
+   "pos": "WR",
+   "team": "HOU",
+   "salary": 4400
+  },
+  {
+   "name": "Carnell Tate",
+   "pct": 6.95,
+   "fpts": 25.1,
+   "dk_pct": {
+    "WR": 6.31,
+    "FLEX": 0.64
+   },
+   "pos": "WR",
+   "team": "TEN",
+   "salary": 5700
+  },
+  {
+   "name": "Jonathan Taylor",
+   "pct": 6.73,
+   "fpts": 35.9,
+   "dk_pct": {
+    "RB": 5.91,
+    "FLEX": 0.82
+   },
+   "pos": "RB",
+   "team": "IND",
+   "salary": 6900
+  },
+  {
+   "name": "Commanders",
+   "pct": 6.6,
+   "fpts": 20.0,
+   "dk_pct": {
+    "DST": 6.6
+   },
+   "pos": "DST",
+   "team": "WAS",
+   "salary": 3200
+  },
+  {
+   "name": "Rhamondre Stevenson",
+   "pct": 6.58,
+   "fpts": 45.0,
+   "dk_pct": {
+    "RB": 4.82,
+    "FLEX": 1.76
+   },
+   "pos": "RB",
+   "team": "NE",
+   "salary": 5900
+  }
+ ],
+ "duplicates": {
+  "distinct_lineups": 123902,
+  "max_copies": 254,
+  "entries_in_duplicated_lineups_pct": 17.42,
+  "distinct_pair_collision": 1.5301461756614324e-05,
+  "most_copied": [
+   {
+    "lineup": [
+     "Antonio Williams",
+     "Cam Skattebo",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Jayden Daniels",
+     "Justin Jefferson",
+     "Patriots",
+     "T.J. Hockenson"
+    ],
+    "copies": 254
+   },
+   {
+    "lineup": [
+     "Cam Skattebo",
+     "Chris Rodriguez Jr.",
+     "Jakobi Meyers",
+     "Jaxon Smith-Njigba",
+     "Josh Cameron",
+     "Justin Jefferson",
+     "Patriots",
+     "T.J. Hockenson",
+     "Trevor Lawrence"
+    ],
+    "copies": 152
+   },
+   {
+    "lineup": [
+     "Commanders",
+     "Hunter Henry",
+     "Jacory Croskey-Merritt",
+     "Jaxon Smith-Njigba",
+     "Jayden Daniels",
+     "Keenan Allen",
+     "Stefon Diggs",
+     "Trey McBride",
+     "Zach Charbonnet"
+    ],
+    "copies": 149
+   },
+   {
+    "lineup": [
+     "Cam Skattebo",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Josh Cameron",
+     "Justin Jefferson",
+     "Patriots",
+     "T.J. Hockenson",
+     "Trevor Lawrence"
+    ],
+    "copies": 148
+   },
+   {
+    "lineup": [
+     "Breece Hall",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jaxon Smith-Njigba",
+     "Joe Burrow",
+     "Josh Cameron",
+     "Mike Gesicki",
+     "Noah Fant",
+     "Patriots"
+    ],
+    "copies": 146
+   },
+   {
+    "lineup": [
+     "Antonio Williams",
+     "Bijan Robinson",
+     "Cam Skattebo",
+     "Chris Rodriguez Jr.",
+     "Jakobi Meyers",
+     "Jaxon Smith-Njigba",
+     "Jayden Daniels",
+     "Patriots",
+     "T.J. Hockenson"
+    ],
+    "copies": 121
+   },
+   {
+    "lineup": [
+     "Cam Skattebo",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Joe Burrow",
+     "Josh Cameron",
+     "Justin Jefferson",
+     "Mike Gesicki",
+     "Patriots"
+    ],
+    "copies": 80
+   },
+   {
+    "lineup": [
+     "Antonio Williams",
+     "Cam Skattebo",
+     "Chris Olave",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Joe Burrow",
+     "Mike Gesicki",
+     "Patriots"
+    ],
+    "copies": 70
+   },
+   {
+    "lineup": [
+     "C.J. Stroud",
+     "Cam Skattebo",
+     "Chase Brown",
+     "Chris Rodriguez Jr.",
+     "Nico Collins",
+     "Patriots",
+     "T.J. Hockenson",
+     "Tank Dell",
+     "Zay Flowers"
+    ],
+    "copies": 68
+   },
+   {
+    "lineup": [
+     "Cam Skattebo",
+     "Chris Rodriguez Jr.",
+     "Drake London",
+     "Jakobi Meyers",
+     "Justin Jefferson",
+     "Kirk Cousins",
+     "Patriots",
+     "T.J. Hockenson",
+     "Zay Flowers"
+    ],
+    "copies": 58
+   },
+   {
+    "lineup": [
+     "Antonio Williams",
+     "Chase Brown",
+     "Chig Okonkwo",
+     "Chris Rodriguez Jr.",
+     "Jakobi Meyers",
+     "Jaxon Smith-Njigba",
+     "Jayden Daniels",
+     "Justin Jefferson",
+     "Patriots"
+    ],
+    "copies": 54
+   },
+   {
+    "lineup": [
+     "Antonio Williams",
+     "Cam Skattebo",
+     "Chig Okonkwo",
+     "Chris Rodriguez Jr.",
+     "Commanders",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Jayden Daniels",
+     "Justin Jefferson"
+    ],
+    "copies": 54
+   },
+   {
+    "lineup": [
+     "Chase Brown",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Josh Cameron",
+     "Justin Jefferson",
+     "Patriots",
+     "T.J. Hockenson",
+     "Trevor Lawrence"
+    ],
+    "copies": 51
+   },
+   {
+    "lineup": [
+     "Antonio Williams",
+     "Cam Skattebo",
+     "Chase Brown",
+     "Chris Rodriguez Jr.",
+     "Jakobi Meyers",
+     "Jayden Daniels",
+     "Justin Jefferson",
+     "Patriots",
+     "Trey McBride"
+    ],
+    "copies": 48
+   },
+   {
+    "lineup": [
+     "Breece Hall",
+     "Cam Skattebo",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Joe Burrow",
+     "Jordyn Tyson",
+     "Mike Gesicki",
+     "Patriots"
+    ],
+    "copies": 45
+   },
+   {
+    "lineup": [
+     "Cam Skattebo",
+     "Chig Okonkwo",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Jaxon Smith-Njigba",
+     "Jayden Daniels",
+     "Josh Cameron",
+     "Patriots"
+    ],
+    "copies": 42
+   },
+   {
+    "lineup": [
+     "Cam Skattebo",
+     "Chris Olave",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Joe Burrow",
+     "Mike Gesicki",
+     "Patriots",
+     "T.J. Hockenson"
+    ],
+    "copies": 41
+   },
+   {
+    "lineup": [
+     "Antonio Williams",
+     "Cam Skattebo",
+     "Chig Okonkwo",
+     "Chris Rodriguez Jr.",
+     "Jakobi Meyers",
+     "Jaxon Smith-Njigba",
+     "Jayden Daniels",
+     "Justin Jefferson",
+     "Patriots"
+    ],
+    "copies": 39
+   },
+   {
+    "lineup": [
+     "Cam Skattebo",
+     "Chargers",
+     "Chris Rodriguez Jr.",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Josh Cameron",
+     "Justin Jefferson",
+     "T.J. Hockenson",
+     "Trevor Lawrence"
+    ],
+    "copies": 37
+   },
+   {
+    "lineup": [
+     "Chase Brown",
+     "Chris Rodriguez Jr.",
+     "Colts",
+     "Ja'Marr Chase",
+     "Jakobi Meyers",
+     "Joe Burrow",
+     "Josh Cameron",
+     "Justin Jefferson",
+     "Mike Gesicki"
+    ],
+    "copies": 37
+   }
+  ],
+  "copies_histogram": {
+   "1": 116286,
+   "2": 4975,
+   "3": 1278,
+   "4": 522,
+   "5": 251,
+   "6": 159,
+   "7": 83,
+   "8": 74,
+   "9": 47,
+   "10": 48,
+   "11": 28,
+   "12": 19,
+   "13": 19,
+   "14": 14,
+   "15": 7,
+   "16": 9,
+   "17": 7,
+   "18": 8,
+   "19": 6,
+   "20": 4,
+   "21": 4,
+   "22": 6,
+   "23": 3,
+   "24": 4,
+   "25": 3,
+   "26": 4,
+   "27": 3,
+   "28": 3,
+   "30": 1,
+   "32": 1,
+   "34": 2,
+   "35": 1,
+   "36": 3,
+   "37": 2,
+   "39": 1,
+   "41": 1,
+   "42": 1,
+   "45": 1,
+   "48": 1,
+   "51": 1,
+   "54": 2,
+   "58": 1,
+   "68": 1,
+   "70": 1,
+   "80": 1,
+   "121": 1,
+   "146": 1,
+   "148": 1,
+   "149": 1,
+   "152": 1,
+   "254": 1
+  }
+ },
+ "max_entry_users_pct": 19.49,
+ "top_lineups": [
+  {
+   "rank": 1,
+   "points": 217.64,
+   "lineup": [
+    [
+     "DST",
+     "Jets"
+    ],
+    [
+     "FLEX",
+     "Rhamondre Stevenson"
+    ],
+    [
+     "QB",
+     "C.J. Stroud"
+    ],
+    [
+     "RB",
+     "Jonathan Taylor"
+    ],
+    [
+     "RB",
+     "Omarion Hampton"
+    ],
+    [
+     "TE",
+     "T.J. Hockenson"
+    ],
+    [
+     "WR",
+     "Zay Flowers"
+    ],
+    [
+     "WR",
+     "Nico Collins"
+    ],
+    [
+     "WR",
+     "Josh Cameron"
+    ]
+   ]
+  },
+  {
+   "rank": 2,
+   "points": 217.6,
+   "lineup": [
+    [
+     "DST",
+     "Patriots"
+    ],
+    [
+     "FLEX",
+     "Rhamondre Stevenson"
+    ],
+    [
+     "QB",
+     "Mac Jones"
+    ],
+    [
+     "RB",
+     "Jonathan Taylor"
+    ],
+    [
+     "RB",
+     "Chris Rodriguez Jr."
+    ],
+    [
+     "TE",
+     "T.J. Hockenson"
+    ],
+    [
+     "WR",
+     "Jaxon Smith-Njigba"
+    ],
+    [
+     "WR",
+     "Zay Flowers"
+    ],
+    [
+     "WR",
+     "Jakobi Meyers"
+    ]
+   ]
+  },
+  {
+   "rank": 3,
+   "points": 214.62001,
+   "lineup": [
+    [
+     "DST",
+     "Patriots"
+    ],
+    [
+     "FLEX",
+     "Rhamondre Stevenson"
+    ],
+    [
+     "QB",
+     "Cam Ward"
+    ],
+    [
+     "RB",
+     "Bijan Robinson"
+    ],
+    [
+     "RB",
+     "Chris Rodriguez Jr."
+    ],
+    [
+     "TE",
+     "T.J. Hockenson"
+    ],
+    [
+     "WR",
+     "Jaxon Smith-Njigba"
+    ],
+    [
+     "WR",
+     "Carnell Tate"
+    ],
+    [
+     "WR",
+     "Chimere Dike"
+    ]
+   ]
+  },
+  {
+   "rank": 4,
+   "points": 209.64,
+   "lineup": [
+    [
+     "DST",
+     "Commanders"
+    ],
+    [
+     "FLEX",
+     "Omarion Hampton"
+    ],
+    [
+     "QB",
+     "C.J. Stroud"
+    ],
+    [
+     "RB",
+     "Rhamondre Stevenson"
+    ],
+    [
+     "RB",
+     "Chris Rodriguez Jr."
+    ],
+    [
+     "TE",
+     "T.J. Hockenson"
+    ],
+    [
+     "WR",
+     "Nico Collins"
+    ],
+    [
+     "WR",
+     "Chris Olave"
+    ],
+    [
+     "WR",
+     "Jakobi Meyers"
+    ]
+   ]
+  },
+  {
+   "rank": 4,
+   "points": 209.64,
+   "lineup": [
+    [
+     "DST",
+     "Jets"
+    ],
+    [
+     "FLEX",
+     "Rhamondre Stevenson"
+    ],
+    [
+     "QB",
+     "C.J. Stroud"
+    ],
+    [
+     "RB",
+     "Bijan Robinson"
+    ],
+    [
+     "RB",
+     "Chris Rodriguez Jr."
+    ],
+    [
+     "TE",
+     "T.J. Hockenson"
+    ],
+    [
+     "WR",
+     "Nico Collins"
+    ],
+    [
+     "WR",
+     "Carnell Tate"
+    ],
+    [
+     "WR",
+     "Tank Dell"
+    ]
+   ]
+  }
+ ],
+ "shape": {
+  "resolved": 140820,
+  "unresolved": 0,
+  "stack_pct": [
+   12.98,
+   46.46,
+   37.9,
+   2.66
+  ],
+  "bring_back_pct": 33.47,
+  "dst_vs_own_qb_pct": 0.402,
+  "salary_mean": 49840.4,
+  "salary_median": 49900,
+  "salary_at_cap_pct": 44.31
+ },
+ "model": {
+  "max_own": 0.38,
+  "stack_dist": [
+   0.174,
+   0.49,
+   0.289,
+   0.047
+  ],
+  "bring_back": 0.35,
+  "salary_used": 49400.0,
+  "dst_vs_own_qb": 0.08,
+  "collision": 1.2e-07
+ },
+ "final": true
+}

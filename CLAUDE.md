@@ -1007,6 +1007,13 @@ data-only `sim-history` branch (which never deploys):
   locking after it (2026-11-29, 12-06), each read once, need the owner's standings exports.
   `dfs_field_capture.py` (from `mlb_recorder`, every 30 min) freezes DraftKings' FPPG / opponent rank /
   status and ESPN's start and roster percentages at each kickoff, inside the props log's weekly store.
+  **Read 1 of 2** (2026-11-30, contest 198107824, the 11-29 Millionaire; `research/data/cl_field2/validation_198107824.json`,
+  `research/reports/cl_field2_validation.md`): the owner's five criteria fail for every field (as registered); F1c
+  D2 pass (sum own^2 1.96 vs real 1.76) and D3 pass (top-40 MAE 5.72 vs F0 7.67) but D1 FAIL -- production's own
+  field was only 1.09 points weaker than the public's that Sunday, so a 3-point gain could not happen (the
+  protocol counts it a fail). One contest is one contest: the verdict waits for 12-06. The same report scores
+  week 12's boards on the real points (hindsight, decides nothing): the Millionaire's money list cashed 35/40
+  (+98% paper), both showdown portfolios lost.
 - **Owner decisions, 2026-11-27** (coaching and C3).
   - The 5% family-wise one-sided false-positive rate for R1's criterion 4 and its confirmatory test is
     APPROVED, on the condition that the calculation covers every scheduled look and the conditional
