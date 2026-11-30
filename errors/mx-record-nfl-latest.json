@@ -967,10 +967,10 @@
    "b": 1.0,
    "days": 16,
    "family": "identity",
-   "fitted_ts": 1796008257,
+   "fitted_ts": 1796055071,
    "gain": null,
-   "n": 1230,
-   "n_eff": 140.0,
+   "n": 1249,
+   "n_eff": 142.0,
    "se": null,
    "why": "below the floors"
   },
@@ -980,15 +980,15 @@
    "blend_report": {
     "applied": false,
     "gain_over_platt": null,
-    "n_eff": 668.9,
+    "n_eff": 678.6,
     "se": null
    },
    "days": 16,
    "family": "identity",
-   "fitted_ts": 1796008257,
+   "fitted_ts": 1796055071,
    "gain": null,
-   "n": 5641,
-   "n_eff": 899.0,
+   "n": 5701,
+   "n_eff": 909.0,
    "se": null,
    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
   },
@@ -998,15 +998,15 @@
    "blend_report": {
     "applied": false,
     "gain_over_platt": null,
-    "n_eff": 760.0,
+    "n_eff": 770.0,
     "se": null
    },
    "days": 16,
    "family": "identity",
-   "fitted_ts": 1796008258,
+   "fitted_ts": 1796055072,
    "gain": null,
-   "n": 8725,
-   "n_eff": 906.0,
+   "n": 8819,
+   "n_eff": 916.0,
    "se": null,
    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
   },
@@ -1016,15 +1016,15 @@
    "blend_report": {
     "applied": false,
     "gain_over_platt": null,
-    "n_eff": 378.4,
+    "n_eff": 385.4,
     "se": null
    },
    "days": 16,
    "family": "identity",
-   "fitted_ts": 1796008259,
+   "fitted_ts": 1796055073,
    "gain": null,
-   "n": 3690,
-   "n_eff": 428.0,
+   "n": 3747,
+   "n_eff": 435.0,
    "se": null,
    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
   },
@@ -1034,15 +1034,15 @@
    "blend_report": {
     "applied": false,
     "gain_over_platt": null,
-    "n_eff": 1288.5,
+    "n_eff": 1308.5,
     "se": null
    },
    "days": 16,
    "family": "identity",
-   "fitted_ts": 1796008260,
+   "fitted_ts": 1796055073,
    "gain": null,
-   "n": 2392,
-   "n_eff": 1332.0,
+   "n": 2426,
+   "n_eff": 1352.0,
    "se": null,
    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
   }

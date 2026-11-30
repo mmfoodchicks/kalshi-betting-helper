@@ -4,10 +4,10 @@
 |---|---|---|---|
 | `NFL-DRIFT` | 453 | 11-29 21:18 | Rush Yds: the model sits -5.4 points off Kalshi's mid over 154 rungs in 4 games |
 | `FIELDCAP-dk` | 41 | 11-28 21:49 | HTTPError: HTTP Error 403: Forbidden |
-| `CRYPTO-log` | 24 | 11-30 05:29 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-log` | 25 | 11-30 12:45 | HTTPError: HTTP Error 429: Too Many Requests |
+| `DK-refused` | 15 | 11-30 18:41 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-grade` | 11 | 11-30 02:19 | HTTPError: HTTP Error 429: Too Many Requests |
 | `KAL-candles` | 10 | 11-30 00:47 | HTTPError: HTTP Error 429: Too Many Requests |
-| `DK-refused` | 9 | 11-29 23:49 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-src` | 3 | 11-28 04:14 | TimeoutError: The read operation timed out |
 | `MXR-grade-fetch` | 3 | 11-30 01:03 | HTTPError: HTTP Error 429: Too Many Requests |
 | `NFLDFS-board-build` | 3 | 11-28 21:21 | IndexError: tuple index out of range |
