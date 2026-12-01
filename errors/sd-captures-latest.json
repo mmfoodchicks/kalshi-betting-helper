@@ -299,6 +299,36 @@
    "replay": "exact",
    "started_ts": 1795998682.3249846,
    "status": "captured"
+  },
+  {
+   "bytes": 54839127,
+   "commit": "2e21b4607cbf4938c3433cd98d5599f47d3f0684",
+   "dg": 157087,
+   "dir": "157087_lead_1796066279",
+   "ended_ts": 1796066405.5417304,
+   "label": "lead",
+   "lock_ts": 1796087700,
+   "manifest_sha256": "2774a761cca4ed0644067842fc1a7651b8a386cab0498f828f501cfac8f0e2d1",
+   "net_requests": 64,
+   "received_ts": 1796066514.937302,
+   "replay": "exact",
+   "started_ts": 1796066279.5208516,
+   "status": "captured"
+  },
+  {
+   "bytes": 58557525,
+   "commit": "2e21b4607cbf4938c3433cd98d5599f47d3f0684",
+   "dg": 157087,
+   "dir": "157087_close_1796085104",
+   "ended_ts": 1796085200.2029965,
+   "label": "close",
+   "lock_ts": 1796087700,
+   "manifest_sha256": "4833ec170386243be991959f25b3dcff1bc31ada0d48bef822b69e7740ca3ed4",
+   "net_requests": 64,
+   "received_ts": 1796085288.1228898,
+   "replay": "exact",
+   "started_ts": 1796085104.254325,
+   "status": "captured"
   }
  ]
 }
