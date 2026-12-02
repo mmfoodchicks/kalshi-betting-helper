@@ -60,7 +60,9 @@ every such man out instead.
 HONESTY. The validation label every row carries is read from the committed
 backtest verdict (research/data/nba_dfs_proj/validation.json, written by the
 pre-registered rule in research/reports/nba_dfs_proj.md); "unproven" until a
-rule written first says otherwise. Kalshi's tight prop books beat the
+rule written first says otherwise. The payload's meta["validation"] carries
+CAVEATS beside it -- what the label does not say, including that the held-out
+rows were on disk (unsimulated) when the rule was committed. Kalshi's tight prop books beat the
 engine's figures held out (nba_matchup.md); nothing here is an edge.
 
 WHERE IT RUNS. build(players, game_date) -- what the DFS tab's web routes
@@ -183,21 +185,38 @@ def fill_params():
     return _FILL
 
 
+# What the label does NOT say, carried with it on every payload (meta["validation"]["caveats"]) so a surface that
+# prints the label can print these beside it (the review of the read, 2026-12-02; the report's "Limits"):
+CAVEATS = (
+    "Registration: the held-out rows (outcomes and every baseline's figures) were built 25 minutes BEFORE the rule "
+    "was committed, so the pool thresholds, the baselines and the tail band were fixed while they were on disk "
+    "(unsimulated); the code applying the rule (decide, report) was written after the read.",
+    "Announced absences were treated as known before the lock in the test: an upper bound on what production, "
+    "reading ESPN's report, can know (a late scratch is a miss here).",
+    "The play model was fitted on DRESSED players: for a two-way or other undressed player in the pool, P(play) is "
+    "overstated.",
+    "The 240-minute fill over-deals a depleted team's stars (measured +12 minutes at a fill scale of 1.30 or more); "
+    "such rows carry minutes_fill_far.",
+    "2026-27 projections run 0.66 fantasy points high on average, and double-double probabilities run high in the "
+    "0.2-0.5 range on its small sample.",
+)
+
+
 def validation_label():
     """The committed verdict of the pre-registered backtest rule (research/
     reports/nba_dfs_proj.md): {"label": "unproven" | "validated_mean" |
-    "validated", "detail": ...}. "unproven" when the file is missing."""
+    "validated", "detail": ..., "caveats": [...]}. "unproven" when the file is
+    missing. A fresh dict each call (callers may annotate it)."""
     global _VAL
-    if _VAL is not None:
-        return _VAL
-    try:
-        with open(os.path.join(DATA_DIR, "validation.json")) as fh:
-            v = json.load(fh)
-        _VAL = {"label": v.get("label") or "unproven", "detail": v.get("summary") or ""}
-    except (OSError, ValueError) as e:
-        errlog.note("NBADFS-validation", e)
-        _VAL = {"label": "unproven", "detail": "no committed backtest verdict"}
-    return _VAL
+    if _VAL is None:
+        try:
+            with open(os.path.join(DATA_DIR, "validation.json")) as fh:
+                v = json.load(fh)
+            _VAL = {"label": v.get("label") or "unproven", "detail": v.get("summary") or ""}
+        except (OSError, ValueError) as e:
+            errlog.note("NBADFS-validation", e)
+            _VAL = {"label": "unproven", "detail": "no committed backtest verdict"}
+    return dict(_VAL, caveats=list(CAVEATS))
 
 
 def _cholesky(A):
@@ -809,10 +828,48 @@ def reapply_rung6(rec, P, ctx, by):
 
 
 # ---- the entry point ---------------------------------------------------------------------------
-def build(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *, simulate=False, state=None,
-          questionable="play", keep_worlds=True, entries=None, boards=None, records=None, fill="proportional"):
-    """The projections for one DraftKings NBA pool on `game_date` (the owner's
-    Mountain-time date of the slate, the Matchups board's date). `players`:
+_ET_NOTE = ("an Eastern date, taken as the board's date: the two agree for any tip at or after 02:00 ET (00:00 MT), "
+            "which NBA tips are (the earliest, international games, tip in the Eastern morning or afternoon)")
+
+
+def board_date(game_date=None, players=(), tip_ts=None, date_basis="mt"):
+    """(the Matchups board's date, a note of how it was read). The board for date D is ESPN's US scoreboard for D,
+    published on the owner's Mountain-time day D (matchups.today_mt). The DFS core (nba_dfs._call_build) passes
+    the EASTERN date of the slate's first tip; the owner's pages pass his MOUNTAIN date. They name the same board
+    for any tip at or after 02:00 ET, which NBA tips are -- by the schedule, not by construction -- so build()
+    takes the convention explicitly (`date_basis` "mt" or "et") and, when a tip time is known (`tip_ts`, else the
+    earliest `start_ts` the pool rows carry), derives the date from it with clock.mt_date, which wins over the
+    date passed (a disagreement is stated in the note)."""
+    if date_basis not in ("mt", "et"):
+        raise ValueError(f"date_basis must be 'mt' or 'et', not {date_basis!r}")
+    tips = [tip_ts] if isinstance(tip_ts, (int, float)) and tip_ts > 0 else \
+        [p["start_ts"] for p in players or () if isinstance(p, dict) and isinstance(p.get("start_ts"), (int, float))
+         and p["start_ts"] > 0]
+    note = {"game_date_in": game_date, "date_basis": date_basis}
+    if tips:
+        import clock
+        d = clock.mt_date(min(tips)).isoformat()
+        note["from"] = "the earliest tip's Mountain-time date (clock.mt_date)"
+        if game_date and d != game_date:
+            note["disagrees"] = f"the date passed ({game_date}, {date_basis.upper()}) is not the first tip's MT date"
+    elif not game_date:
+        raise ValueError("no game_date and no tip time")
+    else:
+        d = game_date
+        note["from"] = "the Mountain-time date passed" if date_basis == "mt" else _ET_NOTE
+    note["board_date"] = d
+    return d, note
+
+
+def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *, simulate=False, state=None,
+          questionable="play", keep_worlds=True, entries=None, boards=None, records=None, fill="proportional",
+          date_basis="mt", tip_ts=None):
+    """The projections for one DraftKings NBA pool on the Matchups board's date.
+    `game_date` is the owner's Mountain-time date of the slate (date_basis="mt",
+    the default) or the Eastern date of its first tip (date_basis="et", what the
+    DFS core passes); a tip time (`tip_ts`, else the pool rows' `start_ts`)
+    decides the date through clock.mt_date when one is known (board_date();
+    meta["date"] says how it was read). `players`:
     [{dk_id, name, team, opp, positions, salary, status (optional, the pool's
     own word), game_id / start_ts (optional), starter (optional, True only for
     a confirmed starter), fppg (optional, the pool's AvgPointsPerGame)}].
@@ -853,18 +910,24 @@ def build(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *,
     in this process: the PC, the niced child, research and the guards only."""
     t0 = time.time()
     now = time.time() if now is None else now
+    date_note = {"game_date_in": game_date, "date_basis": date_basis}
     try:
         if fill not in ("proportional", "headroom"):
             raise ValueError(f"fill must be 'proportional' or 'headroom', not {fill!r}")
+        game_date, date_note = board_date(game_date, players or [], tip_ts, date_basis)
         if not simulate:
-            return _web_build(players or [], game_date, now, boards, records, keep_worlds, fill, t0)
-        return _build(players or [], game_date, now, int(n_worlds), seed, state, questionable, keep_worlds,
-                      entries, boards, records, t0, fill)
+            out = _web_build(players or [], game_date, now, boards, records, keep_worlds, fill, t0)
+        else:
+            out = _build(players or [], game_date, now, int(n_worlds), seed, state, questionable, keep_worlds,
+                         entries, boards, records, t0, fill)
+        out["meta"]["date"] = date_note
+        return out
     except Exception as e:
-        errlog.note("NBADFS-build", e, path=game_date)
+        errlog.note("NBADFS-build", e, path=str(game_date))
         return {"players": [_unprojected(p, "the projection failed this time (ledgered NBADFS-build)")
                             for p in players or []], "worlds": None,
-                "meta": {"model": MODEL, "version": VERSION, "game_date": game_date, "error": f"{type(e).__name__}: {e}"}}
+                "meta": {"model": MODEL, "version": VERSION, "game_date": game_date, "date": date_note,
+                         "validation": validation_label(), "error": f"{type(e).__name__}: {e}"}}
 
 
 NO_RECORD = {"value": "unknown", "level": "unknown", "read_ts": None,
@@ -962,7 +1025,7 @@ def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, e
             "proj_ts": now, "questionable_mode": questionable,
             "validation": (validation_label() if fill == "proportional" else
                            {"label": "unproven", "detail": "fill='headroom': chosen on 2024-25, its registered "
-                                                           "prospective test not yet read"}),
+                                                           "prospective test not yet read", "caveats": list(CAVEATS)}),
             "fill": fill,
             "scoring": "DraftKings NBA Classic (dk_score); a Showdown captain is 1.5x the whole line",
             "baseline": "nba_projection.for_pool (contract nba-proj-1): the published Matchups NBA board"}
@@ -1474,6 +1537,15 @@ def _precompute_blob(raw):
                         protocol=pickle.HIGHEST_PROTOCOL)
 
 
+def _stderr_tail(raw, keep=400):
+    """The last `keep` bytes of a child's stderr, decoded for a ledger row (a dead child's traceback ends there)."""
+    if not raw:
+        return None
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8", "replace")
+    return raw[-keep:].decode("utf-8", "replace")
+
+
 def precompute_isolated(game_date, n_worlds=N_WORLDS_DEFAULT, timeout=900):
     """precompute() in a niced child (the server's placement; the caller holds deep_cache.HEAVY_BUILD). A failed
     child returns {"skipped": why} (ledgered NBADFS-pre-child), never an exception."""
@@ -1485,13 +1557,14 @@ def precompute_isolated(game_date, n_worlds=N_WORLDS_DEFAULT, timeout=900):
             [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, nba_dfs_proj; sys.stdout.buffer.write(nba_dfs_proj._precompute_blob(sys.stdin.buffer.read()))"],
             input=pickle.dumps({"date": game_date, "n_worlds": n_worlds}),
-            cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             timeout=timeout)
         if out.returncode == 0 and out.stdout:
             return pickle.loads(out.stdout)
-        errlog.note("NBADFS-pre-child", msg=f"child rc={out.returncode}")
+        errlog.note("NBADFS-pre-child", msg=f"child rc={out.returncode}", detail=_stderr_tail(out.stderr))
     except Exception as e:
-        errlog.note("NBADFS-pre-child", e)
+        tail = _stderr_tail(getattr(e, "stderr", None), 300)      # msg is capped at 500 with the exception after it
+        errlog.note("NBADFS-pre-child", e, msg=f"stderr tail: {tail}" if tail else "")
     return {"skipped": "the precompute child failed (ledgered NBADFS-pre-child)"}
 
 
@@ -1688,13 +1761,14 @@ def build_isolated(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed
             input=pickle.dumps({"players": players, "game_date": game_date, "now": now, "n_worlds": n_worlds,
                                 "seed": seed, "questionable": questionable, "keep_worlds": keep_worlds,
                                 "fill": fill}),
-            cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             timeout=timeout)
         if out.returncode == 0 and out.stdout:
             return pickle.loads(out.stdout)
-        errlog.note("NBADFS-child", msg=f"child rc={out.returncode}")
+        errlog.note("NBADFS-child", msg=f"child rc={out.returncode}", detail=_stderr_tail(out.stderr))
     except Exception as e:
-        errlog.note("NBADFS-child", e)
+        tail = _stderr_tail(getattr(e, "stderr", None), 300)      # msg is capped at 500 with the exception after it
+        errlog.note("NBADFS-child", e, msg=f"stderr tail: {tail}" if tail else "")
     return {"players": [_unprojected(p, "the projection's build failed this time (ledgered NBADFS-child)")
                         for p in players or []], "worlds": None,
             "meta": {"model": MODEL, "version": VERSION, "game_date": game_date, "error": "child failed"}}

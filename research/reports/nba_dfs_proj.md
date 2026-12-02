@@ -4,7 +4,7 @@
 `research/data/nba_dfs_proj/params.json` (the fit), `research/data/nba_dfs_proj/validation.json` (the verdict),
 `tests/guards_auto_nba_dfs_proj.py` (guards). Seasons are named by their start year (2025 = 2025-26).
 
-## The rule, written before any 2025-26 or 2026-27 row was simulated
+## The rule: registered at cff5f70, after the held-out rows were built, before any was simulated
 
 <!-- PREREG BEGIN -->
 PRE-REGISTRATION (nba_dfs_proj, written 2026-12-02 before any 2025-26 or 2026-27 row is simulated).
@@ -55,9 +55,22 @@ variance, simulated against real).
 
 PREREG_SHA256: dfe7b099957e0a94049487334e8b59cb8d4f928f2ab259be981ab60ea1ab3bc5 (recorded in research/nba_dfs_proj_backtest.py; `eval` refuses any other text)
 
-Registration commit: cff5f70 (the rule, `nba_dfs_proj.simulate` and `params.json`), before any 2025-26 or 2026-27
-row was simulated. The 2025-26 and 2026-27 rows were built at 18:25 UTC (projections only, no simulation); `eval`
-ran once per season after the commit; `report` applied the rule once.
+Registration commit: cff5f70, 2026-12-02 18:50:16 UTC (the rule, `nba_dfs_proj.simulate` and `params.json`).
+**What that order does and does not show** (added after the review of the read):
+
+- **The held-out rows existed before the rule.** The 2025-26 and 2026-27 rows -- every man's real outcome and every
+  baseline's figure, everything but the simulation -- were built at 18:23-18:25 UTC, 25 minutes BEFORE the
+  registration commit. So the pool thresholds (5+ games, 10+ engine minutes), the five baselines and the tail band
+  [0.07, 0.13] were fixed while those rows were on disk. Nothing in the record shows whether they were read in that
+  window; the commit order proves only that no held-out row was SIMULATED before the rule (the heading's claim, and
+  no more). The PREREG block's own sentence "written ... before any 2025-26 or 2026-27 row is simulated" is literally
+  true and reads stronger than this; it cannot be edited (its text is the hashed rule).
+- **The code that applies the rule was written after the read.** `decide` and `report` are new in the read commit
+  b9ce6a5. What scored the seasons is not: `metrics`, `eval_` and `_eval_game` are AST-identical between cff5f70 and
+  b9ce6a5, and `decide` transcribes the block's criteria (a reader can check it against the text above, and guard
+  DF10 re-applies it to the stored metrics).
+- `eval` ran after the commit, once per season (2026-27 at 18:52, 2025-26 at 18:59 UTC); `report` applied the rule
+  once (19:00). The files' sha256 are in validation.json (`inputs`, below "Reproducing").
 
 ## The verdict: `validated` (both held-out seasons pass both criteria)
 
@@ -65,7 +78,16 @@ ran once per season after the commit; `report` applied the rule once.
 metrics; guard DF10 re-applies it). What "validated" means here, and nothing more: on the DFS pool, as of the lock,
 the simulated mean beats every baseline below on mean squared error by 2+ SE clustered by game, and the simulated
 p10 / p90 tails each hold 7-13% of real outcomes, in both seasons. It is **not** an edge over DraftKings' field or
-over Kalshi's prices (Kalshi's tight books beat the underlying engine held out, `nba_matchup.md`).
+over Kalshi's prices (Kalshi's tight books beat the underlying engine held out, `nba_matchup.md`). It is also a
+weaker registration than "written before the data existed": the held-out rows were on disk, unsimulated, when the
+rule was committed, and the rule's code was written after the read (the paragraph above).
+
+**The label travels with its caveats.** Every payload's `meta["validation"]` is `{label, detail, caveats}`
+(`nba_dfs_proj.CAVEATS`, guard DF13), so any surface printing "validated" can print beside it: the registration's
+timing (above); announced absences treated as known in the test (an upper bound); the play model fitted on dressed
+players (P(play) overstated for an undressed two-way man); the 240 fill over-dealing a depleted team's stars
+(`minutes_fill_far`, the fill section); 2026-27 projections 0.66 FP high and double-double probabilities high in the
+0.2-0.5 bins.
 
 ### POOL (dressed and not announced out; a coach's DNP scores 0) -- the DFS task
 
@@ -189,6 +211,14 @@ takes, matches rows to DraftKings' upload by `dk_id` -- the salary file's ID, th
   child), shipped by the boards sync; on the server the `nba_dfs_proj` deep job (a look every 10 minutes, PC-first,
   then one niced child under `deep_cache.HEAVY_BUILD`).
 - `build(..., simulate=True)` is the pool-aware simulation (the PC, the child, research, the guards).
+- **Which date** (`board_date`, guard DF13). The Matchups board for date D is ESPN's US scoreboard for D, published
+  on the owner's Mountain-time day D. The DFS core passes the EASTERN date of the slate's first tip; the owner's pages
+  pass his MOUNTAIN date. The two name the same board for any tip at or after 02:00 ET (00:00 MT) -- every NBA tip,
+  the earliest being international games in the Eastern morning or afternoon -- which is the schedule, not a
+  guarantee. So `build()` takes the convention explicitly (`date_basis="mt"`, the default, or `"et"`), and when a tip
+  time is known (`tip_ts=`, else the earliest `start_ts` on the pool's rows) derives the date from it with
+  `clock.mt_date`; a date passed that disagrees with the tip is overridden and the disagreement stated.
+  `meta["date"]` records the date passed, its convention, how the board date was read and the board date.
 
 **Measured on a real 9-game night** (2026-11-25: the book replayed to the day before, the real board published, a
 DraftKings-shaped pool of the 276 men of those games):
@@ -325,7 +355,7 @@ research/nba_dfs_proj_backtest.py as FILL_PREREG_SHA256; `readfill` refuses any 
 - Not an edge, not a field model: the worlds are for lineup building; ownership, duplication and payouts are the
   optimizer's.
 
-## Guards (`tests/guards_auto_nba_dfs_proj.py`, DF1-DF12, ~5 s)
+## Guards (`tests/guards_auto_nba_dfs_proj.py`, DF1-DF13, ~5 s)
 
 DF1 scoring on hand-worked lines (DD, TD = +4.5, steals toward the bonus, negative, empty, captain 1.5x; equal to
 `nba_matchup.dk_points` and the inner loop's scorer on 3,000 random lines). DF2 240 (+25 an overtime period) in every
@@ -343,7 +373,12 @@ metrics. DF11 the headroom fill: exact 240 and bounds, stars kept nearer their d
 default path unchanged, `minutes_fill_far` on a short-handed team, `readfill` refusing before its date. DF12 the web
 path: nothing simulated and no book loaded, both of the DFS core's matching rules (the upload id or the captain id,
 and name + team alone), statuses unchanged with their read time, worlds equal to the store's, the no-store and
-stale-store answers, a deterministic store.
+stale-store answers, a deterministic store. DF13 the review's fixes: `meta["validation"]["caveats"]` on the web,
+simulated, headroom and refused payloads (a fresh copy each call); the board date -- Mountain by default, an Eastern
+date the same board with identical rows, a tip time (passed or the pool's `start_ts`) deciding through `clock.mt_date`
+over a wrong date, the disagreement stated, an unknown convention refused; the children's ledger rows keeping the last
+400 bytes of stderr (300 in the message on a timeout). DF10 also checks validation.json pins the read's uncommitted
+rows and eval files by sha256.
 
 ## Reproducing
 
@@ -358,3 +393,18 @@ stale-store answers, a deterministic store.
 
 Cut games kept: 2023-24 1,218, 2024-25 1,222, 2025-26 1,213, 2026-27 302 (through 2026-12-01) -- the engine's own gate,
 the same counts as `nba_matchup.md` for 2024-25 and 2025-26.
+
+**Not reproducible from committed files alone.** The rows (`rows_<season>.pkl.gz`, 1.7-6.9 MB) and the per-season eval
+files (`eval_<season>.pkl.gz`, 16-62 MB) are ESPN-derived and not committed; guard DF10 re-applies the rule to the
+metrics validation.json stores, not to the rows. validation.json now pins every file the read used (`inputs`: sha256,
+size, UTC build time; `report` writes them on any rerun), and the stored metrics were recomputed from the pinned eval
+files after the review and came back identical for both seasons. A rebuild from ESPN's summaries can be checked
+against those digests; whether it reproduces them byte for byte (ESPN revises summaries, pickles are not canonical)
+has not been tested.
+
+| file | sha256 | built (UTC) |
+|---|---|---|
+| rows_2025.pkl.gz | 884f18d5e56e6b0dd89e361f1c21e685171dc1c919067e0b78cb2b4c6bb49839 | 18:25:37 |
+| rows_2026.pkl.gz | 03eed4449cc137efd5880579c6d314e56bb1e54654788e4b7b5851b85a48cedb | 18:23:33 |
+| eval_2025.pkl.gz | 8753b1c2fe2a6dd9f02753f856ea8f00093338772c85ec70663313287786b2e1 | 18:59:56 |
+| eval_2026.pkl.gz | 23885e4a717a5998032166fc8ac17e8e18862dddbdd65c765697a718b62ce94b | 18:52:18 |

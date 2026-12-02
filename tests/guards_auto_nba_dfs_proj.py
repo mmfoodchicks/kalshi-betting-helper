@@ -20,7 +20,11 @@ fixture: nba_matchup.replay, nba_matchup.board, matchups.publish, nba_projection
        (OUT blocked, doubtful only when confirmed), questionable is flagged with its if-out scenario
   DF9  the engine's numbers are the engine's: engine_inputs equals nba_matchup.predict's rates and minutes
   DF10 the committed fit and verdict: params load and factor back, the debut volume is the league's rates, both
-       rule's text hashes to the recorded value and validation.json's label is the rule applied to its metrics
+       rule's text hashes to the recorded value and validation.json's label is the rule applied to its metrics;
+       the read's uncommitted inputs pinned by sha256
+  DF11 the 240 fill (headroom vs proportional); DF12 the web path (read only, the DFS core's matching rules)
+  DF13 the review's fixes: caveats on every payload, the board date (Mountain / Eastern / tip time), the
+       children's stderr tail in the ledger
 
     python3 tests/guards_auto_nba_dfs_proj.py      # exits 1 on any failed check
 """
@@ -406,6 +410,76 @@ def run(ck):
            and t_w < 2.0,
            str([boom, pre, len(joined), len(by_name_only), unchanged, stored_ok, same_fp, len(bench), len(br),
                 lt[50002]["fp"], d_late, round(t_w, 3)])[:700])
+
+        # ---- DF13 the review's fixes: caveats on every payload, the date convention, the child's stderr ----------
+        import datetime as _dt
+        import errlog
+        import subprocess
+
+        def _cav(p):
+            v = (p.get("meta") or {}).get("validation")
+            return isinstance(v, dict) and v.get("caveats") == list(X.CAVEATS) and isinstance(v.get("label"), str)
+        payloads = {"web": late, "simulate": out, "headroom": head,
+                    "error": X.build(pool, G.DATE, now=now, simulate=True, fill="nope")}
+        cav_ok = {k: _cav(p) for k, p in payloads.items()}
+        cav_text = len(X.CAVEATS) >= 5 and all(isinstance(c, str) and len(c) > 40 for c in X.CAVEATS) \
+            and any("25 minutes BEFORE the rule" in c for c in X.CAVEATS) \
+            and any("upper bound" in c for c in X.CAVEATS) and any("DRESSED" in c for c in X.CAVEATS) \
+            and any("minutes_fill_far" in c for c in X.CAVEATS) and any("0.66" in c for c in X.CAVEATS) \
+            and X.validation_label() is not X.validation_label()          # a fresh dict: a caller cannot edit it
+
+        def _rows(p):
+            return json.dumps([{k: v for k, v in r.items() if k != "meta"} for r in p["players"]], sort_keys=True,
+                              default=str) + json.dumps(p["worlds"])
+        # a 7:30 PM ET tip on G.DATE is 00:30 UTC the next day and 5:30 PM MT on G.DATE
+        d0 = _dt.date.fromisoformat(G.DATE)
+        tip = _dt.datetime(d0.year, d0.month, d0.day, 0, 30, tzinfo=_dt.timezone.utc).timestamp() + 86400
+        next_day = (d0 + _dt.timedelta(days=1)).isoformat()
+        et = X.build(core, G.DATE, now=now, date_basis="et")
+        by_tip = X.build(core, next_day, now=now, date_basis="et", tip_ts=tip)        # a UTC date passed, the tip decides
+        by_rows = X.build([dict(p, start_ts=tip) for p in core], None, now=now)       # the pool's own start_ts
+        bad_basis = X.build(core, G.DATE, now=now, date_basis="utc")
+        date_ok = (_rows(et) == _rows(late) and et["meta"]["date"]["board_date"] == G.DATE
+                   and "agree" in et["meta"]["date"]["from"]
+                   and late["meta"]["date"] == {"game_date_in": G.DATE, "date_basis": "mt",
+                                                "from": "the Mountain-time date passed", "board_date": G.DATE}
+                   and by_tip["meta"]["game_date"] == G.DATE and "disagrees" in by_tip["meta"]["date"]
+                   and _rows(by_tip) == _rows(late)
+                   and by_rows["meta"]["date"]["board_date"] == G.DATE and "disagrees" not in by_rows["meta"]["date"]
+                   and [r["fp"] for r in by_rows["players"]] == [r["fp"] for r in late["players"]]
+                   and bad_basis["meta"].get("error") and X.board_date(G.DATE)[0] == G.DATE)
+        # the children keep the last few hundred bytes of their stderr in the ledger row
+        notes, saved_run, saved_note = [], subprocess.run, errlog.note
+        errlog.note = lambda code, exc=None, msg="", path=None, detail=None: notes.append((code, exc, msg, detail))
+        try:
+            subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 1, b"", b"x" * 2000 + b"ValueError: END")
+            r_pre = X.precompute_isolated(G.DATE)
+            r_bld = X.build_isolated(core[:2], G.DATE)
+
+            def _timeout(*a, **k):
+                raise subprocess.TimeoutExpired("child", 1, output=b"", stderr=b"y" * 2000 + b"STUCK HERE")
+            subprocess.run = _timeout
+            X.precompute_isolated(G.DATE)
+        finally:
+            subprocess.run, errlog.note = saved_run, saved_note
+        by_code = {}
+        for n in notes:
+            by_code.setdefault(n[0], []).append(n)
+        pre_n, bld_n = by_code.get("NBADFS-pre-child") or [], by_code.get("NBADFS-child") or []
+        tail_ok = (len(pre_n) == 2 and pre_n[0][3].endswith("ValueError: END") and len(pre_n[0][3]) == 400
+                   and "rc=1" in pre_n[0][2] and pre_n[1][2].endswith("STUCK HERE") and len(pre_n[1][2]) <= 320
+                   and len(bld_n) == 1 and bld_n[0][3].endswith("ValueError: END") and "skipped" in r_pre
+                   and r_bld["meta"].get("error"))
+        ck("DF13 the review of the read: every payload (the web path, the simulation, the headroom fill, a refused "
+           "call) carries meta['validation']['caveats'] -- the registration's timing, announced absences as an upper "
+           "bound, the play model fitted on dressed men, the fill's depleted-team stars, 2026-27 running high -- as a "
+           "fresh copy; the date: the Mountain date by default, an Eastern date taken as the same board (identical "
+           "rows), a tip time (passed, or the pool's start_ts) deciding through clock.mt_date over a wrong date passed "
+           "(a 00:30 UTC tip is the evening before in MT), the disagreement stated, an unknown convention refused; the "
+           "children's ledger rows carry the last 400 bytes of stderr (300 in the message on a timeout)",
+           all(cav_ok.values()) and cav_text and date_ok and tail_ok,
+           str([cav_ok, cav_text, date_ok, et["meta"].get("date"), by_tip["meta"].get("date"),
+                by_rows["meta"].get("date"), [(n[0], (n[2] or "")[-30:], len(n[3] or "")) for n in notes]])[:900])
     finally:
         NM._PARAMS, boardshare._DIR = saved
 
@@ -427,15 +501,21 @@ def run(ck):
         refused_early = True
     want = ("validated" if all(p and i for p, i in verdicts) else "validated_mean" if all(p for p, _ in verdicts)
             else "unproven")
+    # the read's inputs are not committed: validation.json pins each by sha256 and says so (review of the read)
+    pinned = (all(len(((v.get("inputs") or {}).get(f"{k}_{s}.pkl.gz") or {}).get("sha256") or "") == 64
+                  for s in BT.TEST_SEASONS for k in ("rows", "eval"))
+              and "Not reproducible from committed files alone" in (v.get("reproducible") or "")
+              and "cff5f70" in (v.get("registration") or "") and "18:23-18:25" in v["registration"])
     ck("DF10 the committed fit factors back (the team block's Cholesky reproduces its covariance), a debut's volume "
        "is the league's per-minute rates, the fit names 2024-25; the rule's text hashes to the recorded value and "
        "validation.json's label is the registered rule applied to its own stored metrics (and what every row "
-       "carries)",
+       "carries); the held-out rows and eval files the read used are pinned there by sha256, with the statement that "
+       "they are not committed and when the rows were built relative to the rule",
        recon < 1e-9 and all(abs(a - b) < 1e-12 for a, b in zip(X._DEBUT_VOL, league)) and Xp["fit"]["season"] == 2024
        and BT.prereg_hash() == BT.PREREG_SHA256 == v["rule_sha256"] and v["label"] == want
        and X.validation_label()["label"] == want and BT.fill_prereg_hash() == BT.FILL_PREREG_SHA256
-       and refused_early,
-       str([recon, v.get("label"), want, refused_early]))
+       and refused_early and pinned,
+       str([recon, v.get("label"), want, refused_early, pinned]))
 
 
 if __name__ == "__main__":

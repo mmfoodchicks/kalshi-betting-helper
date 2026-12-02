@@ -1008,11 +1008,36 @@ def decide(m):
     return all(v["pass"] for v in prim.values()), interval["pass"], {"primary": prim, "interval": interval}
 
 
+# The read's inputs are NOT committed (the rows are ESPN-derived and ~2-7 MB a season, the per-season eval files
+# 16-62 MB), so the table cannot be rebuilt from committed files alone; validation.json records each file's sha256
+# and UTC build time so a rebuild can be checked against the files the read used (review of the read, 2026-12-02).
+REPRO_NOTE = ("Not reproducible from committed files alone: the rows (rows_<season>.pkl.gz) and the per-season "
+              "eval files (eval_<season>.pkl.gz) are not committed; guard DF10 re-applies the rule to the metrics "
+              "stored here, not to the rows. `inputs` pins each file the read used by sha256.")
+
+
+def input_files(work):
+    """{file: {sha256, bytes, built_utc}} for the rows and eval files in `work` (what the read used)."""
+    out = {}
+    for name in sorted(os.listdir(work)):
+        if not (name.startswith(("rows_", "eval_")) and name.endswith(".pkl.gz")):
+            continue
+        path = os.path.join(work, name)
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
+        out[name] = {"sha256": h.hexdigest(), "bytes": os.path.getsize(path),
+                     "built_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(os.path.getmtime(path)))}
+    return out
+
+
 def report(work):
     """Score the held-out seasons, apply the registered rule ONCE, write validation.json."""
     if PREREG_SHA256 is None or prereg_hash() != PREREG_SHA256:
         raise SystemExit("report refuses: the pre-registered rule text changed")
-    out = {"rule_sha256": PREREG_SHA256, "seasons": {}, "built": time.time()}
+    out = {"rule_sha256": PREREG_SHA256, "seasons": {}, "built": time.time(), "inputs": input_files(work),
+           "reproducible": REPRO_NOTE}
     verdicts = []
     for season in TEST_SEASONS:
         with gzip.open(os.path.join(work, f"eval_{season}.pkl.gz"), "rb") as fh:

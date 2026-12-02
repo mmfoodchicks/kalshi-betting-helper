@@ -1,6 +1,40 @@
 {
  "built": 1796238024.714491,
+ "inputs": {
+  "eval_2024_dev.pkl.gz": {
+   "built_utc": "2026-12-02 18:46:54",
+   "bytes": 20173756,
+   "sha256": "af59775f566268d654e10fc8448b611906531881b6976e1da57cf8f57b5b2c38"
+  },
+  "eval_2025.pkl.gz": {
+   "built_utc": "2026-12-02 18:59:56",
+   "bytes": 62219081,
+   "sha256": "8753b1c2fe2a6dd9f02753f856ea8f00093338772c85ec70663313287786b2e1"
+  },
+  "eval_2026.pkl.gz": {
+   "built_utc": "2026-12-02 18:52:18",
+   "bytes": 15942649,
+   "sha256": "23885e4a717a5998032166fc8ac17e8e18862dddbdd65c765697a718b62ce94b"
+  },
+  "rows_2024.pkl.gz": {
+   "built_utc": "2026-12-02 18:25:39",
+   "bytes": 6870592,
+   "sha256": "4e9b9cebc2c5d7e624506e5d099ebd7d237cf635d12e0cc064386e52b35bc4e2"
+  },
+  "rows_2025.pkl.gz": {
+   "built_utc": "2026-12-02 18:25:37",
+   "bytes": 6787429,
+   "sha256": "884f18d5e56e6b0dd89e361f1c21e685171dc1c919067e0b78cb2b4c6bb49839"
+  },
+  "rows_2026.pkl.gz": {
+   "built_utc": "2026-12-02 18:23:33",
+   "bytes": 1698602,
+   "sha256": "03eed4449cc137efd5880579c6d314e56bb1e54654788e4b7b5851b85a48cedb"
+  }
+ },
  "label": "validated",
+ "registration": "The rule was committed in cff5f70 at 2026-12-02 18:50:16 UTC. The 2025 and 2026 rows (outcomes and every baseline's figures, unsimulated) were built at 18:23-18:25 UTC, before it, so the pool thresholds, the baselines and the tail band were fixed while they were on disk. eval ran after it (built_utc in `inputs`). decide and report were written in the read commit b9ce6a5. These three keys were added after the review; the label, the metrics and the decisions are unchanged.",
+ "reproducible": "Not reproducible from committed files alone: the rows (rows_<season>.pkl.gz) and the per-season eval files (eval_<season>.pkl.gz) are not committed; guard DF10 re-applies the rule to the metrics stored here, not to the rows. `inputs` pins each file the read used by sha256.",
  "rule_sha256": "dfe7b099957e0a94049487334e8b59cb8d4f928f2ab259be981ab60ea1ab3bc5",
  "seasons": {
   "2025": {
