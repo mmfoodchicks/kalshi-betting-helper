@@ -54,7 +54,7 @@ _AVG_PPG_ATTR_NFL = 90       # ...NFL files it under 90 (read off the live
 # Stream" contests -- a VIDEO-GAME simulation, with fake "SF @ NE" games and
 # real player names, that the picker chose over week 1 because it started
 # "tonight". Never a real slate for any sport.
-_CLASSIC_TYPES = {"nfl": {21}}
+_CLASSIC_TYPES = {"nfl": {21}, "nba": {70}}
 _NEVER_TYPES = {158, 159}
 # The formats a builder here can make a lineup for, where the sport's ids are
 # known: an ALLOWLIST, because the lobby keeps inventing formats and a
@@ -66,7 +66,12 @@ _NEVER_TYPES = {158, 159}
 # like any showdown), In-Game 2H / 4Q showdowns (108 / 110: half a game, not
 # the game the projections are for) and Best Ball (145, "Sit + Go"). Every one
 # would have built a salary-cap lineup for a contest that takes none.
-_LINEUP_TYPES = {"nfl": {21, 96}}
+# NBA (the lobby's own GameTypes list, 2026-12-02): Classic 70 ("Create an 8-player lineup ... Includes Late
+# Swap.") and Showdown Captain Mode 81 take a salary-cap lineup of whole games; the same lobby carried Tiers (73),
+# Single Stat - Points (343), In-Game Showdown (H2) (112: the second half only), Snake (188) and Snake Showdown
+# (193), none of which nba_dfs can build for. Snake (188) came UNTAGGED beside the 9-game main slate, exactly as
+# the NFL's did.
+_LINEUP_TYPES = {"nfl": {21, 96}, "nba": {70, 81}}
 # For sports whose ids are not pinned yet: a draft group whose contests are ALL
 # one of these formats (read off the contest names, which say it plainly:
 # "NFL Snake $10,600 3-Player", "NFL Single Stat ... (Touchdowns)", "NFL In-Game

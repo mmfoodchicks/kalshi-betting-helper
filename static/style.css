@@ -1518,3 +1518,55 @@ body.nv-lock { overflow: hidden; }
 .p6stat .p6rec { color: var(--text); }
 /* the week board's tested hit rate beside its figure on the NFL Pick 6 list */
 .p6prob .p6tested { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+/* NBA DFS on the NBA tab (static/nbadfs.js, 2026-12-02). Mobile first: the controls wrap, and the pool and lineup
+   tables scroll sideways inside their own box -- never the page. */
+.nd-ctl { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-end; margin: 6px 0; }
+.nd-ctl label { min-width: 0; }
+.nd-ctl input[type="number"] { width: 86px; }
+.nd-ctl input[type="search"] { flex: 1 1 160px; min-width: 0; }
+.nd-slate select { max-width: 100%; }
+.nd-file input[type="file"] { display: none; }
+.nd-paste { flex: 1 1 100%; font-size: 0.8rem; color: var(--muted); }
+.nd-paste textarea { width: 100%; box-sizing: border-box; background: var(--card2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px; font-family: monospace; font-size: 0.78rem; }
+.nd-head, .nd-rules { color: var(--muted); margin: 4px 0; }
+.nd-msg { margin: 6px 0; color: var(--muted); }
+.nd-msg.neg, .nd-out { color: var(--no); }
+.nd-q { color: var(--hold); }
+.nd-ok { color: var(--yes); }
+.nd-warn { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--hold); background: var(--card2);
+  border-radius: 4px; font-size: 0.84rem; }
+.nd-muted { color: var(--muted); }
+.nd-settings { margin: 8px 0; }
+.nd-settings summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
+.nd-build { margin-top: 4px; }
+.nd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.nd-table { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
+.nd-table th, .nd-table td { padding: 4px 6px; border-top: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.nd-table th:first-child, .nd-table td:first-child { text-align: left; }
+.nd-table td:nth-child(2) { text-align: left; }
+.nd-th { background: none; border: none; padding: 0; color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.nd-name { background: none; border: none; padding: 0; color: var(--text); font-weight: 600; cursor: pointer; text-align: left; }
+.nd-pos { display: block; color: var(--muted); font-size: 0.72rem; }
+.nd-excl td { opacity: 0.5; }
+.nd-acts { display: flex; gap: 3px; justify-content: flex-end; }
+.nd-acts .pk-btn { padding: 2px 7px; min-height: 28px; }
+.nd-detail td { white-space: normal; text-align: left; background: var(--card2); }
+.nd-breakdown div { margin: 2px 0; }
+.nd-h3 { margin: 14px 0 4px; font-size: 1rem; }
+.nd-lu { margin-top: 10px; }
+.nd-luhead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.85rem; }
+.nd-lutable td:nth-child(2) { white-space: normal; }
+.nd-why { margin: 6px 0 0 16px; padding: 0; color: var(--muted); }
+.nd-replace { display: block; margin-top: 4px; max-width: 100%; }
+.nd-swap { margin-top: 6px; }
+/* on a phone the pool scrolls sideways: the player column stays put, and a player's breakdown sits in the visible
+   width instead of across the whole table (it ran off the screen at 412 px) */
+.nd-pool .nd-table th:first-child, .nd-pool .nd-table td:first-child { position: sticky; left: 0; z-index: 1;
+  background: var(--card); }
+.nd-pool .nd-detail td:first-child { background: var(--card2); }
+.nd-breakdown { position: sticky; left: 0; max-width: min(calc(100vw - 84px), 680px); white-space: normal; }
+.nd-table th { color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+.nd-file { display: inline-block; padding: 7px 13px; border: 1px solid var(--border2); border-radius: 8px;
+  background: var(--card2); color: var(--text); cursor: pointer; font-size: 0.8rem; }

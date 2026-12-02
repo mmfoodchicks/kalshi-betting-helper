@@ -3636,6 +3636,7 @@ function initNBA() {
   }
   if (!$("nbaResults").dataset.loaded) { $("nbaResults").dataset.loaded = "1"; loadNBA(0); }
   if (typeof p6qShow === "function") p6qShow($("p6QuickNBA"));      // the NBA Pick 6 quick picker
+  if (typeof nbaDfsShow === "function") nbaDfsShow($("nbaDfs"));      // NBA DFS (static/nbadfs.js)
 }
 async function loadNBA(attempt) {
   attempt = attempt || 0;

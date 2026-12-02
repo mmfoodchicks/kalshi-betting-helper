@@ -1,0 +1,20 @@
+{
+ "fetched_utc": "2026-12-02T18:25Z",
+ "sources": {
+  "DKSalaries_157582.csv": "https://www.draftkings.com/lineup/getavailableplayerscsv?contestTypeId=70&draftGroupId=157582",
+  "DKSalaries_157733.csv": "https://www.draftkings.com/lineup/getavailableplayerscsv?contestTypeId=81&draftGroupId=157733",
+  "draftables_157582_2games.json": "https://api.draftkings.com/draftgroups/v1/draftgroups/157582/draftables?format=json (trimmed: two of its games DEN @ PHI, CHA @ BOS; fields the converter reads)",
+  "draftables_157733.json": "https://api.draftkings.com/draftgroups/v1/draftgroups/157733/draftables?format=json (trimmed fields)"
+ },
+ "slates": {
+  "157582": "NBA Classic (game type 70), 9 games, 2026-12-02, 318 players",
+  "157733": "NBA Showdown Captain Mode (game type 81), DEN @ PHI, 34 players"
+ },
+ "note": "Public lobby data (salaries, positions, statuses); no entrant or account data. The CSV and the feed were fetched back to back so their statuses agree (two fetches minutes apart disagreed on one player's status).",
+ "sha256": {
+  "DKSalaries_157582.csv": "105396a9613432e7b134c285e9e143477950bad4dc10e1190887f1709d44f899",
+  "DKSalaries_157733.csv": "40cf222832f5deeb43422473e21fc1089c8b87344895ee30133a2617b570ce1f",
+  "draftables_157582_2games.json": "2c303c28cb29a620ef36c7c32ece3011e0960e7d304144d742e14598fd208b60",
+  "draftables_157733.json": "7348274d27f4a609fb5a65aeb762bf50aa7402652b4f751e66dbc7210f23f0bb"
+ }
+}
