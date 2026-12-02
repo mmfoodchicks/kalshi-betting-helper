@@ -69,6 +69,272 @@ class _Lib:
         return fn
 
 
+class _FakeWin:
+    """kernel32 and psapi as the PC's reports describe them (2026-11-27 on): GlobalMemoryStatusEx answers TRUE
+    with whatever `gmse` says (total, available), GetPerformanceInfo with `gpi`, the firmware with
+    `installed_kb`, and the process list is `procs` {pid: (parent pid, created, working set, private, openable)}.
+    Every call checks what the real one checks (the structure's size member, the access right asked for) and
+    every handle opened must be closed."""
+
+    def __init__(self, procs, gmse, gpi, installed_kb, me):
+        self.procs, self.gmse, self.gpi, self.kb, self.me = procs, gmse, gpi, installed_kb, me
+        self.open, self.bad, self.it = set(), [], {}
+        self.lock = threading.Lock()
+        k, p = types.SimpleNamespace(), types.SimpleNamespace()
+        for nm in ("GlobalMemoryStatusEx", "GetPhysicallyInstalledSystemMemory", "GetCurrentProcess",
+                   "CreateToolhelp32Snapshot", "Process32FirstW", "Process32NextW", "OpenProcess", "CloseHandle",
+                   "GetProcessTimes"):
+            setattr(k, nm, _StrictFn(getattr(self, nm)))
+        for nm in ("GetPerformanceInfo", "GetProcessMemoryInfo"):
+            setattr(p, nm, _StrictFn(getattr(self, nm)))
+        self.k32, self.psapi = k, p
+
+    def GlobalMemoryStatusEx(self, ref):
+        o = ref._obj
+        if self.gmse is None or o.dwLength != 64 or ctypes.sizeof(o) != 64:
+            return 0
+        o.ullTotalPhys, o.ullAvailPhys = self.gmse
+        o.dwMemoryLoad = 86
+        return 1
+
+    def GetPerformanceInfo(self, ref, cb):
+        o = ref._obj
+        if self.gpi is None or cb != 104 or o.cb != 104:
+            return 0
+        o.PageSize, o.PhysicalTotal, o.PhysicalAvailable = 4096, self.gpi[0] // 4096, self.gpi[1] // 4096
+        return 1
+
+    def GetPhysicallyInstalledSystemMemory(self, ref):
+        if self.kb is None:
+            return 0
+        ref._obj.value = self.kb
+        return 1
+
+    def GetCurrentProcess(self):
+        return 0xFFFFFFFFFFFFFFFF
+
+    def CreateToolhelp32Snapshot(self, flags, pid):
+        if flags != 2:
+            self.bad.append(f"snapshot flags {flags}")
+        with self.lock:                                   # a snapshot per caller: the Watch and the build thread
+            h = 70000 + len(self.it) + 1
+            while h in self.it:
+                h += 1
+            self.it[h] = None
+            self.open.add(h)
+        return h
+
+    def _entry(self, h, ref):
+        if ref._obj.dwSize != 568:
+            self.bad.append(f"PROCESSENTRY32W dwSize {ref._obj.dwSize}")
+            return 0
+        if not self.it.get(h):
+            return 0
+        pid = self.it[h].pop(0)
+        ref._obj.th32ProcessID, ref._obj.th32ParentProcessID = pid, self.procs[pid][0]
+        return 1
+
+    def Process32FirstW(self, h, ref):
+        self.it[h] = sorted(self.procs)
+        return self._entry(h, ref)
+
+    def Process32NextW(self, h, ref):
+        return self._entry(h, ref)
+
+    def OpenProcess(self, access, inherit, pid):
+        if access != 0x1000:
+            self.bad.append(f"OpenProcess access {access:#x}")
+        if pid not in self.procs or not self.procs[pid][4]:
+            return None
+        with self.lock:
+            h = (1000 + pid, threading.get_ident())
+            self.open.add(h)
+        return _Handle(h)
+
+    def CloseHandle(self, h):
+        key = h.key if isinstance(h, _Handle) else h
+        with self.lock:
+            if key not in self.open:
+                self.bad.append(f"closed {key} twice or never opened")
+            self.open.discard(key)
+            self.it.pop(key, None)
+        return 1
+
+    def _pid(self, h):
+        return self.me if h in (0xFFFFFFFFFFFFFFFF, -1) else h.key[0] - 1000
+
+    def GetProcessTimes(self, h, c, e, k, u):
+        made = self.procs[self._pid(h)][1]
+        c._obj.dwLowDateTime, c._obj.dwHighDateTime = made & 0xFFFFFFFF, made >> 32
+        return 1
+
+    def GetProcessMemoryInfo(self, h, ref, cb):
+        o = ref._obj
+        if cb != ctypes.sizeof(o) or o.cb != cb:
+            return 0
+        o.WorkingSetSize = self.procs[self._pid(h)][2]
+        if hasattr(o, "PrivateUsage"):
+            o.PrivateUsage = self.procs[self._pid(h)][3]
+        return 1
+
+
+class _Handle:
+    """A process handle: truthy, and its own object per OpenProcess (two threads reading one process hold two)."""
+
+    def __init__(self, key):
+        self.key = key
+
+
+def _readings_checks(ck):
+    """MW6-MW10 (2026-12-02): every build_memory report since the sanity check read system_* null, one
+    unreadable sample a second. The PC's own probe reports are the evidence these stand-ins replay: the same
+    code read 31.78 GB / 14-20 in use for four hours, then GlobalMemoryStatusEx answered TRUE with total ==
+    available == 347.76 GB (and 341.0 to pc_worker's own old call)."""
+    import memprobe as M
+    import pc_worker as W
+    for t in threading.enumerate():
+        o = getattr(getattr(t, "_target", None), "__self__", None)
+        if isinstance(o, M.Watch):
+            o.stop()
+    me = os.getpid()
+    M_ = 1024 ** 2
+    lie = (int(347.76 * _G), int(347.76 * _G))                   # the PC's recorded answer: total == available
+    honest = (32 * _G - 240 * M_, 20 * _G)                       # 31.77 GB usable of 32 installed, 20 available
+    procs = {me: (1, 5000, 2700 * M_, 2500 * M_, True),          # the build's main process (the PC: 2.73 GB)
+             me + 1: (me, 5100, 900 * M_, 300 * M_, True),       # three pool workers...
+             me + 2: (me, 5100, 900 * M_, 300 * M_, True),
+             me + 3: (me, 5100, 900 * M_, 300 * M_, True),
+             me + 4: (me + 1, 5200, 50 * M_, 40 * M_, True),     # ...and a worker's own child
+             me + 5: (me, 4000, 8000 * M_, 8000 * M_, True),     # OLDER than its "parent": a reused process id
+             me + 6: (me + 5, 4100, 4000 * M_, 4000 * M_, True),  # and that stranger's child
+             me + 7: (me, 5300, 700 * M_, 700 * M_, False),      # a child that cannot be opened: skipped
+             4: (0, 1, 9000 * M_, 9000 * M_, True), 1: (0, 2, 100 * M_, 100 * M_, True)}
+    tree_ws, tree_priv = (2700 + 3 * 900 + 50) * M_, (2500 + 3 * 300 + 40) * M_
+    had = {n: (hasattr(ctypes, n), getattr(ctypes, n, None)) for n in ("windll", "WinDLL", "get_last_error")}
+    saved = (M._nt, W._cfg_value, dict(M._WIN), threading.excepthook)
+    thread_errs = []
+
+    def install(fake):
+        M._WIN.clear()
+        M._reset()
+        M._structs()
+        M._WIN["k32"], M._WIN["psapi"] = fake.k32, fake.psapi
+    try:
+        M._nt = lambda: True
+        W._cfg_value = lambda k, *a, **kw: None
+        ctypes.get_last_error = lambda: 87
+        threading.excepthook = lambda args: thread_errs.append(repr(args.exc_value))
+        st = M._structs()
+        ck("MW6 memprobe's Win32 structures are Windows' own sizes on a 64-bit build, held here on Linux because "
+           "their fields are fixed-width (MEMORYSTATUSEX 64, PERFORMANCE_INFORMATION 104, PROCESS_MEMORY_COUNTERS "
+           "72 and _EX 80, PROCESSENTRY32W 568): a wrong dwLength or cb is a failed call, not a wrong figure",
+           [ctypes.sizeof(st[k]) for k in ("MS", "PI", "PMC", "PMCX", "PE") if k in st] == [64, 104, 72, 80, 568],
+           str({k: ctypes.sizeof(v) for k, v in st.items() if isinstance(v, type)}))
+
+        # MW7: the PC's failure, replayed. Both readers answer what the reports recorded; the old code passed
+        # 347.76 GB to the profile check as this PC's memory and reported nothing but a count.
+        fake = _FakeWin(procs, lie, lie, 32 * 1024 * 1024, me)
+        install(fake)
+        tg, rg = M.total_gb(), W._ram_gb()
+        src = dict(getattr(M, "LAST_TOTAL", {}))
+        w = M.Watch(every=0.002)
+        time.sleep(0.03)
+        res = w.stop()
+        rd = res.get("system_readers") or {}
+        g = rd.get("GlobalMemoryStatusEx") or {}
+        ck("MW7 the PC's recorded answer (GlobalMemoryStatusEx TRUE, total == available == 347.76 GB, on 32 GB "
+           "installed) is never this PC's memory: total_gb and pc_worker._ram_gb answer the installed 32 GB and "
+           "say so, the machine figures stay unreadable AND the report carries each reader's raw answer and why "
+           "it was refused -- the evidence five days of reports did not have",
+           tg == 32.0 and rg == 32.0 and "GetPhysicallyInstalledSystemMemory" in str(src.get("source"))
+           and res["system_peak_used_gb"] is None and res["system_unreadable_samples"] >= 2
+           and g.get("ullTotalPhys") == lie[0] and g.get("ullAvailPhys") == lie[0] and g.get("dwMemoryLoad") == 86
+           and "in use not above 0" in str(g.get("refused")) and g.get("total_gb") == 347.76
+           and "refused" in (rd.get("GetPerformanceInfo") or {}) and rd.get("installed_gb") == 32.0,
+           f"total_gb={tg} _ram_gb={rg} src={src} res={ {k: v for k, v in res.items() if k != 'tree_scope'} }")
+
+        # one reader lying, the other honest: the honest one answers, and a lie that LOOKS sane (in use above 0)
+        # cannot become the process's first total and refuse every honest reading after it
+        install(_FakeWin(procs, (int(347.76 * _G), int(342.0 * _G)), honest, 32 * 1024 * 1024, me))
+        u1, tg1 = M.system_used(), M.total_gb()
+        why1 = (getattr(M, "LAST_RAW", {}).get("GlobalMemoryStatusEx") or {}).get("refused")
+        install(_FakeWin(procs, None, honest, None, me))          # a FAILED call and no firmware figure
+        u2, tg2 = M.system_used(), M.total_gb()
+        err2 = (getattr(M, "LAST_RAW", {}).get("GlobalMemoryStatusEx") or {}).get("error")
+        install(_FakeWin(procs, lie, honest, None, me))           # no firmware figure and the readers disagree
+        tg3 = M.total_gb()
+        ck("MW8 one reader wrong, the other right: the right one is the reading (12 GB in use of 31.77) and the "
+           "total; a wrong total that looks sane is refused by the installed memory instead of becoming the "
+           "process's first total; a FAILED call is recorded with GetLastError, never a bare None; and with no "
+           "firmware figure two readers that disagree give no total at all (a profile above standard is refused)",
+           u1 == (honest[0] - honest[1], honest[0]) and tg1 is not None and abs(tg1 - honest[0] / _G) < 1e-9
+           and why1 == "total is not possible for the installed memory"
+           and u2 == u1 and tg2 is not None and abs(tg2 - honest[0] / _G) < 1e-9
+           and "GetLastError 87" in str(err2) and tg3 is None,
+           f"u1={u1} tg1={tg1} why1={why1} u2={u2} tg2={tg2} err2={err2} tg3={tg3}")
+
+        # MW9: the build's own footprint from the process list, with the machine's counters still lying
+        fake = _FakeWin(procs, lie, lie, 32 * 1024 * 1024, me)
+        install(fake)
+        tm = M.tree_memory() if hasattr(M, "tree_memory") else None
+        errs, rss = [], set()
+        w = M.Watch(every=0.002)
+
+        def hammer():
+            for _ in range(150):
+                try:
+                    rss.add(M.process_rss())
+                    M.tree_memory()
+                except Exception as e:                                             # noqa: BLE001 -- the check counts them
+                    errs.append(repr(e))
+        ths = [threading.Thread(target=hammer) for _ in range(3)]
+        for t in ths:
+            t.start()
+        for t in ths:
+            t.join()
+        res = w.stop()
+        ck("MW9 the report carries the process TREE's peak with no machine counter behind it: this process and "
+           "its pool workers and their children summed (5.32 GB of working sets against the 2.64 GB this process "
+           "alone reads; 3.36 GB private), a reused process id's older \"child\" and its subtree left out, an "
+           "unopenable child skipped, every handle closed, PROCESS_QUERY_LIMITED_INFORMATION asked for, and "
+           "process_rss beside it on the build thread without one refused argument",
+           tm == (tree_ws, tree_priv, 5) and res.get("tree_peak_gb") == round(tree_ws / _G, 2)
+           and res.get("tree_private_peak_gb") == round(tree_priv / _G, 2) and res.get("tree_peak_processes") == 5
+           and res.get("tree_unreadable_samples") == 0 and res["process_peak_gb"] == round(2700 * M_ / _G, 2)
+           and rss == {2700 * M_} and not errs and not thread_errs and not fake.bad and not fake.open
+           and "upper bound" in res["tree_scope"] and "lower bound" in res["tree_scope"],
+           f"tm={tm} want={(tree_ws, tree_priv, 5)} errs={errs[:2]} thread={thread_errs[:2]} bad={fake.bad[:3]} "
+           f"open={fake.open} res={ {k: v for k, v in res.items() if k.startswith(('tree_p', 'tree_u', 'proc'))} }")
+    finally:
+        M._nt, W._cfg_value = saved[0], saved[1]
+        M._WIN.clear()
+        M._WIN.update(saved[2])
+        threading.excepthook = saved[3]
+        M._reset()
+        for n, (was, v) in had.items():
+            if was:
+                setattr(ctypes, n, v)
+            elif hasattr(ctypes, n):
+                delattr(ctypes, n)
+
+    # the real thing, here: this process and a child that holds 60 MB
+    import subprocess
+    kid = subprocess.Popen([sys.executable, "-c", "import time; x = bytes(60 * 1024 * 1024).replace(b'\\0', b'1'); "
+                                                  "print('up', flush=True); time.sleep(20)"], stdout=subprocess.PIPE)
+    try:
+        kid.stdout.readline()
+        own = M.process_rss()
+        tree = M.tree_memory() if hasattr(M, "tree_memory") else None
+    finally:
+        kid.kill()
+        kid.wait()
+        kid.stdout.close()
+    ck("MW10 on this machine, for real: the tree figure holds this process and a child's 60 MB that the process "
+       "figure cannot see",
+       tree is not None and own and tree[2] >= 2 and tree[0] >= own + 55 * M_ and tree[1] >= 55 * M_,
+       f"own={own} tree={tree}")
+
+
 def run(ck):
     import memprobe as M
     import pc_worker as W
@@ -185,16 +451,17 @@ def run(ck):
 
         def refused():
             raise ctypes.ArgumentError("argument 1: TypeError: expected LP__MS instance instead of pointer to _Mem")
-        M._win_global_status = refused
+        orig_pi = M._win_performance_info
+        M._win_global_status = M._win_performance_info = refused     # BOTH readers: one alone falls to the other
         try:
             tg, rg, su = M.total_gb(), W._ram_gb(), M.system_used([refused])
         except Exception as e:                                            # noqa: BLE001 -- the check counts it
             tg = rg = su = repr(e)
         finally:
-            M._win_global_status = orig
+            M._win_global_status, M._win_performance_info = orig, orig_pi
         ck("MW4 a refused reading never raises out of memprobe or pc_worker._ram_gb: total_gb and _ram_gb answer "
-           "None (a profile above standard is then refused, the standard build runs) and the sample is counted "
-           "unreadable",
+           "None when no reader answers and the firmware's figure cannot be read (a profile above standard is then "
+           "refused, the standard build runs) and the sample is counted unreadable",
            tg is None and rg is None and su == (None, None), f"{tg} {rg} {su}")
     finally:
         M._nt, W._cfg_value = saved[0], saved[1]
@@ -217,7 +484,8 @@ def run(ck):
     ck("MW5 no runtime line in pc_worker or memprobe calls ctypes.windll (the shared libraries): memprobe's private "
        "WinDLL instances are the one door, and pc_worker reads the machine's total through memprobe.total_gb",
        "ctypes.windll." not in code.replace("ctypes.windll.kernel32 is ONE", "")
-       and "memprobe.total_gb()" in src and "ctypes.WinDLL(\"kernel32\")" in src, code[:300])
+       and "memprobe.total_gb()" in src and "ctypes.WinDLL(\"kernel32\"" in src, code[:300])
+    _readings_checks(ck)
     _dk_checks(ck)
 
 
