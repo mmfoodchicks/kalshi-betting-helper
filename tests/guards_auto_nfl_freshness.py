@@ -60,11 +60,12 @@ def run(ck):
     import inspect
     import nfl_live as L
     import nfl_season as S
+    _KS = L._kalshi_schedule
 
     # ---- NF1 standings --------------------------------------------------------------------------------------------
     urls = []
     real_get = L._get
-    L._cache.clear()
+    L._cache.clear(); L._attempts.clear()
     try:
         def fake(url):
             urls.append(url)
@@ -72,12 +73,12 @@ def run(ck):
         L._get = fake
         r = L.team_ratings(2025)
         pre_urls = list(urls)
-        L._cache.clear()
+        L._cache.clear(); L._attempts.clear()
         L._get = lambda url: _standings(1, [("DAL", 3, 0, 0, 60, 30)])      # the exhibition table
         refused = L.team_ratings(2026)
     finally:
         L._get = real_get
-        L._cache.clear()
+        L._cache.clear(); L._attempts.clear()
     ck("NF1 the standings call names seasontype=2, a table of another type is refused, and a tie stays in the "
        "record (Dallas 2025 was 7-9-1; the old string said 7-9)",
        "seasontype=2" in pre_urls[0] and r["DAL"]["rec"] == "7-9-1" and r["DAL"]["t"] == 1 and r["SEA"]["rec"] == "14-3"
@@ -103,21 +104,21 @@ def run(ck):
        (ttl(live), ttl(lagging), ttl(soon), ttl(mixed), ttl(fin), ttl(quiet), ttl(approx), ttl([])) == (60, 60, 120, 600, 43200, 3600, 600, 600),
        str([ttl(x) for x in (live, lagging, soon, mixed, fin, quiet, approx, [])]))
     calls = []
-    L._cache.clear()
+    L._cache.clear(); L._attempts.clear()
     gs = [_g("A", "B", iso(-600), "in")]
     fetch = lambda: (calls.append(1), gs)[1]
     L._cache[("k",)] = (time.time() - 90, gs)
     a = L._cached(("k",), 3600, fetch, ttl_fn=lambda v: 60)
     L._cache[("k2",)] = (time.time() - 90, gs)
     b = L._cached(("k2",), 3600, fetch)
-    L._cache.clear()
+    L._cache.clear(); L._attempts.clear()
     ck("NF2 _cached asks the value for its lifetime: 90 s old and 'in play' refetches, the flat hour does not",
        len(calls) == 1 and a is gs and b is gs, str(calls))
     ck("NF2 schedule() reads its lifetime off the games it fetched",
        "ttl_fn=sched_ttl" in inspect.getsource(L.schedule))
 
     # ---- NF3 the overlay ------------------------------------------------------------------------------------------
-    L._cache.clear()
+    L._cache.clear(); L._attempts.clear()
     season, week = 2026, 13
     L._cache[("nfl_sched", week, season, 2)] = (time.time() - 5, [
         _g("LAR", "KC", "2026-12-04T01:15Z", "post", 24, 27, "Final"),
@@ -157,7 +158,7 @@ def run(ck):
         L.overlay(dict(board))
     finally:
         L._refresh_async = real_ra
-        L._cache.clear()
+        L._cache.clear(); L._attempts.clear()
     ck("NF3 a stale standings cache is refreshed in the background, not on the request",
        any(t[0] == "rtg" for t in spawned), str(spawned))
     mt = L.mt_label(1796607000.0)       # 2026-12-07 01:30:00 UTC = Sunday 6:30 PM MST
@@ -276,6 +277,90 @@ def run(ck):
         nfl_schedule._racing._cached = real_cached
     ck("NF7 in January the schedule asks for the season that began last September (2026), not the calendar year",
        keys == [("nfl_schedule", 2026)] and "_t.month >= 3" in inspect.getsource(nfl_deep_season.run_deep), str(keys))
+
+    # ---- NF9 outages: keep the good copy, hold the retries ----------------------------------------------------------
+    L._cache.clear(); L._attempts.clear()
+    good = [_g("A", "B", iso(-600), "in", 7, 3, "Q2 3:00")]
+    key = ("nfl_sched", 13, 2026, 2)
+    L._cache[key] = (time.time() - 300, good)               # stale for an in-play week (60 s)
+    n_get = []
+    L._get = lambda url: (n_get.append(url), None)[1]       # ESPN dark
+    L._kalshi_schedule = lambda: [dict(_g("A", "B", "2026-12-06T23:00Z", "pre"), date_approx=True)]
+    try:
+        r1 = L.schedule(13, 2026)
+        k1 = len(n_get)
+        r2 = L.schedule(13, 2026)
+        k2 = len(n_get)
+        r3 = L.team_ratings("2026")
+        L._cache[("nfl_rtg", 2026)] = (time.time() - 7200, {"DAL": {"w": 5, "l": 7, "t": 0, "g": 12}})
+        L._attempts.clear()
+        r4 = L.team_ratings(2026)
+        L._cache.clear(); L._attempts.clear()
+        r5 = L.schedule(13, 2026)                           # nothing held: the placeholder is the last resort
+    finally:
+        L._get = real_get
+        L._kalshi_schedule = _KS
+        L._cache.clear(); L._attempts.clear()
+    ck("NF9 a failed refetch of a held schedule returns the held copy (state 'in' stays 'in'), never None or the "
+       "Kalshi placeholder, and the next request inside the hold fetches nothing",
+       r1 is good and r2 is good and k2 == k1 and r1[0]["state"] == "in", str((r1, len(n_get), k1)))
+    ck("NF9 the same for standings (and a string season is the same key as an int)",
+       r4 == {"DAL": {"w": 5, "l": 7, "t": 0, "g": 12}} and r3 is None, str((r3, r4)))
+    ck("NF9 with nothing held, the Kalshi-derived week is still the last resort (flagged date_approx)",
+       r5 and r5[0].get("date_approx") is True, str(r5))
+    L._cache[("nfl_sched", 13, 2026, 2)] = (time.time(), [dict(_g("A", "B", "2026-12-06T23:00Z", "pre"), date_approx=True)])
+    L._cache[("nfl_rtg", 2026)] = (time.time(), {})
+    ov2 = L.overlay({"season": 2026, "week": 13, "games": [_g("A", "B", iso(-600), "in")]})
+    L._cache.clear(); L._attempts.clear()
+    ck("NF9 the overlay never swaps in a Kalshi-derived week",
+       ov2["games"][0]["state"] == "in" and ov2["games"][0]["date"] == iso(-600), str(ov2["games"]))
+    L._cache[("nfl_sched", 13, 2026, 2)] = (time.time(), [_g("C", "D", iso(3600), "pre")])
+    ov3 = L.overlay({"season": 2026, "week": 13, "games": [_g("C", "D", iso(3600), "post")]})
+    L._cache.clear(); L._attempts.clear()
+    ck("NF9 ...and in/post is not downgraded to pre by an older schedule copy", ov3["games"][0]["state"] == "post", str(ov3))
+    S._WK_CACHE.clear(); S._WK_TRIED.clear()
+    cnt = []
+    S._fetch_week = lambda season, wk: (cnt.append(wk), None)[1]
+    try:
+        for _ in range(3):
+            S.full_schedule("2026")
+    finally:
+        S._fetch_week = real_fetch
+        S._WK_CACHE.clear(); S._WK_TRIED.clear()
+    ck("NF9 a dead ESPN costs one fetch a week per hold, not one per full_schedule call (54 fetches measured)",
+       len(cnt) == 18, str(len(cnt)))
+    ev = lambda hs, as_, name: {"events": [{"date": "2026-10-04T17:00Z", "competitions": [{"status": {"type": {"state": "post", "name": name}},
+         "competitors": [{"homeAway": "home", "score": str(hs), "team": {"abbreviation": "DAL"}},
+                         {"homeAway": "away", "score": str(as_), "team": {"abbreviation": "SEA"}}]}]}]}
+    real_gj = S.racing._get_json
+    try:
+        S.racing._get_json = lambda url, timeout=15: ev(0, 0, "STATUS_FINAL")
+        voided = S._fetch_week("2026", 4)
+        S.racing._get_json = lambda url, timeout=15: ev(20, 20, "STATUS_FINAL")
+        tied = S._fetch_week("2026", 4)
+        S.racing._get_json = lambda url, timeout=15: ev(20, 17, "STATUS_POSTPONED")
+        odd = S._fetch_week("2026", 4)
+    finally:
+        S.racing._get_json = real_gj
+    ck("NF9 a scoreless 'post' or a non-final status is not a result; 20-20 final is a tie",
+       not voided[0]["final"] and tied[0]["final"] and tied[0]["tie"] and not odd[0]["final"], str((voided, tied, odd)))
+    import mp_season
+    sched3 = [{"week": 1, "home": "DAL", "away": "SEA", "final": True, "home_won": False, "tie": True},
+              {"week": 2, "home": "DAL", "away": "NE", "final": False}]
+    real_fs, real_rt, real_mp = S.full_schedule, S._ratings, mp_season.run
+    S.full_schedule = lambda season: sched3
+    S._ratings = lambda season: {ab: 8.5 for ab in S._DIV_OF}
+    mp_season.run = lambda *a, **k: None
+    try:
+        sim = S.run_season("2026", n=4, seed=1)
+    finally:
+        S.full_schedule, S._ratings, mp_season.run = real_fs, real_rt, real_mp
+    tm = {t["abbr"]: t for t in sim["teams"]}
+    ck("NF9 run_season banks a tie as a tie (DAL 0-0-1, SEA 0-0-1) and not as a road win",
+       (tm["DAL"]["wins"], tm["DAL"]["losses"], tm["DAL"]["ties"]) == (0, 0, 1)
+       and (tm["SEA"]["wins"], tm["SEA"]["losses"], tm["SEA"]["ties"]) == (0, 0, 1), str((tm["DAL"], tm["SEA"])))
+    ck("NF9 the fallback board carries date_approx",
+       '"date_approx": bool(g.get("date_approx"))' in inspect.getsource(L._build_board), "")
 
     # ---- NF8 the futures board's records ----------------------------------------------------------------------------
     import app as A

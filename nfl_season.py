@@ -60,6 +60,8 @@ def _season():
 
 # ---- Schedule (with real results locked in) ---------------------------------
 _WK_CACHE = {}          # (season, week) -> (epoch, games)
+_WK_TRIED = {}          # (season, week) -> epoch of the last fetch attempt
+RETRY_HOLD_S = 90
 
 
 def _week_games(season, week):
@@ -78,6 +80,12 @@ def _week_games(season, week):
     hit = _WK_CACHE.get(key)
     if hit and time.time() - hit[0] < nfl_live.sched_ttl(hit[1]):
         return hit[1]
+    # An outage is not retried inside RETRY_HOLD_S: full_schedule asks 18 weeks
+    # and a request used to re-fetch every failed one (54 fetches, minutes of a
+    # gunicorn thread, in one measured replay).
+    if time.time() - _WK_TRIED.get(key, 0.0) < RETRY_HOLD_S:
+        return hit[1] if hit else []
+    _WK_TRIED[key] = time.time()
     got = _fetch_week(season, week)
     if got is None:
         return hit[1] if hit else []
@@ -112,6 +120,11 @@ def _fetch_week(season, week):
                     hs, as_ = float(home.get("score") or 0), float(away.get("score") or 0)
                     g["home_won"] = hs > as_
                     g["tie"] = hs == as_
+                    # a 0-0 "post" is a cancelled or voided game, not a tie
+                    # (no NFL tie is scoreless), and only STATUS_FINAL is final
+                    nm = (((comp.get("status") or {}).get("type") or {}).get("name"))
+                    if (hs == 0 and as_ == 0) or (nm and nm != "STATUS_FINAL"):
+                        g["final"], g["tie"] = False, False
                 except (TypeError, ValueError):
                     g["final"] = False
             out.append(g)

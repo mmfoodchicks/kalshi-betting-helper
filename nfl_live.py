@@ -40,12 +40,26 @@ def _cached(key, ttl, fn, ttl_fn=None):
     a game is in progress (2026-12-02 audit: a flat hour left a finished game
     reading "pre" -- and its Watch button live -- for up to an hour and a half)."""
     hit = _cache.get(key)
-    if hit and _time.time() - hit[0] < (ttl_fn(hit[1]) if ttl_fn else ttl):
+    now = _time.time()
+    if hit and now - hit[0] < (ttl_fn(hit[1]) if ttl_fn else ttl):
         return hit[1]
+    # An outage must not be retried on every request (measured: 30 fetch rounds
+    # in 1.3 s with ESPN dead): after an attempt, hold RETRY_HOLD_S and serve
+    # what is held (the last good copy, or None).
+    if now - _attempts.get(key, 0.0) < RETRY_HOLD_S:
+        return hit[1] if hit else None
+    _attempts[key] = now
     val = fn()
     if val is not None:              # never cache a failed fetch
         _cache[key] = (_time.time(), val)
-    return val
+        return val
+    # A failed refetch keeps the last good copy: returning None here put an
+    # in-play game back to "pre" through the Kalshi fallback.
+    return hit[1] if hit else None
+
+
+RETRY_HOLD_S = 60
+_attempts = {}                      # key -> epoch of the last fetch attempt
 
 
 def asof(key):
@@ -104,9 +118,10 @@ def team_ratings(season):
     names `seasontype=2` and refuses a payload whose own seasonType is not the
     regular season: a bare /standings has served the PRESEASON (all 0-0) until
     opening night on the NBA and NHL boards, and ESPN answers `seasontype=1`
-    with the exhibition table (measured 2026-12-02: 16 teams a group, type 1).
+    with the exhibition table (its own seasonType 1).
     Ties are kept -- the old record string dropped them, so Dallas's 2025
     read 7-9 for a 7-9-1 season."""
+    season = int(season)
     def build():
         d = _get(f"https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season={season}&seasontype=2")
         if not d:
@@ -348,6 +363,9 @@ def schedule(week, season, seasontype=2):
                       f"&year={season}&seasontype={seasontype}&week={week}")
             sb = ((d2 or {}).get("content") or {}).get("sbData") or {}
             out = _parse_events(sb.get("events"))
+        prior = _cache.get(("nfl_sched", week, season, seasontype))
+        if not out and prior and not any(g.get("date_approx") for g in prior[1]):
+            return None             # ESPN dark but we hold its copy: never swap in placeholders
         if not out:
             out = _kalshi_schedule()
             if out:
@@ -421,10 +439,15 @@ def overlay(payload):
     for g in payload["games"]:
         g = dict(g)
         live = by.get((g.get("home"), g.get("away")))
-        if live:
-            g["state"] = live.get("state") or g.get("state")
-            g["status_detail"] = live.get("detail")
-            g["home_score"], g["away_score"] = live.get("home_score"), live.get("away_score")
+        if live and not live.get("date_approx"):
+            # A Kalshi-derived week (every game "pre", a placeholder date) is a
+            # last resort, never evidence; and state only moves forward.
+            _rank = {"pre": 0, "in": 1, "post": 2}
+            new = (live.get("state") or "").lower()
+            if _rank.get(new, -1) >= _rank.get((g.get("state") or "").lower(), 0):
+                g["state"] = new
+                g["status_detail"] = live.get("detail")
+                g["home_score"], g["away_score"] = live.get("home_score"), live.get("away_score")
             if live.get("date"):
                 g["date"] = live["date"]
         for side in ("home", "away"):
@@ -542,7 +565,7 @@ def _build_board(week, season):
         ldh = team_leaders(rt_season, rh["id"], rh["g"])
         lda = team_leaders(rt_season, ra["id"], ra["g"])
         games.append({
-            "date": g["date"], "state": g["state"],
+            "date": g["date"], "state": g["state"], "date_approx": bool(g.get("date_approx")),
             "home": h, "away": a, "home_name": rh["name"], "away_name": ra["name"],
             "home_rec": (cur.get(h) or {}).get("rec", "0-0"), "away_rec": (cur.get(a) or {}).get("rec", "0-0"),
             "home_rec_prev": rh["rec"], "away_rec_prev": ra["rec"],
