@@ -65,6 +65,44 @@ def _db(CT):
         shutil.rmtree(d, ignore_errors=True)
 
 
+@contextlib.contextmanager
+def _patched(o, n, v):
+    saved = getattr(o, n)
+    setattr(o, n, v)
+    try:
+        yield
+    finally:
+        setattr(o, n, saved)
+
+
+class _CountCur:
+    def __init__(self, cur, sink):
+        self._c, self.n = cur, 0
+        sink.append(self)
+
+    def fetchone(self):
+        r = self._c.fetchone()
+        self.n += r is not None
+        return r
+
+    def __iter__(self):
+        for r in self._c:
+            self.n += 1
+            yield r
+
+
+class _CountConn:
+    """Counts the rows each statement hands Python."""
+    def __init__(self, conn, sink):
+        self._c, self._sink = conn, sink
+
+    def execute(self, *a):
+        return _CountCur(self._c.execute(*a), self._sink)
+
+    def close(self):
+        self._c.close()
+
+
 def _ins(c, CT, coin, close, look, logged, p=(None, None, None), y=(None, None, None), graded=1):
     c.execute(f"""INSERT INTO {CT.PRED_TABLE} (coin, close_ts, look_s, as_of, logged_ts, level, low, high, strike, trail,
                   p1, p3, p5, y1, y3, y5, graded) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
@@ -273,6 +311,171 @@ def run(ck):
        and '"lean": lean_test()' in inspect.getsource(CT.write_summary)
        and "A registered test is running" in js and "L.not_before_ts" in js and "stays uncertain" in js
        and all(x["threshold"] is None for x in unc.values()) and not importers, f"{e} {importers}")
+    run_scen(ck)
+
+
+# ---- SC: the scenarios' live record (2026-12-02) -----------------------------------------------------------
+_FEAT = {"m1": 0.4, "m3": -0.8, "m5": 1.1, "m15": -0.3, "acc": 0.2, "rsi": 0.1, "macd": -0.5, "ema_gap": 0.6,
+         "px_ema9": -0.2, "vol_reg": 0.3, "vol_z": -0.4, "range_pos": 0.15, "sig": 0.0004}
+
+
+def run_scen(ck):
+    import crypto_terminal as CT
+    js = _read("static", "crypto.js")
+    T = 1796400000.0 + 900                      # a quarter-hour close
+    now = T - 598
+    direc = {"as_of": T - 600, "feat": dict(_FEAT), "horizons": {"1": {"p_up": 0.52}, "3": {"p_up": 0.47}, "5": {"p_up": 0.55}},
+             "trailing_5m": 1}
+    final = {"level": 100.0, "window_low": 99.5, "window_high": 100.4, "null": {"final_low": 0.6, "final_high": 0.3, "touch": 0.5},
+             "model": {"final_low": 0.7, "final_high": 0.25, "touch": 0.45}}
+    row = {"close_ts": T, "rule": {"strike": 100.2}}
+
+    # ---- SC1 the schema ------------------------------------------------------------------------------------
+    with _db(CT) as path:
+        with contextlib.closing(sqlite3.connect(path)) as c, c:
+            # the table as it was before the scenario columns, with a row in it
+            c.execute(f"DROP TABLE {CT.PRED_TABLE}")
+            c.execute(f"""CREATE TABLE {CT.PRED_TABLE} (
+                coin TEXT NOT NULL, close_ts REAL NOT NULL, look_s INTEGER NOT NULL, as_of REAL NOT NULL,
+                logged_ts REAL NOT NULL, level REAL, low REAL, high REAL, strike REAL, trail INTEGER,
+                p1 REAL, p3 REAL, p5 REAL, fl_null REAL, fl_model REAL, fh_null REAL, fh_model REAL, tc_null REAL,
+                tc_model REAL, y1 INTEGER, y3 INTEGER, y5 INTEGER, y_fl INTEGER, y_fh INTEGER, y_tc INTEGER, graded INTEGER,
+                PRIMARY KEY (coin, close_ts, look_s)) WITHOUT ROWID""")
+            c.execute(f"INSERT INTO {CT.PRED_TABLE} (coin, close_ts, look_s, as_of, logged_ts, p1) VALUES ('BTC', 1.0, 600, 0.0, 0.5, 0.52)")
+        CT.init_db()
+        CT.init_db()
+        with contextlib.closing(sqlite3.connect(path)) as c:
+            cols = [r[1] for r in c.execute(f"PRAGMA table_info({CT.PRED_TABLE})")]
+            kept = c.execute(f"SELECT coin, p1, band, ys3 FROM {CT.PRED_TABLE}").fetchall()
+            tables = sorted(r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'"))
+        empty = CT.record_scen()
+    ck("SC1 the scenario figures live on the forecast's OWN row: an existing cx_preds table gains the columns in place "
+       "(its rows kept, idempotent), no table is added, so the forecasts' row cap (PRED_MAX_ROWS, pruned oldest "
+       "first) bounds them too",
+       all(col in cols for col, _t in CT.SCEN_COLS) and len(cols) == len(set(cols)) and kept == [("BTC", 0.52, None, None)]
+       and tables == sorted([CT.TABLE, CT.PRED_TABLE, CT.BOOK_TABLE]) and CT.PRED_MAX_ROWS == 300_000
+       and all(v["n"] == 0 for v in empty.values()), f"{cols} {tables}")
+
+    # ---- SC2 logging ---------------------------------------------------------------------------------------
+    sr = CT.scen_row(direc, T)
+    O = {x["key"]: x for x in CT.outlook(direc, {"tau_s": 600})["scenarios"]}
+    with _db(CT) as path:
+        with contextlib.closing(CT._conn()) as c, c:
+            alone = CT.log_scen(c, "BTC", 600, row, direc, sr, now)                       # no forecast row yet
+            ok = CT.log_pred(c, "BTC", 600, row, direc, final, now) and CT.log_scen(c, "BTC", 600, row, direc, sr, now)
+            twice = CT.log_scen(c, "BTC", 600, row, direc, dict(sr, s3u=0.9), now)
+            CT.log_pred(c, "ETH", 600, row, direc, final, now)
+            late = CT.log_scen(c, "ETH", 600, row, direc, sr, T - 59)                     # inside the settlement window
+            ahead = CT.log_scen(c, "ETH", 600, row, dict(direc, as_of=now + 5), sr, now)  # a minute not yet complete
+        with contextlib.closing(sqlite3.connect(path)) as c:
+            got = c.execute(f"SELECT coin, band, s3u, s3d, s5u, s5d, scu, scd, sc_h FROM {CT.PRED_TABLE} ORDER BY coin").fetchall()
+    lt = inspect.getsource(CT.log_tick)
+    ck("SC2 what is logged is what the page shows (outlook()'s own figures: at 3 and 5 minutes the moved mass split "
+       "evenly, the model's own split to the close), the close horizon counted from the forecast's complete minute "
+       "(600 s left = 10 minutes), the band 2 one-minute SDs; written only onto a forecast row log_pred wrote, once, "
+       "and refused like it inside the settlement window or from a minute not yet complete; a scenario error costs "
+       "the forecast nothing (computed before the transaction, ledgered CRYPTO-scen)",
+       sr["band"] == 2 * _FEAT["sig"] and sr["sc_h"] == 10 and (sr["s3u"], sr["s3d"]) == (O["3"]["up"], O["3"]["down"])
+       and (sr["scu"], sr["scd"]) == (O["close"]["up"], O["close"]["down"]) and sr["s3u"] == sr["s3d"] and sr["s5u"] == sr["s5d"]
+       and sr["scu"] != sr["scd"] and O["3"]["source"] == "validated"
+       and not alone and ok and not twice and not late and not ahead
+       and got == [("BTC", sr["band"], sr["s3u"], sr["s3d"], sr["s5u"], sr["s5d"], sr["scu"], sr["scd"], 10),
+                   ("ETH", None, None, None, None, None, None, None, None)]
+       and CT.scen_row({"as_of": 1.0, "feat": None}, T) is None and CT.scen_row(dict(direc, as_of=T - 1200), T)["scu"] is None
+       and "log_pred(c, coin, cp15, rows[0][2], pred[0], pred[1], now):" in lt and 'errlog.note("CRYPTO-scen"' in lt
+       and lt.index("scen_row(") < lt.index("with _db_lock"), f"{sr} {got} {alone} {ok} {twice} {late} {ahead}")
+
+    # ---- SC3 the label -------------------------------------------------------------------------------------
+    A, d = 1000.0 * 60, 0.001
+    up, dn = 100.0 * math.exp(d), 100.0 * math.exp(-d)
+    bars = {int(A + 120): (0, 0, up), int(A + 240): (0, 0, dn), int(A + 540): (0, 0, 100.05)}
+    lab = CT.label_scen(bars, A, 100.0, d, 10)
+    inside = CT.label_scen({int(A + 120): (0, 0, up - 1e-9), int(A + 240): (0, 0, dn + 1e-9)}, A, 100.0, d, None)
+    ck("SC3 the outcome is the research's definition (crypto_scenarios.py A): r = ln(close h minutes on / level), UP "
+       "(2) if r >= d, DOWN (0) if r <= -d, else SIDEWAYS (1), d the logged 2-SD band; the bar read is the one ENDING "
+       "h minutes after the forecast's minute (3 min: the bar starting at +120 s; the close: +60 x (h - 1)); a "
+       "missing bar or a row without a band has no outcome",
+       lab == {"ys3": 2, "ys5": 0, "ysc": 1} and inside == {"ys3": 1, "ys5": 1, "ysc": None}
+       and CT.label_scen(bars, A, 100.0, None, 10) == {"ys3": None, "ys5": None, "ysc": None}
+       and abs(CT.scen_null_up(3) - (1 - CT._phi(2.0 / (CT.VOL_MULT * math.sqrt(3))))) < 1e-15, f"{lab} {inside}")
+
+    # ---- SC4 grading and SC5 the record --------------------------------------------------------------------
+    calls = []
+    sink = []
+    T2 = T + 900
+    with _db(CT) as path:
+        with contextlib.closing(CT._conn()) as c, c:
+            for coin, cl, lk in (("BTC", T, 600), ("ETH", T, 600), ("BTC", T2, 300)):
+                dd = dict(direc, as_of=cl - lk)
+                r_ = dict(row, close_ts=cl)
+                CT.log_pred(c, coin, lk, r_, dd, final, cl - lk + 2)
+                CT.log_scen(c, coin, lk, r_, dd, CT.scen_row(dd, cl), cl - lk + 2)
+            # a forecast from before the scenario columns: graded, never in the scenario record
+            CT.log_pred(c, "SOL", 600, row, direc, final, now)
+
+        def bars_for(coin, t0, t1):
+            calls.append(coin)
+            out = {int(t): (100.3, 99.8, 100.0) for t in range(int(T - 600), int(T2 + 300), 60)}
+            if coin == "BTC":
+                out[int(T - 600 + 120)] = (100.3, 99.8, 100.0 * math.exp(0.0009))       # 3 min: up for window 1
+                out[int(T - 60)] = (100.3, 99.8, 100.0 * math.exp(-0.002))              # the close of window 1: down
+            return out
+        real = CT._conn
+        with _patched(CT, "_candles_between", bars_for):
+            early = CT.grade_preds(T + 284)
+            g1 = CT.grade_preds(T + 286)
+            n_calls = len(calls)
+            g2 = CT.grade_preds(T2 + 286)
+        with _patched(CT, "_conn", lambda **kw: _CountConn(real(**kw), sink)):
+            rs = CT.record_scen()
+        with contextlib.closing(sqlite3.connect(path)) as c:
+            ys = c.execute(f"SELECT coin, close_ts, ys3, ys5, ysc, graded FROM {CT.PRED_TABLE} ORDER BY close_ts, coin").fetchall()
+        CT.write_summary()
+        summ = CT.summary()
+    srow = CT.scen_row(direc, T)
+    cl = lambda x: min(max(x, 0.0001), 0.9999)                                     # noqa: E731
+
+    def ll(pu, pd, y):
+        return -math.log(cl({2: pu, 0: pd, 1: 1 - pu - pd}[y]))
+    nu3 = round(CT.scen_null_up(3), 6)
+    # 3 minutes: window 1 holds BTC (up) and ETH (sideways), window 2 BTC (sideways); every row says the same
+    d_up = ll(srow["s3u"], srow["s3d"], 2) - ll(nu3, nu3, 2)
+    d_sd = ll(srow["s3u"], srow["s3d"], 1) - ll(nu3, nu3, 1)
+    m3 = (d_up + 2 * d_sd) / 3
+    se3 = math.sqrt(2 / 1 * ((d_up + d_sd - 2 * m3) ** 2 + (d_sd - m3) ** 2)) / 3
+    nuc = round(CT.scen_null_up(10), 6)
+    s2 = CT.scen_row(dict(direc, as_of=T2 - 300), T2)                              # window 2's row: 5 minutes left
+    nu5 = round(CT.scen_null_up(5), 6)
+    mc = (ll(srow["scu"], srow["scd"], 0) - ll(nuc, nuc, 0) + ll(srow["scu"], srow["scd"], 1) - ll(nuc, nuc, 1)
+          + ll(s2["scu"], s2["scd"], 1) - ll(nu5, nu5, 1)) / 3
+    gsrc = inspect.getsource(CT.grade_preds)
+    ck("SC4 a forecast is graded only once every bar its labels read has ENDED: the latest is the 60-second look's "
+       "5-minute bar, which ends 240 s after the close, and Coinbase answers a minute in progress with its price so "
+       "far -- so nothing is graded before the close + 285 s (the loop's first wake after a close is +300 s); the "
+       "scenario outcomes are written in the same pass off the same candle read (one a coin)",
+       CT.PRED_GRADE_AFTER_S == 285 and early == 0 and g1 == 3 and n_calls == 3 and g2 == 1
+       and "now - PRED_GRADE_AFTER_S" in gsrc and gsrc.count("_candles_between(") == 1
+       and ys == [("BTC", T, 2, 1, 0, 1), ("ETH", T, 1, 1, 1, 1), ("SOL", T, None, None, None, 1), ("BTC", T2, 1, 1, 1, 1)],
+       f"{early} {g1} {n_calls} {g2} {ys}")
+    ck("SC5 the scenarios' record is SQL sums, one row a horizon (the per-window GROUP BY never leaves SQLite): the "
+       "three-class log loss of the page's figures minus the walk's null's on the same row, its SE the ratio "
+       "estimator's clustered by 15-minute window across coins, what was said against what happened; a forecast "
+       "logged without scenario figures is not in it; the background owner files it in the summary the page reads",
+       rs["3"]["n"] == 3 and rs["3"]["windows"] == 2 and abs(rs["3"]["diff_nats"] - round(m3, 5)) < 1e-9
+       and abs(rs["3"]["se"] - round(se3, 5)) < 1e-9 and rs["3"]["happened"] == [0.3333, 0.6667, 0.0]
+       and abs(rs["3"]["said"][0] - srow["s3u"]) < 1e-4
+       and rs["close"]["n"] == 3 and rs["close"]["happened"] == [0.0, 0.6667, 0.3333]
+       and rs["5"]["n"] == 3 and rs["5"]["happened"] == [0.0, 1.0, 0.0]
+       and abs(rs["close"]["diff_nats"] - round(mc, 5)) < 1e-9 and s2["sc_h"] == 5
+       and max(c.n for c in sink) == 1 and len(sink) == 3 and ".fetchall(" not in inspect.getsource(CT)
+       and summ.get("scen") == rs and '"scen": record_scen()' in inspect.getsource(CT.write_summary),
+       f"{rs} {m3} {se3}")
+    appsrc = _read("app.py")
+    ck("SC6 the tab shows the scenarios' record with the forecasts, apart from any money record: said against "
+       "happened and millinats against the walk's null, over forecasts and windows; the record route carries it",
+       '"scen": s.get("scen")' in appsrc and "predsHtml(x.preds, x.book, x.scen)" in js
+       and "up / sideways / down, " in js and '" forecasts in " + h(x.windows) + " windows"' in js
+       and "Said \" + three(x.said)" in js and "function predsHtml(P, B, S)" in js)
 
 
 if __name__ == "__main__":

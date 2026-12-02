@@ -830,7 +830,8 @@ def run_v4(ck, CT):
             ok2 = CT.log_pred(c, "BTC", 300, row, dict(direc, as_of=now + 5), final, now)
             ok3 = CT.log_pred(c, "ETH", 60, dict(row, close_ts=now + 59), direc, final, now)
         with _patched((CT, "_candles_between", lambda coin, t0, t1: bars)):
-            g = CT.grade_preds(T + 200)
+            early = CT.grade_preds(T + 200)       # not yet: a 5-minute bar may still be in progress (guard SC4)
+            g = CT.grade_preds(T + 300) + early
         rp = CT.record_preds()
         with contextlib.closing(sqlite3.connect(path)) as c:
             got = c.execute(f"SELECT y1, y3, y5, y_fl, y_fh, y_tc, graded FROM {CT.PRED_TABLE}").fetchall()

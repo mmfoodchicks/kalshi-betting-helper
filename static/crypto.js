@@ -1091,15 +1091,25 @@
       '<div class="stats">Trading inside the window: ' + (iw.trades ? h(iw.rule) + ": " + h(iw.trades) + " trades, " +
         (iw.per_trade_c > 0 ? "+" : "") + num(iw.per_trade_c, 2) + "c a trade ± " + num(iw.se_c, 2) + ", total " +
         num(iw.total_c, 0) + "c, worst drawdown " + num(iw.max_drawdown_c, 0) + "c" : "no completed trades yet") + "</div>" +
-      predsHtml(x.preds, x.book) +
+      predsHtml(x.preds, x.book, x.scen) +
       (by ? '<div style="overflow-x:auto"><table style="width:100%;font-size:0.82rem"><tr style="color:var(--muted)"><th>coin</th>' +
         '<th>contract</th><th style="text-align:right">look</th><th style="text-align:right">rows</th>' +
         '<th style="text-align:right">model LL</th><th style="text-align:right">Kalshi LL</th></tr>' + by + "</table></div>" : "") + "</details>";
   }
   // the forecasts' own live record, kept apart from any money record (the owner: predicting another dip is a
   // different achievement from trading on it profitably)
-  function predsHtml(P, B) {
+  function predsHtml(P, B, S) {
     P = P || {};
+    S = S || {};
+    var three = function (a) { return pct(a[0]) + " / " + pct(a[1]) + " / " + pct(a[2]); };
+    var srows = [["3", "3 min"], ["5", "5 min"], ["close", "to the 15-minute close"]].map(function (k) {
+      var x = S[k[0]] || {};
+      if (!x.n) return "";
+      return "<li>up / sideways / down, " + h(k[1]) + " (" + h(x.vs) + "): " + num(1000 * x.diff_nats, 1) + " ± " +
+        num(1000 * (x.se || 0), 1) + " millinats over " + h(x.n) + " forecasts in " + h(x.windows) + " windows" +
+        (x.better ? " · <b>better</b>" : x.worse ? " · <b>worse</b>" : " · not decided") + ". Said " + three(x.said) +
+        ", happened " + three(x.happened) + ".</li>";
+    }).join("");
     var names = {direction_1: "direction, 1 min", direction_3: "direction, 3 min", direction_5: "direction, 5 min",
                  final_low: "final low", final_high: "final high", touch: "touch the target again"};
     var rows = Object.keys(names).map(function (k) {
@@ -1110,7 +1120,8 @@
     }).join("");
     B = B || {};
     return '<div class="stats" style="margin-top:6px"><b>The forecasts</b> (logged at each look before the outcome, graded after ' +
-      "the close; negative is better)" + (rows ? '<ul style="margin:4px 0 4px 18px;padding:0">' + rows + "</ul>" : ": none graded yet. ") +
+      "the close; negative is better)" + (rows || srows ? '<ul style="margin:4px 0 4px 18px;padding:0">' + rows + srows + "</ul>" :
+      ": none graded yet. ") + (srows ? "" : "The up / sideways / down scenarios are logged at the same looks since 2026-12-02; none graded yet. ") +
       "Kalshi book recorder (" + (B.recorded_on === "server" ? "on the server" :
         "on the PC, uploaded every 3 minutes: when the PC is off nothing is recorded") + "): " + h(B.rows || 0) +
       " snapshots over " + num(B.days || 0, 1) + " day(s)" + (B.last_ts ? ", the newest " + h(left(Date.now() / 1000 - B.last_ts)) +

@@ -1278,15 +1278,19 @@ def log_tick(now=None):
             if cp15:
                 try:
                     dn = direction_now(coin)
-                    pred = (dn, final_reversal(rows[0][2], dn))
+                    pred = (dn, final_reversal(rows[0][2], dn), None)
+                    try:
+                        pred = pred[:2] + (scen_row(dn, rows[0][2]["close_ts"]),)
+                    except Exception as e:                     # the scenarios never cost the forecast its row
+                        errlog.note("CRYPTO-scen", e, path=coin)
                 except Exception as e:
                     errlog.note("CRYPTO-pred", e, path=coin)
             if rows:
                 with _db_lock, contextlib.closing(_conn()) as c, c:
                     for kind, cp, row in rows:
                         n += bool(_log_row(c, coin, kind, cp, row, level, sigma, px.get("n_sources"), now))
-                    if pred:
-                        log_pred(c, coin, cp15, rows[0][2], pred[0], pred[1], now)
+                    if pred and log_pred(c, coin, cp15, rows[0][2], pred[0], pred[1], now):
+                        log_scen(c, coin, cp15, rows[0][2], pred[0], pred[2], now)
         except Exception as e:
             errlog.note("CRYPTO-log", e, path=coin)
     return n
@@ -1871,7 +1875,7 @@ def _summary_path():
 
 def write_summary():
     data = {"ts": time.time(), "record": record(), "by": record_by(), "extra": record_extra(),
-            "preds": record_preds(), "book": book_status(), "lean": lean_test()}
+            "preds": record_preds(), "scen": record_scen(), "book": book_status(), "lean": lean_test()}
     path = _summary_path()
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -1892,7 +1896,8 @@ def summary():
     except (OSError, ValueError) as e:
         errlog.note("CRYPTO-summary-read", e)
     return _cached(("summary",), SUMMARY_TTL, lambda: {"ts": time.time(), "record": record(), "by": record_by(),
-                                                        "preds": record_preds(), "book": book_status(),
+                                                        "preds": record_preds(), "scen": record_scen(),
+                                                        "book": book_status(),
                                                         "extra": record_extra()})
 
 
@@ -1951,6 +1956,12 @@ def _create_v3(c):
         tc_model REAL, y1 INTEGER, y3 INTEGER, y5 INTEGER, y_fl INTEGER, y_fh INTEGER, y_tc INTEGER, graded INTEGER,
         PRIMARY KEY (coin, close_ts, look_s)) WITHOUT ROWID""")
     c.execute(f"CREATE INDEX IF NOT EXISTS cx_preds_open ON {PRED_TABLE} (close_ts) WHERE graded IS NULL")
+    # the scenario columns (2026-12-02): added to the forecast's OWN row, so the table gains no row and the cap
+    # (PRED_MAX_ROWS) bounds them too. PRAGMA table_info is one row a column (a few dozen, fixed).
+    have = {r[1] for r in c.execute(f"PRAGMA table_info({PRED_TABLE})")}
+    for col, typ in SCEN_COLS:
+        if col not in have:
+            c.execute(f"ALTER TABLE {PRED_TABLE} ADD COLUMN {col} {typ}")
     c.execute(f"""CREATE TABLE IF NOT EXISTS {BOOK_TABLE} (
         coin INTEGER NOT NULL, ts INTEGER NOT NULL, close_ts INTEGER NOT NULL, yb INTEGER, ya INTEGER,
         ybs INTEGER, yas INTEGER, PRIMARY KEY (coin, ts)) WITHOUT ROWID""")
@@ -1989,6 +2000,74 @@ def log_pred(c, coin, look, row, direction, final, now):
     return True
 
 
+# ---- the scenarios' live record (2026-12-02): up / sideways / down, logged beside the direction forecasts -------
+# The Up / sideways / down card passed its held-out test (crypto_scenarios.md A), on the same fortnight the
+# direction test read: not independent evidence. So the card's own figures are logged at the same looks, on the
+# forecast's own row, under the same refusals (a complete minute, a settlement window or more before the close),
+# and graded off the same Coinbase candles by the research's definition: with d = 2 x the EWMA one-minute SD at the
+# forecast's minute and r = ln(close h minutes on / level), UP if r >= d, DOWN if r <= -d, else SIDEWAYS. What is
+# logged is what the page SHOWS (at 3 and 5 minutes the moved mass split evenly: only how far was validated), the
+# close horizon counted from the forecast's minute as the research counted it. Scored against the walk's null on
+# the same row, as SQL sums clustered by 15-minute window across coins. A record of forecasts, never of money.
+SCEN_COLS = (("band", "REAL"), ("s3u", "REAL"), ("s3d", "REAL"), ("s5u", "REAL"), ("s5d", "REAL"), ("scu", "REAL"),
+             ("scd", "REAL"), ("sc_h", "INTEGER"), ("ys3", "INTEGER"), ("ys5", "INTEGER"), ("ysc", "INTEGER"))
+SCEN_KEYS = (("3", "s3u", "s3d", "ys3"), ("5", "s5u", "s5d", "ys5"), ("close", "scu", "scd", "ysc"))
+# Every bar a label reads must have ENDED before it is read: the latest is the 5-minute bar of the 60-second look,
+# which starts 180 s after the close and ends at 240 s (Coinbase answers the minute in progress with its price so
+# far). 45 s on top for the candle to be final. The loop's first wake after a close is its +300 s look.
+PRED_GRADE_AFTER_S = 285
+
+
+def scen_null_up(h):
+    """The walk's P(up) = P(down) for a horizon of h minutes (the band is 2 SDs, so h alone sets it)."""
+    return 1 - _phi(2.0 / (VOL_MULT * math.sqrt(h)))
+
+
+def scen_row(direction, close_ts):
+    """The scenario figures the page would show for this forecast, with the close horizon counted from the
+    forecast's own minute: {band, s3u, s3d, s5u, s5d, scu, scd, sc_h}, or None without features."""
+    f = (direction or {}).get("feat") or {}
+    as_of = (direction or {}).get("as_of")
+    if as_of is None or not f.get("sig"):
+        return None
+    by = {x["key"]: x for x in outlook(direction, {"tau_s": close_ts - as_of})["scenarios"]}
+    out = {"band": 2 * f["sig"], "sc_h": None}
+    for key, u, d, _y in SCEN_KEYS:
+        x = by.get(key)
+        out[u], out[d] = (x["up"], x["down"]) if x else (None, None)
+        if x and key == "close":
+            out["sc_h"] = x["h_s"] // 60
+    return out
+
+
+def log_scen(c, coin, look, row, direction, scen, now):
+    """The scenario figures onto the forecast's own row (log_pred wrote it this pass): refused, like the forecast,
+    unless its minute is complete before `now` and the close is a settlement window or more away; written once."""
+    if not scen or not direction or direction.get("as_of") is None:
+        return False
+    if direction["as_of"] > now or row["close_ts"] - now < WINDOW_S:
+        return False
+    cur = c.execute(f"""UPDATE {PRED_TABLE} SET band = ?, s3u = ?, s3d = ?, s5u = ?, s5d = ?, scu = ?, scd = ?, sc_h = ?
+                        WHERE coin = ? AND close_ts = ? AND look_s = ? AND band IS NULL AND graded IS NULL""",
+                    (scen["band"], scen["s3u"], scen["s3d"], scen["s5u"], scen["s5d"], scen["scu"], scen["scd"],
+                     scen["sc_h"], coin, row["close_ts"], look))
+    return cur.rowcount == 1
+
+
+def label_scen(bars, as_of, level, band, sc_h):
+    """The scenario outcomes from the bars after the forecast: 2 up, 1 sideways, 0 down at 3 and 5 minutes and at
+    the window's close (sc_h minutes on); None where the bar is missing or the row carries no band."""
+    out = {}
+    for key, h in (("ys3", 3), ("ys5", 5), ("ysc", sc_h)):
+        b = bars.get(int(as_of + 60 * (h - 1))) if h and band and level else None
+        if not b:
+            out[key] = None
+            continue
+        r = math.log(b[2] / level)
+        out[key] = 2 if r >= band else (0 if r <= -band else 1)
+    return out
+
+
 def _candles_between(coin, t0, t1):
     """Coinbase one-minute candles with start in [t0, t1] (at most 300): {start: (high, low, close)}."""
     sym = COINS[coin]["coinbase"]
@@ -2016,13 +2095,14 @@ def label_pred(bars, as_of, level, low, high, strike, close_ts):
 
 
 def grade_preds(now=None, limit=200):
-    """Grade forecasts whose window has closed: one candle read per coin per pass covering the oldest due
-    rows; a row whose bars never arrive is void after DEAD_S (graded -1, never scored)."""
+    """Grade forecasts whose window has closed AND whose last bar has ended (PRED_GRADE_AFTER_S): one candle
+    read per coin per pass covering the oldest due rows; a row whose bars never arrive is void after DEAD_S
+    (graded -1, never scored)."""
     now = now or time.time()
     with _db_lock, contextlib.closing(_conn()) as c:
         due = [r for r in c.execute(
-            f"""SELECT coin, close_ts, look_s, as_of, level, low, high, strike FROM {PRED_TABLE}
-                WHERE graded IS NULL AND close_ts < ? ORDER BY close_ts LIMIT ?""", (now - 120, limit))]
+            f"""SELECT coin, close_ts, look_s, as_of, level, low, high, strike, band, sc_h FROM {PRED_TABLE}
+                WHERE graded IS NULL AND close_ts < ? ORDER BY close_ts LIMIT ?""", (now - PRED_GRADE_AFTER_S, limit))]
     graded = 0
     for coin in sorted({r[0] for r in due}):
         rs = [r for r in due if r[0] == coin]
@@ -2033,14 +2113,15 @@ def grade_preds(now=None, limit=200):
             errlog.note("CRYPTO-pred-grade", e, path=coin)
             continue
         with _db_lock, contextlib.closing(_conn()) as c, c:
-            for _c, close_ts, look, as_of, level, low, high, strike in rs:
+            for _c, close_ts, look, as_of, level, low, high, strike, band, sc_h in rs:
                 lab = label_pred(bars, as_of, level, low, high, strike, close_ts)
                 if lab["y_fl"] is None and close_ts > now - DEAD_S:
                     continue
-                c.execute(f"""UPDATE {PRED_TABLE} SET y1 = ?, y3 = ?, y5 = ?, y_fl = ?, y_fh = ?, y_tc = ?, graded = ?
-                              WHERE coin = ? AND close_ts = ? AND look_s = ?""",
+                sl = label_scen(bars, as_of, level, band, sc_h)
+                c.execute(f"""UPDATE {PRED_TABLE} SET y1 = ?, y3 = ?, y5 = ?, y_fl = ?, y_fh = ?, y_tc = ?, graded = ?,
+                              ys3 = ?, ys5 = ?, ysc = ? WHERE coin = ? AND close_ts = ? AND look_s = ?""",
                           (lab["y1"], lab["y3"], lab["y5"], lab["y_fl"], lab["y_fh"], lab["y_tc"],
-                           1 if lab["y_fl"] is not None else -1, coin, close_ts, look))
+                           1 if lab["y_fl"] is not None else -1, sl["ys3"], sl["ys5"], sl["ysc"], coin, close_ts, look))
                 graded += 1
     return graded
 
@@ -2198,6 +2279,48 @@ def lean_test(now=None):
         if "no such table" in str(e):
             return {"id": reg["id"], "sealed": True, "counts": {}, "start_ts": reg["window"]["start_ts"]}
         raise
+
+
+def record_scen():
+    """The scenarios' live record, as SQL sums: per horizon the three-class log loss of the page's figures minus
+    the walk's null's on the same row (negative is better), its SE clustered by 15-minute window across coins
+    (the ratio estimator: five coins and four looks of one window are one draw), and what was said against what
+    happened. One row a horizon; the inner GROUP BY is one row a window and never leaves SQLite."""
+    out = {}
+    clip = lambda x: f"MIN(MAX({x}, 0.0001), 0.9999)"                         # noqa: E731
+    for key, u, d, y in SCEN_KEYS:
+        nu = "sc_nu.p" if key == "close" else repr(round(scen_null_up(int(key)), 6))
+        if key == "close":
+            # the walk's null at the close depends on the minutes left: a 14-row table of constants, joined
+            nulls = " UNION ALL ".join(f"SELECT {h} AS h, {round(scen_null_up(h), 6)!r} AS p" for h in range(1, 15))
+            src = f"{PRED_TABLE} JOIN ({nulls}) AS sc_nu ON sc_nu.h = sc_h"
+        else:
+            src = PRED_TABLE
+        ll = lambda pu, pd: (f"(-LN(CASE {y} WHEN 2 THEN {clip(pu)} WHEN 0 THEN {clip(pd)} "      # noqa: E731
+                             f"ELSE {clip(f'1 - ({pu}) - ({pd})')} END))")
+        diff = f"({ll(u, d)} - {ll(nu, nu)})"
+        q = f"""SELECT COUNT(*), SUM(n), SUM(dd), SUM(n * n), SUM(n * dd), SUM(dd * dd), SUM(su), SUM(sd), SUM(yu), SUM(yd)
+                FROM (SELECT COUNT(*) AS n, SUM({diff}) AS dd, SUM({u}) AS su, SUM({d}) AS sd,
+                             SUM({y} = 2) AS yu, SUM({y} = 0) AS yd
+                      FROM {src} WHERE graded = 1 AND {u} IS NOT NULL AND {d} IS NOT NULL AND {y} IS NOT NULL
+                      GROUP BY close_ts)"""
+        try:
+            with contextlib.closing(_conn()) as c:
+                g, n, sd_, snn, snd, sdd, su, sdn, yu, yd = c.execute(q).fetchone()
+        except sqlite3.OperationalError as e:
+            if "no such table" in str(e) or "no such column" in str(e):
+                return {}
+            raise
+        row = {"n": n or 0, "windows": g or 0, "vs": "the page's figures vs the walk's null"}
+        if n:
+            m = sd_ / n
+            se = math.sqrt(g / (g - 1.0) * max(0.0, sdd - 2 * m * snd + m * m * snn)) / n if g > 1 else None
+            row.update(diff_nats=round(m, 5), se=round(se, 5) if se else None,
+                       better=bool(se and m < -2 * se), worse=bool(se and m > 2 * se),
+                       said=[round(su / n, 4), round(1 - (su + sdn) / n, 4), round(sdn / n, 4)],
+                       happened=[round(yu / n, 4), round(1 - (yu + yd) / n, 4), round(yd / n, 4)])
+        out[key] = row
+    return out
 
 
 def m15_ticker(series, close_ts):

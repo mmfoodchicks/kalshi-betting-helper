@@ -91,3 +91,25 @@ The **Up, sideways or down** card shows the scenarios above, each labelled "vali
 The final-reversal and target-crossing figures keep their own card. Each is labelled validated (the challenger)
 or random walk, unvalidated. A "meaningful" new low (2 one-minute SDs past the old low) sits beside the
 any-size figure, because a cent-past-the-low new low is not a reversal.
+
+## Live record (added 2026-12-02)
+
+The scenario verdict shares its held-out fortnight with the direction test, so the card's figures are now logged
+live, before each outcome (`crypto_terminal.scen_row`, `log_scen`, `label_scen`, `record_scen`; guards SC1-SC6 in
+`tests/guards_auto_crypto_lean.py`).
+
+- **What is logged.** The figures the page shows, at the 15-minute looks (600, 300, 120 and 60 s before the close),
+  on the direction forecast's own `cx_preds` row. No row is added, so the forecasts' cap of 300,000 rows bounds
+  them. At 3 and 5 minutes the moved mass is split evenly, as on the page.
+- **Refusals.** The forecast's own: a complete minute, and 60 s or more before the close.
+- **Outcome.** Section A's definition, off Coinbase one-minute candles: with d = the logged 2-SD band and
+  r = ln(close h minutes on / level), up if r >= d, down if r <= -d, else sideways.
+- **Record.** Per horizon, the three-class log loss of the page's figures minus the walk's null's on the same row,
+  with the SE clustered by 15-minute window across coins, and what was said against what happened. SQL sums only.
+  It sits with the forecasts on the tab, apart from any money record.
+- **The close horizon** is counted from the forecast's complete minute, as the research counted it. The page's own
+  card counts from the clock and can read one minute shorter (597 s left shows the 9-minute figures). Not changed
+  here.
+- **Grading waits for complete bars.** A forecast is graded 285 s or more after its close. The 60-second look's
+  5-minute bar ends 240 s after the close, and Coinbase answers a minute in progress with its price so far. The
+  old 120 s was safe only because the loop's first wake after a close is 300 s later.
