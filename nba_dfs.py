@@ -102,8 +102,8 @@ OBJECTIVES = ("mean", "median", "floor", "ceiling", "value")
 # One lineup's search stops here and keeps the best lineup found (labelled "not proven optimal"). Measured on
 # the 2026-12-02 nine-game main slate (318 players, 275 healthy) with synthetic projections: a proven optimum in
 # well under a second (guards). The server is one core; a portfolio has its own total budget.
-SOLVE_TIME_S = 6.0
-PORTFOLIO_TIME_S = 25.0
+SOLVE_TIME_S = 4.0
+PORTFOLIO_TIME_S = 12.0
 MAX_SERVER_LINEUPS = 20        # the server's web worker builds up to this many; more is the PC's work
 _EPS = 1e-9
 
