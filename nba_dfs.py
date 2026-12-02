@@ -549,7 +549,7 @@ def _clean_proj(x):
         f["median"] = _num(fp.get("p50"))
     mins = x.get("minutes") if isinstance(x.get("minutes"), dict) else {}
     m = {k: _num(mins.get(k)) for k in ("mean", "p10", "p50", "p90", "p_play")}
-    flags = [str(v)[:60] for v in (x.get("flags") or []) if v is not None][:12] if isinstance(
+    flags = [str(v)[:60] for v in (x.get("flags") or []) if v is not None][:24] if isinstance(
         x.get("flags"), (list, tuple)) else []
     stats = {str(k)[:24]: _num(v) for k, v in (x.get("stats") or {}).items()} if isinstance(
         x.get("stats"), dict) else {}
@@ -645,8 +645,7 @@ def join_projections(slate, out):
     except (AttributeError, IndexError, TypeError, ValueError, OverflowError) as e:
         errlog.note("NBADFS-worlds", e)
         worlds, n_worlds = None, 0
-    meta = out.get("meta") if isinstance(out.get("meta"), dict) else {}
-    meta = {str(k)[:32]: v for k, v in list(meta.items())[:20] if isinstance(v, (str, int, float, bool)) or v is None}
+    meta = _clean_meta(out.get("meta"))
     n_pool = len(slate["players"])
     return {"available": bool(got), "why": None if got else "the projection model matched no player in this file",
             "players": got, "statuses": statuses, "worlds": worlds, "n_worlds": n_worlds, "meta": meta,
@@ -661,6 +660,31 @@ def join_projections(slate, out):
 # = a mean under 10 minutes, returning = 3+ games missed. Its minutes_fill_far is about the TEAM's 240-minute fill,
 # not his role, and is not one.
 _ROLE_FLAGS = ("dnp_risk", "low_minutes", "returning")
+
+
+def _clean_meta(m):
+    """The projection's meta for the card: its scalars, plus nba_dfs_proj's validation verdict (label, detail and the
+    caveats the card prints beside the label), its notes (no simulation store yet, a store older than the board) and
+    its store's build time -- each bounded, nothing else nested."""
+    if not isinstance(m, dict):
+        return {}
+    out = {str(k)[:32]: v for k, v in list(m.items())[:40] if isinstance(v, (str, int, float, bool)) or v is None}
+
+    def strs(xs, n, w):
+        return [str(x)[:w] for x in xs if isinstance(x, (str, int, float))][:n] if isinstance(xs, (list, tuple)) else []
+    v = m.get("validation")
+    if isinstance(v, dict):
+        out["validation"] = {"label": str(v.get("label") or "unproven")[:40], "detail": str(v.get("detail") or "")[:600],
+                             "caveats": strs(v.get("caveats"), 12, 400)}
+    elif isinstance(v, str):
+        out["validation"] = {"label": v[:40], "detail": "", "caveats": []}
+    if m.get("notes"):
+        out["notes"] = strs(m.get("notes"), 8, 400)
+    st = m.get("store")
+    if isinstance(st, dict):
+        out["store"] = {k: st.get(k) for k in ("built_ts", "age_s", "n_worlds", "inputs_current")
+                        if isinstance(st.get(k), (int, float, bool)) or st.get(k) is None}
+    return out
 
 
 def uncertain_rotation(proj):

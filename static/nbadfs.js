@@ -31,6 +31,20 @@ function _ndEsc(x) {
 function _ndNum(v, d) { return v == null || !isFinite(v) ? "–" : Number(v).toFixed(d == null ? 1 : d); }
 function _ndMoney(v) { return v == null || !isFinite(v) ? "–" : "$" + Number(v).toLocaleString("en-US"); }
 // An epoch in the owner's time (Mountain).
+// The projection model's own verdict (nba_dfs_proj's pre-registered backtest) with every caveat it states, and
+// its notes (no simulation store yet; a store older than the board's latest injury read) -- printed, never folded.
+function _ndValidation(pm) {
+  const v = pm.validation;
+  let h = "";
+  if (v) {
+    const cav = (v.caveats || []).map(_ndEsc);
+    h += `<div class="small nd-valid">Projection model: <b>${_ndEsc(v.label)}</b> (its pre-registered backtest's verdict)${cav.length ? ` · caveats: ${cav.join(" · ")}` : ""}</div>`;
+    if (v.detail) h += `<details class="small nd-muted"><summary>what the backtest found</summary>${_ndEsc(v.detail)}</details>`;
+  }
+  if (pm.notes && pm.notes.length) h += `<p class="small nd-muted">${pm.notes.map(_ndEsc).join(" · ")}</p>`;
+  return h;
+}
+
 function _ndMT(ts) {
   if (!ts) return "–";
   return new Date(ts * 1000).toLocaleString("en-US", { timeZone: "America/Denver", weekday: "short", hour: "numeric",
@@ -292,7 +306,10 @@ function _ndDraw(el) {
       h += `<p class="nd-warn">Projections unavailable: ${_ndEsc(pj.why || "no projection model answered")}. The pool, DraftKings' rules, hand-built lineups and the export work; nothing is built from DraftKings' historical average.</p>`;
     } else {
       const c = pj.counts || {};
-      h += `<div class="small nd-head">Projections: ${c.projected} of ${c.pool} players${c.no_projection ? ` (${c.no_projection} without one are never built)` : ""}${c.outside_file_ignored ? ` · ${c.outside_file_ignored} projected players outside this file ignored` : ""}${pj.n_worlds ? ` · ${pj.n_worlds.toLocaleString()} simulated worlds` : ""}${pj.meta && pj.meta.generated_at ? ` · updated ${_ndEsc(pj.meta.generated_at)}` : ""}</div>`;
+      const pm = pj.meta || {};
+      const st = pm.store || {};
+      h += `<div class="small nd-head">Projections: ${c.projected} of ${c.pool} players${c.no_projection ? ` (${c.no_projection} without one are never built)` : ""}${c.outside_file_ignored ? ` · ${c.outside_file_ignored} projected players outside this file ignored` : ""}${pj.n_worlds ? ` · ${pj.n_worlds.toLocaleString()} simulated worlds` : ""}${st.built_ts ? ` · simulated ${_ndMT(st.built_ts)}` : ""}</div>`;
+      h += _ndValidation(pm);
     }
     if (s.notes && s.notes.length) h += `<p class="small nd-muted">${s.notes.map(_ndEsc).join(" · ")}</p>`;
     h += _ndSettingsForm(pj.available, s);

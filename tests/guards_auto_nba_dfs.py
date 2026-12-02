@@ -38,9 +38,14 @@ What each group proves:
     process, a second told "busy" (429) at once; on the server a projection is only READ (a build() that cannot
     promise read-only is refused, never called) and its worlds are kept to WORLDS_SERVER_MAX a player as float32
     COPIES, measured; every route is behind the dfs tier.
+  * THE REAL PROJECTION (nba_dfs_proj, merged): load_projections runs against the module's REAL build() -- its
+    read-only web path on a fixture store built by its own precompute over the projection audit's synthetic
+    league -- and the core reads that shape: ids, worlds with None rows, the canonical status records and the
+    gate, the flags, the validation verdict and its caveats on the card, the server's worlds cap, a built lineup.
 
 Hermetic: no network (DraftKings' files are committed fixtures, research/data/fixtures/nba_dfs, their sources in
-its manifest.json); nba_dfs_proj is stubbed. Every check that depends on the clock (a status read's age, a game's
+its manifest.json); nba_dfs_proj is stubbed everywhere but THE REAL PROJECTION, which builds its store in a temporary
+boardshare directory from the synthetic league of tests/guards_auto_nba_projection.py. Every check that depends on the clock (a status read's age, a game's
 start) passes its own `now`, or uses a slate dated 2099, so no result changes with the day the guard runs.
 
     python3 tests/guards_auto_nba_dfs.py       # exits 1 on any failed check
@@ -1453,6 +1458,169 @@ def _server_read_checks(ck, N):
        n_srv == 2000 and n_pc == 10000 and b_srv > 60 and k_srv < 4 and k_pc < 14, str((b_srv, k_srv, b_pc, k_pc)))
 
 
+# ---- THE REAL PROJECTION (nba_dfs_proj's read-only web path on a fixture store) -----------------------------------
+def _proj_fixture_csv(N, G):
+    """A DraftKings-shaped classic file for the projection audit's synthetic league (DDD @ AAA, CCC @ BBB on its
+    date, 2024-11-16; six men a team, every position) plus a debut the board does not carry."""
+    head = "Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame,Status\n"
+    gi = {"AAA": "DDD@AAA 11/16/2024 07:00PM ET", "DDD": "DDD@AAA 11/16/2024 07:00PM ET",
+          "BBB": "CCC@BBB 11/16/2024 07:30PM ET", "CCC": "CCC@BBB 11/16/2024 07:30PM ET"}
+    order = ("PG", "SG", "SF", "PF", "C", "F", "G", "UTIL")
+    classes = [("PG",), ("SG",), ("SF",), ("PF",), ("C",), ("PG", "SG")]
+    lines, k = [head], 0
+    for i, team in enumerate(("AAA", "BBB", "CCC", "DDD")):
+        for j in range(6):
+            pid, uid = 1000 + 10 * i + j, 70000 + k
+            k += 1
+            rp = "/".join(x for x in order if x in _slots_of(N, classes[j]))
+            lines.append(f"{'/'.join(classes[j])},{G._nm(pid)} ({uid}),{G._nm(pid)},{uid},{rp},{4000 + 500 * (5 - j)},"
+                         f"{gi[team]},{team},20.0,\n")
+    lines.append(f"C,Nobody Atall (79999),Nobody Atall,79999,C/UTIL,3000,{gi['AAA']},AAA,0,\n")
+    return "".join(lines)
+
+
+def _real_proj_checks(ck, N):
+    import array
+    import copy
+    import inspect
+    import shutil
+    import tempfile
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import app as A
+    import boardshare
+    import matchups
+    import nba_dfs_proj as X
+    import nba_matchup as NM
+    import guards_auto_nba_projection as G
+    saved = (NM._PARAMS, boardshare._DIR, N.WORLDS_SERVER_MAX, os.environ.pop("VIGIL_PC_WORKER", None), A._SIM_TOKEN)
+    saved_fns = (X.simulate, NM.load_book, NM.dfs_projections, X.build)
+    tmp = tempfile.mkdtemp(prefix="nbadfs_core_guard_")
+    boom, seen = [], {}
+    try:
+        P = G._params()
+        NM._PARAMS = P
+        boardshare._DIR = os.path.join(tmp, "boards")
+        now = time.time()
+        state, entries = G._state(P), G._league()
+        st = {1000: G._st("out", "Out", "AAA", now - 60), 1003: G._st("doubtful", "Doubtful", "AAA", now - 60)}
+        b = NM.board(G.DATE, games=G._games(now), statuses=st, state=state, with_market=False, min_minutes=18.0)
+        matchups.publish("nba", G.DATE, b)
+        pre = X.precompute(G.DATE, n_worlds=300, state=state, entries=entries, now=now)
+        text = _proj_fixture_csv(N, G)
+        slate = N.parse_csv(text)
+        real_build = X.build
+
+        def _no(*a, **k):
+            boom.append(1)
+            raise AssertionError("the web path simulated or loaded the book")
+
+        def spy(*a, **kw):
+            seen.update(args=len(a), kw=sorted(kw), date=kw.get("game_date"), simulate=kw.get("simulate"))
+            seen["out"] = real_build(*a, **kw)
+            return seen["out"]
+        spy.__signature__ = inspect.signature(real_build)
+        X.simulate, NM.load_book, NM.dfs_projections, X.build = _no, _no, _no, spy
+        N.WORLDS_SERVER_MAX = 250                      # under the store's 300, so the server's cap bites
+        N._PROJ_CACHE.clear()
+        J = N.load_projections(slate)                  # no builder given: the module itself, as the routes call it
+        A._SIM_TOKEN = "guard-token"
+        rs = A.app.test_client().post("/api/nba/dfs/slate", json={"csv": text}, headers={"X-Sim-Token": "guard-token"})
+        X.simulate, NM.load_book, NM.dfs_projections, X.build = saved_fns
+        out = seen.get("out") or {}
+        rows = out.get("players") or []
+        W = out.get("worlds") or []
+        pid_of = {p["id"]: p["pid"] for p in slate["players"]}
+        by_name = {p["name"]: p["pid"] for p in slate["players"]}
+        proj_rows = [(j, r) for j, r in enumerate(rows) if r.get("fp")]
+        ids_ok = bool(proj_rows) and all(pid_of.get(str(r["dk_id"])) in J["players"] for _j, r in proj_rows)
+        # by name + team alone: the same answer with every upload id stripped
+        bare = copy.deepcopy(out)
+        for r in bare["players"]:
+            r["dk_id"], r["cpt_id"] = None, None
+        Jn = N.join_projections(slate, bare)
+        names_ok = (set(Jn["players"]) == set(J["players"])
+                    and all(Jn["players"][k]["fp"] == J["players"][k]["fp"] for k in J["players"]))
+        # worlds: the store's None rows (OUT, the debut) have none, every projected man the store holds has the
+        # store's first 250 as float32; one projected man's worlds removed (the shape of a man the store lacks,
+        # projected off the canonical record) leaves him without and the rest with theirs
+        ws = J["worlds"] or {}
+        none_rows = [j for j, w in enumerate(W) if w is None]
+        w_ok = (none_rows and J["n_worlds"] == 250 and J["worlds_given"] == pre.get("n_worlds", 300)
+                and all(isinstance(ws[pid_of[str(r["dk_id"])]], array.array)
+                        and ws[pid_of[str(r["dk_id"])]] == array.array("f", W[j][:250])
+                        for j, r in proj_rows if W[j] is not None)
+                and all(pid_of[str(rows[j]["dk_id"])] not in ws for j in none_rows))
+        holed = copy.deepcopy(out)
+        hj = proj_rows[0][0]
+        holed["worlds"][hj] = None
+        Jh = N.join_projections(slate, holed)
+        w_ok = w_ok and pid_of[str(rows[hj]["dk_id"])] not in Jh["worlds"] and len(Jh["worlds"]) == len(ws) - 1
+        # the canonical status records pass through unchanged, and the gate reads them
+        st_ok = all(J["statuses"][pid_of[str(r["dk_id"])]] == {k: r["status"][k] for k in N._REC_KEYS
+                                                                if k in r["status"]} for r in rows
+                    if isinstance(r.get("status"), dict) and str(r.get("dk_id")) in pid_of)
+        gates = N.gate_pool(slate, J)
+        g_out, g_dbt = gates[by_name[G._nm(1000)]], gates[by_name[G._nm(1003)]]
+        g_ok = gates[by_name[G._nm(1001)]]
+        gate_ok = (g_out["decision"] == "blocked" and g_dbt["decision"] == "confirm" and g_ok["decision"] == "ok"
+                   and g_ok["read_ts"] == rows[[r["name"] for r in rows].index(G._nm(1001))]["status"]["read_ts"])
+        # the flags, as the module wrote them; minutes_fill_far is the team's fill, never a role doubt
+        fl_ok = all(J["players"][pid_of[str(r["dk_id"])]]["flags"] == [str(f) for f in r["flags"]][:24]
+                    for _j, r in proj_rows)
+        fill_far = [r for _j, r in proj_rows if "minutes_fill_far" in r["flags"]]
+        def role(r):
+            """The rule as stated (uncertain_rotation's docstring), read off the module's own row."""
+            m = r.get("minutes") or {}
+            pp, p10 = m.get("p_play"), m.get("p10")
+            p50 = m.get("p50") if m.get("p50") is not None else m.get("mean")
+            return bool({"dnp_risk", "low_minutes", "returning"} & set(r["flags"])
+                        or (pp is not None and pp < 0.8)
+                        or (p10 is not None and p50 is not None and p50 >= 8 and p10 <= 0.5 * p50))
+        role_ok = (not N.uncertain_rotation({"flags": ["minutes_fill_far"], "minutes": {}})
+                   and N.uncertain_rotation({"flags": ["dnp_risk"], "minutes": {}})
+                   and all(N.uncertain_rotation(J["players"][pid_of[str(r["dk_id"])]]) == role(r)
+                           for _j, r in proj_rows))
+        # the validation verdict and its caveats reach the card
+        val = (out.get("meta") or {}).get("validation") or {}
+        withcav = copy.deepcopy(out)
+        withcav["meta"]["validation"] = dict(val, caveats=["the fill is measured to mis-deal a short-handed team",
+                                                           "<b>escaped</b>"])
+        Jc = N.join_projections(slate, withcav)
+        js = _read(_ROOT, "static", "nbadfs.js")
+        jv = (rs.get_json() or {}).get("projections", {}).get("meta", {}).get("validation") or {}
+        val_ok = (J["meta"]["validation"]["label"] == val.get("label") and jv.get("label") == val.get("label")
+                  and J["meta"]["validation"]["caveats"] == list(val.get("caveats") or [])
+                  and Jc["meta"]["validation"]["caveats"] == withcav["meta"]["validation"]["caveats"]
+                  and "_ndValidation(pm)" in js and "v.caveats" in js and "cav.join" in js)
+        lu = N.build(slate, J, {"n": 1})
+        sim = (lu["lineups"] or [{}])[0].get("simulated") or {}
+        detail = {"date": seen.get("date"), "simulate": seen.get("simulate"), "boom": boom, "ids": ids_ok,
+                  "names": names_ok, "worlds": w_ok, "none_rows": len(none_rows), "statuses": st_ok, "gate": gate_ok,
+                  "flags": fl_ok, "fill_far": len(fill_far), "role": role_ok, "validation": val_ok,
+                  "label": val.get("label"), "lineup": bool(lu["lineups"]), "sim_n": sim.get("n_worlds"),
+                  "route": rs.status_code}
+        ck("ND PJ1: the core on the REAL nba_dfs_proj.build (its read-only web path; a fixture store from its own "
+           "precompute): called with the owner's Mountain-time board date and simulate=False, nothing simulated and no "
+           "book loaded; every projected row joins by its upload id AND by name + team alone; the store's worlds are "
+           "kept as float32 copies under the server's cap (250 here, of 300), None rows (OUT, the debut, a man the "
+           "store lacks) have none and the rest keep theirs; the canonical status records pass through unchanged and "
+           "the gate reads them (Out blocked, Doubtful waits for a confirmation, a fresh read is ok with its read "
+           "time); the module's flags pass through and minutes_fill_far is never a role doubt; the validation label "
+           "and its caveats reach the slate route and the card; a lineup builds with its simulated spread",
+           seen.get("date") == G.DATE == "2024-11-16" and seen.get("simulate") is False and not boom and ids_ok
+           and names_ok and w_ok and st_ok and gate_ok and fl_ok and role_ok and val_ok and J["available"]
+           and lu["lineups"] and sim.get("n_worlds") == 250 and sim.get("label") == "simulated" and rs.status_code == 200,
+           str(detail)[:900])
+    finally:
+        X.simulate, NM.load_book, NM.dfs_projections, X.build = saved_fns
+        NM._PARAMS, boardshare._DIR, N.WORLDS_SERVER_MAX = saved[0], saved[1], saved[2]
+        if saved[3] is not None:
+            os.environ["VIGIL_PC_WORKER"] = saved[3]
+        A._SIM_TOKEN = saved[4]
+        N._PROJ_CACHE.clear()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def run(ck):
     import nba_dfs as N
     _guarded(ck, "rules", _rules_checks, ck, N)
@@ -1468,6 +1636,7 @@ def run(ck):
     _guarded(ck, "dominance conditions", _dominance_checks, ck, N)
     _guarded(ck, "the server's limits", _limit_checks, ck, N)
     _guarded(ck, "server reads", _server_read_checks, ck, N)
+    _guarded(ck, "the real projection", _real_proj_checks, ck, N)
 
 
 if __name__ == "__main__":
