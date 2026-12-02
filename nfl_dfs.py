@@ -247,7 +247,10 @@ _PICK_SHAPE = {"QB": 1, "RB": 3, "WR": 4, "TE": 1, "DST": 1}   # _lineup_ok and 
 # maximum, a minimum salary) and `port` (dfs_portfolio.Port: exposure, team and overlap caps) are the owner's
 # restrictions for the same build (2026-11-26), None when he set none -- a pick that names nobody can still
 # carry them.
-Pick = collections.namedtuple("Pick", "exclude force captain rules port", defaults=(None, None))
+# `prefs` (2026-12-02): the resolved defense / kicker preferences (dfs_portfolio.prefs_resolve) -- the names it left
+# out are inside `exclude` already (the builders read one set), listed again under prefs["drop"] so the
+# unrestricted comparison can put exactly those back.
+Pick = collections.namedtuple("Pick", "exclude force captain rules port prefs", defaults=(None, None, None))
 
 
 # The owner's roster rules as the classic search reads them (_build_one, _lineup_ok); the stack and a required
@@ -317,6 +320,9 @@ def pick_parse(raw):
     if len(out["exclude"]) + len(out["force"]) + (1 if out["captain"] else 0) > _PK_MAX:
         raise ValueError(f"a pick names at most {_PK_MAX} players")
     rules, port = dfs_portfolio.parse_rules(raw.get("rules")), dfs_portfolio.parse_port(raw.get("portfolio"))
+    prefs = dfs_portfolio.parse_prefs(raw.get("prefs"))
+    if prefs:
+        out["prefs"] = prefs
     if rules:
         out["rules"] = rules
     if port:
@@ -331,7 +337,7 @@ def pick_parse(raw):
             out["mode"] = dfs_eligibility.mode_of(mode)
         except ValueError as e:
             raise ValueError(f"pick.mode: {e}")
-    if not (out["exclude"] or out["force"] or out["captain"] or rules or port or out.get("mode")):
+    if not (out["exclude"] or out["force"] or out["captain"] or rules or port or prefs or out.get("mode")):
         return None
     return out
 
@@ -351,8 +357,135 @@ def pick_dump(pp):
         if po.get("players"):
             po["players"] = [{"name": n, "team": t, "id": i, "max_pct": c} for n, t, i, c in po["players"]]
         out["portfolio"] = po
+    if pp.get("prefs"):
+        out["prefs"] = dict(pp["prefs"])
     if pp.get("mode"):
         out["mode"] = pp["mode"]
+    return out
+
+
+def _pk_cap(pk):
+    """The salary the searches may spend under the owner's range: the cap, or his maximum when lower. The
+    minimum is a rule (OptRules); the maximum is a cap, so every fill, polish and kick reads it without a
+    second code path. Display keeps DraftKings' $50,000."""
+    rl = getattr(pk, "rules", None) if pk else None
+    return min(CAP, rl.max_salary) if (rl and rl.max_salary) else CAP
+
+
+def _lineup_fig(lu):
+    """A classic lineup's figures for the preference report: projection, salary, and the defense / kicker in it."""
+    return {"proj": round(sum(p["proj"] for p in lu), 1), "salary": int(sum(p["salary"] for p in lu)),
+            "defense_kicker": sorted(p["name"] for p in lu if p["pos"] in ("DST", "K")),
+            "players": [f"{p['pos']} {p['name']}" for p in sorted(lu, key=lambda x: (x["pos"], -x["proj"]))]}
+
+
+def _sd_fig(build):
+    cap_p, picked, sal = build
+    return {"proj": round(CPT_MULT * cap_p["proj"] + sum(q["proj"] for q in picked), 1), "salary": int(sal),
+            "defense_kicker": sorted(p["name"] for p in [cap_p] + list(picked) if p["pos"] in ("DST", "K")),
+            "players": [f"CPT {cap_p['pos']} {cap_p['name']}"] + [f"{q['pos']} {q['name']}" for q in picked]}
+
+
+def _prefs_report(pf, unrestricted, preferred):
+    """The cost of the owner's defense / kicker preferences, in the sheet's own terms: the best lineup WITHOUT
+    them (every other pick, rule and cap kept) beside the preferred one. `cost_proj` is the unrestricted
+    projection less the preferred one -- zero when the preference was free, never negative (the preferred pool is
+    a subset of the unrestricted one and the search is the same, so a negative figure would be search noise and
+    is shown as it came). Display only."""
+    if not pf:
+        return None
+    out = {"text": list(pf["text"]), "left_out": sorted(pf["drop"]),
+           "basis": ("the unrestricted lineup is the search's best with your defense and kicker preferences "
+                     "removed and every other pick, rule and cap kept; the preferred lineup is the headline one")}
+    if unrestricted is not None:
+        out["unrestricted"] = unrestricted
+    if preferred is not None:
+        out["preferred"] = preferred
+    if unrestricted and preferred:
+        out["cost_proj"] = round(unrestricted["proj"] - preferred["proj"], 1)
+        out["cost_salary"] = int(unrestricted["salary"] - preferred["salary"])
+    return out
+
+
+def pref_shares(board):
+    """{name: percent} for every defense and kicker of an AUTOMATIC tournament board: the share of the simulated
+    worlds whose exact best lineup (every player, the board's first solve) holds him. A classic board's
+    `opt_pct`; a showdown board's captain share plus its flex share (disjoint: one man is one or the other).
+    This is the figure the "only where the model strongly supports it" preference reads. {} without a board."""
+    out = {}
+    for p in (board or {}).get("players") or []:
+        if p.get("pos") not in ("DST", "K"):
+            continue
+        v = p["opt_pct"] if "opt_pct" in p else (p.get("opt_cpt_pct") or 0) + (p.get("opt_flex_pct") or 0)
+        out[p["name"]] = round(float(v), 4)
+    return out
+
+
+_CMP_FIG = ("proj", "salary", "win_pct", "top1_pct", "top01_pct", "ev", "cash_pct", "money_pct", "opt_pct",
+            "expected_copies")
+_CMP_LISTS = ("top_win", "top_ev", "top_top1", "top_money")
+
+
+def _board_nodes(b):
+    """{contest id: {list name: rows}} for either board kind (a classic board keeps its lists per contest, a
+    showdown board at the top level beside its one contest)."""
+    if not b:
+        return {}
+    if b.get("results"):
+        return {str(c): n for c, n in b["results"].items()}
+    cid = str(((b.get("contest") or {}).get("id")))
+    pf = b.get("portfolio")
+    entries = []
+    if isinstance(pf, dict):
+        sizes = [v for v in pf.values() if isinstance(v, dict) and v.get("entries")]
+        entries = (sizes[-1]["entries"] if sizes else pf.get("entries") or [])
+    node = {k: b.get(k) for k in _CMP_LISTS}
+    node["portfolio"] = {"entries": entries}
+    return {cid: node}
+
+
+def _row_fig(row):
+    fig = {k: row.get(k) for k in _CMP_FIG if row.get(k) is not None}
+    fig["defense_kicker"] = sorted(p["name"] for p in row.get("lineup") or [] if p.get("pos") in ("DST", "K"))
+    return fig
+
+
+def prefs_compare(art, plain):
+    """The cost of the owner's defense / kicker preferences on a TOURNAMENT board: the picked board's best rows
+    (the top of each list the tab shows) beside the AUTOMATIC board's for the same slate, which has no
+    preference. Two separate builds: where both read the PC's worlds cache at the same world count they share
+    their games, and where they do not, the figures differ by sampling noise too -- the board says which count
+    each ran at. The figures are the boards' own, in-sample, and the plain board also searches without the
+    owner's other rules, so the delta is the whole of the owner's picks, not the preferences alone. Plain data;
+    {"available": False, "why": ...} when there is nothing to compare against."""
+    if not plain or not art:
+        return {"available": False, "why": "no automatic board for this slate to read the unrestricted figures from; "
+                                           "the next picked build carries them once one is built"}
+    a_nodes, p_nodes = _board_nodes(art), _board_nodes(plain)
+    out = {"available": True, "plain_built_ts": plain.get("built_ts"), "plain_sims": plain.get("sims"),
+           "picked_sims": art.get("sims"),
+           "basis": ("the automatic board's top rows against this board's, two separate builds; the delta is the "
+                     "cost of ALL your picks and rules, not the defense and kicker preferences alone"),
+           "contests": {}}
+    for cid, an in a_nodes.items():
+        pn = p_nodes.get(cid)
+        if not pn:
+            continue
+        lists = {}
+        for k in _CMP_LISTS:
+            ar, pr = (an.get(k) or [None])[0], (pn.get(k) or [None])[0]
+            if not ar or not pr:
+                continue
+            fa, fp = _row_fig(ar), _row_fig(pr)
+            lists[k] = {"unrestricted": fp, "preferred": fa,
+                        "delta": {f: round(fa[f] - fp[f], 4) for f in _CMP_FIG if f in fa and f in fp}}
+
+        def share(node):
+            rows = (node.get("portfolio") or {}).get("entries") or []
+            held = lambda r: any(p.get("pos") in ("DST", "K") for p in r.get("lineup") or [])
+            return {"entries": len(rows), "with_defense_or_kicker": sum(1 for r in rows if held(r))}
+        lists["portfolio"] = {"unrestricted": share(pn), "preferred": share(an)}
+        out["contests"][cid] = lists
     return out
 
 
@@ -515,7 +648,17 @@ def _pk_rules_showdown(rules, port, fo, live, info, team_of, csal, captain):
     return None
 
 
-def pick_resolve(pp, rows, mode, cap=CAP, stack=True, board=False):
+_CLASS_WORD_OF = {"DST": "defense", "K": "kicker"}
+
+
+def _pk_prefs(res):
+    """Pick.prefs from prefs_resolve's result: None when the preferences moved nothing."""
+    if not res or not (res["text"] or res["drop"]):
+        return None
+    return dict(res, drop=frozenset(res["drop"]))
+
+
+def pick_resolve(pp, rows, mode, cap=CAP, stack=True, board=False, queued=False):
     """(Pick, None) or (None, why): a parsed pick resolved to this slate's raw
     DraftKings names and checked by arithmetic alone -- the names, DraftKings'
     status, the roster shape, a defense facing a forced offense, a forced
@@ -524,6 +667,10 @@ def pick_resolve(pp, rows, mode, cap=CAP, stack=True, board=False):
     `board` reads the tournament board's defense rule (dfs_tourney
     .classic_allowed: no defense facing our quarterback or backs) instead of
     the sheet's (_lineup_ok: none facing anyone we roster).
+
+    `queued` is the check made when a Build is queued: the defense / kicker preference "only where the model
+    strongly supports it" reads the automatic board's shares, which the PC attaches when it builds, so the queue
+    accepts it and the build refuses it (naming the rule) if no automatic board was there to read.
 
     A pass is not a promise: the build can still drop a forced man Sleeper
     does not project or the depth chart rules out (it reads Sleeper; this
@@ -584,6 +731,30 @@ def pick_resolve(pp, rows, mode, cap=CAP, stack=True, board=False):
     for nm in sorted(fo):
         if not _playable(info[nm]):
             return None, f"DraftKings lists {nm} {(info[nm].get('status') or '').upper()}: a lineup holding him is dead"
+    prefs_res = None
+    if pp.get("prefs"):
+        def _cls(r):
+            p_ = (r.get("pos") or "").upper().split("/")[0]
+            return "RB" if p_ == "FB" else p_
+        pool_meta = [(nm, _cls(r), int(float(r["salary"]))) for nm, r in info.items() if _playable(r)]
+        prefs_res, why = dfs_portfolio.prefs_resolve(pp["prefs"], pool_meta, mode, board=board, queued=queued)
+        if why:
+            return None, why
+        stuck = sorted(fo & prefs_res["drop"])
+        if stuck:
+            return None, (f"{stuck[0]} is forced into every lineup, but your preference leaves out "
+                          f"{_CLASS_WORD_OF.get(_cls(info[stuck[0]]), 'his position')}s: take one of the two back")
+        stuck = sorted(nm for nm in fo if _cls(info[nm]) in prefs_res["class_pct"])
+        if stuck:
+            return None, (f"{stuck[0]} is forced into every lineup, so your cap of "
+                          f"{prefs_res['class_pct'][_cls(info[stuck[0]])]}% of the entries holding a "
+                          f"{_CLASS_WORD_OF[_cls(info[stuck[0]])]} cannot hold: take one of the two back")
+        prefs_res["drop"] = prefs_res["drop"] - ex       # only what the preference alone left out; his own excludes stay his
+        ex = ex | prefs_res["drop"]
+        if prefs_res["class_pct"]:
+            port = (port or dfs_portfolio.Port(None, {}, None, None))._replace(class_pct=dict(prefs_res["class_pct"]))
+    ecap = min(cap, rules.max_salary) if (rules and rules.max_salary) else cap
+    over_what = f"your ${rules.max_salary:,} maximum" if ecap < cap else f"the ${cap:,} cap"
 
     def pos_of(nm):
         p = (info[nm].get("pos") or "").upper().split("/")[0]
@@ -619,13 +790,13 @@ def pick_resolve(pp, rows, mode, cap=CAP, stack=True, board=False):
             best = cost if best is None else min(best, cost)
         if best is None:
             return None, "not enough players left to fill a showdown lineup around your picks"
-        if best > cap:
+        if best > ecap:
             return None, (f"your picks cost ${best:,} with the open slots filled as cheaply as this slate allows, "
-                          f"over the ${cap:,} cap")
+                          f"over {over_what}")
         why = _pk_rules_showdown(rules, port, fo, live, info, team_of, csal, captain)
         if why:
             return None, why
-        return Pick(frozenset(ex), frozenset(fo), captain, rules, port), None
+        return Pick(frozenset(ex), frozenset(fo), captain, rules, port, _pk_prefs(prefs_res)), None
     counts = collections.Counter(pos_of(nm) for nm in fo)
     for p, k in counts.items():
         if p not in _PICK_SHAPE:
@@ -661,13 +832,13 @@ def pick_resolve(pp, rows, mode, cap=CAP, stack=True, board=False):
     if fill is None:
         return None, "not enough players left to fill a classic lineup around your picks"
     cost = sum(int(float(info[nm]["salary"])) for nm in fo) + fill
-    if cost > cap:
+    if cost > ecap:
         return None, (f"your picks cost ${cost:,} with the open slots filled as cheaply as this slate allows, "
-                      f"over the ${cap:,} cap")
+                      f"over {over_what}")
     why = _pk_rules_classic(rules, port, fo, live, info, pos_of, team_of, open_slots, board, stack)
     if why:
         return None, why
-    return Pick(frozenset(ex), frozenset(fo), None, rules, port), None
+    return Pick(frozenset(ex), frozenset(fo), None, rules, port, _pk_prefs(prefs_res)), None
 
 
 def _pk_restore(pk, kept, dx, pre_gate, waived):
@@ -736,9 +907,13 @@ def pick_stamp(pk, waived=(), notes=()):
     owner's roster rules and portfolio caps ride beside the names only when
     set (dfs_portfolio.stamp), so a players-only stamp is what it always was."""
     import dfs_portfolio
-    return {"exclude": sorted(pk.exclude), "force": sorted(pk.force), "captain": pk.captain,
+    pf = getattr(pk, "prefs", None)
+    left_out = set(pf["drop"]) if pf else set()
+    # (drop never holds a name he excluded himself)
+    return {"exclude": sorted(pk.exclude - left_out), "force": sorted(pk.force), "captain": pk.captain,
             "waived": list(waived), "notes": list(notes),
-            **dfs_portfolio.stamp(getattr(pk, "rules", None), getattr(pk, "port", None))}
+            **dfs_portfolio.stamp(getattr(pk, "rules", None), getattr(pk, "port", None)),
+            **({"prefs": dfs_portfolio.prefs_stamp(pf)} if pf else {})}
 
 
 # ---- The depth-chart gate ---------------------------------------------------
@@ -2407,7 +2582,7 @@ _SD_RULES = (
 )
 
 
-def _sd_capped_builds(ours, objective, n, pk):
+def _sd_capped_builds(ours, objective, n, pk, cap=CAP):
     """([(cap_p, picked, sal)], notes): the showdown multi-entry under the
     owner's portfolio caps. The uncapped multi-entry is the best lineup of each
     of the top n captains; here every captain offers his three best fills
@@ -2417,14 +2592,14 @@ def _sd_capped_builds(ours, objective, n, pk):
     Short of n when nothing left fits, and said."""
     import dfs_portfolio
     port = pk.port
-    per = _showdown_bests(ours, CAP, objective, pick=pk, per_captain=(3 * n if pk.captain else 3))
+    per = _showdown_bests(ours, cap, objective, pick=pk, per_captain=(3 * n if pk.captain else 3))
     rank, seen = [], collections.Counter()
     for c in per:                              # best first; a captain's k-th fill after every captain's (k-1)-th
         rank.append((seen[c[1]["name"]], len(rank), c))
         seen[c[1]["name"]] += 1
     order = [c for _r, _i, c in sorted(rank, key=lambda x: (x[0], x[1]))]
     lead_free = {next(p["team"] for p in ours if p["name"] == pk.captain)} if pk.captain else set()
-    caps = dfs_portfolio.SheetCaps(port, n, pk.force, lead_free)
+    caps = dfs_portfolio.SheetCaps(port, n, pk.force, lead_free, pos_of={p["name"]: p["pos"] for p in ours})
     notes, ov = [], port.max_overlap
     n_f = len(pk.force)
     if ov is not None and ov < n_f:
@@ -2526,14 +2701,30 @@ def _build_showdown(csv_players, week, objective, contest, contest_size,
         if ub:
             ref = max(CPT_MULT * c["proj"] + sum(q["proj"] for q in pk_) for c, pk_, _s in ub)
             unpicked_best = round(CPT_MULT * ub[0][0]["proj"] + sum(q["proj"] for q in ub[0][1]), 1)
+    cap_eff = _pk_cap(pk)
+    pf, ub_free, sd_pref_notes = (pk.prefs if pk else None), None, []
+    if pf:
+        # the owner's defense / kicker preferences (2026-12-02): the unrestricted answer first, as the classic sheet
+        free = [e for e in ents if e["name"] not in (pk.exclude - pf["drop"]) and e["name"] not in pk.force] + fixed
+        ub_free = optimize_showdown_multi(free, cap_eff, objective, 1, pick=pk)
+        for cls in pf["sheet_model"]:
+            if not ub_free:
+                sd_pref_notes.append(f"your {_CLASS_WORD_OF[cls]} preference could not be read: no unrestricted lineup was found")
+                continue
+            held = {q["name"] for q in [ub_free[0][0]] + list(ub_free[0][1]) if q["pos"] == cls}
+            gone = {e["name"] for e in ents if e["pos"] == cls} - held
+            ours = [e for e in ours if e["name"] not in gone]
+            pf = dict(pf, drop=frozenset(set(pf["drop"]) | gone))
+            pk.prefs["drop"] = pf["drop"]                   # one left_out list on the stamp and the report
     port = pk.port if pk else None
     if port and n_entries > 1:
-        builds, sd_notes = _sd_capped_builds(ours, objective, n_entries, pk)
+        builds, sd_notes = _sd_capped_builds(ours, objective, n_entries, pk, cap=cap_eff)
         waived_notes = sd_notes
     else:
-        builds, waived_notes = optimize_showdown_multi(ours, CAP, objective, n_entries, pick=pk), []
+        builds, waived_notes = optimize_showdown_multi(ours, cap_eff, objective, n_entries, pick=pk), []
         if port:
             waived_notes.append("your portfolio caps apply to a multi-entry build; this is one lineup")
+    waived_notes = waived_notes + sd_pref_notes
     if pk:
         builds = [b for b in builds if pk.force <= {b[0]["name"]} | {q["name"] for q in b[1]}
                   and (not pk.captain or b[0]["name"] == pk.captain)]
@@ -2650,6 +2841,8 @@ def _build_showdown(csv_players, week, objective, contest, contest_size,
             "roster_source": roster_state(),
             "teams": teams,
             **({"pick": pick_stamp(pk, waived, waived_notes), "unpicked_best": unpicked_best} if pk else {}),
+            **({"prefs_report": _prefs_report(pf, _sd_fig(ub_free[0]) if ub_free else None, _sd_fig(builds[0]))}
+               if (pk and pk.prefs) else {}),
             "note": "Showdown Captain Mode: 1 CPT at 1.5x points and 1.5x salary, "
                     "plus 5 FLEX from any position, spanning both teams. Players DK "
                     "lists OUT or IR are excluded."}
@@ -2803,10 +2996,33 @@ def build(csv_text, week=None, objective="projection", stack=True, contest=None,
     pk_notes += rule_notes
     must_bring = bool(pk and pk.rules and pk.rules.bring == "required")
     import dfs_portfolio
+    cap_eff = _pk_cap(pk)
+    pf = pk.prefs if pk else None
+    u_free = None
+    if pf:
+        # the owner's defense / kicker preferences (2026-12-02): the unrestricted answer first -- the same pool and
+        # picks with the left-out names put back -- so the cost of the preference is shown beside the built lineup
+        free = [p for p in players if p["name"] not in (pk.exclude - pf["drop"]) and p["name"] not in pk.force] + fixed
+        u_free = optimize(free, cap_eff, objective, stack_min=stack_min, bring_min=bring_min, fixed=fixed, rules=orules)
+        if not u_free and bring_min and not must_bring:
+            u_free = optimize(free, cap_eff, objective, stack_min=stack_min, fixed=fixed, rules=orules)
+        for cls in pf["sheet_model"]:
+            if not u_free:
+                pk_notes.append(f"your {_CLASS_WORD_OF[cls]} preference could not be read: no unrestricted lineup was found")
+                continue
+            held = {p["name"] for p in u_free if p["pos"] == cls}
+            gone = {p["name"] for p in players if p["pos"] == cls} - held
+            ours = [p for p in ours if p["name"] not in gone]
+            pf = dict(pf, drop=frozenset(set(pf["drop"]) | gone))
+            pk.prefs["drop"] = pf["drop"]                   # one left_out list on the stamp and the report
+        if not any(p["pos"] == "DST" for p in ours):
+            return {"error": "player picker: your defense preference leaves no defense in the pool: a classic lineup "
+                             "holds exactly one", "pick_refused": True}
     port = pk.port if pk else None
     n_want = max(1, min(20, int(n_lineups or 1)))
     caps = dfs_portfolio.SheetCaps(port, n_want, pk.force,
-                                   {p.get("team") or "" for p in (fixed or []) if p["pos"] == "QB"}) \
+                                   {p.get("team") or "" for p in (fixed or []) if p["pos"] == "QB"},
+                                   pos_of={p["name"]: p["pos"] for p in players}) \
         if (port and n_want > 1) else None
     if port and n_want == 1:
         pk_notes.append("your portfolio caps apply to a multi-entry build; this is one lineup")
@@ -2814,9 +3030,9 @@ def build(csv_text, week=None, objective="projection", stack=True, contest=None,
     if caps:
         # a cap of 0 entries (a 10% cap on five lineups) keeps a man out of the headline lineup too
         ours_head = [p for p in ours if p["name"] not in caps.out(ours)]
-    lineup = optimize(ours_head, CAP, objective, stack_min=stack_min, bring_min=bring_min, fixed=fixed, rules=orules)
+    lineup = optimize(ours_head, cap_eff, objective, stack_min=stack_min, bring_min=bring_min, fixed=fixed, rules=orules)
     if not lineup and bring_min and not must_bring:
-        lineup = optimize(ours_head, CAP, objective, stack_min=stack_min, fixed=fixed, rules=orules)
+        lineup = optimize(ours_head, cap_eff, objective, stack_min=stack_min, fixed=fixed, rules=orules)
         if lineup and pk:
             waived.append("the bring-back: the search found no lineup holding your picks with a receiver from "
                           "the quarterback's opponent")
@@ -2870,7 +3086,7 @@ def build(csv_text, week=None, objective="projection", stack=True, contest=None,
                 # the owner's caps, the same way: a man at his cap (or a quarterback of a team at its cap) sits out
                 gone = caps.out(pool_k)
                 pool_k = [p for p in pool_k if p["name"] not in gone]
-            cand = optimize(pool_k, CAP, objective, stack_min=stack_min,
+            cand = optimize(pool_k, cap_eff, objective, stack_min=stack_min,
                             bring_min=bring_min, restarts=1000, rules=orules,
                             exclude=(rosters, uniq), seed=len(lineups), fixed=fixed,
                             # the defense kick is the headline lineup's (up to
@@ -2977,6 +3193,8 @@ def build(csv_text, week=None, objective="projection", stack=True, contest=None,
             "n_pool": len(players),
             **({"pick": pick_stamp(pk, waived, pk_notes),
                 "unpicked_best": round(unpicked_proj, 1) if unpicked_proj is not None else None} if pk else {}),
+            **({"prefs_report": _prefs_report(pf, _lineup_fig(u_free) if u_free else None, _lineup_fig(lineup))}
+               if (pk and pk.prefs) else {}),
             "note": "Projections pinned to Sleeper; floor/ceiling + QB-WR correlation from the "
                     "game sim. Ownership is a model estimate of the field. In season the "
                     "pool is gated by Sleeper's depth chart: QB1, RB1-2, WR1-3, TE1-2 per "

@@ -2568,7 +2568,7 @@ def api_dfs_tourney_request():
             if not sl:
                 return jsonify({"error": "player picker: DraftKings' pool for this slate did not load; try again",
                                 "pick_refused": True}), 502
-            pk, why = nfl_dfs.pick_resolve(pp, simulate.parse_dk_csv(sl["csv"]), kind, board=True)
+            pk, why = nfl_dfs.pick_resolve(pp, simulate.parse_dk_csv(sl["csv"]), kind, board=True, queued=True)
             if why:
                 return jsonify({"error": f"player picker: {why}", "pick_refused": True}), 400
             # the request keeps the whole pick -- the names, and the owner's roster rules and portfolio caps
@@ -2843,7 +2843,8 @@ def api_dfs_tourney_list():
             return {"pick": False, "label": label}
         bits = ([f"{', '.join(pk.get('force') or [])} forced"] if pk.get("force") else []) + \
                ([f"{', '.join(pk.get('exclude') or [])} out"] if pk.get("exclude") else []) + \
-               (["your roster rules"] if pk.get("rules") else []) + (["your portfolio caps"] if pk.get("portfolio") else [])
+               (["your roster rules"] if pk.get("rules") else []) + (["your portfolio caps"] if pk.get("portfolio") else []) + \
+               (["your defense and kicker preferences"] if pk.get("prefs") else [])
         return {"pick": True, "label": f"Your build: {label}" + (f" -- {'; '.join(bits)}" if bits else "")}
     try:
         names = [fn for fn in os.listdir(boardshare._DIR) if fn.startswith(prefixes) and fn.endswith(".pkl")]
