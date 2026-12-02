@@ -753,6 +753,19 @@ def market_verdicts(sport):
 # ---- the loop (background owner) -------------------------------------------------------
 _started = [False]
 HARVEST_S = 600                 # one pass: harvest, grade, and refit when due
+# The refit child's limit. A normal refit is seconds (calibrate.compute_params: measured off 83 of the
+# server's own files); the one time this was reached (2026-11-27) the child had hung, so a longer limit would
+# only have held the heavy-build gate longer. Not tight, not raised.
+PARAMS_TIMEOUT_S = 1800
+
+
+def _child_stage(e):
+    """The last stage line a timed-out refit child printed (calibrate._stage), for the ledger row."""
+    err = getattr(e, "stderr", None) or b""
+    if isinstance(err, bytes):
+        err = err.decode(errors="replace")
+    lines = [ln.strip() for ln in str(err).splitlines() if ln.startswith("[calib-params]")]
+    return lines[-1] if lines else "no stage finished"
 
 
 def tick(now=None):
@@ -767,11 +780,17 @@ def tick(now=None):
             import deep_cache
             if deep_cache.HEAVY_BUILD.acquire(timeout=60):
                 try:
-                    deep_cache.run_child("calibrate", "write_params", timeout=1800)
+                    deep_cache.run_child("calibrate", "write_params", timeout=PARAMS_TIMEOUT_S)
                 finally:
                     deep_cache.HEAVY_BUILD.release()
     except Exception as e:
-        errlog.note("MXR-params", e)
+        import subprocess
+        if isinstance(e, subprocess.TimeoutExpired):
+            # the 2026-11-27 row said only "timed out after 1800 seconds": name where the child was
+            errlog.note("MXR-params", msg=f"the refit child was stopped at {PARAMS_TIMEOUT_S} s (a normal refit is "
+                                          f"seconds); last stage: {_child_stage(e)}", detail=str(e)[:2000])
+        else:
+            errlog.note("MXR-params", e)
     return n, g
 
 

@@ -404,15 +404,40 @@ def file_params():
     return data
 
 
+def _stage(took, name, t0):
+    """One stage of compute_params done: its seconds into `took`, and a line on
+    stderr. The background owner's child keeps stdout for its pickle and
+    deep_cache.run_child captures stderr, so a child that is killed at its
+    timeout says in the ledger row which stage it never left (mx_record.tick)."""
+    import sys
+    took[name] = round(_t.time() - t0, 2)
+    print(f"[calib-params] {name} done in {took[name]} s", file=sys.stderr, flush=True)
+    return _t.time()
+
+
 def compute_params():
     """Every registered calibration, the combo maker's fitted blend weights and
-    the matchups record's tuning (mx_record.fit_all), fitted once."""
+    the matchups record's tuning (mx_record.fit_all), fitted once.
+
+    How long it takes, measured off the server's own files (sim-history,
+    errors/calib-params-latest.json, 83 fits 2026-10-29 to 12-02): the ten
+    Matchups stats' fitted_ts span 0 s in October and 5-10 s by late November
+    (the record grows), and on 2026-11-27 a freshly started process stamped
+    `ts` 31 s after it began, 30 of them its start-up sleep -- so the models
+    and blend stages take about a second. The one MXR-params TimeoutExpired
+    (2026-11-27 17:59 UTC, 1,800 s) was therefore a child that HUNG, about a
+    hundred times past a normal run, in the last half hour of an instance a
+    deploy was replacing; the next process fitted in seconds. The timeout is
+    not tight and was left alone; `took_s` and the stage lines are here so the
+    next such row names its stage instead of leaving it to be inferred."""
+    took, t0 = {}, _t.time()
     models = {}
     for m, spec in _MODELS.items():
         try:
             models[m] = list(_fit(spec[0](), spec[1], spec[2] if len(spec) > 2 else None))
         except Exception as e:
             errlog.note("CAL-params-fit", e, path=m)
+    t0 = _stage(took, "models", t0)
     blend = {}
     try:
         import combo_engine
@@ -421,6 +446,7 @@ def compute_params():
             blend[b] = list(got) if got else None
     except Exception as e:
         errlog.note("CAL-params-blend", e)
+    t0 = _stage(took, "blend", t0)
     out = {"schema": PARAMS_SCHEMA, "ts": _t.time(), "commit": (os.environ.get("RENDER_GIT_COMMIT") or "")[:12],
            "models": models, "blend": blend}
     try:
@@ -429,6 +455,7 @@ def compute_params():
         out["mx"] = mx_record.fit_all(prev=(file_params() or {}).get("mx"))
     except Exception as e:
         errlog.note("CAL-params-mx", e)
+    t0 = _stage(took, "mx", t0)
     try:
         import model_trust
         # the measured trust weights travel with the file (model_trust._record):
@@ -441,6 +468,8 @@ def compute_params():
                         if isinstance(r, dict) and r.get("weight") is not None}
     except Exception as e:
         errlog.note("CAL-params-trust", e)
+    _stage(took, "trust", t0)
+    out["took_s"] = took
     return out
 
 
