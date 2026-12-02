@@ -48,6 +48,13 @@ REFRESH_S = 240           # the PC re-fetches a wanted url whose copy is older t
 MAX_WANTED = 12           # urls handed to the PC per pass
 MAX_BODY = 4 * 1024 ** 2  # gzipped upload (the 9-game main slate's draftables: 47 KB gzipped)
 MAX_JSON = 24 * 1024 ** 2  # inflated (the same slate: 1.2 MB)
+# While DraftKings is refusing the server (a real refusal inside WANT_TTL_S), the slates the lobby lists are
+# asked for BEFORE their first read (dk.slates -> prewant). The relay was demand-driven only: the first read
+# of every new draft group was refused outright and waited for the PC's next pass -- week 14's main slate cost
+# dfs_field_capture its 2026-12-02 05:18 UTC pass (DK-refused and FIELDCAP-dk, draft group 157298), the Monday
+# showdown the owner's first look (12-01 16:06, 157397). At most PRE_MAX a call; a real refusal always ranks
+# above an advance request in the PC's list, and advance requests alone never keep the relay going.
+PRE_MAX = 4
 
 
 def allowed(url):
@@ -94,6 +101,34 @@ def want(url, now=None):
     return True
 
 
+def _read_want(url):
+    try:
+        with open(_want_path(url)) as fh:
+            w = json.load(fh)
+        return w if isinstance(w, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def prewant(urls, now=None):
+    """Ask the PC for `urls` ahead of their first read. Only while a REAL refusal stands inside WANT_TTL_S (so
+    this stops by itself once DraftKings answers the server again), at most PRE_MAX urls, and never over a
+    real refusal's own record. Returns how many advance requests were written."""
+    if not enabled():
+        return 0
+    now = time.time() if now is None else now
+    if not any(not w["pre"] for w in wanted(now)):
+        return 0
+    n = 0
+    for url in [u for u in urls if allowed(u)][:PRE_MAX]:
+        cur = _read_want(url)
+        if cur and not cur.get("pre") and now - float(cur.get("ts") or 0) <= WANT_TTL_S:
+            continue
+        _write(_want_path(url), json.dumps({"url": url, "ts": now, "pre": True}).encode())
+        n += 1
+    return n
+
+
 def age(url, now=None):
     """Seconds since the PC's copy of `url` reached this server, or None."""
     try:
@@ -102,25 +137,36 @@ def age(url, now=None):
         return None
 
 
-def get(url, now=None):
-    """The PC's copy of `url` when one arrived within MAX_AGE_S, else None."""
+def get_aged(url, now=None):
+    """(the PC's copy of `url`, seconds since THAT copy reached this server) when one arrived within
+    MAX_AGE_S, else (None, None). The age is read off the very file the JSON came from (fstat on the open
+    handle: a copy the PC replaces mid-read is another file), so a reader that stamps its record with the
+    arrival -- dfs_field_capture's frozen rows -- never dates the data later than it arrived."""
     if not (enabled() and allowed(url)):
-        return None
-    a = age(url, now)
-    if a is None or a > MAX_AGE_S or a < -60:
-        return None
+        return None, None
+    now = time.time() if now is None else now
     try:
         with open(_copy_path(url), "rb") as fh:
+            a = now - os.fstat(fh.fileno()).st_mtime
+            if a > MAX_AGE_S or a < -60:
+                return None, None
             d = json.loads(gzip.decompress(fh.read()).decode("utf-8"))
-        return d if isinstance(d, dict) else None
+        return (d, max(0.0, a)) if isinstance(d, dict) else (None, None)
+    except FileNotFoundError:
+        return None, None
     except (OSError, ValueError, EOFError, zlib.error) as e:
         errlog.note("DK-relay-read", e, path=_name(url))
-        return None
+        return None, None
+
+
+def get(url, now=None):
+    """The PC's copy of `url` when one arrived within MAX_AGE_S, else None."""
+    return get_aged(url, now)[0]
 
 
 def wanted(now=None):
-    """The urls refused in the last WANT_TTL_S, the most recent first, each with its copy's age; older
-    requests are removed."""
+    """The urls refused in the last WANT_TTL_S (and the advance requests, `pre`), each with its copy's age:
+    real refusals first, then the most recent first; older requests are removed."""
     now = time.time() if now is None else now
     out = []
     d = os.path.join(_DIR, "want")
@@ -141,8 +187,9 @@ def wanted(now=None):
             except OSError:
                 pass
             continue
-        out.append({"url": w["url"], "want_ts": float(w["ts"]), "relay_age": age(w["url"], now)})
-    out.sort(key=lambda w: -w["want_ts"])
+        out.append({"url": w["url"], "want_ts": float(w["ts"]), "relay_age": age(w["url"], now),
+                    "pre": bool(w.get("pre"))})
+    out.sort(key=lambda w: (w["pre"], -w["want_ts"]))
     return out[:MAX_WANTED]
 
 
@@ -172,5 +219,5 @@ def refused_recently(window_s=900, now=None):
     """Whether the server was refused in the last `window_s` and holds no usable copy for that url: the
     route's honest message instead of "no slate posted"."""
     now = time.time() if now is None else now
-    return any(now - w["want_ts"] <= window_s and (w["relay_age"] is None or w["relay_age"] > MAX_AGE_S)
-               for w in wanted(now))
+    return any(not w["pre"] and now - w["want_ts"] <= window_s
+               and (w["relay_age"] is None or w["relay_age"] > MAX_AGE_S) for w in wanted(now))

@@ -89,25 +89,35 @@ _BULK_ATTR = 136             # MLB: "PLR" badge -- the probable long reliever
 _UNAVAILABLE = {"IL", "IR", "OUT", "O", "PUP", "NFI", "NA", "SUSP", "SUS"}
 
 
-def _get(url, timeout=25):
+def _get(url, timeout=25, meta=None):
     """DraftKings' JSON. A refused read of an api.draftkings.com url the relay allows (draftables, contest
     detail) falls back to the copy the PC relayed (dk_relay: DraftKings refused the server's address from
-    2026-11-28 while it answered the PC) and asks the PC for a fresh one; with no copy the error stands."""
+    2026-11-28 while it answered the PC) and asks the PC for a fresh one; with no copy the error stands.
+
+    `meta` (a dict) is told where the answer came from: {"source": "draftkings", "age_s": 0.0} for a direct
+    read, {"source": "pc-relay", "age_s": seconds since that copy reached this server} for a relayed one --
+    a reader that dates what it keeps (dfs_field_capture's frozen rows) must date a relayed copy by its
+    arrival, never by the moment it was read back off the disk."""
     try:
-        return racing._get_json(url, timeout=timeout)
+        d = racing._get_json(url, timeout=timeout)
+        if meta is not None:
+            meta.update(source="draftkings", age_s=0.0)
+        return d
     except Exception as e:
         import dk_relay
         if not (dk_relay.enabled() and dk_relay.allowed(url)):
             raise
         try:
             dk_relay.want(url)
-            got = dk_relay.get(url)
+            got, aged = dk_relay.get_aged(url)
         except OSError as e2:
             errlog.note("DK-relay", e2, path=url[-60:])
-            got = None
+            got, aged = None, None
         if got is None:
             errlog.note("DK-refused", e, path=url[-60:])
             raise
+        if meta is not None:
+            meta.update(source="pc-relay", age_s=float(aged))
         return got
 
 
@@ -172,6 +182,14 @@ def slates(sport):
             errlog.note("DK-lobby-empty",
                         msg=f"{sport}: lobby answered with no draft groups")
             return None
+        try:
+            # while DraftKings refuses this server's pool reads, ask the PC for the soonest slates' pools
+            # before anything here reads them (dk_relay.prewant: nothing without a standing refusal, or on the PC)
+            import dk_relay
+            dk_relay.prewant([_DRAFTABLES.format(dg=s["draft_group_id"]) for s in out
+                              if isinstance(s["draft_group_id"], int)])
+        except Exception as e:
+            errlog.note("DK-relay-prewant", e, path=f"slates:{sport}")
         return out
     return _lobby_cached(("dk_slates", sport), 900, build) or []
 

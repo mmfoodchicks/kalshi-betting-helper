@@ -29,6 +29,18 @@ again after -- DraftKings classic allows late swap, so each game's kickoff IS
 that game's lock. Read by nothing in production: the registered protocol
 (research/reports/cl_field2_protocol.md) is its only reader.
 
+Since 2026-11-28 api.draftkings.com refuses the server and the draft screen
+is the copy the PC relayed (dk_relay, through dk._get). A relayed copy is up
+to dk_relay.MAX_AGE_S (30 min) older than the pass that reads it, so a
+DraftKings row's `ts` is the moment its data REACHED this server (the pass's
+own time for a direct read), and a relayed row says so: `src` "pc-relay" and
+`relay_age_s`, how old the copy was when the pass kept it. Until 2026-12-02
+every row was stamped with the pass's time, which dated a status tag up to
+half an hour later than anyone had read it. A copy never replaces a row
+whose data is newer (a direct read between two relayed ones), and a pass
+whose read fails with a game about to freeze is ledgered FIELDCAP-dk-missed:
+that game's rows stay as the last pass that read them left them.
+
 Cost, measured 2026-11-26: the draftables call is one ~1 MB response per
 pass; ESPN's fantasy API serves ~24 KB a player, read in pages of 50 best
 projection first until under PROJ_FLOOR, at most every ESPN_EVERY_S (the
@@ -114,11 +126,12 @@ def espn_rows(season, week, get=None):
     return out
 
 
-def snapshot(now=None, payload=None, slate="fetch", draftables=None, espn=None):
+def snapshot(now=None, payload=None, slate="fetch", draftables=None, espn=None, dk_meta=None):
     """One pass. Returns {"key", "dk", "espn", "draft_group_id"} (rows written
     this pass), or None when ESPN's scoreboard names no week. `payload` (the
-    scoreboard), `slate` (the main slate row, None for none), `draftables`
-    and `espn` (espn_rows' rows) are for tests."""
+    scoreboard), `slate` (the main slate row, None for none), `draftables`,
+    `dk_meta` (dk._get's meta for them: {"source", "age_s"}) and `espn`
+    (espn_rows' rows) are for tests."""
     import deep_cache
     import kalshi_nfl
     import nfl_props_log
@@ -130,17 +143,21 @@ def snapshot(now=None, payload=None, slate="fetch", draftables=None, espn=None):
     if not season or not week:
         return None
     live, kicks = set(), []            # team codes still ahead of their kickoff; every kickoff of the week
+    last = set()                       # of those, the teams the NEXT pass will find frozen
     for codes, g in games.items():
         if g.get("kickoff"):
             kicks.append(g["kickoff"])
             if g.get("state") == "pre" and g["kickoff"] - now >= nfl_props_log.LEAD_S:
                 live |= set(codes)
+                if g["kickoff"] - now < nfl_props_log.LEAD_S + EVERY_S:
+                    last |= set(codes)
     key = nfl_props_log.KEY.format(season=int(season), week=int(week))
     if not live:
         return {"key": key, "dk": 0, "espn": 0, "draft_group_id": None}
     # the main slate must be THIS scoreboard week's: DraftKings posts next
     # Sunday's pool days early, and its rows would freeze under the wrong week
     dg, n_dk, rows = None, 0, []
+    meta = dict(dk_meta or {})
     try:
         if slate == "fetch":
             import dk
@@ -152,10 +169,22 @@ def snapshot(now=None, payload=None, slate="fetch", draftables=None, espn=None):
                 dg = slate.get("draft_group_id")
                 if draftables is None:
                     import dk
-                    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)
+                    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30, meta=meta)
                 rows = dk_rows(draftables)
     except Exception as e:
-        errlog.note("FIELDCAP-dk", e)
+        errlog.note("FIELDCAP-dk", e, path=f"dg {dg}")
+        if last:
+            # this was the last pass before these teams' kickoff: their rows freeze as an earlier pass left
+            # them (each row's ts says when), or not at all
+            errlog.note("FIELDCAP-dk-missed", msg=f"dg {dg}: no DraftKings read on the last pass before kickoff "
+                                                   f"for {', '.join(sorted(last))} ({type(e).__name__})")
+    # when the draft screen's data reached this server: now for a direct read, earlier for the PC's relayed copy
+    relayed = meta.get("source") == "pc-relay"
+    try:
+        age_s = max(0.0, float(meta.get("age_s") or 0.0))
+    except (TypeError, ValueError):
+        age_s = 0.0
+    seen = round(now - age_s)
     erows = espn
     if erows is None and now - _espn_last[0] >= ESPN_EVERY_S:
         _espn_last[0] = now
@@ -178,7 +207,13 @@ def snapshot(now=None, payload=None, slate="fetch", draftables=None, espn=None):
             cap["draft_group_id"] = dg
             for r in rows:
                 if kalshi_nfl._canon(r["team"]) in live:
-                    cap["dk"][r["name"]] = dict(r, ts=round(now))
+                    have = cap["dk"].get(r["name"]) or {}
+                    if (have.get("ts") or 0) > seen:
+                        continue           # the row kept is from a later read than this copy
+                    row = dict(r, ts=seen)
+                    if relayed:
+                        row.update(src="pc-relay", relay_age_s=round(age_s))
+                    cap["dk"][r["name"]] = row
                     n_dk += 1
     n_espn = 0
     if erows:
