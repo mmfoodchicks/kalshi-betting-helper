@@ -180,6 +180,20 @@ def _resolve_checks(ck, N, D):
        and p_pk is not None and p_pk.port.class_pct == {"DST": 40} and p_pk.port.player_pct == 60
        and p_pk.exclude == frozenset(k_s) and N.pick_stamp(p_pk)["portfolio"]["class_pct"] == {"DST": 40}
        and N.pick_stamp(p_pk)["prefs"]["class_pct"] == {"DST": 40}, str((s_why, p_why)))
+    # The whole stamp, every key (the 2026-12-02 review): e89e0bc put a trailing comment on pick_stamp's return line
+    # and silently dropped `force` and `captain`; this file never read them, so only the picker and portfolio guards
+    # saw it. A pick with a forced man, a showdown captain and a preference must stamp all six with their values.
+    w_pk, w_why = res({"force": [f("Cal Bear", "BBB")], "captain": f("Ace Hawk", "AAA"), "prefs": {"k": "exclude"}},
+                      "showdown", rows_s)
+    sw = N.pick_stamp(w_pk, waived=["one-TE rule"], notes=["note a"]) if w_pk else {}
+    ck("the stamp carries EVERY key with its value when a preference is set -- exclude (the kickers the preference "
+       "dropped are not his own), force, captain, waived, notes and prefs -- so a stamp that loses one (as e89e0bc's "
+       "swallowed force/captain did) fails here, not only in the picker's guards",
+       w_pk is not None and not w_why
+       and {"exclude", "force", "captain", "waived", "notes", "prefs"} <= set(sw)
+       and sw["force"] == ["Ace Hawk", "Cal Bear"] and sw["captain"] == "Ace Hawk"   # a captain is forced too
+       and sw["waived"] == ["one-TE rule"] and sw["notes"] == ["note a"]
+       and sw["exclude"] == [] and set(sw["prefs"]["left_out"]) == set(k_s), str((w_why, sw)))
     unp = N.pick_stamp(N.pick_resolve(N.pick_parse({"force": [f("Ace Hawk", "AAA")]}), rows_c, "classic")[0])
     ck("a pick without preferences stamps exactly what it did before: no `prefs` key, no `class_pct`",
        "prefs" not in unp and "portfolio" not in unp, str(unp))
