@@ -59,12 +59,50 @@ def _season():
 
 
 # ---- Schedule (with real results locked in) ---------------------------------
+_WK_CACHE = {}          # (season, week) -> (epoch, games)
+_WK_TRIED = {}          # (season, week) -> epoch of the last fetch attempt
+RETRY_HOLD_S = 90
+
+
 def _week_games(season, week):
+    """One regular-season week with real results locked in.
+
+    Cached by what the week HOLDS (nfl_live.sched_ttl: a minute in play, twelve
+    hours once every game is final), not the flat six hours it was: a Sunday's
+    results reached the futures sim up to six hours late, and racing._cached
+    stored a FAILED fetch for the same six -- so one ESPN blip left a whole week
+    of finals out of `played` (a team reading 5-6 with six games to play,
+    team_detail summing the wrong weeks). A failure is never cached; the last
+    good copy is served instead. A tie is its own result (`tie`): the old
+    `home_won` False scored every tie as a road win and a home loss."""
+    import nfl_live
+    key = (str(season), week)
+    hit = _WK_CACHE.get(key)
+    if hit and time.time() - hit[0] < nfl_live.sched_ttl(hit[1]):
+        return hit[1]
+    # An outage is not retried inside RETRY_HOLD_S: full_schedule asks 18 weeks
+    # and a request used to re-fetch every failed one (54 fetches, minutes of a
+    # gunicorn thread, in one measured replay).
+    if time.time() - _WK_TRIED.get(key, 0.0) < RETRY_HOLD_S:
+        return hit[1] if hit else []
+    got = _fetch_week(season, week)
+    if got is None:
+        _WK_TRIED[key] = time.time()   # hold from a FAILURE only: a caller beside a slow good fetch must fetch too
+        return hit[1] if hit else []
+    _WK_CACHE[key] = (time.time(), got)
+    _WK_TRIED.pop(key, None)
+    return got
+
+
+def _fetch_week(season, week):
     def build():
         try:
             d = racing._get_json(f"{_SITE}/scoreboard?seasontype=2&week={week}&dates={season}",
                                  timeout=15)
-        except Exception:
+        except Exception as _e:
+            errlog.note("NFLSE-week", _e, path=f"{season} w{week}")
+            return None
+        if not d:
             return None
         out = []
         for e in (d or {}).get("events", []):
@@ -76,15 +114,23 @@ def _week_games(season, week):
                 continue
             state = ((comp.get("status") or {}).get("type") or {}).get("state")
             g = {"week": week, "home": _canon(home["team"]["abbreviation"]),
-                 "away": _canon(away["team"]["abbreviation"]), "final": state == "post"}
+                 "away": _canon(away["team"]["abbreviation"]), "final": state == "post",
+                 "state": state, "date": e.get("date")}
             if g["final"]:
                 try:
-                    g["home_won"] = float(home.get("score") or 0) > float(away.get("score") or 0)
-                except Exception:
+                    hs, as_ = float(home.get("score") or 0), float(away.get("score") or 0)
+                    g["home_won"] = hs > as_
+                    g["tie"] = hs == as_
+                    # a 0-0 "post" is a cancelled or voided game, not a tie
+                    # (no NFL tie is scoreless), and only STATUS_FINAL is final
+                    nm = (((comp.get("status") or {}).get("type") or {}).get("name"))
+                    if (hs == 0 and as_ == 0) or (nm and nm != "STATUS_FINAL"):
+                        g["final"], g["tie"] = False, False
+                except (TypeError, ValueError):
                     g["final"] = False
             out.append(g)
         return out
-    return racing._cached(("nflss_wk", season, week), 6 * 3600, build) or []
+    return build()
 
 
 def full_schedule(season):
@@ -195,13 +241,16 @@ def market_pace(mkt, recs):
 
 def _banked(season):
     """{abbr: (wins, losses, ties, games_left)} off this module's schedule (a
-    tie reads as the away side's win in full_schedule; rare and noted)."""
+    tie is its own result: `tie` on the game, a tie each side)."""
     rec = defaultdict(lambda: [0, 0, 0, 0])
     for g in full_schedule(season):
         h, a = g["home"], g["away"]
         if not g.get("final"):
             rec[h][3] += 1
             rec[a][3] += 1
+        elif g.get("tie"):
+            rec[h][2] += 1
+            rec[a][2] += 1
         elif g.get("home_won"):
             rec[h][0] += 1
             rec[a][1] += 1
@@ -331,11 +380,19 @@ def run_season(season=None, n=4000, seed=None, workers=None):
             continue
         eh, ea = _matchup_pts(R[g["home"]], R[g["away"]], +1)
         remaining.append((g["home"], g["away"], _drive_rates(eh), _drive_rates(ea)))
-    base_w = defaultdict(int)
+    base_w = defaultdict(float)     # banked wins, a tie half a win (the sort key)
+    base_rw = defaultdict(int)      # whole wins, for the record
+    base_t = defaultdict(int)
     base_g = defaultdict(int)
     for g in games:
         if g.get("final"):
-            base_w[g["home"] if g["home_won"] else g["away"]] += 1
+            if g.get("tie"):
+                for side in ("home", "away"):
+                    base_w[g[side]] += 0.5
+                    base_t[g[side]] += 1
+            else:
+                base_w[g["home"] if g["home_won"] else g["away"]] += 1
+                base_rw[g["home"] if g["home_won"] else g["away"]] += 1
             base_g[g["home"]] += 1
             base_g[g["away"]] += 1
 
@@ -404,8 +461,8 @@ def run_season(season=None, n=4000, seed=None, workers=None):
         teams.append({
             "team_id": ab, "name": _team_name(ab), "abbr": ab,
             "division": _DIV_OF[ab], "league": _CONF_OF[ab],
-            "wins": base_w.get(ab, 0),
-            "losses": max(0, base_g.get(ab, 0) - base_w.get(ab, 0)),
+            "wins": base_rw.get(ab, 0), "ties": base_t.get(ab, 0),
+            "losses": max(0, base_g.get(ab, 0) - base_rw.get(ab, 0) - base_t.get(ab, 0)),
             "proj_wins": round(mean, 1),
             "p_playoffs": round(100.0 * playoffs[ab] / n, 1),
             "p_division": round(100.0 * div_titles[ab] / n, 1),
@@ -488,7 +545,7 @@ def futures_board(season=None, n=4000):
               else (prices.get(mtype) or {}).get(t["abbr"]))
         return {"team": t["name"], "abbr": t["abbr"], "division": t["division"],
                 "league": t["league"], "proj_wins": t["proj_wins"],
-                "wins": t["wins"], "losses": t["losses"],
+                "wins": t["wins"], "losses": t["losses"], "ties": t.get("ties", 0),
                 "count": round(pct / 100.0 * ns), "n": ns,
                 "model_pct": round(pct, 1),
                 "kalshi_cents": km, "poly_cents": None,
@@ -585,7 +642,11 @@ def team_detail(abbr, season=None):
     the headline is the pure Sleeper season projection."""
     season = str(season or _season())
     ab = _canon(abbr)
-    played = {g["week"] for g in full_schedule(season) if g.get("final")}
+    # THIS team's finished weeks. The old set held every week in which ANY game
+    # was final, so on a Thursday the week counted as played for all 32 teams:
+    # Sunday's teams lost that week's projection and got a half-empty "real" line.
+    played = {g["week"] for g in full_schedule(season)
+              if g.get("final") and ab in (g["home"], g["away"])}
 
     def accum(kind, weeks):
         out = defaultdict(lambda: {k: 0.0 for k in _STAT_KEYS})
