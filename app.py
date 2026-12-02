@@ -2957,9 +2957,7 @@ def api_dfs_fields():
             s, ts = dk_standings.summary(int(cid))
             if not s:
                 return jsonify({"summary": None, "why": "no summary for that contest"})
-            # the postgame (dk_postgame: the board we served against this field) is computed on the PC or
-            # committed; a web worker only reads the stored JSON
-            import dk_postgame
+            import dk_postgame        # computed on the PC or committed: a web worker only reads the JSON
             pg, _pts = dk_postgame.load(int(cid))
             return jsonify({"summary": s, "ts": ts, "postgame": pg})
         return jsonify(dk_standings.listing())

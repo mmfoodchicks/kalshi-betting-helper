@@ -35,6 +35,12 @@ Single-user (the repo owner). Read this before touching anything.
   this: seven deploys in one day read, from the owner's seat, as "the server
   keeps crashing" — the ledger was clean and every "crash" was a swap.
 
+- **Agents: never more than ONE Fable agent at a time** (the owner, 2026-12-02: six Fable agents at once ate his
+  Fable usage in 11 minutes and three stopped mid-task at the 5-hour limit). Use Fable often, but one at a time
+  and scoped tight; other agent types are allowed, kept few. Give each agent the rules it needs in its prompt
+  (no push, secret scan, trailers, pinned files, no full suite on a shared 4-core box) -- the orchestrator merges,
+  runs the full suite once and pushes.
+
 ## Conventions
 
 - **No silent `except Exception: pass`** in service modules — the guard suite
