@@ -452,7 +452,7 @@ naming draw, with nothing the engine played allowed to move.
   1.19.
 - **The fit.** Each man's two parameters, a share multiplier a_p and a scale s_p, are FITTED so that, with the
   team's gains distributed as g, the draw hands him exactly his share of the catches and his own yards a catch
-  relative to the team's, within 1%.
+  relative to the team's, within 1.5% (the guard's tolerance, VP7).
   - The team's share-weighted mean scale is held at 1. Without the hold, a common stretch and wider ratios trade
     off along a ridge: the fit never settled and drove the lead receiver's scale into the clamp.
   - Without a_p the posterior's catch shares drift, and fitting the scale alone moved catches instead of yards:
