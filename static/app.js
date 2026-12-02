@@ -8551,6 +8551,7 @@ async function loadDfsTourney(dg, force, picked) {
   const sp = ($("dfsSport") || {}).value;
   loadNflWeather();
   loadDfsFields();
+  if (typeof loadDfsLearn === "function") loadDfsLearn();
   renderDfsTourneyBuild();
   if (typeof dfsPickLoadSheet === "function") dfsPickLoadSheet();
   _dfsTourneyPicked = !!picked;
@@ -8826,6 +8827,10 @@ function renderDfsTourney(d) {
   const money = (v) => "$" + Math.round(v || 0).toLocaleString();
   const pct = (v, dp) => (v == null ? "-" : Number(v).toFixed(dp == null ? 1 : dp) + "%");
   const roiCls = (v) => (v >= 0 ? "ev pos" : "ev neg");
+  // How claims like each column's have done on real results (static/dfslearn.js, the learning record): words in a
+  // title and a history row beside the board's own figures, which are printed exactly as the board computed them.
+  const calK = classic ? "classic" : "showdown";
+  const ct = (claim, shown) => (typeof dfsClaimTitle === "function" ? dfsClaimTitle(calK, claim, shown) : "");
   const tag = (p) => `<span class="small" style="color:var(--faint)"> ${escapeHtml(p.depth || p.pos || "")}${p.team && classic ? "·" + escapeHtml(p.team) : ""}</span>`;
   const lineupCell = (r) => {
     if (r.captain) {
@@ -8836,7 +8841,8 @@ function renderDfsTourney(d) {
   };
   const table = (rows, list) => rows.length ? `<div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;width:100%;margin-top:4px">
     <tr style="color:var(--muted);text-align:right"><th style="text-align:left">#</th><th style="text-align:left">lineup</th><th>$</th><th>proj</th><th title="finishes in the top 1% of the field">top 1%</th>${classic ? `<th title="finishes in the top 0.1% of the field">top 0.1%</th>` : ""}${exp ? `<th title="experimental: ${expWhy}">experimental win</th>` : `<th title="share of simulated games this lineup finishes first OUTRIGHT - the field mass on its exact score is split the way DraftKings splits it">win</th>`}${list === "top_money" ? `<th title="finishes in a place that pays MORE than the entry fee - the ranking column of this list">win money</th>` : `<th title="finishes in the money">cash</th>`}${exp ? `<th title="experimental: rides on the first-place estimate; ${expWhy}">experimental EV</th>` : `<th title="expected payout, every tied position split equally as DraftKings splits it">EV</th>`}<th title="${classic ? "not estimable on a classic board: the sampled field draws identical lineups 100-400x too rarely (week 1's real pair collision 3.87e-6 against the model's 1.0e-8, research/sprint_2026_11_26/dfs), so its copies read about zero whatever the real field does" : "expected identical lineups in the field"}">copies</th><th></th></tr>
-    ${rows.map((r, i) => `<tr style="text-align:right;border-top:1px solid var(--line,#333)"><td style="text-align:left">${i + 1}</td><td style="text-align:left;white-space:normal">${lineupCell(r)}</td><td>${nf(r.salary)}</td><td>${r.proj != null ? r.proj : "-"}</td><td><b>${pct(r.top1_pct, 1)}</b></td>${classic ? `<td>${pct(r.top01_pct, 2)}${dfsRareTag(r, "top01")}</td>` : ""}<td>${pct(r.win_pct, 3)}${dfsRareTag(r, "first")}</td>${list === "top_money" ? `<td><b>${pct(r.money_pct != null ? r.money_pct : r.cash_pct, 1)}</b></td>` : `<td>${pct(r.cash_pct, 0)}</td>`}<td class="${roiCls(r.roi_pct)}" title="ignoring ties it would be ${money(evNoTieOf(r))}">${money(evOf(r))}</td><td>${classic ? `<span style="color:var(--muted)" title="not estimable on a classic board: see the column header">n/a</span>` : r.expected_copies}</td><td><a href="#" onclick="dfsTourneyCopy('${list}',${i});return false" title="copy the names">📋</a></td></tr>`).join("")}
+    ${typeof dfsCalRow === "function" ? dfsCalRow(calK, list) : ""}
+    ${rows.map((r, i) => `<tr style="text-align:right;border-top:1px solid var(--line,#333)"><td style="text-align:left">${i + 1}</td><td style="text-align:left;white-space:normal">${lineupCell(r)}</td><td>${nf(r.salary)}</td><td>${r.proj != null ? r.proj : "-"}</td><td title="${ct("top1", pct(r.top1_pct, 1))}"><b>${pct(r.top1_pct, 1)}</b></td>${classic ? `<td title="${ct("top01", pct(r.top01_pct, 2))}">${pct(r.top01_pct, 2)}${dfsRareTag(r, "top01")}</td>` : ""}<td title="${ct("win", pct(r.win_pct, 3))}">${pct(r.win_pct, 3)}${dfsRareTag(r, "first")}</td>${list === "top_money" ? `<td title="${ct("money", pct(r.money_pct != null ? r.money_pct : r.cash_pct, 1))}"><b>${pct(r.money_pct != null ? r.money_pct : r.cash_pct, 1)}</b></td>` : `<td title="${ct("cash", pct(r.cash_pct, 0))}">${pct(r.cash_pct, 0)}</td>`}<td class="${roiCls(r.roi_pct)}" title="ignoring ties it would be ${money(evNoTieOf(r))}; ${ct("ev", money(evOf(r)) + " (ROI " + r.roi_pct + "%)")}">${money(evOf(r))}${!classic && typeof dfsDupFlag === "function" ? dfsDupFlag(calK, r.expected_copies) : ""}</td><td>${classic ? `<span style="color:var(--muted)" title="not estimable on a classic board: see the column header">n/a</span>` : (typeof dfsCopiesCell === "function" ? dfsCopiesCell(calK, r.expected_copies) : r.expected_copies)}</td><td><a href="#" onclick="dfsTourneyCopy('${list}',${i});return false" title="copy the names">📋</a></td></tr>`).join("")}
   </table></div>` : `<div class="small" style="color:var(--muted)">none</div>`;
   // the portfolio: every prefix of the greedy cover is itself the best cover of that size
   let sizeBtns = "", portRows = [];
@@ -8868,7 +8874,7 @@ function renderDfsTourney(d) {
   }
   const contestBtns = classic ? `<div class="small" style="margin-top:4px">${(d.contests || []).map((x) => `<a href="#" onclick="dfsTourneyContest('${x.id}');return false" style="margin-right:10px;${String(x.id) === _dfsTourneyCid ? "font-weight:bold;text-decoration:underline" : ""}">${money(x.entry_fee)} · ${escapeHtml((x.name || "").replace(/^NFL /, ""))} · ${nf(x.max_entries)} entries</a>`).join("")}</div>` : "";
   const chalk = rr.chalk;
-  const chalkHtml = chalk ? `<div class="small" style="margin-top:4px">📊 the field's most popular build${classic ? "" : ` (~${chalk.expected_copies} copies)`}: ${lineupCell(chalk)} · top 1% ${pct(chalk.top1_pct)} · ${exp ? "experimental win" : "win"} ${pct(chalk.win_pct, 3)} · ${exp ? "experimental EV" : "EV after the split"} ${money(evOf(chalk))}</div>` : "";
+  const chalkHtml = chalk ? `<div class="small" style="margin-top:4px">📊 the field's most popular build${classic ? "" : ` (~${chalk.expected_copies} copies)`}: ${lineupCell(chalk)} · top 1% ${pct(chalk.top1_pct)} · ${exp ? "experimental win" : "win"} ${pct(chalk.win_pct, 3)} · ${exp ? "experimental EV" : "EV after the split"} ${money(evOf(chalk))}${!classic && typeof dfsDupFlag === "function" ? dfsDupFlag(calK, chalk.expected_copies) : ""}</div>` : "";
   const players = d.players || [];
   const shown = _dfsTourneyAll ? players : players.slice(0, 14);
   const playersHtml = classic
@@ -8907,9 +8913,10 @@ function renderDfsTourney(d) {
     <div><b>🏟️ Tournament${d.pick ? " (your picks)" : ""}</b> <span class="small" style="color:var(--muted)">${escapeHtml(c.name || "")} · ${nf(c.max_entries)} entries · ${money(c.entry_fee)} · ${money(c.first_prize)} to 1st · built ${agoStr(d.age_s || 0)}${_dfsTourneyBy(d)} · ${pcTxt}</span>${_dfsTourneyQueued(d)}</div>${_dfsTourneyTried(d)}${pickHtml}${_nflInputsHtml(d.inputs)}
     ${contestBtns}
     <div class="small" style="color:var(--muted);margin-top:2px">${head}${worldsTxt} ${escapeHtml(fm.note || "")}${fieldOnly.length ? ` Our depth and roster gates keep us off ${fieldOnly.slice(0, 8).map(escapeHtml).join(", ")}${fieldOnly.length > 8 ? ` and ${fieldOnly.length - 8} more` : ""}; the field still plays them.` : ""}</div>
+    ${typeof dfsCalSummary === "function" ? dfsCalSummary(calK) : ""}
     ${exp ? `<div class="small" style="color:var(--muted);margin-top:2px">⚠️ <b>Experimental win, EV and ROI</b>: ${expWhy}. Top 1% and top 0.1% are the ranking columns; the raw numbers stay on the sheet for comparison while the tail estimator is validated.</div>` : ""}
     ${chalkHtml}
-    <div style="margin-top:8px"><b>Portfolio</b> <span class="small" style="color:var(--muted)">- each entry adds the games the ones before it do not cover; the first k rows are the best k</span><div class="small" style="margin-top:2px">${sizeBtns}</div></div>
+    <div style="margin-top:8px"><b>Portfolio</b> <span class="small" style="color:var(--muted)">- each entry adds the games the ones before it do not cover; the first k rows are the best k</span><div class="small" style="margin-top:2px">${sizeBtns}</div>${typeof dfsPortCal === "function" ? dfsPortCal(calK) : ""}</div>
     ${table(portRows, "portfolio")}
     ${typeof dfsConcentrationHtml === "function" ? dfsConcentrationHtml(dfsConcentration(portRows, (d.pick || {}).force, ((d.pick || {}).portfolio || {}).player_pct), classic ? ((((d.results || {})[_dfsTourneyCid] || {}).portfolio || {}).limits) : ((((d.portfolio || {})[_dfsTourneyK]) || {}).limits)) : ""}
     <div style="margin-top:8px"><b>Single entries</b> <span class="small" style="margin-left:6px">${listBtns}</span></div>

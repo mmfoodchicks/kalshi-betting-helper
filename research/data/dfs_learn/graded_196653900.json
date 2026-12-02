@@ -1,0 +1,21 @@
+{
+ "built_by": "research/dfs_learn_build.py",
+ "contest_id": 196653900,
+ "draft_group_id": 154941,
+ "excluded": [
+  {
+   "built_ts": 1792342915,
+   "contest_id": 196653900,
+   "excluded": "built 115 s after lock (post-lock information)",
+   "kind": "classic",
+   "lock_ts": 1792342800,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]",
+   "source": "board"
+  }
+ ],
+ "graded": [],
+ "kind": "classic",
+ "kit_sha": "eebb64d73fb4c9cabbc1b4566256d69fd8fb328042f91ef5f8e73ba968781f7c",
+ "lock_ts": 1792342800,
+ "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]"
+}

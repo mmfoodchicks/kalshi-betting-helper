@@ -677,6 +677,13 @@ def api_art_upload():
         return jsonify({"error": f"write failed: {type(e).__name__}",
                         "adopted": False}), 500
     if kind == "boards":
+        # The learning record's evidence that a tournament board was on the SERVER before lock: the server's own
+        # time these exact bytes first arrived (its built_ts is the PC's clock; dfs_learn.server_seen).
+        try:
+            import dfs_learn
+            dfs_learn.note_arrival(name, data)
+        except Exception as e:
+            errlog.note("LEARN-arrival", e, path=name)
         # A board keeps the age it had on the PC (X-Art-Age), not the upload's
         # moment: boardshare's PC grace serves a copy by its age, and an upload
         # stamped "now" made a PC board up to a cycle old -- or a placeholder the
@@ -2964,6 +2971,33 @@ def api_dfs_fields():
         return jsonify(dk_standings.listing())
     except Exception as e:
         return jsonify({"error": f"fields failed: {e}", "contests": []}), 502
+
+
+@app.route("/api/dfs/learn")
+def api_dfs_learn():
+    """The learning record (dfs_learn): every recommendation a tournament board showed before lock against what
+    happened -- calibration by claim, EV against paper payouts, expected against real copies, each graded contest's
+    lists. HYPOTHETICAL (paper) results only. Reads the stored record (the server's background builds it; the
+    committed one until then) -- never computes."""
+    try:
+        import dfs_learn
+        rec, ts = dfs_learn.load_record()
+        return jsonify(_json_finite({"record": rec, "ts": ts}))
+    except Exception as e:
+        return jsonify({"error": f"learn failed: {e}", "record": None}), 502
+
+
+@app.route("/api/dfs/learn/mine")
+def api_dfs_learn_mine():
+    """The owner's REAL DraftKings entries (read on the PC by the username in vigil-pc.cfg; dfs_learn.tick_pc) with
+    real fees and winnings, apart from every hypothetical figure. Private: the deep store only, behind the site's
+    login, and pulled by no workflow (tests/guards_auto_learn.py holds that). Reads only."""
+    try:
+        import dfs_learn
+        view, ts = dfs_learn.load_mine()
+        return jsonify(_json_finite({"mine": view, "ts": ts}))
+    except Exception as e:
+        return jsonify({"error": f"mine failed: {e}", "mine": None}), 502
 
 
 @app.route("/api/dfs/lookback/seed", methods=["POST"])

@@ -248,9 +248,16 @@ def _portfolio(node):
 
 def board_node(board, cid):
     """The part of a board that holds one contest's lists: the board itself (showdown), or results[cid]
-    (classic; None when the board did not price that contest)."""
+    (classic); None when the board did not price that contest.
+
+    A showdown board prices ONE contest (its `contest`), and its lists are chosen for that contest's payout table
+    and size. The CIN @ WAS board (draft group 156793) priced the $444 Field General (1,251 entries, 275 paid);
+    the first postgame read it as the $1.2M Monday Night Showdown's (70,588 entries) and said it had priced it."""
     if (board or {}).get("kind") == "classic":
         return (board.get("results") or {}).get(str(cid))
+    bid = ((board or {}).get("contest") or {}).get("id")
+    if board and bid is not None and str(bid) != str(cid):
+        return None
     return board
 
 

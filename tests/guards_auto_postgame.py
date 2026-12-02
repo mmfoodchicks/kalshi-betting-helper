@@ -277,6 +277,21 @@ def run(ck):
        and "America/Denver" in js and "onclick" not in js and "fetch(" not in js and "_dpgEsc(" in js
        and "Paper only" in js and "Experimental" in js and "EntryName" not in js and "Hindsight only" in js)
 
+    # ---- PG10: a showdown board prices ONE contest; a board built after lock says so ------------------------------
+    other = dict(board, contest={"id": 778})
+    same = dict(board, contest={"id": 777})
+    cin = json.load(open(os.path.join(d, "postgame_198005475.json")))
+    late = json.load(open(os.path.join(d, "postgame_196653900.json")))
+    ck("PG10 a showdown board's lists are scored only against the contest it priced (the CIN @ WAS board priced the "
+       "$444 Field General, 1,251 entries and 275 paid, and the first postgame placed its lists in the $1.2M Monday "
+       "Night Showdown as if it had priced that one); a board with no contest stamped keeps the old reading; the "
+       "card says a board built AFTER lock (the week-7 Millionaire's, 115 s after) is one nobody could enter from",
+       PG.board_node(other, 777) is None and PG.board_node(same, 777) is same and PG.board_node(board, 777) is board
+       and PG.score_lists(other, 777, pts, s) == {} and PG.compute(s, other, detail={})["board"]["priced_this_contest"] is False
+       and cin["board"]["priced_this_contest"] is False and cin["lists"] == {}
+       and late["board"]["mins_before_lock"] < 0 and "built AFTER lock" in js and "b.mins_before_lock < 0" in js,
+       str(cin["board"]))
+
 
 if __name__ == "__main__":
     PASS, FAIL = [], []

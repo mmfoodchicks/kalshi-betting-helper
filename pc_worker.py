@@ -1540,6 +1540,15 @@ def _task_standings():
     # entered); a failure there is ledgered per file and never costs the summaries above
     import dk_postgame
     dk_postgame.tick()
+    # the learning record's grading kit (dfs_learn: exact ranks, ties, payouts and the served boards' lineups'
+    # copies -- no entrant) and, when vigil-pc.cfg names the owner's DraftKings username ("dk_username"), his own
+    # REAL entries into the private deep store; the username is never stored. Its own code: never costs the above.
+    try:
+        import dfs_learn
+        dfs_learn.tick_pc(username=_cfg_value("dk_username"))
+    except Exception as e:
+        import errlog
+        errlog.note("LEARN-pc", e)
 
 
 def _ship_boards(url, tok):

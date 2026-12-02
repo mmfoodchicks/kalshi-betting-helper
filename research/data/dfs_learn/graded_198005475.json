@@ -1,0 +1,21 @@
+{
+ "built_by": "research/dfs_learn_build.py",
+ "contest_id": 198005475,
+ "draft_group_id": 156793,
+ "excluded": [
+  {
+   "built_ts": 1795482322,
+   "contest_id": 198005475,
+   "excluded": "the board did not price this contest",
+   "kind": "showdown",
+   "lock_ts": 1795482900,
+   "name": "NFL Showdown $1.2M Monday Night Showdown [$300K to 1st] (CIN @ WAS)",
+   "source": "board"
+  }
+ ],
+ "graded": [],
+ "kind": "showdown",
+ "kit_sha": "b833af5e2e1579a3c0fc7a2687127412cd46f07596879be4281c3221acb63ad4",
+ "lock_ts": 1795482900,
+ "name": "NFL Showdown $1.2M Monday Night Showdown [$300K to 1st] (CIN @ WAS)"
+}

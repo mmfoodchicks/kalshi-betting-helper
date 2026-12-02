@@ -1,0 +1,3377 @@
+{
+ "built": "committed: retro snapshots of the boards the data branch holds, graded on the standings exports where at hand, else on the committed summaries",
+ "cannot_judge_yet": [
+  "cash",
+  "money",
+  "top1",
+  "top01",
+  "win_any",
+  "win"
+ ],
+ "claims": {
+  "cash": {
+   "bins": [
+    {
+     "claim_inside": true,
+     "claimed": 0.298,
+     "from": 0.2,
+     "hits": 0,
+     "n": 1,
+     "observed": 0.0,
+     "to": 0.3,
+     "wilson95": [
+      0.0,
+      0.793457
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.368095,
+     "from": 0.3,
+     "hits": 4,
+     "n": 21,
+     "observed": 0.190476,
+     "to": 0.4,
+     "wilson95": [
+      0.076674,
+      0.40001
+     ]
+    },
+    {
+     "claim_inside": false,
+     "claimed": 0.441592,
+     "from": 0.4,
+     "hits": 17,
+     "n": 71,
+     "observed": 0.239437,
+     "to": 0.5,
+     "wilson95": [
+      0.155208,
+      0.350414
+     ]
+    }
+   ],
+   "brier": 0.211759,
+   "brier_flat": 0.213882,
+   "by_kind": {
+    "classic": {
+     "claimed_hits": 39.381,
+     "contests": 1,
+     "hits": 21,
+     "judged": false,
+     "observed_over_claimed": 0.5333,
+     "ratio_se_by_contest": null,
+     "rows": 93
+    }
+   },
+   "claimed_hits": 39.381,
+   "contests": 1,
+   "hits": 21,
+   "judged": false,
+   "observed_over_claimed": 0.5333,
+   "ratio_se_by_contest": null,
+   "rows": 93,
+   "tiers": {
+    "exact": 93
+   },
+   "what": "finishes in a paid place (rank <= places paid)"
+  },
+  "money": {
+   "bins": [
+    {
+     "claim_inside": true,
+     "claimed": 0.298,
+     "from": 0.2,
+     "hits": 0,
+     "n": 1,
+     "observed": 0.0,
+     "to": 0.3,
+     "wilson95": [
+      0.0,
+      0.793457
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.368095,
+     "from": 0.3,
+     "hits": 4,
+     "n": 21,
+     "observed": 0.190476,
+     "to": 0.4,
+     "wilson95": [
+      0.076674,
+      0.40001
+     ]
+    },
+    {
+     "claim_inside": false,
+     "claimed": 0.441592,
+     "from": 0.4,
+     "hits": 17,
+     "n": 71,
+     "observed": 0.239437,
+     "to": 0.5,
+     "wilson95": [
+      0.155208,
+      0.350414
+     ]
+    }
+   ],
+   "brier": 0.211759,
+   "brier_flat": 0.213882,
+   "by_kind": {
+    "classic": {
+     "claimed_hits": 39.381,
+     "contests": 1,
+     "hits": 21,
+     "judged": false,
+     "observed_over_claimed": 0.5333,
+     "ratio_se_by_contest": null,
+     "rows": 93
+    }
+   },
+   "claimed_hits": 39.381,
+   "contests": 1,
+   "hits": 21,
+   "judged": false,
+   "observed_over_claimed": 0.5333,
+   "ratio_se_by_contest": null,
+   "rows": 93,
+   "tiers": {
+    "exact": 93
+   },
+   "what": "finishes where the prize beats the fee (rank <= money places)"
+  },
+  "top01": {
+   "bins": [
+    {
+     "claim_inside": true,
+     "claimed": 0.00082,
+     "from": 0.0005,
+     "hits": 0,
+     "n": 1,
+     "observed": 0.0,
+     "to": 0.001,
+     "wilson95": [
+      0.0,
+      0.793457
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.004199,
+     "from": 0.0025,
+     "hits": 0,
+     "n": 15,
+     "observed": 0.0,
+     "to": 0.005,
+     "wilson95": [
+      0.0,
+      0.203889
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.007954,
+     "from": 0.005,
+     "hits": 0,
+     "n": 53,
+     "observed": 0.0,
+     "to": 0.01,
+     "wilson95": [
+      0.0,
+      0.067584
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.011313,
+     "from": 0.01,
+     "hits": 0,
+     "n": 24,
+     "observed": 0.0,
+     "to": 1.0,
+     "wilson95": [
+      0.0,
+      0.137981
+     ]
+    }
+   ],
+   "brier": 7.4e-05,
+   "brier_flat": 6.6e-05,
+   "by_kind": {
+    "classic": {
+     "claimed_hits": 0.757,
+     "contests": 1,
+     "hits": 0,
+     "judged": false,
+     "observed_over_claimed": 0.0,
+     "ratio_se_by_contest": null,
+     "rows": 93
+    }
+   },
+   "claimed_hits": 0.757,
+   "contests": 1,
+   "hits": 0,
+   "judged": false,
+   "observed_over_claimed": 0.0,
+   "ratio_se_by_contest": null,
+   "rows": 93,
+   "tiers": {
+    "exact": 93
+   },
+   "what": "finishes in the top 0.1% (rank <= int(0.1% x maximum entries))"
+  },
+  "top1": {
+   "bins": [
+    {
+     "claim_inside": true,
+     "claimed": 0.0137,
+     "from": 0.01,
+     "hits": 0,
+     "n": 1,
+     "observed": 0.0,
+     "to": 0.02,
+     "wilson95": [
+      0.0,
+      0.793457
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.041913,
+     "from": 0.03,
+     "hits": 0,
+     "n": 53,
+     "observed": 0.0,
+     "to": 0.05,
+     "wilson95": [
+      0.0,
+      0.067584
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.056187,
+     "from": 0.05,
+     "hits": 0,
+     "n": 39,
+     "observed": 0.0,
+     "to": 0.1,
+     "wilson95": [
+      0.0,
+      0.08967
+     ]
+    }
+   ],
+   "brier": 0.002357,
+   "brier_flat": 0.002265,
+   "by_kind": {
+    "classic": {
+     "claimed_hits": 4.426,
+     "contests": 1,
+     "hits": 0,
+     "judged": false,
+     "observed_over_claimed": 0.0,
+     "ratio_se_by_contest": null,
+     "rows": 93
+    }
+   },
+   "claimed_hits": 4.426,
+   "contests": 1,
+   "hits": 0,
+   "judged": false,
+   "observed_over_claimed": 0.0,
+   "ratio_se_by_contest": null,
+   "rows": 93,
+   "tiers": {
+    "exact": 93
+   },
+   "what": "finishes in the top 1% (rank <= int(1% x maximum entries))"
+  },
+  "win": {
+   "bins": [
+    {
+     "claim_inside": true,
+     "claimed": 2e-06,
+     "from": 0,
+     "hits": 0,
+     "n": 21,
+     "observed": 0.0,
+     "to": 1e-05,
+     "wilson95": [
+      0.0,
+      0.154644
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 4.8e-05,
+     "from": 1e-05,
+     "hits": 0,
+     "n": 19,
+     "observed": 0.0,
+     "to": 0.0001,
+     "wilson95": [
+      0.0,
+      0.168184
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.000241,
+     "from": 0.0001,
+     "hits": 0,
+     "n": 53,
+     "observed": 0.0,
+     "to": 0.001,
+     "wilson95": [
+      0.0,
+      0.067584
+     ]
+    }
+   ],
+   "brier": 0.0,
+   "brier_flat": 0.0,
+   "by_kind": {
+    "classic": {
+     "claimed_hits": 0.014,
+     "contests": 1,
+     "hits": 0,
+     "judged": false,
+     "observed_over_claimed": 0.0,
+     "ratio_se_by_contest": null,
+     "rows": 93
+    }
+   },
+   "claimed_hits": 0.014,
+   "contests": 1,
+   "hits": 0,
+   "judged": false,
+   "observed_over_claimed": 0.0,
+   "ratio_se_by_contest": null,
+   "rows": 93,
+   "tiers": {
+    "exact": 93
+   },
+   "what": "outright first place (nobody above or level)"
+  },
+  "win_any": {
+   "bins": [
+    {
+     "claim_inside": true,
+     "claimed": 4e-06,
+     "from": 0,
+     "hits": 0,
+     "n": 2,
+     "observed": 0.0,
+     "to": 1e-05,
+     "wilson95": [
+      0.0,
+      0.657628
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 5.2e-05,
+     "from": 1e-05,
+     "hits": 0,
+     "n": 32,
+     "observed": 0.0,
+     "to": 0.0001,
+     "wilson95": [
+      0.0,
+      0.107183
+     ]
+    },
+    {
+     "claim_inside": true,
+     "claimed": 0.000234,
+     "from": 0.0001,
+     "hits": 0,
+     "n": 59,
+     "observed": 0.0,
+     "to": 0.001,
+     "wilson95": [
+      0.0,
+      0.061131
+     ]
+    }
+   ],
+   "brier": 0.0,
+   "brier_flat": 0.0,
+   "by_kind": {
+    "classic": {
+     "claimed_hits": 0.015,
+     "contests": 1,
+     "hits": 0,
+     "judged": false,
+     "observed_over_claimed": 0.0,
+     "ratio_se_by_contest": null,
+     "rows": 93
+    }
+   },
+   "claimed_hits": 0.015,
+   "contests": 1,
+   "hits": 0,
+   "judged": false,
+   "observed_over_claimed": 0.0,
+   "ratio_se_by_contest": null,
+   "rows": 93,
+   "tiers": {
+    "exact": 93
+   },
+   "what": "first place or a share of it (nobody strictly above)"
+  }
+ },
+ "contest_cards": [
+  {
+   "built_ts": 1796084492,
+   "capture": "retro: the last board the data branch holds (errors/tourney-157087.json), built 53.5 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 198215064,
+   "entries": 65359,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 120.37,
+     "best_rank": 36477,
+     "cashed": 0,
+     "fees": 20.0,
+     "first": 0,
+     "median": 120.37,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 143.87,
+     "best_rank": 8564,
+     "cashed": 1,
+     "fees": 200.0,
+     "first": 0,
+     "median": 120.45,
+     "n": 10,
+     "paid": 30.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 164.26,
+     "best_rank": 468,
+     "cashed": 4,
+     "fees": 400.0,
+     "first": 0,
+     "median": 124.25,
+     "n": 20,
+     "paid": 190.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 1
+    },
+    "portfolio_5": {
+     "best": 135.26,
+     "best_rank": 16850,
+     "cashed": 0,
+     "fees": 100.0,
+     "first": 0,
+     "median": 122.57,
+     "n": 5,
+     "paid": 0.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 164.26,
+     "best_rank": 468,
+     "cashed": 4,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 114.8,
+     "n": 60,
+     "paid": 230.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_money": {
+     "best": 148.87,
+     "best_rank": 4725,
+     "cashed": 10,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 119.34,
+     "n": 60,
+     "paid": 320.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 143.48,
+     "best_rank": 9043,
+     "cashed": 5,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 114.28,
+     "n": 60,
+     "paid": 150.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 164.26,
+     "best_rank": 468,
+     "cashed": 4,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 113.91,
+     "n": 60,
+     "paid": 220.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    }
+   },
+   "lock_ts": 1796087700,
+   "mins_before_lock": 53.5,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 2
+   },
+   "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit d34b28ce1ab1)",
+    "ts": 1796090195
+   },
+   "source": "board",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1796081094,
+   "capture": "retro: the last picked board the data branch holds (errors/tourney-157087-pick.json), built 110.1 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 198215064,
+   "entries": 65359,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 120.37,
+     "best_rank": 36477,
+     "cashed": 0,
+     "fees": 20.0,
+     "first": 0,
+     "median": 120.37,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 135.26,
+     "best_rank": 16850,
+     "cashed": 0,
+     "fees": 200.0,
+     "first": 0,
+     "median": 117.44,
+     "n": 10,
+     "paid": 0.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 156.08,
+     "best_rank": 2010,
+     "cashed": 4,
+     "fees": 400.0,
+     "first": 0,
+     "median": 120.45,
+     "n": 20,
+     "paid": 150.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_5": {
+     "best": 135.26,
+     "best_rank": 16850,
+     "cashed": 0,
+     "fees": 100.0,
+     "first": 0,
+     "median": 122.57,
+     "n": 5,
+     "paid": 0.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 164.26,
+     "best_rank": 468,
+     "cashed": 1,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 113.38,
+     "n": 60,
+     "paid": 100.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_money": {
+     "best": 149.27,
+     "best_rank": 4468,
+     "cashed": 11,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 122.32,
+     "n": 60,
+     "paid": 360.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 143.48,
+     "best_rank": 9043,
+     "cashed": 5,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 115.08,
+     "n": 60,
+     "paid": 150.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 164.26,
+     "best_rank": 468,
+     "cashed": 1,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 112.46,
+     "n": 60,
+     "paid": 100.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    }
+   },
+   "lock_ts": 1796087700,
+   "mins_before_lock": 110.1,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 2
+   },
+   "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit d34b28ce1ab1)",
+    "ts": 1796090195
+   },
+   "source": "board_pick",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1795999631,
+   "capture": "retro: the last board the data branch holds (errors/tourney-157086.json), built 32.8 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 198214967,
+   "entries": 47058,
+   "entry_fee": 25.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 65.0,
+     "best_rank": 32808,
+     "cashed": 0,
+     "fees": 25.0,
+     "first": 0,
+     "median": 65.0,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 88.1,
+     "best_rank": 2625,
+     "cashed": 4,
+     "fees": 250.0,
+     "first": 0,
+     "median": 73.81,
+     "n": 10,
+     "paid": 180.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 88.1,
+     "best_rank": 2625,
+     "cashed": 6,
+     "fees": 500.0,
+     "first": 0,
+     "median": 71.88,
+     "n": 20,
+     "paid": 260.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_5": {
+     "best": 83.36,
+     "best_rank": 5539,
+     "cashed": 1,
+     "fees": 125.0,
+     "first": 0,
+     "median": 71.15,
+     "n": 5,
+     "paid": 40.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 90.96,
+     "best_rank": 1480,
+     "cashed": 10,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 68.24,
+     "n": 60,
+     "paid": 420.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 96.1,
+     "best_rank": 377,
+     "cashed": 19,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 75.95,
+     "n": 60,
+     "paid": 898.14,
+     "scored": 60,
+     "top01": 0,
+     "top1": 2
+    },
+    "top_top1": {
+     "best": 88.1,
+     "best_rank": 2625,
+     "cashed": 13,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 73.98,
+     "n": 60,
+     "paid": 550.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 90.96,
+     "best_rank": 1480,
+     "cashed": 6,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 67.36,
+     "n": 60,
+     "paid": 270.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1796001600,
+   "mins_before_lock": 32.8,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 2
+   },
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 70648300a634)",
+    "ts": 1796013559
+   },
+   "source": "board",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1795972867,
+   "capture": "retro: the last board the data branch holds (errors/tourney-157066.json), built 38.9 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 198107824,
+   "entries": 140853,
+   "entry_fee": 20.0,
+   "kind": "classic",
+   "lists": {
+    "chalk": {
+     "best": 117.54,
+     "best_rank": 72422,
+     "cashed": 0,
+     "fees": 20.0,
+     "first": 0,
+     "median": 117.54,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 183.92,
+     "best_rank": 417,
+     "cashed": 13,
+     "fees": 400.0,
+     "first": 0,
+     "median": 146.02,
+     "n": 20,
+     "paid": 590.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_ev": {
+     "best": 176.52,
+     "best_rank": 1022,
+     "cashed": 25,
+     "fees": 800.0,
+     "first": 0,
+     "median": 138.91,
+     "n": 40,
+     "paid": 980.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 2
+    },
+    "top_money": {
+     "best": 181.62,
+     "best_rank": 572,
+     "cashed": 35,
+     "fees": 800.0,
+     "first": 0,
+     "median": 155.43,
+     "n": 40,
+     "paid": 1620.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 6
+    },
+    "top_top01": {
+     "best": 179.44,
+     "best_rank": 735,
+     "cashed": 32,
+     "fees": 800.0,
+     "first": 0,
+     "median": 149.19,
+     "n": 40,
+     "paid": 1330.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_top1": {
+     "best": 179.74,
+     "best_rank": 708,
+     "cashed": 32,
+     "fees": 800.0,
+     "first": 0,
+     "median": 149.98,
+     "n": 40,
+     "paid": 1410.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 2
+    },
+    "top_win": {
+     "best": 176.52,
+     "best_rank": 1022,
+     "cashed": 23,
+     "fees": 800.0,
+     "first": 0,
+     "median": 138.25,
+     "n": 40,
+     "paid": 900.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 2
+    }
+   },
+   "lock_ts": 1795975200,
+   "mins_before_lock": 38.9,
+   "model": {
+    "board_version": 3,
+    "engine": 10,
+    "simulator_version": 2
+   },
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 76cf0e865374)",
+    "ts": 1795984106
+   },
+   "source": "board",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1795809262,
+   "capture": "retro: the last board the data branch holds (errors/tourney-157076.json), built 5.6 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 198174394,
+   "entries": 58823,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 76.54,
+     "best_rank": 3019,
+     "cashed": 1,
+     "fees": 20.0,
+     "first": 0,
+     "median": 76.54,
+     "n": 1,
+     "paid": 40.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 78.68,
+     "best_rank": 2295,
+     "cashed": 2,
+     "fees": 200.0,
+     "first": 0,
+     "median": 51.39,
+     "n": 10,
+     "paid": 70.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 78.68,
+     "best_rank": 2295,
+     "cashed": 4,
+     "fees": 400.0,
+     "first": 0,
+     "median": 50.72,
+     "n": 20,
+     "paid": 130.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_5": {
+     "best": 55.94,
+     "best_rank": 16580,
+     "cashed": 0,
+     "fees": 100.0,
+     "first": 0,
+     "median": 52.54,
+     "n": 5,
+     "paid": 0.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 79.3,
+     "best_rank": 2015,
+     "cashed": 13,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 45.76,
+     "n": 60,
+     "paid": 420.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 73.14,
+     "best_rank": 5076,
+     "cashed": 6,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 51.52,
+     "n": 60,
+     "paid": 180.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 81.58,
+     "best_rank": 1234,
+     "cashed": 11,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 50.75,
+     "n": 60,
+     "paid": 367.66,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 84.28,
+     "best_rank": 720,
+     "cashed": 18,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 45.02,
+     "n": 60,
+     "paid": 590.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1795809600,
+   "mins_before_lock": 5.6,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 2
+   },
+   "name": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 7679c2cb7420)",
+    "ts": 1795814068
+   },
+   "source": "board",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1795739009,
+   "capture": "retro: the last board the data branch holds (errors/tourney-157075.json), built 56.5 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 198130093,
+   "entries": 37647,
+   "entry_fee": 25.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 57.57,
+     "best_rank": 21238,
+     "cashed": 0,
+     "fees": 25.0,
+     "first": 0,
+     "median": 57.57,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 77.36,
+     "best_rank": 2631,
+     "cashed": 3,
+     "fees": 250.0,
+     "first": 0,
+     "median": 59.82,
+     "n": 10,
+     "paid": 120.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 77.94,
+     "best_rank": 2248,
+     "cashed": 7,
+     "fees": 500.0,
+     "first": 0,
+     "median": 63.14,
+     "n": 20,
+     "paid": 290.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_5": {
+     "best": 73.39,
+     "best_rank": 5540,
+     "cashed": 1,
+     "fees": 125.0,
+     "first": 0,
+     "median": 60.14,
+     "n": 5,
+     "paid": 40.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 83.95,
+     "best_rank": 322,
+     "cashed": 3,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 45.08,
+     "n": 60,
+     "paid": 160.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_money": {
+     "best": 81.74,
+     "best_rank": 826,
+     "cashed": 18,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 65.41,
+     "n": 60,
+     "paid": 750.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 77.94,
+     "best_rank": 2248,
+     "cashed": 12,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 57.12,
+     "n": 60,
+     "paid": 499.89,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 72.69,
+     "best_rank": 6286,
+     "cashed": 1,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 37.51,
+     "n": 60,
+     "paid": 40.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1795742400,
+   "mins_before_lock": 56.5,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 2
+   },
+   "name": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 5e8f0f2354cb)",
+    "ts": 1795753994
+   },
+   "source": "board",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1795638661,
+   "capture": "retro: the last board the data branch holds (errors/tourney-156932.json), built 1289 min before lock -- not a lock-time capture",
+   "contest_id": 197897298,
+   "entries": 594530,
+   "entry_fee": 5.0,
+   "kind": "classic",
+   "lists": {
+    "chalk": {
+     "best": 167.54,
+     "best_rank": 150591,
+     "cashed": 0,
+     "fees": 5.0,
+     "first": 0,
+     "median": 167.54,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 203.54,
+     "best_rank": 22764,
+     "cashed": 6,
+     "fees": 100.0,
+     "first": 0,
+     "median": 150.54,
+     "n": 20,
+     "paid": 47.5,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 198.8,
+     "best_rank": 31076,
+     "cashed": 4,
+     "fees": 200.0,
+     "first": 0,
+     "median": 156.71,
+     "n": 40,
+     "paid": 32.5,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 213.8,
+     "best_rank": 10069,
+     "cashed": 12,
+     "fees": 200.0,
+     "first": 0,
+     "median": 162.66,
+     "n": 40,
+     "paid": 100.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top01": {
+     "best": 193.5,
+     "best_rank": 43496,
+     "cashed": 7,
+     "fees": 200.0,
+     "first": 0,
+     "median": 159.7,
+     "n": 40,
+     "paid": 52.5,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 193.5,
+     "best_rank": 43496,
+     "cashed": 6,
+     "fees": 200.0,
+     "first": 0,
+     "median": 158.71,
+     "n": 40,
+     "paid": 45.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 198.8,
+     "best_rank": 31076,
+     "cashed": 4,
+     "fees": 200.0,
+     "first": 0,
+     "median": 156.71,
+     "n": 40,
+     "paid": 32.5,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1795716000,
+   "mins_before_lock": 1289.0,
+   "model": {
+    "board_version": 3,
+    "engine": 10,
+    "simulator_version": 1
+   },
+   "name": "NFL $2.5M Thanksgiving Millionaire [$1M to 1st] (Thu)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": true,
+    "how": "first pulled from the server by the error-log workflow (data branch commit d1234c6c3ddd)",
+    "ts": 1795642757
+   },
+   "source": "board",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1795670711,
+   "capture": "retro: the last picked board the data branch holds (errors/tourney-156932-pick.json), built 754.8 min before lock -- not a lock-time capture",
+   "contest_id": 197897298,
+   "entries": 594530,
+   "entry_fee": 5.0,
+   "kind": "classic",
+   "lists": {
+    "chalk": {
+     "best": 167.54,
+     "best_rank": 150591,
+     "cashed": 0,
+     "fees": 5.0,
+     "first": 0,
+     "median": 167.54,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 232.94,
+     "best_rank": 1426,
+     "cashed": 10,
+     "fees": 100.0,
+     "first": 0,
+     "median": 172.22,
+     "n": 20,
+     "paid": 105.03,
+     "scored": 20,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_ev": {
+     "best": 205.5,
+     "best_rank": 19451,
+     "cashed": 25,
+     "fees": 200.0,
+     "first": 0,
+     "median": 176.16,
+     "n": 40,
+     "paid": 202.53,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 237.5,
+     "best_rank": 822,
+     "cashed": 30,
+     "fees": 200.0,
+     "first": 0,
+     "median": 183.92,
+     "n": 40,
+     "paid": 307.5,
+     "scored": 40,
+     "top01": 0,
+     "top1": 3
+    },
+    "top_top01": {
+     "best": 237.5,
+     "best_rank": 822,
+     "cashed": 29,
+     "fees": 200.0,
+     "first": 0,
+     "median": 179.71,
+     "n": 40,
+     "paid": 265.03,
+     "scored": 40,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_top1": {
+     "best": 237.5,
+     "best_rank": 822,
+     "cashed": 30,
+     "fees": 200.0,
+     "first": 0,
+     "median": 180.66,
+     "n": 40,
+     "paid": 290.03,
+     "scored": 40,
+     "top01": 0,
+     "top1": 2
+    },
+    "top_win": {
+     "best": 205.5,
+     "best_rank": 19451,
+     "cashed": 25,
+     "fees": 200.0,
+     "first": 0,
+     "median": 176.16,
+     "n": 40,
+     "paid": 202.53,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1795716000,
+   "mins_before_lock": 754.8,
+   "model": {
+    "board_version": 3,
+    "engine": 10,
+    "simulator_version": 1
+   },
+   "name": "NFL $2.5M Thanksgiving Millionaire [$1M to 1st] (Thu)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": true,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 56b6b09ed7c3)",
+    "ts": 1795706902
+   },
+   "source": "board_pick",
+   "tier": "exact"
+  },
+  {
+   "built_ts": 1795648250,
+   "capture": "retro: the last board the data branch holds (errors/tourney-157072.json), built 109.2 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 198150093,
+   "entries": 47058,
+   "entry_fee": 25.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 67.77,
+     "best_rank": 22812,
+     "cashed": 0,
+     "fees": 25.0,
+     "first": 0,
+     "median": 67.77,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 112.75,
+     "best_rank": 214,
+     "cashed": 3,
+     "fees": 250.0,
+     "first": 0,
+     "median": 71.32,
+     "n": 10,
+     "paid": 230.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 1
+    },
+    "portfolio_20": {
+     "best": 112.75,
+     "best_rank": 214,
+     "cashed": 6,
+     "fees": 500.0,
+     "first": 0,
+     "median": 70.48,
+     "n": 20,
+     "paid": 360.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 1
+    },
+    "portfolio_5": {
+     "best": 112.75,
+     "best_rank": 214,
+     "cashed": 2,
+     "fees": 125.0,
+     "first": 0,
+     "median": 73.37,
+     "n": 5,
+     "paid": 190.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_ev": {
+     "best": 107.25,
+     "best_rank": 891,
+     "cashed": 23,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 80.3,
+     "n": 60,
+     "paid": 970.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 112.85,
+     "best_rank": 200,
+     "cashed": 33,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 89.03,
+     "n": 60,
+     "paid": 1895.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 4
+    },
+    "top_top1": {
+     "best": 112.85,
+     "best_rank": 200,
+     "cashed": 26,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 85.35,
+     "n": 60,
+     "paid": 1410.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 2
+    },
+    "top_win": {
+     "best": 107.25,
+     "best_rank": 891,
+     "cashed": 24,
+     "fees": 1500.0,
+     "first": 0,
+     "median": 84.25,
+     "n": 60,
+     "paid": 1010.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1795654800,
+   "mins_before_lock": 109.2,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 1
+   },
+   "name": "NFL Showdown $1M Wednesday Night Showdown [$250K to 1st] (GB @ LAR)",
+   "points_source": "the summary's listed players (its 40 most owned)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 3a86b7253d42)",
+    "ts": 1795680743
+   },
+   "source": "board",
+   "tier": "summary"
+  },
+  {
+   "built_ts": 1795482322,
+   "contest_id": 198005475,
+   "excluded": "the board did not price this contest",
+   "kind": "showdown",
+   "lock_ts": 1795482900,
+   "name": "NFL Showdown $1.2M Monday Night Showdown [$300K to 1st] (CIN @ WAS)",
+   "source": "board"
+  },
+  {
+   "built_ts": 1795367963,
+   "capture": "retro: the last board the data branch holds (errors/tourney-156561.json), built 40.6 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 197882014,
+   "entries": 147058,
+   "entry_fee": 20.0,
+   "kind": "classic",
+   "lists": {
+    "chalk": {
+     "best": 164.9,
+     "best_rank": 19806,
+     "cashed": 1,
+     "fees": 20.0,
+     "first": 0,
+     "median": 164.9,
+     "n": 1,
+     "paid": 30.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 177.2,
+     "best_rank": 7855,
+     "cashed": 6,
+     "fees": 400.0,
+     "first": 0,
+     "median": 149.83,
+     "n": 20,
+     "paid": 200.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 203.9,
+     "best_rank": 158,
+     "cashed": 20,
+     "fees": 800.0,
+     "first": 0,
+     "median": 157.97,
+     "n": 40,
+     "paid": 910.0,
+     "scored": 40,
+     "top01": 1,
+     "top1": 2
+    },
+    "top_money": {
+     "best": 203.9,
+     "best_rank": 158,
+     "cashed": 19,
+     "fees": 800.0,
+     "first": 0,
+     "median": 155.02,
+     "n": 40,
+     "paid": 1050.0,
+     "scored": 40,
+     "top01": 1,
+     "top1": 3
+    },
+    "top_top01": {
+     "best": 203.9,
+     "best_rank": 158,
+     "cashed": 18,
+     "fees": 800.0,
+     "first": 0,
+     "median": 153.5,
+     "n": 40,
+     "paid": 990.0,
+     "scored": 40,
+     "top01": 1,
+     "top1": 3
+    },
+    "top_top1": {
+     "best": 203.9,
+     "best_rank": 158,
+     "cashed": 25,
+     "fees": 800.0,
+     "first": 0,
+     "median": 162.4,
+     "n": 40,
+     "paid": 1300.0,
+     "scored": 40,
+     "top01": 1,
+     "top1": 4
+    },
+    "top_win": {
+     "best": 203.9,
+     "best_rank": 158,
+     "cashed": 18,
+     "fees": 800.0,
+     "first": 0,
+     "median": 154.25,
+     "n": 40,
+     "paid": 830.0,
+     "scored": 40,
+     "top01": 1,
+     "top1": 2
+    }
+   },
+   "lock_ts": 1795370400,
+   "mins_before_lock": 40.6,
+   "model": {
+    "board_version": 3,
+    "engine": 10,
+    "simulator_version": 1
+   },
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "points_source": "Sleeper's box scores scored by DraftKings' rules (no export at hand; a figure can differ from DraftKings')",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 835b75eefe2a)",
+    "ts": 1795376084
+   },
+   "source": "board",
+   "tier": "summary"
+  },
+  {
+   "built_ts": 1795136781,
+   "capture": "retro: the last board the data branch holds (errors/tourney-156781.json), built 8.7 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 197912905,
+   "entries": 65359,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 89.39,
+     "best_rank": 1000,
+     "cashed": 1,
+     "fees": 20.0,
+     "first": 0,
+     "median": 89.39,
+     "n": 1,
+     "paid": 75.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 1
+    },
+    "portfolio_10": {
+     "best": 83.06,
+     "best_rank": 6616,
+     "cashed": 2,
+     "fees": 200.0,
+     "first": 0,
+     "median": 60.92,
+     "n": 10,
+     "paid": 60.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 85.49,
+     "best_rank": 4300,
+     "cashed": 5,
+     "fees": 400.0,
+     "first": 0,
+     "median": 62.53,
+     "n": 20,
+     "paid": 160.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_5": {
+     "best": 74.39,
+     "best_rank": 18861,
+     "cashed": 0,
+     "fees": 100.0,
+     "first": 0,
+     "median": 61.59,
+     "n": 5,
+     "paid": 0.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 76.26,
+     "best_rank": 15479,
+     "cashed": 1,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 52.42,
+     "n": 60,
+     "paid": 30.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 91.39,
+     "best_rank": 294,
+     "cashed": 13,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 72.88,
+     "n": 60,
+     "paid": 525.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_top1": {
+     "best": 83.06,
+     "best_rank": 6616,
+     "cashed": 8,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 63.72,
+     "n": 60,
+     "paid": 240.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 71.11,
+     "best_rank": 25019,
+     "cashed": 0,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 39.64,
+     "n": 60,
+     "paid": 0.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1795137300,
+   "mins_before_lock": 8.7,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 1
+   },
+   "name": "NFL Showdown $1.11M Thursday Night Showdown [$250K to 1st] (IND @ HOU)",
+   "points_source": "the summary's listed players (its 40 most owned)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 4ed99c81ad70)",
+    "ts": 1795158626
+   },
+   "source": "board",
+   "tier": "summary"
+  },
+  {
+   "built_ts": 1794763673,
+   "capture": "retro: the last board the data branch holds (errors/tourney-156416.json), built 32.1 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 197645153,
+   "entries": 147058,
+   "entry_fee": 20.0,
+   "kind": "classic",
+   "lists": {
+    "chalk": {
+     "best": 142.04,
+     "best_rank": 98461,
+     "cashed": 0,
+     "fees": 20.0,
+     "first": 0,
+     "median": 142.04,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 182.68,
+     "best_rank": 31676,
+     "cashed": 1,
+     "fees": 400.0,
+     "first": 0,
+     "median": 154.65,
+     "n": 20,
+     "paid": 30.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 215.32,
+     "best_rank": 4777,
+     "cashed": 6,
+     "fees": 800.0,
+     "first": 0,
+     "median": 157.05,
+     "n": 40,
+     "paid": 200.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 209.12,
+     "best_rank": 7431,
+     "cashed": 3,
+     "fees": 800.0,
+     "first": 0,
+     "median": 142.62,
+     "n": 40,
+     "paid": 100.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top01": {
+     "best": 215.32,
+     "best_rank": 4777,
+     "cashed": 3,
+     "fees": 800.0,
+     "first": 0,
+     "median": 149.6,
+     "n": 40,
+     "paid": 110.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 186.18,
+     "best_rank": 26946,
+     "cashed": 2,
+     "fees": 800.0,
+     "first": 0,
+     "median": 146.0,
+     "n": 40,
+     "paid": 60.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 215.32,
+     "best_rank": 4777,
+     "cashed": 5,
+     "fees": 800.0,
+     "first": 0,
+     "median": 151.1,
+     "n": 40,
+     "paid": 170.0,
+     "scored": 40,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1794765600,
+   "mins_before_lock": 32.1,
+   "model": {
+    "board_version": 3,
+    "engine": 10,
+    "simulator_version": 1
+   },
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "points_source": "Sleeper's box scores scored by DraftKings' rules (no export at hand; a figure can differ from DraftKings')",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 0f4b95307364)",
+    "ts": 1794768536
+   },
+   "source": "board",
+   "tier": "summary"
+  },
+  {
+   "built_ts": 1792452276,
+   "capture": "retro: the last board the data branch holds (errors/tourney-154960.json), built 50.4 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 196786690,
+   "entries": 87465,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 99.64,
+     "best_rank": 28921,
+     "cashed": 0,
+     "fees": 20.0,
+     "first": 0,
+     "median": 99.64,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 113.15,
+     "best_rank": 3146,
+     "cashed": 2,
+     "fees": 200.0,
+     "first": 0,
+     "median": 92.11,
+     "n": 10,
+     "paid": 75.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 113.15,
+     "best_rank": 3146,
+     "cashed": 4,
+     "fees": 400.0,
+     "first": 0,
+     "median": 94.84,
+     "n": 20,
+     "paid": 135.0,
+     "scored": 20,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_5": {
+     "best": 95.51,
+     "best_rank": 40544,
+     "cashed": 0,
+     "fees": 100.0,
+     "first": 0,
+     "median": 91.95,
+     "n": 5,
+     "paid": 0.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 117.7,
+     "best_rank": 592,
+     "cashed": 22,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 98.22,
+     "n": 60,
+     "paid": 780.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 2
+    },
+    "top_money": {
+     "best": 112.55,
+     "best_rank": 3551,
+     "cashed": 16,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 97.22,
+     "n": 60,
+     "paid": 495.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 116.35,
+     "best_rank": 947,
+     "cashed": 12,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 96.57,
+     "n": 60,
+     "paid": 400.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_win": {
+     "best": 117.7,
+     "best_rank": 592,
+     "cashed": 21,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 93.38,
+     "n": 60,
+     "paid": 725.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    }
+   },
+   "lock_ts": 1792455300,
+   "mins_before_lock": 50.4,
+   "model": {
+    "board_version": 3,
+    "engine": 6,
+    "simulator_version": 1
+   },
+   "name": "NFL Showdown $1.5M Monday Night Showdown [$500K to 1st] (WAS @ SF)",
+   "points_source": "the summary's listed players (its 40 most owned)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit ff2bfe7f1349)",
+    "ts": 1792471597
+   },
+   "source": "board",
+   "tier": "summary"
+  },
+  {
+   "built_ts": 1792367567,
+   "capture": "retro: the last board the data branch holds (errors/tourney-154959.json), built 27.2 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 196786588,
+   "entries": 78431,
+   "entry_fee": 15.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 78.16,
+     "best_rank": 46522,
+     "cashed": 0,
+     "fees": 15.0,
+     "first": 0,
+     "median": 78.16,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 102.56,
+     "best_rank": 5610,
+     "cashed": 1,
+     "fees": 150.0,
+     "first": 0,
+     "median": 80.29,
+     "n": 10,
+     "paid": 30.0,
+     "scored": 10,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_20": {
+     "best": 117.06,
+     "best_rank": 5,
+     "cashed": 4,
+     "fees": 300.0,
+     "first": 0,
+     "median": 78.0,
+     "n": 20,
+     "paid": 601.58,
+     "scored": 20,
+     "top01": 1,
+     "top1": 1
+    },
+    "portfolio_5": {
+     "best": 102.56,
+     "best_rank": 5610,
+     "cashed": 1,
+     "fees": 75.0,
+     "first": 0,
+     "median": 83.21,
+     "n": 5,
+     "paid": 30.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 94.61,
+     "best_rank": 16286,
+     "cashed": 1,
+     "fees": 900.0,
+     "first": 0,
+     "median": 65.04,
+     "n": 60,
+     "paid": 25.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_money": {
+     "best": 117.06,
+     "best_rank": 5,
+     "cashed": 11,
+     "fees": 900.0,
+     "first": 0,
+     "median": 79.57,
+     "n": 60,
+     "paid": 776.58,
+     "scored": 60,
+     "top01": 1,
+     "top1": 1
+    },
+    "top_top1": {
+     "best": 114.66,
+     "best_rank": 500,
+     "cashed": 4,
+     "fees": 900.0,
+     "first": 0,
+     "median": 76.55,
+     "n": 60,
+     "paid": 160.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_win": {
+     "best": 93.37,
+     "best_rank": 18078,
+     "cashed": 0,
+     "fees": 900.0,
+     "first": 0,
+     "median": 64.35,
+     "n": 60,
+     "paid": 0.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1792369200,
+   "mins_before_lock": 27.2,
+   "model": {
+    "board_version": 3,
+    "engine": 6,
+    "simulator_version": 1
+   },
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DAL @ GB)",
+   "points_source": "the summary's listed players (its 40 most owned)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 5dec33c13e45)",
+    "ts": 1792384633
+   },
+   "source": "board",
+   "tier": "summary"
+  },
+  {
+   "built_ts": 1792342915,
+   "contest_id": 196653900,
+   "excluded": "built 115 s after lock (post-lock information)",
+   "kind": "classic",
+   "lock_ts": 1792342800,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]",
+   "source": "board"
+  }
+ ],
+ "contests": 1,
+ "copies": {
+  "bins": [
+   {
+    "from": 0.0,
+    "mean_expected": 0.0,
+    "mean_real": 27.08,
+    "n": 66,
+    "to": 0.5
+   },
+   {
+    "from": 2.0,
+    "mean_expected": 2.47,
+    "mean_real": 16.94,
+    "n": 17,
+    "to": 5.0
+   },
+   {
+    "from": 5.0,
+    "mean_expected": 10.74,
+    "mean_real": 15.71,
+    "n": 7,
+    "to": 20.0
+   },
+   {
+    "from": 100.0,
+    "mean_expected": 363.97,
+    "mean_real": 54.67,
+    "n": 3,
+    "to": null
+   }
+  ],
+  "by_kind": {
+   "classic": {
+    "contests": 1,
+    "expected": 1209.1,
+    "judged": false,
+    "ratio": 1.943,
+    "ratio_high": 1.943,
+    "ratio_low": 1.943,
+    "real": 2349,
+    "rows": 93
+   }
+  },
+  "claimed_zero": 66,
+  "claimed_zero_copied_2plus": 63,
+  "groups": [
+   {
+    "claimed_zero": 66,
+    "contests": 1,
+    "expected": 1209.1,
+    "geomean_ratio": 1.46,
+    "geomean_rows": 24,
+    "kind": "classic",
+    "log_ratio": 0.664,
+    "ratio": 1.943,
+    "real": 2349,
+    "rows": 93,
+    "rows_incl_ours": 93,
+    "size": "150k+ entries"
+   }
+  ],
+  "rows": 93
+ },
+ "ev": {
+  "by_kind": {
+   "classic": {
+    "claimed": 15385.95,
+    "contests": 1,
+    "judged": false,
+    "paid": 172.5,
+    "paid_over_claimed": 0.0112,
+    "ratio_se_by_contest": null,
+    "rows": 93
+   }
+  },
+  "claimed": 15385.95,
+  "claimed_roi_pct": 3208.8,
+  "contests": 1,
+  "fees": 465.0,
+  "paid": 172.5,
+  "paid_over_claimed": 0.0112,
+  "paper_roi_pct": -62.9,
+  "ratio_se_by_contest": null,
+  "rows": 93
+ },
+ "judge_rule": "a claim is judged once the boards expected 10+ hits of it over 5+ contests",
+ "kinds": {
+  "classic": 1
+ },
+ "pc_clock_only": {
+  "cannot_judge_yet": [
+   "top01",
+   "win_any",
+   "win"
+  ],
+  "claims": {
+   "cash": {
+    "bins": [
+     {
+      "claim_inside": true,
+      "claimed": 0.093625,
+      "from": 0.05,
+      "hits": 1,
+      "n": 8,
+      "observed": 0.125,
+      "to": 0.1,
+      "wilson95": [
+       0.022417,
+       0.470895
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.159529,
+      "from": 0.1,
+      "hits": 41,
+      "n": 272,
+      "observed": 0.150735,
+      "to": 0.2,
+      "wilson95": [
+       0.113097,
+       0.198102
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.252204,
+      "from": 0.2,
+      "hits": 71,
+      "n": 455,
+      "observed": 0.156044,
+      "to": 0.3,
+      "wilson95": [
+       0.125594,
+       0.192254
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.34709,
+      "from": 0.3,
+      "hits": 118,
+      "n": 467,
+      "observed": 0.252677,
+      "to": 0.4,
+      "wilson95": [
+       0.215391,
+       0.293998
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.447914,
+      "from": 0.4,
+      "hits": 124,
+      "n": 385,
+      "observed": 0.322078,
+      "to": 0.5,
+      "wilson95": [
+       0.277357,
+       0.370314
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.530104,
+      "from": 0.5,
+      "hits": 62,
+      "n": 164,
+      "observed": 0.378049,
+      "to": 1.0,
+      "wilson95": [
+       0.307427,
+       0.454253
+      ]
+     }
+    ],
+    "brier": 0.185771,
+    "brier_flat": 0.190139,
+    "by_kind": {
+     "classic": {
+      "claimed_hits": 150.143,
+      "contests": 3,
+      "hits": 137,
+      "judged": false,
+      "observed_over_claimed": 0.9125,
+      "ratio_se_by_contest": 0.4169,
+      "rows": 315
+     },
+     "showdown": {
+      "claimed_hits": 430.226,
+      "contests": 8,
+      "hits": 280,
+      "judged": true,
+      "observed_over_claimed": 0.6508,
+      "ratio_se_by_contest": 0.127,
+      "rows": 1436
+     }
+    },
+    "claimed_hits": 580.369,
+    "contests": 11,
+    "hits": 417,
+    "judged": true,
+    "observed_over_claimed": 0.7185,
+    "ratio_se_by_contest": 0.1369,
+    "rows": 1751,
+    "tiers": {
+     "exact": 832,
+     "summary": 919
+    },
+    "what": "finishes in a paid place (rank <= places paid)"
+   },
+   "money": {
+    "bins": [
+     {
+      "claim_inside": true,
+      "claimed": 0.093625,
+      "from": 0.05,
+      "hits": 1,
+      "n": 8,
+      "observed": 0.125,
+      "to": 0.1,
+      "wilson95": [
+       0.022417,
+       0.470895
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.159529,
+      "from": 0.1,
+      "hits": 41,
+      "n": 272,
+      "observed": 0.150735,
+      "to": 0.2,
+      "wilson95": [
+       0.113097,
+       0.198102
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.252204,
+      "from": 0.2,
+      "hits": 71,
+      "n": 455,
+      "observed": 0.156044,
+      "to": 0.3,
+      "wilson95": [
+       0.125594,
+       0.192254
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.34709,
+      "from": 0.3,
+      "hits": 118,
+      "n": 467,
+      "observed": 0.252677,
+      "to": 0.4,
+      "wilson95": [
+       0.215391,
+       0.293998
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.447914,
+      "from": 0.4,
+      "hits": 124,
+      "n": 385,
+      "observed": 0.322078,
+      "to": 0.5,
+      "wilson95": [
+       0.277357,
+       0.370314
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.530104,
+      "from": 0.5,
+      "hits": 62,
+      "n": 164,
+      "observed": 0.378049,
+      "to": 1.0,
+      "wilson95": [
+       0.307427,
+       0.454253
+      ]
+     }
+    ],
+    "brier": 0.185771,
+    "brier_flat": 0.190139,
+    "by_kind": {
+     "classic": {
+      "claimed_hits": 150.143,
+      "contests": 3,
+      "hits": 137,
+      "judged": false,
+      "observed_over_claimed": 0.9125,
+      "ratio_se_by_contest": 0.4169,
+      "rows": 315
+     },
+     "showdown": {
+      "claimed_hits": 430.226,
+      "contests": 8,
+      "hits": 280,
+      "judged": true,
+      "observed_over_claimed": 0.6508,
+      "ratio_se_by_contest": 0.127,
+      "rows": 1436
+     }
+    },
+    "claimed_hits": 580.369,
+    "contests": 11,
+    "hits": 417,
+    "judged": true,
+    "observed_over_claimed": 0.7185,
+    "ratio_se_by_contest": 0.1369,
+    "rows": 1751,
+    "tiers": {
+     "exact": 832,
+     "summary": 919
+    },
+    "what": "finishes where the prize beats the fee (rank <= money places)"
+   },
+   "top01": {
+    "bins": [
+     {
+      "claim_inside": true,
+      "claimed": 0.000733,
+      "from": 0.0005,
+      "hits": 0,
+      "n": 9,
+      "observed": 0.0,
+      "to": 0.001,
+      "wilson95": [
+       0.0,
+       0.299153
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.001934,
+      "from": 0.001,
+      "hits": 0,
+      "n": 47,
+      "observed": 0.0,
+      "to": 0.0025,
+      "wilson95": [
+       0.0,
+       0.07556
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.00382,
+      "from": 0.0025,
+      "hits": 0,
+      "n": 145,
+      "observed": 0.0,
+      "to": 0.005,
+      "wilson95": [
+       0.0,
+       0.02581
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.006863,
+      "from": 0.005,
+      "hits": 1,
+      "n": 387,
+      "observed": 0.002584,
+      "to": 0.01,
+      "wilson95": [
+       0.000456,
+       0.01449
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.012321,
+      "from": 0.01,
+      "hits": 0,
+      "n": 84,
+      "observed": 0.0,
+      "to": 1.0,
+      "wilson95": [
+       0.0,
+       0.043733
+      ]
+     }
+    ],
+    "brier": 0.001512,
+    "brier_flat": 0.001511,
+    "by_kind": {
+     "classic": {
+      "claimed_hits": 2.112,
+      "contests": 3,
+      "hits": 1,
+      "judged": false,
+      "observed_over_claimed": 0.4734,
+      "ratio_se_by_contest": 0.4814,
+      "rows": 315
+     },
+     "showdown": {
+      "claimed_hits": 2.23,
+      "contests": 2,
+      "hits": 0,
+      "judged": false,
+      "observed_over_claimed": 0.0,
+      "ratio_se_by_contest": null,
+      "rows": 357
+     }
+    },
+    "claimed_hits": 4.342,
+    "contests": 5,
+    "hits": 1,
+    "judged": false,
+    "observed_over_claimed": 0.2303,
+    "ratio_se_by_contest": 0.2456,
+    "rows": 672,
+    "tiers": {
+     "exact": 475,
+     "summary": 197
+    },
+    "what": "finishes in the top 0.1% (rank <= int(0.1% x maximum entries))"
+   },
+   "top1": {
+    "bins": [
+     {
+      "claim_inside": true,
+      "claimed": 0.009155,
+      "from": 0.005,
+      "hits": 0,
+      "n": 11,
+      "observed": 0.0,
+      "to": 0.01,
+      "wilson95": [
+       0.0,
+       0.25884
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.015824,
+      "from": 0.01,
+      "hits": 1,
+      "n": 235,
+      "observed": 0.004255,
+      "to": 0.02,
+      "wilson95": [
+       0.000752,
+       0.023707
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.02497,
+      "from": 0.02,
+      "hits": 6,
+      "n": 422,
+      "observed": 0.014218,
+      "to": 0.03,
+      "wilson95": [
+       0.006532,
+       0.030669
+      ]
+     },
+     {
+      "claim_inside": false,
+      "claimed": 0.039116,
+      "from": 0.03,
+      "hits": 13,
+      "n": 849,
+      "observed": 0.015312,
+      "to": 0.05,
+      "wilson95": [
+       0.00897,
+       0.026021
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.055721,
+      "from": 0.05,
+      "hits": 8,
+      "n": 234,
+      "observed": 0.034188,
+      "to": 0.1,
+      "wilson95": [
+       0.017423,
+       0.066
+      ]
+     }
+    ],
+    "brier": 0.016007,
+    "brier_flat": 0.016082,
+    "by_kind": {
+     "classic": {
+      "claimed_hits": 15.379,
+      "contests": 3,
+      "hits": 14,
+      "judged": false,
+      "observed_over_claimed": 0.9103,
+      "ratio_se_by_contest": 0.5373,
+      "rows": 315
+     },
+     "showdown": {
+      "claimed_hits": 45.226,
+      "contests": 8,
+      "hits": 14,
+      "judged": true,
+      "observed_over_claimed": 0.3096,
+      "ratio_se_by_contest": 0.0794,
+      "rows": 1436
+     }
+    },
+    "claimed_hits": 60.605,
+    "contests": 11,
+    "hits": 28,
+    "judged": true,
+    "observed_over_claimed": 0.462,
+    "ratio_se_by_contest": 0.1569,
+    "rows": 1751,
+    "tiers": {
+     "exact": 832,
+     "summary": 919
+    },
+    "what": "finishes in the top 1% (rank <= int(1% x maximum entries))"
+   },
+   "win": {
+    "bins": [
+     {
+      "claim_inside": true,
+      "claimed": 0.0,
+      "from": 0,
+      "hits": 0,
+      "n": 650,
+      "observed": 0.0,
+      "to": 1e-05,
+      "wilson95": [
+       0.0,
+       0.005875
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 5.9e-05,
+      "from": 1e-05,
+      "hits": 0,
+      "n": 359,
+      "observed": 0.0,
+      "to": 0.0001,
+      "wilson95": [
+       0.0,
+       0.010588
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.000295,
+      "from": 0.0001,
+      "hits": 0,
+      "n": 731,
+      "observed": 0.0,
+      "to": 0.001,
+      "wilson95": [
+       0.0,
+       0.005228
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.001158,
+      "from": 0.001,
+      "hits": 0,
+      "n": 11,
+      "observed": 0.0,
+      "to": 0.01,
+      "wilson95": [
+       0.0,
+       0.25884
+      ]
+     }
+    ],
+    "brier": 0.0,
+    "brier_flat": 0.0,
+    "by_kind": {
+     "classic": {
+      "claimed_hits": 0.026,
+      "contests": 3,
+      "hits": 0,
+      "judged": false,
+      "observed_over_claimed": 0.0,
+      "ratio_se_by_contest": null,
+      "rows": 315
+     },
+     "showdown": {
+      "claimed_hits": 0.224,
+      "contests": 8,
+      "hits": 0,
+      "judged": false,
+      "observed_over_claimed": 0.0,
+      "ratio_se_by_contest": null,
+      "rows": 1436
+     }
+    },
+    "claimed_hits": 0.25,
+    "contests": 11,
+    "hits": 0,
+    "judged": false,
+    "observed_over_claimed": 0.0,
+    "ratio_se_by_contest": null,
+    "rows": 1751,
+    "tiers": {
+     "exact": 832,
+     "summary": 919
+    },
+    "what": "outright first place (nobody above or level)"
+   },
+   "win_any": {
+    "bins": [
+     {
+      "claim_inside": true,
+      "claimed": 5e-06,
+      "from": 0,
+      "hits": 0,
+      "n": 2,
+      "observed": 0.0,
+      "to": 1e-05,
+      "wilson95": [
+       0.0,
+       0.657628
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 6.8e-05,
+      "from": 1e-05,
+      "hits": 0,
+      "n": 229,
+      "observed": 0.0,
+      "to": 0.0001,
+      "wilson95": [
+       0.0,
+       0.016499
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.00047,
+      "from": 0.0001,
+      "hits": 0,
+      "n": 1363,
+      "observed": 0.0,
+      "to": 0.001,
+      "wilson95": [
+       0.0,
+       0.002811
+      ]
+     },
+     {
+      "claim_inside": true,
+      "claimed": 0.001352,
+      "from": 0.001,
+      "hits": 0,
+      "n": 157,
+      "observed": 0.0,
+      "to": 0.01,
+      "wilson95": [
+       0.0,
+       0.023884
+      ]
+     }
+    ],
+    "brier": 0.0,
+    "brier_flat": 0.0,
+    "by_kind": {
+     "classic": {
+      "claimed_hits": 0.026,
+      "contests": 3,
+      "hits": 0,
+      "judged": false,
+      "observed_over_claimed": 0.0,
+      "ratio_se_by_contest": null,
+      "rows": 315
+     },
+     "showdown": {
+      "claimed_hits": 0.842,
+      "contests": 8,
+      "hits": 0,
+      "judged": false,
+      "observed_over_claimed": 0.0,
+      "ratio_se_by_contest": null,
+      "rows": 1436
+     }
+    },
+    "claimed_hits": 0.868,
+    "contests": 11,
+    "hits": 0,
+    "judged": false,
+    "observed_over_claimed": 0.0,
+    "ratio_se_by_contest": null,
+    "rows": 1751,
+    "tiers": {
+     "exact": 832,
+     "summary": 919
+    },
+    "what": "first place or a share of it (nobody strictly above)"
+   }
+  },
+  "contests": 11,
+  "copies": {
+   "bins": [
+    {
+     "from": 0.0,
+     "mean_expected": 0.11,
+     "mean_real": 4.88,
+     "n": 325,
+     "to": 0.5
+    },
+    {
+     "from": 0.5,
+     "mean_expected": 1.02,
+     "mean_real": 15.36,
+     "n": 127,
+     "to": 2.0
+    },
+    {
+     "from": 2.0,
+     "mean_expected": 3.15,
+     "mean_real": 19.95,
+     "n": 76,
+     "to": 5.0
+    },
+    {
+     "from": 5.0,
+     "mean_expected": 12.6,
+     "mean_real": 36.01,
+     "n": 153,
+     "to": 20.0
+    },
+    {
+     "from": 20.0,
+     "mean_expected": 39.08,
+     "mean_real": 76.39,
+     "n": 145,
+     "to": 100.0
+    },
+    {
+     "from": 100.0,
+     "mean_expected": 112.92,
+     "mean_real": 375.33,
+     "n": 6,
+     "to": null
+    }
+   ],
+   "by_kind": {
+    "classic": {
+     "contests": 1,
+     "expected": 6.4,
+     "judged": false,
+     "ratio": 2.656,
+     "ratio_high": 2.656,
+     "ratio_low": 2.656,
+     "real": 17,
+     "rows": 118
+    },
+    "showdown": {
+     "contests": 4,
+     "expected": 8671.4,
+     "judged": false,
+     "ratio": 2.753,
+     "ratio_high": 3.167,
+     "ratio_low": 2.251,
+     "real": 23875,
+     "rows": 714
+    }
+   },
+   "claimed_zero": 147,
+   "claimed_zero_copied_2plus": 13,
+   "groups": [
+    {
+     "claimed_zero": 113,
+     "contests": 1,
+     "expected": 6.4,
+     "geomean_ratio": 0.294,
+     "geomean_rows": 1,
+     "kind": "classic",
+     "log_ratio": 0.977,
+     "ratio": 2.656,
+     "real": 17,
+     "rows": 118,
+     "rows_incl_ours": 118,
+     "size": "50k-150k entries"
+    },
+    {
+     "claimed_zero": 10,
+     "contests": 2,
+     "expected": 4753.4,
+     "geomean_ratio": 3.542,
+     "geomean_rows": 239,
+     "kind": "showdown",
+     "log_ratio": 1.153,
+     "ratio": 3.167,
+     "real": 15054,
+     "rows": 349,
+     "rows_incl_ours": 349,
+     "size": "50k-150k entries"
+    },
+    {
+     "claimed_zero": 24,
+     "contests": 2,
+     "expected": 3918.0,
+     "geomean_ratio": 2.534,
+     "geomean_rows": 262,
+     "kind": "showdown",
+     "log_ratio": 0.812,
+     "ratio": 2.251,
+     "real": 8821,
+     "rows": 365,
+     "rows_incl_ours": 365,
+     "size": "under 50k entries"
+    }
+   ],
+   "rows": 832
+  },
+  "ev": {
+   "by_kind": {
+    "classic": {
+     "claimed": 38473.54,
+     "contests": 3,
+     "judged": false,
+     "paid": 5860.0,
+     "paid_over_claimed": 0.1523,
+     "ratio_se_by_contest": 0.0698,
+     "rows": 315
+    },
+    "showdown": {
+     "claimed": 161585.42,
+     "contests": 8,
+     "judged": false,
+     "paid": 11802.26,
+     "paid_over_claimed": 0.073,
+     "ratio_se_by_contest": 0.0171,
+     "rows": 1436
+    }
+   },
+   "claimed": 200058.96,
+   "claimed_roi_pct": 443.4,
+   "contests": 11,
+   "fees": 36815.0,
+   "paid": 17662.26,
+   "paid_over_claimed": 0.0883,
+   "paper_roi_pct": -52.0,
+   "ratio_se_by_contest": 0.0205,
+   "rows": 1751
+  },
+  "judge_rule": "a claim is judged once the boards expected 10+ hits of it over 5+ contests",
+  "kinds": {
+   "classic": 3,
+   "showdown": 8
+  },
+  "portfolio_top1": {
+   "by_kind": {
+    "classic": {
+     "claimed_hits": 1.705,
+     "contests": 3,
+     "hits": 1,
+     "judged": false,
+     "observed_over_claimed": 0.5865,
+     "ratio_se_by_contest": 0.5841,
+     "rows": 3
+    },
+    "showdown": {
+     "claimed_hits": 4.548,
+     "contests": 8,
+     "hits": 3,
+     "judged": false,
+     "observed_over_claimed": 0.6596,
+     "ratio_se_by_contest": 0.3209,
+     "rows": 8
+    }
+   },
+   "what": "at least one of the largest portfolio's entries in the top 1% (the board's in-sample coverage figure)"
+  },
+  "small_sample": "11 contests. Rows within a contest share one game, so the contest count is the honest sample size; the bin intervals treat rows as independent and read too narrow, the by-contest standard errors do not.",
+  "version": 1,
+  "what": "graded the same way, but the server has no record of these builds before lock: that they came before lock rests on the PC's own clock. Reported apart; no verdict reads them."
+ },
+ "portfolio_top1": {
+  "by_kind": {
+   "classic": {
+    "claimed_hits": 0.56,
+    "contests": 1,
+    "hits": 0,
+    "judged": false,
+    "observed_over_claimed": 0.0,
+    "ratio_se_by_contest": null,
+    "rows": 1
+   }
+  },
+  "what": "at least one of the largest portfolio's entries in the top 1% (the board's in-sample coverage figure)"
+ },
+ "regression": {
+  "board_printed_expected_copies": 6.4,
+  "c_times_f": 6.410927495339619,
+  "chalk": {
+   "captain": "Deshaun Watson",
+   "expected_copies": 94.11600000000004,
+   "flex": [
+    "Ashton Jeanty",
+    "Browns",
+    "Dylan Sampson",
+    "Quinshon Judkins",
+    "Tre Tucker"
+   ]
+  },
+  "contest_id": 198214967,
+  "f": 0.00013623459338135108,
+  "field_rank": 1327,
+  "formula": "expected_copies = C x f_i (dfs_tourney.build_showdown: copies = C * f); C = contest_capacity = DraftKings' maximum entries; f = field_weights = softmax(beta x projected points) over every legal lineup of the board's players, beta bisected so the most popular lineup holds FIELD_TOP_SHARE (0.2%). So C x f_i = C x 0.002 x exp(-beta x (mu_top - mu_i)).",
+  "inputs": {
+   "C": 47058,
+   "beta": 0.4477540180820805,
+   "beta_stamped": 0.4478,
+   "lineups_legal_stamped": 791938,
+   "mu_lineup": 72.05,
+   "mu_top": 78.05000000000001,
+   "top_share": 0.002000000000000001,
+   "universe": 791938
+  },
+  "lineup": {
+   "captain": "Ashton Jeanty",
+   "flex": [
+    "Matt Gay",
+    "Raiders",
+    "Deshaun Watson",
+    "Fernando Mendoza",
+    "KC Concepcion Jr."
+   ],
+   "key": "CPT ashton jeanty | deshaun watson | fernando mendoza | kc concepcion jr. | matt gay | raiders"
+  },
+  "log_ratio": 2.347,
+  "players": [
+   {
+    "cpt_salary": 15600,
+    "name": "Deshaun Watson",
+    "pos": "QB",
+    "proj": 16.1,
+    "salary": 10400,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 13500,
+    "name": "Ashton Jeanty",
+    "pos": "RB",
+    "proj": 13.5,
+    "salary": 9000,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 12900,
+    "name": "Quinshon Judkins",
+    "pos": "RB",
+    "proj": 13.9,
+    "salary": 8600,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 15000,
+    "name": "Fernando Mendoza",
+    "pos": "QB",
+    "proj": 12.3,
+    "salary": 10000,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 12600,
+    "name": "Harold Fannin Jr.",
+    "pos": "TE",
+    "proj": 10.7,
+    "salary": 8400,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 12000,
+    "name": "KC Concepcion Jr.",
+    "pos": "WR",
+    "proj": 10.1,
+    "salary": 8000,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 8400,
+    "name": "Dylan Sampson",
+    "pos": "RB",
+    "proj": 9.3,
+    "salary": 5600,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 7500,
+    "name": "Andre Szmyt",
+    "pos": "K",
+    "proj": 7.5,
+    "salary": 5000,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 9300,
+    "name": "Tre Tucker",
+    "pos": "WR",
+    "proj": 9.0,
+    "salary": 6200,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 6900,
+    "name": "Matt Gay",
+    "pos": "K",
+    "proj": 7.5,
+    "salary": 4600,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 6600,
+    "name": "Browns",
+    "pos": "DST",
+    "proj": 8.2,
+    "salary": 4400,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 7200,
+    "name": "Michael Mayer",
+    "pos": "TE",
+    "proj": 7.5,
+    "salary": 4800,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 5400,
+    "name": "Jerry Jeudy",
+    "pos": "WR",
+    "proj": 6.5,
+    "salary": 3600,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 5100,
+    "name": "Raiders",
+    "pos": "DST",
+    "proj": 5.8,
+    "salary": 3400,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 7800,
+    "name": "Jack Bech",
+    "pos": "WR",
+    "proj": 6.5,
+    "salary": 5200,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 6000,
+    "name": "Mike Washington Jr.",
+    "pos": "RB",
+    "proj": 6.0,
+    "salary": 4000,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 4800,
+    "name": "Jalen Nailor",
+    "pos": "WR",
+    "proj": 4.6,
+    "salary": 3200,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 1500,
+    "name": "Isaiah Bond",
+    "pos": "WR",
+    "proj": 2.7,
+    "salary": 1000,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 4500,
+    "name": "Raheim Sanders",
+    "pos": "RB",
+    "proj": 2.8,
+    "salary": 3000,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 2400,
+    "name": "Blake Whiteheart",
+    "pos": "TE",
+    "proj": 1.7,
+    "salary": 1600,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 4200,
+    "name": "Ian Thomas",
+    "pos": "TE",
+    "proj": 1.8,
+    "salary": 2800,
+    "team": "LV"
+   },
+   {
+    "cpt_salary": 1800,
+    "name": "Tylan Wallace",
+    "pos": "WR",
+    "proj": 1.4,
+    "salary": 1200,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 2700,
+    "name": "Malachi Corley",
+    "pos": "WR",
+    "proj": 1.2,
+    "salary": 1800,
+    "team": "CLE"
+   },
+   {
+    "cpt_salary": 600,
+    "name": "Connor Heyward",
+    "pos": "RB",
+    "proj": 1.1,
+    "salary": 400,
+    "team": "LV"
+   }
+  ],
+  "ratio": 10.451,
+  "reading": "The arithmetic is production's and reproduces the printed 6.4: 47,058 x 1.3623e-04 = 6.4109. The lineup projected 6.00 points under the universe's top lineup, so the softmax gave it exp(-0.4478 x that) = 0.0681 of the 0.2% top share. The real field held it 67 times (0.1426% of entries, 10.451x the model). The formula is what it says -- the expected count of identical entries among all C entries if each were drawn independently from the softmax field -- with two caveats on its MEANING, both small: the C entries include any we entered ourselves, and the universe is the board's 24 players while 1.40% of real entries held someone else. The miss is the FIELD: a softmax on our projections pinned at a 0.2% top share (one 2021 contest) where the real top build held 1.453%.",
+  "real": {
+   "copies": 67,
+   "copies_include": "every entry in the export holding this exact lineup",
+   "model_share_pct": 0.0136,
+   "most_copied": {
+    "copies": 683,
+    "lineup": [
+     "Quinshon Judkins",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Michael Mayer"
+    ],
+    "share_pct": 1.453
+   },
+   "points": 83.36,
+   "rank": 5539,
+   "real_share_pct": 0.1426,
+   "tied_entries": 76
+  },
+  "universe_check": {
+   "entries_with_lineup": 46997,
+   "in_universe": 46341,
+   "in_universe_pct": 98.6
+  }
+ },
+ "small_sample": "1 contest. Rows within a contest share one game, so the contest count is the honest sample size; the bin intervals treat rows as independent and read too narrow, the by-contest standard errors do not.",
+ "version": 1
+}
