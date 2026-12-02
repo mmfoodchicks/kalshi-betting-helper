@@ -19,6 +19,9 @@ pc-deepcache/
 # tracked, so a git pull creates the folder with its instructions.
 pc-standings/*
 !pc-standings/README.txt
+# ...and the NBA ones (dk_standings_nba; the same: only the README is tracked)
+pc-standings-nba/*
+!pc-standings-nba/README.txt
 *.db-wal
 *.db-shm
 *.sqlite3
