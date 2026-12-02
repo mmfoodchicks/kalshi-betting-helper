@@ -1871,7 +1871,7 @@ def _summary_path():
 
 def write_summary():
     data = {"ts": time.time(), "record": record(), "by": record_by(), "extra": record_extra(),
-            "preds": record_preds(), "book": book_status()}
+            "preds": record_preds(), "book": book_status(), "lean": lean_test()}
     path = _summary_path()
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -2088,6 +2088,116 @@ def record_preds():
         out[k] = {"n": n, "vs": vs, "diff_nats": round(m, 5), "se": round(se, 5) if se else None,
                   "better": bool(se and m < -2 * se), "worse": bool(se and m > 2 * se)}
     return out
+
+
+# ---- the registered direction-lean test (2026-12-02, research/data/crypto_lean/prereg.json) -----------------
+# The direction bars read "Direction uncertain" because the first rule asked every lean size above a threshold to
+# beat a coin flip and the rare largest leans failed (crypto_scenarios.md B). The registered question: does a lean
+# inside a CAPPED band pick the side more often than a coin, on forecasts logged after the registration? The
+# rule is the file's (band, horizons, window, minimum counts, 2 SE clustered by 15-minute window ACROSS coins --
+# five coins' rows of one window are one draw of the market); this module holds only the sums it is read from,
+# as SQL over cx_preds: one row a horizon, never a row of the table in Python. Before the read date the outcome
+# sums are not computed at all -- counts only -- so nothing the tab or a pulled record shows can be peeked at.
+_LEAN_REG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research", "data", "crypto_lean", "prereg.json")
+_LEAN_FNS = ("move_grid", "move_features", "direction_now", "log_pred", "label_pred", "lean_sql", "lean_sums",
+             "lean_window")
+
+
+def lean_reg():
+    """The registration as committed, or None (cached per process: it changes only with a deploy)."""
+    def load():
+        try:
+            with open(_LEAN_REG, encoding="utf-8") as fh:
+                return json.load(fh)
+        except (OSError, ValueError) as e:
+            errlog.note("CRYPTO-lean-reg", e)
+            return None
+    return _cached(("leanreg",), 3600, load)
+
+
+def lean_path_sig():
+    """sha256 over the source of every function a logged direction forecast, its label and this read pass through
+    (the registration pins it: a change to any of them inside the window is a different test)."""
+    import hashlib
+    import inspect
+    g = globals()
+    return hashlib.sha256("\n".join(inspect.getsource(g[n]) for n in _LEAN_FNS).encode("utf-8")).hexdigest()
+
+
+def lean_sql(h, lo, hi, outcomes, coin=None):
+    """The one statement a horizon is read by. A forecast counts when its window OPENED at or after :start and it
+    was logged after :start, its window closed by :end, and |p - 0.5| in 1/10,000ths is in [lo, hi) -- whole
+    numbers, because 0.6 - 0.5 is 0.09999999999999998 in floating point and the cap must exclude it. Per
+    15-minute window (close_ts, every coin together): n forecasts with an outcome and k that picked the side;
+    out: windows, sum n, sum k, sum n^2, sum nk, sum k^2 -- all a clustered ratio needs. With outcomes off the
+    statement names no outcome column: forecasts and windows only."""
+    p, y = f"p{int(h)}", f"y{int(h)}"
+    gap = f"CAST(ROUND(ABS({p} - 0.5) * 10000) AS INTEGER)"
+    where = (f"{p} IS NOT NULL AND logged_ts > :start AND close_ts - 900 >= :start AND close_ts <= :end "
+             f"AND {gap} >= {int(lo)} AND {gap} < {int(hi)}" + (" AND coin = :coin" if coin else ""))
+    if not outcomes:
+        return f"SELECT COUNT(DISTINCT close_ts), COUNT(*) FROM {PRED_TABLE} WHERE {where}"
+    return f"""SELECT COUNT(*), SUM(n), SUM(k), SUM(n * n), SUM(n * k), SUM(k * k) FROM (
+               SELECT COUNT(*) AS n, SUM(CASE WHEN ({p} > 0.5) = ({y} = 1) THEN 1 ELSE 0 END) AS k
+               FROM {PRED_TABLE} WHERE {where} AND graded = 1 AND {y} IS NOT NULL GROUP BY close_ts)"""
+
+
+def lean_sums(c, reg, end_ts, outcomes):
+    """Every horizon's sums over [start, end_ts] on connection `c`. Counts only unless `outcomes`."""
+    out = {}
+    a = {"start": reg["window"]["start_ts"], "end": end_ts}
+    lo, hi = reg["band_bp"]
+    for h in reg["horizons_min"]:
+        if not outcomes:
+            g, n = c.execute(lean_sql(h, lo, hi, False), a).fetchone()
+            out[str(h)] = {"windows": g or 0, "forecasts": n or 0}
+            continue
+        row = {}
+        for lab, (b0, b1) in (("band", (lo, hi)), ("below", (0, lo)), ("above", (hi, 10001))):
+            row[lab] = [x or 0 for x in c.execute(lean_sql(h, b0, b1, True), a).fetchone()]
+        row["by_coin"] = {coin: [x or 0 for x in c.execute(lean_sql(h, lo, hi, True, coin), dict(a, coin=coin)).fetchone()]
+                          for coin in COINS}
+        out[str(h)] = row
+    return out
+
+
+def lean_window(c, reg):
+    """The window's end, fixed by COUNTS alone: the registered length, extended in the registered steps while any
+    horizon is short of its minimum forecasts or windows, to the registered maximum."""
+    w, m = reg["window"], reg["minimum"]
+    for days in w["days_steps"]:
+        end = w["start_ts"] + days * 86400
+        cnt = lean_sums(c, reg, end, False)
+        if all(v["forecasts"] >= m["forecasts"] and v["windows"] >= m["windows"] for v in cnt.values()):
+            break
+    return end, cnt
+
+
+def lean_test(now=None):
+    """What the background owner files in the record summary: sealed (counts) until the read date, then the sums
+    the registered read script turns into the verdict. A forecast still ungraded inside the window keeps it sealed."""
+    reg = lean_reg()
+    if not reg:
+        return None
+    now = now or time.time()
+    try:
+        with contextlib.closing(_conn()) as c:
+            end, cnt = lean_window(c, reg)
+            pending = c.execute(f"""SELECT COUNT(*) FROM {PRED_TABLE} WHERE graded IS NULL AND logged_ts > ?
+                                    AND close_ts <= ?""", (reg["window"]["start_ts"], end)).fetchone()[0]
+            not_before = end + reg["window"]["read_after_end_s"]
+            sig = lean_path_sig()
+            out = {"id": reg["id"], "start_ts": reg["window"]["start_ts"], "end_ts": end, "not_before_ts": not_before,
+                   "band_bp": reg["band_bp"], "counts": cnt, "pending": pending, "as_of": now,
+                   "path_sig": sig, "path_sig_ok": sig == reg["path_sig"],
+                   "sealed": bool(now < not_before or pending)}
+            if not out["sealed"]:
+                out["sums"] = lean_sums(c, reg, end, True)
+            return out
+    except sqlite3.OperationalError as e:
+        if "no such table" in str(e):
+            return {"id": reg["id"], "sealed": True, "counts": {}, "start_ts": reg["window"]["start_ts"]}
+        raise
 
 
 def m15_ticker(series, close_ts):

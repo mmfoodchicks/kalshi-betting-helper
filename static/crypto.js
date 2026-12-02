@@ -71,6 +71,13 @@
     var m = Math.floor(s / 60), r = Math.round(s % 60);
     return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m " + r + "s";
   }
+  function dayFmt(ts) {
+    try {
+      return new Date(ts * 1000).toLocaleDateString("en-US", {timeZone: "America/Denver", month: "short", day: "numeric"});
+    } catch (e) {
+      return new Date(ts * 1000).toISOString().slice(0, 10);
+    }
+  }
   function pct(p) { return p == null ? "–" : (100 * p).toFixed(1) + "%"; }
   function usd(c) { return c == null || !isFinite(c) ? "–" : (c < 0 ? "-$" : "$") + Math.abs(c / 100).toFixed(2); }
   function css(v, dflt) {
@@ -710,6 +717,11 @@
     var head = leans ? '<div style="margin-top:4px">A small validated lean where shown; everything grey is a coin flip as far as ' +
       "the evidence goes.</div>" : '<div style="margin-top:4px"><b>Direction uncertain</b>: no horizon shown has a lean the ' +
       "evidence separates from 50%.</div>";
+    // the registered capped-lean test (research/data/crypto_lean/prereg.json): said, never shown as a lean, until read
+    var L = (st.rec || {}).lean;
+    if (L && L.not_before_ts) head += '<div class="sub" style="font-size:0.76rem;margin-top:2px">A registered test is running on ' +
+      "forecasts logged since " + h(dayFmt(L.start_ts)) + ": does a 53–60% lean beat a coin flip? Read once, not before " +
+      h(dayFmt(L.not_before_ts)) + " MT. Until then every direction bar stays uncertain.</div>";
     return head + out.join("");
   }
   // up / sideways / down, probabilities only: a scenario's path is not drawn (a bridge from now into each band
