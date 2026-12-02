@@ -1,6 +1,226 @@
 {
  "errors": [
   {
+   "code": "NFL-DRIFT",
+   "id": 3113,
+   "last_ts": 1796214266.890318,
+   "msg": "Rush Yds: the model sits -4.8 points off Kalshi's mid over 47 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 841,
+   "tb": "",
+   "ts": 1796214266.890318
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3112,
+   "last_ts": 1796212451.7703419,
+   "msg": "Rush Yds: the model sits -5.2 points off Kalshi's mid over 47 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 841,
+   "tb": "",
+   "ts": 1796212451.7703419
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3111,
+   "last_ts": 1796210636.0024235,
+   "msg": "Rush Yds: the model sits -5.2 points off Kalshi's mid over 47 rungs in 6 games",
+   "n": 2,
+   "path": "Rush Yds",
+   "pid": 841,
+   "tb": "",
+   "ts": 1796210551.1126637
+  },
+  {
+   "code": "CRYPTO-src",
+   "id": 3110,
+   "last_ts": 1796209991.3312094,
+   "msg": "TimeoutError: The read operation timed out",
+   "n": 1,
+   "path": "coinbase:DOGE-USD",
+   "pid": 818,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 199, in _proxy_now\n    q = fn(sym)\n        ^^^^^^^\n  File \"/app/crypto_terminal.py\", line 161, in _src_coinbase\n    d = _get(f\"https://api.exchange.coinbase.com/products/{sym}/ticker\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 117, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 519, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 536, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1404, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1365, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1443, in getresponse\n    response.begin()\n  File \"/usr/local/lib/python3.11/http/client.py\", line 337, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 298, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/socket.py\", line 718, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1327, in recv_into\n    return self.read(nbytes, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1179, in read\n    return self._sslobj.read(len, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+   "ts": 1796209991.3312094
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3109,
+   "last_ts": 1796208736.1250124,
+   "msg": "Rush Yds: the model sits -5.1 points off Kalshi's mid over 44 rungs in 5 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 818,
+   "tb": "",
+   "ts": 1796208736.1250124
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3108,
+   "last_ts": 1796206924.219422,
+   "msg": "Rush Yds: the model sits -5.4 points off Kalshi's mid over 43 rungs in 5 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 818,
+   "tb": "",
+   "ts": 1796206924.219422
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3107,
+   "last_ts": 1796205112.3464048,
+   "msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 45 rungs in 5 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 818,
+   "tb": "",
+   "ts": 1796205112.3464048
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3106,
+   "last_ts": 1796204931.2870576,
+   "msg": "Rush Yds: the model sits -4.7 points off Kalshi's mid over 44 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 789,
+   "tb": "",
+   "ts": 1796204931.2870576
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3105,
+   "last_ts": 1796203118.6987302,
+   "msg": "Rush Yds: the model sits -4.9 points off Kalshi's mid over 45 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 789,
+   "tb": "",
+   "ts": 1796203118.6987302
+  },
+  {
+   "code": "CRYPTO-src",
+   "id": 3104,
+   "last_ts": 1796202793.6420166,
+   "msg": "TimeoutError: The read operation timed out",
+   "n": 1,
+   "path": "coinbase:SOL-USD",
+   "pid": 789,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 199, in _proxy_now\n    q = fn(sym)\n        ^^^^^^^\n  File \"/app/crypto_terminal.py\", line 161, in _src_coinbase\n    d = _get(f\"https://api.exchange.coinbase.com/products/{sym}/ticker\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 117, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 519, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 536, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1404, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1365, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1443, in getresponse\n    response.begin()\n  File \"/usr/local/lib/python3.11/http/client.py\", line 337, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 298, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/socket.py\", line 718, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1327, in recv_into\n    return self.read(nbytes, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1179, in read\n    return self._sslobj.read(len, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+   "ts": 1796202793.6420166
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3103,
+   "last_ts": 1796201306.2827213,
+   "msg": "Rush Yds: the model sits -4.9 points off Kalshi's mid over 39 rungs in 4 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 789,
+   "tb": "",
+   "ts": 1796201306.2827213
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3102,
+   "last_ts": 1796199491.1464796,
+   "msg": "Rush Yds: the model sits -5.2 points off Kalshi's mid over 45 rungs in 5 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 789,
+   "tb": "",
+   "ts": 1796199491.1464796
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3101,
+   "last_ts": 1796197677.4684021,
+   "msg": "Rush Yds: the model sits -4.9 points off Kalshi's mid over 46 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 776,
+   "tb": "",
+   "ts": 1796197677.4684021
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3100,
+   "last_ts": 1796195866.8677151,
+   "msg": "Rush Yds: the model sits -4.6 points off Kalshi's mid over 47 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 776,
+   "tb": "",
+   "ts": 1796195866.8677151
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3099,
+   "last_ts": 1796194066.249905,
+   "msg": "Rush Yds: the model sits -4.5 points off Kalshi's mid over 45 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 741,
+   "tb": "",
+   "ts": 1796194066.249905
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3098,
+   "last_ts": 1796192254.0919583,
+   "msg": "Rush Yds: the model sits -4.5 points off Kalshi's mid over 46 rungs in 6 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 741,
+   "tb": "",
+   "ts": 1796192254.0919583
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3097,
+   "last_ts": 1796190442.9834828,
+   "msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 44 rungs in 5 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 741,
+   "tb": "",
+   "ts": 1796190442.9834828
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "id": 3096,
+   "last_ts": 1796188730.142197,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": null,
+   "pid": 699,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 97, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1796188730.142197
+  },
+  {
+   "code": "DK-refused",
+   "id": 3095,
+   "last_ts": 1796188730.1337612,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": "com/draftgroups/v1/draftgroups/157298/draftables?format=json",
+   "pid": 699,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dk.py\", line 97, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1796188730.1337612
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3094,
+   "last_ts": 1796188728.6267753,
+   "msg": "Rush Yds: the model sits -4.6 points off Kalshi's mid over 43 rungs in 5 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 699,
+   "tb": "",
+   "ts": 1796188728.6267753
+  },
+  {
    "code": "DK-refused",
    "id": 3093,
    "last_ts": 1796141208.242889,
@@ -3585,201 +3805,25 @@
    "pid": 22622,
    "tb": "",
    "ts": 1795611143.1932645
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2767,
-   "last_ts": 1795609334.123457,
-   "msg": "Rush Yds: the model sits -5.3 points off Kalshi's mid over 101 rungs in 5 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22622,
-   "tb": "",
-   "ts": 1795609334.123457
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2766,
-   "last_ts": 1795607510.9152756,
-   "msg": "Rush Yds: the model sits -5.6 points off Kalshi's mid over 103 rungs in 6 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22622,
-   "tb": "",
-   "ts": 1795607510.9152756
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2765,
-   "last_ts": 1795605678.459219,
-   "msg": "Rush Yds: the model sits -5.3 points off Kalshi's mid over 100 rungs in 5 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 22622,
-   "tb": "",
-   "ts": 1795605678.459219
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2764,
-   "last_ts": 1795604405.1077428,
-   "msg": "Rush Yds: the model sits -5.4 points off Kalshi's mid over 101 rungs in 6 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22610,
-   "tb": "",
-   "ts": 1795604405.1077428
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2763,
-   "last_ts": 1795602593.7052224,
-   "msg": "Rush Yds: the model sits -5.4 points off Kalshi's mid over 99 rungs in 5 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22610,
-   "tb": "",
-   "ts": 1795602593.7052224
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2762,
-   "last_ts": 1795600781.294584,
-   "msg": "Rush Yds: the model sits -5.4 points off Kalshi's mid over 99 rungs in 5 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 22610,
-   "tb": "",
-   "ts": 1795600781.294584
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2761,
-   "last_ts": 1795599713.4782462,
-   "msg": "Rush Yds: the model sits -5.3 points off Kalshi's mid over 100 rungs in 6 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22577,
-   "tb": "",
-   "ts": 1795599713.4782462
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2760,
-   "last_ts": 1795597902.7591016,
-   "msg": "Rush Yds: the model sits -5.5 points off Kalshi's mid over 99 rungs in 6 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22577,
-   "tb": "",
-   "ts": 1795597902.7591016
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2759,
-   "last_ts": 1795596088.0263805,
-   "msg": "Rush Yds: the model sits -5.5 points off Kalshi's mid over 98 rungs in 5 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22577,
-   "tb": "",
-   "ts": 1795596088.0263805
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2758,
-   "last_ts": 1795594275.9963512,
-   "msg": "Rush Yds: the model sits -5.5 points off Kalshi's mid over 98 rungs in 5 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22577,
-   "tb": "",
-   "ts": 1795594275.9963512
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2757,
-   "last_ts": 1795592468.1471515,
-   "msg": "Rush Yds: the model sits -5.6 points off Kalshi's mid over 99 rungs in 6 games",
-   "n": 4,
-   "path": "Rush Yds",
-   "pid": 22577,
-   "tb": "",
-   "ts": 1795592300.6663938
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2756,
-   "last_ts": 1795590491.9620929,
-   "msg": "Rush Yds: the model sits -5.5 points off Kalshi's mid over 99 rungs in 6 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22532,
-   "tb": "",
-   "ts": 1795590491.9620929
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2755,
-   "last_ts": 1795588681.1941543,
-   "msg": "Rush Yds: the model sits -5.7 points off Kalshi's mid over 97 rungs in 6 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22532,
-   "tb": "",
-   "ts": 1795588681.1941543
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2754,
-   "last_ts": 1795586870.7543762,
-   "msg": "Rush Yds: the model sits -5.6 points off Kalshi's mid over 97 rungs in 6 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22532,
-   "tb": "",
-   "ts": 1795586870.7543762
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2753,
-   "last_ts": 1795585062.376371,
-   "msg": "Rush Yds: the model sits -5.7 points off Kalshi's mid over 94 rungs in 5 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 22532,
-   "tb": "",
-   "ts": 1795585062.376371
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2752,
-   "last_ts": 1795583249.2895703,
-   "msg": "Rush Yds: the model sits -5.9 points off Kalshi's mid over 91 rungs in 5 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 22532,
-   "tb": "",
-   "ts": 1795583249.2895703
   }
  ],
- "generated_at": 1796177905.2681353,
+ "generated_at": 1796215302.3547113,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795583249.2895703,
-   "last_msg": "Rush Yds: the model sits -5.4 points off Kalshi's mid over 154 rungs in 4 games",
-   "last_ts": 1795987123.7562683,
-   "n": 453,
+   "first_ts": 1795611143.1932645,
+   "last_msg": "Rush Yds: the model sits -4.8 points off Kalshi's mid over 47 rungs in 6 games",
+   "last_ts": 1796214266.890318,
+   "n": 427,
    "variants": 252
   },
   {
    "code": "FIELDCAP-dk",
    "first_ts": 1795844523.30536,
    "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1795902571.2526853,
-   "n": 41,
-   "variants": 31
+   "last_ts": 1796188730.142197,
+   "n": 42,
+   "variants": 32
   },
   {
    "code": "CRYPTO-log",
@@ -3793,9 +3837,9 @@
    "code": "DK-refused",
    "first_ts": 1795902571.2426271,
    "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1796141208.242889,
-   "n": 16,
-   "variants": 8
+   "last_ts": 1796188730.1337612,
+   "n": 17,
+   "variants": 9
   },
   {
    "code": "CRYPTO-grade",
@@ -3817,9 +3861,9 @@
    "code": "CRYPTO-src",
    "first_ts": 1795839247.0903575,
    "last_msg": "TimeoutError: The read operation timed out",
-   "last_ts": 1795839265.6234927,
-   "n": 3,
-   "variants": 1
+   "last_ts": 1796209991.3312094,
+   "n": 5,
+   "variants": 3
   },
   {
    "code": "MXR-grade-fetch",

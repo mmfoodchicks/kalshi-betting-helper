@@ -1,0 +1,1131 @@
+{
+ "contest": {
+  "draft_group_id": 157087,
+  "entry_fee": 20.0,
+  "first_prize": 250000.0,
+  "max_entries": 65359,
+  "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+  "places_paid": 14145,
+  "prize_pool": 1111111.0,
+  "starts": "2026-12-01T01:15:00.0000000Z"
+ },
+ "contest_id": 198215064,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 5529,
+   "10": 165,
+   "100": 2,
+   "102": 1,
+   "104": 2,
+   "105": 1,
+   "109": 1,
+   "11": 142,
+   "114": 1,
+   "115": 2,
+   "116": 2,
+   "118": 1,
+   "12": 116,
+   "120": 1,
+   "121": 1,
+   "122": 1,
+   "128": 1,
+   "129": 2,
+   "13": 89,
+   "131": 1,
+   "135": 1,
+   "14": 72,
+   "140": 1,
+   "144": 1,
+   "145": 1,
+   "149": 2,
+   "15": 74,
+   "152": 1,
+   "155": 1,
+   "156": 1,
+   "16": 55,
+   "160": 1,
+   "162": 2,
+   "164": 1,
+   "17": 45,
+   "173": 1,
+   "177": 1,
+   "18": 49,
+   "181": 1,
+   "184": 3,
+   "19": 48,
+   "2": 1883,
+   "20": 28,
+   "201": 1,
+   "21": 34,
+   "216": 1,
+   "22": 36,
+   "222": 1,
+   "225": 1,
+   "23": 29,
+   "232": 2,
+   "24": 31,
+   "246": 1,
+   "25": 25,
+   "26": 17,
+   "27": 19,
+   "28": 20,
+   "284": 1,
+   "29": 19,
+   "3": 1069,
+   "30": 17,
+   "31": 15,
+   "312": 1,
+   "32": 14,
+   "33": 13,
+   "34": 13,
+   "35": 10,
+   "36": 18,
+   "37": 11,
+   "38": 12,
+   "389": 1,
+   "39": 3,
+   "4": 699,
+   "40": 8,
+   "41": 7,
+   "42": 7,
+   "43": 10,
+   "44": 8,
+   "45": 9,
+   "46": 4,
+   "47": 4,
+   "48": 2,
+   "49": 4,
+   "492": 1,
+   "5": 507,
+   "50": 6,
+   "51": 5,
+   "52": 4,
+   "53": 2,
+   "54": 4,
+   "55": 5,
+   "56": 1,
+   "57": 6,
+   "58": 6,
+   "59": 2,
+   "6": 340,
+   "60": 1,
+   "61": 3,
+   "62": 1,
+   "64": 2,
+   "65": 1,
+   "68": 4,
+   "69": 2,
+   "7": 275,
+   "70": 4,
+   "71": 3,
+   "72": 2,
+   "73": 1,
+   "74": 2,
+   "75": 3,
+   "76": 1,
+   "77": 2,
+   "78": 1,
+   "79": 2,
+   "8": 219,
+   "80": 1,
+   "81": 3,
+   "82": 3,
+   "83": 2,
+   "84": 3,
+   "85": 3,
+   "88": 1,
+   "89": 3,
+   "9": 157,
+   "90": 2,
+   "91": 1,
+   "93": 1,
+   "94": 2,
+   "95": 1,
+   "97": 1,
+   "98": 2
+  },
+  "distinct_lineups": 12135,
+  "distinct_pair_collision": 0.0006636206148748689,
+  "entries_in_duplicated_lineups_pct": 91.51,
+  "max_copies": 492,
+  "most_copied": [
+   {
+    "copies": 492,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Bryce Young",
+     "Cade Otton",
+     "Tetairoa McMillan",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 389,
+    "lineup": [
+     "Bucky Irving",
+     "Bryce Young",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Darren Waller",
+     "Ryan Fitzgerald"
+    ]
+   },
+   {
+    "copies": 312,
+    "lineup": [
+     "Bucky Irving",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Ted Hurst III",
+     "Tetairoa McMillan"
+    ]
+   },
+   {
+    "copies": 284,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Ted Hurst III"
+    ]
+   },
+   {
+    "copies": 246,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Emeka Egbuka",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 232,
+    "lineup": [
+     "Bucky Irving",
+     "Bryce Young",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Darren Waller"
+    ]
+   },
+   {
+    "copies": 232,
+    "lineup": [
+     "Bucky Irving",
+     "Bryce Young",
+     "Chase McLaughlin",
+     "Darren Waller",
+     "Ted Hurst III",
+     "Tetairoa McMillan"
+    ]
+   },
+   {
+    "copies": 225,
+    "lineup": [
+     "Bucky Irving",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Ryan Fitzgerald",
+     "Tetairoa McMillan"
+    ]
+   },
+   {
+    "copies": 222,
+    "lineup": [
+     "Bucky Irving",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Emeka Egbuka",
+     "Kenny Gainwell"
+    ]
+   },
+   {
+    "copies": 216,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Bryce Young",
+     "Chuba Hubbard",
+     "Tez Johnson",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 201,
+    "lineup": [
+     "Bucky Irving",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Darren Waller",
+     "Ryan Fitzgerald",
+     "Tetairoa McMillan"
+    ]
+   },
+   {
+    "copies": 184,
+    "lineup": [
+     "Bucky Irving",
+     "Bryce Young",
+     "Chuba Hubbard",
+     "Tetairoa McMillan",
+     "Tez Johnson",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 184,
+    "lineup": [
+     "Ted Hurst III",
+     "Baker Mayfield",
+     "Bryce Young",
+     "Bucky Irving",
+     "Chuba Hubbard",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 184,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Ryan Fitzgerald",
+     "Ted Hurst III"
+    ]
+   },
+   {
+    "copies": 181,
+    "lineup": [
+     "Tetairoa McMillan",
+     "Baker Mayfield",
+     "Bryce Young",
+     "Bucky Irving",
+     "Cade Otton",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 177,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Emeka Egbuka",
+     "Jalen Coker"
+    ]
+   },
+   {
+    "copies": 173,
+    "lineup": [
+     "Bucky Irving",
+     "Bryce Young",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Ryan Fitzgerald"
+    ]
+   },
+   {
+    "copies": 164,
+    "lineup": [
+     "Emeka Egbuka",
+     "Baker Mayfield",
+     "Chuba Hubbard",
+     "Jalen Coker",
+     "Ryan Fitzgerald",
+     "Ted Hurst III"
+    ]
+   },
+   {
+    "copies": 162,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Ryan Fitzgerald"
+    ]
+   },
+   {
+    "copies": 162,
+    "lineup": [
+     "Bucky Irving",
+     "Baker Mayfield",
+     "Bryce Young",
+     "Darren Waller",
+     "Tetairoa McMillan",
+     "Tez Johnson"
+    ]
+   }
+  ]
+ },
+ "entries": 65359,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 29.84,
+ "ownership": [
+  {
+   "cpt_pct": 38.5,
+   "dk_pct": {
+    "CPT": 38.35,
+    "FLEX": 42.64
+   },
+   "fpts": 32.7,
+   "name": "Bucky Irving",
+   "pct": 81.32,
+   "pos": "RB",
+   "salary": 10000,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 12.24,
+   "dk_pct": {
+    "CPT": 12.2,
+    "FLEX": 45.48
+   },
+   "fpts": 47.0,
+   "name": "Chuba Hubbard",
+   "pct": 57.91,
+   "pos": "RB",
+   "salary": 10400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 5.43,
+   "dk_pct": {
+    "CPT": 5.41,
+    "FLEX": 51.06
+   },
+   "fpts": 23.16,
+   "name": "Bryce Young",
+   "pct": 56.7,
+   "pos": "QB",
+   "salary": 9600,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 6.41,
+   "dk_pct": {
+    "CPT": 6.38,
+    "FLEX": 45.4
+   },
+   "fpts": 19.92,
+   "name": "Baker Mayfield",
+   "pct": 51.99,
+   "pos": "QB",
+   "salary": 9000,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 8.99,
+   "dk_pct": {
+    "CPT": 8.96,
+    "FLEX": 37.51
+   },
+   "fpts": 13.7,
+   "name": "Tetairoa McMillan",
+   "pct": 46.65,
+   "pos": "WR",
+   "salary": 9400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 1.7,
+   "dk_pct": {
+    "CPT": 1.69,
+    "FLEX": 33.34
+   },
+   "fpts": 2.0,
+   "name": "Chase McLaughlin",
+   "pct": 35.17,
+   "pos": "K",
+   "salary": 5200,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 5.91,
+   "dk_pct": {
+    "CPT": 5.89,
+    "FLEX": 28.03
+   },
+   "fpts": 20.4,
+   "name": "Emeka Egbuka",
+   "pct": 34.05,
+   "pos": "WR",
+   "salary": 7400,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 3.22,
+   "dk_pct": {
+    "CPT": 3.2,
+    "FLEX": 25.5
+   },
+   "fpts": 2.4,
+   "name": "Darren Waller",
+   "pct": 28.82,
+   "pos": "TE",
+   "salary": 4800,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 3.16,
+   "dk_pct": {
+    "CPT": 3.14,
+    "FLEX": 23.77
+   },
+   "fpts": 0.0,
+   "name": "Buccaneers",
+   "pct": 27.02,
+   "pos": "DST",
+   "salary": 4600,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 3.93,
+   "dk_pct": {
+    "CPT": 3.92,
+    "FLEX": 18.87
+   },
+   "fpts": 31.2,
+   "name": "Jalen Coker",
+   "pct": 22.88,
+   "pos": "WR",
+   "salary": 8400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 2.24,
+   "dk_pct": {
+    "CPT": 2.23,
+    "FLEX": 20.19
+   },
+   "fpts": 6.3,
+   "name": "Kenny Gainwell",
+   "pct": 22.51,
+   "pos": "RB",
+   "salary": 7000,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.65,
+   "dk_pct": {
+    "CPT": 0.65,
+    "FLEX": 21.38
+   },
+   "fpts": 8.0,
+   "name": "Ryan Fitzgerald",
+   "pct": 22.12,
+   "pos": "K",
+   "salary": 5000,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.98,
+   "dk_pct": {
+    "CPT": 0.98,
+    "FLEX": 20.7
+   },
+   "fpts": 1.5,
+   "name": "Tommy Tremble",
+   "pct": 21.77,
+   "pos": "TE",
+   "salary": 2800,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 2.53,
+   "dk_pct": {
+    "CPT": 2.52,
+    "FLEX": 17.44
+   },
+   "fpts": 7.6,
+   "name": "Ted Hurst III",
+   "pct": 20.04,
+   "pos": "WR",
+   "salary": 5400,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 1.16,
+   "dk_pct": {
+    "CPT": 1.16,
+    "FLEX": 17.17
+   },
+   "fpts": 11.0,
+   "name": "Cade Otton",
+   "pct": 18.41,
+   "pos": "TE",
+   "salary": 4200,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 1.06,
+   "dk_pct": {
+    "CPT": 1.06,
+    "FLEX": 10.7
+   },
+   "fpts": 8.9,
+   "name": "Chris Godwin Jr.",
+   "pct": 11.81,
+   "pos": "WR",
+   "salary": 6400,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.77,
+   "dk_pct": {
+    "CPT": 0.77,
+    "FLEX": 10.44
+   },
+   "fpts": 11.0,
+   "name": "Panthers",
+   "pct": 11.25,
+   "pos": "DST",
+   "salary": 4000,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.35,
+   "dk_pct": {
+    "CPT": 0.35,
+    "FLEX": 9.01
+   },
+   "fpts": 3.3,
+   "name": "Tez Johnson",
+   "pct": 9.4,
+   "pos": "WR",
+   "salary": 2200,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.38,
+   "dk_pct": {
+    "CPT": 0.38,
+    "FLEX": 7.21
+   },
+   "fpts": 10.9,
+   "name": "Mitchell Evans",
+   "pct": 7.62,
+   "pos": "TE",
+   "salary": 2400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.15,
+   "dk_pct": {
+    "CPT": 0.15,
+    "FLEX": 4.05
+   },
+   "fpts": 1.5,
+   "name": "John Metchie III",
+   "pct": 4.21,
+   "pos": "WR",
+   "salary": 3400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.06,
+   "dk_pct": {
+    "CPT": 0.06,
+    "FLEX": 2.14
+   },
+   "fpts": -1.3,
+   "name": "Trevor Etienne",
+   "pct": 2.2,
+   "pos": "RB",
+   "salary": 3000,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 1.12
+   },
+   "fpts": 0.0,
+   "name": "Brycen Tremayne",
+   "pct": 1.15,
+   "pos": "WR",
+   "salary": 1800,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.03,
+   "dk_pct": {
+    "CPT": 0.03,
+    "FLEX": 0.93
+   },
+   "fpts": 1.9,
+   "name": "Sean Tucker",
+   "pct": 0.97,
+   "pos": "RB",
+   "salary": 2000,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.05,
+   "dk_pct": {
+    "CPT": 0.05,
+    "FLEX": 0.87
+   },
+   "fpts": 0.0,
+   "name": "Xavier Legette",
+   "pct": 0.92,
+   "pos": "WR",
+   "salary": 3600,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.81
+   },
+   "fpts": 6.6,
+   "name": "Bauer Sharp",
+   "pct": 0.82,
+   "pos": "TE",
+   "salary": 600,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.5
+   },
+   "fpts": 0.0,
+   "name": "Anthony Tyus III",
+   "pct": 0.51,
+   "pos": "RB",
+   "salary": 400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.45
+   },
+   "fpts": 0.0,
+   "name": "Payne Durham",
+   "pct": 0.45,
+   "pos": "TE",
+   "salary": 1200,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.26
+   },
+   "fpts": 0.0,
+   "name": "Kameron Johnson",
+   "pct": 0.27,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.26
+   },
+   "fpts": 0.0,
+   "name": "Ja'Tavion Sanders",
+   "pct": 0.27,
+   "pos": "TE",
+   "salary": 200,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 0.13
+   },
+   "fpts": 0.0,
+   "name": "Jalon Daniels",
+   "pct": 0.15,
+   "pos": "QB",
+   "salary": 8000,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.13
+   },
+   "fpts": 0.0,
+   "name": "AJ Dillon",
+   "pct": 0.13,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.12
+   },
+   "fpts": 0.0,
+   "name": "Kenny Pickett",
+   "pct": 0.13,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.13
+   },
+   "fpts": 0.0,
+   "name": "Feleipe Franks",
+   "pct": 0.13,
+   "pos": "TE",
+   "salary": 200,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.11
+   },
+   "fpts": 0.0,
+   "name": "Ko Kieft",
+   "pct": 0.11,
+   "pos": "TE",
+   "salary": 200,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "David Moore",
+   "pct": 0.04,
+   "pos": "WR",
+   "salary": 200,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Jonathon Brooks",
+   "pct": 0.03,
+   "pos": "RB",
+   "salary": 4400,
+   "team": "CAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Jalen McMillan",
+   "pct": 0.03,
+   "pos": "WR",
+   "salary": 3800,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Josh Williams",
+   "pct": 0.02,
+   "pos": "RB",
+   "salary": 200,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Easton Stick",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "TB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Haynes King",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "CAR"
+  }
+ ],
+ "points": {
+  "cash_line": 137.71,
+  "first": 179.45999,
+  "median": 123.61,
+  "top_0_1pct": 172.31,
+  "top_10pct": 145.98,
+  "top_1pct": 162.16
+ },
+ "rank_points": [
+  [
+   1,
+   179.45999
+  ],
+  [
+   2,
+   179.45999
+  ],
+  [
+   5,
+   179.45999
+  ],
+  [
+   10,
+   179.45999
+  ],
+  [
+   20,
+   179.45999
+  ],
+  [
+   50,
+   172.31
+  ],
+  [
+   100,
+   171.86
+  ],
+  [
+   200,
+   168.66
+  ],
+  [
+   500,
+   164.26001
+  ],
+  [
+   1000,
+   159.70001
+  ],
+  [
+   2000,
+   156.20001
+  ],
+  [
+   5000,
+   148.65
+  ],
+  [
+   10000,
+   142.16
+  ],
+  [
+   20000,
+   132.75
+  ],
+  [
+   50000,
+   107.93
+  ],
+  [
+   65359,
+   0.0
+  ]
+ ],
+ "sha256": "404ad4f64bdcd6510fb66e09552c7c58bf6b8bd46e9e56bb5630e149fbcfc298",
+ "shape": {
+  "resolved": 65096,
+  "salary_mean": 49001.7,
+  "salary_median": 49400.0,
+  "team_split_pct": {
+   "3-3": 36.23,
+   "4-2": 46.49,
+   "5-1": 17.28
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Chuba Hubbard"
+    ],
+    [
+     "FLEX",
+     "Bucky Irving"
+    ],
+    [
+     "FLEX",
+     "Bryce Young"
+    ],
+    [
+     "FLEX",
+     "Jalen Coker"
+    ],
+    [
+     "FLEX",
+     "Panthers"
+    ],
+    [
+     "FLEX",
+     "Mitchell Evans"
+    ]
+   ],
+   "points": 179.45999,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Chuba Hubbard"
+    ],
+    [
+     "FLEX",
+     "Bucky Irving"
+    ],
+    [
+     "FLEX",
+     "Bryce Young"
+    ],
+    [
+     "FLEX",
+     "Jalen Coker"
+    ],
+    [
+     "FLEX",
+     "Panthers"
+    ],
+    [
+     "FLEX",
+     "Mitchell Evans"
+    ]
+   ],
+   "points": 179.45999,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Chuba Hubbard"
+    ],
+    [
+     "FLEX",
+     "Bucky Irving"
+    ],
+    [
+     "FLEX",
+     "Bryce Young"
+    ],
+    [
+     "FLEX",
+     "Jalen Coker"
+    ],
+    [
+     "FLEX",
+     "Panthers"
+    ],
+    [
+     "FLEX",
+     "Mitchell Evans"
+    ]
+   ],
+   "points": 179.45999,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Chuba Hubbard"
+    ],
+    [
+     "FLEX",
+     "Bucky Irving"
+    ],
+    [
+     "FLEX",
+     "Bryce Young"
+    ],
+    [
+     "FLEX",
+     "Jalen Coker"
+    ],
+    [
+     "FLEX",
+     "Panthers"
+    ],
+    [
+     "FLEX",
+     "Mitchell Evans"
+    ]
+   ],
+   "points": 179.45999,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Chuba Hubbard"
+    ],
+    [
+     "FLEX",
+     "Bucky Irving"
+    ],
+    [
+     "FLEX",
+     "Bryce Young"
+    ],
+    [
+     "FLEX",
+     "Jalen Coker"
+    ],
+    [
+     "FLEX",
+     "Panthers"
+    ],
+    [
+     "FLEX",
+     "Mitchell Evans"
+    ]
+   ],
+   "points": 179.45999,
+   "rank": 1
+  }
+ ],
+ "with_lineup": 65096
+}
