@@ -180,6 +180,71 @@ function fmtStartTime(iso) {
   }
 }
 
+// Kickoff DAY and clock in MOUNTAIN TIME from ESPN's UTC stamp. Never slice the
+// string: "2026-12-07T01:20Z" is Sunday 6:20 PM MT, and its first ten characters
+// say Monday (the NFL cards printed the UTC date, so every night game sat a day
+// late -- Thursday's 6:15 PM MT kickoff read Friday).
+function mtDayLabel(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  try {
+    return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Denver" });
+  } catch (e) { return ""; }
+}
+function mtWhen(iso) {
+  const day = mtDayLabel(iso), t = fmtStartTime(iso);
+  return day && t ? `${day}, ${t}` : (day || t);
+}
+// An epoch (seconds) as "Sun 6:12 PM MT" -- a "last updated" stamp.
+function mtStamp(epoch) {
+  if (!epoch) return "";
+  const d = new Date(epoch * 1000);
+  if (isNaN(d.getTime())) return "";
+  try {
+    return `${d.toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Denver" })} ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" })} MT`;
+  } catch (e) { return ""; }
+}
+// A game's when-line: MT day + clock, or just the day for a schedule derived
+// from Kalshi's ticker (date_approx: the stamp is a placeholder, not a kickoff).
+function nflGameWhen(g) {
+  if (!g || !g.date) return "";
+  if (g.date_approx) {
+    const d = new Date(`${g.date.slice(0, 10)}T12:00:00Z`);
+    return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }) + " (day only)";
+  }
+  return mtWhen(g.date);
+}
+// W-L or W-L-T (a tie only when there is one, as ESPN writes it).
+function nflRec(r) {
+  return `${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ""}`;
+}
+// Final / live / pre-game, from the schedule state the server read most recently.
+function nflStatusChip(g) {
+  const sc = g.away_score != null && g.home_score != null ? `${g.away} ${g.away_score}–${g.home_score} ${g.home}` : "";
+  if (g.state === "post") return `<b>${escapeHtml(g.status_detail || "Final")}${sc ? `: ${sc}` : ""}</b>`;
+  if (g.state === "in") return `<span style="color:#e0566a">🔴 ${escapeHtml(g.status_detail || "live")}${sc ? ` · ${sc}` : ""}</span>`;
+  return "";
+}
+// The futures board's record column is ESPN's standings (read at records_asof);
+// the sim's own figures are as of its run -- say so, and name the clubs the
+// standings have moved past.
+function nflRecsNote(d) {
+  const bits = [];
+  if (d.records_asof) bits.push(`records: ESPN standings ${mtStamp(d.records_asof)}`);
+  const nb = (d.sim_behind || []).length;
+  if (nb) bits.push(`<span title="${escapeHtml((d.sim_behind || []).join(", "))}" style="color:#e0a040">the simulation predates a finished game for ${nb} team${nb === 1 ? "" : "s"} - it refreshes at its next run</span>`);
+  return bits.join(" · ");
+}
+function nflAsofLine(a) {
+  if (!a) return "";
+  const bits = [];
+  if (a.board) bits.push(`simulated ${mtStamp(a.board)}`);
+  if (a.schedule) bits.push(`schedule &amp; scores ${mtStamp(a.schedule)}`);
+  if (a.records) bits.push(`records ${mtStamp(a.records)}`);
+  return bits.length ? `updated: ${bits.join(" · ")}` : "";
+}
+
 function liveHeader(g) {
   const lv = g.live || {};
   const aR = lv.away_runs, hR = lv.home_runs;
@@ -3265,8 +3330,8 @@ function _nflPlayers(v) {
 function nflGameCard(g) {
   return `<div class="bbgame nflcard">
     <div class="top"><div>
-      <div class="matchup">${g.away_name} @ ${g.home_name} <span class="small" style="color:var(--muted)">${(g.date || "").slice(0, 10)}</span></div>
-      <div class="pick">Model: <b>${g.fav}</b> by ${g.spread} · total ${g.exp_total}</div>
+      <div class="matchup">${g.away_name} @ ${g.home_name} <span class="small" style="color:var(--muted)">${nflGameWhen(g)}</span></div>
+      <div class="pick">${nflStatusChip(g)} Model: <b>${g.fav}</b> by ${g.spread} · total ${g.exp_total}</div>
     </div></div>
     <div class="nfl-score"><span class="nfl-sc">${g.away} <b>${g.score_away}</b></span><span class="nfl-scsep">-</span><span class="nfl-sc"><b>${g.score_home}</b> ${g.home}</span></div>
     <div class="winbar"><div class="fill" style="width:${g.p_home}%"></div>
@@ -3333,8 +3398,8 @@ function nflSlateCard(g) {
     : "";
   return `<div class="bbgame nflcard">
     <div class="top"><div>
-      <div class="matchup">${g.away_name || g.away} @ ${g.home_name || g.home} <span class="small" style="color:var(--muted)">${(g.date || "").slice(0, 10)}</span></div>
-      <div class="pick">Pick: <b>${g.pick.name || g.pick.team}</b> ${g.pick.pct}%${otherPct != null ? ` <span style="color:var(--muted)">· ${otherName} ${otherPct}%</span>` : ""} · total <b>${g.exp_total}</b></div>
+      <div class="matchup">${g.away_name || g.away}${g.away_rec ? ` (${g.away_rec})` : ""} @ ${g.home_name || g.home}${g.home_rec ? ` (${g.home_rec})` : ""} <span class="small" style="color:var(--muted)">${nflGameWhen(g)}</span></div>
+      <div class="pick">${nflStatusChip(g)} Pick: <b>${g.pick.name || g.pick.team}</b> ${g.pick.pct}%${otherPct != null ? ` <span style="color:var(--muted)">· ${otherName} ${otherPct}%</span>` : ""} · total <b>${g.exp_total}</b></div>
     </div></div>
     <div class="nfl-score"><span class="nfl-sc">${g.away} <b>${g.exp_away}</b></span><span class="nfl-scsep">-</span><span class="nfl-sc"><b>${g.exp_home}</b> ${g.home}</span></div>
     <div class="winbar"><div class="fill" style="width:${ph}%"></div>
@@ -3351,7 +3416,7 @@ function nflSlateCard(g) {
 function renderNFLWeek() {
   const d = _nflWeekData; if (!d) return;
   if (d.engine === "drive") {
-    $("nflWeekSummary").innerHTML = `<b>${d.n_games}</b> games · Week ${d.week} · ${(d.n_sims || 0).toLocaleString()} sims/game · <i style="color:var(--muted)">${d.note}</i>`;
+    $("nflWeekSummary").innerHTML = `<b>${d.n_games}</b> games · Week ${d.week} · ${(d.n_sims || 0).toLocaleString()} sims/game · <i style="color:var(--muted)">${d.note}</i><div class="small" style="color:var(--muted);margin-top:2px">${nflAsofLine(d.asof)} · kickoffs in Mountain time · records are this season's (ESPN standings)${d.byes && d.byes.length ? ` · on bye: ${d.byes.join(", ")}` : ""}</div>`;
     $("nflWeekResults").innerHTML = d.games.map(nflSlateCard).join("");
     // The maker's game grid is built FROM this data, and the maker usually
     // renders before the first slate load lands -- without this the grid
@@ -3359,7 +3424,7 @@ function renderNFLWeek() {
     if (!document.querySelector("#nflComboMaker .gamegrid")) renderNFLComboMaker();
     return;
   }
-  $("nflWeekSummary").innerHTML = `<b>${d.n}</b> games · Week ${d.week} · ratings from ${d.ratings_season} season. <i style="color:var(--muted)">${d.note}</i>`;
+  $("nflWeekSummary").innerHTML = `<b>${d.n}</b> games · Week ${d.week} · ratings from the ${d.ratings_season} season, records from ${d.rec_season || d.season}. <i style="color:var(--muted)">${d.note}</i><div class="small" style="color:var(--muted);margin-top:2px">${nflAsofLine(d.asof)} · kickoffs in Mountain time${d.byes && d.byes.length ? ` · on bye: ${d.byes.join(", ")}` : ""}</div>`;
   $("nflWeekResults").innerHTML = d.games.map(nflGameCard).join("");
 }
 
@@ -3393,8 +3458,9 @@ function nflGameGridHtml() {
     const aOn = sel === true || sel === g.away;
     const hOn = sel === true || sel === g.home;
     let when = "";
+    // MT, not the viewer's device zone: "Sun 6:20 PM MT" whatever the phone says
     try {
-      when = g.date ? new Date(g.date).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+      when = g.date ? (g.date_approx ? nflGameWhen(g) : `${new Date(g.date).toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Denver" })} ${fmtStartTime(g.date)}`) : "";
     } catch (e) { when = ""; }
     if (started) {
       return `<div class="gg-card" style="opacity:.4" title="already started - excluded from pre-game combos">
@@ -3610,7 +3676,7 @@ function basketGameCard(g) {
   }
   return `<div class="bbgame nflcard">
     <div class="top"><div>
-      <div class="matchup">${g.away_name || g.away} @ ${g.home_name || g.home} <span class="small" style="color:var(--muted)">${(g.date || "").slice(11, 16)}Z</span></div>
+      <div class="matchup">${g.away_name || g.away} @ ${g.home_name || g.home} <span class="small" style="color:var(--muted)">${fmtStartTime(g.date)}</span></div>
       <div class="pick">${done}${live}Pick: <b>${g.pick.name || g.pick.team}</b> ${g.pick.pct}% · total <b>${g.exp_total}</b> · recs ${g.away_rec} / ${g.home_rec}</div>
     </div></div>
     <div class="nfl-score"><span class="nfl-sc">${g.away} <b>${g.exp_away}</b></span><span class="nfl-scsep">-</span><span class="nfl-sc"><b>${g.exp_home}</b> ${g.home}</span></div>
@@ -3717,7 +3783,7 @@ function nhlGameCard(g) {
   }
   return `<div class="bbgame nflcard">
     <div class="top"><div>
-      <div class="matchup">${g.away_name || g.away} @ ${g.home_name || g.home} <span class="small" style="color:var(--muted)">${(g.date || "").slice(11, 16)}Z</span></div>
+      <div class="matchup">${g.away_name || g.away} @ ${g.home_name || g.home} <span class="small" style="color:var(--muted)">${fmtStartTime(g.date)}</span></div>
       <div class="pick">${done}${live}Pick: <b>${g.pick.name || g.pick.team}</b> ${g.pick.pct}% · total goals <b>${g.exp_total}</b></div>
     </div></div>
     <div class="nfl-score"><span class="nfl-sc">${g.away} <b>${g.exp_away}</b></span><span class="nfl-scsep">-</span><span class="nfl-sc"><b>${g.exp_home}</b> ${g.home}</span></div>
@@ -4084,7 +4150,7 @@ function cfbSlateCard(g) {
     : `<div class="small" style="color:var(--muted)">margin: model ${g.model_margin > 0 ? "+" : ""}${g.model_margin} · no Kalshi line yet</div>`;
   return `<div class="bbgame nflcard">
     <div class="top"><div>
-      <div class="matchup">${escapeHtml(g.away_name || g.away)} @ ${escapeHtml(g.home_name || g.home)}${divChip} <span class="small" style="color:var(--muted)">${(g.date || "").slice(0, 10)}${g.neutral ? " · neutral" : ""}</span> ${score}</div>
+      <div class="matchup">${escapeHtml(g.away_name || g.away)} @ ${escapeHtml(g.home_name || g.home)}${divChip} <span class="small" style="color:var(--muted)">${mtWhen(g.date)}${g.neutral ? " · neutral" : ""}</span> ${score}</div>
       <div class="pick">Pick: <b>${escapeHtml(g.pick.name || g.pick.team)}</b> ${g.pick.pct}% <span class="small" style="color:var(--muted)">(#${g.pick.rank} · ${g.pick.confidence} pts)</span> · total <b>${g.exp_total}</b>${g.exp_total_src === "kalshi" ? ` <span class="small" style="color:var(--muted)">(Kalshi's)</span>` : ""}</div>
     </div></div>
     <div class="nfl-score"><span class="nfl-sc">${g.away} <b>${g.exp_away}</b></span><span class="nfl-scsep">-</span><span class="nfl-sc"><b>${g.exp_home}</b> ${g.home}</span></div>
@@ -4226,7 +4292,7 @@ function cfbGameGridHtml() {
     const aOn = sel === true || sel === g.away;
     const hOn = sel === true || sel === g.home;
     let when = "";
-    try { when = g.date ? new Date(g.date).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : ""; } catch (e) { when = ""; }
+    try { when = g.date ? `${new Date(g.date).toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Denver" })} ${fmtStartTime(g.date)}` : ""; } catch (e) { when = ""; }
     if (started) {
       return `<div class="gg-card" style="opacity:.4" title="already started - excluded from pre-game combos">
         ${g.state === "in" ? '<span class="gg-live">🔴 LIVE</span>' : ""}
@@ -6077,7 +6143,7 @@ function renderFeatured(d) {
       : `<b>roster-aware model</b> (projected wins → game-by-game season + full playoff bracket)`;
     const deepCtlN = deepN
       ? `<span class="deepbadge">⚡ deep engine · ${d.n_sims.toLocaleString()} seasons</span>
-         <span class="small" style="color:var(--muted);margin-left:6px">updated <b>${agoStr(d.age_sec)}</b> · reruns nightly (auto-updates here)</span>
+         <span class="small" style="color:var(--muted);margin-left:6px">updated <b>${agoStr(d.age_sec)}</b> · reruns nightly (auto-updates here) · ${nflRecsNote(d)}</span>
          <button class="track-mini" style="margin-left:6px" onclick="startNflDeepRun()">↻ rerun now</button>`
       : `<button class="track-mini" id="nflDeepBtn" onclick="startNflDeepRun()">⚡ Run the play-by-play deep season (~2,000 seasons)</button>`;
     $("featuredSummary").innerHTML =
@@ -6174,7 +6240,7 @@ function renderFeaturedTable() {
     const click = (deep || d.sport === "nfl") && r.abbr ? ` futrow-click" onclick="openTeamDetail('${r.abbr}')` : "";
     return `<div class="futrow${click}">
       <span class="fr-rank">${i + 1}</span>
-      <span class="fr-team"><b>${r.team}</b>${_divChip(r)}<span class="small"> ${r.wins}-${r.losses} · proj ${r.proj_wins}</span></span>
+      <span class="fr-team"><b>${r.team}</b>${_divChip(r)}<span class="small"> ${nflRec(r)} · proj ${r.proj_wins}</span></span>
       <span class="fr-count"><span class="fr-bar" style="width:${w}%"></span><span class="fr-ct">${r.count.toLocaleString()} <span class="small">(${r.model_pct}%)</span></span></span>
       <span class="fr-num"><b>${r.model_pct}%</b></span>
       <span class="fr-num">${bk(r, "Kalshi")}</span>
@@ -6205,7 +6271,7 @@ function renderProSeasonTable(d, m, rows, maxc) {
     const best = (ey == null && en == null) ? null : ((en == null || (ey != null && ey >= en)) ? ["YES", ey] : ["NO", en]);
     const ecls = !best ? "" : best[1] >= 0 ? "ev pos" : "ev neg";
     const tip = `YES ${ey == null ? "-" : (ey >= 0 ? "+" : "") + ey} · NO ${en == null ? "-" : (en >= 0 ? "+" : "") + en} (net of Kalshi's fee)${r.spread != null ? ` · spread ${r.spread}¢` : ""}`;
-    const rec = r.abbr ? `${r.wins}-${r.losses}${d.sport === "nhl" ? `-${r.otl || 0}` : ""} · proj ${r.proj_wins}${r.proj_unit === "pts" ? " pts" : ""}` : "";
+    const rec = r.abbr ? `${d.sport === "nhl" ? `${r.wins}-${r.losses}-${r.otl || 0}` : nflRec(r)} · proj ${r.proj_wins}${r.proj_unit === "pts" ? " pts" : ""}` : "";
     const click = r.abbr ? ` futrow-click" onclick="openTeamDetail('${r.abbr}')` : "";
     return `<div class="futrow${click}">
       <span class="fr-rank">${i + 1}</span>
