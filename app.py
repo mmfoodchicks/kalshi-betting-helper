@@ -4393,7 +4393,8 @@ def api_nba_dfs_pool():
 @app.route("/api/nba/dfs/slate", methods=["POST"])
 def api_nba_dfs_slate():
     """The pool table: every player in the file with the projection's figures where there is one (never
-    DraftKings' historical average in its place), the games, the projection status and the rules."""
+    DraftKings' historical average in its place), each player's availability gate (nba_availability, no
+    confirmations: the tab holds the owner's), the games, the projection status and the rules."""
     import nba_dfs
     d = request.get_json(force=True, silent=True) or {}
     try:
@@ -4454,7 +4455,9 @@ def api_nba_dfs_build():
 def api_nba_dfs_validate():
     """Check lineups (upload ids in DraftKings' slot order) against the ORIGINAL file and, when every one passes,
     return the upload CSV (nba_dfs.export_csv re-parses the file itself). A lineup the owner edited goes through
-    here before it can be exported. `signature`, when sent, must be the file the lineups were built from."""
+    here before it can be exported. `signature`, when sent, must be the file the lineups were built from;
+    `confirmed` the upload ids the owner confirmed (nba_availability: doubtful / questionable / unknown / stale
+    players pass only so; OUT never)."""
     import nba_dfs
     d = request.get_json(force=True, silent=True) or {}
     try:
@@ -4470,7 +4473,16 @@ def api_nba_dfs_validate():
         return jsonify({"error": f"DraftKings takes at most {nba_dfs.MAX_UPLOAD_ROWS} lineups a file"}), 400
     if not all(isinstance(x, list) for x in lineups):
         return jsonify({"error": "each lineup is a list of upload ids"}), 400
-    out = nba_dfs.export_csv(text, lineups)
+    confirmed = d.get("confirmed") or []
+    if not isinstance(confirmed, list) or len(confirmed) > 400:
+        return jsonify({"error": "confirmed: a list of upload ids (the players you confirmed)"}), 400
+    # nba_availability.check_lineup on every player who can still be changed, off the projections' status reads
+    # (none: every player needs the owner's confirmation)
+    pj = _nba_dfs_proj(slate)
+    try:
+        out = nba_dfs.export_csv(text, lineups, proj_joined=pj, confirmed=confirmed)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     out["slots"] = slate["slots"]
     return jsonify(out), (200 if out.get("ok") else 422)
 

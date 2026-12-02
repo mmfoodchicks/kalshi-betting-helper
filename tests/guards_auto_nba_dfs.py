@@ -24,12 +24,18 @@ What each group proves:
     CPT, one team) is refused; ids round-trip to the same players.
   * LATE SWAP: a player whose game has started never moves; nothing from a started game is added; the swap is
     the exact best (brute force); later starters take UTIL, then G/F; showdown is refused.
+  * AVAILABILITY (nba_availability, merged from the projection audit): filter_pool before every search and
+    check_lineup before every export -- OUT never (no override, DraftKings' OUT included); doubtful, questionable,
+    unknown, stale and unread players only when the owner confirms each by id; probable and active in; the gate's
+    decisions are nba_availability's own; late swap gates who comes in and never re-gates a started player; no
+    projection means no timed read, so every player waits for a confirmation; no group switch exists.
   * ROUTES and SCREEN: the routes with projections unavailable (they say so and build nothing) and with a
     stand-in model; the screen escapes every name, has no inline handlers, labels the historical average and the
     unmodelled ownership, and reads times in Mountain time.
 
 Hermetic: no network (DraftKings' files are committed fixtures, research/data/fixtures/nba_dfs, their sources in
-its manifest.json); nba_dfs_proj is stubbed.
+its manifest.json); nba_dfs_proj is stubbed. Every check that depends on the clock (a status read's age, a game's
+start) passes its own `now`, or uses a slate dated 2099, so no result changes with the day the guard runs.
 
     python3 tests/guards_auto_nba_dfs.py       # exits 1 on any failed check
 """
@@ -384,14 +390,14 @@ def _exact_checks(ck, N):
     for seed in range(3):
         J = N.join_projections(slate, _synth(slate, seed))
         for obj in ("mean", "ceiling"):
-            rows, _w = N._rows_for(slate, J["players"], obj, {"questionable": "exclude"})
+            rows, _w = N._rows_for(slate, J["players"], obj, _opts(N, slate, J))
             a = N.solve(N.Problem(rows, N.CLASSIC_SLOTS, min_games=2, time_s=60))
             b = N.solve(N.Problem(rows, N.CLASSIC_SLOTS, min_games=2, prune=False, time_s=60))
             timing.append(a["seconds"])
             if abs(a["value"] - b["value"]) > 1e-6 or not (a["proven"] and b["proven"]):
                 mism.append(("full", seed, obj, a["value"], b["value"]))
         for pair in rng.sample(list(itertools.combinations(gl, 2)), 3) + [tuple(rng.sample(gl, 3))]:
-            rows, _w = N._rows_for(slate, J["players"], "mean", {"questionable": "exclude"})
+            rows, _w = N._rows_for(slate, J["players"], "mean", _opts(N, slate, J))
             rows = [r for r in rows if r.game in pair]
             a = N.solve(N.Problem(rows, N.CLASSIC_SLOTS, min_games=2, time_s=60))
             c = N.solve(N.Problem(rows, N.CLASSIC_SLOTS, min_games=2, prune=False, bound="top", order="salary",
@@ -404,7 +410,7 @@ def _exact_checks(ck, N):
        f"two seconds (worst {max(timing):.2f} s here)", not mism and max(timing) < 2.0, str(mism[:3]))
 
     J = N.join_projections(slate, _synth(slate, 7))
-    rows, _w = N._rows_for(slate, J["players"], "mean", {"questionable": "exclude"})
+    rows, _w = N._rows_for(slate, J["players"], "mean", _opts(N, slate, J))
     mism = []
     for case in range(12):
         kw = {"team_max": rng.choice([None, 2, 3]), "game_max": rng.choice([None, 3, 4]),
@@ -429,7 +435,7 @@ def _exact_checks(ck, N):
         s = N.parse_csv(text)
         J = N.join_projections(s, proj)
         res = N.build(s, J, {"objective": "value"})
-        rws, _w = N._rows_for(s, J["players"], "mean", {"questionable": "exclude"})
+        rws, _w = N._rows_for(s, J["players"], "mean", _opts(N, s, J))
         best = None
         for combo in itertools.combinations(rws, 8):
             if len({r.pid for r in combo}) < 8 or sum(r.sal for r in combo) > N.CAP:
@@ -447,8 +453,8 @@ def _exact_checks(ck, N):
     ck("ND E6: the value objective (projected points per $1,000 used) is exact: Dinkelbach's iterations of exact "
        "solves equal the brute-force best ratio over every legal lineup", not mism, str(mism[:3]))
 
-    rows, _w = N._rows_for(slate, N.join_projections(slate, _synth(slate, 3))["players"], "mean",
-                           {"questionable": "exclude"})
+    J3 = N.join_projections(slate, _synth(slate, 3))
+    rows, _w = N._rows_for(slate, J3["players"], "mean", _opts(N, slate, J3))
     seen = []
     for lim in (0.02, 0.5, 2.0):
         quick = N.solve(N.Problem(rows, N.CLASSIC_SLOTS, min_games=2, prune=False, bound="top", order="salary",
@@ -482,8 +488,26 @@ def _exact_checks(ck, N):
        not bad, str(bad[:5]))
 
 
-def _synth(slate, seed, q_boost=0.0):
-    """Synthetic projections shaped like the projection module's contract: about five points per $1,000."""
+def _fresh(read_ts=None):
+    """The canonical status record of a player NOT listed on a report read at `read_ts` (nba_projection's shape)."""
+    return {"value": "active", "level": "active", "source": "ESPN injury report (not listed)",
+            "read_ts": time.time() if read_ts is None else read_ts}
+
+
+def _opts(N, slate, J, now=None):
+    """_rows_for's options with the availability gate built the way build() builds it."""
+    return {"gates": N.gate_pool(slate, J, now=time.time() if now is None else now)}
+
+
+def _restamp(proj, ts):
+    """A copy of synthetic projections whose status reads all happened at `ts`."""
+    out = dict(proj, players=[dict(x, status=dict(x["status"], read_ts=ts)) for x in proj["players"]])
+    return out
+
+
+def _synth(slate, seed, q_boost=0.0, read_ts=None):
+    """Synthetic projections shaped like the projection module's contract: about five points per $1,000, each with
+    the board's canonical status record (not listed on a report read at `read_ts`, default now)."""
     rng = random.Random(seed)
     out = []
     for p in slate["players"]:
@@ -494,12 +518,13 @@ def _synth(slate, seed, q_boost=0.0):
         out.append({"dk_id": p["id"], "name": p["name"], "team": p["team"], "salary": p["salary"],
                     "fp": {"mean": m, "median": m - 0.3, "p10": max(0, m - 1.28 * sd), "p25": max(0, m - 0.67 * sd),
                            "p75": m + 0.67 * sd, "p90": m + 1.28 * sd, "p95": m + 1.64 * sd, "sd": sd},
-                    "minutes": {"mean": 30, "p10": 24, "p50": 30, "p90": 36}, "status": "", "flags": []})
+                    "minutes": {"mean": 30, "p10": 24, "p50": 30, "p90": 36}, "status": _fresh(read_ts),
+                    "flags": []})
     return {"players": out, "worlds": None, "meta": {"synthetic": True}}
 
 
-def _gen_slate(rng, n, n_games, statuses=False):
-    """A DraftKings-shaped classic file and matching synthetic projections."""
+def _gen_slate(rng, n, n_games, statuses=False, year=2026, dk_status=None, read_ts=None):
+    """A DraftKings-shaped classic file and matching synthetic projections (fresh status reads at `read_ts`)."""
     head = "Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame,Status\n"
     lines, proj = [head], []
     import nba_dfs as N
@@ -513,13 +538,14 @@ def _gen_slate(rng, n, n_games, statuses=False):
         sal = 100 * rng.randrange(30, 115)
         pid = 40000000 + i
         st = rng.choice(["", "", "", "Q", "OUT"]) if statuses else ""
+        st = (dk_status or {}).get(i, st)
         hh = 7 + g
-        lines.append(f"{'/'.join(pos)},P{i} ({pid}),P{i},{pid},{rp},{sal},{away}@{home} 12/02/2026 "
+        lines.append(f"{'/'.join(pos)},P{i} ({pid}),P{i},{pid},{rp},{sal},{away}@{home} 12/02/{year} "
                      f"{hh:02d}:00PM ET,{team},{rng.uniform(5, 50):.1f},{st}\n")
         m = round(sal / 1000.0 * 5 * rng.uniform(0.6, 1.4) + rng.uniform(-3, 3), 3)
         proj.append({"dk_id": str(pid), "name": f"P{i}", "team": team,
                      "fp": {"mean": m, "median": m, "p10": m * 0.5, "p25": m * 0.7, "p75": m * 1.2, "p90": m * 1.4,
-                            "p95": m * 1.5, "sd": 5.0}, "status": "", "flags": []})
+                            "p95": m * 1.5, "sd": 5.0}, "status": _fresh(read_ts), "flags": []})
     return "".join(lines), {"players": proj}
 
 
@@ -589,35 +615,42 @@ def _portfolio_checks(ck, N):
         if len(res["lineups"]) < 2:
             continue
         first = frozenset(x["pid"] for x in res["lineups"][0]["lineup"])
-        rws, _w = N._rows_for(s, Jg["players"], "mean", {"questionable": "exclude"})
+        rws, _w = N._rows_for(s, Jg["players"], "mean", _opts(N, s, Jg))
         bf = _bf(rws, N.CLASSIC_SLOTS, N.CAP, min_games=2, prev=[first], max_overlap=6)
         if bf is None or abs(bf[0] - res["lineups"][1]["objective_value"]) > 1e-6:
             bad.append((case, bf and bf[0], res["lineups"][1]["objective_value"]))
     ck("ND P3: a portfolio's second lineup is the brute-force best legal lineup sharing at most 6 players with the "
        "first (unique 2)", not bad, str(bad[:3]))
 
-    # questionable: never in a lineup without the setting, even when the projection makes them the best players
+    # questionable: never in a lineup until the owner confirms him by id, even as the best players on the slate
     Jq = N.join_projections(slate, _synth(slate, 12, q_boost=40.0))
-    qs = {p["pid"] for p in P if p["avail"] == "questionable"}
+    qs = {p["pid"] for p in P if p["avail"] == "questionable"}          # DraftKings lists them Q
+    q_ids = [P[pid]["id"] for pid in sorted(qs)]
     d_ = N.build(slate, Jq, {"n": 3})
-    a_ = N.build(slate, Jq, {"n": 3, "questionable": "allow"})
-    c_ = N.build(slate, Jq, {"n": 3, "questionable": "allow", "q_max": 1})
+    a_ = N.build(slate, Jq, {"n": 3, "confirmed": q_ids})
+    c_ = N.build(slate, Jq, {"n": 3, "confirmed": q_ids, "q_max": 1})
     qlock = next(p for p in P if p["avail"] == "questionable")
-    l_ = N.build(slate, Jq, {"locks": [qlock["id"]]})
+    l_ = N.build(slate, Jq, {"locks": [qlock["id"]], "confirmed": [qlock["id"]]})
     out_p = next(p for p in P if p["avail"] == "out")
-    try:
-        N.build(slate, Jq, {"locks": [out_p["id"]]})
-        out_refused = False
-    except ValueError:
-        out_refused = True
-    ck("ND Q1: a Questionable player is NEVER auto-included without the setting -- default builds hold none even when "
-       "the projection makes them the best players on the slate; 'allow' takes them, 'allow' with q_max 1 at most "
-       "one a lineup; a Q player the owner locks is in, with a note; an OUT player cannot be locked",
+    refused = {}
+    for k, v in {"lock unconfirmed Q": {"locks": [qlock["id"]]}, "lock OUT": {"locks": [out_p["id"]]},
+                 "lock OUT confirmed": {"locks": [out_p["id"]], "confirmed": [out_p["id"]]},
+                 "group allow": {"questionable": "allow"}}.items():
+        try:
+            N.build(slate, Jq, v)
+            refused[k] = "accepted"
+        except ValueError as e:
+            refused[k] = str(e)[:70]
+    ck("ND Q1: a Questionable player is NEVER in a lineup until the owner confirms him BY ID -- default builds hold "
+       "none even when the projection makes them the best players on the slate; confirmed, they are taken; q_max 1 "
+       "holds at most one confirmed player a lineup; locking one needs his confirmation; an OUT player cannot be "
+       "locked even 'confirmed'; there is no group 'allow' (refused with the reason)",
        all(not (qs & {x["pid"] for x in lu["lineup"]}) for lu in d_["lineups"]) and len(d_["lineups"]) == 3
        and all(qs & {x["pid"] for x in lu["lineup"]} for lu in a_["lineups"])
        and all(len(qs & {x["pid"] for x in lu["lineup"]}) <= 1 for lu in c_["lineups"])
-       and qlock["pid"] in {x["pid"] for x in l_["lineups"][0]["lineup"]} and l_["notes"] and out_refused,
-       str([[x["name"] for x in lu["lineup"] if x["pid"] in qs] for lu in a_["lineups"]]))
+       and qlock["pid"] in {x["pid"] for x in l_["lineups"][0]["lineup"]}
+       and all(v != "accepted" for v in refused.values()) and "confirm" in refused["group allow"],
+       json.dumps(refused)[:400])
 
     # the owner's settings that cannot be honoured are refused with the reason, never a 500 or a silent drop
     qp = next(p for p in P if p["avail"] == "questionable")
@@ -628,7 +661,7 @@ def _portfolio_checks(ck, N):
         "exposure inf": {"exposure": {healthy[1]["id"]: {"max": float("inf")}}},
         "exposure min > max": {"exposure": {healthy[1]["id"]: {"min": 60, "max": 40}}},
         "min exposure on a questionable player": {"exposure": {qp["id"]: {"min": 50}}},
-        "min exposure on an out player": {"exposure": {op["id"]: {"min": 50}}, "questionable": "allow"},
+        "min exposure on an out player": {"exposure": {op["id"]: {"min": 50}}, "confirmed": [op["id"]]},
         "captain on classic": {"captains": [healthy[2]["id"]]},
         "locked and excluded": {"locks": [healthy[2]["id"]], "excludes": [healthy[2]["id"]]},
         "unknown lock": {"locks": ["123"]}, "objective": {"objective": "ownership"},
@@ -641,12 +674,12 @@ def _portfolio_checks(ck, N):
             why[k] = "accepted"
         except ValueError as e:
             why[k] = str(e)[:60]
-    allowed_min = N.build(slate, J, {"n": 2, "questionable": "allow", "exposure": {qp["id"]: {"min": 50}}})
+    allowed_min = N.build(slate, J, {"n": 2, "confirmed": [qp["id"]], "exposure": {qp["id"]: {"min": 50}}})
     ck("ND P5: a setting that cannot be honoured is refused with its reason (a ValueError the route answers 400) -- "
-       "non-numbers, infinities and fractions, junk or inverted exposures, a minimum exposure on a questionable player "
-       "while they are left out (a minimum must not slip him into the other lineups) or on an out player, a captain on "
+       "non-numbers, infinities and fractions, junk or inverted exposures, a minimum exposure on an unconfirmed "
+       "questionable player (a minimum is no confirmation) or on an out player even 'confirmed', a captain on "
        "classic, a player locked and excluded, an id not in the file, an unknown objective, an inverted salary window; "
-       "with questionable players allowed the minimum is met",
+       "with the questionable player confirmed the minimum is met",
        all(v != "accepted" for v in why.values())
        and sum(qp["pid"] in {x["pid"] for x in lu["lineup"]} for lu in allowed_min["lineups"]) >= 1,
        json.dumps(why)[:500])
@@ -721,11 +754,13 @@ def _pool_checks(ck, N):
     a = [N.lineup_ids(lu) for lu in N.build(slate, J1, {"n": 3})["lineups"]]
     b = [N.lineup_ids(lu) for lu in N.build(s2, J2, {"n": 3})["lineups"]]
     src = _read(_ROOT, "nba_dfs.py")
-    opt_src = "".join(src[src.index(f"def {fn}("):src.index("\ndef ", src.index(f"def {fn}(") + 5)]
+    # each TOP-LEVEL function's body (fetch_pool holds an inner `def build():` that a bare search finds first)
+    opt_src = "".join(src[src.index(f"\ndef {fn}("):src.index("\ndef ", src.index(f"\ndef {fn}(") + 5)]
                       for fn in ("_obj_value", "_rows_for", "solve", "_solve_one", "build", "_dominated", "late_swap"))
     ck("ND N4: DraftKings' AvgPointsPerGame is a HISTORICAL average, never tonight's projection: rewriting every "
        "player's average changes no lineup, and no optimizer function reads it",
-       a == b and a and "hist" not in opt_src and s2["players"][0]["hist_fppg"] != slate["players"][0]["hist_fppg"])
+       a == b and a and "hist_fppg" not in opt_src and '"hist"' not in opt_src
+       and s2["players"][0]["hist_fppg"] != slate["players"][0]["hist_fppg"])
     called = {}
 
     def fake_build(players, date=None):
@@ -746,10 +781,11 @@ def _export_checks(ck, N):
     import io
     text = _read(_FIX, "DKSalaries_157582.csv")
     slate = N.parse_csv(text)
-    J = N.join_projections(slate, _synth(slate, 41))
-    r = N.build(slate, J, {"n": 5, "min_unique": 2})
+    NOW = slate["first_start_ts"] - 7200                 # 5:00 PM ET, two hours before the first tip
+    J = N.join_projections(slate, _synth(slate, 41, read_ts=NOW - 120))
+    r = N.build(slate, J, {"n": 5, "min_unique": 2}, now=NOW)
     ids = [N.lineup_ids(lu) for lu in r["lineups"]]
-    ex = N.export_csv(text, ids, now=0)
+    ex = N.export_csv(text, ids, now=NOW, proj_joined=J)
     back = list(csv.reader(io.StringIO(ex["csv"])))
     by_id = {row["ID"]: row for row in csv.DictReader(io.StringIO(text.lstrip("\ufeff")))}
     rt_ok = back[0] == list(N.CLASSIC_SLOTS) and back[1:] == ids
@@ -794,29 +830,29 @@ def _export_checks(ck, N):
             one_game = ids_g
             break
     edits["one game"] = one_game
-    res = {k: N.export_csv(text, [v], now=0) for k, v in edits.items() if v}
+    res = {k: N.export_csv(text, [v], now=NOW, proj_joined=J) for k, v in edits.items() if v}
     ck("ND X2: an edited lineup that breaks a rule is refused before any CSV is written -- a center at PG, a player "
        "twice, an id not in the file, seven players, over the $50,000 cap, every player from one game -- each with "
        "its reason", len(res) == 6 and all(not v["ok"] and "csv" not in v for v in res.values()),
        json.dumps({k: (v.get("results") or [{}])[0].get("errors") for k, v in res.items()})[:500])
     sd_text = _read(_FIX, "DKSalaries_157733.csv")
     sd = N.parse_csv(sd_text)
-    Js = N.join_projections(sd, _synth(sd, 4))
-    rs = N.build(sd, Js, {"n": 2})
+    Js = N.join_projections(sd, _synth(sd, 4, read_ts=NOW - 120))
+    rs = N.build(sd, Js, {"n": 2}, now=NOW)
     sids = [N.lineup_ids(x) for x in rs["lineups"]]
-    exs = N.export_csv(sd_text, sids, now=0)
+    exs = N.export_csv(sd_text, sids, now=NOW, proj_joined=Js)
     sback = list(csv.reader(io.StringIO(exs["csv"])))
     sby = {row["ID"]: row for row in csv.DictReader(io.StringIO(sd_text.lstrip("\ufeff")))}
     swap = list(sids[0])
     cpt_p = sd["players"][N._pid_of(sd, swap[0])]
     swap[0] = cpt_p["id"]                                        # his UTIL id at CPT
-    bad_sd = N.export_csv(sd_text, [swap], now=0)
+    bad_sd = N.export_csv(sd_text, [swap], now=NOW, proj_joined=Js)
     ck("ND X3: a showdown upload is CPT,UTIL,UTIL,UTIL,UTIL,UTIL with the CPT row's id at CPT and UTIL ids after; a "
        "UTIL id at CPT is refused",
        exs["ok"] and sback[0] == list(N.SHOWDOWN_SLOTS)
        and all(sby[row[0]]["Roster Position"] == "CPT" and all(sby[i]["Roster Position"] == "UTIL" for i in row[1:])
                for row in sback[1:]) and not bad_sd["ok"])
-    many = N.export_csv(text, [ids[0]] * 501, now=0)
+    many = N.export_csv(text, [ids[0]] * 501, now=NOW, proj_joined=J)
     ck("ND X4: DraftKings' 500-lineup limit a file holds, and the export takes the ORIGINAL text (it re-parses the "
        "file itself, never a cached slate)", not many["ok"] and "500" in many.get("error", "")
        and "original_csv" in _read(_ROOT, "nba_dfs.py")[_read(_ROOT, "nba_dfs.py").index("def export_csv("):][:60])
@@ -826,7 +862,8 @@ def _export_checks(ck, N):
 def _lateswap_checks(ck, N):
     text = _read(_FIX, "DKSalaries_157582.csv")
     slate = N.parse_csv(text)
-    J = N.join_projections(slate, _synth(slate, 51))
+    now = 1796256000 + 600            # 7:10 PM ET: the 7:00 games have tipped, 7:30 and 8:00 have not
+    J = N.join_projections(slate, _synth(slate, 51, read_ts=now - 60))
     P = slate["players"]
     # a lineup holding players of the 7:00 PM games (DEN@PHI, MEM@DET) and later ones
     early = {"DEN@PHI", "MEM@DET"}
@@ -838,7 +875,6 @@ def _lateswap_checks(ck, N):
         if 2 <= sum(x["game"] in early for x in lu["lineup"]) <= 5:
             base = lu
             break
-    now = 1796256000 + 600            # 7:10 PM ET: the 7:00 games have tipped, 7:30 and 8:00 have not
     ids = N.lineup_ids(base)
     res = N.late_swap(slate, J, ids, now=now)
     after = res["lineup"]["lineup"]
@@ -862,7 +898,8 @@ def _lateswap_checks(ck, N):
         cur = N.lineup_ids(b["lineups"][0])
         starts = sorted({g["start_ts"] for g in s["games"].values()})
         now_ = starts[0] + 60
-        r2 = N.late_swap(s, Jg, cur, now=now_)
+        Jl = N.join_projections(s, _restamp(proj, now_ - 60))     # the reads as of the swap
+        r2 = N.late_swap(s, Jl, cur, now=now_)
         if r2.get("error"):
             continue
         n_ok += 1
@@ -871,7 +908,7 @@ def _lateswap_checks(ck, N):
         if any(out[i]["id"] != cur[i] for i in fixed_idx):
             bad.append((case, "moved"))
             continue
-        rws, _w = N._rows_for(s, Jg["players"], "mean", {"questionable": "exclude"})
+        rws, _w = N._rows_for(s, Jl["players"], "mean", _opts(N, s, Jl, now_))
         fixed_rows = [r for r in rws if r.pid in {N._pid_of(s, cur[i]) for i in fixed_idx}]
         cand = [r for r in rws if s["players"][r.pid]["start_ts"] > now_]
         open_slots = [N.CLASSIC_SLOTS[i] for i in range(8) if i not in fixed_idx]
@@ -912,14 +949,11 @@ def _route_checks(ck, N):
         sys.modules["nba_dfs_proj"] = None                  # import nba_dfs_proj -> ImportError: not built yet
         r1 = c.post("/api/nba/dfs/slate", json={"csv": text}, headers=tok)
         r2 = c.post("/api/nba/dfs/build", json={"csv": text, "settings": {"n": 1}}, headers=tok)
-        slate = N.parse_csv(text)
-        hand = []
-        for slot in N.CLASSIC_SLOTS:                         # a hand-built legal lineup: no projection needed
-            p = next(p for p in sorted(slate["players"], key=lambda p: p["salary"])
-                     if slot in p["slots"] and p["id"] not in hand and p["avail"] == "ok")
-            hand.append(p["id"])
-        r3 = c.post("/api/nba/dfs/validate", json={"csv": text, "lineups": [hand]}, headers=tok)
-        r4 = c.post("/api/nba/dfs/validate", json={"csv": text, "lineups": [hand[:7] + [hand[0]]]}, headers=tok)
+        text99, hand = _hand_slate(N)                       # a hand-built legal lineup: no projection needed
+        r3a = c.post("/api/nba/dfs/validate", json={"csv": text99, "lineups": [hand]}, headers=tok)
+        r3 = c.post("/api/nba/dfs/validate", json={"csv": text99, "lineups": [hand], "confirmed": hand}, headers=tok)
+        r4 = c.post("/api/nba/dfs/validate", json={"csv": text99, "lineups": [hand[:7] + [hand[0]]],
+                                                   "confirmed": hand}, headers=tok)
         stub = types.ModuleType("nba_dfs_proj")
         stub.build = lambda players, date=None: _synth(N.parse_csv(text), 61)
         sys.modules["nba_dfs_proj"] = stub
@@ -949,15 +983,22 @@ def _route_checks(ck, N):
             sys.modules["nba_dfs_proj"] = saved_mod
         N._PROJ_CACHE.clear()
     j1, j2, j3, j4, j6 = r1.get_json(), r2.get_json(), r3.get_json(), r4.get_json(), r6.get_json()
+    j3a = r3a.get_json()
+    dk_out = {p["id"] for p in N.parse_csv(text)["players"] if p["avail"] == "out"}
     ck("ND W1: with no projection model the slate route serves the pool (318 players, the historical average beside "
        "a blank projection) and says projections are unavailable; build answers 409 with the reason and no lineup",
        r1.status_code == 200 and len(j1["players"]) == 318 and j1["projections"]["available"] is False
        and "not available" in j1["projections"]["why"] and all(p["mean"] is None for p in j1["players"])
        and any(p["hist_fppg"] for p in j1["players"]) and j1["ownership"] == "not modelled yet"
-       and r2.status_code == 409 and "not available" in j2["error"], str((r1.status_code, r2.status_code)))
-    ck("ND W2: a hand-built lineup validates and exports with no projection at all; a player twice is refused (422)",
-       r3.status_code == 200 and j3["ok"] and j3["csv"].startswith("PG,SG,SF,PF,C,G,F,UTIL")
-       and r4.status_code == 422 and not j4["ok"], str(j4)[:200])
+       and r2.status_code == 409 and "not available" in j2["error"]
+       and all(p["gate"]["decision"] == ("blocked" if p["id"] in dk_out else "confirm") for p in j1["players"]),
+       str((r1.status_code, r2.status_code)))
+    ck("ND W2: with no projection there is no timed status read, so a hand-built lineup is refused (422, the "
+       "availability gate naming each player) until the owner confirms its players; confirmed, it validates and "
+       "exports; a player twice is refused (422)",
+       r3a.status_code == 422 and "availability" in json.dumps(j3a.get("results"))
+       and r3.status_code == 200 and j3["ok"] and j3["csv"].startswith("PG,SG,SF,PF,C,G,F,UTIL")
+       and r4.status_code == 422 and not j4["ok"], str((j3a.get("error"), j4))[:300])
     ck("ND W3: with a projection model the build route returns lineups and their upload ids; those ids validate "
        "against the same file and export; a signature from another file is refused (409); more lineups than the "
        "server builds is refused (400)",
@@ -967,6 +1008,142 @@ def _route_checks(ck, N):
     ck("ND W4: the pool route serves DraftKings' draftables as DraftKings' own file text",
        r9.status_code == 200 and r9.get_json()["csv"].lstrip("\ufeff").splitlines()
        == _read(_FIX, "DKSalaries_157733.csv").lstrip("\ufeff").splitlines())
+
+
+def _hand_slate(N):
+    """(text, ids): a generated classic file dated 2099 and a legal lineup of its cheapest eligible players."""
+    for seed in range(50):
+        text, _proj = _gen_slate(random.Random(2099 + seed), 40, 3, year=2099)
+        s = N.parse_csv(text)
+        ids = []
+        for slot in N.CLASSIC_SLOTS:
+            p = next((p for p in sorted(s["players"], key=lambda p: (p["salary"], p["id"]))
+                      if slot in p["slots"] and p["id"] not in ids), None)
+            if p is None:
+                break
+            ids.append(p["id"])
+        if len(ids) == 8 and N.validate(s, [ids])["ok"]:
+            return text, ids
+    raise AssertionError("no hand lineup in 50 generated slates")
+
+
+# ---- AVAILABILITY (nba_availability) -----------------------------------------------------------------------------
+_SPECIAL = {0: "out", 1: "doubtful", 2: "questionable", 3: "unknown", 4: "stale", 5: "no read time", 6: "probable",
+            7: "DraftKings OUT", 8: "DraftKings Q"}
+
+
+def _av_slate(N, read_at):
+    """A 2099 classic file whose first nine players carry every status nba_availability distinguishes, each a $3,000
+    player projected 60 points above his salary (the optimizer wants every one), the rest not listed on fresh reads."""
+    text, proj = _gen_slate(random.Random(4242), 36, 3, year=2099, dk_status={7: "OUT", 8: "Q"})
+    lines = text.splitlines()
+    for i in range(9):                                   # the specials cost $3,000 (column 5)
+        cells = lines[1 + i].split(",")
+        cells[5] = "3000"
+        lines[1 + i] = ",".join(cells)
+    text = "\n".join(lines) + "\n"
+    rec = {0: {"value": "out", "level": "out", "espn": "Out", "source": "ESPN injury report", "read_ts": read_at},
+           1: {"value": "questionable", "level": "doubtful", "espn": "Doubtful", "source": "ESPN injury report",
+               "read_ts": read_at},
+           2: {"value": "questionable", "level": "questionable", "espn": "Questionable",
+               "source": "ESPN injury report", "read_ts": read_at},
+           3: {"value": "unknown", "level": "unknown", "source": "the board's report for his game was not read",
+               "read_ts": None},
+           4: dict(_fresh(read_at - 7200)),
+           5: {"value": "active", "level": "active", "source": "ESPN injury report (not listed)"},
+           6: {"value": "active", "level": "probable", "espn": "Probable", "source": "ESPN injury report",
+               "read_ts": read_at}}
+    for i, x in enumerate(proj["players"]):
+        x["status"] = dict(rec.get(i, _fresh(read_at)))
+        if i < 9:
+            m = 60.0 + 15.0
+            x["fp"] = {"mean": m, "median": m, "p10": m * 0.5, "p25": m * 0.7, "p75": m * 1.2, "p90": m * 1.4,
+                       "p95": m * 1.5, "sd": 5.0}
+    return text, proj
+
+
+def _av_checks(ck, N):
+    import nba_availability as AV
+    probe = N.parse_csv(_av_slate(N, 0)[0])
+    t0 = probe["first_start_ts"] - 7200                  # two hours before the 2099 slate's first tip
+    text, proj = _av_slate(N, t0 - 60)
+    s = N.parse_csv(text)
+    J = N.join_projections(s, proj)
+    P = s["players"]
+    gates = N.gate_pool(s, J, now=t0)
+    want = {0: "blocked", 1: "confirm", 2: "confirm", 3: "confirm", 4: "confirm", 5: "confirm", 6: "ok",
+            7: "blocked", 8: "confirm"}
+    same = all(gates[pid]["decision"] == AV.gate(N.status_record(P[pid], J), now=t0)["decision"] for pid in gates)
+    rest_ok = all(gates[pid]["decision"] == "ok" for pid in range(9, len(P)))
+    ck("ND AV1: every player's gate IS nba_availability's (filter_pool / gate on the status record): OUT and "
+       "DraftKings' OUT blocked; doubtful, questionable, unknown, stale (read 2 h before), no read time and "
+       "DraftKings' Q held for a confirmation; probable and the fresh 'not listed' in",
+       same and rest_ok and all(gates[i]["decision"] == d for i, d in want.items()),
+       json.dumps({_SPECIAL[i]: gates[i]["decision"] for i in want}))
+    specials = set(range(9))
+    held = {1, 2, 3, 4, 5, 8}
+    b0 = N.build(s, J, {"n": 3}, now=t0)
+    conf_all = [P[i]["id"] for i in range(9)]
+    b1 = N.build(s, J, {"n": 3, "confirmed": conf_all}, now=t0)
+    in0 = set().union(*[{x["pid"] for x in lu["lineup"]} for lu in b0["lineups"]])
+    in1 = set().union(*[{x["pid"] for x in lu["lineup"]} for lu in b1["lineups"]])
+    ck("ND AV2: filter_pool before the search -- with every special projected 75 points at $3,000, an unconfirmed "
+       "build holds none of the held or blocked players (the probable one is in); with all nine 'confirmed', the held "
+       "ones enter and OUT -- the board's or DraftKings' -- still never does (no override)",
+       len(b0["lineups"]) == 3 and not (in0 & (specials - {6})) and 6 in in0
+       and len(b1["lineups"]) == 3 and not (in1 & {0, 7}) and len(in1 & held) >= 4
+       and b0["availability"]["needs_confirmation"] >= 6 and b0["availability"]["gate"] == "nba_availability.filter_pool",
+       str((sorted(in0 & specials), sorted(in1 & specials))))
+    lu1 = next(lu for lu in b1["lineups"] if any(x["pid"] in held for x in lu["lineup"]))
+    ids1 = N.lineup_ids(lu1)
+    used_held = [P[x["pid"]]["id"] for x in lu1["lineup"] if x["pid"] in held]
+    e_none = N.export_csv(text, [ids1], now=t0, proj_joined=J)
+    e_conf = N.export_csv(text, [ids1], now=t0, proj_joined=J, confirmed=used_held)
+    # the board's OUT player swapped into a legal slot (he costs $3,000, so the cap holds)
+    k = next(k for k, slot in enumerate(N.CLASSIC_SLOTS) if slot in P[0]["slots"] and P[0]["id"] not in ids1)
+    with_out = list(ids1)
+    with_out[k] = P[0]["id"]
+    e_out = N.export_csv(text, [with_out], now=t0, proj_joined=J, confirmed=conf_all)
+    later = P[0]["start_ts"] + 60                        # his game has tipped: an entered lineup's history
+    # the lineup's other players confirmed, so only an OUT verdict on the started man could stop it
+    e_hist = N.validate(s, [with_out], now=later, gate={"proj": J, "confirmed": with_out})
+    ck("ND AV3: check_lineup before every export -- a lineup holding a held player is refused ('availability', "
+       "naming him) until the owner confirms him; OUT is refused even confirmed; a player whose game has started is "
+       "history and is not re-gated",
+       not e_none["ok"] and "availability" in e_none["error"] and e_conf["ok"]
+       and not e_out["ok"] and "availability" in e_out["error"] and P[0]["name"] in e_out["error"]
+       and not any("availability" in x for x in e_hist["results"][0]["errors"]),
+       str((e_none.get("error"), e_out.get("error"), e_hist["results"][0]["errors"]))[:400])
+    # late swap: the open slots pass the gate; started players are not re-gated
+    starts = sorted({g["start_ts"] for g in s["games"].values()})
+    t1 = starts[0] + 60
+    Jl = N.join_projections(s, _restamp(proj, t1 - 60))
+    for i, x in enumerate(_av_slate(N, t1 - 60)[1]["players"][:9]):      # keep the specials' own records
+        Jl["statuses"][i] = N._status_rec_of(x)
+    cur = N.lineup_ids(b0["lineups"][0])
+    sw0 = N.late_swap(s, Jl, cur, now=t1)
+    sw1 = N.late_swap(s, Jl, cur, settings={"confirmed": conf_all}, now=t1)
+    live_held = {i for i in held if P[i]["start_ts"] > t1}
+    got0 = {x["pid"] for x in (sw0.get("lineup") or {}).get("lineup", [])}
+    got1 = {x["pid"] for x in (sw1.get("lineup") or {}).get("lineup", [])}
+    ck("ND AV4: late swap gates who comes IN -- unconfirmed, no held or blocked player enters the open slots even at "
+       "75 points for $3,000; confirmed, the held players of games not yet started do; OUT never",
+       not sw0.get("error") and not (got0 & (specials - {6}) - {N._pid_of(s, x) for x in cur})
+       and not sw1.get("error") and (not live_held or got1 & live_held) and not (got1 & {0, 7}),
+       str((sw0.get("error"), sw1.get("error"), sorted(got0 & specials), sorted(got1 & specials), sorted(live_held))))
+    src = _read(_ROOT, "nba_dfs.py")
+    body = lambda fn: src[src.index(f"\ndef {fn}("):src.index("\ndef ", src.index(f"\ndef {fn}(") + 5)]
+    ck("ND AV5: the gates are wired where they must be -- gate_pool runs nba_availability.filter_pool; build and "
+       "late swap take their candidates from it; validate runs nba_availability.check_lineup; export ALWAYS passes "
+       "a gate; the slate route shows it; no group switch remains",
+       "AV.filter_pool(" in body("gate_pool") and "gate_pool(" in body("build") and "gate_pool(" in body("late_swap")
+       and "AV.check_lineup(" in body("validate") and 'gate={"proj": proj_joined' in body("export_csv")
+       and "_gate_word(g)" in body("_rows_for") and "import nba_availability as AV" in src
+       and '"questionable"' not in body("_rows_for"))
+    none = N.gate_pool(N.parse_csv(_read(_FIX, "DKSalaries_157582.csv")), None, now=t0)
+    ck("ND AV6: no projection means no timed read: every player waits for a confirmation, DraftKings' OUT is blocked",
+       all(g["decision"] in ("confirm", "blocked") for g in none.values())
+       and any(g["decision"] == "blocked" for g in none.values()))
 
 
 def _screen_checks(ck, N):
@@ -989,6 +1166,12 @@ def _screen_checks(ck, N):
        "historical" in js and "not modelled yet" in js and "Projections unavailable: ${_ndEsc(pj.why" in js
        and "Simulated (" in js
        and "not proven optimal" in js.lower() and "America/Denver" in js and "MT" in js)
+    ck("ND S4: the screen confirms players ONE BY ONE (a Confirm toggle on each held player, in the pool and in a "
+       "lineup) and sends the confirmations with every build, check, export and late swap; it offers no group "
+       "'allow questionable' switch",
+       js.count('data-nd="confirm"') >= 2 and "s.confirmed = _ND.confirmed.slice();" in js
+       and js.count("confirmed: _ND.confirmed.slice()") >= 2 and 'data-ndset="questionable"' not in js
+       and "allow" not in js.lower().replace("allowed", "").replace("allows", ""))
     ck("ND S3: mobile first: the pool table scrolls inside its own box (never the page), the controls wrap",
        ".nd-scroll {" in css and "overflow-x: auto" in css[css.index(".nd-scroll {"):css.index(".nd-scroll {") + 200]
        and ".nd-ctl {" in css and "flex-wrap: wrap" in css[css.index(".nd-ctl {"):css.index(".nd-ctl {") + 200])
@@ -1003,6 +1186,7 @@ def run(ck):
     _guarded(ck, "the pool", _pool_checks, ck, N)
     _guarded(ck, "export", _export_checks, ck, N)
     _guarded(ck, "late swap", _lateswap_checks, ck, N)
+    _guarded(ck, "availability", _av_checks, ck, N)
     _guarded(ck, "routes", _route_checks, ck, N)
     _guarded(ck, "screen", _screen_checks, ck, N)
 

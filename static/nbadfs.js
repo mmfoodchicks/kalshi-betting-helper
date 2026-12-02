@@ -4,16 +4,19 @@
 // every request, so a lineup is always checked against the file it was built from. The screen holds the file's text,
 // the owner's settings and the lineups; every number on it comes from the server. One delegated listener per mount,
 // no inline handlers, every string from the file or the server escaped (_ndEsc).
+// Availability is nba_availability's gate (the server's word on every player): OUT never; doubtful, questionable,
+// unknown, stale or unread players only once the owner CONFIRMS each one here (_ND.confirmed, upload ids), and every
+// build, check, export and late swap sends those confirmations -- nothing is available as a group.
 const _ND = {
   csv: "", source: "", dg: "", slate: null, slates: null, sort: { key: "salary", dir: -1 },
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
-  locks: [], excludes: [], captains: [], exposure: {}, busy: false, msg: "", bad: false, swap: {},
+  locks: [], excludes: [], captains: [], exposure: {}, confirmed: [], busy: false, msg: "", bad: false, swap: {},
 };
 const _ND_KEY = "vigil.nbadfs.settings";
-const _ND_SET = ["objective", "n", "min_unique", "max_exposure", "salary_min", "salary_max", "questionable", "q_max",
+const _ND_SET = ["objective", "n", "min_unique", "max_exposure", "salary_min", "salary_max", "q_max",
   "uncertain_max", "team_max", "game_max", "team_exposure", "team_stack", "game_exposure", "game_stack"];
 const _ND_DEF = { objective: "mean", n: "1", min_unique: "2", max_exposure: "", salary_min: "", salary_max: "",
-  questionable: "exclude", q_max: "", uncertain_max: "", team_max: "", game_max: "", team_exposure: "",
+  q_max: "", uncertain_max: "", team_max: "", game_max: "", team_exposure: "",
   team_stack: "3", game_exposure: "", game_stack: "4" };
 // objective choices: [value sent, floor_q / ceil_q, label]
 const _ND_OBJ = [["mean", "", "Mean (projected points)"], ["median", "", "Median"],
@@ -97,6 +100,7 @@ async function _ndReadSlate(el) {
   if (d.error) { _ND.slate = null; _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   if (_ND.slate && _ND.slate.signature !== d.signature) {
     _ND.res = null; _ND.lineups = []; _ND.checks = []; _ND.locks = []; _ND.excludes = []; _ND.captains = []; _ND.exposure = {};
+    _ND.confirmed = [];
   }
   _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60;
   _ndDraw(el);
@@ -107,11 +111,12 @@ function _ndSettingsBody() {
   for (const k of _ND_SET) {
     const v = _ndSettings[k];
     if (v === "" || v == null) continue;
-    s[k] = ["objective", "questionable"].includes(k) ? v : Number(v);
+    s[k] = k === "objective" ? v : Number(v);
   }
   if (s.objective === "floor" && _ndSettings.obj_q) s.floor_q = Number(_ndSettings.obj_q);
   if (s.objective === "ceiling" && _ndSettings.obj_q) s.ceil_q = Number(_ndSettings.obj_q);
   s.locks = _ND.locks.slice(); s.excludes = _ND.excludes.slice(); s.captains = _ND.captains.slice();
+  s.confirmed = _ND.confirmed.slice();
   s.exposure = {};
   for (const [id, v] of Object.entries(_ND.exposure)) {
     if (v.min !== "" || v.max !== "") s.exposure[id] = { min: v.min === "" ? 0 : Number(v.min), max: v.max === "" ? 100 : Number(v.max) };
@@ -135,14 +140,15 @@ async function _ndBuild(el) {
 
 // Re-checks one lineup against the file (after an edit) -- the server's answer is final.
 async function _ndCheck(el, i) {
-  const d = await _ndJSON("/api/nba/dfs/validate", { csv: _ND.csv, lineups: [_ND.lineups[i]] }).catch(() => ({ error: "network error" }));
+  const d = await _ndJSON("/api/nba/dfs/validate", { csv: _ND.csv, lineups: [_ND.lineups[i]], confirmed: _ND.confirmed.slice() })
+    .catch(() => ({ error: "network error" }));
   _ND.checks[i] = d.error && !d.results ? { errors: [d.error], warnings: [] } : (d.results || [{}])[0];
   _ndDraw(el);
 }
 
 async function _ndExport(el) {
   if (!_ND.lineups.length) return;
-  const body = { csv: _ND.csv, lineups: _ND.lineups };
+  const body = { csv: _ND.csv, lineups: _ND.lineups, confirmed: _ND.confirmed.slice() };
   if (_ND.res && _ND.res.signature) body.signature = _ND.res.signature;
   const d = await _ndJSON("/api/nba/dfs/validate", body).catch(() => ({ error: "network error" }));
   if (!d.ok) {
@@ -180,6 +186,13 @@ function _ndClick(el, ev) {
     _ND.sort = _ND.sort.key === k ? { key: k, dir: -_ND.sort.dir } : { key: k, dir: k === "name" || k === "team" ? 1 : -1 };
   } else if (act === "open") {
     _ND.open[id] = !_ND.open[id];
+  } else if (act === "confirm") {
+    _ndToggle(_ND.confirmed, id);            // the owner's word on THIS player: the gate lets him in
+    if (!_ND.confirmed.includes(id)) {       // un-confirming drops the choices that rested on it
+      _ND.locks = _ND.locks.filter((x) => x !== id);
+      _ND.captains = _ND.captains.filter((x) => x !== b.dataset.cpt);
+    }
+    _ND.checks = _ND.checks.map(() => null);
   } else if (act === "lock") {
     _ndToggle(_ND.locks, id); _ND.excludes = _ND.excludes.filter((x) => x !== id);
   } else if (act === "exclude") {
@@ -286,7 +299,7 @@ function _ndDraw(el) {
     h += _ndPicks(s);
     h += `<div class="nd-filters nd-ctl"><input type="search" data-nd="q" placeholder="player or team" value="${_ndEsc(_ND.filter.q)}"/>
       ${["", "PG", "SG", "SF", "PF", "C"].map((p) => `<button type="button" class="ptchip${_ND.filter.pos === p ? " on" : ""}" data-nd="pos" data-pos="${p}">${p || "All"}</button>`).join("")}
-      <select data-nd="status"><option value="">every status</option><option value="ok"${_ND.filter.status === "ok" ? " selected" : ""}>healthy</option><option value="questionable"${_ND.filter.status === "questionable" ? " selected" : ""}>questionable</option><option value="out"${_ND.filter.status === "out" ? " selected" : ""}>out</option></select></div>`;
+      <select data-nd="status"><option value="">every status</option><option value="ok"${_ND.filter.status === "ok" ? " selected" : ""}>available</option><option value="confirm"${_ND.filter.status === "confirm" ? " selected" : ""}>needs your confirmation</option><option value="out"${_ND.filter.status === "out" ? " selected" : ""}>out</option></select></div>`;
     h += `<div class="nd-scroll nd-pool">${_ndPoolTable()}</div>`;
     h += _ndLineups();
   }
@@ -323,8 +336,7 @@ function _ndSettingsForm(available, s) {
       ${num("max_exposure", "max exp%", "The most entries (as a %) any player may be in; per-player limits are in his row", 1, 100)}
       ${num("salary_min", "salary min", "Use at least this much of the $50,000", 0, 50000)}
       ${num("salary_max", "salary max", "Use at most this much (DraftKings' cap is $50,000)", 1, 50000)}
-      <label class="small" title="DraftKings' Questionable (Q, GTD, anything not healthy and not out). Left out unless you allow them; a player you lock is in either way.">questionable <select data-ndset="questionable"><option value="exclude"${_ndSettings.questionable !== "allow" ? " selected" : ""}>leave out</option><option value="allow"${_ndSettings.questionable === "allow" ? " selected" : ""}>allow</option></select></label>
-      ${num("q_max", "max Q", "With questionable allowed: at most this many in a lineup", 0, 8)}
+      ${num("q_max", "max confirmed", "At most this many players you confirmed (doubtful, questionable, unknown or stale status) in one lineup", 0, 8)}
       ${num("uncertain_max", "max uncertain role", "At most this many players whose rotation role the projection flags as uncertain (or whose low-end minutes are half their median or less)", 0, 8)}
       ${num("team_max", "max per team", "At most this many players from one team in a lineup", 1, 8)}
       ${num("game_max", "max per game", "At most this many players from one game in a lineup", 1, 8)}
@@ -374,13 +386,15 @@ function _ndPoolTable() {
     ${th("value_per_k", "Pts/$1K")}<th title="Ownership is not modelled yet">Own</th>${th("hist_fppg", "DK avg", "DraftKings' AvgPointsPerGame: a historical season average, shown for reference and never used as tonight's projection")}<th></th></tr></thead><tbody>`;
   for (const p of rows.slice(0, _ND.shown)) {
     const locked = _ND.locks.includes(p.id), excl = _ND.excludes.includes(p.id), cpt = p.cpt_id && _ND.captains.includes(p.cpt_id);
-    const stCls = p.avail === "out" ? "nd-out" : p.avail === "questionable" ? "nd-q" : "";
-    h += `<tr class="${excl ? "nd-excl" : ""}"><td><button type="button" class="nd-name" data-nd="open" data-id="${_ndEsc(p.id)}">${_ndEsc(p.name)}</button><span class="nd-pos">${_ndEsc((p.positions || []).join("/"))}${p.uncertain ? " · role?" : ""}</span></td>
+    const g = p.gate || {}, conf = _ND.confirmed.includes(p.id);
+    const stCls = p.avail === "out" ? "nd-out" : p.avail === "confirm" ? (conf ? "nd-ok" : "nd-q") : "";
+    const usable = p.avail === "ok" || (p.avail === "confirm" && conf);
+    h += `<tr class="${excl ? "nd-excl" : ""}"><td><button type="button" class="nd-name" data-nd="open" data-id="${_ndEsc(p.id)}">${_ndEsc(p.name)}</button><span class="nd-pos">${_ndEsc((p.positions || []).join("/"))}${p.uncertain ? " · role?" : ""}${p.avail !== "ok" ? ` · <span class="${stCls}">${_ndEsc(g.flag || (p.avail === "out" ? "OUT" : "held"))}${p.avail === "confirm" && conf ? " ✓" : ""}</span>` : ""}</span></td>
       <td>${_ndEsc(p.team)} <span class="nd-muted">v ${_ndEsc(p.opp)}</span></td><td>${_ndMoney(p.salary)}${p.cpt_salary ? `<span class="nd-pos">CPT ${_ndMoney(p.cpt_salary)}</span>` : ""}</td>
-      <td class="${stCls}">${_ndEsc(p.status || "")}${p.avail === "ok" && !p.status ? "✓" : ""}</td><td>${p.starter === true ? "yes" : p.starter === false ? "no" : "–"}</td>
+      <td class="${stCls}" title="${_ndEsc(g.reason || "")}">${_ndEsc(g.flag || (p.avail === "ok" ? "✓" : ""))}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}</td><td>${p.starter === true ? "yes" : p.starter === false ? "no" : "–"}</td>
       <td>${_ndNum(p.minutes ? p.minutes.mean : null)}</td><td><b>${_ndNum(p.mean)}</b></td><td>${_ndNum(p.median)}</td><td>${_ndNum(p.floor)}</td><td>${_ndNum(p.ceiling)}</td>
       <td>${_ndNum(p.value_per_k, 2)}</td><td class="nd-muted">–</td><td class="nd-muted">${_ndNum(p.hist_fppg)}</td>
-      <td class="nd-acts"><button type="button" class="pk-btn${locked ? " pk-on" : ""}" data-nd="lock" data-id="${_ndEsc(p.id)}" title="In every lineup"${p.avail === "out" ? " disabled" : ""}>🔒</button>${s.mode === "showdown" ? `<button type="button" class="pk-btn${cpt ? " pk-on" : ""}" data-nd="captain" data-id="${_ndEsc(p.cpt_id)}" title="Captain of every lineup"${p.avail === "out" ? " disabled" : ""}>C</button>` : ""}<button type="button" class="pk-btn${excl ? " pk-on" : ""}" data-nd="exclude" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="In no lineup">✕</button></td></tr>`;
+      <td class="nd-acts"><button type="button" class="pk-btn${locked ? " pk-on" : ""}" data-nd="lock" data-id="${_ndEsc(p.id)}" title="${usable ? "In every lineup" : "Confirm him first (or he is out)"}"${usable ? "" : " disabled"}>🔒</button>${s.mode === "showdown" ? `<button type="button" class="pk-btn${cpt ? " pk-on" : ""}" data-nd="captain" data-id="${_ndEsc(p.cpt_id)}" title="${usable ? "Captain of every lineup" : "Confirm him first (or he is out)"}"${usable ? "" : " disabled"}>C</button>` : ""}<button type="button" class="pk-btn${excl ? " pk-on" : ""}" data-nd="exclude" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="In no lineup">✕</button></td></tr>`;
     if (_ND.open[p.id]) h += `<tr class="nd-detail"><td colspan="14">${_ndDetail(p)}</td></tr>`;
   }
   h += `</tbody></table>`;
@@ -395,6 +409,7 @@ function _ndDetail(p) {
   const m = p.minutes || {};
   const ex = _ND.exposure[p.id] || { min: "", max: "" };
   return `<div class="nd-breakdown small">
+    <div>Availability: <b>${_ndEsc((p.gate || {}).flag || "available")}</b> -- ${_ndEsc((p.gate || {}).reason || "")}${(p.gate || {}).read_ts ? ` (read ${_ndMT(p.gate.read_ts)})` : " (no read time)"}${p.avail === "confirm" ? " · enters a lineup only once you confirm him" : p.avail === "out" ? " · never enters a lineup" : ""}</div>
     <div>${_ndEsc(p.game)} · tip ${_ndMT(p.start_ts)} · DraftKings slots ${_ndEsc((p.slots || []).join("/") || "CPT/UTIL")} · upload id ${_ndEsc(p.id)}${p.cpt_id ? ` (CPT ${_ndEsc(p.cpt_id)})` : ""}</div>
     ${p.projected ? `<div>Minutes ${_ndNum(m.p10)} / ${_ndNum(m.p50)} / ${_ndNum(m.p90)} (p10 / p50 / p90) · fantasy points p10 ${_ndNum(p.p10)}, p25 ${_ndNum(p.floor)}, median ${_ndNum(p.median)}, mean ${_ndNum(p.mean)}, p90 ${_ndNum(p.ceiling)}, p95 ${_ndNum(p.p95)}, sd ${_ndNum(p.sd)}${p.fp_per_min != null ? ` · ${_ndNum(p.fp_per_min, 2)} per minute` : ""}</div>
     ${st ? `<div>Projected box: ${st}</div>` : ""}
@@ -438,7 +453,10 @@ function _ndLineups() {
       const p = hit.p, salary = hit.cpt ? p.cpt_salary : p.salary, mult = hit.cpt ? 1.5 : 1;
       sal += salary || 0;
       const opts = _ND.edit && _ND.edit.i === i && _ND.edit.k === k ? _ndReplaceSelect(slot, ids) : "";
-      return `<tr><td>${_ndEsc(slot)}</td><td>${_ndEsc(p.name)}<span class="nd-pos">${_ndEsc(p.team)} · ${_ndMT(p.start_ts)}${p.avail !== "ok" ? ` · <span class="nd-q">${_ndEsc(p.status)}</span>` : ""}</span>${opts}</td>
+      const pc = _ND.confirmed.includes(p.id);
+      const gateHtml = p.avail === "out" ? ` · <span class="nd-out">${_ndEsc((p.gate || {}).flag || "OUT")}</span>`
+        : p.avail === "confirm" ? ` · <span class="${pc ? "nd-ok" : "nd-q"}">${_ndEsc((p.gate || {}).flag || "unconfirmed")}</span> <button type="button" class="pk-btn nd-conf${pc ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc((p.gate || {}).reason || "")}">${pc ? "confirmed" : "confirm"}</button>` : "";
+      return `<tr><td>${_ndEsc(slot)}</td><td>${_ndEsc(p.name)}<span class="nd-pos">${_ndEsc(p.team)} · ${_ndMT(p.start_ts)}${gateHtml}</span>${opts}</td>
         <td>${_ndMoney(salary)}</td><td>${_ndNum(p.mean == null ? null : p.mean * mult)}</td>
         <td><button type="button" class="pk-btn" data-nd="edit" data-i="${i}" data-k="${k}" title="Swap this player">✎</button></td></tr>`;
     }).join("");
@@ -465,14 +483,15 @@ function _ndReplaceSelect(slot, ids) {
   const s = _ND.slate;
   const opts = [];
   for (const p of (s.players || []).slice().sort((a, b) => b.salary - a.salary)) {
-    if (p.avail === "out") continue;
+    if (p.avail === "out") continue;           // OUT never enters a lineup (nba_availability)
+    const tag = p.avail === "confirm" && !_ND.confirmed.includes(p.id) ? " (needs your confirm)" : "";
     if (s.mode === "showdown") {
       const id = slot === "CPT" ? p.cpt_id : p.id;
       if (ids.includes(p.id) || ids.includes(p.cpt_id)) continue;
-      opts.push(`<option value="${_ndEsc(id)}">${_ndEsc(p.name)} ${_ndMoney(slot === "CPT" ? p.cpt_salary : p.salary)}</option>`);
+      opts.push(`<option value="${_ndEsc(id)}">${_ndEsc(p.name)} ${_ndMoney(slot === "CPT" ? p.cpt_salary : p.salary)}${tag}</option>`);
     } else {
       if (!(p.slots || []).includes(slot) || ids.includes(p.id)) continue;
-      opts.push(`<option value="${_ndEsc(p.id)}">${_ndEsc(p.name)} ${_ndMoney(p.salary)} · ${_ndNum(p.mean)}</option>`);
+      opts.push(`<option value="${_ndEsc(p.id)}">${_ndEsc(p.name)} ${_ndMoney(p.salary)} · ${_ndNum(p.mean)}${tag}</option>`);
     }
   }
   return `<select data-nd="replace" class="nd-replace"><option value="">swap in…</option>${opts.join("")}</select>`;
