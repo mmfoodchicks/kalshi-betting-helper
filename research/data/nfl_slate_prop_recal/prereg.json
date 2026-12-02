@@ -1,0 +1,131 @@
+{
+ "id": "nfl_slate_prop_recal",
+ "registered_utc": "2026-12-02T17:59:12Z",
+ "candidate_commit": "53dae52c70236aaff7952af7d3694f81ce54e601",
+ "status": "REGISTERED before the first game of its window (KC @ LAR, kickoff 2026-12-04T01:15:00Z). Research only: nothing in the app imports the candidate or reads its coefficients.",
+ "question": "May the NFL slate sim's player-prop rung probabilities (receiving yards, receptions, anytime TD) be passed through a fixed per-stat recalibration, with the owner's sign-off?",
+ "candidate": {
+  "formula": "q = sigmoid(a_T + b_T * logit(clip(p, 0.001, 0.999))), p the slate sim's figure for a YES rung of type T",
+  "coefficients": {
+   "Rec Yds": {
+    "a": -0.0132,
+    "b": 0.6885
+   },
+   "Receptions": {
+    "a": -0.0591,
+    "b": 0.7319
+   },
+   "TD": {
+    "a": -0.3357,
+    "b": 0.7807
+   }
+  },
+  "fitted_on": "2026 props-file weeks 7-12 (ESPN's numbering; 86 games, 13,946 close rungs), ladders weighted 1/rungs; week 13 had not kicked off at registration, so it is in the test window, not the fit",
+  "frozen": "never refitted for the read",
+  "rushing_yards": "OUT: the registered N2 read (accuracy_gaps.md 13.2) owns the rushing shape on weeks 10-16",
+  "passing_yards": "OUT: no miscalibration in development (slope 1.12, 172 ladders)",
+  "forms_compared_in_development": {
+   "per_stat": {
+    "gain": 0.00766,
+    "games": 86,
+    "se": 0.00185,
+    "z": 4.148
+   },
+   "per_stat_slope": {
+    "gain": 0.00696,
+    "games": 86,
+    "se": 0.0018,
+    "z": 3.862
+   },
+   "pooled": {
+    "gain": 0.0051,
+    "games": 86,
+    "se": 0.0017,
+    "z": 3.008
+   }
+  }
+ },
+ "pins": {
+  "research/nfl_slate_prop_recal.py": "8c5199db4edd31b03fa4c2e66a0d593123d16cdbf23786cabae011a1fdba1490",
+  "research/data/nfl_slate_prop_recal/coefs.json": "a0e39f1d25c9cded844b15d730fc5fc9baca0f50e1ba7953d63c250ceb43c9e9",
+  "research/live_audit_2026_12/nfl_drift.py": "fe37544cc5bf4900374c1f13fe0a356a2db5031f0d74858c466da59d71f06dc9",
+  "research/live_audit_2026_12/fetch_outcomes.py": "0a7f3879600625a2ebd0fdaae595d794ba7c8c3b523146bf9ed9b3a4768133d8",
+  "research/nfl_slate_prop_recal_read.py": "dabd22fcb3dcf5f530bd2e41affd3ee8f08529360e9d1dbfc7ac8a3c0b5384a6"
+ },
+ "window": {
+  "weeks": "props-file weeks 13-18 of 2026 (props/nfl_props_2026_wNN.json on the sim-history branch)",
+  "cut_utc": "2026-12-04T00:00:00Z",
+  "rule": "every game of those weeks; the read refuses any week before 13 and any game that kicked off before the cut",
+  "week_numbering": "the props files' week is ESPN's: week 12 is Thanksgiving week (final), week 13 starts 2026-12-04T01:15Z. Other documents here call that Thursday game week 14; this registration fixes the window by kickoff time.",
+  "min_games": 60
+ },
+ "primary": {
+  "rows": "the CLOSE sighting (frozen >= 5 minutes before kickoff) of every graded Rec Yds / Receptions / TD rung",
+  "grading": "Sleeper's weekly box; a prop whose player has no recorded stat or game played that week is void and skipped; anytime TD = rushing + receiving + return/defensive TDs (research/live_audit_2026_12/nfl_drift.py, pinned)",
+  "weights": "each rung 1 / (rungs of its game x player x stat ladder)",
+  "statistic": "weighted mean of (log loss of the raw sim figure - log loss of the recalibrated figure), clip 0.001",
+  "se": "clustered by game, ratio estimator",
+  "pass": "gain > 0 and gain / SE > 2 on at least 60 games",
+  "insufficient": "fewer than 60 games: neither pass nor fail; a new registration on new games would be needed",
+  "otherwise": "not passed; nothing changes"
+ },
+ "secondary_decides_nothing": [
+  "each stat alone",
+  "each week alone",
+  "recalibrated figure vs Kalshi's mid",
+  "raw sim vs Kalshi's mid"
+ ],
+ "read": {
+  "script": "research/nfl_slate_prop_recal_read.py",
+  "not_before_utc": "2027-01-06T00:00:00Z",
+  "also_not_before": "the last logged week-18 game's kickoff + 52 h (4 h of game + 48 h), whichever is later",
+  "once": "a committed research/data/nfl_slate_prop_recal/read.json blocks a second run",
+  "result": "research/data/nfl_slate_prop_recal/read.json"
+ },
+ "power": {
+  "method": "normal approximation: the development leave-one-week-out gain and its game-clustered SE (86 games), the SE scaled by 1/sqrt(games), P(z > 2)",
+  "development_lowo": {
+   "gain": 0.00766,
+   "games": 86,
+   "se": 0.00185,
+   "z": 4.148
+  },
+  "by_games": {
+   "60": {
+    "at_dev_gain": 0.928,
+    "at_half_dev_gain": 0.393
+   },
+   "75": {
+    "at_dev_gain": 0.969,
+    "at_half_dev_gain": 0.473
+   },
+   "88": {
+    "at_dev_gain": 0.986,
+    "at_half_dev_gain": 0.538
+   }
+  },
+  "caution": "power is the chance of a pass IF the true gain is that size, not the probability the candidate is better; the candidate form was the best of three in development, which flatters its figure slightly"
+ },
+ "a_pass_would_change": {
+  "only": [
+   "the NFL combo maker (nfl_game_sim.build_parlay, /api/nfl/parlay): the prop rung figure that enters combo_engine.blend_candidates",
+   "the locked NFL recipes (nfl_presets, built through build_parlay)",
+   "the model column of the props log and the drift alarm (nfl_props_log._model_rungs, drift)"
+  ],
+  "not": [
+   "Pick 6 and its lists (the week board, nfl_dfs_sim, under nfl_wb_dist)",
+   "the Matchups tab (mx_record's tuning)",
+   "rushing and passing props",
+   "game legs",
+   "any DFS board"
+  ],
+  "shipping": "a pass is a recommendation only: shipping needs the owner's sign-off, a guard, and a design for the same-game joint from recalibrated marginals (not part of this test)"
+ },
+ "threats": [
+  "a trim re-run (research.nfl_trim) inside the window changes the figure being recalibrated: the primary stands on every week, the by-week secondary shows a break, the coefficients are not refitted",
+  "a game whose slate sim was not fresh on disk has no logged rungs and drops out",
+  "the same games are read by other registrations (coaching, nfl_wb_dist, N1, N2, the market anchor): different models and statistics, no shared multiplicity correction, dependence acknowledged",
+  "outcomes are Sleeper's box, not Kalshi's settlement (as in the development fit)"
+ ],
+ "protocol": "research/reports/nfl_slate_prop_recal.md"
+}
