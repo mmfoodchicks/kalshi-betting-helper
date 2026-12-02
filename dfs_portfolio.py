@@ -275,12 +275,13 @@ def prefs_resolve(prefs, pool, mode, board=False, queued=False):
                     res["sheet_model"].append(cls)
                     res["text"].append(f"{word}s only the unrestricted best lineup holds (the sheet has no worlds)")
             else:
-                miss = sorted(nm for nm, _s in members if nm not in shares)
-                if miss:
+                if not shares:
                     return None, (f"your rule of {word}s only where the model strongly supports them needs the "
-                                  f"automatic board's best-lineup share for every {word}, and none was read for "
-                                  f"{miss[0]}: build the slate's automatic board first")
-                drop |= {nm for nm, _s in members if shares[nm] < x}
+                                  f"automatic board's best-lineup shares, and none were read: build the slate's "
+                                  f"automatic board first")
+                # a member DraftKings lists that the board does not carry (its players are the men it considered)
+                # was in no simulated best lineup: share 0, left out and listed -- not a reason to refuse
+                drop |= {nm for nm, _s in members if shares.get(nm, 0.0) < x}
                 res["text"].append(f"{word}s only where the best lineup holds one in at least {x}% of worlds")
                 res["x"] = x
         if m == "model":
@@ -299,6 +300,10 @@ def prefs_resolve(prefs, pool, mode, board=False, queued=False):
         res["drop"] |= drop
     if shares and res["drop"]:
         res["shares"] = {nm: shares[nm] for nm in sorted(shares)}
+        for cls in PREF_CLASSES:
+            for nm, pos, _s in pool:
+                if pos == cls and nm in res["drop"] and nm not in shares and prefs.get(cls.lower()) == "model":
+                    res["shares"][nm] = 0.0             # read as absent from the board: said, not invented
     return res, None
 
 

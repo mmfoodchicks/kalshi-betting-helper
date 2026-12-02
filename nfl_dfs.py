@@ -749,6 +749,7 @@ def pick_resolve(pp, rows, mode, cap=CAP, stack=True, board=False, queued=False)
             return None, (f"{stuck[0]} is forced into every lineup, so your cap of "
                           f"{prefs_res['class_pct'][_cls(info[stuck[0]])]}% of the entries holding a "
                           f"{_CLASS_WORD_OF[_cls(info[stuck[0]])]} cannot hold: take one of the two back")
+        prefs_res["drop"] = prefs_res["drop"] - ex       # only what the preference alone left out; his own excludes stay his
         ex = ex | prefs_res["drop"]
         if prefs_res["class_pct"]:
             port = (port or dfs_portfolio.Port(None, {}, None, None))._replace(class_pct=dict(prefs_res["class_pct"]))
@@ -908,7 +909,7 @@ def pick_stamp(pk, waived=(), notes=()):
     import dfs_portfolio
     pf = getattr(pk, "prefs", None)
     left_out = set(pf["drop"]) if pf else set()
-    return {"exclude": sorted(pk.exclude - left_out), "force": sorted(pk.force), "captain": pk.captain,
+    return {"exclude": sorted(pk.exclude - left_out),   # drop never holds a name he excluded himself "force": sorted(pk.force), "captain": pk.captain,
             "waived": list(waived), "notes": list(notes),
             **dfs_portfolio.stamp(getattr(pk, "rules", None), getattr(pk, "port", None)),
             **({"prefs": dfs_portfolio.prefs_stamp(pf)} if pf else {})}
@@ -2713,6 +2714,7 @@ def _build_showdown(csv_players, week, objective, contest, contest_size,
             gone = {e["name"] for e in ents if e["pos"] == cls} - held
             ours = [e for e in ours if e["name"] not in gone]
             pf = dict(pf, drop=frozenset(set(pf["drop"]) | gone))
+            pk.prefs["drop"] = pf["drop"]                   # one left_out list on the stamp and the report
     port = pk.port if pk else None
     if port and n_entries > 1:
         builds, sd_notes = _sd_capped_builds(ours, objective, n_entries, pk, cap=cap_eff)
@@ -3011,6 +3013,7 @@ def build(csv_text, week=None, objective="projection", stack=True, contest=None,
             gone = {p["name"] for p in players if p["pos"] == cls} - held
             ours = [p for p in ours if p["name"] not in gone]
             pf = dict(pf, drop=frozenset(set(pf["drop"]) | gone))
+            pk.prefs["drop"] = pf["drop"]                   # one left_out list on the stamp and the report
         if not any(p["pos"] == "DST" for p in ours):
             return {"error": "player picker: your defense preference leaves no defense in the pool: a classic lineup "
                              "holds exactly one", "pick_refused": True}

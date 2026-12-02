@@ -156,6 +156,21 @@ def _resolve_checks(ck, N, D):
        and N.pick_stamp(m_pk)["exclude"] == []
        and c_pk is not None and c_pk.prefs["drop"] == frozenset(n for n in dst_c if sal_c[n] > sal_c[lo[1]])
        and top in c_pk.exclude, str((q_why, m_why, c_why)))
+    part = {nm: 30.0 for nm in dst_c[:-1]}                      # the board carries all but one defense
+    a_pk, a_why = res({"prefs": {"dst": "model", "model_min_pct": 20, "shares": part}}, board=True)
+    n_pk, n_why = res({"prefs": {"dst": "model", "model_min_pct": 20}}, board=True)
+    ck("'strongly supports' with the board missing a defense DraftKings lists: the absent one is share 0 -- left out, "
+       "listed on the stamp at 0 -- and the build goes on; only when NO share was read is it refused (naming the rule)",
+       a_pk is not None and a_pk.prefs["drop"] == frozenset({dst_c[-1]}) and N.pick_stamp(a_pk)["prefs"]["shares"][dst_c[-1]] == 0.0
+       and N.pick_stamp(a_pk)["prefs"]["left_out"] == [dst_c[-1]]
+       and n_pk is None and "none were read" in n_why, str((a_why, n_why)))
+    x_pk, x_why = res({"exclude": [{"name": dst_s[0], "team": "AAA" if "Hawk" in dst_s[0] else "BBB"}],
+                       "prefs": {"dst": "exclude"}}, "showdown", rows_s)
+    sx = N.pick_stamp(x_pk) if x_pk else {}
+    ck("a defense the owner excluded by name AND the preference leaves out stays in his own exclude list, and is not "
+       "listed as left out by the preference (one list each, no overlap)",
+       x_pk is not None and dst_s[0] in sx["exclude"] and dst_s[0] not in sx["prefs"]["left_out"]
+       and set(sx["prefs"]["left_out"]) == set(dst_s) - {dst_s[0]}, str((x_why, sx)))
     s_pk, s_why = res({"prefs": {"dst": "exclude", "k": "exclude"}}, "showdown", rows_s)
     p_pk, p_why = res({"prefs": {"dst_max_pct": 40, "k_max_pct": 0}, "portfolio": {"player_pct": 60}}, "showdown", rows_s)
     ck("on a showdown the preferences resolve into the pick's own exclusion (every defense and kicker: the builders read "
@@ -338,6 +353,11 @@ def _sheet_checks(ck, N, D):
        held is None and not model.get("error") and all(
            [d["name"] for d in dst_of(rows)] == model["prefs_report"]["unrestricted"]["defense_kicker"] for rows in lus(model))
        and model["prefs_report"]["cost_proj"] == 0 and model["proj"] == base["proj"], str((model.get("error"), model.get("prefs_report"))))
+    ck("the sheet's model mode: the stamp's left_out and the report's left_out are one list (the names the mode dropped "
+       "included)",
+       model["pick"]["prefs"]["left_out"] == model["prefs_report"]["left_out"] and model["prefs_report"]["left_out"]
+       and sd_model["pick"]["prefs"]["left_out"] == sd_model["prefs_report"]["left_out"],
+       str((model["pick"]["prefs"], model["prefs_report"]["left_out"])))
     ck("no defense on a classic sheet is refused naming the rule (a classic lineup holds exactly one), as a build "
        "error the tab shows, never a lineup without one",
        none.get("pick_refused") and "exactly one defense" in none.get("error", ""), str(none))
@@ -564,6 +584,7 @@ set('prefs.dst', ''); set('prefs.k', ''); set('prefs.dst_max_pct', ''); set('pre
 set('rules.min_salary', ''); set('rules.max_salary', '');
 out.none = vm.runInContext('JSON.stringify(dfsPickPayload("sheet"))', ctx);
 out.cost = vm.runInContext("dfsPrefsCostHtml({prefs_report: {text: ['EVIL'], unrestricted: {proj: 130.4, salary: 49800, defense_kicker: ['EVIL']}, preferred: {proj: 128.1, salary: 49500, defense_kicker: []}, cost_proj: 2.3}, prefs_compare: {available: false, why: 'EVIL'}})".replace(/EVIL/g, EVILS), ctx);
+out.neg = vm.runInContext("dfsPrefsCostHtml({prefs_report: {text: ['t'], unrestricted: {proj: 120, salary: 49000, defense_kicker: []}, preferred: {proj: 121.5, salary: 49000, defense_kicker: []}, cost_proj: -1.5}})", ctx);
 out.cmp = vm.runInContext("dfsPrefsCostHtml({prefs_compare: {available: true, basis: 'EVIL', contests: {c1: {top_top1: {unrestricted: {proj: 130, top1_pct: 7.1, ev: 12, defense_kicker: ['EVIL']}, preferred: {proj: 128, top1_pct: 6.5, ev: 11, defense_kicker: []}}}}}})".replace(/EVIL/g, EVILS), ctx);
 console.log(JSON.stringify(out));
 """
@@ -593,7 +614,7 @@ console.log(JSON.stringify(out));
        "points), says so when there is no automatic board to compare, shows a board's two best rows, and escapes every name",
        "unrestricted 130.4 points" in o["cost"] and "yours 128.1 points" in o["cost"] and "-2.3 projected points" in o["cost"]
        and "<img" not in o["cost"] and "&lt;img" in o["cost"] and "Unrestricted beside yours" in o["cmp"]
-       and "<img" not in o["cmp"] and "130 pts" in o["cmp"] and "128 pts" in o["cmp"], o["cost"][:300] + o["cmp"][:300])
+       and "<img" not in o["cmp"] and "+1.5 projected points" in o["neg"] and "130 pts" in o["cmp"] and "128 pts" in o["cmp"], o["cost"][:300] + o["cmp"][:300])
 
 
 def run(ck):

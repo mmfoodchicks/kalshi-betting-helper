@@ -415,7 +415,7 @@ function dfsPrefsCostHtml(d) {
   if (rp && rp.unrestricted && rp.preferred) {
     const f = (x) => `${_pkEsc(x.proj)} points · $${Number(x.salary).toLocaleString()}${(x.defense_kicker || []).length ? ` · ${(x.defense_kicker || []).map(_pkEsc).join(", ")}` : " · no defense or kicker"}`;
     out += `<div class="small" style="margin-top:4px"><b>What the preference costs</b> (${_pkEsc(rp.text.join("; "))}): unrestricted ${f(rp.unrestricted)}; yours ${f(rp.preferred)}; `
-      + `<b>${rp.cost_proj > 0 ? "-" : ""}${_pkEsc(Math.abs(rp.cost_proj))} projected points</b>.</div>`;
+      + `<b>${rp.cost_proj > 0 ? "-" : rp.cost_proj < 0 ? "+" : ""}${_pkEsc(Math.abs(rp.cost_proj))} projected points</b>.</div>`;
   } else if (rp) {
     out += `<div class="small" style="margin-top:4px">The unrestricted lineup could not be read for the comparison.</div>`;
   }
