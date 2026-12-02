@@ -388,7 +388,7 @@ def day_figures(date, matchups):
         import subprocess
         import sys
         out = subprocess.run(
-            [sys.executable, "-c", "import os; os.nice(10)\n"
+            [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, nhl_deep_data; sys.stdout.buffer.write(nhl_deep_data._figures_blob(sys.stdin.buffer.read()))"],
             input=pickle.dumps({"date": date, "matchups": list(matchups), "profiles": profs}),
             cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,

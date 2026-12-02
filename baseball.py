@@ -1817,7 +1817,7 @@ def _analyze_slate_isolated(date, season):
             # than the parent using preexec_fn, which is documented as unsafe
             # in a threaded process -- and this runs from a background thread.)
             [sys.executable, "-c",
-             "import os; os.nice(10)\n"
+             "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, baseball; sys.stdout.buffer.write("
              "baseball._slate_blob(sys.argv[1], sys.argv[2]))",
              str(date), str(season)],
@@ -3233,7 +3233,7 @@ def _game_sim_isolated(g, n=None, live=None):
             # documented unsafe in a threaded process, and this runs from a
             # build thread).
             [sys.executable, "-c",
-             "import os; os.nice(10)\n"
+             "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, baseball; sys.stdout.buffer.write("
              "baseball._game_sim_blob(sys.stdin.buffer.read()))"],
             input=pickle.dumps({"g": g, "n": n or _SIM_N, "live": live},

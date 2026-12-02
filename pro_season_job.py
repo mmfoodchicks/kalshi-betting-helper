@@ -360,7 +360,7 @@ def run_isolated(league, n_seasons=SEASONS, timeout=3600):
     fd, path = tempfile.mkstemp(prefix=f"psj_{league}_", suffix=".pkl")
     os.close(fd)
     try:
-        code = ("import os; os.nice(10)\n"
+        code = ("import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
                 "import sys, pickle, pro_season_job as J\n"
                 f"r = J.run({league!r}, n_seasons={int(n_seasons)})\n"
                 "open(sys.argv[1], 'wb').write(pickle.dumps(r))")

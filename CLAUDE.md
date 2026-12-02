@@ -1510,6 +1510,13 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
   built against exactly this: its own file, SQL sums, a summary file for pages, a row cap -- above.) Every worker now ledgers
   `MEM-worker` past 600 MB with its requests in flight and every thread's
   frames (in the row's `tb`): read the error-log snapshot first.
+- **A child's prelude must survive Windows** (2026-12-02, `tests/guards_auto_child_nice.py`): eight child
+  code strings began with a bare `import os; os.nice(10)`; Windows has no os.nice, so on the PC each child died
+  before computing anything -- the NBA/NHL deep figures (`nba_deep`/`nhl_deep` logged on 6 of 34 days; the NHL
+  headline lost its 0.5 deep blend whenever the PC built the board), soccer's, the season job's, two Matchups
+  children. Catch (AttributeError, OSError) as `deep_cache.run_child` does. The same day `team_backtest.season_games`
+  moved to one ESPN scoreboard a MONTH: its 10-day ranges answered 400, swallowed, and `model_trust.refresh` had
+  recorded no team weight since 2026-09-14 (it still measures the literal 2025 season -- the owner's call).
 - The slate builds in a **fresh subprocess** every few minutes; anything cached
   only in memory is re-paid every time. Persist to the deep store instead.
 - **DraftKings standings exports name every entrant: never commit one** (2026-11-26). Three September S7

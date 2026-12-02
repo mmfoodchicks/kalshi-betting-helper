@@ -1352,7 +1352,7 @@ def board_isolated(date, with_market=True, timeout=120):
     import sys
     try:
         out = subprocess.run(
-            [sys.executable, "-c", "import os; os.nice(10)\n"
+            [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, nba_matchup; sys.stdout.buffer.write(nba_matchup._board_blob(sys.stdin.buffer.read()))"],
             input=pickle.dumps({"date": date, "with_market": with_market}),
             cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -1405,7 +1405,7 @@ def run_job_isolated(timeout=3600):
     import sys
     try:
         out = subprocess.run(
-            [sys.executable, "-c", "import os; os.nice(10)\n"
+            [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, pickle, nba_matchup; sys.stdout.buffer.write(pickle.dumps(nba_matchup.run_job()))"],
             cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             timeout=timeout)

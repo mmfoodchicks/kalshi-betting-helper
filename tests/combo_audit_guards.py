@@ -10514,7 +10514,7 @@ import pickle as _pk62
 _iso62 = _insp.getsource(B._game_sim_isolated)
 ck("the sim child nices itself before importing anything, and a failed child "
    "falls back to simulating in-process (heavier, never broken)",
-   '"import os; os.nice(10)\\n"' in _iso62
+   '"import os\\ntry:\\n    os.nice(10)\\nexcept (AttributeError, OSError):\\n    pass\\n"' in _iso62   # guarded since 2026-12-02
    and "baseball._game_sim_blob(sys.stdin.buffer.read())" in _iso62
    and 'errlog.note("SIM-child"' in _iso62
    and _iso62.rstrip().endswith("return None")

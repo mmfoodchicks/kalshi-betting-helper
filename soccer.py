@@ -1112,7 +1112,7 @@ def _refit_child(slugs):
         return False
     try:
         out = subprocess.run(
-            [sys.executable, "-c", "import os; os.nice(10)\n"
+            [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, json, soccer; sys.exit(soccer.refit_main(json.loads(sys.stdin.read())))"],
             input=_json.dumps({"slugs": sorted(set(slugs))}).encode(),
             cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.DEVNULL,

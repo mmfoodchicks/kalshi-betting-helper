@@ -26,6 +26,7 @@ import math
 import random
 from collections import defaultdict
 
+import errlog
 import racing
 
 LEAGUES = {
@@ -54,33 +55,43 @@ _WINDOWS = {"nhl": (-1, 10, 4), "nba": (-1, 10, 4), "nfl": (-1, 9, 2),
 
 
 def season_games(key, year):
-    """EVERY game of a season with its final score — cheap. The scoreboard takes
-    a DATE RANGE, so a full schedule is ~20 calls instead of one per game. Teams
-    are keyed by abbreviation. Odds are NOT here (ESPN drops them from the site
-    feed once a game is final); they're fetched per game in `odds_for`."""
+    """EVERY game of a season with its final score — cheap: one scoreboard call a
+    MONTH. Teams are keyed by abbreviation. Odds are NOT here (ESPN drops them from
+    the site feed once a game is final); they're fetched per game in `odds_for`.
+
+    Monthly since 2026-12-02. This used to ask for 10-day DATE RANGES
+    (`dates=YYYYMMDD-YYYYMMDD`), which ESPN now answers with HTTP 400 (pro_season.espn_games
+    found the same); each failure was swallowed into an empty list, so `run()` saw "no
+    completed games" and model_trust.refresh recorded no NBA/NHL/NFL/MLB weight after
+    2026-09-14 -- the served weights stayed frozen at that day's. The window is the same
+    dates as before (rows outside [first of m0, the 28th of m1] are dropped). A month
+    that fails is ledgered (BTG-season) and the season is NOT kept: a partial season
+    would backtest a different sample, and racing._cached would hold it for 30 days."""
     cfg = LEAGUES[key]
     off, m0, m1 = _WINDOWS.get(key, (0, 1, 12))
 
     def build():
         import concurrent.futures as cf
         import datetime as _dt
-        spans = []
         y0 = year + off
-        cur = _dt.date(y0, m0, 1)
-        end_y = year if off else year
-        end = _dt.date(end_y, m1, 28)
-        while cur < end:
-            nxt = min(cur + _dt.timedelta(days=10), end)
-            spans.append((cur.strftime("%Y%m%d"), nxt.strftime("%Y%m%d")))
-            cur = nxt + _dt.timedelta(days=1)
+        start = _dt.date(y0, m0, 1)
+        end = _dt.date(year, m1, 28)
+        months, y, m = [], start.year, start.month
+        while (y, m) <= (end.year, end.month):
+            months.append((y, m))
+            y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+        lo, hi = start.isoformat(), end.isoformat()
+        failed = []
 
-        def one(span):
-            a, b = span
+        def one(ym):
+            y, m = ym
             try:
                 d = racing._get_json(
                     f"{_SITE}/{cfg['sport']}/{cfg['league']}/scoreboard"
-                    f"?dates={a}-{b}&limit=1000", timeout=25)
-            except Exception:
+                    f"?dates={y}{m:02d}&limit=1000", timeout=25)
+            except Exception as e:
+                errlog.note("BTG-season", e, path=f"{key}:{y}{m:02d}")
+                failed.append(ym)
                 return []
             out = []
             for e in d.get("events") or []:
@@ -103,22 +114,29 @@ def season_games(key, year):
                         home, hs = ab, sc
                     else:
                         away, as_ = ab, sc
-                if home and away and hs is not None and as_ is not None:
-                    out.append({"id": e.get("id"), "date": (e.get("date") or "")[:10],
+                day = (e.get("date") or "")[:10]
+                if home and away and hs is not None and as_ is not None and lo <= day <= hi:
+                    out.append({"id": e.get("id"), "date": day,
                                 "home": home, "away": away, "hs": hs, "as_": as_})
             return out
 
         rows = []
         with cf.ThreadPoolExecutor(max_workers=6) as ex:
-            for got in ex.map(one, spans):
+            for got in ex.map(one, months):
                 rows.extend(got)
+        if failed:
+            raise RuntimeError(f"{key} {year}: {len(failed)} of {len(months)} months failed -- not a season")
         seen, uniq = set(), []
         for r in sorted(rows, key=lambda r: r["date"]):
             if r["id"] not in seen:
                 seen.add(r["id"])
                 uniq.append(r)
         return uniq
-    return racing._cached(("btg_season", key, year), 30 * 86400, build) or []
+    ck = ("btg_season", key, year)
+    got = racing._cached(ck, 30 * 86400, build)
+    if got is None:
+        racing._form_cache.pop(ck, None)    # a failed pull is not kept: the next run asks again
+    return got or []
 
 
 def odds_for(key, event_id):
