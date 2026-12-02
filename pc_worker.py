@@ -1507,6 +1507,10 @@ def _task_standings():
     wrote = dk_standings.intake()
     if wrote:
         print(f"[vigil-pc] standings: {len(wrote)} contest(s) summarized")
+    # the postgame of each summarized contest, once (dk_postgame: the board served against the field that
+    # entered); a failure there is ledgered per file and never costs the summaries above
+    import dk_postgame
+    dk_postgame.tick()
 
 
 def _ship_boards(url, tok):

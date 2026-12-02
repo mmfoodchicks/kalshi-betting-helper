@@ -1,0 +1,981 @@
+{
+ "best": {
+  "captain": {
+   "name": "Matthew Golden",
+   "points": 38.1,
+   "team": "GB"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 78431,
+   "prize": 162500.0,
+   "rank": 1,
+   "tied": {
+    "from": 1,
+    "to_at_least": 2
+   },
+   "top_pct": 0.001
+  },
+  "flex": [
+   {
+    "name": "Jordan Love",
+    "points": 21.24,
+    "team": "GB"
+   },
+   {
+    "name": "Ryan Flournoy",
+    "points": 17.0,
+    "team": "DAL"
+   },
+   {
+    "name": "CeeDee Lamb",
+    "points": 16.0,
+    "team": "DAL"
+   },
+   {
+    "name": "George Pickens",
+    "points": 13.3,
+    "team": "DAL"
+   },
+   {
+    "name": "Pierre Strong Jr.",
+    "points": 11.7,
+    "team": "GB"
+   }
+  ],
+  "points": 117.34,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 48400,
+  "unknown": 15
+ },
+ "board": {
+  "built_ts": 1792367567,
+  "draft_group_id": 154959,
+  "mins_before_lock": 27,
+  "priced_this_contest": true,
+  "requested_by": null
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 196786588,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 12627,
+  "entries": 78189,
+  "max_copies": 314,
+  "on_board": [],
+  "pair_collision": 0.000505106654547457,
+  "real_builds_listed": 0,
+  "unique_entries_pct": 6.51
+ },
+ "entries": 78431,
+ "entry_fee": 15.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 117.06,
+   "best_rank": 5,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "CeeDee Lamb",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Jordan Love",
+      "Pierre Strong Jr."
+     ],
+     "points": 117.06,
+     "prize": 516.58,
+     "proj": 95.5,
+     "rank": 5,
+     "tied": {
+      "from": 5,
+      "to_at_least": 200
+     }
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Packers",
+      "CeeDee Lamb",
+      "Jordan Love",
+      "Christian Watson"
+     ],
+     "points": 105.74,
+     "prize": 30.0,
+     "proj": 94.3,
+     "rank": 3489,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Jordan Love",
+      "Matthew Golden"
+     ],
+     "points": 102.56,
+     "prize": 30.0,
+     "proj": 96.3,
+     "rank": 5610,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Javonte Williams",
+      "Jordan Love",
+      "MarShawn Lloyd",
+      "Tucker Kraft"
+     ],
+     "points": 94.04,
+     "prize": 25.0,
+     "proj": 94.4,
+     "rank": 17110,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Dak Prescott",
+      "Jordan Love",
+      "MarShawn Lloyd",
+      "Jake Ferguson"
+     ],
+     "points": 88.66,
+     "prize": 0.0,
+     "proj": 91.8,
+     "rank": 26459,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Trey Smack",
+      "Dak Prescott",
+      "Jordan Love",
+      "Christian Watson",
+      "Pierre Strong Jr."
+     ],
+     "points": 87.31,
+     "prize": 0.0,
+     "proj": 91.1,
+     "rank": 29038,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "CeeDee Lamb",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Jordan Love"
+     ],
+     "points": 83.26,
+     "prize": 0.0,
+     "proj": 97.5,
+     "rank": 36777,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Jordan Love",
+      "Tucker Kraft",
+      "Jake Ferguson"
+     ],
+     "points": 83.21,
+     "prize": 0.0,
+     "proj": 89.8,
+     "rank": 36873,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Jordan Love",
+      "Christian Watson",
+      "Pierre Strong Jr."
+     ],
+     "points": 81.26,
+     "prize": 0.0,
+     "proj": 95.8,
+     "rank": 40599,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Brandon Aubrey",
+      "George Pickens",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Matthew Golden"
+     ],
+     "points": 78.62,
+     "prize": 0.0,
+     "proj": 90.6,
+     "rank": 45643,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Brandon Aubrey",
+      "Cowboys",
+      "Dak Prescott",
+      "Javonte Williams",
+      "Matthew Golden"
+     ],
+     "points": 77.37,
+     "prize": 0.0,
+     "proj": 88.0,
+     "rank": 48032,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Trey Smack",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "MarShawn Lloyd",
+      "Tucker Kraft"
+     ],
+     "points": 75.72,
+     "prize": 0.0,
+     "proj": 91.8,
+     "rank": 50231,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Trey Smack",
+      "Packers",
+      "CeeDee Lamb",
+      "Jordan Love",
+      "MarShawn Lloyd"
+     ],
+     "points": 73.34,
+     "prize": 0.0,
+     "proj": 92.6,
+     "rank": 51117,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Javonte Williams (CPT)",
+      "Brandon Aubrey",
+      "George Pickens",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Tucker Kraft"
+     ],
+     "points": 72.52,
+     "prize": 0.0,
+     "proj": 91.2,
+     "rank": 51423,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Jordan Love",
+      "Tucker Kraft",
+      "Jake Ferguson"
+     ],
+     "points": 72.16,
+     "prize": 0.0,
+     "proj": 95.0,
+     "rank": 51557,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Brandon Aubrey",
+      "Cowboys",
+      "Javonte Williams",
+      "Matthew Golden",
+      "MarShawn Lloyd"
+     ],
+     "points": 69.4,
+     "prize": 0.0,
+     "proj": 90.3,
+     "rank": 52585,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Dak Prescott",
+      "Javonte Williams",
+      "Tyler Goodson",
+      "Jordan Love",
+      "Jake Ferguson"
+     ],
+     "points": 66.56,
+     "prize": 0.0,
+     "proj": 97.3,
+     "rank": 53642,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Brandon Aubrey",
+      "Dak Prescott",
+      "Javonte Williams",
+      "Pierre Strong Jr.",
+      "Jake Ferguson"
+     ],
+     "points": 66.02,
+     "prize": 0.0,
+     "proj": 92.2,
+     "rank": 53843,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "MarShawn Lloyd (CPT)",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Jordan Love",
+      "Christian Watson",
+      "Jake Ferguson"
+     ],
+     "points": 65.46,
+     "prize": 0.0,
+     "proj": 92.4,
+     "rank": 54052,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Javonte Williams (CPT)",
+      "Cowboys",
+      "CeeDee Lamb",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Christian Watson"
+     ],
+     "points": 64.82,
+     "prize": 0.0,
+     "proj": 94.9,
+     "rank": 54290,
+     "tied": null
+    }
+   ],
+   "fees": 300.0,
+   "median": 78.0,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 601.58,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 93.37,
+   "best_rank": 18078,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Cowboys",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Javonte Williams",
+      "Matthew Golden"
+     ],
+     "points": 93.37,
+     "prize": 0.0,
+     "proj": 87.7,
+     "rank": 18078,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott (CPT)",
+      "Trey Smack",
+      "CeeDee Lamb",
+      "George Pickens",
+      "Ryan Flournoy",
+      "Jake Ferguson"
+     ],
+     "points": 81.13,
+     "prize": 0.0,
+     "proj": 89.8,
+     "rank": 40847,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Brandon Aubrey",
+      "Cowboys",
+      "Dak Prescott",
+      "Javonte Williams",
+      "Matthew Golden"
+     ],
+     "points": 77.37,
+     "prize": 0.0,
+     "proj": 88.0,
+     "rank": 48032,
+     "tied": null
+    }
+   ],
+   "fees": 300.0,
+   "median": 63.59,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 102.56,
+   "best_rank": 5610,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "CeeDee Lamb (CPT)",
+      "Ryan Flournoy",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Jordan Love",
+      "Matthew Golden"
+     ],
+     "points": 102.56,
+     "prize": 30.0,
+     "proj": 96.3,
+     "rank": 5610,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott (CPT)",
+      "CeeDee Lamb",
+      "Ryan Flournoy",
+      "Tyler Goodson",
+      "Jordan Love",
+      "Matthew Golden"
+     ],
+     "points": 101.07,
+     "prize": 25.0,
+     "proj": 96.0,
+     "rank": 7427,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jordan Love (CPT)",
+      "Trey Smack",
+      "CeeDee Lamb",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Matthew Golden"
+     ],
+     "points": 100.18,
+     "prize": 25.0,
+     "proj": 96.4,
+     "rank": 8512,
+     "tied": null
+    }
+   ],
+   "fees": 300.0,
+   "median": 83.31,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 155.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 94.61,
+   "best_rank": 16286,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Dak Prescott",
+      "Jordan Love",
+      "Matthew Golden",
+      "Pierre Strong Jr.",
+      "Jake Ferguson"
+     ],
+     "points": 94.61,
+     "prize": 25.0,
+     "proj": 89.1,
+     "rank": 16286,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Dak Prescott",
+      "Tyler Goodson",
+      "Jordan Love",
+      "Matthew Golden",
+      "Tucker Kraft"
+     ],
+     "points": 90.21,
+     "prize": 0.0,
+     "proj": 90.6,
+     "rank": 23497,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Trey Smack",
+      "Dak Prescott",
+      "Jordan Love",
+      "Christian Watson",
+      "Pierre Strong Jr."
+     ],
+     "points": 87.31,
+     "prize": 0.0,
+     "proj": 91.1,
+     "rank": 29038,
+     "tied": null
+    }
+   ],
+   "fees": 300.0,
+   "median": 75.0,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 25.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 79.14,
+   "best_rank": 44650,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "MarShawn Lloyd (CPT)",
+      "Packers",
+      "George Pickens",
+      "Jordan Love",
+      "Matthew Golden",
+      "Tucker Kraft"
+     ],
+     "points": 79.14,
+     "prize": 0.0,
+     "proj": 84.4,
+     "rank": 44650,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Brandon Aubrey",
+      "Cowboys",
+      "Dak Prescott",
+      "Javonte Williams",
+      "Matthew Golden"
+     ],
+     "points": 77.37,
+     "prize": 0.0,
+     "proj": 88.0,
+     "rank": 48032,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Pickens (CPT)",
+      "Trey Smack",
+      "Dak Prescott",
+      "Matthew Golden",
+      "MarShawn Lloyd",
+      "Jake Ferguson"
+     ],
+     "points": 74.67,
+     "prize": 0.0,
+     "proj": 85.1,
+     "rank": 50622,
+     "tied": null
+    }
+   ],
+   "fees": 300.0,
+   "median": 63.32,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DAL @ GB)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 13.6,
+     "name": "Dak Prescott",
+     "on_board": true,
+     "opt": 9.7,
+     "real": 5.83
+    },
+    {
+     "field": 20.6,
+     "name": "Jordan Love",
+     "on_board": true,
+     "opt": 6.52,
+     "real": 13.55
+    },
+    {
+     "field": 16.1,
+     "name": "Javonte Williams",
+     "on_board": true,
+     "opt": 12.96,
+     "real": 11.63
+    },
+    {
+     "field": 12.9,
+     "name": "CeeDee Lamb",
+     "on_board": true,
+     "opt": 19.3,
+     "real": 11.17
+    },
+    {
+     "field": 1.9,
+     "name": "Trey Smack",
+     "on_board": true,
+     "opt": 0.83,
+     "real": 0.34
+    },
+    {
+     "field": 0.7,
+     "name": "Tyler Goodson",
+     "on_board": true,
+     "opt": 0.52,
+     "real": 0.13
+    },
+    {
+     "field": 0.6,
+     "name": "Jonnu Smith",
+     "on_board": true,
+     "opt": 0.29,
+     "real": 0.14
+    },
+    {
+     "field": 0.5,
+     "name": "J. Michael Sturdivant",
+     "on_board": true,
+     "opt": 0.17,
+     "real": 0.09
+    },
+    {
+     "field": 0.3,
+     "name": "Brevyn Spann-Ford",
+     "on_board": true,
+     "opt": 0.04,
+     "real": 0.07
+    },
+    {
+     "field": 1.3,
+     "name": "Brandon Aubrey",
+     "on_board": true,
+     "opt": 0.86,
+     "real": 1.08
+    }
+   ],
+   "board_under": [
+    {
+     "field": 6.3,
+     "name": "Matthew Golden",
+     "on_board": true,
+     "opt": 8.77,
+     "real": 12.74
+    },
+    {
+     "field": 11.1,
+     "name": "Christian Watson",
+     "on_board": true,
+     "opt": 10.85,
+     "real": 17.37
+    },
+    {
+     "field": 1.3,
+     "name": "George Pickens",
+     "on_board": true,
+     "opt": 7.79,
+     "real": 7.55
+    },
+    {
+     "field": 1.7,
+     "name": "MarShawn Lloyd",
+     "on_board": true,
+     "opt": 5.59,
+     "real": 4.79
+    },
+    {
+     "field": 4.5,
+     "name": "Tucker Kraft",
+     "on_board": true,
+     "opt": 6.02,
+     "real": 6.38
+    },
+    {
+     "field": 0.5,
+     "name": "Packers",
+     "on_board": true,
+     "opt": 0.62,
+     "real": 0.8
+    },
+    {
+     "field": 0.7,
+     "name": "Pierre Strong Jr.",
+     "on_board": true,
+     "opt": 0.89,
+     "real": 0.96
+    },
+    {
+     "field": 1.8,
+     "name": "Ryan Flournoy",
+     "on_board": true,
+     "opt": 2.86,
+     "real": 1.97
+    },
+    {
+     "field": 0.6,
+     "name": "Savion Williams",
+     "on_board": true,
+     "opt": 0.11,
+     "real": 0.71
+    },
+    {
+     "field": 0.2,
+     "name": "Bo Melton",
+     "on_board": true,
+     "opt": 0.17,
+     "real": 0.28
+    }
+   ],
+   "field_mae": 1.25,
+   "opt_mae": 0.97,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 48.6,
+     "name": "Javonte Williams",
+     "on_board": true,
+     "opt": 31.59,
+     "real": 37.55
+    },
+    {
+     "field": 46.5,
+     "name": "CeeDee Lamb",
+     "on_board": true,
+     "opt": 38.77,
+     "real": 36.04
+    },
+    {
+     "field": 11.9,
+     "name": "J. Michael Sturdivant",
+     "on_board": true,
+     "opt": 6.21,
+     "real": 2.02
+    },
+    {
+     "field": 12.8,
+     "name": "Tyler Goodson",
+     "on_board": true,
+     "opt": 10.56,
+     "real": 3.37
+    },
+    {
+     "field": 11.5,
+     "name": "Jonnu Smith",
+     "on_board": true,
+     "opt": 7.85,
+     "real": 4.88
+    },
+    {
+     "field": 14.9,
+     "name": "Savion Williams",
+     "on_board": true,
+     "opt": 8.08,
+     "real": 9.52
+    },
+    {
+     "field": 8.7,
+     "name": "Brevyn Spann-Ford",
+     "on_board": true,
+     "opt": 3.73,
+     "real": 4.11
+    },
+    {
+     "field": 6.9,
+     "name": "Kaleb Johnson",
+     "on_board": true,
+     "opt": 10.69,
+     "real": 3.26
+    },
+    {
+     "field": 43.9,
+     "name": "Christian Watson",
+     "on_board": true,
+     "opt": 31.4,
+     "real": 40.27
+    },
+    {
+     "field": 9.1,
+     "name": "Cowboys",
+     "on_board": true,
+     "opt": 13.41,
+     "real": 5.92
+    }
+   ],
+   "board_under": [
+    {
+     "field": 12.3,
+     "name": "George Pickens",
+     "on_board": true,
+     "opt": 26.79,
+     "real": 29.37
+    },
+    {
+     "field": 13.5,
+     "name": "Brandon Aubrey",
+     "on_board": true,
+     "opt": 21.51,
+     "real": 22.66
+    },
+    {
+     "field": 11.9,
+     "name": "Pierre Strong Jr.",
+     "on_board": true,
+     "opt": 13.94,
+     "real": 20.83
+    },
+    {
+     "field": 53.7,
+     "name": "Jordan Love",
+     "on_board": true,
+     "opt": 50.33,
+     "real": 61.17
+    },
+    {
+     "field": 14.8,
+     "name": "MarShawn Lloyd",
+     "on_board": true,
+     "opt": 24.01,
+     "real": 20.99
+    },
+    {
+     "field": 19.7,
+     "name": "Ryan Flournoy",
+     "on_board": true,
+     "opt": 22.1,
+     "real": 24.6
+    },
+    {
+     "field": 25.3,
+     "name": "Tucker Kraft",
+     "on_board": true,
+     "opt": 26.61,
+     "real": 29.41
+    },
+    {
+     "field": 32.5,
+     "name": "Matthew Golden",
+     "on_board": true,
+     "opt": 29.41,
+     "real": 35.98
+    },
+    {
+     "field": 0.0,
+     "name": "Jonathan Mingo",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 2.05
+    },
+    {
+     "field": 0.0,
+     "name": "Luke Schoonmaker",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.78
+    }
+   ],
+   "field_mae": 3.63,
+   "opt_mae": 3.03,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the summary's listed players (its 40 most owned)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 93.68,
+  "first": 117.33999,
+  "first_prize": 250000.0,
+  "median": 81.84,
+  "places_paid": 17255,
+  "top_1pct": 112.34,
+  "winner": {
+   "lineup": [
+    "Matthew Golden (CPT)",
+    "CeeDee Lamb",
+    "Jordan Love",
+    "George Pickens",
+    "Ryan Flournoy",
+    "Pierre Strong Jr."
+   ],
+   "points": 117.33999
+  }
+ },
+ "starts_mt": "Sun Oct 18, 6:20 PM MT",
+ "starts_utc": "2026-10-19T00:20:00.0000000Z",
+ "version": 1
+}

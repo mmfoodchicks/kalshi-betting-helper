@@ -2947,14 +2947,21 @@ def api_nfl_props_log():
 def api_dfs_fields():
     """The real fields: every DraftKings standings export the owner dropped on
     the PC, summarized there (dk_standings) and shipped through the deep
-    store. ?cid=<contest> returns one summary. Reads the deep store only --
-    the exports themselves never reach the server."""
+    store. ?cid=<contest> returns one summary and its postgame when one is
+    stored. Reads the deep store only -- the exports themselves never reach
+    the server."""
     try:
         import dk_standings
         cid = request.args.get("cid")
         if cid:
             s, ts = dk_standings.summary(int(cid))
-            return jsonify({"summary": s, "ts": ts} if s else {"summary": None, "why": "no summary for that contest"})
+            if not s:
+                return jsonify({"summary": None, "why": "no summary for that contest"})
+            # the postgame (dk_postgame: the board we served against this field) is computed on the PC or
+            # committed; a web worker only reads the stored JSON
+            import dk_postgame
+            pg, _pts = dk_postgame.load(int(cid))
+            return jsonify({"summary": s, "ts": ts, "postgame": pg})
         return jsonify(dk_standings.listing())
     except Exception as e:
         return jsonify({"error": f"fields failed: {e}", "contests": []}), 502

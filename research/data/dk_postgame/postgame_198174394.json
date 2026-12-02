@@ -1,0 +1,1395 @@
+{
+ "best": {
+  "captain": {
+   "name": "Steelers",
+   "points": 42.0,
+   "team": "PIT"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 58823,
+   "prize": 250000.0,
+   "rank": 1,
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "Jonah Coleman",
+    "points": 15.2,
+    "team": "DEN"
+   },
+   {
+    "name": "DK Metcalf",
+    "points": 12.6,
+    "team": "PIT"
+   },
+   {
+    "name": "Jaylen Waddle",
+    "points": 10.3,
+    "team": "DEN"
+   },
+   {
+    "name": "Chris Boswell",
+    "points": 10.0,
+    "team": "PIT"
+   },
+   {
+    "name": "Mason Rudolph",
+    "points": 9.68,
+    "team": "PIT"
+   }
+  ],
+  "points": 99.78,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 43300,
+  "unknown": 9
+ },
+ "board": {
+  "built_ts": 1795809262,
+  "draft_group_id": 157076,
+  "mins_before_lock": 6,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 198174394,
+ "duplication": {
+  "board_pair_collision": 0.00012582218890441448,
+  "distinct_lineups": 11456,
+  "entries": 58609,
+  "max_copies": 1206,
+  "most_copied": {
+   "copies": 1206,
+   "lineup": [
+    "Jonah Coleman (CPT)",
+    "Bo Nix",
+    "Broncos",
+    "Jaylen Warren",
+    "Mason Rudolph",
+    "Wil Lutz"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 1206,
+    "expected_copies": 110.1,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Wil Lutz"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 588,
+    "expected_copies": 21.2,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Pat Freiermuth",
+     "Wil Lutz"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 466,
+    "expected_copies": 53.3,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Evan Engram",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Rico Dowdle"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 371,
+    "expected_copies": 106.6,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Pat Bryant"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 357,
+    "expected_copies": 24.2,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Pat Bryant",
+     "Wil Lutz"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 348,
+    "expected_copies": 29.4,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Jaylen Warren",
+     "Pat Bryant",
+     "Rico Dowdle"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 321,
+    "expected_copies": 106.6,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Chris Boswell",
+     "Jaylen Warren",
+     "Mason Rudolph"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 286,
+    "expected_copies": 12.9,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Courtland Sutton",
+     "Evan Engram",
+     "Jaylen Warren"
+    ],
+    "list": "portfolio"
+   },
+   {
+    "copies": 214,
+    "expected_copies": 14.7,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Broncos",
+     "Evan Engram",
+     "Jaylen Warren",
+     "Wil Lutz"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 200,
+    "expected_copies": 40.3,
+    "lineup": [
+     "Jaylen Warren (CPT)",
+     "Bo Nix",
+     "Jonah Coleman",
+     "Mason Rudolph",
+     "Rico Dowdle",
+     "Steelers"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 197,
+    "expected_copies": 22.2,
+    "lineup": [
+     "Jaylen Warren (CPT)",
+     "Bo Nix",
+     "Evan Engram",
+     "Jonah Coleman",
+     "Mason Rudolph",
+     "Rico Dowdle"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 190,
+    "expected_copies": 69.4,
+    "lineup": [
+     "Jonah Coleman (CPT)",
+     "Bo Nix",
+     "Jaylen Waddle",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Tyler Badie"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.0014837737649080617,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.092,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 1206,
+     "expected_copies": 109.74,
+     "field_rank": 2,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Wil Lutz"
+     ]
+    },
+    {
+     "copies": 588,
+     "expected_copies": 21.1,
+     "field_rank": 156,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Jaylen Warren",
+      "Pat Freiermuth",
+      "Wil Lutz"
+     ]
+    },
+    {
+     "copies": 550,
+     "expected_copies": 11.85,
+     "field_rank": 456,
+     "lineup": [
+      "Broncos (CPT)",
+      "Bo Nix",
+      "Jaylen Waddle",
+      "Jaylen Warren",
+      "Jonah Coleman",
+      "Wil Lutz"
+     ]
+    },
+    {
+     "copies": 466,
+     "expected_copies": 53.12,
+     "field_rank": 16,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Evan Engram",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Rico Dowdle"
+     ]
+    },
+    {
+     "copies": 445,
+     "expected_copies": 24.07,
+     "field_rank": 118,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Chris Boswell",
+      "Jaylen Warren",
+      "Wil Lutz"
+     ]
+    },
+    {
+     "copies": 425,
+     "expected_copies": 36.96,
+     "field_rank": 46,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Evan Engram",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Pat Freiermuth"
+     ]
+    },
+    {
+     "copies": 371,
+     "expected_copies": 106.18,
+     "field_rank": 4,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Pat Bryant"
+     ]
+    },
+    {
+     "copies": 357,
+     "expected_copies": 24.07,
+     "field_rank": 119,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Jaylen Warren",
+      "Pat Bryant",
+      "Wil Lutz"
+     ]
+    },
+    {
+     "copies": 348,
+     "expected_copies": 29.34,
+     "field_rank": 75,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Jaylen Warren",
+      "Pat Bryant",
+      "Rico Dowdle"
+     ]
+    },
+    {
+     "copies": 321,
+     "expected_copies": 106.18,
+     "field_rank": 3,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Chris Boswell",
+      "Jaylen Warren",
+      "Mason Rudolph"
+     ]
+    },
+    {
+     "copies": 286,
+     "expected_copies": 12.86,
+     "field_rank": 396,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Courtland Sutton",
+      "Evan Engram",
+      "Jaylen Warren"
+     ]
+    },
+    {
+     "copies": 235,
+     "expected_copies": 20.41,
+     "field_rank": 165,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Jaylen Warren",
+      "Pat Bryant",
+      "Pat Freiermuth"
+     ]
+    },
+    {
+     "copies": 214,
+     "expected_copies": 14.68,
+     "field_rank": 300,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Evan Engram",
+      "Jaylen Warren",
+      "Wil Lutz"
+     ]
+    },
+    {
+     "copies": 200,
+     "expected_copies": 40.13,
+     "field_rank": 38,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Bo Nix",
+      "Jonah Coleman",
+      "Mason Rudolph",
+      "Rico Dowdle",
+      "Steelers"
+     ]
+    },
+    {
+     "copies": 197,
+     "expected_copies": 22.17,
+     "field_rank": 145,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Bo Nix",
+      "Evan Engram",
+      "Jonah Coleman",
+      "Mason Rudolph",
+      "Rico Dowdle"
+     ]
+    },
+    {
+     "copies": 190,
+     "expected_copies": 69.16,
+     "field_rank": 8,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Jaylen Waddle",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Tyler Badie"
+     ]
+    },
+    {
+     "copies": 189,
+     "expected_copies": 15.42,
+     "field_rank": 270,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Bo Nix",
+      "Evan Engram",
+      "Jonah Coleman",
+      "Mason Rudolph",
+      "Pat Freiermuth"
+     ]
+    },
+    {
+     "copies": 188,
+     "expected_copies": 32.39,
+     "field_rank": 59,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Jaylen Warren",
+      "Rico Dowdle",
+      "Steelers"
+     ]
+    },
+    {
+     "copies": 188,
+     "expected_copies": 9.25,
+     "field_rank": 691,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Broncos",
+      "Evan Engram",
+      "Germie Bernard",
+      "Jaylen Warren"
+     ]
+    },
+    {
+     "copies": 186,
+     "expected_copies": 11.46,
+     "field_rank": 484,
+     "lineup": [
+      "Broncos (CPT)",
+      "Bo Nix",
+      "Chris Boswell",
+      "Jaylen Waddle",
+      "Jaylen Warren",
+      "Jonah Coleman"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 10.13
+ },
+ "entries": 58823,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 78.68,
+   "best_rank": 2393,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Jonah Coleman",
+      "Rico Dowdle",
+      "Mason Rudolph"
+     ],
+     "points": 78.68,
+     "prize": 40.0,
+     "proj": 70.8,
+     "rank": 2393,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Rico Dowdle",
+      "Pat Bryant",
+      "DK Metcalf",
+      "Mason Rudolph"
+     ],
+     "points": 65.14,
+     "prize": 30.0,
+     "proj": 74.5,
+     "rank": 9038,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Waddle (CPT)",
+      "Chris Boswell",
+      "Jonah Coleman",
+      "Bo Nix",
+      "Rico Dowdle",
+      "Mason Rudolph"
+     ],
+     "points": 62.19,
+     "prize": 30.0,
+     "proj": 73.3,
+     "rank": 11107,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Wil Lutz",
+      "Chris Boswell",
+      "Bo Nix",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 61.24,
+     "prize": 30.0,
+     "proj": 76.8,
+     "rank": 12170,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Broncos",
+      "Bo Nix",
+      "Jaylen Warren",
+      "Pat Bryant",
+      "Mason Rudolph"
+     ],
+     "points": 56.74,
+     "prize": 0.0,
+     "proj": 81.0,
+     "rank": 17204,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Jonah Coleman",
+      "Bo Nix",
+      "Pat Bryant",
+      "Mason Rudolph"
+     ],
+     "points": 55.94,
+     "prize": 0.0,
+     "proj": 77.0,
+     "rank": 18098,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Wil Lutz",
+      "Broncos",
+      "Bo Nix",
+      "Rico Dowdle",
+      "Jaylen Waddle"
+     ],
+     "points": 54.96,
+     "prize": 0.0,
+     "proj": 74.2,
+     "rank": 19195,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Wil Lutz",
+      "Broncos",
+      "Bo Nix",
+      "Jaylen Warren",
+      "Mason Rudolph"
+     ],
+     "points": 52.54,
+     "prize": 0.0,
+     "proj": 81.0,
+     "rank": 24022,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Chris Boswell",
+      "Bo Nix",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Darnell Washington"
+     ],
+     "points": 52.54,
+     "prize": 0.0,
+     "proj": 77.2,
+     "rank": 24022,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bo Nix (CPT)",
+      "Jonah Coleman",
+      "Jaylen Waddle",
+      "Pat Bryant",
+      "Mason Rudolph",
+      "Pat Freiermuth"
+     ],
+     "points": 51.17,
+     "prize": 0.0,
+     "proj": 74.5,
+     "rank": 27263,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Broncos",
+      "Tyler Badie",
+      "Bo Nix",
+      "Jaylen Warren",
+      "Jaylen Waddle"
+     ],
+     "points": 50.26,
+     "prize": 0.0,
+     "proj": 76.3,
+     "rank": 29416,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Bo Nix",
+      "Rico Dowdle",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 50.24,
+     "prize": 0.0,
+     "proj": 69.5,
+     "rank": 29464,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Bo Nix",
+      "Jaylen Warren",
+      "Rico Dowdle",
+      "Mason Rudolph",
+      "Evan Engram"
+     ],
+     "points": 49.94,
+     "prize": 0.0,
+     "proj": 78.8,
+     "rank": 30174,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Wil Lutz",
+      "Bo Nix",
+      "Rico Dowdle",
+      "Mason Rudolph",
+      "Pat Freiermuth"
+     ],
+     "points": 49.44,
+     "prize": 0.0,
+     "proj": 74.5,
+     "rank": 31356,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bo Nix (CPT)",
+      "Jonah Coleman",
+      "Tyler Badie",
+      "Jaylen Warren",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 48.57,
+     "prize": 0.0,
+     "proj": 77.8,
+     "rank": 33415,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bo Nix (CPT)",
+      "Wil Lutz",
+      "Broncos",
+      "Jonah Coleman",
+      "Jaylen Warren",
+      "Pat Bryant"
+     ],
+     "points": 45.69,
+     "prize": 0.0,
+     "proj": 74.7,
+     "rank": 40229,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bo Nix (CPT)",
+      "Wil Lutz",
+      "Jonah Coleman",
+      "Rico Dowdle",
+      "Courtland Sutton",
+      "Mason Rudolph"
+     ],
+     "points": 44.37,
+     "prize": 0.0,
+     "proj": 72.8,
+     "rank": 43352,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bo Nix (CPT)",
+      "Wil Lutz",
+      "Broncos",
+      "Jaylen Warren",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 42.27,
+     "prize": 0.0,
+     "proj": 71.1,
+     "rank": 48320,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Wil Lutz",
+      "Jonah Coleman",
+      "Bo Nix",
+      "Mason Rudolph",
+      "Evan Engram"
+     ],
+     "points": 41.74,
+     "prize": 0.0,
+     "proj": 75.6,
+     "rank": 49574,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Broncos",
+      "Bo Nix",
+      "Jaylen Warren",
+      "Courtland Sutton",
+      "Evan Engram"
+     ],
+     "points": 40.26,
+     "prize": 0.0,
+     "proj": 74.5,
+     "rank": 50276,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 50.72,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 130.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 78.98,
+   "best_rank": 2245,
+   "cashed": 5,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Jaylen Waddle",
+      "DK Metcalf",
+      "Mason Rudolph"
+     ],
+     "points": 78.98,
+     "prize": 40.0,
+     "proj": 61.5,
+     "rank": 2245,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Rico Dowdle",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 73.78,
+     "prize": 30.0,
+     "proj": 62.6,
+     "rank": 4799,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Bo Nix",
+      "Rico Dowdle",
+      "Jaylen Waddle"
+     ],
+     "points": 68.56,
+     "prize": 30.0,
+     "proj": 65.2,
+     "rank": 7360,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 47.47,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 160.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 61.24,
+   "best_rank": 12170,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Wil Lutz",
+      "Chris Boswell",
+      "Bo Nix",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 61.24,
+     "prize": 30.0,
+     "proj": 76.8,
+     "rank": 12170,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Broncos",
+      "Bo Nix",
+      "Rico Dowdle",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 60.64,
+     "prize": 30.0,
+     "proj": 78.8,
+     "rank": 12841,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Chris Boswell",
+      "Broncos",
+      "Bo Nix",
+      "Jaylen Warren",
+      "Mason Rudolph"
+     ],
+     "points": 58.54,
+     "prize": 0.0,
+     "proj": 81.0,
+     "rank": 15190,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 51.95,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 60.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 78.68,
+   "best_rank": 2393,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Jonah Coleman",
+      "Rico Dowdle",
+      "Mason Rudolph"
+     ],
+     "points": 78.68,
+     "prize": 40.0,
+     "proj": 70.8,
+     "rank": 2393,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Jonah Coleman",
+      "Bo Nix",
+      "Mason Rudolph"
+     ],
+     "points": 75.74,
+     "prize": 30.0,
+     "proj": 77.3,
+     "rank": 3836,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jonah Coleman (CPT)",
+      "Wil Lutz",
+      "Broncos",
+      "Bo Nix",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 57.24,
+     "prize": 0.0,
+     "proj": 78.1,
+     "rank": 16644,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 50.65,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 70.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 78.98,
+   "best_rank": 2245,
+   "cashed": 10,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Jaylen Waddle",
+      "DK Metcalf",
+      "Mason Rudolph"
+     ],
+     "points": 78.98,
+     "prize": 40.0,
+     "proj": 61.5,
+     "rank": 2245,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Rico Dowdle",
+      "Jaylen Waddle",
+      "Mason Rudolph"
+     ],
+     "points": 73.78,
+     "prize": 30.0,
+     "proj": 62.6,
+     "rank": 4799,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Jaylen Waddle",
+      "Germie Bernard",
+      "Mason Rudolph"
+     ],
+     "points": 73.18,
+     "prize": 30.0,
+     "proj": 60.6,
+     "rank": 5093,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 55.33,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 310.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 15.9,
+     "name": "Bo Nix",
+     "on_board": true,
+     "opt": 16.69,
+     "real": 9.68
+    },
+    {
+     "field": 10.8,
+     "name": "Mason Rudolph",
+     "on_board": true,
+     "opt": 6.04,
+     "real": 5.31
+    },
+    {
+     "field": 2.5,
+     "name": "Steelers",
+     "on_board": true,
+     "opt": 1.59,
+     "real": 1.15
+    },
+    {
+     "field": 2.0,
+     "name": "Chris Boswell",
+     "on_board": true,
+     "opt": 1.56,
+     "real": 0.81
+    },
+    {
+     "field": 2.0,
+     "name": "Wil Lutz",
+     "on_board": true,
+     "opt": 2.25,
+     "real": 0.86
+    },
+    {
+     "field": 0.7,
+     "name": "Tyler Badie",
+     "on_board": true,
+     "opt": 0.65,
+     "real": 0.17
+    },
+    {
+     "field": 2.0,
+     "name": "Pat Bryant",
+     "on_board": true,
+     "opt": 2.4,
+     "real": 1.54
+    },
+    {
+     "field": 0.5,
+     "name": "Marvin Mims Jr.",
+     "on_board": true,
+     "opt": 0.28,
+     "real": 0.12
+    },
+    {
+     "field": 0.7,
+     "name": "Darnell Washington",
+     "on_board": true,
+     "opt": 0.5,
+     "real": 0.34
+    },
+    {
+     "field": 2.4,
+     "name": "Rico Dowdle",
+     "on_board": true,
+     "opt": 5.99,
+     "real": 2.09
+    }
+   ],
+   "board_under": [
+    {
+     "field": 9.3,
+     "name": "Jaylen Warren",
+     "on_board": true,
+     "opt": 15.46,
+     "real": 18.68
+    },
+    {
+     "field": 36.5,
+     "name": "Jonah Coleman",
+     "on_board": true,
+     "opt": 30.59,
+     "real": 42.3
+    },
+    {
+     "field": 3.6,
+     "name": "Broncos",
+     "on_board": true,
+     "opt": 3.06,
+     "real": 5.26
+    },
+    {
+     "field": 3.6,
+     "name": "Jaylen Waddle",
+     "on_board": true,
+     "opt": 5.42,
+     "real": 4.44
+    },
+    {
+     "field": 1.1,
+     "name": "DK Metcalf",
+     "on_board": true,
+     "opt": 1.56,
+     "real": 1.82
+    },
+    {
+     "field": 1.2,
+     "name": "Courtland Sutton",
+     "on_board": true,
+     "opt": 2.02,
+     "real": 1.47
+    },
+    {
+     "field": 0.7,
+     "name": "Germie Bernard",
+     "on_board": true,
+     "opt": 0.74,
+     "real": 0.82
+    },
+    {
+     "field": 0.0,
+     "name": "Cody Schrader",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.01
+    }
+   ],
+   "field_mae": 0.94,
+   "opt_mae": 0.89,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 24.9,
+     "name": "Steelers",
+     "on_board": true,
+     "opt": 16.07,
+     "real": 15.78
+    },
+    {
+     "field": 55.1,
+     "name": "Jonah Coleman",
+     "on_board": true,
+     "opt": 41.96,
+     "real": 47.68
+    },
+    {
+     "field": 12.5,
+     "name": "Tyler Badie",
+     "on_board": true,
+     "opt": 12.07,
+     "real": 5.25
+    },
+    {
+     "field": 9.7,
+     "name": "Marvin Mims Jr.",
+     "on_board": true,
+     "opt": 8.4,
+     "real": 3.9
+    },
+    {
+     "field": 5.9,
+     "name": "Troy Franklin",
+     "on_board": true,
+     "opt": 3.06,
+     "real": 1.25
+    },
+    {
+     "field": 6.1,
+     "name": "Max Hurleman",
+     "on_board": true,
+     "opt": 2.67,
+     "real": 1.48
+    },
+    {
+     "field": 6.0,
+     "name": "Adam Trautman",
+     "on_board": true,
+     "opt": 3.33,
+     "real": 1.5
+    },
+    {
+     "field": 9.1,
+     "name": "Roman Wilson",
+     "on_board": true,
+     "opt": 7.52,
+     "real": 4.8
+    },
+    {
+     "field": 11.0,
+     "name": "Darnell Washington",
+     "on_board": true,
+     "opt": 9.32,
+     "real": 7.06
+    },
+    {
+     "field": 8.3,
+     "name": "Michael Pittman Jr.",
+     "on_board": true,
+     "opt": 8.76,
+     "real": 4.47
+    }
+   ],
+   "board_under": [
+    {
+     "field": 54.7,
+     "name": "Bo Nix",
+     "on_board": true,
+     "opt": 56.86,
+     "real": 68.14
+    },
+    {
+     "field": 45.2,
+     "name": "Jaylen Warren",
+     "on_board": true,
+     "opt": 40.37,
+     "real": 58.45
+    },
+    {
+     "field": 19.9,
+     "name": "Wil Lutz",
+     "on_board": true,
+     "opt": 32.87,
+     "real": 28.55
+    },
+    {
+     "field": 29.4,
+     "name": "Broncos",
+     "on_board": true,
+     "opt": 28.6,
+     "real": 36.15
+    },
+    {
+     "field": 15.1,
+     "name": "Evan Engram",
+     "on_board": true,
+     "opt": 15.64,
+     "real": 19.02
+    },
+    {
+     "field": 21.2,
+     "name": "Rico Dowdle",
+     "on_board": true,
+     "opt": 26.9,
+     "real": 24.37
+    },
+    {
+     "field": 16.7,
+     "name": "Pat Freiermuth",
+     "on_board": true,
+     "opt": 16.37,
+     "real": 19.79
+    },
+    {
+     "field": 25.8,
+     "name": "Jaylen Waddle",
+     "on_board": true,
+     "opt": 30.29,
+     "real": 28.75
+    },
+    {
+     "field": 20.2,
+     "name": "Chris Boswell",
+     "on_board": true,
+     "opt": 26.14,
+     "real": 21.76
+    },
+    {
+     "field": 12.1,
+     "name": "DK Metcalf",
+     "on_board": true,
+     "opt": 15.65,
+     "real": 13.6
+    }
+   ],
+   "field_mae": 3.09,
+   "opt_mae": 2.56,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 59.48,
+  "first": 99.78,
+  "first_prize": 250000.0,
+  "median": 50.36,
+  "places_paid": 12400,
+  "top_1pct": 85.240005,
+  "winner": {
+   "lineup": [
+    "Steelers (CPT)",
+    "Jonah Coleman",
+    "Jaylen Waddle",
+    "DK Metcalf",
+    "Mason Rudolph",
+    "Chris Boswell"
+   ],
+   "points": 99.78
+  }
+ },
+ "starts_mt": "Fri Nov 27, 1:00 PM MT",
+ "starts_utc": "2026-11-27T20:00:00.0000000Z",
+ "version": 1
+}

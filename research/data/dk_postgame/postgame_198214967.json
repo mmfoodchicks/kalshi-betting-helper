@@ -1,0 +1,1361 @@
+{
+ "best": {
+  "captain": {
+   "name": "Michael Mayer",
+   "points": 27.45,
+   "team": "LV"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 47058,
+   "prize": 175000.0,
+   "rank": 1,
+   "tied": {
+    "from": 1,
+    "to_at_least": 2
+   },
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "Jerry Jeudy",
+    "points": 18.0,
+    "team": "CLE"
+   },
+   {
+    "name": "Deshaun Watson",
+    "points": 17.4,
+    "team": "CLE"
+   },
+   {
+    "name": "Ashton Jeanty",
+    "points": 13.8,
+    "team": "LV"
+   },
+   {
+    "name": "Matt Gay",
+    "points": 13.0,
+    "team": "LV"
+   },
+   {
+    "name": "Fernando Mendoza",
+    "points": 11.96,
+    "team": "LV"
+   }
+  ],
+  "points": 101.61,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 44800,
+  "unknown": 1
+ },
+ "board": {
+  "built_ts": 1795999631,
+  "draft_group_id": 157086,
+  "mins_before_lock": 33,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 198214967,
+ "duplication": {
+  "board_pair_collision": 0.0001836071596575328,
+  "distinct_lineups": 9641,
+  "entries": 46997,
+  "max_copies": 683,
+  "most_copied": {
+   "copies": 683,
+   "lineup": [
+    "Quinshon Judkins (CPT)",
+    "Ashton Jeanty",
+    "Browns",
+    "Deshaun Watson",
+    "Harold Fannin Jr.",
+    "Michael Mayer"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 683,
+    "expected_copies": 55.0,
+    "lineup": [
+     "Quinshon Judkins (CPT)",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Michael Mayer"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 284,
+    "expected_copies": 26.9,
+    "lineup": [
+     "Harold Fannin Jr. (CPT)",
+     "Andre Szmyt",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Quinshon Judkins"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 221,
+    "expected_copies": 42.0,
+    "lineup": [
+     "Quinshon Judkins (CPT)",
+     "Andre Szmyt",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "KC Concepcion Jr."
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 218,
+    "expected_copies": 42.0,
+    "lineup": [
+     "Deshaun Watson (CPT)",
+     "Ashton Jeanty",
+     "Harold Fannin Jr.",
+     "Jerry Jeudy",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 158,
+    "expected_copies": 57.5,
+    "lineup": [
+     "Deshaun Watson (CPT)",
+     "Ashton Jeanty",
+     "Browns",
+     "Harold Fannin Jr.",
+     "Jerry Jeudy",
+     "Quinshon Judkins"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 142,
+    "expected_copies": 19.6,
+    "lineup": [
+     "Deshaun Watson (CPT)",
+     "Browns",
+     "Harold Fannin Jr.",
+     "KC Concepcion Jr.",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 141,
+    "expected_copies": 19.6,
+    "lineup": [
+     "Harold Fannin Jr. (CPT)",
+     "Ashton Jeanty",
+     "Deshaun Watson",
+     "Matt Gay",
+     "Michael Mayer",
+     "Quinshon Judkins"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 127,
+    "expected_copies": 55.0,
+    "lineup": [
+     "Quinshon Judkins (CPT)",
+     "Ashton Jeanty",
+     "Browns",
+     "Deshaun Watson",
+     "Harold Fannin Jr.",
+     "Matt Gay"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.0008672998330635943,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.075,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 683,
+     "expected_copies": 54.92,
+     "field_rank": 9,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Ashton Jeanty",
+      "Browns",
+      "Deshaun Watson",
+      "Harold Fannin Jr.",
+      "Michael Mayer"
+     ]
+    },
+    {
+     "copies": 284,
+     "expected_copies": 26.83,
+     "field_rank": 104,
+     "lineup": [
+      "Harold Fannin Jr. (CPT)",
+      "Andre Szmyt",
+      "Ashton Jeanty",
+      "Browns",
+      "Deshaun Watson",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 221,
+     "expected_copies": 41.98,
+     "field_rank": 27,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Andre Szmyt",
+      "Ashton Jeanty",
+      "Browns",
+      "Deshaun Watson",
+      "KC Concepcion Jr."
+     ]
+    },
+    {
+     "copies": 218,
+     "expected_copies": 41.98,
+     "field_rank": 22,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Ashton Jeanty",
+      "Harold Fannin Jr.",
+      "Jerry Jeudy",
+      "Michael Mayer",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 204,
+     "expected_copies": 26.83,
+     "field_rank": 106,
+     "lineup": [
+      "Harold Fannin Jr. (CPT)",
+      "Ashton Jeanty",
+      "Browns",
+      "Deshaun Watson",
+      "Michael Mayer",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 175,
+     "expected_copies": 4.89,
+     "field_rank": 1847,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Ashton Jeanty",
+      "Harold Fannin Jr.",
+      "Jack Bech",
+      "Jerry Jeudy",
+      "KC Concepcion Jr."
+     ]
+    },
+    {
+     "copies": 170,
+     "expected_copies": 2.29,
+     "field_rank": 4394,
+     "lineup": [
+      "Harold Fannin Jr. (CPT)",
+      "Ashton Jeanty",
+      "Deshaun Watson",
+      "Jack Bech",
+      "KC Concepcion Jr.",
+      "Michael Mayer"
+     ]
+    },
+    {
+     "copies": 169,
+     "expected_copies": 16.4,
+     "field_rank": 306,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Ashton Jeanty",
+      "Deshaun Watson",
+      "Harold Fannin Jr.",
+      "Jack Bech",
+      "Jerry Jeudy"
+     ]
+    },
+    {
+     "copies": 168,
+     "expected_copies": 26.83,
+     "field_rank": 101,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Ashton Jeanty",
+      "Browns",
+      "Deshaun Watson",
+      "Jack Bech",
+      "KC Concepcion Jr."
+     ]
+    },
+    {
+     "copies": 167,
+     "expected_copies": 14.99,
+     "field_rank": 356,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Deshaun Watson",
+      "Harold Fannin Jr.",
+      "Jack Bech",
+      "Jerry Jeudy",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 158,
+     "expected_copies": 57.44,
+     "field_rank": 6,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Ashton Jeanty",
+      "Browns",
+      "Harold Fannin Jr.",
+      "Jerry Jeudy",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 148,
+     "expected_copies": 6.4,
+     "field_rank": 1347,
+     "lineup": [
+      "Jack Bech (CPT)",
+      "Ashton Jeanty",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Jerry Jeudy",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 142,
+     "expected_copies": 19.61,
+     "field_rank": 200,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Browns",
+      "Harold Fannin Jr.",
+      "KC Concepcion Jr.",
+      "Michael Mayer",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 141,
+     "expected_copies": 19.61,
+     "field_rank": 226,
+     "lineup": [
+      "Harold Fannin Jr. (CPT)",
+      "Ashton Jeanty",
+      "Deshaun Watson",
+      "Matt Gay",
+      "Michael Mayer",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 141,
+     "expected_copies": 2.86,
+     "field_rank": 3556,
+     "lineup": [
+      "Jack Bech (CPT)",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Harold Fannin Jr.",
+      "Michael Mayer",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 132,
+     "expected_copies": 8.01,
+     "field_rank": 995,
+     "lineup": [
+      "Harold Fannin Jr. (CPT)",
+      "Ashton Jeanty",
+      "Deshaun Watson",
+      "Jack Bech",
+      "Jerry Jeudy",
+      "Quinshon Judkins"
+     ]
+    },
+    {
+     "copies": 127,
+     "expected_copies": 54.92,
+     "field_rank": 8,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Ashton Jeanty",
+      "Browns",
+      "Deshaun Watson",
+      "Harold Fannin Jr.",
+      "Matt Gay"
+     ]
+    },
+    {
+     "copies": 124,
+     "expected_copies": 1.53,
+     "field_rank": 6179,
+     "lineup": [
+      "Jack Bech (CPT)",
+      "Ashton Jeanty",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Harold Fannin Jr.",
+      "Jerry Jeudy"
+     ]
+    },
+    {
+     "copies": 123,
+     "expected_copies": 7.66,
+     "field_rank": 1073,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Browns",
+      "Deshaun Watson",
+      "Harold Fannin Jr.",
+      "Jack Bech",
+      "KC Concepcion Jr."
+     ]
+    },
+    {
+     "copies": 121,
+     "expected_copies": 1.83,
+     "field_rank": 5446,
+     "lineup": [
+      "Jack Bech (CPT)",
+      "Ashton Jeanty",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "KC Concepcion Jr.",
+      "Michael Mayer"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 9.59
+ },
+ "entries": 47058,
+ "entry_fee": 25.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 88.1,
+   "best_rank": 2776,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Andre Szmyt",
+      "Ashton Jeanty",
+      "Harold Fannin Jr.",
+      "KC Concepcion Jr.",
+      "Jerry Jeudy"
+     ],
+     "points": 88.1,
+     "prize": 50.0,
+     "proj": 72.5,
+     "rank": 2776,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Harold Fannin Jr. (CPT)",
+      "Matt Gay",
+      "Deshaun Watson",
+      "Ashton Jeanty",
+      "Quinshon Judkins",
+      "Michael Mayer"
+     ],
+     "points": 87.45,
+     "prize": 40.0,
+     "proj": 74.5,
+     "rank": 3146,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Fernando Mendoza (CPT)",
+      "Matt Gay",
+      "Deshaun Watson",
+      "Ashton Jeanty",
+      "Tre Tucker",
+      "Michael Mayer"
+     ],
+     "points": 83.84,
+     "prize": 40.0,
+     "proj": 72.1,
+     "rank": 5415,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "KC Concepcion Jr."
+     ],
+     "points": 83.36,
+     "prize": 40.0,
+     "proj": 72.1,
+     "rank": 5968,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Andre Szmyt",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Dylan Sampson",
+      "Michael Mayer"
+     ],
+     "points": 82.46,
+     "prize": 40.0,
+     "proj": 73.0,
+     "rank": 7005,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Browns",
+      "Quinshon Judkins",
+      "Harold Fannin Jr.",
+      "KC Concepcion Jr.",
+      "Michael Mayer"
+     ],
+     "points": 82.2,
+     "prize": 40.0,
+     "proj": 74.5,
+     "rank": 7304,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Fernando Mendoza",
+      "Ashton Jeanty",
+      "Dylan Sampson",
+      "Jerry Jeudy",
+      "Tre Tucker"
+     ],
+     "points": 79.36,
+     "prize": 0.0,
+     "proj": 74.8,
+     "rank": 10756,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Fernando Mendoza",
+      "Dylan Sampson",
+      "Harold Fannin Jr.",
+      "Jerry Jeudy",
+      "Tre Tucker"
+     ],
+     "points": 76.46,
+     "prize": 0.0,
+     "proj": 72.0,
+     "rank": 15144,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Fernando Mendoza",
+      "Dylan Sampson",
+      "Harold Fannin Jr.",
+      "Jack Bech",
+      "Michael Mayer"
+     ],
+     "points": 74.66,
+     "prize": 0.0,
+     "proj": 70.5,
+     "rank": 17867,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Andre Szmyt",
+      "Browns",
+      "Ashton Jeanty",
+      "Dylan Sampson",
+      "Harold Fannin Jr."
+     ],
+     "points": 71.9,
+     "prize": 0.0,
+     "proj": 73.4,
+     "rank": 20499,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Raiders",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Mike Washington Jr.",
+      "Harold Fannin Jr."
+     ],
+     "points": 71.86,
+     "prize": 0.0,
+     "proj": 71.2,
+     "rank": 20513,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Harold Fannin Jr. (CPT)",
+      "Andre Szmyt",
+      "Browns",
+      "Deshaun Watson",
+      "Ashton Jeanty",
+      "Quinshon Judkins"
+     ],
+     "points": 71.15,
+     "prize": 0.0,
+     "proj": 75.2,
+     "rank": 20776,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Andre Szmyt",
+      "Browns",
+      "Deshaun Watson",
+      "Ashton Jeanty",
+      "KC Concepcion Jr."
+     ],
+     "points": 70.4,
+     "prize": 0.0,
+     "proj": 76.2,
+     "rank": 21053,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Dylan Sampson",
+      "Tre Tucker",
+      "Michael Mayer"
+     ],
+     "points": 70.06,
+     "prize": 0.0,
+     "proj": 75.1,
+     "rank": 21178,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "KC Concepcion Jr. (CPT)",
+      "Browns",
+      "Deshaun Watson",
+      "Ashton Jeanty",
+      "Quinshon Judkins",
+      "Dylan Sampson"
+     ],
+     "points": 69.85,
+     "prize": 0.0,
+     "proj": 76.2,
+     "rank": 21256,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Fernando Mendoza",
+      "Ashton Jeanty",
+      "KC Concepcion Jr.",
+      "Jack Bech",
+      "Michael Mayer"
+     ],
+     "points": 69.56,
+     "prize": 0.0,
+     "proj": 70.8,
+     "rank": 21363,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Andre Szmyt",
+      "Browns",
+      "Deshaun Watson",
+      "Ashton Jeanty",
+      "Dylan Sampson"
+     ],
+     "points": 65.2,
+     "prize": 0.0,
+     "proj": 75.5,
+     "rank": 22974,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "KC Concepcion Jr. (CPT)",
+      "Andre Szmyt",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Dylan Sampson",
+      "Tre Tucker"
+     ],
+     "points": 63.81,
+     "prize": 0.0,
+     "proj": 69.3,
+     "rank": 23487,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Andre Szmyt",
+      "Matt Gay",
+      "Fernando Mendoza",
+      "Ashton Jeanty",
+      "Tre Tucker"
+     ],
+     "points": 63.06,
+     "prize": 0.0,
+     "proj": 70.7,
+     "rank": 23764,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Quinshon Judkins (CPT)",
+      "Andre Szmyt",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "Harold Fannin Jr.",
+      "Jalen Nailor"
+     ],
+     "points": 61.16,
+     "prize": 0.0,
+     "proj": 72.1,
+     "rank": 24466,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 71.88,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 250.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 84.26,
+   "best_rank": 4966,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Fernando Mendoza",
+      "KC Concepcion Jr.",
+      "Michael Mayer"
+     ],
+     "points": 84.26,
+     "prize": 40.0,
+     "proj": 63.5,
+     "rank": 4966,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Fernando Mendoza",
+      "Harold Fannin Jr.",
+      "Michael Mayer"
+     ],
+     "points": 83.86,
+     "prize": 40.0,
+     "proj": 64.0,
+     "rank": 5392,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Fernando Mendoza",
+      "Quinshon Judkins",
+      "Michael Mayer"
+     ],
+     "points": 81.56,
+     "prize": 40.0,
+     "proj": 67.2,
+     "rank": 8041,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 67.36,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 120.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 95.7,
+   "best_rank": 500,
+   "cashed": 5,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Ashton Jeanty",
+      "Quinshon Judkins",
+      "Harold Fannin Jr.",
+      "Jerry Jeudy",
+      "Michael Mayer"
+     ],
+     "points": 95.7,
+     "prize": 75.0,
+     "proj": 76.2,
+     "rank": 500,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Matt Gay",
+      "Ashton Jeanty",
+      "Quinshon Judkins",
+      "Harold Fannin Jr.",
+      "Jerry Jeudy"
+     ],
+     "points": 90.4,
+     "prize": 50.0,
+     "proj": 76.2,
+     "rank": 1749,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Andre Szmyt",
+      "Ashton Jeanty",
+      "Quinshon Judkins",
+      "KC Concepcion Jr.",
+      "Jerry Jeudy"
+     ],
+     "points": 85.8,
+     "prize": 40.0,
+     "proj": 75.7,
+     "rank": 4087,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 75.95,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 245.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 88.1,
+   "best_rank": 2776,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Andre Szmyt",
+      "Ashton Jeanty",
+      "Harold Fannin Jr.",
+      "KC Concepcion Jr.",
+      "Jerry Jeudy"
+     ],
+     "points": 88.1,
+     "prize": 50.0,
+     "proj": 72.5,
+     "rank": 2776,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Deshaun Watson (CPT)",
+      "Matt Gay",
+      "Fernando Mendoza",
+      "Harold Fannin Jr.",
+      "Tre Tucker",
+      "Michael Mayer"
+     ],
+     "points": 83.66,
+     "prize": 40.0,
+     "proj": 71.2,
+     "rank": 5622,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Deshaun Watson",
+      "Fernando Mendoza",
+      "KC Concepcion Jr."
+     ],
+     "points": 83.36,
+     "prize": 40.0,
+     "proj": 72.1,
+     "rank": 5968,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 71.88,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 130.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 90.96,
+   "best_rank": 1599,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Fernando Mendoza",
+      "Jerry Jeudy",
+      "Michael Mayer"
+     ],
+     "points": 90.96,
+     "prize": 50.0,
+     "proj": 59.9,
+     "rank": 1599,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Fernando Mendoza",
+      "KC Concepcion Jr.",
+      "Michael Mayer"
+     ],
+     "points": 84.26,
+     "prize": 40.0,
+     "proj": 63.5,
+     "rank": 4966,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Ashton Jeanty (CPT)",
+      "Matt Gay",
+      "Raiders",
+      "Fernando Mendoza",
+      "Harold Fannin Jr.",
+      "Michael Mayer"
+     ],
+     "points": 83.86,
+     "prize": 40.0,
+     "proj": 64.0,
+     "rank": 5392,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 68.7,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 130.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 28.6,
+     "name": "Deshaun Watson",
+     "on_board": true,
+     "opt": 19.04,
+     "real": 15.69
+    },
+    {
+     "field": 4.9,
+     "name": "Dylan Sampson",
+     "on_board": true,
+     "opt": 7.47,
+     "real": 2.61
+    },
+    {
+     "field": 2.3,
+     "name": "Matt Gay",
+     "on_board": true,
+     "opt": 1.72,
+     "real": 0.44
+    },
+    {
+     "field": 2.0,
+     "name": "Andre Szmyt",
+     "on_board": true,
+     "opt": 1.86,
+     "real": 0.89
+    },
+    {
+     "field": 1.0,
+     "name": "Mike Washington Jr.",
+     "on_board": true,
+     "opt": 2.02,
+     "real": 0.54
+    },
+    {
+     "field": 6.2,
+     "name": "Fernando Mendoza",
+     "on_board": true,
+     "opt": 5.42,
+     "real": 5.79
+    },
+    {
+     "field": 18.5,
+     "name": "Quinshon Judkins",
+     "on_board": true,
+     "opt": 18.57,
+     "real": 18.11
+    },
+    {
+     "field": 3.3,
+     "name": "Tre Tucker",
+     "on_board": true,
+     "opt": 4.81,
+     "real": 2.96
+    },
+    {
+     "field": 0.1,
+     "name": "Blake Whiteheart",
+     "on_board": true,
+     "opt": 0.04,
+     "real": 0.0
+    },
+    {
+     "field": 0.4,
+     "name": "Jalen Nailor",
+     "on_board": true,
+     "opt": 0.53,
+     "real": 0.31
+    }
+   ],
+   "board_under": [
+    {
+     "field": 4.7,
+     "name": "Harold Fannin Jr.",
+     "on_board": true,
+     "opt": 8.26,
+     "real": 11.71
+    },
+    {
+     "field": 4.0,
+     "name": "KC Concepcion Jr.",
+     "on_board": true,
+     "opt": 7.03,
+     "real": 9.12
+    },
+    {
+     "field": 1.1,
+     "name": "Jack Bech",
+     "on_board": true,
+     "opt": 1.78,
+     "real": 4.54
+    },
+    {
+     "field": 14.7,
+     "name": "Ashton Jeanty",
+     "on_board": true,
+     "opt": 12.7,
+     "real": 16.55
+    },
+    {
+     "field": 0.9,
+     "name": "Raiders",
+     "on_board": true,
+     "opt": 1.91,
+     "real": 1.75
+    },
+    {
+     "field": 3.5,
+     "name": "Browns",
+     "on_board": true,
+     "opt": 2.09,
+     "real": 4.2
+    },
+    {
+     "field": 2.2,
+     "name": "Michael Mayer",
+     "on_board": true,
+     "opt": 2.27,
+     "real": 2.76
+    },
+    {
+     "field": 1.4,
+     "name": "Jerry Jeudy",
+     "on_board": true,
+     "opt": 2.12,
+     "real": 1.74
+    },
+    {
+     "field": 0.0,
+     "name": "Malachi Corley",
+     "on_board": true,
+     "opt": 0.02,
+     "real": 0.05
+    },
+    {
+     "field": 0.0,
+     "name": "Brock Bowers",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.04
+    }
+   ],
+   "field_mae": 1.01,
+   "opt_mae": 0.77,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 55.2,
+     "name": "Quinshon Judkins",
+     "on_board": true,
+     "opt": 35.73,
+     "real": 42.48
+    },
+    {
+     "field": 32.0,
+     "name": "Dylan Sampson",
+     "on_board": true,
+     "opt": 30.16,
+     "real": 20.23
+    },
+    {
+     "field": 27.2,
+     "name": "Tre Tucker",
+     "on_board": true,
+     "opt": 26.77,
+     "real": 19.95
+    },
+    {
+     "field": 13.9,
+     "name": "Mike Washington Jr.",
+     "on_board": true,
+     "opt": 14.83,
+     "real": 7.03
+    },
+    {
+     "field": 21.8,
+     "name": "Matt Gay",
+     "on_board": true,
+     "opt": 26.36,
+     "real": 15.8
+    },
+    {
+     "field": 5.4,
+     "name": "Isaiah Bond",
+     "on_board": true,
+     "opt": 5.17,
+     "real": 1.64
+    },
+    {
+     "field": 4.2,
+     "name": "Raheim Sanders",
+     "on_board": true,
+     "opt": 4.22,
+     "real": 0.46
+    },
+    {
+     "field": 3.2,
+     "name": "Blake Whiteheart",
+     "on_board": true,
+     "opt": 2.85,
+     "real": 0.48
+    },
+    {
+     "field": 2.8,
+     "name": "Connor Heyward",
+     "on_board": true,
+     "opt": 0.63,
+     "real": 0.16
+    },
+    {
+     "field": 9.2,
+     "name": "Jalen Nailor",
+     "on_board": true,
+     "opt": 10.4,
+     "real": 6.93
+    }
+   ],
+   "board_under": [
+    {
+     "field": 29.2,
+     "name": "Harold Fannin Jr.",
+     "on_board": true,
+     "opt": 33.3,
+     "real": 45.1
+    },
+    {
+     "field": 13.2,
+     "name": "Jack Bech",
+     "on_board": true,
+     "opt": 16.61,
+     "real": 24.16
+    },
+    {
+     "field": 26.4,
+     "name": "KC Concepcion Jr.",
+     "on_board": true,
+     "opt": 31.57,
+     "real": 36.61
+    },
+    {
+     "field": 35.1,
+     "name": "Fernando Mendoza",
+     "on_board": true,
+     "opt": 41.97,
+     "real": 42.52
+    },
+    {
+     "field": 21.0,
+     "name": "Michael Mayer",
+     "on_board": true,
+     "opt": 23.29,
+     "real": 26.54
+    },
+    {
+     "field": 58.2,
+     "name": "Deshaun Watson",
+     "on_board": true,
+     "opt": 57.57,
+     "real": 63.43
+    },
+    {
+     "field": 19.8,
+     "name": "Andre Szmyt",
+     "on_board": true,
+     "opt": 30.52,
+     "real": 22.46
+    },
+    {
+     "field": 14.4,
+     "name": "Raiders",
+     "on_board": true,
+     "opt": 16.97,
+     "real": 16.2
+    },
+    {
+     "field": 53.3,
+     "name": "Ashton Jeanty",
+     "on_board": true,
+     "opt": 43.07,
+     "real": 54.34
+    },
+    {
+     "field": 17.9,
+     "name": "Jerry Jeudy",
+     "on_board": true,
+     "opt": 19.69,
+     "real": 18.68
+    }
+   ],
+   "field_mae": 3.15,
+   "opt_mae": 2.93,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 80.0,
+  "first": 101.61,
+  "first_prize": 250000.0,
+  "median": 71.15,
+  "places_paid": 9854,
+  "top_1pct": 95.700005,
+  "winner": {
+   "lineup": [
+    "Michael Mayer (CPT)",
+    "Deshaun Watson",
+    "Fernando Mendoza",
+    "Ashton Jeanty",
+    "Matt Gay",
+    "Jerry Jeudy"
+   ],
+   "points": 101.61
+  }
+ },
+ "starts_mt": "Sun Nov 29, 6:20 PM MT",
+ "starts_utc": "2026-11-30T01:20:00.0000000Z",
+ "version": 1
+}

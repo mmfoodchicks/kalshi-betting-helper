@@ -1,0 +1,1241 @@
+{
+ "best": {
+  "captain": {
+   "name": "Antonio Williams",
+   "points": 36.3,
+   "team": "WAS"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 70588,
+   "prize": 300000.0,
+   "rank": 1,
+   "top_pct": 0.001
+  },
+  "flex": [
+   {
+    "name": "Joe Burrow",
+    "points": 22.9,
+    "team": "CIN"
+   },
+   {
+    "name": "Drew Stevens",
+    "points": 18.0,
+    "team": "WAS"
+   },
+   {
+    "name": "Jayden Daniels",
+    "points": 17.06,
+    "team": "WAS"
+   },
+   {
+    "name": "Jacory Croskey-Merritt",
+    "points": 15.7,
+    "team": "WAS"
+   },
+   {
+    "name": "Samaje Perine",
+    "points": 13.7,
+    "team": "CIN"
+   }
+  ],
+  "points": 123.66,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 46400,
+  "unknown": 18
+ },
+ "board": {
+  "built_ts": 1795482322,
+  "draft_group_id": 156793,
+  "mins_before_lock": 10,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 198005475,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 12351,
+  "entries": 70488,
+  "max_copies": 760,
+  "on_board": [],
+  "pair_collision": 0.0009060443160332167,
+  "real_builds_listed": 0,
+  "served_field": {
+   "geomean_expected_over_real": 0.128,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 760,
+     "expected_copies": 89.84,
+     "field_rank": 7,
+     "lineup": [
+      "Chig Okonkwo (CPT)",
+      "Ja'Marr Chase",
+      "Jack Endries",
+      "Jayden Daniels",
+      "Joe Burrow",
+      "Tee Higgins"
+     ]
+    },
+    {
+     "copies": 516,
+     "expected_copies": 82.09,
+     "field_rank": 9,
+     "lineup": [
+      "Chig Okonkwo (CPT)",
+      "Chase Brown",
+      "Drew Sample",
+      "Ja'Marr Chase",
+      "Jayden Daniels",
+      "Joe Burrow"
+     ]
+    },
+    {
+     "copies": 501,
+     "expected_copies": 34.35,
+     "field_rank": 108,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Chig Okonkwo",
+      "Dohnte Meyers",
+      "Ja'Marr Chase",
+      "Joe Burrow",
+      "Treylon Burks"
+     ]
+    },
+    {
+     "copies": 373,
+     "expected_copies": 52.31,
+     "field_rank": 35,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Chig Okonkwo",
+      "Dohnte Meyers",
+      "Ja'Marr Chase",
+      "Joe Burrow",
+      "Mike Gesicki"
+     ]
+    },
+    {
+     "copies": 350,
+     "expected_copies": 29.56,
+     "field_rank": 158,
+     "lineup": [
+      "Chig Okonkwo (CPT)",
+      "Antonio Williams",
+      "Ja'Marr Chase",
+      "Jayden Daniels",
+      "Joe Burrow",
+      "Mike Gesicki"
+     ]
+    },
+    {
+     "copies": 287,
+     "expected_copies": 45.02,
+     "field_rank": 51,
+     "lineup": [
+      "Ja'Marr Chase (CPT)",
+      "Chig Okonkwo",
+      "Drew Sample",
+      "Jacory Croskey-Merritt",
+      "Jayden Daniels",
+      "Joe Burrow"
+     ]
+    },
+    {
+     "copies": 285,
+     "expected_copies": 37.59,
+     "field_rank": 86,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Chig Okonkwo",
+      "Joe Burrow",
+      "Mike Gesicki",
+      "Tee Higgins",
+      "Treylon Burks"
+     ]
+    },
+    {
+     "copies": 285,
+     "expected_copies": 140.98,
+     "field_rank": 1,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Chig Okonkwo",
+      "Drew Sample",
+      "Evan McPherson",
+      "Ja'Marr Chase",
+      "Jayden Daniels"
+     ]
+    },
+    {
+     "copies": 283,
+     "expected_copies": 11.3,
+     "field_rank": 901,
+     "lineup": [
+      "Ja'Marr Chase (CPT)",
+      "Chase Brown",
+      "Chig Okonkwo",
+      "Dohnte Meyers",
+      "Joe Burrow",
+      "Mike Gesicki"
+     ]
+    },
+    {
+     "copies": 279,
+     "expected_copies": 27.02,
+     "field_rank": 195,
+     "lineup": [
+      "Stefon Diggs (CPT)",
+      "Chig Okonkwo",
+      "Ja'Marr Chase",
+      "Jack Endries",
+      "Jayden Daniels",
+      "Joe Burrow"
+     ]
+    },
+    {
+     "copies": 273,
+     "expected_copies": 70.65,
+     "field_rank": 15,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Chig Okonkwo",
+      "Drew Sample",
+      "Evan McPherson",
+      "Ja'Marr Chase",
+      "Tee Higgins"
+     ]
+    },
+    {
+     "copies": 273,
+     "expected_copies": 72.8,
+     "field_rank": 12,
+     "lineup": [
+      "Ja'Marr Chase (CPT)",
+      "Chig Okonkwo",
+      "Drew Sample",
+      "Evan McPherson",
+      "Jayden Daniels",
+      "Joe Burrow"
+     ]
+    },
+    {
+     "copies": 272,
+     "expected_copies": 32.84,
+     "field_rank": 119,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Chig Okonkwo",
+      "Jayden Daniels",
+      "Joe Burrow",
+      "Mike Gesicki",
+      "Samaje Perine"
+     ]
+    },
+    {
+     "copies": 267,
+     "expected_copies": 21.89,
+     "field_rank": 295,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Chase Brown",
+      "Chig Okonkwo",
+      "Dohnte Meyers",
+      "Ja'Marr Chase",
+      "Mike Gesicki"
+     ]
+    },
+    {
+     "copies": 261,
+     "expected_copies": 66.53,
+     "field_rank": 17,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Bengals",
+      "Chig Okonkwo",
+      "Dohnte Meyers",
+      "Ja'Marr Chase",
+      "Jayden Daniels"
+     ]
+    },
+    {
+     "copies": 244,
+     "expected_copies": 47.81,
+     "field_rank": 47,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Antonio Williams",
+      "Chig Okonkwo",
+      "Drew Sample",
+      "Ja'Marr Chase",
+      "Joe Burrow"
+     ]
+    },
+    {
+     "copies": 243,
+     "expected_copies": 29.56,
+     "field_rank": 156,
+     "lineup": [
+      "Chig Okonkwo (CPT)",
+      "Ben Sinnott",
+      "Chase Brown",
+      "Ja'Marr Chase",
+      "Jayden Daniels",
+      "Joe Burrow"
+     ]
+    },
+    {
+     "copies": 239,
+     "expected_copies": 22.9,
+     "field_rank": 263,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Chig Okonkwo",
+      "Jack Endries",
+      "Jayden Daniels",
+      "Joe Burrow",
+      "Stefon Diggs"
+     ]
+    },
+    {
+     "copies": 233,
+     "expected_copies": 22.56,
+     "field_rank": 276,
+     "lineup": [
+      "Ja'Marr Chase (CPT)",
+      "Antonio Williams",
+      "Chig Okonkwo",
+      "Jack Endries",
+      "Jayden Daniels",
+      "Joe Burrow"
+     ]
+    },
+    {
+     "copies": 222,
+     "expected_copies": 13.74,
+     "field_rank": 658,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Chig Okonkwo",
+      "Drew Sample",
+      "Ja'Marr Chase",
+      "Jacory Croskey-Merritt",
+      "Joe Burrow"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 8.23
+ },
+ "entries": 70588,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 104.49,
+   "best_rank": 824,
+   "cashed": 9,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Joe Burrow",
+      "Stefon Diggs",
+      "Antonio Williams",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 104.49,
+     "prize": 60.0,
+     "proj": 98.5,
+     "rank": 824,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Drew Stevens",
+      "Tee Higgins",
+      "Joe Burrow",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 103.09,
+     "prize": 60.0,
+     "proj": 103.3,
+     "rank": 1189,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Drew Stevens",
+      "Tee Higgins",
+      "Chase Brown",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 97.55,
+     "prize": 40.0,
+     "proj": 100.3,
+     "rank": 3683,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Joe Burrow",
+      "Jayden Daniels",
+      "Samaje Perine",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 95.41,
+     "prize": 40.0,
+     "proj": 102.2,
+     "rank": 4771,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Chase Brown (CPT)",
+      "Evan McPherson",
+      "Drew Stevens",
+      "Joe Burrow",
+      "Jayden Daniels",
+      "Samaje Perine"
+     ],
+     "points": 94.56,
+     "prize": 40.0,
+     "proj": 96.0,
+     "rank": 5421,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Evan McPherson",
+      "Jayden Daniels",
+      "Chase Brown",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 93.31,
+     "prize": 40.0,
+     "proj": 104.2,
+     "rank": 6737,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Evan McPherson",
+      "Tee Higgins",
+      "Samaje Perine",
+      "Stefon Diggs",
+      "Mike Gesicki"
+     ],
+     "points": 91.55,
+     "prize": 30.0,
+     "proj": 97.2,
+     "rank": 8589,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Tee Higgins",
+      "Joe Burrow",
+      "Samaje Perine",
+      "Treylon Burks",
+      "Chig Okonkwo"
+     ],
+     "points": 90.09,
+     "prize": 30.0,
+     "proj": 102.0,
+     "rank": 10180,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Drew Stevens",
+      "Commanders",
+      "Ja'Marr Chase",
+      "Joe Burrow",
+      "Chig Okonkwo"
+     ],
+     "points": 89.19,
+     "prize": 30.0,
+     "proj": 103.0,
+     "rank": 11534,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Evan McPherson",
+      "Dohnte Meyers",
+      "Joe Burrow",
+      "Jayden Daniels",
+      "Chig Okonkwo"
+     ],
+     "points": 80.21,
+     "prize": 0.0,
+     "proj": 100.1,
+     "rank": 27907,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Ja'Marr Chase (CPT)",
+      "Evan McPherson",
+      "Drew Stevens",
+      "Joe Burrow",
+      "Samaje Perine",
+      "Rachaad White"
+     ],
+     "points": 76.75,
+     "prize": 0.0,
+     "proj": 93.6,
+     "rank": 36074,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Chase Brown (CPT)",
+      "Joe Burrow",
+      "Jayden Daniels",
+      "Rachaad White",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 76.16,
+     "prize": 0.0,
+     "proj": 98.2,
+     "rank": 37467,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Ja'Marr Chase",
+      "Dohnte Meyers",
+      "Chase Brown",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 75.55,
+     "prize": 0.0,
+     "proj": 100.8,
+     "rank": 38906,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Evan McPherson",
+      "Bengals",
+      "Joe Burrow",
+      "Chase Brown",
+      "Chig Okonkwo"
+     ],
+     "points": 73.55,
+     "prize": 0.0,
+     "proj": 96.2,
+     "rank": 43627,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Ja'Marr Chase",
+      "Dohnte Meyers",
+      "Joe Burrow",
+      "Treylon Burks",
+      "Chig Okonkwo"
+     ],
+     "points": 73.39,
+     "prize": 0.0,
+     "proj": 102.4,
+     "rank": 44005,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Ja'Marr Chase (CPT)",
+      "Bengals",
+      "Joe Burrow",
+      "Samaje Perine",
+      "Stefon Diggs",
+      "Mike Gesicki"
+     ],
+     "points": 72.95,
+     "prize": 0.0,
+     "proj": 95.6,
+     "rank": 45043,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Chase Brown (CPT)",
+      "Bengals",
+      "Ja'Marr Chase",
+      "Joe Burrow",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 71.2,
+     "prize": 0.0,
+     "proj": 96.4,
+     "rank": 49174,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Ja'Marr Chase",
+      "Samaje Perine",
+      "Stefon Diggs",
+      "Rachaad White",
+      "Chig Okonkwo"
+     ],
+     "points": 66.49,
+     "prize": 0.0,
+     "proj": 93.8,
+     "rank": 51267,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Stefon Diggs (CPT)",
+      "Commanders",
+      "Tee Higgins",
+      "Jayden Daniels",
+      "Chase Brown",
+      "Chig Okonkwo"
+     ],
+     "points": 65.31,
+     "prize": 0.0,
+     "proj": 89.8,
+     "rank": 51610,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Chase Brown (CPT)",
+      "Evan McPherson",
+      "Ja'Marr Chase",
+      "Jayden Daniels",
+      "Treylon Burks",
+      "Chig Okonkwo"
+     ],
+     "points": 63.66,
+     "prize": 0.0,
+     "proj": 93.0,
+     "rank": 52089,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 78.48,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 370.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 95.41,
+   "best_rank": 4771,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Joe Burrow",
+      "Jayden Daniels",
+      "Samaje Perine",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 95.41,
+     "prize": 40.0,
+     "proj": 102.2,
+     "rank": 4771,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Drew Stevens",
+      "Joe Burrow",
+      "Chase Brown",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 92.25,
+     "prize": 30.0,
+     "proj": 96.5,
+     "rank": 7853,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Tee Higgins",
+      "Chase Brown",
+      "Samaje Perine",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 92.25,
+     "prize": 30.0,
+     "proj": 100.5,
+     "rank": 7853,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 81.15,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 130.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 104.41,
+   "best_rank": 840,
+   "cashed": 17,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Drew Stevens",
+      "Jayden Daniels",
+      "Chase Brown",
+      "Samaje Perine",
+      "Mike Gesicki"
+     ],
+     "points": 104.41,
+     "prize": 60.0,
+     "proj": 100.8,
+     "rank": 840,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Drew Stevens",
+      "Tee Higgins",
+      "Joe Burrow",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 103.09,
+     "prize": 60.0,
+     "proj": 103.3,
+     "rank": 1189,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Drew Stevens",
+      "Jayden Daniels",
+      "Chase Brown",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 102.31,
+     "prize": 60.0,
+     "proj": 102.7,
+     "rank": 1473,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 93.81,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 690.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 103.09,
+   "best_rank": 1189,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Drew Stevens",
+      "Tee Higgins",
+      "Joe Burrow",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 103.09,
+     "prize": 60.0,
+     "proj": 103.3,
+     "rank": 1189,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow (CPT)",
+      "Drew Stevens",
+      "Tee Higgins",
+      "Chase Brown",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 97.55,
+     "prize": 40.0,
+     "proj": 100.3,
+     "rank": 3683,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Joe Burrow",
+      "Jayden Daniels",
+      "Samaje Perine",
+      "Mike Gesicki",
+      "Chig Okonkwo"
+     ],
+     "points": 95.41,
+     "prize": 40.0,
+     "proj": 102.2,
+     "rank": 4771,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 81.97,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 230.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 92.25,
+   "best_rank": 7853,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Drew Stevens",
+      "Joe Burrow",
+      "Chase Brown",
+      "Samaje Perine",
+      "Chig Okonkwo"
+     ],
+     "points": 92.25,
+     "prize": 30.0,
+     "proj": 96.5,
+     "rank": 7853,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tee Higgins (CPT)",
+      "Drew Stevens",
+      "Bengals",
+      "Joe Burrow",
+      "Chase Brown",
+      "Samaje Perine"
+     ],
+     "points": 84.65,
+     "prize": 0.0,
+     "proj": 92.7,
+     "rank": 18361,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Chase Brown (CPT)",
+      "Drew Stevens",
+      "Bengals",
+      "Tee Higgins",
+      "Joe Burrow",
+      "Samaje Perine"
+     ],
+     "points": 82.8,
+     "prize": 0.0,
+     "proj": 91.0,
+     "rank": 21794,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 76.4,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 30.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1.2M Monday Night Showdown [$300K to 1st] (CIN @ WAS)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 37.4,
+     "name": "Joe Burrow",
+     "on_board": true,
+     "opt": 17.83,
+     "real": 22.77
+    },
+    {
+     "field": 15.9,
+     "name": "Jayden Daniels",
+     "on_board": true,
+     "opt": 13.04,
+     "real": 12.75
+    },
+    {
+     "field": 2.3,
+     "name": "Evan McPherson",
+     "on_board": true,
+     "opt": 1.11,
+     "real": 0.71
+    },
+    {
+     "field": 1.9,
+     "name": "Drew Stevens",
+     "on_board": true,
+     "opt": 0.8,
+     "real": 0.35
+    },
+    {
+     "field": 1.7,
+     "name": "Drew Sample",
+     "on_board": true,
+     "opt": 0.69,
+     "real": 0.48
+    },
+    {
+     "field": 1.9,
+     "name": "Samaje Perine",
+     "on_board": true,
+     "opt": 4.87,
+     "real": 0.82
+    },
+    {
+     "field": 1.2,
+     "name": "Rachaad White",
+     "on_board": true,
+     "opt": 2.81,
+     "real": 0.54
+    },
+    {
+     "field": 0.5,
+     "name": "John Bates",
+     "on_board": true,
+     "opt": 0.06,
+     "real": 0.02
+    },
+    {
+     "field": 0.6,
+     "name": "Jack Endries",
+     "on_board": true,
+     "opt": 0.07,
+     "real": 0.19
+    },
+    {
+     "field": 0.6,
+     "name": "Commanders",
+     "on_board": true,
+     "opt": 0.48,
+     "real": 0.28
+    }
+   ],
+   "board_under": [
+    {
+     "field": 10.6,
+     "name": "Ja'Marr Chase",
+     "on_board": true,
+     "opt": 15.8,
+     "real": 20.59
+    },
+    {
+     "field": 2.9,
+     "name": "Chase Brown",
+     "on_board": true,
+     "opt": 9.43,
+     "real": 8.15
+    },
+    {
+     "field": 5.2,
+     "name": "Tee Higgins",
+     "on_board": true,
+     "opt": 11.6,
+     "real": 9.92
+    },
+    {
+     "field": 2.3,
+     "name": "Stefon Diggs",
+     "on_board": true,
+     "opt": 4.7,
+     "real": 4.12
+    },
+    {
+     "field": 6.3,
+     "name": "Chig Okonkwo",
+     "on_board": true,
+     "opt": 4.99,
+     "real": 7.74
+    },
+    {
+     "field": 1.0,
+     "name": "Jacory Croskey-Merritt",
+     "on_board": true,
+     "opt": 3.05,
+     "real": 1.87
+    },
+    {
+     "field": 0.7,
+     "name": "Antonio Williams",
+     "on_board": true,
+     "opt": 1.43,
+     "real": 1.51
+    },
+    {
+     "field": 2.3,
+     "name": "Mike Gesicki",
+     "on_board": true,
+     "opt": 2.87,
+     "real": 2.89
+    },
+    {
+     "field": 0.8,
+     "name": "Dohnte Meyers",
+     "on_board": true,
+     "opt": 0.58,
+     "real": 0.92
+    },
+    {
+     "field": 0.3,
+     "name": "Ben Sinnott",
+     "on_board": true,
+     "opt": 0.04,
+     "real": 0.41
+    }
+   ],
+   "field_mae": 1.3,
+   "opt_mae": 0.69,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 11.6,
+     "name": "John Bates",
+     "on_board": true,
+     "opt": 5.5,
+     "real": 2.18
+    },
+    {
+     "field": 13.3,
+     "name": "Rachaad White",
+     "on_board": true,
+     "opt": 17.9,
+     "real": 6.65
+    },
+    {
+     "field": 19.2,
+     "name": "Samaje Perine",
+     "on_board": true,
+     "opt": 26.05,
+     "real": 13.22
+    },
+    {
+     "field": 18.8,
+     "name": "Drew Stevens",
+     "on_board": true,
+     "opt": 19.1,
+     "real": 13.03
+    },
+    {
+     "field": 10.9,
+     "name": "Commanders",
+     "on_board": true,
+     "opt": 10.23,
+     "real": 5.53
+    },
+    {
+     "field": 15.1,
+     "name": "Bengals",
+     "on_board": true,
+     "opt": 14.32,
+     "real": 10.34
+    },
+    {
+     "field": 52.0,
+     "name": "Jayden Daniels",
+     "on_board": true,
+     "opt": 43.73,
+     "real": 47.62
+    },
+    {
+     "field": 23.3,
+     "name": "Drew Sample",
+     "on_board": true,
+     "opt": 19.87,
+     "real": 19.21
+    },
+    {
+     "field": 9.6,
+     "name": "Van Jefferson",
+     "on_board": true,
+     "opt": 6.6,
+     "real": 5.98
+    },
+    {
+     "field": 8.0,
+     "name": "Austin Ekeler",
+     "on_board": true,
+     "opt": 10.27,
+     "real": 5.28
+    }
+   ],
+   "board_under": [
+    {
+     "field": 54.0,
+     "name": "Joe Burrow",
+     "on_board": true,
+     "opt": 62.3,
+     "real": 64.74
+    },
+    {
+     "field": 11.8,
+     "name": "Dohnte Meyers",
+     "on_board": true,
+     "opt": 10.87,
+     "real": 17.63
+    },
+    {
+     "field": 38.9,
+     "name": "Chig Okonkwo",
+     "on_board": true,
+     "opt": 32.54,
+     "real": 44.33
+    },
+    {
+     "field": 21.6,
+     "name": "Chase Brown",
+     "on_board": true,
+     "opt": 30.4,
+     "real": 25.84
+    },
+    {
+     "field": 9.1,
+     "name": "Antonio Williams",
+     "on_board": true,
+     "opt": 12.73,
+     "real": 13.2
+    },
+    {
+     "field": 46.0,
+     "name": "Ja'Marr Chase",
+     "on_board": true,
+     "opt": 36.59,
+     "real": 49.7
+    },
+    {
+     "field": 8.1,
+     "name": "Ben Sinnott",
+     "on_board": true,
+     "opt": 2.82,
+     "real": 11.12
+    },
+    {
+     "field": 0.0,
+     "name": "Luke McCaffrey",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 2.77
+    },
+    {
+     "field": 11.7,
+     "name": "Jacory Croskey-Merritt",
+     "on_board": true,
+     "opt": 16.53,
+     "real": 13.87
+    },
+    {
+     "field": 21.4,
+     "name": "Mike Gesicki",
+     "on_board": true,
+     "opt": 21.82,
+     "real": 23.38
+    }
+   ],
+   "field_mae": 2.75,
+   "opt_mae": 3.16,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the summary's listed players (its 40 most owned)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 86.649994,
+  "first": 123.01,
+  "first_prize": 300000.0,
+  "median": 76.89,
+  "places_paid": 15073,
+  "top_1pct": 105.21,
+  "winner": {
+   "lineup": [
+    "Joe Burrow (CPT)",
+    "Jayden Daniels",
+    "Antonio Williams",
+    "Jacory Croskey-Merritt",
+    "Drew Stevens",
+    "Samaje Perine"
+   ],
+   "points": 123.01
+  }
+ },
+ "starts_mt": "Mon Nov 23, 6:15 PM MT",
+ "starts_utc": "2026-11-24T01:15:00.0000000Z",
+ "version": 1
+}

@@ -1,0 +1,1305 @@
+{
+ "best": {
+  "captain": {
+   "name": "James Cook III",
+   "points": 33.75,
+   "team": "BUF"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 37647,
+   "prize": 200000.0,
+   "rank": 1,
+   "top_pct": 0.003
+  },
+  "flex": [
+   {
+    "name": "Emmett Johnson",
+    "points": 19.6,
+    "team": "KC"
+   },
+   {
+    "name": "Travis Kelce",
+    "points": 11.1,
+    "team": "KC"
+   },
+   {
+    "name": "Tyler Bass",
+    "points": 11.0,
+    "team": "BUF"
+   },
+   {
+    "name": "Chiefs",
+    "points": 10.0,
+    "team": "KC"
+   },
+   {
+    "name": "Khalil Shakir",
+    "points": 6.3,
+    "team": "BUF"
+   }
+  ],
+  "points": 91.75,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 47100,
+  "unknown": 11
+ },
+ "board": {
+  "built_ts": 1795739009,
+  "draft_group_id": 157075,
+  "mins_before_lock": 57,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 198130093,
+ "duplication": {
+  "board_pair_collision": 0.0001452326725998689,
+  "distinct_lineups": 8427,
+  "entries": 37488,
+  "max_copies": 172,
+  "most_copied": {
+   "copies": 172,
+   "lineup": [
+    "Josh Allen (CPT)",
+    "Emmett Johnson",
+    "James Cook III",
+    "Jaydn Ott",
+    "Keon Coleman",
+    "Patrick Mahomes"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 172,
+    "expected_copies": 75.3,
+    "lineup": [
+     "Josh Allen (CPT)",
+     "Emmett Johnson",
+     "James Cook III",
+     "Jaydn Ott",
+     "Keon Coleman",
+     "Patrick Mahomes"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 146,
+    "expected_copies": 57.3,
+    "lineup": [
+     "Emmett Johnson (CPT)",
+     "James Cook III",
+     "Jaydn Ott",
+     "Josh Allen",
+     "Patrick Mahomes",
+     "Xavier Worthy"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 119,
+    "expected_copies": 46.3,
+    "lineup": [
+     "Josh Allen (CPT)",
+     "Emmett Johnson",
+     "James Cook III",
+     "Jaydn Ott",
+     "Patrick Mahomes",
+     "Ty Johnson"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 90,
+    "expected_copies": 15.1,
+    "lineup": [
+     "Emmett Johnson (CPT)",
+     "James Cook III",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Ty Johnson",
+     "Tyler Bass"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.0006137324646708369,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.131,
+   "in_universe": 18,
+   "rows": [
+    {
+     "copies": 172,
+     "expected_copies": 74.98,
+     "field_rank": 2,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Emmett Johnson",
+      "James Cook III",
+      "Jaydn Ott",
+      "Keon Coleman",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 162,
+     "expected_copies": 23.31,
+     "field_rank": 45,
+     "lineup": [
+      "Bills (CPT)",
+      "Chiefs",
+      "Emmett Johnson",
+      "James Cook III",
+      "Josh Allen",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 161,
+     "expected_copies": 0.0,
+     "field_rank": null,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Harrison Butker",
+      "Jake Briningstool",
+      "James Cook III",
+      "Josh Allen",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 159,
+     "expected_copies": 26.72,
+     "field_rank": 34,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Cyrus Allen",
+      "James Cook III",
+      "Josh Allen",
+      "Noah Gray",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 146,
+     "expected_copies": 57.06,
+     "field_rank": 8,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "James Cook III",
+      "Jaydn Ott",
+      "Josh Allen",
+      "Patrick Mahomes",
+      "Xavier Worthy"
+     ]
+    },
+    {
+     "copies": 137,
+     "expected_copies": 7.7,
+     "field_rank": 464,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Chiefs",
+      "Josh Allen",
+      "Patrick Mahomes",
+      "Travis Kelce",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 125,
+     "expected_copies": 12.51,
+     "field_rank": 151,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Chiefs",
+      "James Cook III",
+      "Josh Allen",
+      "Travis Kelce",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 119,
+     "expected_copies": 46.14,
+     "field_rank": 16,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Emmett Johnson",
+      "James Cook III",
+      "Jaydn Ott",
+      "Patrick Mahomes",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 119,
+     "expected_copies": 6.82,
+     "field_rank": 596,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Josh Allen",
+      "Keon Coleman",
+      "Khalil Shakir",
+      "Patrick Mahomes",
+      "Xavier Worthy"
+     ]
+    },
+    {
+     "copies": 118,
+     "expected_copies": 7.47,
+     "field_rank": 511,
+     "lineup": [
+      "Xavier Worthy (CPT)",
+      "Dawson Knox",
+      "Emmett Johnson",
+      "James Cook III",
+      "Josh Allen",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 118,
+     "expected_copies": 5.52,
+     "field_rank": 898,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Dawson Knox",
+      "Josh Allen",
+      "Keon Coleman",
+      "Patrick Mahomes",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 111,
+     "expected_copies": 22.27,
+     "field_rank": 48,
+     "lineup": [
+      "Chiefs (CPT)",
+      "Bills",
+      "Emmett Johnson",
+      "James Cook III",
+      "Josh Allen",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 105,
+     "expected_copies": 20.34,
+     "field_rank": 54,
+     "lineup": [
+      "Tyler Bass (CPT)",
+      "Cyrus Allen",
+      "Emmett Johnson",
+      "James Cook III",
+      "Josh Allen",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 102,
+     "expected_copies": 8.43,
+     "field_rank": 383,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Bills",
+      "Emmett Johnson",
+      "James Cook III",
+      "Khalil Shakir",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 101,
+     "expected_copies": 7.94,
+     "field_rank": 426,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Bills",
+      "Chiefs",
+      "James Cook III",
+      "Josh Allen",
+      "Josh Downs"
+     ]
+    },
+    {
+     "copies": 101,
+     "expected_copies": 14.56,
+     "field_rank": 113,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "James Cook III",
+      "Josh Allen",
+      "Keon Coleman",
+      "Travis Kelce",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 100,
+     "expected_copies": 12.51,
+     "field_rank": 146,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Cyrus Allen",
+      "James Cook III",
+      "Josh Allen",
+      "Travis Kelce",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 96,
+     "expected_copies": 0.0,
+     "field_rank": null,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "James Cook III",
+      "Josh Allen",
+      "Keleki Latu",
+      "Patrick Mahomes",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 91,
+     "expected_copies": 10.12,
+     "field_rank": 257,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Bills",
+      "Chiefs",
+      "Emmett Johnson",
+      "Josh Allen",
+      "Khalil Shakir"
+     ]
+    },
+    {
+     "copies": 90,
+     "expected_copies": 15.01,
+     "field_rank": 106,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "James Cook III",
+      "Josh Allen",
+      "Khalil Shakir",
+      "Ty Johnson",
+      "Tyler Bass"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 10.41
+ },
+ "entries": 37647,
+ "entry_fee": 25.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 77.94,
+   "best_rank": 2415,
+   "cashed": 7,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Tyler Bass",
+      "Josh Allen",
+      "James Cook III",
+      "Ty Johnson",
+      "Khalil Shakir"
+     ],
+     "points": 77.94,
+     "prize": 50.0,
+     "proj": 84.6,
+     "rank": 2415,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Tyler Bass",
+      "Harrison Butker",
+      "Patrick Mahomes",
+      "James Cook III",
+      "Dalton Kincaid"
+     ],
+     "points": 77.36,
+     "prize": 40.0,
+     "proj": 83.9,
+     "rank": 2816,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Travis Kelce (CPT)",
+      "Tyler Bass",
+      "Patrick Mahomes",
+      "James Cook III",
+      "Emmett Johnson",
+      "Keon Coleman"
+     ],
+     "points": 76.91,
+     "prize": 40.0,
+     "proj": 80.3,
+     "rank": 3127,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Josh Allen",
+      "Emmett Johnson",
+      "Keon Coleman"
+     ],
+     "points": 74.89,
+     "prize": 40.0,
+     "proj": 84.1,
+     "rank": 4523,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Josh Allen",
+      "Emmett Johnson",
+      "Jaydn Ott",
+      "DJ Moore"
+     ],
+     "points": 73.39,
+     "prize": 40.0,
+     "proj": 84.7,
+     "rank": 5738,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Chiefs",
+      "Patrick Mahomes",
+      "James Cook III",
+      "Keon Coleman",
+      "Rashee Rice"
+     ],
+     "points": 72.96,
+     "prize": 40.0,
+     "proj": 84.9,
+     "rank": 6129,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Tyler Bass",
+      "Harrison Butker",
+      "Josh Allen",
+      "James Cook III",
+      "Keon Coleman"
+     ],
+     "points": 72.44,
+     "prize": 40.0,
+     "proj": 85.4,
+     "rank": 6603,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Harrison Butker",
+      "Patrick Mahomes",
+      "Emmett Johnson",
+      "Jaydn Ott",
+      "Rashee Rice"
+     ],
+     "points": 68.41,
+     "prize": 0.0,
+     "proj": 82.2,
+     "rank": 10301,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Josh Allen",
+      "Patrick Mahomes",
+      "Emmett Johnson",
+      "Jaydn Ott",
+      "Xavier Worthy"
+     ],
+     "points": 66.05,
+     "prize": 0.0,
+     "proj": 88.5,
+     "rank": 12668,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Harrison Butker",
+      "Josh Allen",
+      "James Cook III",
+      "Jaydn Ott",
+      "DJ Moore"
+     ],
+     "points": 64.94,
+     "prize": 0.0,
+     "proj": 84.1,
+     "rank": 13781,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Josh Allen",
+      "Patrick Mahomes",
+      "Jaydn Ott",
+      "Rashee Rice"
+     ],
+     "points": 61.35,
+     "prize": 0.0,
+     "proj": 83.3,
+     "rank": 17382,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Tyler Bass",
+      "Harrison Butker",
+      "Josh Allen",
+      "Khalil Shakir",
+      "Rashee Rice"
+     ],
+     "points": 60.14,
+     "prize": 0.0,
+     "proj": 80.0,
+     "rank": 18596,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Josh Allen",
+      "Patrick Mahomes",
+      "Jaydn Ott",
+      "Khalil Shakir",
+      "Travis Kelce"
+     ],
+     "points": 59.5,
+     "prize": 0.0,
+     "proj": 82.6,
+     "rank": 19238,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Harrison Butker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "DJ Moore",
+      "Rashee Rice"
+     ],
+     "points": 57.96,
+     "prize": 0.0,
+     "proj": 77.5,
+     "rank": 20234,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Patrick Mahomes",
+      "James Cook III",
+      "Emmett Johnson",
+      "Jaydn Ott",
+      "Keon Coleman"
+     ],
+     "points": 57.57,
+     "prize": 0.0,
+     "proj": 89.9,
+     "rank": 20351,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "James Cook III",
+      "Rashee Rice",
+      "Dalton Kincaid"
+     ],
+     "points": 54.01,
+     "prize": 0.0,
+     "proj": 77.9,
+     "rank": 21421,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Tyler Bass",
+      "Patrick Mahomes",
+      "Emmett Johnson",
+      "Jaydn Ott",
+      "DJ Moore"
+     ],
+     "points": 49.57,
+     "prize": 0.0,
+     "proj": 83.6,
+     "rank": 22755,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Harrison Butker",
+      "Josh Allen",
+      "Patrick Mahomes",
+      "Keon Coleman",
+      "Dalton Kincaid"
+     ],
+     "points": 49.4,
+     "prize": 0.0,
+     "proj": 83.2,
+     "rank": 22806,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Tyler Bass",
+      "Patrick Mahomes",
+      "Khalil Shakir",
+      "Keon Coleman",
+      "Travis Kelce"
+     ],
+     "points": 43.87,
+     "prize": 0.0,
+     "proj": 74.9,
+     "rank": 24467,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Harrison Butker",
+      "Patrick Mahomes",
+      "Emmett Johnson",
+      "Jaydn Ott",
+      "Rashee Rice"
+     ],
+     "points": 42.97,
+     "prize": 0.0,
+     "proj": 83.7,
+     "rank": 24738,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 63.14,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 290.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 72.69,
+   "best_rank": 6375,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Josh Allen",
+      "Khalil Shakir",
+      "Travis Kelce"
+     ],
+     "points": 72.69,
+     "prize": 40.0,
+     "proj": 75.8,
+     "rank": 6375,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Josh Allen",
+      "Travis Kelce",
+      "Dalton Kincaid"
+     ],
+     "points": 69.69,
+     "prize": 0.0,
+     "proj": 75.5,
+     "rank": 9107,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Josh Allen",
+      "Khalil Shakir",
+      "Rashee Rice"
+     ],
+     "points": 65.49,
+     "prize": 0.0,
+     "proj": 77.7,
+     "rank": 13230,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 52.85,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 40.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 75.64,
+   "best_rank": 4005,
+   "cashed": 9,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Tyler Bass",
+      "Harrison Butker",
+      "Josh Allen",
+      "James Cook III",
+      "Ty Johnson"
+     ],
+     "points": 75.64,
+     "prize": 40.0,
+     "proj": 83.8,
+     "rank": 4005,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Chiefs",
+      "Josh Allen",
+      "Patrick Mahomes",
+      "James Cook III",
+      "Jaydn Ott"
+     ],
+     "points": 74.6,
+     "prize": 40.0,
+     "proj": 89.4,
+     "rank": 4724,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Harrison Butker",
+      "Josh Allen",
+      "Emmett Johnson",
+      "Keon Coleman"
+     ],
+     "points": 73.89,
+     "prize": 40.0,
+     "proj": 84.9,
+     "rank": 5282,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 69.42,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 360.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 74.89,
+   "best_rank": 4523,
+   "cashed": 5,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Josh Allen",
+      "Emmett Johnson",
+      "Keon Coleman"
+     ],
+     "points": 74.89,
+     "prize": 40.0,
+     "proj": 84.1,
+     "rank": 4523,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Josh Allen",
+      "Emmett Johnson",
+      "Jaydn Ott",
+      "DJ Moore"
+     ],
+     "points": 73.39,
+     "prize": 40.0,
+     "proj": 84.7,
+     "rank": 5738,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Tyler Bass",
+      "Harrison Butker",
+      "Josh Allen",
+      "James Cook III",
+      "Keon Coleman"
+     ],
+     "points": 72.44,
+     "prize": 40.0,
+     "proj": 85.4,
+     "rank": 6603,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 59.43,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 200.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 67.96,
+   "best_rank": 10752,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Harrison Butker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "Khalil Shakir",
+      "Travis Kelce"
+     ],
+     "points": 67.96,
+     "prize": 0.0,
+     "proj": 73.3,
+     "rank": 10752,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Harrison Butker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "DJ Moore",
+      "Travis Kelce"
+     ],
+     "points": 65.16,
+     "prize": 0.0,
+     "proj": 75.6,
+     "rank": 13561,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "DJ Moore (CPT)",
+      "Tyler Bass",
+      "Harrison Butker",
+      "Josh Allen",
+      "Emmett Johnson",
+      "Khalil Shakir"
+     ],
+     "points": 51.69,
+     "prize": 0.0,
+     "proj": 74.3,
+     "rank": 22118,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 36.31,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 11.0,
+     "name": "Patrick Mahomes",
+     "on_board": true,
+     "opt": 6.87,
+     "real": 6.64
+    },
+    {
+     "field": 18.1,
+     "name": "James Cook III",
+     "on_board": true,
+     "opt": 20.71,
+     "real": 15.12
+    },
+    {
+     "field": 3.0,
+     "name": "Tyler Bass",
+     "on_board": true,
+     "opt": 1.77,
+     "real": 1.38
+    },
+    {
+     "field": 2.3,
+     "name": "Keon Coleman",
+     "on_board": true,
+     "opt": 1.92,
+     "real": 0.73
+    },
+    {
+     "field": 2.1,
+     "name": "Harrison Butker",
+     "on_board": true,
+     "opt": 1.18,
+     "real": 0.58
+    },
+    {
+     "field": 1.0,
+     "name": "Jaydn Ott",
+     "on_board": true,
+     "opt": 0.59,
+     "real": 0.17
+    },
+    {
+     "field": 1.9,
+     "name": "Chiefs",
+     "on_board": true,
+     "opt": 0.56,
+     "real": 1.14
+    },
+    {
+     "field": 0.8,
+     "name": "Noah Gray",
+     "on_board": true,
+     "opt": 0.21,
+     "real": 0.13
+    },
+    {
+     "field": 0.5,
+     "name": "Tyrell Shavers",
+     "on_board": true,
+     "opt": 0.08,
+     "real": 0.05
+    },
+    {
+     "field": 0.4,
+     "name": "Ray Davis",
+     "on_board": true,
+     "opt": 0.04,
+     "real": 0.03
+    }
+   ],
+   "board_under": [
+    {
+     "field": 25.6,
+     "name": "Emmett Johnson",
+     "on_board": true,
+     "opt": 28.38,
+     "real": 32.93
+    },
+    {
+     "field": 17.0,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 19.34,
+     "real": 19.85
+    },
+    {
+     "field": 1.9,
+     "name": "Travis Kelce",
+     "on_board": true,
+     "opt": 2.69,
+     "real": 4.21
+    },
+    {
+     "field": 0.6,
+     "name": "Josh Downs",
+     "on_board": true,
+     "opt": 0.71,
+     "real": 1.93
+    },
+    {
+     "field": 1.7,
+     "name": "DJ Moore",
+     "on_board": true,
+     "opt": 4.1,
+     "real": 2.7
+    },
+    {
+     "field": 1.5,
+     "name": "Khalil Shakir",
+     "on_board": true,
+     "opt": 1.95,
+     "real": 2.18
+    },
+    {
+     "field": 1.5,
+     "name": "Dalton Kincaid",
+     "on_board": true,
+     "opt": 2.0,
+     "real": 1.9
+    },
+    {
+     "field": 3.2,
+     "name": "Rashee Rice",
+     "on_board": true,
+     "opt": 4.47,
+     "real": 3.33
+    },
+    {
+     "field": 0.0,
+     "name": "Keleki Latu",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.08
+    },
+    {
+     "field": 0.0,
+     "name": "Justin Fields",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.05
+    }
+   ],
+   "field_mae": 0.81,
+   "opt_mae": 0.56,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 19.7,
+     "name": "Jaydn Ott",
+     "on_board": true,
+     "opt": 17.63,
+     "real": 8.52
+    },
+    {
+     "field": 12.0,
+     "name": "Tyrell Shavers",
+     "on_board": true,
+     "opt": 5.62,
+     "real": 2.77
+    },
+    {
+     "field": 55.3,
+     "name": "Emmett Johnson",
+     "on_board": true,
+     "opt": 43.01,
+     "real": 46.23
+    },
+    {
+     "field": 53.0,
+     "name": "James Cook III",
+     "on_board": true,
+     "opt": 38.09,
+     "real": 45.45
+    },
+    {
+     "field": 7.9,
+     "name": "Ray Davis",
+     "on_board": true,
+     "opt": 3.35,
+     "real": 1.69
+    },
+    {
+     "field": 12.3,
+     "name": "Noah Gray",
+     "on_board": true,
+     "opt": 8.36,
+     "real": 6.31
+    },
+    {
+     "field": 21.1,
+     "name": "Keon Coleman",
+     "on_board": true,
+     "opt": 23.14,
+     "real": 15.77
+    },
+    {
+     "field": 21.6,
+     "name": "Rashee Rice",
+     "on_board": true,
+     "opt": 27.59,
+     "real": 17.2
+    },
+    {
+     "field": 19.5,
+     "name": "Chiefs",
+     "on_board": true,
+     "opt": 14.25,
+     "real": 17.59
+    },
+    {
+     "field": 11.1,
+     "name": "Cyrus Allen",
+     "on_board": true,
+     "opt": 6.21,
+     "real": 9.87
+    }
+   ],
+   "board_under": [
+    {
+     "field": 15.9,
+     "name": "Travis Kelce",
+     "on_board": true,
+     "opt": 20.93,
+     "real": 25.07
+    },
+    {
+     "field": 43.5,
+     "name": "Patrick Mahomes",
+     "on_board": true,
+     "opt": 43.67,
+     "real": 52.58
+    },
+    {
+     "field": 14.8,
+     "name": "Khalil Shakir",
+     "on_board": true,
+     "opt": 20.7,
+     "real": 22.7
+    },
+    {
+     "field": 53.9,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 51.11,
+     "real": 60.98
+    },
+    {
+     "field": 15.2,
+     "name": "Ty Johnson",
+     "on_board": true,
+     "opt": 13.94,
+     "real": 20.68
+    },
+    {
+     "field": 8.2,
+     "name": "Josh Downs",
+     "on_board": true,
+     "opt": 10.61,
+     "real": 13.27
+    },
+    {
+     "field": 0.0,
+     "name": "Jake Briningstool",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 3.34
+    },
+    {
+     "field": 15.0,
+     "name": "DJ Moore",
+     "on_board": true,
+     "opt": 26.35,
+     "real": 17.97
+    },
+    {
+     "field": 14.3,
+     "name": "Xavier Worthy",
+     "on_board": true,
+     "opt": 13.31,
+     "real": 16.71
+    },
+    {
+     "field": 0.0,
+     "name": "Keleki Latu",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.87
+    }
+   ],
+   "field_mae": 3.13,
+   "opt_mae": 3.5,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 71.340004,
+  "first": 90.299995,
+  "first_prize": 200000.0,
+  "median": 59.75,
+  "places_paid": 7706,
+  "top_1pct": 83.44,
+  "winner": {
+   "lineup": [
+    "Emmett Johnson (CPT)",
+    "James Cook III",
+    "Travis Kelce",
+    "Khalil Shakir",
+    "Tyler Bass",
+    "Chiefs"
+   ],
+   "points": 90.299995
+  }
+ },
+ "starts_mt": "Thu Nov 26, 6:20 PM MT",
+ "starts_utc": "2026-11-27T01:20:00.0000000Z",
+ "version": 1
+}

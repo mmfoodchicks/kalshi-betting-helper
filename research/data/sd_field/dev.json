@@ -1,0 +1,6298 @@
+{
+ "boards": "errors/tourney-<dg>.json on the data branch (sim-history), each the last build before its lock",
+ "check": [
+  198130093,
+  198174394,
+  198214967,
+  198215064
+ ],
+ "contests": {
+  "196786588": {
+   "board_built_ts": 1792367567,
+   "entries": 78189,
+   "fields": {
+    "F0": {
+     "beta": 0.4731,
+     "collision_ratio": 0.40996674264102395,
+     "cpt_mae": 1.2389,
+     "flex_mae": 3.6257,
+     "own_players": 40,
+     "pair_collision": 0.0002070769298511259,
+     "salary_mean": 48657.8,
+     "top_copies": 156.4
+    },
+    "S1": {
+     "beta": 0.6707,
+     "collision_ratio": 1.3064968857731716,
+     "cpt_mae": 0.9987,
+     "flex_mae": 2.9787,
+     "own_players": 40,
+     "pair_collision": 0.0006599202711495577,
+     "salary_mean": 49261.9,
+     "top_copies": 547.3
+    },
+    "S2": {
+     "beta": 0.5327,
+     "collision_ratio": 1.5649583902090614,
+     "cpt_mae": 1.3477,
+     "flex_mae": 3.8512,
+     "own_players": 40,
+     "pair_collision": 0.0007904708969844727,
+     "salary_mean": 49562.9,
+     "top_copies": 469.1
+    }
+   },
+   "mins_before_lock": 27,
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DAL @ GB)",
+   "real": {
+    "builds": 0,
+    "max_copies": 314,
+    "pair_collision": 0.000505106654547457,
+    "salary_mean": 49265.5
+   },
+   "universe": {
+    "lineups": 780492,
+    "players": 24
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": null,
+     "P3": false
+    },
+    "S1": {
+     "P1": true,
+     "P2": null,
+     "P3": true
+    },
+    "S2": {
+     "P1": true,
+     "P2": null,
+     "P3": false
+    }
+   }
+  },
+  "196786690": {
+   "board_built_ts": 1792452276,
+   "entries": 87284,
+   "fields": {
+    "F0": {
+     "beta": 0.39,
+     "collision_ratio": 0.35585557782840926,
+     "cpt_mae": 1.1686,
+     "flex_mae": 4.443,
+     "own_players": 40,
+     "pair_collision": 0.00022480446889898957,
+     "salary_mean": 48299.0,
+     "top_copies": 174.6
+    },
+    "S1": {
+     "beta": 0.5994,
+     "collision_ratio": 1.4302323847629868,
+     "cpt_mae": 1.0389,
+     "flex_mae": 3.961,
+     "own_players": 40,
+     "pair_collision": 0.0009035199999417016,
+     "salary_mean": 49315.7,
+     "top_copies": 611.0
+    },
+    "S2": {
+     "beta": 0.4631,
+     "collision_ratio": 1.7429110276352462,
+     "cpt_mae": 1.2879,
+     "flex_mae": 4.3641,
+     "own_players": 40,
+     "pair_collision": 0.0011010483249883562,
+     "salary_mean": 49521.6,
+     "top_copies": 523.7
+    }
+   },
+   "mins_before_lock": 50,
+   "name": "NFL Showdown $1.5M Monday Night Showdown [$500K to 1st] (WAS @ SF)",
+   "real": {
+    "builds": 0,
+    "max_copies": 747,
+    "pair_collision": 0.000631729507433458,
+    "salary_mean": 49242.7
+   },
+   "universe": {
+    "lineups": 219121,
+    "players": 20
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": null,
+     "P3": false
+    },
+    "S1": {
+     "P1": true,
+     "P2": null,
+     "P3": true
+    },
+    "S2": {
+     "P1": true,
+     "P2": null,
+     "P3": false
+    }
+   }
+  },
+  "197912905": {
+   "board_built_ts": 1795136781,
+   "entries": 65073,
+   "fields": {
+    "F0": {
+     "beta": 0.3308,
+     "builds": {
+      "geomean_copies_ratio": 0.0859,
+      "in_top_k": 11,
+      "median_copies_ratio": 0.0846,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "C.J. Stroud",
+        "copies": 502,
+        "expected": 15.67,
+        "flex": [
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Nico Collins",
+         "Tank Dell",
+         "Xavier Hutchinson"
+        ],
+        "rank": 306
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 463,
+        "expected": 18.49,
+        "flex": [
+         "David Montgomery",
+         "Nico Collins",
+         "Seth McGowan",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 210
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 451,
+        "expected": 130.15,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Texans"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 432,
+        "expected": 45.16,
+        "flex": [
+         "Dalton Schultz",
+         "Jonathan Taylor",
+         "Ka'imi Fairbairn",
+         "Laquon Treadwell",
+         "Nico Collins"
+        ],
+        "rank": 18
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 400,
+        "expected": 66.06,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Spencer Shrader",
+         "Texans"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 267,
+        "expected": 19.43,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 191
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 234,
+        "expected": 27.5,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Seth McGowan",
+         "Xavier Hutchinson"
+        ],
+        "rank": 77
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 230,
+        "expected": 21.45,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 150
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 226,
+        "expected": 24.9,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell"
+        ],
+        "rank": 101
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 221,
+        "expected": 10.03,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 745
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 207,
+        "expected": 19.75,
+        "flex": [
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Nico Collins",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 188
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 190,
+        "expected": 5.17,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 2185
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 184,
+        "expected": 13.96,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Seth McGowan",
+         "Xavier Hutchinson"
+        ],
+        "rank": 397
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 183,
+        "expected": 51.55,
+        "flex": [
+         "Dalton Schultz",
+         "David Montgomery",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Xavier Hutchinson"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 179,
+        "expected": 4.1,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell",
+         "Xavier Hutchinson"
+        ],
+        "rank": 3031
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 174,
+        "expected": 11.07,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 628
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 171,
+        "expected": 31.38,
+        "flex": [
+         "Dalton Schultz",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Tyler Warren",
+         "Xavier Hutchinson"
+        ],
+        "rank": 55
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 168,
+        "expected": 10.36,
+        "flex": [
+         "C.J. Stroud",
+         "Deion Burks",
+         "Jonathan Taylor",
+         "Laquon Treadwell",
+         "Nico Collins"
+        ],
+        "rank": 707
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 167,
+        "expected": 12.64,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Seth McGowan",
+         "Tank Dell"
+        ],
+        "rank": 498
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 166,
+        "expected": 46.68,
+        "flex": [
+         "Dalton Schultz",
+         "David Montgomery",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Tank Dell"
+        ],
+        "rank": 17
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.13406607228059877,
+     "cpt_mae": 1.2138,
+     "flex_mae": 3.0884,
+     "own_players": 40,
+     "pair_collision": 0.00010775866663098572,
+     "salary_mean": 47155.6,
+     "top_copies": 130.1
+    },
+    "S1": {
+     "beta": 0.3825,
+     "builds": {
+      "geomean_copies_ratio": 0.2197,
+      "in_top_k": 14,
+      "median_copies_ratio": 0.2073,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "C.J. Stroud",
+        "copies": 502,
+        "expected": 47.15,
+        "flex": [
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Nico Collins",
+         "Tank Dell",
+         "Xavier Hutchinson"
+        ],
+        "rank": 112
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 463,
+        "expected": 57.09,
+        "flex": [
+         "David Montgomery",
+         "Nico Collins",
+         "Seth McGowan",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 84
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 451,
+        "expected": 455.51,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Texans"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 432,
+        "expected": 160.35,
+        "flex": [
+         "Dalton Schultz",
+         "Jonathan Taylor",
+         "Ka'imi Fairbairn",
+         "Laquon Treadwell",
+         "Nico Collins"
+        ],
+        "rank": 7
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 400,
+        "expected": 227.53,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Spencer Shrader",
+         "Texans"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 267,
+        "expected": 55.26,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 89
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 234,
+        "expected": 63.03,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Seth McGowan",
+         "Xavier Hutchinson"
+        ],
+        "rank": 67
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 230,
+        "expected": 51.77,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 99
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 226,
+        "expected": 67.28,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell"
+        ],
+        "rank": 56
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 221,
+        "expected": 21.5,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 380
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 207,
+        "expected": 43.0,
+        "flex": [
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Nico Collins",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 127
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 190,
+        "expected": 7.0,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 1662
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 184,
+        "expected": 31.51,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Seth McGowan",
+         "Xavier Hutchinson"
+        ],
+        "rank": 215
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 183,
+        "expected": 130.37,
+        "flex": [
+         "Dalton Schultz",
+         "David Montgomery",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Xavier Hutchinson"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 179,
+        "expected": 7.66,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell",
+         "Xavier Hutchinson"
+        ],
+        "rank": 1457
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 174,
+        "expected": 20.16,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 417
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 171,
+        "expected": 105.28,
+        "flex": [
+         "Dalton Schultz",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Tyler Warren",
+         "Xavier Hutchinson"
+        ],
+        "rank": 20
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 168,
+        "expected": 26.72,
+        "flex": [
+         "C.J. Stroud",
+         "Deion Burks",
+         "Jonathan Taylor",
+         "Laquon Treadwell",
+         "Nico Collins"
+        ],
+        "rank": 273
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 167,
+        "expected": 33.62,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Seth McGowan",
+         "Tank Dell"
+        ],
+        "rank": 190
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 166,
+        "expected": 139.16,
+        "flex": [
+         "Dalton Schultz",
+         "David Montgomery",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Tank Dell"
+        ],
+        "rank": 10
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.4981090836424308,
+     "cpt_mae": 0.8587,
+     "flex_mae": 2.8703,
+     "own_players": 40,
+     "pair_collision": 0.00040036654894870136,
+     "salary_mean": 48434.3,
+     "top_copies": 455.5
+    },
+    "S2": {
+     "beta": 0.3069,
+     "builds": {
+      "geomean_copies_ratio": 0.284,
+      "in_top_k": 14,
+      "median_copies_ratio": 0.2826,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "C.J. Stroud",
+        "copies": 502,
+        "expected": 69.64,
+        "flex": [
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Nico Collins",
+         "Tank Dell",
+         "Xavier Hutchinson"
+        ],
+        "rank": 82
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 463,
+        "expected": 81.18,
+        "flex": [
+         "David Montgomery",
+         "Nico Collins",
+         "Seth McGowan",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 60
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 451,
+        "expected": 390.44,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Texans"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 432,
+        "expected": 185.91,
+        "flex": [
+         "Dalton Schultz",
+         "Jonathan Taylor",
+         "Ka'imi Fairbairn",
+         "Laquon Treadwell",
+         "Nico Collins"
+        ],
+        "rank": 7
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 400,
+        "expected": 234.67,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Spencer Shrader",
+         "Texans"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 267,
+        "expected": 75.4,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 71
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 234,
+        "expected": 72.6,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Seth McGowan",
+         "Xavier Hutchinson"
+        ],
+        "rank": 76
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 230,
+        "expected": 65.03,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 96
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 226,
+        "expected": 84.18,
+        "flex": [
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell"
+        ],
+        "rank": 51
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 221,
+        "expected": 32.1,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 342
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 207,
+        "expected": 53.41,
+        "flex": [
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Nico Collins",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 140
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 190,
+        "expected": 10.75,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell",
+         "Texans"
+        ],
+        "rank": 1371
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 184,
+        "expected": 43.64,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Seth McGowan",
+         "Xavier Hutchinson"
+        ],
+        "rank": 206
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 183,
+        "expected": 130.06,
+        "flex": [
+         "Dalton Schultz",
+         "David Montgomery",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Xavier Hutchinson"
+        ],
+        "rank": 18
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 179,
+        "expected": 14.02,
+        "flex": [
+         "C.J. Stroud",
+         "Nico Collins",
+         "Seth McGowan",
+         "Tank Dell",
+         "Xavier Hutchinson"
+        ],
+        "rank": 1043
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 174,
+        "expected": 27.69,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Laquon Treadwell",
+         "Texans",
+         "Xavier Hutchinson"
+        ],
+        "rank": 427
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 171,
+        "expected": 132.65,
+        "flex": [
+         "Dalton Schultz",
+         "Ka'imi Fairbairn",
+         "Nico Collins",
+         "Tyler Warren",
+         "Xavier Hutchinson"
+        ],
+        "rank": 15
+       },
+       {
+        "captain": "David Montgomery",
+        "copies": 168,
+        "expected": 42.08,
+        "flex": [
+         "C.J. Stroud",
+         "Deion Burks",
+         "Jonathan Taylor",
+         "Laquon Treadwell",
+         "Nico Collins"
+        ],
+        "rank": 221
+       },
+       {
+        "captain": "Nico Collins",
+        "copies": 167,
+        "expected": 50.59,
+        "flex": [
+         "C.J. Stroud",
+         "David Montgomery",
+         "Ka'imi Fairbairn",
+         "Seth McGowan",
+         "Tank Dell"
+        ],
+        "rank": 157
+       },
+       {
+        "captain": "C.J. Stroud",
+        "copies": 166,
+        "expected": 150.8,
+        "flex": [
+         "Dalton Schultz",
+         "David Montgomery",
+         "Nico Collins",
+         "Spencer Shrader",
+         "Tank Dell"
+        ],
+        "rank": 10
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.6778782037110045,
+     "cpt_mae": 1.1821,
+     "flex_mae": 2.9052,
+     "own_players": 40,
+     "pair_collision": 0.0005448600837445174,
+     "salary_mean": 49339.1,
+     "top_copies": 390.4
+    }
+   },
+   "mins_before_lock": 9,
+   "name": "NFL Showdown $1.11M Thursday Night Showdown [$250K to 1st] (IND @ HOU)",
+   "real": {
+    "builds": 20,
+    "max_copies": 502,
+    "pair_collision": 0.0008037728322900969,
+    "salary_mean": 48880.3
+   },
+   "universe": {
+    "lineups": 585753,
+    "players": 23
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S1": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S2": {
+     "P1": true,
+     "P2": false,
+     "P3": false
+    }
+   }
+  },
+  "198005475": {
+   "board_built_ts": 1795482322,
+   "entries": 70488,
+   "fields": {
+    "F0": {
+     "beta": 0.3004,
+     "builds": {
+      "geomean_copies_ratio": 0.1282,
+      "in_top_k": 15,
+      "median_copies_ratio": 0.1212,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 760,
+        "expected": 89.84,
+        "flex": [
+         "Ja'Marr Chase",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Tee Higgins"
+        ],
+        "rank": 7
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 516,
+        "expected": 82.09,
+        "flex": [
+         "Chase Brown",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 9
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 501,
+        "expected": 34.35,
+        "flex": [
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Joe Burrow",
+         "Treylon Burks"
+        ],
+        "rank": 108
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 373,
+        "expected": 52.31,
+        "flex": [
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 35
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 350,
+        "expected": 29.56,
+        "flex": [
+         "Antonio Williams",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 158
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 287,
+        "expected": 45.02,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Jacory Croskey-Merritt",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 51
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 285,
+        "expected": 37.59,
+        "flex": [
+         "Chig Okonkwo",
+         "Joe Burrow",
+         "Mike Gesicki",
+         "Tee Higgins",
+         "Treylon Burks"
+        ],
+        "rank": 86
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 285,
+        "expected": 140.98,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Ja'Marr Chase",
+         "Jayden Daniels"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 283,
+        "expected": 11.3,
+        "flex": [
+         "Chase Brown",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 901
+       },
+       {
+        "captain": "Stefon Diggs",
+        "copies": 279,
+        "expected": 27.02,
+        "flex": [
+         "Chig Okonkwo",
+         "Ja'Marr Chase",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 195
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 273,
+        "expected": 70.65,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Ja'Marr Chase",
+         "Tee Higgins"
+        ],
+        "rank": 15
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 273,
+        "expected": 72.8,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 272,
+        "expected": 32.84,
+        "flex": [
+         "Chig Okonkwo",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Mike Gesicki",
+         "Samaje Perine"
+        ],
+        "rank": 119
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 267,
+        "expected": 21.89,
+        "flex": [
+         "Chase Brown",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Mike Gesicki"
+        ],
+        "rank": 295
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 261,
+        "expected": 66.53,
+        "flex": [
+         "Bengals",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Jayden Daniels"
+        ],
+        "rank": 17
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 244,
+        "expected": 47.81,
+        "flex": [
+         "Antonio Williams",
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Joe Burrow"
+        ],
+        "rank": 47
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 243,
+        "expected": 29.56,
+        "flex": [
+         "Ben Sinnott",
+         "Chase Brown",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 156
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 239,
+        "expected": 22.9,
+        "flex": [
+         "Chig Okonkwo",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Stefon Diggs"
+        ],
+        "rank": 263
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 233,
+        "expected": 22.56,
+        "flex": [
+         "Antonio Williams",
+         "Chig Okonkwo",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 276
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 222,
+        "expected": 13.74,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Jacory Croskey-Merritt",
+         "Joe Burrow"
+        ],
+        "rank": 658
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.17164456884701454,
+     "cpt_mae": 1.3051,
+     "flex_mae": 2.75,
+     "own_players": 40,
+     "pair_collision": 0.00015551758598180966,
+     "salary_mean": 47873.8,
+     "top_copies": 141.0
+    },
+    "S1": {
+     "beta": 0.391,
+     "builds": {
+      "geomean_copies_ratio": 0.3456,
+      "in_top_k": 18,
+      "median_copies_ratio": 0.3786,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 760,
+        "expected": 305.94,
+        "flex": [
+         "Ja'Marr Chase",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Tee Higgins"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 516,
+        "expected": 227.99,
+        "flex": [
+         "Chase Brown",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 8
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 501,
+        "expected": 104.69,
+        "flex": [
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Joe Burrow",
+         "Treylon Burks"
+        ],
+        "rank": 43
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 373,
+        "expected": 151.18,
+        "flex": [
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 22
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 350,
+        "expected": 86.38,
+        "flex": [
+         "Antonio Williams",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 56
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 287,
+        "expected": 125.36,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Jacory Croskey-Merritt",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 31
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 285,
+        "expected": 118.37,
+        "flex": [
+         "Chig Okonkwo",
+         "Joe Burrow",
+         "Mike Gesicki",
+         "Tee Higgins",
+         "Treylon Burks"
+        ],
+        "rank": 32
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 285,
+        "expected": 292.02,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Ja'Marr Chase",
+         "Jayden Daniels"
+        ],
+        "rank": 3
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 283,
+        "expected": 27.58,
+        "flex": [
+         "Chase Brown",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 355
+       },
+       {
+        "captain": "Stefon Diggs",
+        "copies": 279,
+        "expected": 64.2,
+        "flex": [
+         "Chig Okonkwo",
+         "Ja'Marr Chase",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 92
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 273,
+        "expected": 203.9,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Ja'Marr Chase",
+         "Tee Higgins"
+        ],
+        "rank": 13
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 273,
+        "expected": 163.54,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 17
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 272,
+        "expected": 93.84,
+        "flex": [
+         "Chig Okonkwo",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Mike Gesicki",
+         "Samaje Perine"
+        ],
+        "rank": 52
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 267,
+        "expected": 44.38,
+        "flex": [
+         "Chase Brown",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Mike Gesicki"
+        ],
+        "rank": 170
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 261,
+        "expected": 225.75,
+        "flex": [
+         "Bengals",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Jayden Daniels"
+        ],
+        "rank": 10
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 244,
+        "expected": 160.84,
+        "flex": [
+         "Antonio Williams",
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Joe Burrow"
+        ],
+        "rank": 19
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 243,
+        "expected": 86.16,
+        "flex": [
+         "Ben Sinnott",
+         "Chase Brown",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 57
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 239,
+        "expected": 58.99,
+        "flex": [
+         "Chig Okonkwo",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Stefon Diggs"
+        ],
+        "rank": 105
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 233,
+        "expected": 51.63,
+        "flex": [
+         "Antonio Williams",
+         "Chig Okonkwo",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 133
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 222,
+        "expected": 29.81,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Jacory Croskey-Merritt",
+         "Joe Burrow"
+        ],
+        "rank": 316
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.5922058630714448,
+     "cpt_mae": 0.8023,
+     "flex_mae": 2.5294,
+     "own_players": 40,
+     "pair_collision": 0.000536564756157428,
+     "salary_mean": 49157.7,
+     "top_copies": 493.4
+    },
+    "S2": {
+     "beta": 0.3093,
+     "builds": {
+      "geomean_copies_ratio": 0.3857,
+      "in_top_k": 18,
+      "median_copies_ratio": 0.3937,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 760,
+        "expected": 275.32,
+        "flex": [
+         "Ja'Marr Chase",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Tee Higgins"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 516,
+        "expected": 197.38,
+        "flex": [
+         "Chase Brown",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 11
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 501,
+        "expected": 130.09,
+        "flex": [
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Joe Burrow",
+         "Treylon Burks"
+        ],
+        "rank": 35
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 373,
+        "expected": 157.79,
+        "flex": [
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 21
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 350,
+        "expected": 111.46,
+        "flex": [
+         "Antonio Williams",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 41
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 287,
+        "expected": 135.18,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Jacory Croskey-Merritt",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 31
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 285,
+        "expected": 142.74,
+        "flex": [
+         "Chig Okonkwo",
+         "Joe Burrow",
+         "Mike Gesicki",
+         "Tee Higgins",
+         "Treylon Burks"
+        ],
+        "rank": 26
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 285,
+        "expected": 189.02,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Ja'Marr Chase",
+         "Jayden Daniels"
+        ],
+        "rank": 13
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 283,
+        "expected": 41.43,
+        "flex": [
+         "Chase Brown",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Joe Burrow",
+         "Mike Gesicki"
+        ],
+        "rank": 282
+       },
+       {
+        "captain": "Stefon Diggs",
+        "copies": 279,
+        "expected": 79.91,
+        "flex": [
+         "Chig Okonkwo",
+         "Ja'Marr Chase",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 82
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 273,
+        "expected": 190.66,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Ja'Marr Chase",
+         "Tee Higgins"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 273,
+        "expected": 137.2,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Evan McPherson",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 28
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 272,
+        "expected": 110.15,
+        "flex": [
+         "Chig Okonkwo",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Mike Gesicki",
+         "Samaje Perine"
+        ],
+        "rank": 42
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 267,
+        "expected": 57.07,
+        "flex": [
+         "Chase Brown",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Mike Gesicki"
+        ],
+        "rank": 144
+       },
+       {
+        "captain": "Joe Burrow",
+        "copies": 261,
+        "expected": 227.84,
+        "flex": [
+         "Bengals",
+         "Chig Okonkwo",
+         "Dohnte Meyers",
+         "Ja'Marr Chase",
+         "Jayden Daniels"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "Jayden Daniels",
+        "copies": 244,
+        "expected": 182.81,
+        "flex": [
+         "Antonio Williams",
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Joe Burrow"
+        ],
+        "rank": 16
+       },
+       {
+        "captain": "Chig Okonkwo",
+        "copies": 243,
+        "expected": 111.46,
+        "flex": [
+         "Ben Sinnott",
+         "Chase Brown",
+         "Ja'Marr Chase",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 40
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 239,
+        "expected": 76.0,
+        "flex": [
+         "Chig Okonkwo",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow",
+         "Stefon Diggs"
+        ],
+        "rank": 88
+       },
+       {
+        "captain": "Ja'Marr Chase",
+        "copies": 233,
+        "expected": 66.37,
+        "flex": [
+         "Antonio Williams",
+         "Chig Okonkwo",
+         "Jack Endries",
+         "Jayden Daniels",
+         "Joe Burrow"
+        ],
+        "rank": 110
+       },
+       {
+        "captain": "Tee Higgins",
+        "copies": 222,
+        "expected": 44.92,
+        "flex": [
+         "Chig Okonkwo",
+         "Drew Sample",
+         "Ja'Marr Chase",
+         "Jacory Croskey-Merritt",
+         "Joe Burrow"
+        ],
+        "rank": 241
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.6584313024590207,
+     "cpt_mae": 1.2898,
+     "flex_mae": 2.6803,
+     "own_players": 40,
+     "pair_collision": 0.0005965679390913434,
+     "salary_mean": 49406.4,
+     "top_copies": 422.9
+    }
+   },
+   "mins_before_lock": 10,
+   "name": "NFL Showdown $1.2M Monday Night Showdown [$300K to 1st] (CIN @ WAS)",
+   "real": {
+    "builds": 20,
+    "max_copies": 760,
+    "pair_collision": 0.0009060443160332167,
+    "salary_mean": 49338.8
+   },
+   "universe": {
+    "lineups": 769040,
+    "players": 24
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S1": {
+     "P1": true,
+     "P2": false,
+     "P3": false
+    },
+    "S2": {
+     "P1": true,
+     "P2": false,
+     "P3": false
+    }
+   }
+  },
+  "198130093": {
+   "board_built_ts": 1795739009,
+   "entries": 37488,
+   "fields": {
+    "F0": {
+     "beta": 0.3034,
+     "builds": {
+      "geomean_copies_ratio": 0.131,
+      "in_top_k": 11,
+      "median_copies_ratio": 0.1182,
+      "n": 20,
+      "not_in_universe": 2,
+      "rows": [
+       {
+        "captain": "Josh Allen",
+        "copies": 172,
+        "expected": 74.98,
+        "flex": [
+         "Emmett Johnson",
+         "James Cook III",
+         "Jaydn Ott",
+         "Keon Coleman",
+         "Patrick Mahomes"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Bills",
+        "copies": 162,
+        "expected": 23.31,
+        "flex": [
+         "Chiefs",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 45
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 161,
+        "expected": 0.0,
+        "flex": [
+         "Harrison Butker",
+         "Jake Briningstool",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": null
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 159,
+        "expected": 26.72,
+        "flex": [
+         "Cyrus Allen",
+         "James Cook III",
+         "Josh Allen",
+         "Noah Gray",
+         "Patrick Mahomes"
+        ],
+        "rank": 34
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 146,
+        "expected": 57.06,
+        "flex": [
+         "James Cook III",
+         "Jaydn Ott",
+         "Josh Allen",
+         "Patrick Mahomes",
+         "Xavier Worthy"
+        ],
+        "rank": 8
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 137,
+        "expected": 7.7,
+        "flex": [
+         "Chiefs",
+         "Josh Allen",
+         "Patrick Mahomes",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 464
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 125,
+        "expected": 12.51,
+        "flex": [
+         "Chiefs",
+         "James Cook III",
+         "Josh Allen",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 151
+       },
+       {
+        "captain": "Josh Allen",
+        "copies": 119,
+        "expected": 46.14,
+        "flex": [
+         "Emmett Johnson",
+         "James Cook III",
+         "Jaydn Ott",
+         "Patrick Mahomes",
+         "Ty Johnson"
+        ],
+        "rank": 16
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 119,
+        "expected": 6.82,
+        "flex": [
+         "Josh Allen",
+         "Keon Coleman",
+         "Khalil Shakir",
+         "Patrick Mahomes",
+         "Xavier Worthy"
+        ],
+        "rank": 596
+       },
+       {
+        "captain": "Xavier Worthy",
+        "copies": 118,
+        "expected": 7.47,
+        "flex": [
+         "Dawson Knox",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 511
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 118,
+        "expected": 5.52,
+        "flex": [
+         "Dawson Knox",
+         "Josh Allen",
+         "Keon Coleman",
+         "Patrick Mahomes",
+         "Travis Kelce"
+        ],
+        "rank": 898
+       },
+       {
+        "captain": "Chiefs",
+        "copies": 111,
+        "expected": 22.27,
+        "flex": [
+         "Bills",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 48
+       },
+       {
+        "captain": "Tyler Bass",
+        "copies": 105,
+        "expected": 20.34,
+        "flex": [
+         "Cyrus Allen",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 54
+       },
+       {
+        "captain": "Josh Allen",
+        "copies": 102,
+        "expected": 8.43,
+        "flex": [
+         "Bills",
+         "Emmett Johnson",
+         "James Cook III",
+         "Khalil Shakir",
+         "Ty Johnson"
+        ],
+        "rank": 383
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 101,
+        "expected": 7.94,
+        "flex": [
+         "Bills",
+         "Chiefs",
+         "James Cook III",
+         "Josh Allen",
+         "Josh Downs"
+        ],
+        "rank": 426
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 101,
+        "expected": 14.56,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Keon Coleman",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 113
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 100,
+        "expected": 12.51,
+        "flex": [
+         "Cyrus Allen",
+         "James Cook III",
+         "Josh Allen",
+         "Travis Kelce",
+         "Tyler Bass"
+        ],
+        "rank": 146
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 96,
+        "expected": 0.0,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Keleki Latu",
+         "Patrick Mahomes",
+         "Ty Johnson"
+        ],
+        "rank": null
+       },
+       {
+        "captain": "James Cook III",
+        "copies": 91,
+        "expected": 10.12,
+        "flex": [
+         "Bills",
+         "Chiefs",
+         "Emmett Johnson",
+         "Josh Allen",
+         "Khalil Shakir"
+        ],
+        "rank": 257
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 90,
+        "expected": 15.01,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Khalil Shakir",
+         "Ty Johnson",
+         "Tyler Bass"
+        ],
+        "rank": 106
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.2366384067327473,
+     "cpt_mae": 0.8134,
+     "flex_mae": 3.1294,
+     "own_players": 40,
+     "pair_collision": 0.00014523267259986897,
+     "salary_mean": 47202.3,
+     "top_copies": 75.0
+    },
+    "S1": {
+     "beta": 0.3471,
+     "builds": {
+      "geomean_copies_ratio": 0.3331,
+      "in_top_k": 14,
+      "median_copies_ratio": 0.2828,
+      "n": 20,
+      "not_in_universe": 2,
+      "rows": [
+       {
+        "captain": "Josh Allen",
+        "copies": 172,
+        "expected": 262.47,
+        "flex": [
+         "Emmett Johnson",
+         "James Cook III",
+         "Jaydn Ott",
+         "Keon Coleman",
+         "Patrick Mahomes"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "Bills",
+        "copies": 162,
+        "expected": 63.03,
+        "flex": [
+         "Chiefs",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 28
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 161,
+        "expected": 0.0,
+        "flex": [
+         "Harrison Butker",
+         "Jake Briningstool",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": null
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 159,
+        "expected": 80.64,
+        "flex": [
+         "Cyrus Allen",
+         "James Cook III",
+         "Josh Allen",
+         "Noah Gray",
+         "Patrick Mahomes"
+        ],
+        "rank": 24
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 146,
+        "expected": 160.47,
+        "flex": [
+         "James Cook III",
+         "Jaydn Ott",
+         "Josh Allen",
+         "Patrick Mahomes",
+         "Xavier Worthy"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 137,
+        "expected": 19.47,
+        "flex": [
+         "Chiefs",
+         "Josh Allen",
+         "Patrick Mahomes",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 181
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 125,
+        "expected": 28.32,
+        "flex": [
+         "Chiefs",
+         "James Cook III",
+         "Josh Allen",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 91
+       },
+       {
+        "captain": "Josh Allen",
+        "copies": 119,
+        "expected": 105.16,
+        "flex": [
+         "Emmett Johnson",
+         "James Cook III",
+         "Jaydn Ott",
+         "Patrick Mahomes",
+         "Ty Johnson"
+        ],
+        "rank": 16
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 119,
+        "expected": 16.99,
+        "flex": [
+         "Josh Allen",
+         "Keon Coleman",
+         "Khalil Shakir",
+         "Patrick Mahomes",
+         "Xavier Worthy"
+        ],
+        "rank": 235
+       },
+       {
+        "captain": "Xavier Worthy",
+        "copies": 118,
+        "expected": 20.54,
+        "flex": [
+         "Dawson Knox",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 157
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 118,
+        "expected": 13.33,
+        "flex": [
+         "Dawson Knox",
+         "Josh Allen",
+         "Keon Coleman",
+         "Patrick Mahomes",
+         "Travis Kelce"
+        ],
+        "rank": 355
+       },
+       {
+        "captain": "Chiefs",
+        "copies": 111,
+        "expected": 49.99,
+        "flex": [
+         "Bills",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 40
+       },
+       {
+        "captain": "Tyler Bass",
+        "copies": 105,
+        "expected": 59.0,
+        "flex": [
+         "Cyrus Allen",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 29
+       },
+       {
+        "captain": "Josh Allen",
+        "copies": 102,
+        "expected": 18.04,
+        "flex": [
+         "Bills",
+         "Emmett Johnson",
+         "James Cook III",
+         "Khalil Shakir",
+         "Ty Johnson"
+        ],
+        "rank": 213
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 101,
+        "expected": 20.13,
+        "flex": [
+         "Bills",
+         "Chiefs",
+         "James Cook III",
+         "Josh Allen",
+         "Josh Downs"
+        ],
+        "rank": 167
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 101,
+        "expected": 40.32,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Keon Coleman",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 55
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 100,
+        "expected": 33.91,
+        "flex": [
+         "Cyrus Allen",
+         "James Cook III",
+         "Josh Allen",
+         "Travis Kelce",
+         "Tyler Bass"
+        ],
+        "rank": 69
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 96,
+        "expected": 0.0,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Keleki Latu",
+         "Patrick Mahomes",
+         "Ty Johnson"
+        ],
+        "rank": null
+       },
+       {
+        "captain": "James Cook III",
+        "copies": 91,
+        "expected": 15.63,
+        "flex": [
+         "Bills",
+         "Chiefs",
+         "Emmett Johnson",
+         "Josh Allen",
+         "Khalil Shakir"
+        ],
+        "rank": 275
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 90,
+        "expected": 41.82,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Khalil Shakir",
+         "Ty Johnson",
+         "Tyler Bass"
+        ],
+        "rank": 51
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.8554342663432865,
+     "cpt_mae": 0.5715,
+     "flex_mae": 2.729,
+     "own_players": 40,
+     "pair_collision": 0.0005250077806467543,
+     "salary_mean": 48712.8,
+     "top_copies": 262.5
+    },
+    "S2": {
+     "beta": 0.271,
+     "builds": {
+      "geomean_copies_ratio": 0.4097,
+      "in_top_k": 16,
+      "median_copies_ratio": 0.3668,
+      "n": 20,
+      "not_in_universe": 2,
+      "rows": [
+       {
+        "captain": "Josh Allen",
+        "copies": 172,
+        "expected": 224.93,
+        "flex": [
+         "Emmett Johnson",
+         "James Cook III",
+         "Jaydn Ott",
+         "Keon Coleman",
+         "Patrick Mahomes"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "Bills",
+        "copies": 162,
+        "expected": 70.28,
+        "flex": [
+         "Chiefs",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 26
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 161,
+        "expected": 0.0,
+        "flex": [
+         "Harrison Butker",
+         "Jake Briningstool",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": null
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 159,
+        "expected": 89.51,
+        "flex": [
+         "Cyrus Allen",
+         "James Cook III",
+         "Josh Allen",
+         "Noah Gray",
+         "Patrick Mahomes"
+        ],
+        "rank": 18
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 146,
+        "expected": 138.64,
+        "flex": [
+         "James Cook III",
+         "Jaydn Ott",
+         "Josh Allen",
+         "Patrick Mahomes",
+         "Xavier Worthy"
+        ],
+        "rank": 6
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 137,
+        "expected": 29.47,
+        "flex": [
+         "Chiefs",
+         "Josh Allen",
+         "Patrick Mahomes",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 135
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 125,
+        "expected": 35.76,
+        "flex": [
+         "Chiefs",
+         "James Cook III",
+         "Josh Allen",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 84
+       },
+       {
+        "captain": "Josh Allen",
+        "copies": 119,
+        "expected": 90.21,
+        "flex": [
+         "Emmett Johnson",
+         "James Cook III",
+         "Jaydn Ott",
+         "Patrick Mahomes",
+         "Ty Johnson"
+        ],
+        "rank": 17
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 119,
+        "expected": 26.44,
+        "flex": [
+         "Josh Allen",
+         "Keon Coleman",
+         "Khalil Shakir",
+         "Patrick Mahomes",
+         "Xavier Worthy"
+        ],
+        "rank": 165
+       },
+       {
+        "captain": "Xavier Worthy",
+        "copies": 118,
+        "expected": 32.34,
+        "flex": [
+         "Dawson Knox",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 104
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 118,
+        "expected": 21.87,
+        "flex": [
+         "Dawson Knox",
+         "Josh Allen",
+         "Keon Coleman",
+         "Patrick Mahomes",
+         "Travis Kelce"
+        ],
+        "rank": 249
+       },
+       {
+        "captain": "Chiefs",
+        "copies": 111,
+        "expected": 53.08,
+        "flex": [
+         "Bills",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 42
+       },
+       {
+        "captain": "Tyler Bass",
+        "copies": 105,
+        "expected": 70.14,
+        "flex": [
+         "Cyrus Allen",
+         "Emmett Johnson",
+         "James Cook III",
+         "Josh Allen",
+         "Patrick Mahomes"
+        ],
+        "rank": 27
+       },
+       {
+        "captain": "Josh Allen",
+        "copies": 102,
+        "expected": 25.14,
+        "flex": [
+         "Bills",
+         "Emmett Johnson",
+         "James Cook III",
+         "Khalil Shakir",
+         "Ty Johnson"
+        ],
+        "rank": 183
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 101,
+        "expected": 30.28,
+        "flex": [
+         "Bills",
+         "Chiefs",
+         "James Cook III",
+         "Josh Allen",
+         "Josh Downs"
+        ],
+        "rank": 127
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 101,
+        "expected": 52.06,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Keon Coleman",
+         "Travis Kelce",
+         "Ty Johnson"
+        ],
+        "rank": 44
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 100,
+        "expected": 45.46,
+        "flex": [
+         "Cyrus Allen",
+         "James Cook III",
+         "Josh Allen",
+         "Travis Kelce",
+         "Tyler Bass"
+        ],
+        "rank": 57
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 96,
+        "expected": 0.0,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Keleki Latu",
+         "Patrick Mahomes",
+         "Ty Johnson"
+        ],
+        "rank": null
+       },
+       {
+        "captain": "James Cook III",
+        "copies": 91,
+        "expected": 18.31,
+        "flex": [
+         "Bills",
+         "Chiefs",
+         "Emmett Johnson",
+         "Josh Allen",
+         "Khalil Shakir"
+        ],
+        "rank": 348
+       },
+       {
+        "captain": "Emmett Johnson",
+        "copies": 90,
+        "expected": 53.49,
+        "flex": [
+         "James Cook III",
+         "Josh Allen",
+         "Khalil Shakir",
+         "Ty Johnson",
+         "Tyler Bass"
+        ],
+        "rank": 40
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.9366571241369979,
+     "cpt_mae": 0.7897,
+     "flex_mae": 2.691,
+     "own_players": 40,
+     "pair_collision": 0.0005748568853480978,
+     "salary_mean": 49319.2,
+     "top_copies": 224.9
+    }
+   },
+   "mins_before_lock": 57,
+   "name": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
+   "real": {
+    "builds": 20,
+    "max_copies": 172,
+    "pair_collision": 0.0006137324646708369,
+    "salary_mean": 49216.0
+   },
+   "universe": {
+    "lineups": 583808,
+    "players": 23
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S1": {
+     "P1": true,
+     "P2": false,
+     "P3": true
+    },
+    "S2": {
+     "P1": true,
+     "P2": false,
+     "P3": false
+    }
+   }
+  },
+  "198150093": {
+   "board_built_ts": 1795648250,
+   "entries": 46864,
+   "fields": {
+    "F0": {
+     "beta": 0.458,
+     "builds": {
+      "geomean_copies_ratio": 0.0826,
+      "in_top_k": 6,
+      "median_copies_ratio": 0.111,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Kyren Williams",
+        "copies": 296,
+        "expected": 71.21,
+        "flex": [
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Matthew Golden"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 274,
+        "expected": 40.17,
+        "flex": [
+         "Blake Corum",
+         "Christian Watson",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden"
+        ],
+        "rank": 21
+       },
+       {
+        "captain": "Tyler Higbee",
+        "copies": 153,
+        "expected": 0.23,
+        "flex": [
+         "Christian Watson",
+         "Konata Mumpfield",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Tutu Atwell"
+        ],
+        "rank": 25150
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 148,
+        "expected": 16.82,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Matthew Golden"
+        ],
+        "rank": 217
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 145,
+        "expected": 31.22,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Jordan Love",
+         "Matthew Golden",
+         "Tucker Kraft"
+        ],
+        "rank": 43
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 144,
+        "expected": 8.27,
+        "flex": [
+         "Blake Corum",
+         "Christian Watson",
+         "Jordan Love",
+         "Packers",
+         "Savion Williams"
+        ],
+        "rank": 823
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 135,
+        "expected": 15.0,
+        "flex": [
+         "Brandon McManus",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Trey Smack"
+        ],
+        "rank": 298
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 134,
+        "expected": 3.97,
+        "flex": [
+         "Christian Watson",
+         "Davis Allen",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Matthew Golden"
+        ],
+        "rank": 2380
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 126,
+        "expected": 12.49,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Trey Smack"
+        ],
+        "rank": 421
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 125,
+        "expected": 14.66,
+        "flex": [
+         "Blake Corum",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Matthew Stafford"
+        ],
+        "rank": 310
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 125,
+        "expected": 26.6,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Savion Williams"
+        ],
+        "rank": 71
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 122,
+        "expected": 41.1,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "Jordan Love",
+         "Matthew Golden",
+         "Rams"
+        ],
+        "rank": 20
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 119,
+        "expected": 16.44,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Jordan Love",
+         "Kyren Williams",
+         "Tyler Higbee"
+        ],
+        "rank": 227
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 119,
+        "expected": 11.4,
+        "flex": [
+         "Blake Corum",
+         "Konata Mumpfield",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Rams"
+        ],
+        "rank": 487
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 118,
+        "expected": 13.08,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love"
+        ],
+        "rank": 397
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 118,
+        "expected": 3.02,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Tucker Kraft"
+        ],
+        "rank": 3220
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 110,
+        "expected": 4.88,
+        "flex": [
+         "Christian Watson",
+         "Jordan Love",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Tyler Higbee"
+        ],
+        "rank": 1751
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 108,
+        "expected": 50.5,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Packers"
+        ],
+        "rank": 15
+       },
+       {
+        "captain": "Konata Mumpfield",
+        "copies": 107,
+        "expected": 3.02,
+        "flex": [
+         "Blake Corum",
+         "Jordan Love",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Rams"
+        ],
+        "rank": 3249
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 104,
+        "expected": 5.0,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Matthew Golden"
+        ],
+        "rank": 1708
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.2852548567427588,
+     "cpt_mae": 1.1095,
+     "flex_mae": 3.3367,
+     "own_players": 40,
+     "pair_collision": 0.00016264164424343444,
+     "salary_mean": 48064.2,
+     "top_copies": 93.7
+    },
+    "S1": {
+     "beta": 0.5685,
+     "builds": {
+      "geomean_copies_ratio": 0.1387,
+      "in_top_k": 10,
+      "median_copies_ratio": 0.2072,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Kyren Williams",
+        "copies": 296,
+        "expected": 213.17,
+        "flex": [
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Matthew Golden"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 274,
+        "expected": 79.96,
+        "flex": [
+         "Blake Corum",
+         "Christian Watson",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden"
+        ],
+        "rank": 30
+       },
+       {
+        "captain": "Tyler Higbee",
+        "copies": 153,
+        "expected": 0.17,
+        "flex": [
+         "Christian Watson",
+         "Konata Mumpfield",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Tutu Atwell"
+        ],
+        "rank": 22620
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 148,
+        "expected": 35.57,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Matthew Golden"
+        ],
+        "rank": 132
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 145,
+        "expected": 76.62,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Jordan Love",
+         "Matthew Golden",
+         "Tucker Kraft"
+        ],
+        "rank": 34
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 144,
+        "expected": 14.74,
+        "flex": [
+         "Blake Corum",
+         "Christian Watson",
+         "Jordan Love",
+         "Packers",
+         "Savion Williams"
+        ],
+        "rank": 437
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 135,
+        "expected": 33.76,
+        "flex": [
+         "Brandon McManus",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Trey Smack"
+        ],
+        "rank": 146
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 134,
+        "expected": 3.79,
+        "flex": [
+         "Christian Watson",
+         "Davis Allen",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Matthew Golden"
+        ],
+        "rank": 2135
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 126,
+        "expected": 24.58,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Trey Smack"
+        ],
+        "rank": 231
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 125,
+        "expected": 27.43,
+        "flex": [
+         "Blake Corum",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Matthew Stafford"
+        ],
+        "rank": 194
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 125,
+        "expected": 52.45,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Savion Williams"
+        ],
+        "rank": 72
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 122,
+        "expected": 75.18,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "Jordan Love",
+         "Matthew Golden",
+         "Rams"
+        ],
+        "rank": 36
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 119,
+        "expected": 34.57,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Jordan Love",
+         "Kyren Williams",
+         "Tyler Higbee"
+        ],
+        "rank": 139
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 119,
+        "expected": 18.35,
+        "flex": [
+         "Blake Corum",
+         "Konata Mumpfield",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Rams"
+        ],
+        "rank": 339
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 118,
+        "expected": 18.15,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love"
+        ],
+        "rank": 343
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 118,
+        "expected": 3.53,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Tucker Kraft"
+        ],
+        "rank": 2307
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 110,
+        "expected": 8.4,
+        "flex": [
+         "Christian Watson",
+         "Jordan Love",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Tyler Higbee"
+        ],
+        "rank": 839
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 108,
+        "expected": 139.18,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Packers"
+        ],
+        "rank": 10
+       },
+       {
+        "captain": "Konata Mumpfield",
+        "copies": 107,
+        "expected": 4.63,
+        "flex": [
+         "Blake Corum",
+         "Jordan Love",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Rams"
+        ],
+        "rank": 1686
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 104,
+        "expected": 3.51,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Matthew Golden"
+        ],
+        "rank": 2329
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.9305567441569256,
+     "cpt_mae": 0.8172,
+     "flex_mae": 2.5746,
+     "own_players": 40,
+     "pair_collision": 0.0005305686313624571,
+     "salary_mean": 48729.7,
+     "top_copies": 328.0
+    },
+    "S2": {
+     "beta": 0.4406,
+     "builds": {
+      "geomean_copies_ratio": 0.1966,
+      "in_top_k": 11,
+      "median_copies_ratio": 0.2829,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Kyren Williams",
+        "copies": 296,
+        "expected": 191.45,
+        "flex": [
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Matthew Golden"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 274,
+        "expected": 77.0,
+        "flex": [
+         "Blake Corum",
+         "Christian Watson",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden"
+        ],
+        "rank": 39
+       },
+       {
+        "captain": "Tyler Higbee",
+        "copies": 153,
+        "expected": 0.54,
+        "flex": [
+         "Christian Watson",
+         "Konata Mumpfield",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Tutu Atwell"
+        ],
+        "rank": 7949
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 148,
+        "expected": 47.78,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Matthew Golden"
+        ],
+        "rank": 115
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 145,
+        "expected": 86.62,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Jordan Love",
+         "Matthew Golden",
+         "Tucker Kraft"
+        ],
+        "rank": 28
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 144,
+        "expected": 24.14,
+        "flex": [
+         "Blake Corum",
+         "Christian Watson",
+         "Jordan Love",
+         "Packers",
+         "Savion Williams"
+        ],
+        "rank": 348
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 135,
+        "expected": 48.25,
+        "flex": [
+         "Brandon McManus",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Trey Smack"
+        ],
+        "rank": 111
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 134,
+        "expected": 6.54,
+        "flex": [
+         "Christian Watson",
+         "Davis Allen",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Matthew Golden"
+        ],
+        "rank": 1587
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 126,
+        "expected": 35.88,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Trey Smack"
+        ],
+        "rank": 191
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 125,
+        "expected": 37.13,
+        "flex": [
+         "Blake Corum",
+         "Jordan Love",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Matthew Stafford"
+        ],
+        "rank": 174
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 125,
+        "expected": 58.4,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Savion Williams"
+        ],
+        "rank": 76
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 122,
+        "expected": 69.82,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "Jordan Love",
+         "Matthew Golden",
+         "Rams"
+        ],
+        "rank": 54
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 119,
+        "expected": 46.74,
+        "flex": [
+         "Blake Corum",
+         "CJ Daniels",
+         "Jordan Love",
+         "Kyren Williams",
+         "Tyler Higbee"
+        ],
+        "rank": 120
+       },
+       {
+        "captain": "Kyren Williams",
+        "copies": 119,
+        "expected": 25.84,
+        "flex": [
+         "Blake Corum",
+         "Konata Mumpfield",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Rams"
+        ],
+        "rank": 321
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 118,
+        "expected": 23.2,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love"
+        ],
+        "rank": 368
+       },
+       {
+        "captain": "Matthew Golden",
+        "copies": 118,
+        "expected": 7.2,
+        "flex": [
+         "Blake Corum",
+         "Brandon McManus",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Tucker Kraft"
+        ],
+        "rank": 1458
+       },
+       {
+        "captain": "CJ Daniels",
+        "copies": 110,
+        "expected": 16.39,
+        "flex": [
+         "Christian Watson",
+         "Jordan Love",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Tyler Higbee"
+        ],
+        "rank": 578
+       },
+       {
+        "captain": "Jordan Love",
+        "copies": 108,
+        "expected": 137.57,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Kyren Williams",
+         "Matthew Golden",
+         "Packers"
+        ],
+        "rank": 8
+       },
+       {
+        "captain": "Konata Mumpfield",
+        "copies": 107,
+        "expected": 10.32,
+        "flex": [
+         "Blake Corum",
+         "Jordan Love",
+         "Matthew Golden",
+         "Matthew Stafford",
+         "Rams"
+        ],
+        "rank": 1010
+       },
+       {
+        "captain": "Blake Corum",
+        "copies": 104,
+        "expected": 5.05,
+        "flex": [
+         "CJ Daniels",
+         "Christian Watson",
+         "Jordan Love",
+         "Konata Mumpfield",
+         "Matthew Golden"
+        ],
+        "rank": 2023
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 1.0916070277706027,
+     "cpt_mae": 1.1215,
+     "flex_mae": 3.1317,
+     "own_players": 40,
+     "pair_collision": 0.0006223934761061911,
+     "salary_mean": 49427.7,
+     "top_copies": 281.2
+    }
+   },
+   "mins_before_lock": 109,
+   "name": "NFL Showdown $1M Wednesday Night Showdown [$250K to 1st] (GB @ LAR)",
+   "real": {
+    "builds": 20,
+    "max_copies": 296,
+    "pair_collision": 0.00057016257707438,
+    "salary_mean": 48912.4
+   },
+   "universe": {
+    "lineups": 784884,
+    "players": 24
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S1": {
+     "P1": true,
+     "P2": false,
+     "P3": true
+    },
+    "S2": {
+     "P1": true,
+     "P2": false,
+     "P3": false
+    }
+   }
+  },
+  "198174394": {
+   "board_built_ts": 1795809262,
+   "entries": 58609,
+   "fields": {
+    "F0": {
+     "beta": 0.3298,
+     "builds": {
+      "geomean_copies_ratio": 0.092,
+      "in_top_k": 14,
+      "median_copies_ratio": 0.0856,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Jonah Coleman",
+        "copies": 1206,
+        "expected": 109.74,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Wil Lutz"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 588,
+        "expected": 21.1,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Freiermuth",
+         "Wil Lutz"
+        ],
+        "rank": 156
+       },
+       {
+        "captain": "Broncos",
+        "copies": 550,
+        "expected": 11.85,
+        "flex": [
+         "Bo Nix",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Jonah Coleman",
+         "Wil Lutz"
+        ],
+        "rank": 456
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 466,
+        "expected": 53.12,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Rico Dowdle"
+        ],
+        "rank": 16
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 445,
+        "expected": 24.07,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Chris Boswell",
+         "Jaylen Warren",
+         "Wil Lutz"
+        ],
+        "rank": 118
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 425,
+        "expected": 36.96,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Pat Freiermuth"
+        ],
+        "rank": 46
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 371,
+        "expected": 106.18,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Pat Bryant"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 357,
+        "expected": 24.07,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Wil Lutz"
+        ],
+        "rank": 119
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 348,
+        "expected": 29.34,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Rico Dowdle"
+        ],
+        "rank": 75
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 321,
+        "expected": 106.18,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Chris Boswell",
+         "Jaylen Warren",
+         "Mason Rudolph"
+        ],
+        "rank": 3
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 286,
+        "expected": 12.86,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Courtland Sutton",
+         "Evan Engram",
+         "Jaylen Warren"
+        ],
+        "rank": 396
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 235,
+        "expected": 20.41,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Pat Freiermuth"
+        ],
+        "rank": 165
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 214,
+        "expected": 14.68,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Wil Lutz"
+        ],
+        "rank": 300
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 200,
+        "expected": 40.13,
+        "flex": [
+         "Bo Nix",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Rico Dowdle",
+         "Steelers"
+        ],
+        "rank": 38
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 197,
+        "expected": 22.17,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Rico Dowdle"
+        ],
+        "rank": 145
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 190,
+        "expected": 69.16,
+        "flex": [
+         "Bo Nix",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Tyler Badie"
+        ],
+        "rank": 8
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 189,
+        "expected": 15.42,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Pat Freiermuth"
+        ],
+        "rank": 270
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 188,
+        "expected": 32.39,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Rico Dowdle",
+         "Steelers"
+        ],
+        "rank": 59
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 188,
+        "expected": 9.25,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Evan Engram",
+         "Germie Bernard",
+         "Jaylen Warren"
+        ],
+        "rank": 691
+       },
+       {
+        "captain": "Broncos",
+        "copies": 186,
+        "expected": 11.46,
+        "flex": [
+         "Bo Nix",
+         "Chris Boswell",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Jonah Coleman"
+        ],
+        "rank": 484
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.08479876911168546,
+     "cpt_mae": 0.9361,
+     "flex_mae": 3.0904,
+     "own_players": 40,
+     "pair_collision": 0.000125822188904415,
+     "salary_mean": 45682.8,
+     "top_copies": 117.2
+    },
+    "S1": {
+     "beta": 0.3165,
+     "builds": {
+      "geomean_copies_ratio": 0.2185,
+      "in_top_k": 17,
+      "median_copies_ratio": 0.2029,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Jonah Coleman",
+        "copies": 1206,
+        "expected": 410.26,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Wil Lutz"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 588,
+        "expected": 70.41,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Freiermuth",
+         "Wil Lutz"
+        ],
+        "rank": 52
+       },
+       {
+        "captain": "Broncos",
+        "copies": 550,
+        "expected": 36.98,
+        "flex": [
+         "Bo Nix",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Jonah Coleman",
+         "Wil Lutz"
+        ],
+        "rank": 144
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 466,
+        "expected": 204.49,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Rico Dowdle"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 445,
+        "expected": 46.57,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Chris Boswell",
+         "Jaylen Warren",
+         "Wil Lutz"
+        ],
+        "rank": 100
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 425,
+        "expected": 84.13,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Pat Freiermuth"
+        ],
+        "rank": 35
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 371,
+        "expected": 277.31,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Pat Bryant"
+        ],
+        "rank": 3
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 357,
+        "expected": 38.9,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Wil Lutz"
+        ],
+        "rank": 131
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 348,
+        "expected": 115.68,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Rico Dowdle"
+        ],
+        "rank": 18
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 321,
+        "expected": 332.0,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Chris Boswell",
+         "Jaylen Warren",
+         "Mason Rudolph"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 286,
+        "expected": 36.58,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Courtland Sutton",
+         "Evan Engram",
+         "Jaylen Warren"
+        ],
+        "rank": 150
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 235,
+        "expected": 47.59,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Pat Freiermuth"
+        ],
+        "rank": 99
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 214,
+        "expected": 6.87,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Wil Lutz"
+        ],
+        "rank": 1424
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 200,
+        "expected": 142.81,
+        "flex": [
+         "Bo Nix",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Rico Dowdle",
+         "Steelers"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 197,
+        "expected": 67.48,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Rico Dowdle"
+        ],
+        "rank": 57
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 190,
+        "expected": 74.72,
+        "flex": [
+         "Bo Nix",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Tyler Badie"
+        ],
+        "rank": 46
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 189,
+        "expected": 27.76,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Pat Freiermuth"
+        ],
+        "rank": 238
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 188,
+        "expected": 43.2,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Rico Dowdle",
+         "Steelers"
+        ],
+        "rank": 115
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 188,
+        "expected": 38.21,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Evan Engram",
+         "Germie Bernard",
+         "Jaylen Warren"
+        ],
+        "rank": 136
+       },
+       {
+        "captain": "Broncos",
+        "copies": 186,
+        "expected": 29.93,
+        "flex": [
+         "Bo Nix",
+         "Chris Boswell",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Jonah Coleman"
+        ],
+        "rank": 214
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.31288443454761833,
+     "cpt_mae": 0.6748,
+     "flex_mae": 2.1635,
+     "own_players": 40,
+     "pair_collision": 0.00046424971542984966,
+     "salary_mean": 47504.3,
+     "top_copies": 410.3
+    },
+    "S2": {
+     "beta": 0.2365,
+     "builds": {
+      "geomean_copies_ratio": 0.2191,
+      "in_top_k": 15,
+      "median_copies_ratio": 0.2117,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Jonah Coleman",
+        "copies": 1206,
+        "expected": 351.65,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Wil Lutz"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 588,
+        "expected": 84.78,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Freiermuth",
+         "Wil Lutz"
+        ],
+        "rank": 43
+       },
+       {
+        "captain": "Broncos",
+        "copies": 550,
+        "expected": 49.71,
+        "flex": [
+         "Bo Nix",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Jonah Coleman",
+         "Wil Lutz"
+        ],
+        "rank": 124
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 466,
+        "expected": 209.0,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Rico Dowdle"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 445,
+        "expected": 45.36,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Chris Boswell",
+         "Jaylen Warren",
+         "Wil Lutz"
+        ],
+        "rank": 158
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 425,
+        "expected": 78.43,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Pat Freiermuth"
+        ],
+        "rank": 54
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 371,
+        "expected": 212.51,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Pat Bryant"
+        ],
+        "rank": 3
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 357,
+        "expected": 35.68,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Wil Lutz"
+        ],
+        "rank": 223
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 348,
+        "expected": 136.54,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Rico Dowdle"
+        ],
+        "rank": 14
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 321,
+        "expected": 270.16,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Chris Boswell",
+         "Jaylen Warren",
+         "Mason Rudolph"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 286,
+        "expected": 46.77,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Courtland Sutton",
+         "Evan Engram",
+         "Jaylen Warren"
+        ],
+        "rank": 150
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 235,
+        "expected": 51.24,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Pat Bryant",
+         "Pat Freiermuth"
+        ],
+        "rank": 118
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 214,
+        "expected": 4.66,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Evan Engram",
+         "Jaylen Warren",
+         "Wil Lutz"
+        ],
+        "rank": 2641
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 200,
+        "expected": 151.61,
+        "flex": [
+         "Bo Nix",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Rico Dowdle",
+         "Steelers"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 197,
+        "expected": 77.91,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Rico Dowdle"
+        ],
+        "rank": 55
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 190,
+        "expected": 47.07,
+        "flex": [
+         "Bo Nix",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Mason Rudolph",
+         "Tyler Badie"
+        ],
+        "rank": 142
+       },
+       {
+        "captain": "Jaylen Warren",
+        "copies": 189,
+        "expected": 29.24,
+        "flex": [
+         "Bo Nix",
+         "Evan Engram",
+         "Jonah Coleman",
+         "Mason Rudolph",
+         "Pat Freiermuth"
+        ],
+        "rank": 324
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 188,
+        "expected": 34.73,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Jaylen Warren",
+         "Rico Dowdle",
+         "Steelers"
+        ],
+        "rank": 238
+       },
+       {
+        "captain": "Jonah Coleman",
+        "copies": 188,
+        "expected": 59.67,
+        "flex": [
+         "Bo Nix",
+         "Broncos",
+         "Evan Engram",
+         "Germie Bernard",
+         "Jaylen Warren"
+        ],
+        "rank": 83
+       },
+       {
+        "captain": "Broncos",
+        "copies": 186,
+        "expected": 38.19,
+        "flex": [
+         "Bo Nix",
+         "Chris Boswell",
+         "Jaylen Waddle",
+         "Jaylen Warren",
+         "Jonah Coleman"
+        ],
+        "rank": 202
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.36242377635217227,
+     "cpt_mae": 0.8928,
+     "flex_mae": 2.9487,
+     "own_players": 40,
+     "pair_collision": 0.00053775489113026,
+     "salary_mean": 49196.1,
+     "top_copies": 351.7
+    }
+   },
+   "mins_before_lock": 6,
+   "name": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
+   "real": {
+    "builds": 20,
+    "max_copies": 1206,
+    "pair_collision": 0.0014837737649080617,
+    "salary_mean": 48201.3
+   },
+   "universe": {
+    "lineups": 790222,
+    "players": 24
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S1": {
+     "P1": false,
+     "P2": false,
+     "P3": true
+    },
+    "S2": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    }
+   }
+  },
+  "198214967": {
+   "board_built_ts": 1795999631,
+   "entries": 46997,
+   "fields": {
+    "F0": {
+     "beta": 0.4478,
+     "builds": {
+      "geomean_copies_ratio": 0.0754,
+      "in_top_k": 9,
+      "median_copies_ratio": 0.0921,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 683,
+        "expected": 54.92,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 9
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 284,
+        "expected": 26.83,
+        "flex": [
+         "Andre Szmyt",
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Quinshon Judkins"
+        ],
+        "rank": 104
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 221,
+        "expected": 41.98,
+        "flex": [
+         "Andre Szmyt",
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "KC Concepcion Jr."
+        ],
+        "rank": 27
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 218,
+        "expected": 41.98,
+        "flex": [
+         "Ashton Jeanty",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 22
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 204,
+        "expected": 26.83,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 106
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 175,
+        "expected": 4.89,
+        "flex": [
+         "Ashton Jeanty",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "KC Concepcion Jr."
+        ],
+        "rank": 1847
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 170,
+        "expected": 2.29,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Jack Bech",
+         "KC Concepcion Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 4394
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 169,
+        "expected": 16.4,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy"
+        ],
+        "rank": 306
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 168,
+        "expected": 26.83,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Jack Bech",
+         "KC Concepcion Jr."
+        ],
+        "rank": 101
+       },
+       {
+        "captain": "Ashton Jeanty",
+        "copies": 167,
+        "expected": 14.99,
+        "flex": [
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 356
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 158,
+        "expected": 57.44,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 6
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 148,
+        "expected": 6.4,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 1347
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 142,
+        "expected": 19.61,
+        "flex": [
+         "Browns",
+         "Harold Fannin Jr.",
+         "KC Concepcion Jr.",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 200
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 141,
+        "expected": 19.61,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Matt Gay",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 226
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 141,
+        "expected": 2.86,
+        "flex": [
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Harold Fannin Jr.",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 3556
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 132,
+        "expected": 8.01,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 995
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 127,
+        "expected": 54.92,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Matt Gay"
+        ],
+        "rank": 8
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 124,
+        "expected": 1.53,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy"
+        ],
+        "rank": 6179
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 123,
+        "expected": 7.66,
+        "flex": [
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "KC Concepcion Jr."
+        ],
+        "rank": 1073
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 121,
+        "expected": 1.83,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "KC Concepcion Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 5446
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.211699752101843,
+     "cpt_mae": 1.008,
+     "flex_mae": 3.1484,
+     "own_players": 40,
+     "pair_collision": 0.00018360715965753274,
+     "salary_mean": 46994.8,
+     "top_copies": 94.0
+    },
+    "S1": {
+     "beta": 0.578,
+     "builds": {
+      "geomean_copies_ratio": 0.1754,
+      "in_top_k": 11,
+      "median_copies_ratio": 0.2702,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 683,
+        "expected": 225.2,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 6
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 284,
+        "expected": 97.73,
+        "flex": [
+         "Andre Szmyt",
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Quinshon Judkins"
+        ],
+        "rank": 33
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 221,
+        "expected": 132.98,
+        "flex": [
+         "Andre Szmyt",
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "KC Concepcion Jr."
+        ],
+        "rank": 17
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 218,
+        "expected": 174.2,
+        "flex": [
+         "Ashton Jeanty",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 204,
+        "expected": 81.63,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 54
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 175,
+        "expected": 9.08,
+        "flex": [
+         "Ashton Jeanty",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "KC Concepcion Jr."
+        ],
+        "rank": 825
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 170,
+        "expected": 4.07,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Jack Bech",
+         "KC Concepcion Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 2167
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 169,
+        "expected": 33.0,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy"
+        ],
+        "rank": 216
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 168,
+        "expected": 89.32,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Jack Bech",
+         "KC Concepcion Jr."
+        ],
+        "rank": 44
+       },
+       {
+        "captain": "Ashton Jeanty",
+        "copies": 167,
+        "expected": 35.19,
+        "flex": [
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 199
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 158,
+        "expected": 182.14,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 10
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 148,
+        "expected": 8.96,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 840
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 142,
+        "expected": 54.47,
+        "flex": [
+         "Browns",
+         "Harold Fannin Jr.",
+         "KC Concepcion Jr.",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 105
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 141,
+        "expected": 65.21,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Matt Gay",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 77
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 141,
+        "expected": 5.43,
+        "flex": [
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Harold Fannin Jr.",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 1546
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 132,
+        "expected": 11.96,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 593
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 127,
+        "expected": 188.11,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Matt Gay"
+        ],
+        "rank": 9
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 124,
+        "expected": 1.18,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy"
+        ],
+        "rank": 6320
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 123,
+        "expected": 10.32,
+        "flex": [
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "KC Concepcion Jr."
+        ],
+        "rank": 691
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 121,
+        "expected": 3.05,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "KC Concepcion Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 2956
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.9234534132671898,
+     "cpt_mae": 0.8702,
+     "flex_mae": 2.5615,
+     "own_players": 40,
+     "pair_collision": 0.0008009109911686401,
+     "salary_mean": 48049.2,
+     "top_copies": 329.0
+    },
+    "S2": {
+     "beta": 0.3986,
+     "builds": {
+      "geomean_copies_ratio": 0.2705,
+      "in_top_k": 11,
+      "median_copies_ratio": 0.3019,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 683,
+        "expected": 204.91,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 284,
+        "expected": 122.11,
+        "flex": [
+         "Andre Szmyt",
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Quinshon Judkins"
+        ],
+        "rank": 22
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 221,
+        "expected": 126.9,
+        "flex": [
+         "Andre Szmyt",
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "KC Concepcion Jr."
+        ],
+        "rank": 21
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 218,
+        "expected": 181.9,
+        "flex": [
+         "Ashton Jeanty",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 7
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 204,
+        "expected": 96.05,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 48
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 175,
+        "expected": 21.12,
+        "flex": [
+         "Ashton Jeanty",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "KC Concepcion Jr."
+        ],
+        "rank": 529
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 170,
+        "expected": 13.64,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Jack Bech",
+         "KC Concepcion Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 833
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 169,
+        "expected": 43.23,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy"
+        ],
+        "rank": 211
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 168,
+        "expected": 108.3,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Jack Bech",
+         "KC Concepcion Jr."
+        ],
+        "rank": 35
+       },
+       {
+        "captain": "Ashton Jeanty",
+        "copies": 167,
+        "expected": 50.74,
+        "flex": [
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 169
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 158,
+        "expected": 148.77,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 15
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 148,
+        "expected": 16.6,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 702
+       },
+       {
+        "captain": "Deshaun Watson",
+        "copies": 142,
+        "expected": 72.67,
+        "flex": [
+         "Browns",
+         "Harold Fannin Jr.",
+         "KC Concepcion Jr.",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 82
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 141,
+        "expected": 92.38,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Matt Gay",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 52
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 141,
+        "expected": 16.65,
+        "flex": [
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Harold Fannin Jr.",
+         "Michael Mayer",
+         "Quinshon Judkins"
+        ],
+        "rank": 689
+       },
+       {
+        "captain": "Harold Fannin Jr.",
+        "copies": 132,
+        "expected": 20.26,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Jack Bech",
+         "Jerry Jeudy",
+         "Quinshon Judkins"
+        ],
+        "rank": 564
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 127,
+        "expected": 161.19,
+        "flex": [
+         "Ashton Jeanty",
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Matt Gay"
+        ],
+        "rank": 12
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 124,
+        "expected": 3.65,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "Harold Fannin Jr.",
+         "Jerry Jeudy"
+        ],
+        "rank": 2230
+       },
+       {
+        "captain": "Quinshon Judkins",
+        "copies": 123,
+        "expected": 17.27,
+        "flex": [
+         "Browns",
+         "Deshaun Watson",
+         "Harold Fannin Jr.",
+         "Jack Bech",
+         "KC Concepcion Jr."
+        ],
+        "rank": 671
+       },
+       {
+        "captain": "Jack Bech",
+        "copies": 121,
+        "expected": 11.17,
+        "flex": [
+         "Ashton Jeanty",
+         "Deshaun Watson",
+         "Fernando Mendoza",
+         "KC Concepcion Jr.",
+         "Michael Mayer"
+        ],
+        "rank": 998
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 1.0988910422954452,
+     "cpt_mae": 1.1019,
+     "flex_mae": 2.717,
+     "own_players": 40,
+     "pair_collision": 0.0009530680175379188,
+     "salary_mean": 49308.9,
+     "top_copies": 282.0
+    }
+   },
+   "mins_before_lock": 33,
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
+   "real": {
+    "builds": 20,
+    "max_copies": 683,
+    "pair_collision": 0.0008672998330635943,
+    "salary_mean": 48126.1
+   },
+   "universe": {
+    "lineups": 791938,
+    "players": 24
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S1": {
+     "P1": true,
+     "P2": false,
+     "P3": true
+    },
+    "S2": {
+     "P1": true,
+     "P2": false,
+     "P3": false
+    }
+   }
+  },
+  "198215064": {
+   "board_built_ts": 1796084492,
+   "entries": 65096,
+   "fields": {
+    "F0": {
+     "beta": 0.4206,
+     "builds": {
+      "geomean_copies_ratio": 0.1425,
+      "in_top_k": 13,
+      "median_copies_ratio": 0.2197,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Bucky Irving",
+        "copies": 492,
+        "expected": 66.43,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Cade Otton",
+         "Tetairoa McMillan",
+         "Tommy Tremble"
+        ],
+        "rank": 17
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 389,
+        "expected": 96.99,
+        "flex": [
+         "Bryce Young",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 6
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 312,
+        "expected": 25.25,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ted Hurst III",
+         "Tetairoa McMillan"
+        ],
+        "rank": 242
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 284,
+        "expected": 43.62,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ted Hurst III"
+        ],
+        "rank": 66
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 246,
+        "expected": 96.99,
+        "flex": [
+         "Baker Mayfield",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Emeka Egbuka",
+         "Tommy Tremble"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 232,
+        "expected": 119.69,
+        "flex": [
+         "Bryce Young",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 232,
+        "expected": 13.44,
+        "flex": [
+         "Bryce Young",
+         "Chase McLaughlin",
+         "Darren Waller",
+         "Ted Hurst III",
+         "Tetairoa McMillan"
+        ],
+        "rank": 759
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 225,
+        "expected": 58.55,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald",
+         "Tetairoa McMillan"
+        ],
+        "rank": 28
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 222,
+        "expected": 10.01,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Emeka Egbuka",
+         "Kenny Gainwell"
+        ],
+        "rank": 1148
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 216,
+        "expected": 78.6,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Chuba Hubbard",
+         "Tez Johnson",
+         "Tommy Tremble"
+        ],
+        "rank": 11
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 201,
+        "expected": 61.07,
+        "flex": [
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller",
+         "Ryan Fitzgerald",
+         "Tetairoa McMillan"
+        ],
+        "rank": 24
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 184,
+        "expected": 45.5,
+        "flex": [
+         "Bryce Young",
+         "Chuba Hubbard",
+         "Tetairoa McMillan",
+         "Tez Johnson",
+         "Tommy Tremble"
+        ],
+        "rank": 61
+       },
+       {
+        "captain": "Ted Hurst III",
+        "copies": 184,
+        "expected": 7.78,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Bucky Irving",
+         "Chuba Hubbard",
+         "Tommy Tremble"
+        ],
+        "rank": 1681
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 184,
+        "expected": 35.35,
+        "flex": [
+         "Baker Mayfield",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald",
+         "Ted Hurst III"
+        ],
+        "rank": 105
+       },
+       {
+        "captain": "Tetairoa McMillan",
+        "copies": 181,
+        "expected": 16.24,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Bucky Irving",
+         "Cade Otton",
+         "Tommy Tremble"
+        ],
+        "rank": 566
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 177,
+        "expected": 25.25,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Emeka Egbuka",
+         "Jalen Coker"
+        ],
+        "rank": 238
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 173,
+        "expected": 93.0,
+        "flex": [
+         "Bryce Young",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 7
+       },
+       {
+        "captain": "Emeka Egbuka",
+        "copies": 164,
+        "expected": 0.08,
+        "flex": [
+         "Baker Mayfield",
+         "Chuba Hubbard",
+         "Jalen Coker",
+         "Ryan Fitzgerald",
+         "Ted Hurst III"
+        ],
+        "rank": 43993
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 162,
+        "expected": 101.16,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 162,
+        "expected": 69.28,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Darren Waller",
+         "Tetairoa McMillan",
+         "Tez Johnson"
+        ],
+        "rank": 15
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 0.28899690307549414,
+     "cpt_mae": 0.8345,
+     "flex_mae": 2.759,
+     "own_players": 40,
+     "pair_collision": 0.00019178430251589232,
+     "salary_mean": 47990.4,
+     "top_copies": 130.2
+    },
+    "S1": {
+     "beta": 0.6111,
+     "builds": {
+      "geomean_copies_ratio": 0.3505,
+      "in_top_k": 15,
+      "median_copies_ratio": 0.5528,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Bucky Irving",
+        "copies": 492,
+        "expected": 262.89,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Cade Otton",
+         "Tetairoa McMillan",
+         "Tommy Tremble"
+        ],
+        "rank": 11
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 389,
+        "expected": 455.67,
+        "flex": [
+         "Bryce Young",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 312,
+        "expected": 64.46,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ted Hurst III",
+         "Tetairoa McMillan"
+        ],
+        "rank": 123
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 284,
+        "expected": 99.54,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ted Hurst III"
+        ],
+        "rank": 57
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 246,
+        "expected": 380.61,
+        "flex": [
+         "Baker Mayfield",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Emeka Egbuka",
+         "Tommy Tremble"
+        ],
+        "rank": 3
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 232,
+        "expected": 431.53,
+        "flex": [
+         "Bryce Young",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller"
+        ],
+        "rank": 2
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 232,
+        "expected": 15.02,
+        "flex": [
+         "Bryce Young",
+         "Chase McLaughlin",
+         "Darren Waller",
+         "Ted Hurst III",
+         "Tetairoa McMillan"
+        ],
+        "rank": 633
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 225,
+        "expected": 152.69,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald",
+         "Tetairoa McMillan"
+        ],
+        "rank": 31
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 222,
+        "expected": 11.72,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Emeka Egbuka",
+         "Kenny Gainwell"
+        ],
+        "rank": 789
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 216,
+        "expected": 136.48,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Chuba Hubbard",
+         "Tez Johnson",
+         "Tommy Tremble"
+        ],
+        "rank": 35
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 201,
+        "expected": 194.32,
+        "flex": [
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller",
+         "Ryan Fitzgerald",
+         "Tetairoa McMillan"
+        ],
+        "rank": 19
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 184,
+        "expected": 88.39,
+        "flex": [
+         "Bryce Young",
+         "Chuba Hubbard",
+         "Tetairoa McMillan",
+         "Tez Johnson",
+         "Tommy Tremble"
+        ],
+        "rank": 68
+       },
+       {
+        "captain": "Ted Hurst III",
+        "copies": 184,
+        "expected": 10.65,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Bucky Irving",
+         "Chuba Hubbard",
+         "Tommy Tremble"
+        ],
+        "rank": 868
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 184,
+        "expected": 105.11,
+        "flex": [
+         "Baker Mayfield",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald",
+         "Ted Hurst III"
+        ],
+        "rank": 54
+       },
+       {
+        "captain": "Tetairoa McMillan",
+        "copies": 181,
+        "expected": 26.02,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Bucky Irving",
+         "Cade Otton",
+         "Tommy Tremble"
+        ],
+        "rank": 375
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 177,
+        "expected": 44.97,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Emeka Egbuka",
+         "Jalen Coker"
+        ],
+        "rank": 197
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 173,
+        "expected": 358.04,
+        "flex": [
+         "Bryce Young",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "Emeka Egbuka",
+        "copies": 164,
+        "expected": 0.23,
+        "flex": [
+         "Baker Mayfield",
+         "Chuba Hubbard",
+         "Jalen Coker",
+         "Ryan Fitzgerald",
+         "Ted Hurst III"
+        ],
+        "rank": 21674
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 162,
+        "expected": 235.78,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 13
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 162,
+        "expected": 279.46,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Darren Waller",
+         "Tetairoa McMillan",
+         "Tez Johnson"
+        ],
+        "rank": 8
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 1.2365861847065676,
+     "cpt_mae": 0.6158,
+     "flex_mae": 2.0962,
+     "own_players": 40,
+     "pair_collision": 0.0008206240842407405,
+     "salary_mean": 48866.9,
+     "top_copies": 455.7
+    },
+    "S2": {
+     "beta": 0.4559,
+     "builds": {
+      "geomean_copies_ratio": 0.3492,
+      "in_top_k": 14,
+      "median_copies_ratio": 0.4907,
+      "n": 20,
+      "not_in_universe": 0,
+      "rows": [
+       {
+        "captain": "Bucky Irving",
+        "copies": 492,
+        "expected": 259.12,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Cade Otton",
+         "Tetairoa McMillan",
+         "Tommy Tremble"
+        ],
+        "rank": 8
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 389,
+        "expected": 390.58,
+        "flex": [
+         "Bryce Young",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 1
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 312,
+        "expected": 90.81,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ted Hurst III",
+         "Tetairoa McMillan"
+        ],
+        "rank": 94
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 284,
+        "expected": 101.64,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ted Hurst III"
+        ],
+        "rank": 70
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 246,
+        "expected": 307.24,
+        "flex": [
+         "Baker Mayfield",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Emeka Egbuka",
+         "Tommy Tremble"
+        ],
+        "rank": 3
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 232,
+        "expected": 303.56,
+        "flex": [
+         "Bryce Young",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller"
+        ],
+        "rank": 4
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 232,
+        "expected": 22.31,
+        "flex": [
+         "Bryce Young",
+         "Chase McLaughlin",
+         "Darren Waller",
+         "Ted Hurst III",
+         "Tetairoa McMillan"
+        ],
+        "rank": 639
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 225,
+        "expected": 139.85,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald",
+         "Tetairoa McMillan"
+        ],
+        "rank": 35
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 222,
+        "expected": 20.61,
+        "flex": [
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Emeka Egbuka",
+         "Kenny Gainwell"
+        ],
+        "rank": 688
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 216,
+        "expected": 93.66,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Chuba Hubbard",
+         "Tez Johnson",
+         "Tommy Tremble"
+        ],
+        "rank": 89
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 201,
+        "expected": 186.07,
+        "flex": [
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Darren Waller",
+         "Ryan Fitzgerald",
+         "Tetairoa McMillan"
+        ],
+        "rank": 21
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 184,
+        "expected": 83.68,
+        "flex": [
+         "Bryce Young",
+         "Chuba Hubbard",
+         "Tetairoa McMillan",
+         "Tez Johnson",
+         "Tommy Tremble"
+        ],
+        "rank": 109
+       },
+       {
+        "captain": "Ted Hurst III",
+        "copies": 184,
+        "expected": 22.47,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Bucky Irving",
+         "Chuba Hubbard",
+         "Tommy Tremble"
+        ],
+        "rank": 634
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 184,
+        "expected": 130.77,
+        "flex": [
+         "Baker Mayfield",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald",
+         "Ted Hurst III"
+        ],
+        "rank": 39
+       },
+       {
+        "captain": "Tetairoa McMillan",
+        "copies": 181,
+        "expected": 39.25,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Bucky Irving",
+         "Cade Otton",
+         "Tommy Tremble"
+        ],
+        "rank": 346
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 177,
+        "expected": 56.19,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Emeka Egbuka",
+         "Jalen Coker"
+        ],
+        "rank": 208
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 173,
+        "expected": 293.55,
+        "flex": [
+         "Bryce Young",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 5
+       },
+       {
+        "captain": "Emeka Egbuka",
+        "copies": 164,
+        "expected": 0.08,
+        "flex": [
+         "Baker Mayfield",
+         "Chuba Hubbard",
+         "Jalen Coker",
+         "Ryan Fitzgerald",
+         "Ted Hurst III"
+        ],
+        "rank": 14564
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 162,
+        "expected": 156.52,
+        "flex": [
+         "Baker Mayfield",
+         "Buccaneers",
+         "Chase McLaughlin",
+         "Chuba Hubbard",
+         "Ryan Fitzgerald"
+        ],
+        "rank": 31
+       },
+       {
+        "captain": "Bucky Irving",
+        "copies": 162,
+        "expected": 271.21,
+        "flex": [
+         "Baker Mayfield",
+         "Bryce Young",
+         "Darren Waller",
+         "Tetairoa McMillan",
+         "Tez Johnson"
+        ],
+        "rank": 7
+       }
+      ],
+      "top_k": 200
+     },
+     "collision_ratio": 1.3362283667912855,
+     "cpt_mae": 0.9399,
+     "flex_mae": 2.5653,
+     "own_players": 40,
+     "pair_collision": 0.0008867486903832747,
+     "salary_mean": 49472.5,
+     "top_copies": 390.6
+    }
+   },
+   "mins_before_lock": 53,
+   "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+   "real": {
+    "builds": 20,
+    "max_copies": 492,
+    "pair_collision": 0.0006636206148748689,
+    "salary_mean": 49001.7
+   },
+   "universe": {
+    "lineups": 782662,
+    "players": 24
+   },
+   "verdicts": {
+    "F0": {
+     "P1": false,
+     "P2": false,
+     "P3": false
+    },
+    "S1": {
+     "P1": true,
+     "P2": true,
+     "P3": true
+    },
+    "S2": {
+     "P1": true,
+     "P2": false,
+     "P3": false
+    }
+   }
+  }
+ },
+ "criteria": {
+  "builds_min": 10,
+  "collision_factor": 2.0,
+  "contests": 8,
+  "copies_ratio": [
+   0.5,
+   2.0
+  ],
+  "cpt_gain": 0.12,
+  "flex_gain": 0.25,
+  "need": 6
+ },
+ "fit": [
+  196786588,
+  196786690,
+  197912905,
+  198005475,
+  198150093
+ ],
+ "frozen": {
+  "beta_iters": 40,
+  "cluster_sal_left": 0.9,
+  "cluster_top_share": 0.01,
+  "ipf_passes": 30,
+  "mix": 0.7,
+  "own_floor_pct": 0.02,
+  "rest_sal_quad": 0.6,
+  "sal_left": 1.2,
+  "steer": 0.5,
+  "top_k": 200,
+  "top_share": 0.006
+ }
+}

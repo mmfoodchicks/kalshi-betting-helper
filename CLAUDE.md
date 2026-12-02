@@ -1023,6 +1023,31 @@ data-only `sim-history` branch (which never deploys):
   protocol counts it a fail). One contest is one contest: the verdict waits for 12-06. The same report scores
   week 12's boards on the real points (hindsight, decides nothing): the Millionaire's money list cashed 35/40
   (+98% paper), both showdown portfolios lost.
+- **Postgame** (2026-12-02, `dk_postgame.py`, `static/dfspost.js`, guards `tests/guards_auto_postgame.py` PG1-PG9;
+  the owner, 2026-11-30: "Yep please"). For every contest with a standings summary, once: the winner and cash line;
+  the best lineup DraftKings allowed on the real points (showdown: an EXACT search -- captain 1.5x salary and
+  points, $50,000, both teams -- held to a brute force; classic: the sheet's optimizer, "the sheet's rules"); each
+  board list (first 20) and the 20-entry portfolio on the real points, ranked by the summary's knots and paid from
+  DraftKings' table; duplication; ownership real vs `field_pct` / `opt_pct` (showdown captain and flex apart).
+  PAPER: our entries are not in the field; a tie is split only over the ranks the knots show at one exact score
+  (DAL @ GB's portfolio held the lineup tied from 5th to past 200th: 5th place read $15,000, the split $517). The PC
+  makes one after each intake (`tick`, the export read for its player table only, deep store `dk_postgame_<cid>`);
+  the 14 committed ones (`research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
+  on sim-history; three classics without an export at hand are scored off Sleeper and say so) win, as committed
+  summaries do. `/api/dfs/fields?cid=` only loads it; the Real fields card folds it out, kickoff in Mountain time.
+  Player names and counts only -- never a handle.
+- **The showdown field, registered** (2026-12-02, `research/sd_field.py`, `research/reports/sd_field.md`, protocol
+  `research/reports/sd_field_protocol.md`, `research/data/sd_field/prereg.json` block a4e635c6, candidates first in
+  a6e2c49, guards SF1-SF5). On the nine development showdowns the served field's collision is 0.08-0.41x real and
+  it gives the public's 20 most-copied builds ~a tenth of their copies. One field of the form exp(beta x
+  projection + c x salary + per-player pulls) is fixed by its ownership ALONE (both are sums over players), so
+  steering one onto truer ownership removes the knob's concentration. S1 (primary): 70% an optimizer cluster
+  (hot softmax, salary term) + 30% a remainder steered so the whole field's ownership sits halfway to the
+  best-lineup share; S2: the knob at 0.6% with a salary term. Development: S1 collision within 2x on 7 of 9,
+  ownership better on 7 of 9 (S2: 0 of 9), copies within 2x on 1 of 7. Test: the next EIGHT $1M+ NFL showdowns
+  locking after 2026-12-02 17:42 UTC, each read once from the served board (data branch, built before lock) and
+  the committed final summary; P1 collision, P2 the 20 builds, P3 ownership, each needing 6 of 8; P2 is EXPECTED
+  to fail. The owner must send every such contest's export. Nothing changes a board.
 - **Owner decisions, 2026-11-27** (coaching and C3).
   - The 5% family-wise one-sided false-positive rate for R1's criterion 4 and its confirmatory test is
     APPROVED, on the condition that the calculation covers every scheduled look and the conditional
