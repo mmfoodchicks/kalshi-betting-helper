@@ -362,6 +362,41 @@ def run(ck):
     ck("NF9 the fallback board carries date_approx",
        '"date_approx": bool(g.get("date_approx"))' in inspect.getsource(L._build_board), "")
 
+    # ---- NF10 a caller beside a slow SUCCESSFUL cold fetch must get games, not the hold ---------------------------------
+    import threading
+    L._cache.clear(); L._attempts.clear()
+    S._WK_CACHE.clear(); S._WK_TRIED.clear()
+    games_ok = [_g("A", "B", iso(86400), "pre")]
+    wk_ok = [{"week": 3, "home": "A", "away": "B", "final": False, "state": "pre", "date": iso(86400)}]
+
+    def slow_get(url):
+        time.sleep(0.4)
+        return {"events": []}
+    _pe = L._parse_events
+    L._parse_events = lambda ev: games_ok
+    L._get = slow_get
+    S._fetch_week = lambda season, wk: (time.sleep(0.4), wk_ok)[1]
+    res = {}
+    try:
+        def go(tag):
+            res[tag] = (L.schedule(14, 2026), S._week_games("2026", 3))
+        ta = threading.Thread(target=go, args=("a",))
+        ta.start()
+        time.sleep(0.1)
+        go("b")
+        ta.join()
+    finally:
+        L._parse_events = _pe
+        L._get = real_get
+        S._fetch_week = real_fetch
+        L._cache.clear(); L._attempts.clear()
+        S._WK_CACHE.clear(); S._WK_TRIED.clear()
+    ck("NF10 a second caller arriving while a cold key's first fetch is in flight gets the games, in both modules "
+       "(the hold used to start before the fetch: None / [] after every deploy's cold start)",
+       all(res[t][0] == games_ok and res[t][1] == wk_ok for t in ("a", "b")), str(res))
+    ck("NF10 the hold starts at a failure and is cleared by a success",
+       "_attempts.pop(key" in inspect.getsource(L._cached) and "_WK_TRIED.pop(key" in inspect.getsource(S._week_games), "")
+
     # ---- NF8 the futures board's records ----------------------------------------------------------------------------
     import app as A
     real_snap = L.records_snapshot

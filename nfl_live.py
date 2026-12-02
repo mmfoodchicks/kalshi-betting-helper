@@ -48,11 +48,12 @@ def _cached(key, ttl, fn, ttl_fn=None):
     # what is held (the last good copy, or None).
     if now - _attempts.get(key, 0.0) < RETRY_HOLD_S:
         return hit[1] if hit else None
-    _attempts[key] = now
     val = fn()
     if val is not None:              # never cache a failed fetch
         _cache[key] = (_time.time(), val)
+        _attempts.pop(key, None)
         return val
+    _attempts[key] = _time.time()    # the hold starts at a FAILURE, never at a fetch in flight
     # A failed refetch keeps the last good copy: returning None here put an
     # in-play game back to "pre" through the Kalshi fallback.
     return hit[1] if hit else None

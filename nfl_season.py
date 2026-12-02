@@ -85,11 +85,12 @@ def _week_games(season, week):
     # gunicorn thread, in one measured replay).
     if time.time() - _WK_TRIED.get(key, 0.0) < RETRY_HOLD_S:
         return hit[1] if hit else []
-    _WK_TRIED[key] = time.time()
     got = _fetch_week(season, week)
     if got is None:
+        _WK_TRIED[key] = time.time()   # hold from a FAILURE only: a caller beside a slow good fetch must fetch too
         return hit[1] if hit else []
     _WK_CACHE[key] = (time.time(), got)
+    _WK_TRIED.pop(key, None)
     return got
 
 
