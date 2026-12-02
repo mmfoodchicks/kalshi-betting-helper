@@ -389,3 +389,96 @@ Its remaining items, and what was done:
 | G3 | The two node checks passed silently without node. | Without node their titles say "(skipped for a stated reason: ...)", the suite's convention. |
 | m4, note 1 | The gate was claimed before the `HEAVY_BUILD` wait, so a long wait could let a second worker take it over. | It is claimed inside the block (section 5). A guard holds `HEAVY_BUILD`, sees no claim during the wait, then sees the claim held through the child and released after. A mutant claiming before the wait is caught. |
 | m4, note 2 | "Another game is being simulated first" was also said for the SAME game's build on another worker. | "A simulation is running; this game follows." |
+
+## 11. Every player over every game (2026-12-02)
+
+The owner, researching DraftKings Best Ball rosters: each player's own figures without re-running random
+sims, with the distinction made explicit between a random simulated game, the representative (typical) game,
+the median team outcome and each player's own median and mean.
+
+### 11.1 What was built
+
+- **The deal** (`nfl_viewer.PlayerDeal`, fed by `simulate_matchup(deal=)`). Each of the 5,000 games is told by
+  `tell()` on its own seed, exactly as the play-by-play names a shown game, and each player's line is the sum of
+  his credits. Two additions, both what DraftKings' box score and `nfl_dfs_engine.deal_team` do: a kneel-down is
+  the quarterback's rush for -1 yard, and the kicker's made field goals are tiered by distance off the engine's
+  box. Nothing new is drawn.
+- **The points.** DraftKings classic off `dk_scoring` in integer hundredths, PER GAME, then summarised: mean,
+  median (the textbook one), 10th / 25th / 75th / 90th / 95th (the DFS boards' order statistic), the chance of
+  10 / 15 / 20 / 25 / 30, every stat's mean and median. Every `NFL_OFF` category is scored except the two no
+  player is dealt (2-pt conversions, which the engine tries as a team; fumble-recovery TDs, which it does not
+  play) -- the DFS boards' `dk_offense` scores neither. D/ST and kicker points are `nfl_dfs_engine.dk_dst` /
+  `dk_kicker` one game at a time in pure Python (points allowed by the owner's 2026-11-26 rule).
+- **The team.** Each side's median, mean and typical-game value of points, yards, touchdowns, turnovers, sacks,
+  field goals, 2-pt, and the offence's, D/ST's and kicker's points.
+- **The shown games** carry each player's points, line and percentile in his own range (`pl` in the game's
+  JSON). `build_game` refuses a shown game whose folded line differs from the deal's at that index, so the
+  typical game is provably one draw of the distributions it is shown beside.
+- **Where.** The PC's boards pass and the server's fallback child, pure Python. The head's block is ~250 bytes a
+  player (4.9 KB on the committed 20-player GB / CAR cut), bounded by `PD_MAX` 30,000; the piece measured
+  449 KB against `PIECE_MAX` 600,000.
+- **Cost.** The deal adds `tell()` on every game: 1.2 ms a game on the dev box, the selection run +67-77%, a
+  PC-sized build 23.1 s a game (was 16.5-19.7). A 16-game week now takes three 150-s passes, landing at worst
+  ~1,500-1,550 s after due, inside `_pc_lag()`'s 1,670.
+- **The screen.** A Players tab: the four definitions, the engine named and "modelled", the caveat below, the
+  median team outcome, one sortable table a position (QB, RB, WR, TE, K, D/ST: points mean, median, 10th, 90th,
+  the chance of a position's threshold, the shown game's points with his percentile, its stats as median ·
+  mean), each row expanding into every quantile, threshold and stat.
+
+### 11.2 The development check: the viewer's naming against the DFS boards' deal
+
+`research/nfl_viewer_players_check.py` (numpy; descriptive, development only) plays 5,000 league-average games
+once and deals each team's box two ways to the same eight Sleeper-shaped lines (a mid-range offence, not a real
+team): the viewer's naming and `nfl_dfs_engine.deal_team`, the deal the DFS boards use and
+`research/reports/nfl_dfs_engine.md` tested on 2025 (80% ranges held 76-83% of real results by role). The team
+totals are identical, so every difference is the allocation's.
+
+| role | viewer mean / SD | boards' deal mean / SD | SD ratio | target dispersion (viewer / deal) | yards a catch (Sleeper / viewer / deal) |
+|---|---|---|---|---|---|
+| QB | 17.84 / 7.17 | 18.27 / 7.59 | 0.94 | -- | -- |
+| RB1 | 19.04 / 8.90 | 17.01 / 9.30 | 0.96 | 0.98 / 1.33 | 7.74 / 10.70 / 7.80 |
+| RB2 | 7.29 / 5.04 | 7.28 / 5.80 | 0.87 | 0.99 / 1.17 | 7.14 / 10.71 / 7.11 |
+| WR1 | 15.60 / 8.48 | 17.17 / 9.42 | 0.90 | 1.04 / 1.45 | 13.39 / 10.97 / 12.92 |
+| WR2 | 11.38 / 7.06 | 11.95 / 7.83 | 0.90 | 1.05 / 1.40 | 12.38 / 11.09 / 12.17 |
+| WR3 | 7.53 / 5.55 | 7.56 / 5.65 | 0.98 | 1.04 / 1.29 | 11.72 / 10.97 / 11.48 |
+| TE1 | 10.32 / 6.64 | 10.02 / 6.67 | 1.00 | 1.00 / 1.35 | 10.26 / 10.96 / 10.16 |
+
+(The home side; the away side read the same to within 0.02 in SD ratio. Real targets run 1.37-1.48x Poisson,
+`research/reports/nfl_wb_dist.md`.)
+
+What it says:
+
+- **Spreads.** The viewer's points SD is 0.87-1.00x the boards' deal on the same games: its naming has no
+  game-to-game share noise, so targets vary like a plain count (dispersion ~1.0) where the deal's and the real
+  games' run 1.3-1.5. A player's range here is a little narrower than the boards'.
+- **The one material bias: yards a catch.** The viewer draws who caught a pass by projected receptions,
+  whatever the play gained, so every catch carries the team's average gain -- ~10.5-11 yards for a back and a lead
+  receiver alike, where Sleeper had 7.1 and 13.4 and the deal keeps each man's own. A lead back reads ~2 points
+  a game high and a lead receiver ~1.2-1.6 low; short-area and deep receivers are pulled toward each other.
+  Rushing has the same property (every carry the team's average gain) but backs dominate the carries.
+- **What was not done.** The fix belongs in the naming draw (the catcher drawn by his receptions AND how likely
+  this gain is at his yards a catch), which the play-by-play shares, so it would change every told game -- the
+  owner's call, and a change to test. The task forbade a second allocation, and the boards' `deal_team` needs
+  numpy (the server's fallback has none) and would contradict the play-by-play's own names on the same game.
+- **Not tested against real games**, either way. The screen says all of this in one line.
+
+### 11.3 Guards (`tests/guards_auto_viewer_players.py`, section VP)
+
+- **VP1** hand-worked lines (44.88 with both bonuses, 40.00 at exactly 100 receiving yards with a return TD,
+  31.76 at 299 / 99 / 99, a kicker's 18); every `NFL_OFF` key scored or named; equal to `dk_offense`, `dk_dst` /
+  `off_points` and `dk_kicker` on 3,005 lines and 1,500 engine games.
+- **VP2** per game then summarised (a 280 / 280 / 320 / 320 passer averages 13.50, never the 15.00 of his
+  300-yard mean line); every figure of a built piece against a brute force from the logs, folded and scored
+  independently.
+- **VP3** conservation in every game, the unassigned count exactly the engine's fumbles on a play logged as a
+  safety (the engine counts the lost fumble; 1 team-game in ~2,000), a missing ball carrier reported; the
+  team rows the sum of the players'.
+- **VP4** every shown game's figures at their index; a mismatching build refused; the deal moves no game; two
+  builds identical.
+- **VP5** the size bounds on the real fixture; a block over `PD_MAX` dropped with `NFLV-pdsize`.
+- **VP6** the screen's words and its render under node (no NaN, no raw string, every sort and filter, the old
+  piece's message, a quarterback's breakdown labelled as a player's: the first render read his pass attempts as a
+  D/ST's "Points allowed", the two sharing the key `pa`).
+- **Mutants** (in memory, each caught): the 100-yard receiving bonus dropped (VP1, VP2), kneel-downs not folded
+  (VP2, VP3), the D/ST ignoring the pick-six rule (VP1), the quantile index shifted (VP2), the deal telling game
+  i on game i+1's seed (the build refuses it), conservation that never reports (VP3).

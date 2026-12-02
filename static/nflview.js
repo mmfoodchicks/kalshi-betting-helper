@@ -20,6 +20,9 @@
 const _NV = {
   el: null, g: null, week: 0, home: "", away: "", k: 0, head: null, ev: [], i: -1,
   playing: false, speed: 1, timer: null, raf: null, tab: "plays", poll: null, polls: 0, req: 0,
+  // the Players tab: its sort, team filter, expanded rows and last-drawn key
+  psort: { key: "mean", dir: -1 }, pteam: "both", pexp: new Set(), pkey: "",
+  gpl: null, gtm: null, gdr: null,
 };
 const _NV_KICKS = { ko: 1, fk: 1, punt: 1, fg: 1 };
 const _NV_SNAPS = { run: 1, cmp: 1, inc: 1, int: 1, sack: 1, kneel: 1, pen: 1 };
@@ -73,6 +76,7 @@ function nvOpen(home, away) {
   const g = d && (d.games || []).find((x) => x.home === home && x.away === away);
   if (!d || !g) return;
   _NV.g = g; _NV.week = d.week; _NV.home = home; _NV.away = away; _NV.k = 0; _NV.polls = 0;
+  _NV.pexp = new Set(); _NV.pteam = "both"; _NV.pkey = "";
   _nvEnsureShell();
   _NV.el.classList.remove("hidden");
   document.body.classList.add("nv-lock");
@@ -130,6 +134,11 @@ function _nvLoad() {
     _NV.head = j.head;
     _NV.ev = j.game.events || [];
     _NV.box = j.game.box || null;
+    // the player figures of THIS game (nfl_viewer.PlayerDeal.game): each player's
+    // DraftKings points, his place in his own range, his line; each side's team row
+    _NV.gpl = j.game.pl || null;
+    _NV.gtm = j.game.tm || null;
+    _NV.gdr = j.game.dst_r || null;
     _NV.i = -1;
     _nvRender();
     _nvShow(0, false);
@@ -208,7 +217,7 @@ function _nvRender() {
         `<button type="button" class="nv-btn nv-q" data-nv="q" data-q="${q}">${_nvQ(q)}</button>`).join("")}</span>
     </div>
     <div class="nv-tabs">
-      ${[["plays", "Plays"], ["box", "Box score"], ["downs", "By down"], ["not", "Not modelled"]].map(([t, l]) =>
+      ${[["plays", "Plays"], ["box", "Box score"], ["players", "Players"], ["downs", "By down"], ["not", "Not modelled"]].map(([t, l]) =>
         `<button type="button" class="nv-tab${_NV.tab === t ? " on" : ""}" data-nv="tab" data-tab="${t}">${l}</button>`).join("")}
     </div>
     <div id="nvPanel" class="nv-panel"></div>
@@ -533,6 +542,16 @@ function _nvTogglePlay() {
 function _nvPanel() {
   const p = document.getElementById("nvPanel");
   if (!p || !_NV.head) return;
+  if (_NV.tab === "players") {
+    // whole-game figures: drawn once per game shown and per sort / filter /
+    // expansion, never again on every play of the playback (that reset the scroll)
+    const pk = `${_NV.head.built_ts}|${_NV.head.k}|${_NV.psort.key}|${_NV.psort.dir}|${_NV.pteam}|${[..._NV.pexp].join(",")}`;
+    if (_NV.pkey === pk && p.innerHTML) return;
+    _NV.pkey = pk;
+    p.innerHTML = _nvPlayers();
+    return;
+  }
+  _NV.pkey = "";
   if (_NV.tab === "plays") p.innerHTML = _nvPlays();
   else if (_NV.tab === "box") p.innerHTML = _nvBox();
   else if (_NV.tab === "downs") p.innerHTML = _nvDowns();
@@ -604,6 +623,159 @@ function _nvDowns() {
     ${one(h.away, pd.away)}${one(h.home, pd.home)}`;
 }
 
+// ---- the players over every game (nfl_viewer.PlayerDeal) ----------------------------------
+// Four different things, never one: THIS game (the one on screen), the TYPICAL game
+// (nearest the TEAM medians -- not any player's median), the MEDIAN TEAM outcome, and
+// each player's OWN median and mean over every game. Every figure is the piece's;
+// nothing here computes a probability.
+const _NV_PSTAT = {
+  py: "Pass yds", ptd: "Pass TD", pi: "INT", pa: "Pass att", pc: "Completions", sk: "Sacked",
+  ra: "Carries", ry: "Rush yds", rtd: "Rush TD", kn: "Kneel-downs (in carries and rush yds)",
+  tg: "Targets", rc: "Rec", rcy: "Rec yds", rctd: "Rec TD", fl: "Fumbles lost", ktd: "Return TD",
+  fga: "FG att", fgm: "FG made", fg39: "FG 0-39", fg49: "FG 40-49", fg50: "FG 50+", xpa: "XP att", xpm: "XP made",
+};
+// each position's table: its own stats and the points threshold its chance column reads
+const _NV_PPOS = [
+  { pos: "QB", ge: 20, cols: ["py", "ptd", "pi", "ry"] },
+  { pos: "RB", ge: 15, cols: ["ra", "ry", "rtd", "rc", "rcy"] },
+  { pos: "WR", ge: 15, cols: ["tg", "rc", "rcy", "rctd"] },
+  { pos: "TE", ge: 10, cols: ["tg", "rc", "rcy", "rctd"] },
+  { pos: "K", ge: 10, cols: ["fgm", "xpm"] },
+];
+function _nvNum(x, d) {
+  if (x == null || isNaN(Number(x))) return "–";
+  const v = Number(x);
+  return Number.isInteger(v) && d === undefined ? String(v) : v.toFixed(d === undefined ? 1 : d);
+}
+function _nvOrdN(p) {
+  const n = Math.round(Number(p));
+  if (!isFinite(n)) return "–";
+  const s = (n % 100 >= 11 && n % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+  return `${n}${s}`;
+}
+// One table row's figures for a player or a D/ST, in the shape the sort reads.
+function _nvPRows() {
+  const h = _NV.head, pd = h.pdist, pl = h.players || [], th = pd.thresholds || [];
+  const rows = [];
+  for (const r of pd.players || []) {
+    const p = pl[r.i];
+    if (!p) continue;
+    const g = (_NV.gpl || {})[String(r.i)] || null;
+    rows.push({ id: String(r.i), pos: p.p, t: p.t, n: p.n, f: p.f, fp: r.fp, ge: r.ge, s: r.s || {},
+      th, game: g ? g.fp : null, rank: g ? g.r : null, gs: g ? (g.s || {}) : {} });
+  }
+  (pd.team || []).forEach((t, side) => {
+    const opp = (pd.team || [])[1 - side] || {};
+    const gt = (_NV.gtm || [])[side] || null, go = (_NV.gtm || [])[1 - side] || null;
+    const dfp = t.dst_fp || [], q = t.dst_q || [];
+    rows.push({ id: `d${side}`, pos: "DST", t: side, n: `${side ? h.away : h.home} D/ST`, f: "",
+      fp: [dfp[0], dfp[1], q[0], q[1], q[2], q[3], q[4]], ge: t.dst_ge || [], th,
+      s: { pa: (t.pa || []).slice(0, 2), sk: (opp.sacks || []).slice(0, 2), to: (opp.to || []).slice(0, 2) },
+      game: gt ? gt.dst_fp : null, rank: _NV.gdr ? _NV.gdr[side] : null,
+      gs: gt && go ? { pa: gt.pa, sk: go.sacks, to: go.to } : {} });
+  });
+  return rows;
+}
+function _nvPSortVal(r, key) {
+  if (key === "name") return String(r.n || "");
+  if (key === "mean") return r.fp[0];
+  if (key === "med") return r.fp[1];
+  if (key === "p10") return r.fp[2];
+  if (key === "p90") return r.fp[5];
+  if (key === "ge") return r.geSel;
+  if (key === "game") return r.game;
+  return (r.s[key] || [])[0];
+}
+function _nvPlayers() {
+  const h = _NV.head, pd = h.pdist;
+  if (!pd || !pd.players) {
+    return `<div class="nv-small">${pd && pd.error ? _nvEsc(`Player figures are missing from this build: ${pd.error}.`)
+      : "Player figures arrive with this game's next build (each game is rebuilt every 12 hours)."}</div>`;
+  }
+  const n = Number(pd.n || 0).toLocaleString();
+  const isTyp = ((h.sims || [])[h.k] || {}).kind === "typical";
+  const gameLbl = isTyp ? "Typical game" : "This sim";
+  const teams = [h.home, h.away];
+  const th = pd.thresholds || [];
+  const defs = `<div class="nv-pdefs">
+    <div><b>${isTyp ? "This game = the typical game" : `This game = another sim (${_nvEsc(h.k)})`}</b>: the one game on screen. ${isTyp ? "" : "A random simulated game, as likely as any other."}</div>
+    <div><b>The typical game</b>: the one game nearest the TEAM medians (margin, total, each side's passing and rushing, turnovers, plays) among the favourite's wins. <b>It is not each player's median</b>: a player's line in it can sit anywhere in his own range, so his percentile in it is shown beside it.</div>
+    <div><b>Median team outcome</b>: each team's own middle figure over all ${n} games (the table below).</div>
+    <div><b>Player median and mean</b>: each player's own middle game and average over all ${n} games, his DraftKings points scored game by game first. Medians do not add up: a team's players' medians need not sum to the team's.</div>
+  </div>`;
+  const src = `<div class="nv-small"><span class="nv-share">modelled</span> Not a calibrated real-world rate. The deep engine as the viewer plays it: ${n} games of this matchup on the board's own team profiles (not the DFS boards' re-levelled worlds), every play credited by the same draw the play-by-play names it with (Sleeper's week ${_nvEsc(pd.week)} shares), DraftKings classic points per game (yard bonuses included; 2-pt conversions go to no player, as on the DFS boards), then summarised.</div>
+    <div class="nv-small nv-pwarn">Not tested against real games. Against the DFS boards' deal on the same games (that deal passed its 2025 held-out test, research/reports/nfl_dfs_engine.md) these ranges run a little narrower, and every catch carries the team's average gain, so a back's receiving yards read high and a lead receiver's low (development check, research/reports/nfl_viewer.md section 11).</div>`;
+  // ---- the median team outcome
+  const tm = pd.team || [];
+  const gtm = _NV.gtm || [];
+  const tRows = [["pts", "Points"], ["pass_yds", "Passing yds"], ["rush_yds", "Rushing yds (kneels apart)"],
+    ["td", "Offensive TDs"], ["to", "Turnovers"], ["sacks", "Sacked"], ["fg", "FG made"], ["two", "2-pt made"],
+    ["off_fp", "Offence DK pts"], ["dst_fp", "D/ST DK pts"], ["k_fp", "Kicker DK pts"]];
+  const cell = (side, key) => {
+    const v = (tm[side] || {})[key] || [];
+    const g = gtm[side] ? gtm[side][key] : null;
+    return `<td>${_nvNum(v[1])}</td><td>${_nvNum(v[0])}</td><td>${_nvNum(v[2])}</td>${isTyp ? "" : `<td>${_nvNum(g)}</td>`}`;
+  };
+  const sub = `<th>Median</th><th>Mean</th><th>Typical</th>${isTyp ? "" : "<th>This sim</th>"}`;
+  const teamTbl = `<table class="nv-tbl nv-ptm"><thead><tr><th rowspan="2">Median team outcome</th><th colspan="${isTyp ? 3 : 4}">${_nvEsc(h.away)}</th><th colspan="${isTyp ? 3 : 4}">${_nvEsc(h.home)}</th></tr><tr>${sub}${sub}</tr></thead><tbody>${
+    tRows.map(([k, l]) => `<tr><td>${l}</td>${cell(1, k)}${cell(0, k)}</tr>`).join("")}</tbody></table>`;
+  // ---- the filter and the position tables
+  const ft = [["both", "Both teams"], ["1", h.away], ["0", h.home]].map(([v, l]) =>
+    `<button type="button" class="nv-btn nv-q${_NV.pteam === v ? " on" : ""}" data-nv="pteam" data-t="${v}">${_nvEsc(l)}</button>`).join("");
+  const all = _nvPRows().filter((r) => _NV.pteam === "both" || String(r.t) === _NV.pteam);
+  const sk = _NV.psort;
+  const arrow = (key) => (sk.key === key ? (sk.dir < 0 ? " ▾" : " ▴") : "");
+  const hd = (key, label, title) => `<th class="nv-ps" data-nv="psort" data-key="${key}"${title ? ` title="${_nvEsc(title)}"` : ""}>${label}${arrow(key)}</th>`;
+  const geIdx = (t) => th.indexOf(t);
+  const tables = [];
+  for (const def of _NV_PPOS.concat([{ pos: "DST", ge: 10, cols: ["pa", "sk", "to"] }])) {
+    const rows = all.filter((r) => r.pos === def.pos);
+    if (!rows.length) continue;
+    const gi = geIdx(def.ge);
+    rows.forEach((r) => { r.geSel = gi >= 0 ? r.ge[gi] : null; });
+    rows.sort((a, b) => {
+      const x = _nvPSortVal(a, sk.key), y = _nvPSortVal(b, sk.key);
+      if (typeof x === "string" || typeof y === "string") return sk.dir * String(x).localeCompare(String(y));
+      return sk.dir * ((x == null ? -1e9 : x) - (y == null ? -1e9 : y));
+    });
+    const lbl = { pa: "Pts allowed", sk: "Sacks", to: "Takeaways" };
+    const head = `<tr>${hd("name", def.pos === "DST" ? "D/ST" : def.pos)}${hd("mean", "Mean")}${hd("med", "Median")}${hd("p10", "10th", "10th percentile of his DK points")}${hd("p90", "90th", "90th percentile of his DK points")}${hd("ge", `${def.ge}+`, `Chance of ${def.ge}+ DK points`)}${hd("game", gameLbl, isTyp ? "His DK points in the typical game, and where that sits in his own range" : "His DK points in the sim on screen, and where that sits in his own range")}${
+      def.cols.map((c) => hd(c, _nvEsc(lbl[c] || _NV_PSTAT[c] || c), "median · mean over every game")).join("")}</tr>`;
+    const body = rows.map((r) => {
+      const open = _NV.pexp.has(r.id);
+      const stat = (c) => { const v = r.s[c]; return v ? `${_nvNum(v[1])} · ${_nvNum(v[0])}` : "0"; };
+      const main = `<tr class="nv-prow${open ? " on" : ""}" data-nv="pexp" data-pid="${_nvEsc(r.id)}"><td>${open ? "▾" : "▸"} ${_nvEsc(r.n)} <span class="nv-pos">${_nvEsc(teams[r.t] || "")}</span></td><td><b>${_nvNum(r.fp[0], 1)}</b></td><td>${_nvNum(r.fp[1], 1)}</td><td>${_nvNum(r.fp[2], 1)}</td><td>${_nvNum(r.fp[5], 1)}</td><td>${r.geSel == null ? "–" : `${_nvNum(r.geSel, 1)}%`}</td><td>${r.game == null ? "–" : `${_nvNum(r.game, 1)} <span class="nv-pos">${_nvOrdN(r.rank)}</span>`}</td>${def.cols.map((c) => `<td>${stat(c)}</td>`).join("")}</tr>`;
+      return open ? main + `<tr class="nv-pexp"><td colspan="${7 + def.cols.length}">${_nvPBreak(r, def, gameLbl)}</td></tr>` : main;
+    }).join("");
+    tables.push(`<table class="nv-tbl nv-ptbl"><thead>${head}</thead><tbody>${body}</tbody></table>`);
+  }
+  const chk = pd.check || {};
+  const un = (chk.unassigned || []).map((m, side) => Object.keys(m || {}).length
+    ? `${_nvEsc(teams[side])}: ${Object.entries(m).map(([k, v]) => `${_nvEsc(_NV_PSTAT[k] || (k === "ret" ? "return TDs" : k))} ${_nvEsc(v)}`).join(", ")}` : "").filter(Boolean);
+  const cons = `<div class="nv-small">Every game was checked: each team's passing, rushing (kneel-downs in), receiving, kicking, lost fumbles and return touchdowns add up to the engine's own box in ${Number(chk.exact || 0).toLocaleString()} of ${Number(chk.games || 0).toLocaleString()} games.${un.length ? ` Credited to no named player over all the games (a role with no name this week, or a lost fumble the engine counts on a play that ended in a safety): ${un.join("; ")}.` : ""}</div>`;
+  return `${defs}${src}${teamTbl}<div class="nv-pfilt">${ft}<span class="nv-small">Tap a column to sort, a player for his breakdown. Stat columns read median · mean.</span></div>${tables.join("")}${cons}`;
+}
+// The expanded row: every quantile, every threshold, every stat as median, mean and this game.
+function _nvPBreak(r, def, gameLbl) {
+  const th = r.th || [];
+  const q = [["Mean", r.fp[0]], ["Median", r.fp[1]], ["10th", r.fp[2]], ["25th", r.fp[3]], ["75th", r.fp[4]],
+    ["90th", r.fp[5]], ["95th", r.fp[6]]];
+  // a D/ST's pa / sk / to are points allowed, sacks made and takeaways; a player's pa and
+  // sk are pass attempts and times sacked -- the same keys, so the labels go by the row
+  const dst = def.pos === "DST";
+  const lbl = dst ? { pa: "Points allowed", sk: "Sacks", to: "Takeaways" } : _NV_PSTAT;
+  const keys = (dst ? ["pa", "sk", "to"] : Object.keys(_NV_PSTAT)).filter((k) => r.s[k]);
+  const stats = keys.map((k) => `<tr><td>${_nvEsc(lbl[k])}</td><td>${_nvNum(r.s[k][1])}</td><td>${_nvNum(r.s[k][0], 2)}</td><td>${_nvNum(r.gs[k] == null ? 0 : r.gs[k])}</td></tr>`).join("");
+  const rc = r.s.rc, rcy = r.s.rcy;
+  const ypc = rc && rcy && rc[0] > 0 ? `<div class="nv-small">Yards a catch here: ${(rcy[0] / rc[0]).toFixed(1)} (his receiving yards over his catches, both means). Every catch in this engine carries the team's average gain, whoever makes it.</div>` : "";
+  return `<div class="nv-pbrk">
+    <div><b>DraftKings points</b> over every game: ${q.map(([l, v]) => `${l} <b>${_nvNum(v, 1)}</b>`).join(" · ")}</div>
+    <div>Chance of at least: ${th.map((t, j) => `${t} pts <b>${_nvNum((r.ge || [])[j], 1)}%</b>`).join(" · ")}</div>
+    <div>${_nvEsc(gameLbl)}: <b>${r.game == null ? "–" : _nvNum(r.game, 1)}</b> points, his ${_nvOrdN(r.rank)} percentile${r.rank != null && Math.abs(r.rank - 50) >= 15 ? " -- far from his own median" : ""}.</div>
+    ${stats ? `<table class="nv-tbl nv-pst"><thead><tr><th>Stat</th><th>Median</th><th>Mean</th><th>${_nvEsc(gameLbl)}</th></tr></thead><tbody>${stats}</tbody></table>` : ""}${ypc}
+  </div>`;
+}
+
 // ---- the one listener ----------------------------------------------------------------------
 document.addEventListener("click", (ev) => {
   const t = ev.target.closest("[data-nv]");
@@ -636,6 +808,18 @@ document.addEventListener("click", (ev) => {
   } else if (act === "sim") {
     const k = parseInt(t.getAttribute("data-k"), 10);
     if (k >= 0) { _NV.k = k; _nvLoad(); }
+  } else if (act === "psort") {
+    const key = t.getAttribute("data-key") || "mean";
+    _NV.psort = _NV.psort.key === key ? { key, dir: -_NV.psort.dir } : { key, dir: key === "name" ? 1 : -1 };
+    _nvPanel();
+  } else if (act === "pteam") {
+    const v = t.getAttribute("data-t");
+    _NV.pteam = v === "0" || v === "1" ? v : "both";
+    _nvPanel();
+  } else if (act === "pexp") {
+    const id = t.getAttribute("data-pid") || "";
+    if (_NV.pexp.has(id)) _NV.pexp.delete(id); else _NV.pexp.add(id);
+    _nvPanel();
   }
 });
 document.addEventListener("input", (ev) => {

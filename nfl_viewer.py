@@ -43,6 +43,15 @@ is conditioned on the yards the play gained (a 48-yard completion was never
 "short"). Kickoffs and punts are told as the engine plays them -- a spot, a
 block, a return touchdown -- never a return, a fair catch or a touchback.
 
+EVERY PLAYER OVER EVERY GAME (2026-12-02, the Players tab; PlayerDeal below). Each
+of the N_SIMS games is told the same way and its credits summed into each
+player's line, scored with DraftKings classic per game, and summarised: points
+mean, median, 10th-95th percentiles and the chance of 10 / 15 / 20 / 25 / 30, every
+stat's mean and median, each team's median outcome, the D/ST and the kicker. The
+shown games are draws from those distributions, so the screen can say where a
+player's line in the typical game sits in his own range -- the typical game is
+nearest the TEAM medians, never each player's.
+
 WHERE IT RUNS. Never in a web worker. The PC builds every upcoming game of the
 week (pc_build, its boards pass) in a niced child and its boards sync uploads
 the pieces; the server builds one game, on a request, in a niced child under
@@ -52,6 +61,8 @@ route serves one of them without building the other ten as objects. A game is
 never built once it has kicked off, and a piece is served until kickoff +
 SHOW_AFTER_KO_S marked as the pre-game simulation it is.
 """
+import array
+import bisect
 import hashlib
 import json
 import os
@@ -61,6 +72,7 @@ import statistics
 import time
 import zlib
 
+import dk_scoring
 import errlog
 
 SCHEMA = 1                  # the piece's shape; serve() refuses any other
@@ -805,6 +817,347 @@ def team_box(b):
     return {k: b[k] for k in keep}
 
 
+# ---- Every player over every game (the owner's section 5, 2026-12-02) -----------------
+# The owner, researching DraftKings Best Ball rosters: each player's own figures
+# without re-running random sims. The typical game is ONE game, the one nearest
+# the TEAM medians, so a receiver's line in it can sit anywhere in his own range;
+# these are each player's figures over ALL N_SIMS games of the matchup.
+#
+# HOW A PLAYER GETS HIS LINE IN A GAME. Exactly as the play-by-play names him:
+# every game is told by tell() on its own seed, and his line is the sum of his
+# credits (`cr`). The typical game and the ten others are draws from the very
+# distributions summarised here, credit for credit (build_game refuses a shown
+# game whose line differs; a guard holds it too). Nothing new is drawn -- no
+# second allocation, no share noise. Two additions to the credits, both what
+# DraftKings' box score and nfl_dfs_engine.deal_team do: a kneel-down is the
+# quarterback's rush for the yards the engine logs (-1), and a kicker's made
+# field goals are tiered by distance off the engine's box (nfl_deep_sim counts
+# fg_0_39 / fg_40_49 / fg_50p as it kicks; tell credits makes and tries only).
+#
+# SCORING. DraftKings classic off dk_scoring.NFL_OFF, every category a player
+# here can earn -- yards, touchdowns, receptions, interceptions, lost fumbles,
+# kick and punt return touchdowns (the returner tell names) and the 300 / 100 /
+# 100-yard bonuses -- scored PER GAME in integer hundredths (a passing yard is
+# 4 of them, so no float drift), then summarised: never points of a mean line (a
+# 300-yard bonus on a 280-yard mean is paid in the games that reach 300). Worth 0
+# to every player because nobody is dealt one (as on the DFS boards, whose
+# dk_offense scores neither): two-point conversions (the engine tries them as a
+# team, with no ball carrier) and fumble-recovery touchdowns (the engine plays
+# none). The kicker off NFL_K and the D/ST off NFL_DST, both from the game's two
+# boxes -- nfl_dfs_engine.dk_kicker / dk_dst one game at a time in pure Python
+# (the server has no numpy; a guard holds them equal game by game), points allowed
+# by the owner's 2026-11-26 rule (nfl_dfs_engine.off_points).
+#
+# WHAT IT IS NOT. Modelled, not a calibrated real-world rate. These are not the DFS
+# boards' worlds: the boards re-level each team to a blend of the drive model and
+# this engine, add a shared passing environment and deal the box with fitted share
+# noise (nfl_dfs_engine; research/reports/nfl_dfs_engine.md is THAT engine's 2025
+# held-out test). The viewer plays the board's profiles as they are and names each
+# play by Sleeper's shares with no game-to-game share noise; its player spreads
+# have no test of their own. The development check against the boards' deal on the
+# SAME games (research/nfl_viewer_players_check.py, research/reports/nfl_viewer.md
+# section 11): player points SD 0.87-1.00x the deal's, targets dispersed like a plain
+# count (1.0; the deal 1.15-1.49, real 1.37-1.48), and -- the one material bias --
+# every catch carries the team's average gain (~10.5-11 yards for a back and a lead
+# receiver alike, where Sleeper had 7.1 and 13.4): a lead back's points read ~2 high,
+# a lead receiver's ~1.2-1.6 low. The screen says so; the fix belongs in the naming
+# draw, which the play-by-play shares, and is the owner's call.
+PD_VERSION = 1
+PD_POS = ("QB", "RB", "WR", "TE", "K")
+FP_THRESHOLDS = (10, 15, 20, 25, 30)
+# The quantiles beside the median, read by the DFS boards' own rule
+# (nfl_dfs_engine.simulate_game: the sorted values at index int(f x n), clamped);
+# the median is the textbook one (statistics.median: halfway between the two
+# middle games when the count is even).
+PD_PCTS = (0.10, 0.25, 0.75, 0.90, 0.95)
+# A player's line: tell's credit keys, plus kn (kneel-downs, inside ra / ry) and
+# the kicker's tiers off the box. sky (sack yards) is not a player stat.
+PD_STATS = ("pa", "pc", "py", "ptd", "pi", "sk", "ra", "ry", "rtd", "kn", "tg", "rc", "rcy", "rctd", "fl", "ktd",
+            "fga", "fgm", "fg39", "fg49", "fg50", "xpa", "xpm")
+# Each side's box against the sum of that side's credited players, every game.
+# Passing, receiving (every attempt a target, every completion a catch), the
+# kicker; rushing is checked with the kneel-downs in (_conserve); return
+# touchdowns are kick / punt returns plus the defence's (dtd).
+PD_CONSERVE = (("pass_att", "pa"), ("comp", "pc"), ("pass_yds", "py"), ("td_pass", "ptd"), ("int", "pi"),
+               ("sacks", "sk"), ("pass_att", "tg"), ("comp", "rc"), ("pass_yds", "rcy"), ("td_pass", "rctd"),
+               ("td_rush", "rtd"), ("fum_lost", "fl"), ("fg_att", "fga"), ("fg_made", "fgm"), ("xp_made", "xpm"),
+               ("fg_0_39", "fg39"), ("fg_40_49", "fg49"), ("fg_50p", "fg50"))
+# The team outcome kept per game (the median TEAM figures): the engine's box, the
+# D/ST and kicker points, and the sum of the side's offensive players' points.
+PD_TEAM = ("pts", "pass_yds", "net_pass", "rush_yds", "td", "to", "sacks", "fg", "two", "plays", "off_fp", "k_fp",
+           "dst_fp", "pa")
+# JSON bytes of the head's player block (the route sends the head on every tap).
+# Measured: 4.9 KB for the 20 players of Sleeper's committed GB / CAR week-8 cut at
+# 5,000 games, ~250 bytes a player, so a full 40-man matchup is ~10 KB; a build
+# over this publishes the games without the block (NFLV-pdsize). build_week's
+# PIECE_MAX still bounds the whole piece (449 KB measured with the block).
+PD_MAX = 30_000
+
+
+def _cents(table):
+    """A DraftKings table in integer hundredths, refused if any value is not a
+    whole number of hundredths (integer scoring would then not be exact)."""
+    out = {}
+    for k, v in table.items():
+        c = round(v * 100)
+        if abs(v * 100 - c) > 1e-9:
+            raise ValueError(f"{k}={v} is not a whole number of hundredths")
+        out[k] = int(c)
+    return out
+
+
+_OFF_C = _cents(dk_scoring.NFL_OFF)
+_K_C = _cents(dk_scoring.NFL_K)
+
+
+def dk_off_c(s):
+    """DraftKings classic points of one player's line `s` (PD_STATS keys), in
+    integer hundredths: nfl_dfs_engine.dk_offense plus the return touchdown."""
+    C = _OFF_C
+    py, ry, rcy = s.get("py", 0), s.get("ry", 0), s.get("rcy", 0)
+    return (py * C["pass_yd"] + s.get("ptd", 0) * C["pass_td"] + s.get("pi", 0) * C["int"]
+            + ry * C["rush_yd"] + s.get("rtd", 0) * C["rush_td"]
+            + s.get("rc", 0) * C["rec"] + rcy * C["rec_yd"] + s.get("rctd", 0) * C["rec_td"]
+            + s.get("fl", 0) * C["fumble_lost"] + s.get("ktd", 0) * C["return_td"]
+            + C["pass_300"] * (py >= 300) + C["rush_100"] * (ry >= 100) + C["rec_100"] * (rcy >= 100))
+
+
+def dk_kick_c(s):
+    """DraftKings kicker points of a line, in hundredths (nfl_dfs_engine.dk_kicker)."""
+    K = _K_C
+    return (K["fg_0_39"] * s.get("fg39", 0) + K["fg_40_49"] * s.get("fg49", 0) + K["fg_50p"] * s.get("fg50", 0)
+            + K["xp"] * s.get("xpm", 0))
+
+
+def dst_points(me, opp):
+    """(DraftKings D/ST points, points allowed) for the side whose engine box is
+    `me` in one game: nfl_dfs_engine.dk_dst / off_points without numpy. Points
+    allowed are every point the other side scored less the six of each of ITS
+    defence's return touchdowns (a pick-six) and the safeties this defence
+    scored; a kickoff or punt return touchdown counts (the owner, 2026-11-26)."""
+    D = dk_scoring.NFL_DST
+    pa = opp["pts"] - 6 * opp["td_def"] - 2 * me["ends"]["safety"]
+    pts = (dk_scoring.nfl_dst_pa_points(pa) + D["sack"] * opp["sacks"] + D["int"] * opp["int"]
+           + D["fumble_rec"] * opp["fum_lost"] + D["return_td"] * me["td_ret"] + D["safety"] * opp["ends"]["safety"]
+           + D["blocked_kick"] * me["blk"])
+    return pts, pa
+
+
+def fold(events, roles, boxes):
+    """{player index: {stat: n}} for one told game: the sum of every credit tell
+    gave him, plus the kneel-downs (the side's quarterback, at the engine's logged
+    yards) and the kicker's made field goals by DraftKings' distance tiers off the
+    side's box (`boxes`: home, away). Every credited player, IDP included."""
+    out = {}
+
+    def add(pi, st, n):
+        d = out.get(pi)
+        if d is None:
+            d = out[pi] = {}
+        d[st] = d.get(st, 0) + n
+    for e in events:
+        for pi, st, n in e.get("cr", ()):
+            add(pi, st, n)
+        if e["k"] == "kneel":
+            qb = roles[e["o"]].get("qb")
+            if qb is not None:
+                add(qb, "ra", 1)
+                add(qb, "ry", e.get("yd", 0))
+                add(qb, "kn", 1)
+    for side in (0, 1):
+        kk = roles[side].get("k")
+        if kk is None:
+            continue
+        b = boxes[side]
+        for bk, st in (("fg_0_39", "fg39"), ("fg_40_49", "fg49"), ("fg_50p", "fg50")):
+            if b[bk]:
+                add(kk, st, b[bk])
+    return out
+
+
+def conserve(lines, players, boxes):
+    """{side: {stat: box minus named}} for one game -- empty when every team
+    total is exactly its credited players' sum: PD_CONSERVE, rushing with the
+    kneel-downs in, and return touchdowns ("ret": kick and punt returns plus the
+    defence's). A role with no name this week leaves its units unassigned (the
+    screen says so); so would a lost fumble the engine counts on a play it logs
+    as a safety (1 team-game in 2,000 in development)."""
+    tot = ({}, {})
+    for pi, d in lines.items():
+        t = tot[players[pi]["t"]]
+        for st, n in d.items():
+            t[st] = t.get(st, 0) + n
+    out = {}
+    for side, b in enumerate(boxes):
+        t = tot[side]
+        miss = {}
+        for bk, st in PD_CONSERVE:
+            m = b[bk] - t.get(st, 0)
+            if m:
+                miss[st] = m
+        for st, want, got in (("ra", b["rush_att"] + b["kneels"], t.get("ra", 0)),
+                              ("ry", b["rush_yds"] - b["kneels"], t.get("ry", 0)),
+                              ("ret", b["td_ret"], t.get("ktd", 0) + t.get("dtd", 0))):
+            if want != got:
+                miss[st] = want - got
+        if miss:
+            out[side] = miss
+    return out
+
+
+def _q(srt, f):
+    """The DFS boards' quantile: the sorted values at index int(f x n), clamped."""
+    return srt[min(len(srt) - 1, int(f * len(srt)))]
+
+
+def _ge(srt, x):
+    """Percent of a sorted distribution at or above x."""
+    return round(100.0 * (len(srt) - bisect.bisect_left(srt, x)) / len(srt), 1)
+
+
+def _rank(srt, v):
+    """Where `v` sits in a sorted distribution, in percent: games below it plus
+    half the games equal to it (a tie with half the field is the 50th)."""
+    lo, hi = bisect.bisect_left(srt, v), bisect.bisect_right(srt, v)
+    return round(100.0 * (lo + 0.5 * (hi - lo)) / len(srt), 1)
+
+
+_PD_SET = frozenset(PD_STATS)
+_PD_SCALED = frozenset(("off_fp", "k_fp", "dst_fp"))     # team keys kept in hundredths
+
+
+class PlayerDeal:
+    """Every game's lines, folded as simulate_matchup plays them (its `deal`):
+    per player and game, every PD_STATS count and the DraftKings points; per side
+    and game, the team outcome; and each game's conservation. Pure Python and
+    int arrays (about 10 MB at 5,000 games), so the server's fallback child
+    builds it as the PC does."""
+
+    def __init__(self, players, roles, teams, flav, season, week, n):
+        self.n = int(n)
+        self.players, self.roles, self.teams, self.flav = players, roles, tuple(teams), flav
+        self.season, self.week = int(season), int(week)
+        self.keep = [i for i, p in enumerate(players) if p.get("p") in PD_POS]
+        self.st = {i: {} for i in self.keep}
+        self.fp = {i: self._z() for i in self.keep}
+        self.team = [{k: self._z() for k in PD_TEAM} for _ in (0, 1)]
+        self.miss = [{}, {}]
+        self.miss_games = 0
+        self.seen = 0
+        self._srt = {}
+
+    def _z(self):
+        return array.array("i", [0]) * self.n
+
+    def add(self, i, log, g):
+        """Game i (its log and result, as played): told on its own seed, folded,
+        checked against the box, scored."""
+        if not 0 <= i < self.n:
+            raise IndexError(f"game {i} outside the deal's {self.n}")
+        boxes = (g["h"], g["a"])
+        ev = tell(log, self.players, self.roles, self.teams,
+                  game_seed(self.season, self.week, self.teams[0], self.teams[1], i), self.flav)
+        lines = fold(ev, self.roles, boxes)
+        miss = conserve(lines, self.players, boxes)
+        if miss:
+            self.miss_games += 1
+            for side, m in miss.items():
+                acc = self.miss[side]
+                for st, v in m.items():
+                    acc[st] = acc.get(st, 0) + v
+        off, kfp = [0, 0], [0, 0]
+        for pi in self.keep:
+            d = lines.get(pi)
+            if not d:
+                continue
+            st = self.st[pi]
+            for k, v in d.items():
+                if v and k in _PD_SET:
+                    a = st.get(k)
+                    if a is None:
+                        a = st[k] = self._z()
+                    a[i] = v
+            fp = dk_off_c(d) + dk_kick_c(d)
+            self.fp[pi][i] = fp
+            side = self.players[pi]["t"]
+            if self.players[pi].get("p") == "K":
+                kfp[side] += fp
+            else:
+                off[side] += fp
+        for side in (0, 1):
+            me = boxes[side]
+            dst, pa = dst_points(me, boxes[1 - side])
+            vals = (me["pts"], me["pass_yds"], me["pass_yds"] - me["sack_yds"], me["rush_yds"],
+                    me["td_pass"] + me["td_rush"], me["int"] + me["fum_lost"], me["sacks"], me["fg_made"],
+                    me["two_made"], me["plays"], off[side], kfp[side], 100 * dst, pa)
+            t = self.team[side]
+            for k, v in zip(PD_TEAM, vals):
+                t[k][i] = v
+        self.seen += 1
+
+    def _active(self, pi):
+        """Credited in at least one game (a camp body with a token share never is)."""
+        return bool(self.st[pi]) or any(self.fp[pi])
+
+    def _sorted(self, pi):
+        s = self._srt.get(pi)
+        if s is None:
+            s = self._srt[pi] = sorted(self.fp[pi])
+        return s
+
+    def line(self, pi, i):
+        """Player pi's line in game i as the deal stored it (nonzero stats)."""
+        return {k: a[i] for k, a in self.st.get(pi, {}).items() if a[i]}
+
+    def summary(self, typ):
+        """The head's player block; `typ` is the typical game's index (its team
+        figures ride beside the medians)."""
+        n = self.seen
+        if n != self.n:
+            raise RuntimeError(f"the deal saw {n} of {self.n} games")
+        players = []
+        for pi in self.keep:
+            if not self._active(pi):
+                continue
+            srt = self._sorted(pi)
+            rec = {"i": pi,
+                   "fp": [round(sum(srt) / n / 100, 2), statistics.median(srt) / 100]
+                   + [_q(srt, f) / 100 for f in PD_PCTS],
+                   "ge": [_ge(srt, 100 * t) for t in FP_THRESHOLDS],
+                   "s": {}}
+            for k in PD_STATS:
+                a = self.st[pi].get(k)
+                if a is not None:
+                    rec["s"][k] = [round(sum(a) / n, 2), statistics.median(a)]
+            players.append(rec)
+        teams = []
+        for side in (0, 1):
+            t = {}
+            for k in PD_TEAM:
+                a = self.team[side][k]
+                sc = 100 if k in _PD_SCALED else 1
+                t[k] = [round(sum(a) / n / sc, 2), statistics.median(a) / sc, a[typ] / sc]
+            dsrt = sorted(self.team[side]["dst_fp"])
+            t["dst_q"] = [_q(dsrt, f) / 100 for f in PD_PCTS]
+            t["dst_ge"] = [_ge(dsrt, 100 * th) for th in FP_THRESHOLDS]
+            teams.append(t)
+        return {"v": PD_VERSION, "n": n, "week": self.week, "thresholds": list(FP_THRESHOLDS),
+                "pcts": list(PD_PCTS), "players": players, "team": teams,
+                "check": {"games": n, "exact": n - self.miss_games, "unassigned": [self.miss[0], self.miss[1]]}}
+
+    def game(self, i):
+        """One shown game's figures for its JSON: every kept player's points, his
+        place in his own distribution, his nonzero stats; each side's team row."""
+        pl = {}
+        for pi in self.keep:
+            if self._active(pi):
+                v = self.fp[pi][i]
+                pl[str(pi)] = {"fp": v / 100, "r": _rank(self._sorted(pi), v), "s": self.line(pi, i)}
+        tm = [{k: self.team[s][k][i] / (100 if k in _PD_SCALED else 1) for k in PD_TEAM} for s in (0, 1)]
+        dr = [_rank(sorted(self.team[s]["dst_fp"]), self.team[s]["dst_fp"][i]) for s in (0, 1)]
+        return {"pl": pl, "tm": tm, "dst_r": dr}
+
+
 # ---- One matchup ----------------------------------------------------------------------
 def _sha(path):
     try:
@@ -814,11 +1167,13 @@ def _sha(path):
         return None
 
 
-def simulate_matchup(home_prof, away_prof, season, week, T=None, n=None, k_random=None):
+def simulate_matchup(home_prof, away_prof, season, week, T=None, n=None, k_random=None, deal=None):
     """The selection run: n games on their own seeds, every log folded into the
-    per-down table and dropped. Returns (sums, downs, typical, others, choice):
+    per-down table (and, given a PlayerDeal `deal`, told and dealt to the
+    players) and dropped. Returns (sums, downs, typical, others, choice):
     typical / others are (index, log, result) replayed with the log on; a
-    replay whose coordinates differ from the selection run's raises."""
+    replay whose coordinates differ from the selection run's raises. The deal
+    only reads each finished log and box, so it cannot move a game."""
     import nfl_deep_sim as E
     T = T or E.tables()
     n = N_SIMS if n is None else int(n)
@@ -830,6 +1185,8 @@ def simulate_matchup(home_prof, away_prof, season, week, T=None, n=None, k_rando
         g = E.play_game(home_prof, away_prof, random.Random(game_seed(season, week, h, a, i)), T, log=lg)
         sums.append(summary(g))
         downs.add(lg)
+        if deal is not None:
+            deal.add(i, lg, g)
     best, centre, scale, side, dist = choose(sums)
     if best is None:
         raise RuntimeError(f"no candidate game for {a}@{h}")
@@ -864,13 +1221,15 @@ def build_game(season, week, home, away, kickoff_ts=None, home_name=None, away_n
     if rows is None:
         rows = sleeper_rows(season, week)
     hp, ap = profs[home], profs[away]
+    teams = (home, away)
+    players, roles = rosters(rows, teams, doubt)
+    deal = PlayerDeal(players, roles, teams, flav_map, season, week, N_SIMS if n is None else int(n))
     t0 = time.time()
-    sums, downs, typ, others, (best, centre, scale, side, dist) = simulate_matchup(hp, ap, season, week, T, n=n)
+    sums, downs, typ, others, (best, centre, scale, side, dist) = simulate_matchup(hp, ap, season, week, T, n=n,
+                                                                                   deal=deal)
     sim_s = time.time() - t0
     board = E.simulate(hp, ap, n=nfl_game_sim.deep_n(),
                        seed=zlib.crc32(f"{int(season)}|{int(week)}|{home}|{away}".encode()))
-    teams = (home, away)
-    players, roles = rosters(rows, teams, doubt)
     games, sims = [], []
     for kind, (i, lg, g) in [("typical", typ)] + [("random", o) for o in others]:
         seed = game_seed(season, week, home, away, i)
@@ -878,9 +1237,26 @@ def build_game(season, week, home, away, kickoff_ts=None, home_name=None, away_n
         z = [round((x - c) / sc, 2) for x, c, sc in zip(s, centre, scale)]
         sims.append({"kind": kind, "i": i, "seed": seed, "summary": list(s), "z": z,
                      "dist": round(sum(v * v for v in ((x - c) / sc for x, c, sc in zip(s, centre, scale))), 3)})
-        games.append(json.dumps({"events": tell(lg, players, roles, teams, seed, flav_map),
-                                 "box": {"home": team_box(g["h"]), "away": team_box(g["a"])},
-                                 "ot": g["ot"], "tie": g["tie"]}, separators=(",", ":")))
+        events = tell(lg, players, roles, teams, seed, flav_map)
+        # The game shown IS game i of the distributions: its folded credits must
+        # be the deal's line for every player, or the screen would show a game the
+        # player figures never counted (the replay check's twin for the names).
+        lines = fold(events, roles, (g["h"], g["a"]))
+        for pi in deal.keep:
+            want = {k: v for k, v in (lines.get(pi) or {}).items() if v and k in _PD_SET}
+            if want != deal.line(pi, i):
+                raise RuntimeError(f"{away}@{home} game {i}: {players[pi]['n']}'s line {want} "
+                                   f"is not the deal's {deal.line(pi, i)}")
+        games.append(json.dumps(dict({"events": events,
+                                      "box": {"home": team_box(g["h"]), "away": team_box(g["a"])},
+                                      "ot": g["ot"], "tie": g["tie"]}, **deal.game(i)), separators=(",", ":")))
+    pdist = deal.summary(best)
+    pd_size = len(json.dumps(pdist, separators=(",", ":")))
+    if pd_size > PD_MAX:
+        # never publish a head the route would send whole on every tap; the
+        # piece keeps its games and says the player figures are missing
+        errlog.note("NFLV-pdsize", msg=f"{away}@{home}: player block {pd_size:,} bytes over PD_MAX {PD_MAX:,}")
+        pdist = {"v": PD_VERSION, "error": f"player figures over the size bound ({pd_size:,} bytes)"}
     empty = [(teams[s_], r) for s_ in (0, 1) for r in _ROLE_WORDS if roles[s_].get(r) is None or roles[s_].get(r) == []]
     missing = [f"{t}: no {_ROLE_WORDS[r]}" for t, r in empty]
     core = [f"{t} {r}" for t, r in empty if r in ("qb", "car", "rec", "tkl", "k")]
@@ -897,7 +1273,7 @@ def build_game(season, week, home, away, kickoff_ts=None, home_name=None, away_n
         "board": {"p_home": board["p_home"], "p_away": board["p_away"], "p_tie": board["p_tie"],
                   "exp_home": board["exp_home"], "exp_away": board["exp_away"], "n": board["n_sims"]},
         "per_down": downs.table(len(sums)),
-        "players": players, "sims": sims, "games": games,
+        "players": players, "sims": sims, "games": games, "pdist": pdist,
         "names": {"source": f"Sleeper's week {int(week)} projections", "missing": missing},
         "flavor": {"source": (f"nflverse {int(season)}, {flav_n:,} plays, each team shrunk toward the league"
                               if flav_n else "the league's 2025 mix (no store for this season)")},
@@ -1028,7 +1404,10 @@ def _due(season, week, games, now=None):
 # it): a game is 16.5-19.7 s on the dev box (the 5,000 logged games 9.6-12 s, and
 # the board's own figure ~7 s since the PC plays it at 5,000 games,
 # nfl_game_sim.deep_n), so a week's 14-16 games take two passes, the rest going
-# to the next pass. Every piece comes due twice a day (REBUILD_S), and once more
+# to the next pass. Since the player figures (2026-12-02: every game told and
+# dealt, PlayerDeal) a game is ~23 s there (+6 s, the deal's tell on 5,000 games),
+# seven games a pass: a 16-game week takes a third pass, landing ~1,500-1,550 s
+# after due at worst -- still inside _pc_lag()'s 1,670. Every piece comes due twice a day (REBUILD_S), and once more
 # after Sunday's inactives, so the other boards' first upload waits up to this
 # long two or three times a day -- inside their 12-minute TTL slack
 # (boardshare.PC_SLACK_S). Most passes have nothing due.
@@ -1045,7 +1424,8 @@ def _pc_lag():
     its own: the wait for the next pass, a pass's gap to the second half, that
     pass's budget, and the upload's slack. The PC's piece lands at worst about
     1,100-1,150 s after due (two gaps, then the second half's upload behind the
-    pass's fixed 300-s window: the 5,000-game review). It was 2 x _PC_BUDGET_S
+    pass's fixed 300-s window: the 5,000-game review; ~1,500-1,550 s for a
+    16-game week since the player deal needs a third pass). It was 2 x _PC_BUDGET_S
     + PC_SLACK_S, 1,020 s, which read the passes as back to back, so a tap in
     the gap built a 600-game piece on the server."""
     import boardshare
