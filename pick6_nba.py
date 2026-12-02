@@ -92,14 +92,24 @@ def nodes_for(m_hat, P=None):
     return P[key][-1]["nodes"]
 
 
+def _engine_p(ln):
+    """A rung's ENGINE figure: mx_record.apply_tuning writes a tuned stat's figure into `p` and keeps the engine's
+    in `p_raw` (the 2026-12-02 review's F3: checked against `p`, the first tuned NBA stat would have refused every
+    quote and lean for it -- the raw rebuild never reproduces a tuned rung)."""
+    v = ln.get("p_raw")
+    return v if isinstance(v, (int, float)) else ln.get("p")
+
+
 def _market_sf(mk, kmax_min, P=None):
     """(P(stat >= k) for k = 0 .. kmax, None) rebuilt from one market's published parameters and checked
-    against the market's own published rungs, or (None, why). kmax covers kmax_min and every rung. The quick
-    picker's figure and the leans list both come through here, so a lean and a Check of that line agree."""
+    against the market's own published rungs (the ENGINE's figure on each, _engine_p), or (None, why). kmax
+    covers kmax_min and every rung. The quick picker's figure and the leans list both come through here, so a
+    lean and a Check of that line agree. This is the engine's raw distribution: _tuned_sf applies the tab's
+    tuning when the stat has one."""
     P = P or _params()
     prm = ((mk or {}).get("dist") or {}).get("params") or {}
     rate, mins, phi, kappa = prm.get("rate_adj"), prm.get("minutes"), prm.get("phi"), prm.get("kappa")
-    rungs = [ln for ln in mk.get("lines") or [] if isinstance(ln.get("p"), (int, float))]
+    rungs = [dict(ln, p=_engine_p(ln)) for ln in mk.get("lines") or [] if isinstance(_engine_p(ln), (int, float))]
     if not rungs:
         return None, "the board publishes none of this market's own rungs to check the rebuild against: not priced"
     kmax = max(int(kmax_min), max(int(ln["k"]) for ln in rungs) + 1)
@@ -128,6 +138,43 @@ def _market_sf(mk, kmax_min, P=None):
         return None, (f"the rebuilt distribution does not reproduce the engine's own {bad['k']}+ figure "
                       f"({100 * sf[int(bad['k'])]:.1f}% vs {100 * float(bad['p']):.1f}%): not priced")
     return sf, None
+
+
+# mx_record's logit / sigmoid, line for line (guarded equal): the tab's tuning applied here without importing the
+# record module into a web worker
+def _sigm(z):
+    return 1.0 / (1.0 + math.exp(-z)) if z >= 0 else math.exp(z) / (1.0 + math.exp(z))
+
+
+def _lgt(p):
+    p = min(1.0 - 1e-6, max(1e-6, p))
+    return math.log(p / (1.0 - p))
+
+
+def _tuned_sf(sf, mk, tuning):
+    """(sf, rev, None): the engine's distribution with the stat's ADOPTED tuning applied exactly as
+    mx_record.apply_tuning applies it to the tab's rungs (round(sigmoid(a + b logit p), 4) on every P(stat >= k),
+    k >= 1), so a Pick 6 figure is the Matchups tab's figure at any line -- `rev` the tuning's tag ("platt:<fitted
+    ts>"), None for an untuned stat (sf returned as is). (None, None, why) when the market's rungs are tuned but the
+    published tuning is missing or is not the one that tuned them, or the tuned rebuild does not reproduce the tab's
+    own tuned rungs. The choice (2026-12-02 review, F3): apply it, so the two screens never disagree on one line."""
+    revs = {ln.get("tuning") for ln in (mk or {}).get("lines") or [] if ln.get("tuning")}
+    if not revs:
+        return sf, None, None
+    t = (tuning or {}).get((mk or {}).get("stat")) or {}
+    rev = f"platt:{t.get('fitted_ts')}"
+    if t.get("family") != "platt" or not (t.get("b") or 0) > 0 or revs != {rev}:
+        return None, None, ("the Matchups tab tuned this stat but the board does not carry the tuning that produced "
+                            "its figures: not priced")
+    a, b = float(t["a"]), float(t["b"])
+    out = [1.0] + [round(_sigm(a + b * _lgt(x)), 4) for x in sf[1:]]
+    for k in range(1, len(out)):
+        if out[k] > out[k - 1]:
+            out[k] = out[k - 1]
+    rungs = [ln for ln in mk.get("lines") or [] if isinstance(ln.get("p"), (int, float)) and int(ln["k"]) < len(out)]
+    if rungs and max(abs(out[int(ln["k"])] - float(ln["p"])) for ln in rungs) > REPRO_TOL:
+        return None, None, "the tuned rebuild does not reproduce the Matchups tab's own tuned figures: not priced"
+    return out, rev, None
 
 
 def _board(game_date):
@@ -184,6 +231,12 @@ def price(game_date, pick, now, norm):
         return None, "the board has no start time for his game: no pre-game figure"
     if matchups.game_started(g, now):
         return None, "his game has started: Vigil gives a pre-game figure only"
+    import nba_availability as AV
+    av = AV.classify(row.get("status"), now=now)
+    if av["level"] == "out":
+        # an OUT player has no markets on the board: say why, never "no distribution" (2026-12-02)
+        return None, (f"{av['text']}: no figure -- a player who does not play is a void on Pick6 "
+                      "(the board is rebuilt every 15 minutes; check the status if he has been cleared since)")
     piece, _pa = matchups.game("nba", game_date, row.get("game_id"))
     full = [p for p in (piece or {}).get("players") or [] if norm(p.get("name")) == nm]
     if len(full) != 1:
@@ -194,13 +247,24 @@ def price(game_date, pick, now, norm):
     if mk is None or None in (rate, mins, phi, kappa):
         return None, f"the NBA engine gives him no {pick['stat_label'].lower()} distribution"
     L = float(pick["line"])
-    sf, why = _market_sf(mk, int(math.floor(L)) + 2)
+    raw_sf, why = _market_sf(mk, int(math.floor(L)) + 2)
+    if raw_sf is None:
+        return None, why
+    sf, tuned, why = _tuned_sf(raw_sf, mk, (piece or {}).get("tuning"))
     if sf is None:
         return None, why
     proj = mk.get("adjusted_mean")
+    # his status rides the figure's own text: a doubtful or questionable player is priced IF he plays, never
+    # silently as available (a void if he sits); a status not read, or read over an hour ago, says so too
+    flag = av["flag"] or ("STATUS STALE" if av["stale"] else None)
+    j = int(math.floor(L)) + 1
     tag = (f"NBA matchup engine, {game_date}, board {int((age or 0) // 60)} min old, any line"
-           + (f", projected {proj}" if proj is not None else ""))
-    extra = {"model": "nba_matchup", "proj": proj}
+           + (f", projected {proj}" if proj is not None else "")
+           + (f", tuned to its graded record as the Matchups tab shows it ({tuned}; the engine's raw "
+              f"P({j}+) {100 * raw_sf[j]:.1f}%)" if tuned else "")
+           + (f" -- {flag}: {av['text']}; the figure assumes he plays" if flag else ""))
+    extra = {"model": "nba_matchup", "proj": proj, "status": {k: av[k] for k in ("level", "flag", "stale", "text")},
+             "tuned": tuned}
     if abs(L - round(L)) > 1e-9:
         p_more = sf[int(math.floor(L)) + 1]
         return (p_more if pick["side"] == "More" else 1.0 - p_more), tag, extra
@@ -259,6 +323,7 @@ def _lean_rows(idx, game_date, now):
     """Every lean on the board's games not yet started (one game piece read at a time; nothing kept but the
     rows). (rows, skipped) -- skipped counts markets whose rebuild was refused."""
     import matchups
+    import nba_availability as AV
     P = _params()
     games = {str(g.get("game_id")): g for g in idx.get("games") or []}
     rows, skipped = [], 0
@@ -267,9 +332,10 @@ def _lean_rows(idx, game_date, now):
             continue
         piece, _pa = matchups.game("nba", game_date, gid)
         for p in (piece or {}).get("players") or []:
+            av = AV.classify(p.get("status"), now=now)
             st = p.get("status")
             st = (st.get("value") if isinstance(st, dict) else st) or ""
-            if st == "out":
+            if st == "out" or av["level"] == "out":
                 continue
             mks = {m.get("stat"): m for m in p.get("markets") or []}
             for stat, floor_mean in LEAN_STATS:
@@ -278,6 +344,10 @@ def _lean_rows(idx, game_date, now):
                 if not isinstance(mean, (int, float)) or mean < floor_mean:
                     continue
                 sf, _why = _market_sf(mk, int(2 * mean) + 4, P)
+                tuned = None
+                if sf is not None:
+                    # the tab's tuning, as the quote applies it: a lean and a Check of its line read one figure
+                    sf, tuned, _why = _tuned_sf(sf, mk, (piece or {}).get("tuning"))
                 if sf is None:
                     skipped += 1
                     continue
@@ -296,7 +366,12 @@ def _lean_rows(idx, game_date, now):
                              "prob": round(100.0 * prob, 1), "proj": round(float(mean), 1),
                              "game": g.get("label") or f"{p.get('team')} v {p.get('opp')}",
                              "game_id": gid, "start_ts": g.get("start_ts"),
-                             "status": st if st not in ("", "active", "unknown") else None, "rec": rec})
+                             "status": st if st not in ("", "active", "unknown") else None, "rec": rec,
+                             # the flag every NBA screen shows (nba_availability): DOUBTFUL, QUESTIONABLE,
+                             # PROBABLE, STATUS UNKNOWN, and stale when the read is over an hour old
+                             "status_flag": av["flag"], "status_stale": av["stale"], "status_text": av["text"],
+                             "status_read_ts": (p.get("status") or {}).get("read_ts")
+                             if isinstance(p.get("status"), dict) else None, "tuned": tuned})
     return rows, skipped
 
 
@@ -323,6 +398,10 @@ def leans(game_date, now):
     games = {str(g.get("game_id")): g for g in idx.get("games") or []}
     started = sum(1 for g in games.values() if matchups.game_started(g, now))
     rows = [r for r in hit[2] if not matchups.game_started(games.get(r["game_id"]) or {"state": "post"}, now)]
+    # a cached row's read can turn stale while it sits in the cache: judged at every read, never at the build
+    import nba_availability as AV
+    rows = [dict(r, status_stale=isinstance(r.get("status_read_ts"), (int, float))
+                 and now - r["status_read_ts"] > AV.STATUS_STALE_S) for r in rows]
     why = None
     if not rows:
         why = ("every game on that board has started" if started and started == len(games)

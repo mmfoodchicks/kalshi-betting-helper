@@ -2052,10 +2052,14 @@ def _board(out, season, week, rows, kalshi_idx, schedule, ctx, coefs, lines, wit
                 notes.append("the rushing model could not price this player (ledgered NFLR-board-player): "
                              "his markets are the first model's")
         status = STATUS.get(pl.get("injury_status"), "unknown")
+        # `level` for the tab's flag only (2026-12-02): a Doubtful tag keeps `value` "questionable" -- nothing that
+        # prices or filters reads level -- but its chip says DOUBTFUL, not QUESTIONABLE
+        level = "doubtful" if pl.get("injury_status") == "Doubtful" else status
         out["players"].append({
             "player_id": pid, "name": f"{pl.get('first_name', '')} {pl.get('last_name', '')}".strip(), "team": team_s,
             "opp": opp_s, "game_id": g.get("game_id"), "pos": pos,
-            "status": {"value": status, "source": "Sleeper injury_status", "ts": int(now)},
+            "status": {"value": status, "level": level, "raw": pl.get("injury_status") or None,
+                       "source": "Sleeper injury_status", "ts": int(now)},
             "role": role_block(f, pos), "opponent_profile": opponent_block(defs.get(opp) or {}, pos, ranks.get(opp) or {}),
             "factors": factor_rows(f, mk, pos, coefs) if f is not None else [],
             "markets": markets,

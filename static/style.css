@@ -1509,6 +1509,9 @@ body.nv-lock { overflow: hidden; }
 .p6q-oppname { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .p6q-oppname button { margin-left: auto; padding: 2px 10px; font-size: 0.8rem; }
 .p6q-oppout { color: var(--muted); }
+/* a player's status flag on the NBA lists (nba_availability): one line, never wrapped inside itself */
+.p6q-flag { display: inline-block; white-space: nowrap; font-size: 0.72rem; color: var(--warn, #e8b93c);
+  border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 4px; cursor: help; }
 .p6q-more { margin: 6px 0; padding: 3px 12px; font-size: 0.82rem; }
 .p6q-rec { margin: 4px 0 2px; }
 .p6q-muted { color: var(--muted); }
