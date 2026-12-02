@@ -14,6 +14,9 @@ What is pinned, section VP:
   VP5  the size bounds; a block over PD_MAX is dropped with a ledger note, the games kept.
   VP6  the screen's words (four things kept apart, the engine named, modelled, the caveat) and its render
        under node: no raw server string, no NaN, the old-piece message.
+  VP7  who gained the yards (the gain tilt, nfl_viewer._tilted): the engine's league gain density, the fitted
+       share and scale, only the names move, and -- the check that would have caught the first version -- each
+       receiver's catches, yards and yards a catch against his Sleeper share; the first version fails it.
 Hermetic: boardshare points at a temporary directory; Sleeper rows are stubs or the committed fixture.
 
     python3 tests/guards_auto_viewer_players.py      # exits 1 on any failed check
@@ -84,6 +87,173 @@ def _brute(V, E, T, hp, ap, players, roles, teams, n, season, week):
         boxes.append((g["h"], g["a"], lines))
         logged_fum.append([sum(1 for e in lg if e.get("to") == "fum" and e.get("o") == s) for s in (0, 1)])
     return fp, st, boxes, logged_fum
+
+
+def _gain_rows(V):
+    """Sleeper-shaped rows WITH yardage for GB and CAR (the development check's mid-range offence)."""
+    sys.path.insert(0, os.path.join(_ROOT, "research"))
+    import nfl_viewer_players_check as C
+    rh, ra = C.rows("GB", 100), C.rows("CAR", 200)
+    return C, ([r for r in rh + ra if r["player"]["position"] != "K"], [],
+               [r for r in rh + ra if r["player"]["position"] == "K"])
+
+
+def _vp7(ck, V, E, T):
+    teams = ("GB", "CAR")
+    # ---- the density: the engine's own league gains, the same in every process
+    meas = {"cmp": [], "run": []}
+    h, a = E.league_profile(T, "XH"), E.league_profile(T, "XA")
+    for i in range(150):
+        lg = []
+        E.play_game(h, a, random.Random(777000 + i), T, log=lg)
+        for e in lg:
+            if e["k"] in meas and not e.get("td"):
+                meas[e["k"]].append(e["yd"])
+    dens_ok, means = True, {}
+    for kind in ("cmp", "run"):
+        d = V.gain_density(kind)
+        m = sum(x * (j + V._GAIN_LO) for j, x in enumerate(d))
+        means[kind] = (round(m, 2), round(sum(meas[kind]) / len(meas[kind]), 2))
+        dens_ok &= abs(sum(d) - 1.0) < 1e-12 and min(d) > 0 and abs(m - statistics.fmean(meas[kind])) < 0.35
+    code = ("import nfl_viewer as V; d = V.gain_density('cmp') + V.gain_density('run'); "
+            "print(repr(sum(x * (j + 1) for j, x in enumerate(d))))")
+    other = subprocess.run([sys.executable, "-c", code], cwd=_ROOT, capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, VIGIL_NO_BG="1")).stdout.strip()
+    here = repr(sum(x * (j + 1) for j, x in enumerate(V.gain_density("cmp") + V.gain_density("run"))))
+    ck("VP7 the gain density is the engine's own: every non-touchdown completion (run) of league-average games on "
+       "the shipped tables, smoothed, positive at every yard, summing to 1, its mean within 0.35 yards of the "
+       f"engine's measured on other seeds ({means}), and the same to the last bit in a fresh process",
+       dens_ok and other == here, str((means, other, here)))
+
+    # ---- the fit: under g the draw returns each man's share and his own yards a catch
+    shares, targets = [5.6, 4.2, 3.9, 3.1, 2.9, 1.4], [1.186, 1.104, 0.932, 0.737, 1.047, 0.734]
+    fit = V.fit_scales(shares, targets, "cmp")
+    dens = V.gain_density("cmp")
+    ys = [j + V._GAIN_LO for j in range(len(dens))]
+    m_g = sum(x * y for x, y in zip(dens, ys))
+    tot = sum(shares)
+    got_share, got_mean = [0.0] * 6, [0.0] * 6
+    for x, y in zip(dens, ys):
+        lik = [a_ * (w / tot) * V._gain_f(dens, y / s_) / s_ for (a_, s_), w in zip(fit, shares)]
+        z = sum(lik)
+        for k, lk in enumerate(lik):
+            got_share[k] += x * lk / z
+            got_mean[k] += x * lk / z * y
+    err_s = max(abs(gs - w / tot) for gs, w in zip(got_share, shares))
+    err_m = max(abs(gm / gs / m_g - t_) for gm, gs, t_ in zip(got_mean, got_share, targets))
+    hold = sum(w / tot * s_ for w, (_a, s_) in zip(shares, fit))
+    old_it = V._FIT_ITERS
+    try:
+        V._FIT_ITERS = 4 * old_it
+        longer = V.fit_scales(shares, targets, "cmp")
+    finally:
+        V._FIT_ITERS = old_it
+    settled = max(abs(x - y) for f1, f2 in zip(fit, longer) for x, y in zip(f1, f2))
+    ck("VP7 each man's two parameters are FITTED to his projections: with the team's gains distributed as the "
+       "engine's own, the draw a x share x g(y / s) / s hands each of six receivers his share of the catches "
+       f"(worst error {err_s:.1e}) and his own yards a catch relative to the team's within 1.5% (worst {err_m:.1e}), "
+       f"the team's mean scale held at 1 ({hold:.12f}) so the answer is unique -- four times the steps move nothing "
+       f"({settled:.1e}); targets all 1 give no tilt",
+       err_s < 1e-9 and err_m < 0.015 and abs(hold - 1) < 1e-9 and settled < 1e-9
+       and V.fit_scales([3, 2, 1], [1.0, 1.0, 1.0], "cmp") == [(1.0, 1.0)] * 3,
+       str((fit, err_s, err_m, hold, settled)))
+
+    # ---- only the names move
+    C, rows = _gain_rows(V)
+    pl1, ro1 = V.rosters(rows, teams)
+    pl0, ro0 = V.rosters(rows, teams, gains=False)
+    hp, ap = E.league_profile(T, "GB"), E.league_profile(T, "CAR")
+    moved, only_names, n_moved = [], True, 0
+    for i in range(150):
+        lg = []
+        seed = V.game_seed(2026, 9, "GB", "CAR", i)
+        g = E.play_game(hp, ap, random.Random(seed), T, log=lg)
+        e1 = V.tell(lg, pl1, ro1, teams, seed, {})
+        e0 = V.tell(lg, pl0, ro0, teams, seed, {})
+        for a_, b_ in zip(e1, e0):
+            strip = lambda e: {k: v for k, v in e.items() if k not in ("ca", "cr", "txt")}   # noqa: E731
+            if strip(a_) != strip(b_) or a_.get("df") != b_.get("df"):
+                only_names = False
+            if a_.get("ca") != b_.get("ca"):
+                n_moved += 1
+                if a_["k"] not in ("run", "cmp") or a_.get("b") == "td":
+                    moved.append((a_["k"], a_.get("b")))
+        for ev in (e1, e0):
+            tot = [{}, {}]
+            for e in ev:
+                for pi, st, v in e.get("cr", []):
+                    tot[pl1[pi]["t"]][st] = tot[pl1[pi]["t"]].get(st, 0) + v
+            for side, b in enumerate((g["h"], g["a"])):
+                if (tot[side].get("rcy", 0), tot[side].get("ry", 0), tot[side].get("rc", 0)) != \
+                        (b["pass_yds"], b["rush_yds"], b["comp"]):
+                    only_names = False
+    ck("VP7 the tilt changes only WHO is named for a gain: on 150 games told both ways every event's kind, spots, "
+       "yards, banners and every defender's name are identical (one draw per play either way, so the generator's "
+       f"sequence never shifts), the team's yards and catches are the engine's both ways, and the {n_moved} names "
+       "that moved are all non-touchdown runs and catches",
+       only_names and not moved and n_moved > 100 and pl1 == pl0, str((moved[:4], n_moved)))
+    # a team whose rows carry no yardage is the first version's draw, exactly
+    from guards_viewer import _stub_rows
+    pls, ros = V.rosters(_stub_rows(), teams)
+    pls0, ros0 = V.rosters(_stub_rows(), teams, gains=False)
+    same = all(V.tell(lg_, pls, ros, teams, 99 + j, {}) == V.tell(lg_, pls0, ros0, teams, 99 + j, {})
+               for j, lg_ in enumerate(_logged(E, hp, ap, T, 5 + j) for j in range(20)))
+    ck("VP7 rows with no yardage projection tilt nothing: the draw is the first version's, event for event",
+       same and not any(k in r for r in ros for k in ("rec_s", "car_s")))
+
+    # ---- the check that would have caught the first version
+    n = 1200
+    arms = {}
+    for name, (pl, ro) in (("tilt", (pl1, ro1)), ("first", (pl0, ro0))):
+        arms[name] = (pl, ro, V.PlayerDeal(pl, ro, teams, {}, 2026, 9, n))
+    comp = [0, 0]
+    pyds = [0, 0]
+    for i in range(n):
+        lg = []
+        g = E.play_game(hp, ap, random.Random(V.game_seed(2026, 9, "GB", "CAR", i)), T, log=lg)
+        for _pl, _ro, dl in arms.values():
+            dl.add(i, lg, g)
+        for side, b in enumerate((g["h"], g["a"])):
+            comp[side] += b["comp"]
+            pyds[side] += b["pass_yds"]
+    sl_cat = sum(ln.get("rec", 0) for ln in C.LINES.values())
+    sl_yd = sum(ln.get("rec_yd", 0) for ln in C.LINES.values())
+    fails = {}
+    for name, (pl, ro, dl) in arms.items():
+        bad = []
+        for pi, p in enumerate(pl):
+            role = p["f"].split(" ")[0]
+            ln = C.LINES.get(role)
+            if not ln or not ln.get("rec") or ln["rec"] < 1:
+                continue
+            side = p["t"]
+            rc = sum(dl.st[pi].get("rc") or [0]) / n
+            rcy = sum(dl.st[pi].get("rcy") or [0]) / n
+            exp_rc = ln["rec"] / sl_cat * comp[side] / n
+            exp_y = ln["rec_yd"] / sl_yd * pyds[side] / n
+            ratio = (rcy / rc) / (pyds[side] / comp[side])
+            want = V.gain_scales([(x.get("rec"), x.get("rec_yd")) for x in C.LINES.values() if x.get("rec")],
+                                 V._GAIN_K_REC)[[r for r, x in C.LINES.items() if x.get("rec")].index(role)]
+            if abs(rc - exp_rc) > 0.25:          # ~4 SE at 1,200 games; the 5,000-game check reads <= 0.05
+                bad.append((p["f"], "catches", round(rc, 2), round(exp_rc, 2)))
+            if abs(rcy - exp_y) > max(2.5, 0.08 * exp_y):
+                bad.append((p["f"], "rec yds", round(rcy, 1), round(exp_y, 1)))
+            if abs(ratio / want - 1) > 0.08:
+                bad.append((p["f"], "yds a catch ratio", round(ratio, 3), round(want, 3)))
+        fails[name] = bad
+    first_caught = any("RB1" in f[0] and f[1] == "rec yds" for f in fails["first"]) and \
+        any("WR1" in f[0] and f[1] == "rec yds" for f in fails["first"])
+    ck(f"VP7 every receiver's mean is his Sleeper share ({n} games, both teams): catches within 0.25 a game of his share "
+       "of the team's, receiving yards within 2.5 yards or 8% of his share of the team's, yards a catch within 8% of his "
+       "own (shrunk) ratio to the team's -- and the first version (every catch the team's average gain) FAILS it on "
+       "the lead back and the lead receiver, so this check would have caught it",
+       not fails["tilt"] and first_caught, str({k: v[:4] for k, v in fails.items()}))
+
+
+def _logged(E, hp, ap, T, seed):
+    lg = []
+    E.play_game(hp, ap, random.Random(seed), T, log=lg)
+    return lg
 
 
 def run(ck):
@@ -336,6 +506,9 @@ def run(ck):
        and "error" in p_small["pdist"] and "players" not in p_small["pdist"] and len(p_small["games"]) == V.K_RANDOM + 1
        and any(c == "NFLV-pdsize" for c, _m in notes), str((js_real, per, size_p, p_small["pdist"], notes[:2])))
 
+    # ==== VP7: who gained the yards ======================================================================
+    _vp7(ck, V, E, T)
+
     # ==== VP6: the screen ================================================================================
     js_path = os.path.join(_ROOT, "static", "nflview.js")
     js = open(js_path, encoding="utf-8").read()
@@ -343,7 +516,8 @@ def run(ck):
              "another sim", "The typical game", "Not a calibrated real-world rate",
              "The deep engine as the viewer plays it", "Not tested against real games",
              "research/reports/nfl_dfs_engine.md", "research/reports/nfl_viewer.md section 11",
-             "every catch carries the team's average gain", "Medians do not add up", '["players", "Players"]')
+             "his own projected yards a catch", "within about 2 yards a game of his Sleeper share",
+             "Medians do not add up", '["players", "Players"]')
     missing = [w for w in words if w not in js]
     report = open(os.path.join(_ROOT, "research", "reports", "nfl_viewer.md"), encoding="utf-8").read()
     ck("VP6 the Players tab keeps four things apart in words -- this game (the typical one or another sim), the typical "

@@ -7,7 +7,9 @@
 // One game the deep engine played BEFORE kickoff (nfl_viewer.py): the most typical
 // of 5,000 simulations of the matchup, or ten others, told play by play. Who
 // carries, catches, kicks and tackles is drawn by each player's share of Sleeper's
-// projections for the week; the dots on the field are drawn for looks -- the
+// projections for the week (a carry or a catch also by how likely that play's gain is
+// at his own projected yards a carry / a catch, nfl_viewer._tilted); the dots on the
+// field are drawn for looks -- the
 // engine simulates outcomes, not where anyone stands -- and the screen says both.
 // Nothing here computes a number: every figure comes from the piece.
 //
@@ -221,7 +223,7 @@ function _nvRender() {
         `<button type="button" class="nv-tab${_NV.tab === t ? " on" : ""}" data-nv="tab" data-tab="${t}">${l}</button>`).join("")}
     </div>
     <div id="nvPanel" class="nv-panel"></div>
-    <div class="nv-foot">One simulated game, not a prediction of any play. The deep engine simulates the team's plays; who carries, catches, kicks and tackles is drawn by each player's share of Sleeper's week ${_nvEsc(h.week)} projections, and a defender is named only on a tackle that ends a play in bounds, a sack, an interception, a lost fumble or a return touchdown. Run direction, pass side and shotgun follow each team's real mix this season (${_nvEsc((h.flavor || {}).source || "")}). Positions are illustrative. The clock is the engine's at each snap; it does not run inside a play. About one sack in twelve nets yards in this engine: a fitting error reported 2026-10-29 and not yet refitted, marked "artifact" where it happens.${missing}</div>
+    <div class="nv-foot">One simulated game, not a prediction of any play. The deep engine simulates the team's plays; who carries, catches, kicks and tackles is drawn by each player's share of Sleeper's week ${_nvEsc(h.week)} projections (who carried or caught a gain also by how likely that gain is at his own projected yards a carry or a catch, so a deep catch goes to a deep receiver), and a defender is named only on a tackle that ends a play in bounds, a sack, an interception, a lost fumble or a return touchdown. Run direction, pass side and shotgun follow each team's real mix this season (${_nvEsc((h.flavor || {}).source || "")}). Positions are illustrative. The clock is the engine's at each snap; it does not run inside a play. About one sack in twelve nets yards in this engine: a fitting error reported 2026-10-29 and not yet refitted, marked "artifact" where it happens.${missing}</div>
   </div>`;
 }
 
@@ -703,8 +705,8 @@ function _nvPlayers() {
     <div><b>Median team outcome</b>: each team's own middle figure over all ${n} games (the table below).</div>
     <div><b>Player median and mean</b>: each player's own middle game and average over all ${n} games, his DraftKings points scored game by game first. Medians do not add up: a team's players' medians need not sum to the team's.</div>
   </div>`;
-  const src = `<div class="nv-small"><span class="nv-share">modelled</span> Not a calibrated real-world rate. The deep engine as the viewer plays it: ${n} games of this matchup on the board's own team profiles (not the DFS boards' re-levelled worlds), every play credited by the same draw the play-by-play names it with (Sleeper's week ${_nvEsc(pd.week)} shares), DraftKings classic points per game (yard bonuses included; 2-pt conversions go to no player, as on the DFS boards), then summarised.</div>
-    <div class="nv-small nv-pwarn">Not tested against real games. Against the DFS boards' deal on the same games (that deal passed its 2025 held-out test, research/reports/nfl_dfs_engine.md) these ranges run a little narrower, and every catch carries the team's average gain, so a back's receiving yards read high and a lead receiver's low (development check, research/reports/nfl_viewer.md section 11).</div>`;
+  const src = `<div class="nv-small"><span class="nv-share">modelled</span> Not a calibrated real-world rate. The deep engine as the viewer plays it: ${n} games of this matchup on the board's own team profiles (not the DFS boards' re-levelled worlds), every play credited by the same draw the play-by-play names it with (Sleeper's week ${_nvEsc(pd.week)} shares, the carrier and catcher of each gain also by his own projected yards a carry or a catch), DraftKings classic points per game (yard bonuses included; 2-pt conversions go to no player, as on the DFS boards), then summarised.</div>
+    <div class="nv-small nv-pwarn">Not tested against real games. Against the DFS boards' deal on the same games (that deal passed its 2025 held-out test, research/reports/nfl_dfs_engine.md) these ranges run a little narrower (no game-to-game share noise), and a player's mean sits within about 2 yards a game of his Sleeper share of the team's yards, as the deal's does (development check, research/reports/nfl_viewer.md section 11).</div>`;
   // ---- the median team outcome
   const tm = pd.team || [];
   const gtm = _NV.gtm || [];
@@ -767,7 +769,7 @@ function _nvPBreak(r, def, gameLbl) {
   const keys = (dst ? ["pa", "sk", "to"] : Object.keys(_NV_PSTAT)).filter((k) => r.s[k]);
   const stats = keys.map((k) => `<tr><td>${_nvEsc(lbl[k])}</td><td>${_nvNum(r.s[k][1])}</td><td>${_nvNum(r.s[k][0], 2)}</td><td>${_nvNum(r.gs[k] == null ? 0 : r.gs[k])}</td></tr>`).join("");
   const rc = r.s.rc, rcy = r.s.rcy;
-  const ypc = rc && rcy && rc[0] > 0 ? `<div class="nv-small">Yards a catch here: ${(rcy[0] / rc[0]).toFixed(1)} (his receiving yards over his catches, both means). Every catch in this engine carries the team's average gain, whoever makes it.</div>` : "";
+  const ypc = rc && rcy && rc[0] > 0 ? `<div class="nv-small">Yards a catch here: ${(rcy[0] / rc[0]).toFixed(1)} (his receiving yards over his catches, both means). Who caught each gain was drawn by his share and how likely that gain is at his own projected yards a catch.</div>` : "";
   return `<div class="nv-pbrk">
     <div><b>DraftKings points</b> over every game: ${q.map(([l, v]) => `${l} <b>${_nvNum(v, 1)}</b>`).join(" · ")}</div>
     <div>Chance of at least: ${th.map((t, j) => `${t} pts <b>${_nvNum((r.ge || [])[j], 1)}%</b>`).join(" · ")}</div>

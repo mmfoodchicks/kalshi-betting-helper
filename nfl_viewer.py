@@ -30,7 +30,10 @@ WHO DID IT is drawn after the game, never inside it: the engine's play log
 for the week -- the offence's own convention (nfl_dfs_engine.deal_team): the
 starter throws, a carry goes to a back by projected carries (a rushing
 touchdown by projected rushing touchdowns), a catch by projected receptions,
-a missed target by projected targets less receptions -- and a defender is
+a missed target by projected targets less receptions -- the carrier of a run
+and the catcher of a completion tilted (2026-12-02, _tilted) toward the man
+whose own projected yards a carry / a catch make THAT play's gain likely, so a
+deep gain goes to a deep receiver and team totals never move -- and a defender is
 named only on an event the engine made certain: the tackle that ends an
 in-bounds, non-scoring play, a sack, an interception, the forced fumble and
 the recovery on a lost fumble, the returner on a return touchdown. No pass
@@ -366,11 +369,15 @@ def _short(first, last):
     return f"{f[:1]}.{la}" if f and la else (la or f)
 
 
-def rosters(rows, teams, doubt=None):
+def rosters(rows, teams, doubt=None, gains=True):
     """(players, roles) for the game's two clubs (`teams`: home, away, nfl_data
     codes). players: [{"n": "J.Allen", "f": "Josh Allen", "p": "QB", "t": side}];
     roles[side]: {role: [(player index, weight)]} plus "qb" and "k" (one index or
-    None). Nobody tagged out-type (nfl_game_sim._AVAIL_OUT) is drawn for anything,
+    None), and -- with `gains` -- "rec_s" / "car_s": {player index: (share
+    multiplier, gain scale)} (fit_scales), which tilt who caught a pass or carried the ball toward the man
+    whose own yards a catch / a carry make THIS play's gain likely (_tilted).
+    gains=False is the first version's draw exactly (research and the guards'
+    before-and-after). Nobody tagged out-type (nfl_game_sim._AVAIL_OUT) is drawn for anything,
     nobody the slate holds in doubt (`doubt`: {(team, full name)} from
     nfl_game_sim.availability -- "Questionable after missing his last game" is
     the rule that takes a quarterback's legs off the board, and the viewer named
@@ -381,6 +388,7 @@ def rosters(rows, teams, doubt=None):
     off_rows, idp_rows, k_rows = rows
     side_of = {t: s for s, t in enumerate(teams)}
     players, index = [], {}
+    pstats = []                           # each player's Sleeper stats (his first row), beside players
     roles = [{} for _ in teams]
 
     def player(r, side):
@@ -391,6 +399,7 @@ def rosters(rows, teams, doubt=None):
         nm = " ".join(x for x in ((p.get("first_name") or "").strip(), (p.get("last_name") or "").strip()) if x)
         players.append({"n": _short(p.get("first_name"), p.get("last_name")), "f": nm,
                         "p": p.get("position") or "", "t": side})
+        pstats.append(r.get("stats") or {})
         index[pid] = len(players) - 1
         return index[pid]
 
@@ -461,7 +470,194 @@ def rosters(rows, teams, doubt=None):
                 roles[side][role] = [(player(r, side), w) for r, w in keep]
         roles[side].setdefault("qb", None)
         roles[side].setdefault("k", None)
+        if gains:
+            for role, nkey, ykey, k_, out, kind in (("rec", "rec", "rec_yd", _GAIN_K_REC, "rec_s", "cmp"),
+                                                    ("car", "rush_att", "rush_yd", _GAIN_K_CAR, "car_s", "run")):
+                lst = roles[side].get(role) or []
+                tg = gain_scales([(pstats[pi].get(nkey), pstats[pi].get(ykey)) for pi, _w in lst], k_)
+                if tg:
+                    fit = fit_scales([w for _pi, w in lst], tg, kind)
+                    roles[side][out] = {pi: v for (pi, _w), v in zip(lst, fit)}
     return players, roles
+
+
+# ---- Who gained the yards (2026-12-02) ---------------------------------------------
+# The first version drew who caught a pass by projected receptions alone, whatever
+# the play gained, so every catch carried the team's average gain: in the
+# development check (research/nfl_viewer_players_check.py, report section 11) a
+# back caught 10.5-10.7 yards a catch against Sleeper's 7.1-7.7 and a lead
+# receiver 10.6-11.0 against 13.4 -- a lead back's DraftKings points read ~2 high,
+# a lead receiver's ~1.2-1.6 low. Now the catcher of a completion and the carrier
+# of a run are drawn by Bayes on the play the engine ALREADY played:
+#
+#     P(player | gain) ~ his share x f_p(gain),   f_p(y) = g(y / s_p) / s_p,
+#
+# g the engine's own league gain distribution for that kind of play (gain_density:
+# every non-touchdown completion, or run, of _GAIN_GAMES league-average games on
+# the shipped tables, smoothed), s_p his Sleeper yards a catch (a carry) over his
+# team's -- a scale family. Each man's two parameters, a multiplier a_p on his
+# share and his scale s_p, are FITTED (fit_scales) so that with the team's gains
+# distributed as g the draw hands him exactly his share of the catches (carries)
+# and his own yards a catch (a carry) relative to the team's, to within 1%:
+#
+#     P(player | gain) ~ a_p x share_p x g(gain / s_p) / s_p.
+#
+# Without a_p the posterior's catch shares drift from the projected ones, and
+# fitting the scale alone moved catches instead of yards (the lead receiver
+# -3.7 receiving yards a game, worse than the plain ratio's -2.0). Measured on the
+# engine's own games (research/nfl_viewer_players_check.py, 5,000 games): catch
+# shares within 0.06 a game of Sleeper's; yards a catch 12.56 for a lead receiver
+# projected 13.39 and 7.96 for a lead back projected 7.74 (the boards' deal 12.73,
+# 7.69) -- the rest is the game, not the family: touchdown catches keep the
+# touchdown shares and the red zone shortens every gain. One draw per play as
+# before, so the generator's sequence is unchanged and nothing the engine played
+# moves: every gain, every team total, every told game's team box and every other
+# name's draw stay exactly; only WHO is named for the yards changes. Touchdown
+# catches and runs keep the touchdown shares (rctd / rtd): their gain is cut at the
+# goal line, so it says little about who ran the route. A man with no yardage
+# projection takes scale 1 (the team's); a team whose rows carry no yardage at all
+# is the first version's draw exactly.
+_GAIN_GAMES = 400            # league games g is measured on: ~16,000 catches and ~20,000 runs, smoothed below
+_GAIN_LO, _GAIN_HI = -20, 99  # the support kept; a gain outside is read at the edge (each edge holds < 0.1%)
+_GAIN_SMOOTH = (1, 2, 3, 2, 1)   # a triangular kernel over whole yards, so a rescaled read between yards is smooth
+_GAIN_PSEUDO = 0.5           # added to every whole-yard count before smoothing: no yard has zero density
+# Light shrinkage of a man's projected yards a catch (a carry) toward his team's, in
+# catches (carries): a token projection (0.2 catches for 4 yards, 20 a catch) is
+# not a deep threat. A starter moves a few percent (5.6 catches at 13.4 -> 13.2).
+_GAIN_K_REC, _GAIN_K_CAR = 0.5, 1.0
+_GAIN_S_RANGE = (0.4, 2.5)   # a scale outside is clamped
+_GAIN_G = {}
+
+
+def gain_scales(stats, k_shrink):
+    """Each candidate's TARGET gain ratio from [(projected count, projected yards)]:
+    his yards per count, shrunk toward the team's by k_shrink counts, over the
+    team's (the summed yards over the summed counts of those with a yardage line);
+    1 for a man with none. None with fewer than two candidates or no yardage at all
+    (nothing to tilt). fit_scales turns the ratios into the draw's scales."""
+    have = [(float(n or 0.0), (None if y is None else float(y))) for n, y in stats]
+    if len(have) < 2:
+        return None
+    tn = sum(n for n, y in have if y is not None and n > 0)
+    ty = sum(y for n, y in have if y is not None and n > 0)
+    if tn <= 0 or ty <= 0:
+        return None
+    mu_t = ty / tn
+    lo, hi = _GAIN_S_RANGE
+    return [min(hi, max(lo, ((y + k_shrink * mu_t) / (n + k_shrink)) / mu_t)) if (y is not None and n > 0) else 1.0
+            for n, y in have]
+
+
+def gain_density(kind):
+    """The engine's league gain distribution for `kind` ("cmp" or "run", no
+    touchdowns) as a smoothed density on whole yards _GAIN_LO.._GAIN_HI (index 0 at
+    _GAIN_LO), built once a process from _GAIN_GAMES league-average games on fixed
+    seeds and the shipped tables -- the same in every process."""
+    g = _GAIN_G.get(kind)
+    if g is not None:
+        return g
+    import nfl_deep_sim as E
+    T = E.tables()
+    h, a = E.league_profile(T, "LGH"), E.league_profile(T, "LGA")
+    width = _GAIN_HI - _GAIN_LO + 1
+    counts = {"cmp": [0] * width, "run": [0] * width}
+    for i in range(_GAIN_GAMES):
+        lg = []
+        E.play_game(h, a, random.Random(zlib.crc32(f"viewer-gain|{i}".encode())), T, log=lg)
+        for e in lg:
+            if e["k"] in counts and not e.get("td"):
+                counts[e["k"]][min(_GAIN_HI, max(_GAIN_LO, e.get("yd", 0))) - _GAIN_LO] += 1
+    half = len(_GAIN_SMOOTH) // 2
+    for kd, c in counts.items():
+        raw = [x + _GAIN_PSEUDO for x in c]
+        sm = []
+        for j in range(width):
+            num = den = 0.0
+            for d, wk in enumerate(_GAIN_SMOOTH):
+                jj = j + d - half
+                if 0 <= jj < width:
+                    num += wk * raw[jj]
+                    den += wk
+            sm.append(num / den)
+        tot = sum(sm)
+        _GAIN_G[kd] = [x / tot for x in sm]
+    return _GAIN_G[kind]
+
+
+# Fixed-point steps. With the team's share-weighted mean scale held at 1 the fit
+# settles in under 20 steps on the development check's offence (identical to 1e-12
+# from 20 to 320 steps); 40 is the margin.
+_FIT_ITERS = 40
+
+
+def fit_scales(shares, targets, kind):
+    """[(a_p, s_p)] for candidates with these `shares` (their role weights) and
+    target gain ratios (gain_scales): moved until the draw
+    P(p | y) ~ a_p share_p g(y / s_p) / s_p, applied to gains distributed as g
+    itself, hands each man his share of the plays exactly and a mean gain as near
+    target_p x g's mean as the family reaches -- within 1% on the development
+    check's offence -- with the team's share-weighted mean scale held at 1.
+
+    WHY THE HOLD. Stretching every man by a common factor weakens what a gain says
+    about who made it, and wider ratios between the men restore it, so without the
+    hold the fit slides along that ridge (every scale growing, the lead receiver's
+    into the clamp) and never settles. Held at 1, the team's mixture keeps g's own
+    scale and the answer is unique. Deterministic (multiplicative steps over g's
+    whole-yard grid); s_p clamped to _GAIN_S_RANGE. Targets all 1 give (1, 1) for
+    everyone: no tilt."""
+    dens = gain_density(kind)
+    ys = [float(j + _GAIN_LO) for j in range(len(dens))]
+    m_g = sum(d * y for d, y in zip(dens, ys))
+    tot = float(sum(shares)) or 1.0
+    pi = [w / tot for w in shares]
+    lo, hi = _GAIN_S_RANGE
+    if all(abs(t - 1.0) < 1e-12 for t in targets) or m_g <= 0:
+        return [(1.0, 1.0) for _t in targets]
+    sc, am = list(targets), [1.0] * len(targets)
+    for _it in range(_FIT_ITERS):
+        num = [0.0] * len(sc)
+        den = [0.0] * len(sc)
+        for d, y in zip(dens, ys):
+            lik = [a * p * _gain_f(dens, y / s) / s for a, p, s in zip(am, pi, sc)]
+            z = sum(lik)
+            if z <= 0:
+                continue
+            for k, lk in enumerate(lik):
+                q = d * lk / z
+                num[k] += q * y
+                den[k] += q
+        n_s = []
+        for s_, t, nu, de in zip(sc, targets, num, den):
+            got = (nu / de) / m_g if de > 0 else t
+            n_s.append(s_ * (t / got) if got > 0 else s_)
+        hold = sum(p * s_ for p, s_ in zip(pi, n_s)) or 1.0
+        sc = [min(hi, max(lo, s_ / hold)) for s_ in n_s]
+        am = [a * (p / de) if de > 0 and p > 0 else a for a, p, de in zip(am, pi, den)]
+    return list(zip(am, sc))
+
+
+def _gain_f(dens, y):
+    """g at a real-valued gain y: linear between whole yards, the edge outside."""
+    x = min(float(_GAIN_HI), max(float(_GAIN_LO), y)) - _GAIN_LO
+    j = int(x)
+    if j >= len(dens) - 1:
+        return dens[-1]
+    f = x - j
+    return dens[j] * (1.0 - f) + dens[j + 1] * f
+
+
+def _tilted(cands, fits, y, kind):
+    """`cands` [(index, share)] reweighted by a_p g(y / s_p) / s_p (`fits`: {index:
+    (a_p, s_p)}, fit_scales); the list itself when there is nothing to tilt (no
+    fits: the first version's draw)."""
+    if not cands or not fits:
+        return cands
+    dens = gain_density(kind)
+    out = []
+    for i, w in cands:
+        a, sc = fits.get(i, (1.0, 1.0))
+        out.append((i, a * w * _gain_f(dens, y / sc) / sc))
+    return out if sum(w for _i, w in out) > 0 else cands
 
 
 def _draw(rng, cands):
@@ -550,7 +746,11 @@ def tell(log, players, roles, teams, seed, flav=None):
                 txt = f"{qbn} kneels."
                 ev["x1"] = _ax(o, min(99, y + 1))
             elif k == "run":
-                ca = _draw(rng, off.get("rtd") if td and off.get("rtd") else off.get("car"))
+                if td and off.get("rtd"):
+                    ca = _draw(rng, off.get("rtd"))
+                else:
+                    # who carried THIS gain (_tilted); a touchdown keeps the touchdown shares
+                    ca = _draw(rng, off.get("car") if td else _tilted(off.get("car"), off.get("car_s"), yd, "run"))
                 dirn = _mix(rng, fl[o]["run"])
                 ev["lr"] = -1 if dirn.startswith("left") else 1 if dirn.startswith("right") else 0
                 who = name(ca, teams[o])
@@ -564,7 +764,11 @@ def tell(log, players, roles, teams, seed, flav=None):
                 side_ = _mix(rng, fl[o]["pass"])
                 if k == "cmp":
                     deep = rng.random() < next(p for b, p in _DEEP_CMP if yd < b)
-                    ca = _draw(rng, off.get("rctd") if td and off.get("rctd") else off.get("rec"))
+                    if td and off.get("rctd"):
+                        ca = _draw(rng, off.get("rctd"))
+                    else:
+                        # who caught THIS gain (_tilted): a deep gain goes to a deep receiver
+                        ca = _draw(rng, off.get("rec") if td else _tilted(off.get("rec"), off.get("rec_s"), yd, "cmp"))
                 else:
                     deep = rng.random() < (_DEEP_INC if k == "inc" else _DEEP_INT)
                     ca = _draw(rng, off.get("miss"))
@@ -854,14 +1058,14 @@ def team_box(b):
 # noise (nfl_dfs_engine; research/reports/nfl_dfs_engine.md is THAT engine's 2025
 # held-out test). The viewer plays the board's profiles as they are and names each
 # play by Sleeper's shares with no game-to-game share noise; its player spreads
-# have no test of their own. The development check against the boards' deal on the
-# SAME games (research/nfl_viewer_players_check.py, research/reports/nfl_viewer.md
-# section 11): player points SD 0.87-1.00x the deal's, targets dispersed like a plain
-# count (1.0; the deal 1.15-1.49, real 1.37-1.48), and -- the one material bias --
-# every catch carries the team's average gain (~10.5-11 yards for a back and a lead
-# receiver alike, where Sleeper had 7.1 and 13.4): a lead back's points read ~2 high,
-# a lead receiver's ~1.2-1.6 low. The screen says so; the fix belongs in the naming
-# draw, which the play-by-play shares, and is the owner's call.
+# have no test of their own. The development check against Sleeper's lines and the
+# boards' deal on the SAME games (research/nfl_viewer_players_check.py,
+# research/reports/nfl_viewer.md section 11): the first version gave every catch the
+# team's average gain (a lead back +9.2 receiving yards a game over his Sleeper share,
+# a lead receiver -11.4); the gain tilt (_tilted, below the rosters) brings them to
+# +1.1 and -1.5 (the deal's own +0.5 and -1.3), catch shares within 0.06 a game.
+# Points SD 0.84-0.97x the deal's; targets still dispersed like a plain count (1.0;
+# the deal 1.15-1.49, real 1.37-1.48) -- there is no share noise here.
 PD_VERSION = 1
 PD_POS = ("QB", "RB", "WR", "TE", "K")
 FP_THRESHOLDS = (10, 15, 20, 25, 30)
@@ -1405,8 +1609,9 @@ def _due(season, week, games, now=None):
 # the board's own figure ~7 s since the PC plays it at 5,000 games,
 # nfl_game_sim.deep_n), so a week's 14-16 games take two passes, the rest going
 # to the next pass. Since the player figures (2026-12-02: every game told and
-# dealt, PlayerDeal) a game is ~23 s there (+6 s, the deal's tell on 5,000 games),
-# seven games a pass: a 16-game week takes a third pass, landing ~1,500-1,550 s
+# dealt, PlayerDeal; and the gain tilt, _tilted) a game is 18.8-23.1 s there (the
+# box's load decides; the deal's tell on 5,000 games ~6 s of it, the tilt ~1.7 s),
+# six or seven games a pass: a 16-game week takes a third pass, landing ~1,500-1,550 s
 # after due at worst -- still inside _pc_lag()'s 1,670. Every piece comes due twice a day (REBUILD_S), and once more
 # after Sunday's inactives, so the other boards' first upload waits up to this
 # long two or three times a day -- inside their 12-minute TTL slack
