@@ -4142,6 +4142,34 @@ def _nfl_deep_agg(season=None):
     return None
 
 
+def _nfl_futures_records(b):
+    """The futures rows' W-L-T from ESPN's CURRENT standings (nfl_live's cache,
+    never a fetch on this path). The deep run's own record is whatever its
+    schedule held when it ran -- nightly, so up to a day behind the last whistle
+    -- and the drive sim's counted a tie as a loss. The sim's figures stay the
+    run's; `sim_behind` names the clubs whose record the standings have moved
+    past, and `records_asof` is when the standings were read."""
+    try:
+        import nfl_live
+        recs, ts = nfl_live.records_snapshot(int(b.get("season") or nfl_live._season()))
+        if not recs:
+            return b
+        behind = set()
+        for m in (b.get("markets") or {}).values():
+            for r in m.get("teams") or []:
+                x = recs.get(r.get("abbr"))
+                if not x:
+                    continue
+                if (r.get("wins"), r.get("losses"), r.get("ties") or 0) != (x["w"], x["l"], x["t"]):
+                    behind.add(r.get("abbr"))
+                r["wins"], r["losses"], r["ties"] = x["w"], x["l"], x["t"]
+        b["records_asof"] = ts
+        b["sim_behind"] = sorted(behind)
+    except Exception as _e:
+        errlog.note("APP-nfl-futures-records", _e)
+    return b
+
+
 @app.route("/api/nfl/futures")
 def api_nfl_futures():
     """NFL futures board (Featured tab): Super Bowl / conference / division /
@@ -4158,7 +4186,7 @@ def api_nfl_futures():
                 import nfl_deep_season
                 b = nfl_deep_season.futures_board(agg)
                 b["age_sec"] = deep_cache.age("nfl_deep")
-                return jsonify(b)
+                return jsonify(_nfl_futures_records(b))
             except Exception as e:
                 errlog.note("APP-nfl-deep-board", e)
     try:
@@ -4168,7 +4196,7 @@ def api_nfl_futures():
         return jsonify({"error": f"nfl season sim failed: {e}"}), 502
     if not b:
         return jsonify({"error": "NFL schedule not available yet"}), 502
-    return jsonify(b)
+    return jsonify(_nfl_futures_records(b))
 
 
 @app.route("/api/nfl/deep/status")
@@ -4315,6 +4343,10 @@ def api_nfl_week():
         return jsonify({"error": f"nfl data failed: {e}"}), 502
     if not data:
         return jsonify({"error": "no NFL data yet (building in the background - retry shortly)"}), 502
+    try:
+        data = nfl_live.overlay(dict(data, asof={"board": data.get("built_at")}))
+    except Exception as _e:
+        errlog.note("APP-nfl-week-overlay", _e)
     return jsonify(data)
 
 
@@ -4424,6 +4456,14 @@ def api_nfl_slate():
         nfl_track.record_from_board(data)
     except Exception as _e:
         errlog.note("APP-nfl-slate-record", _e)
+    # Live state/score and CURRENT records from nfl_live's caches (never a fetch
+    # here), and when each was read: the board itself is up to half an hour old.
+    try:
+        import nfl_live
+        built = (nfl_game_sim._cache.get(("nfl_slate", nfl_game_sim._season(), week, bool(pre))) or (None,))[0]
+        data = nfl_live.overlay(dict(data, asof={"board": built}))
+    except Exception as _e:
+        errlog.note("APP-nfl-slate-overlay", _e)
     return jsonify(data)
 
 

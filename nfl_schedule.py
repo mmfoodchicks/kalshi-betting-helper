@@ -76,7 +76,10 @@ def _build(season):
 
 def schedule(season=None):
     """{ESPN_abbr: {bye, opps{week:opp}, sos, playoff_sos}}, cached a week."""
-    season = season or clock.today_et().year
+    # The NFL season, not the calendar year: January and February still belong
+    # to the season that began the September before (nfl_season._season rule).
+    _t = clock.today_et()
+    season = season or (_t.year if _t.month >= 3 else _t.year - 1)
     return _racing._cached(("nfl_schedule", season), 7 * 86400, lambda: _build(season)) or {}
 
 

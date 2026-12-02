@@ -404,7 +404,8 @@ def run_deep(season=None, n_seasons=2000, workers=None, seed=None, profiles=None
              track_progress=True, isolate=True, log=None):
     """The deep NFL season. Returns the aggregate dict (JSON-able) with the
     profiles, the schedule and the quality block attached."""
-    season = int(season or clock.today_et().year)
+    _t = clock.today_et()        # the NFL season (Jan-Feb belong to the year before), not the calendar year
+    season = int(season or (_t.year if _t.month >= 3 else _t.year - 1))
 
     def _prog(**kw):
         if track_progress:

@@ -56,8 +56,11 @@ _LINE_KEYS = ("k", "p", "p_lo", "p_hi", "labels", "fit_side", "p_raw", "tuning")
 _MARKET_KEYS = ("ticker", "yes_bid", "yes_ask", "no_bid", "no_ask", "ts")
 _VALUE_KEYS = ("best_side", "ev_yes", "ev_no", "ev_interval", "roi_yes", "roi_no", "edge", "p_market",
                "market_kind", "fee_assumed", "believable", "quote_age_s")
+# projection_meta / injury_context (nba_matchup PAYLOAD_VERSION 2, 2026-12-02): the build, its data and what the
+# teammates-out term assumed, ~2-5 KB a slate, on the index AND every game piece -- every screen that shows a
+# projection names the build it read (research/reports/nba_projection_audit.md)
 _TOP_KEYS = ("sport", "built_ts", "as_of", "provenance", "games", "notes", "definitions", "timing_s", "week",
-             "season", "market_record", "tuning")
+             "season", "market_record", "tuning", "projection_meta", "injury_context")
 _PLAYER_KEYS = ("player_id", "name", "team", "opp", "game_id", "pos", "status")
 
 _MEM = {}          # boardshare.nonblocking's per-worker cache, pruned to _MEM_KEEP slates
