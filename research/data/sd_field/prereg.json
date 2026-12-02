@@ -1,0 +1,58 @@
+{
+ "block": "a4e635c6004e02ad512e3f6df2707fbf3f31711485235720310d60ac82fb72f4",
+ "candidates_commit": "a6e2c49",
+ "changes_a_board": false,
+ "claims": {
+  "concentration_and_ownership_improved": "P1 and P3 each hold on at least 6 of the 8 contests, for S1",
+  "showdown_field_calibrated": "P1, P2 and P3 each hold on at least 6 of the 8 contests, for S1"
+ },
+ "contests_rule": "the first 8 NFL showdowns with a $1,000,000+ prize-pool tournament locking after registered_utc, in order of lock, that have a served automatic board built before lock (errors/tourney-<dg>.json on the data branch) and a committed FINAL standings summary; each read once; a slate missing an input is skipped and recorded",
+ "criteria": {
+  "builds_min": 10,
+  "collision_factor": 2.0,
+  "contests": 8,
+  "copies_ratio": [
+   0.5,
+   2.0
+  ],
+  "cpt_gain": 0.12,
+  "flex_gain": 0.25,
+  "need": 6
+ },
+ "development": [
+  196786588,
+  196786690,
+  197912905,
+  198005475,
+  198130093,
+  198150093,
+  198174394,
+  198214967,
+  198215064
+ ],
+ "development_table_sha256": "bdb82776a6e80df9c892aa6772af763501c4fae45ec8b901f829955f0b1e1c50",
+ "expected": "P2 is expected to FAIL (development: S1 held it on 1 of 7 contests)",
+ "frozen": {
+  "beta_iters": 40,
+  "cluster_sal_left": 0.9,
+  "cluster_top_share": 0.01,
+  "ipf_passes": 30,
+  "mix": 0.7,
+  "own_floor_pct": 0.02,
+  "rest_sal_quad": 0.6,
+  "sal_left": 1.2,
+  "steer": 0.5,
+  "top_k": 200,
+  "top_share": 0.006
+ },
+ "name": "sd_field",
+ "pinned": {
+  "research/reports/sd_field_protocol.md": "ff59f62418c4a74782878d767ed24d8ffbcc2c0798e7059a7957f006321e629e",
+  "research/sd_field.py": "b72c2a72df93e6794ca482e1be844e3b61b306833bf5c8e84c6952b1956c785e"
+ },
+ "primary": "S1",
+ "protocol": "research/reports/sd_field_protocol.md",
+ "read": "python3 -m research.sd_field read --contest CID --board PATH; then, after the eighth, python3 -m research.sd_field verdict",
+ "registered_utc": "2026-12-02T17:42:51Z",
+ "secondary": "S2"
+}

@@ -415,5 +415,17 @@
   "waits_for": "12 NFL showdowns recorded before lock (sd_capture on the PC) and scored by research/dfs_eligibility_compare.py",
   "report": "research/reports/dfs_eligibility.md",
   "result": "research/data/dfs_house_rules/read.json"
+ },
+ {
+  "id": "sd_field",
+  "area": "DFS field",
+  "kind": "registered",
+  "title": "Showdown field: an optimizer cluster mixed with a steered remainder (S1), and the hot knob (S2)",
+  "decides": "whether the showdown opponent field is calibrated: collision within 2x of real (P1), 10 of the public's 20 most-copied builds in the field's top 200 with their copies within 2x (P2), captain and flex ownership closer than the served field (P3), each on 6 of the next 8 $1M+ NFL showdowns, each read once; P2 is expected to fail",
+  "registration": "research/data/sd_field/prereg.json",
+  "script": "research/sd_field.py",
+  "waits_for": "the owner's FINAL DraftKings standings exports for the next eight $1M+ NFL showdowns (each summarized and committed), and each slate's served board on the data branch",
+  "report": "research/reports/sd_field_protocol.md",
+  "result": "research/data/sd_field/verdict.json"
  }
 ]
