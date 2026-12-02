@@ -147,7 +147,8 @@ def _worker_checks(ck):
     import tempfile
     import pc_worker as W
     sdir = tempfile.mkdtemp()
-    saved = (os.environ.get("VIGIL_SIM_CACHE_DIR"), W._api, W._cfg_value, importlib.util.find_spec)
+    saved = (os.environ.get("VIGIL_SIM_CACHE_DIR"), W._api, W._cfg_value, importlib.util.find_spec,
+             W._bench_slate_sig)
     posts, calls = [], []
 
     def fake_run(cmd, **kw):
@@ -163,6 +164,8 @@ def _worker_checks(ck):
     env = {}
     try:
         os.environ["VIGIL_SIM_CACHE_DIR"] = sdir
+        # the newest artifact a configuration could read: a failed configuration waits for it to change
+        W._bench_slate_sig = lambda kind=None: "157066-2@2" if classic[0] else ("none" if kind else "157087-1@1")
         W._api = lambda url, tok, path, data=None, headers=None, timeout=90: posts.append(json.loads(data))
         first = W._task_gpu_bench("u", "t", run=fake_run, now_left=lambda: None)
         n1 = len(calls)
@@ -174,6 +177,8 @@ def _worker_checks(ck):
         importlib.util.find_spec = lambda name, *a: object() if name == "cupy" else saved[3](name, *a)
         env_before = dict(VIGIL_SIM_CACHE_DIR=sdir)
         W._apply_limits(env_before)
+        still = W._task_gpu_bench("u", "t", run=fake_run, now_left=lambda: None)   # no classic board yet
+        n_still = len(calls) - n1
         classic[0] = True
         second = W._task_gpu_bench("u", "t", run=fake_run, now_left=lambda: None)
         n2 = len(calls) - n1
@@ -194,16 +199,18 @@ def _worker_checks(ck):
             os.environ.pop("VIGIL_SIM_CACHE_DIR", None)
         else:
             os.environ["VIGIL_SIM_CACHE_DIR"] = saved[0]
-        W._api, W._cfg_value, importlib.util.find_spec = saved[1], saved[2], saved[3]
+        W._api, W._cfg_value, importlib.util.find_spec, W._bench_slate_sig = saved[1:5]
     ck("GS5 the PC's bench runs the scoring-pass comparison on a CLASSIC slate only: with none cached it waits "
-       "while the evaluator and tournament kernels are reported and kept done; with one it runs that comparison "
-       "alone; the worker then scores on the GPU only while the scoring code is the code compared (its hash), "
+       "while the evaluator and tournament kernels are reported and kept done, and past the six-hour wait it is "
+       "NOT run again while no classic board has been built (the failure is not re-run or re-reported: it ran "
+       "every six hours for five days); with one it runs that comparison alone; the worker then scores on the GPU only while the scoring code is the code compared (its hash), "
        "CuPy is installed and vigil-pc.cfg does not say \"gpu\": false",
        first == "no real data" and n1 == 3 and sorted(st1["done_configs"][next(iter(st1["done_configs"]))])
        == ["evaluator", "tournament"] and "VIGIL_TOURNEY_GPU" not in env_before
+       and still == "waiting" and n_still == 0 and len(posts) == 2
        and second == "reported" and n2 == 1 and st2.get("done") and sig2 == W._score_sig()
        and env.get("VIGIL_TOURNEY_GPU") == "1" and "VIGIL_TOURNEY_GPU" not in env_off
-       and "VIGIL_TOURNEY_GPU" not in env_stale, f"{first} {n1} {second} {n2} {env} {st1.get('done_configs')}")
+       and "VIGIL_TOURNEY_GPU" not in env_stale, f"{first} {n1} {still} {n_still} {len(posts)} {second} {n2} {env} {st1.get('done_configs')}")
 
 
 if __name__ == "__main__":

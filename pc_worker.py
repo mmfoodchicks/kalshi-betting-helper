@@ -1576,8 +1576,9 @@ def _fetch_params(url, tok):
 # the cycle's last, after every build it owes; it never starts within _GPU_BENCH_CLEAR_S of an NFL slate's
 # start (a slate it cannot see is a reason not to run); research/gpu_bench.py lowers its own priority,
 # reads the GPU's temperature through nvidia-smi and skips the GPU above 83 C; each configuration has a
-# wall-clock cap; it runs once per version of the bench and these configurations, and looks again after
-# _GPU_BENCH_RETRY_S while no real slate is cached. The report goes up through the PC's own token door
+# wall-clock cap; it runs once per version of the bench and these configurations; while one is owed it looks
+# again after _GPU_BENCH_RETRY_S, and a configuration that failed runs again only on another slate
+# (_GPU_BENCH_FAIL_RETRY_S). The report goes up through the PC's own token door
 # (/api/pc/bench). Real data only: the bench refuses synthetic inputs under --source cache.
 _GPU_BENCH_CONFIGS = (
     # the lineup evaluator's workload: its 40,000 final worlds against a 300,000-lineup field
@@ -1595,6 +1596,42 @@ _GPU_BENCH_CONFIGS = (
 _GPU_BENCH_CLEAR_S = 10_800
 _GPU_BENCH_RETRY_S = 6 * 3600
 _GPU_BENCH_TIMEOUT_S = 45 * 60
+# A configuration that FAILED waits for something to change, never the clock alone: the score configuration
+# failed every six hours from 2026-11-27 to 12-02 (26 identical reports; the server keeps the last 20, so they
+# pushed every build's memory report but four out of /api/pc/bench). It runs again when the newest evaluator
+# artifact it could read is another one (_bench_slate_sig: once per new classic board for the score
+# configuration), under a new bench version, or after this long -- a week, one Sunday main slate.
+_GPU_BENCH_FAIL_RETRY_S = 7 * 86400
+
+
+def _bench_slate_sig(kind=None):
+    """The newest evaluator artifact on this PC of slate `kind` (any kind when None), as "<id>@<built>", or
+    "none": what a failed bench configuration waits to see change. Reads each artifact's meta.json only."""
+    try:
+        import dfs_evaluate
+        root = dfs_evaluate.root()
+        best = None
+        if root and os.path.isdir(root):
+            for slate in os.listdir(root):
+                sd = os.path.join(root, slate)
+                if not os.path.isdir(sd):
+                    continue
+                for a in os.listdir(sd):
+                    mp = os.path.join(sd, a, "meta.json")
+                    if ".tmp-" in a or not os.path.isfile(mp):
+                        continue
+                    if kind:
+                        with open(mp) as fh:
+                            if json.load(fh).get("kind") != kind:
+                                continue
+                    mt = os.path.getmtime(mp)
+                    if best is None or mt > best[0]:
+                        best = (mt, a)
+        return f"{best[1]}@{int(best[0])}" if best else "none"
+    except Exception as e:
+        import errlog
+        errlog.note("PCBENCH-sig", e)
+        return "unreadable"
 
 
 def _score_sig():
@@ -1626,7 +1663,9 @@ def _next_nfl_start_s():
 
 def _task_gpu_bench(url, tok, run=None, now_left=None):
     """Run the fixed benchmark configurations once per bench version on the newest real cached slate and
-    post the reports. `run` / `now_left` let a guard stand in for the subprocess and the lobby."""
+    post the reports. A configuration that failed is not run again -- nor reported again -- until the slate
+    it could read changes (_GPU_BENCH_FAIL_RETRY_S). `run` / `now_left` let a guard stand in for the
+    subprocess and the lobby."""
     import importlib.util
     import subprocess
     if importlib.util.find_spec("cupy") is None and run is None:
@@ -1656,11 +1695,23 @@ def _task_gpu_bench(url, tok, run=None, now_left=None):
     if left is not None and left < _GPU_BENCH_CLEAR_S:
         print(f"[vigil-pc] GPU benchmark: an NFL slate starts in {left / 60:.0f} min; not now")
         return "deadline"
-    _task_note("GPU benchmark on real cached data")
-    results, real = [], True
+    failed = dict(state.get("failed")) if isinstance(state.get("failed"), dict) else {}
+    todo, held = [], []
     for cfg in _GPU_BENCH_CONFIGS:
         if cfg["name"] in done_cfg:
             continue                      # reported on real data under this bench version already
+        sig = _bench_slate_sig(cfg.get("require_kind"))
+        f = failed.get(cfg["name"]) if isinstance(failed.get(cfg["name"]), dict) else {}
+        if (f.get("key") == key and f.get("sig") == sig
+                and time.time() - float(f.get("ts") or 0) < _GPU_BENCH_FAIL_RETRY_S):
+            held.append(cfg["name"])      # it failed on exactly this: nothing new to try, nothing new to report
+            continue
+        todo.append((cfg, sig, int(f.get("n") or 0) if f.get("key") == key else 0))
+    if not todo:
+        return "waiting" if held else "done"
+    _task_note("GPU benchmark on real cached data")
+    results, real = [], True
+    for cfg, sig, fails in todo:
         if run is None:
             _yield_point(f"GPU benchmark ({cfg['name']})")
         out = os.path.join(sdir, f"gpu_bench_{cfg['name']}.json")
@@ -1683,10 +1734,19 @@ def _task_gpu_bench(url, tok, run=None, now_left=None):
             err = f"timed out after {_GPU_BENCH_TIMEOUT_S}s"
         except (OSError, ValueError) as e:
             err = f"{type(e).__name__}: {e}"[:300]
-        results.append({"config": dict(cfg), "report": rep, "error": err, "wall_s": round(time.time() - t0, 1)})
-        if rep is None or not str(rep.get("inputs", "")).startswith("cache:"):
-            real = False
-            continue                      # this one waits (e.g. no classic slate yet); the others still run
+        on_real = rep is not None and str(rep.get("inputs", "")).startswith("cache:")
+        if on_real and cfg.get("kernel") == "score" and not rep.get("agreement"):
+            # real worlds, but no GPU pass to compare (too hot, CuPy failed): the comparison is still owed
+            err = f"no GPU comparison: {str((rep.get('gpu') or {}).get('error'))[:200]}"
+        results.append({"config": dict(cfg), "report": rep, "error": err, "wall_s": round(time.time() - t0, 1),
+                        "slate_sig": sig, "failures": fails + (1 if err else 0)})
+        if not on_real or err:
+            real = real and on_real
+            # this one waits for another slate (e.g. no classic slate yet); the others still run
+            failed[cfg["name"]] = {"key": key, "sig": sig, "ts": time.time(), "n": fails + 1,
+                                   "error": str(err or "the report names no real slate")[-300:]}
+            continue
+        failed.pop(cfg["name"], None)
         done_cfg.add(cfg["name"])
         if cfg.get("kernel") == "score" and (rep.get("agreement") or {}).get("exact"):
             state["score_exact"] = {"key": key, "sig": _score_sig(), "inputs": rep.get("inputs"),
@@ -1702,6 +1762,7 @@ def _task_gpu_bench(url, tok, run=None, now_left=None):
         return "undelivered"
     state.update(tried_key=key, tried_ts=time.time())
     state["done_configs"] = {key: sorted(done_cfg)}
+    state["failed"] = {k: v for k, v in failed.items() if isinstance(v, dict) and v.get("key") == key}
     if all(c["name"] in done_cfg for c in _GPU_BENCH_CONFIGS):
         state["done"] = key
     try:

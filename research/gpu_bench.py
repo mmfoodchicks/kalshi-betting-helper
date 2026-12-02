@@ -43,9 +43,9 @@ counts the mass above each fraction row-wise (`above` is non-increasing, so the
 count of buckets with above > q IS searchsorted's left insertion point). On the
 CPU it sums the same weights in the same order as the loop.
 
-Inputs: --source cache reads the newest entry of the PC's worlds cache
-(pool_cache) and a field from the newest evaluator artifact (dfs_evaluate),
-i.e. a real slate; --source synthetic (default when neither exists) draws
+Inputs: --source cache reads a real slate: the newest evaluator artifact
+(dfs_evaluate: its field) whose every player some entry of the PC's worlds
+cache (pool_cache) still holds, matched as the build matches them (real_inputs); --source synthetic (default when neither exists) draws
 players on the 0.02 lattice and a random field of the given size.
 
 Safety: it refuses to start while pc_worker reports a build in progress (the
@@ -141,65 +141,130 @@ def _peak_ram_mb():
 _META = {}          # the artifact the cache inputs came from (the score kernel reads its contests)
 
 
+def _artifacts(root, want=None):
+    """[(mtime, path, meta)] of the evaluator artifacts on this PC (of slate kind `want` when given), newest
+    first; an artifact whose meta.json cannot be read is not one."""
+    out = []
+    if root and os.path.isdir(root):
+        for slate in os.listdir(root):
+            sd = os.path.join(root, slate)
+            if not os.path.isdir(sd):
+                continue
+            for a in os.listdir(sd):
+                ap = os.path.join(sd, a)
+                if ".tmp-" in a or not os.path.isfile(os.path.join(ap, "field_idx.npy")):
+                    continue
+                try:
+                    with open(os.path.join(ap, "meta.json")) as f:
+                        meta = json.load(f)
+                except (OSError, ValueError):
+                    continue
+                if isinstance(meta, dict) and meta.get("players") and (not want or meta.get("kind") == want):
+                    out.append((os.path.getmtime(ap), ap, meta))
+    out.sort(key=lambda r: -r[0])
+    return out
+
+
+def _manifest(entry):
+    """A worlds-cache entry's manifest (its players' names and fields, never the arrays), or None."""
+    try:
+        with open(os.path.join(entry, "manifest.json")) as f:
+            man = json.load(f)
+        return man if isinstance(man, dict) and man.get("players") and man.get("shape") else None
+    except (OSError, ValueError):
+        return None
+
+
+def _covered(meta, man):
+    """How many of the artifact's players this cached pool holds worlds for, by the BUILD'S OWN matcher
+    (nfl_dfs._pool_match: the artifact carries DraftKings' names, the pool Sleeper's -- "Marvin Harrison Jr."
+    against "Marvin Harrison", "A.J." against "AJ", a defense under its team). Read off the manifest alone;
+    the pool's name index is built once a manifest and kept on it."""
+    import nfl_dfs
+    if "_index" not in man:
+        pool = {nm: dict(rec, _arr=False) for nm, rec in (man.get("no_array") or {}).items()}
+        pool.update({q["name"]: dict(q, _arr=True) for q in man["players"]})
+        man["_index"] = (pool,) + tuple(nfl_dfs._norm_index(pool))
+    pool, nidx, norm = man["_index"]
+    n = 0
+    for q in meta["players"]:
+        sim = nfl_dfs._pool_match(pool, q["name"], q.get("pos"), q.get("team"), nidx, norm)
+        n += bool(sim and sim.get("_arr"))
+    return n
+
+
+def real_inputs(args, np):
+    """(X, idx, w, label) from a real slate on this PC: an evaluator artifact (its field) and cached worlds
+    that hold every one of its players. Raises RuntimeError, saying what was looked at, when there is none.
+
+    The newest artifact of the kind asked for comes first, then older ones: a slate whose worlds the cache has
+    since pruned (24 entries / 12 GB) gives way to one that still has both. For an artifact, EVERY cache entry
+    is weighed by its manifest (no array is read to choose): it must hold all the artifact's players by the
+    build's own matcher; then the artifact's own week and model before any other, enough worlds for the run
+    before fewer, more worlds before fewer, newer before older. Only the chosen entry's arrays are read
+    (sha256-checked by pool_cache.load, as a float32 row a player), and its place in the cache's pruning order
+    is put back: a benchmark must not decide what production keeps.
+
+    The first version (to 2026-12-02) matched names with ==, looked at the newest four entries only, and
+    loaded each of the four whole as Python lists (which also marked them newest, so it kept seeing the same
+    four). A classic slate never matched: 21 of the 196 players on the 2026-11-29 main slate carry a suffix or
+    an initial DraftKings writes and Sleeper does not, so "all players present" was false for every entry, and
+    the score configuration failed every six hours from its first run (2026-11-27)."""
+    import pool_cache
+    import dfs_evaluate
+    ents = pool_cache.entries()
+    want = getattr(args, "require_kind", None)
+    arts = _artifacts(dfs_evaluate.root(), want)
+    kind = f"{want} " if want else ""
+    if not ents or not arts:
+        raise RuntimeError(f"no real slate to benchmark: {len(ents)} worlds-cache entries, {len(arts)} {kind}"
+                           "evaluator artifacts (a board built since 2026-11-26 leaves both its cached worlds "
+                           "and its evaluator artifact)")
+    mans = [(e, _manifest(e[0])) for e in ents]
+    seen = []
+    for _mt, path, meta in arts:
+        P, cands, best = len(meta["players"]), [], 0
+        for (ep, emt, _b), man in mans:
+            if man is None:
+                continue
+            got = _covered(meta, man)
+            best = max(best, got)
+            if got == P:
+                call, worlds = man.get("call") or {}, int(man["shape"][1])
+                same = call.get("week") == meta.get("week") and call.get("model") == meta.get("model")
+                cands.append((same, worlds >= args.worlds, worlds, emt, ep))
+        seen.append(f"{meta.get('id')}: best entry holds {best} of {P} players")
+        for _same, _enough, worlds, emt, ep in sorted(cands, reverse=True):
+            st = os.stat(ep)
+            hit = pool_cache.load(os.path.basename(ep), compact=True)
+            if hit:
+                try:
+                    os.utime(ep, (st.st_atime, st.st_mtime))
+                except OSError:
+                    pass                       # the order is a courtesy; the entry was read
+                rows, missing = dfs_evaluate._match_worlds(meta, hit[0])
+                if not missing:
+                    W = min(min(len(r) for r in rows), args.worlds)
+                    X = np.ascontiguousarray(np.stack([np.asarray(r[:W], dtype=np.float32) for r in rows]))
+                    _META.clear()
+                    _META.update(meta)
+                    idx = np.load(os.path.join(path, "field_idx.npy")).astype(np.int64)[: args.field]
+                    return (X, idx, np.full(len(idx), 1.0 / len(idx)),
+                            f"cache: {meta['id']} ({P} players, {worlds:,} cached worlds, entry "
+                            f"{os.path.basename(ep)[:12]})")
+            seen.append(f"{meta.get('id')}: entry {os.path.basename(ep)[:12]} did not load whole")
+    raise RuntimeError("no real slate to benchmark: no cached worlds hold every player of a "
+                       f"{kind}evaluator artifact ({len(ents)} entries; " + "; ".join(seen[:6]) + ")")
+
+
 def inputs(args, np):
     """(X players x worlds float32, idx field rows x 9 int, w field weights, label)."""
     if args.source in ("cache", "auto"):
         try:
-            import pool_cache
-            import dfs_evaluate
-            ents = pool_cache.entries()
-            root = dfs_evaluate.root()
-            arts = []
-            if root and os.path.isdir(root):
-                for slate in os.listdir(root):
-                    for a in os.listdir(os.path.join(root, slate)):
-                        p = os.path.join(root, slate, a)
-                        if os.path.isfile(os.path.join(p, "field_idx.npy")):
-                            arts.append((os.path.getmtime(p), p))
-            if not ents or not arts:
-                print(f"[bench] no real slate to read: {len(ents)} worlds-cache entries, {len(arts)} evaluator "
-                      "artifacts (a board built since 2026-11-26 leaves both); using synthetic inputs")
-            want = getattr(args, "require_kind", None)
-            if want and arts:
-                kinds = []
-                for _t, ap_ in arts:
-                    try:
-                        with open(os.path.join(ap_, "meta.json")) as f:
-                            kinds.append((_t, ap_) if json.load(f).get("kind") == want else None)
-                    except (OSError, ValueError):
-                        kinds.append(None)
-                arts = [k for k in kinds if k]
-                if not arts:
-                    raise RuntimeError(f"no real slate to benchmark: no {want} slate's evaluator artifact yet")
-            if ents and arts:
-                path = sorted(arts)[-1][1]
-                with open(os.path.join(path, "meta.json")) as f:
-                    meta = json.load(f)
-                _META.clear()
-                _META.update(meta)
-                idx = np.load(os.path.join(path, "field_idx.npy")).astype(np.int64)
-                # the newest cached worlds that hold every player of the newest artifact's slate, the most
-                # worlds first (a tournament build's 180,000 before an evaluator's 40,000); at most four looked at
-                best = None
-                for ent in ents[:4]:
-                    hit = pool_cache.load(os.path.basename(ent[0]))
-                    pool = hit[0] if hit else {}
-                    rows = [pool.get(p["name"], {}).get("arr") for p in meta["players"]]
-                    if all(r for r in rows) and (best is None or min(len(r) for r in rows) > best[0]):
-                        best = (min(len(r) for r in rows), rows, os.path.basename(ent[0]))
-                if best:
-                    W = min(best[0], args.worlds)
-                    X = np.asarray([r[:W] for r in best[1]], dtype=np.float32)
-                    idx = idx[: args.field]
-                    return (X, idx, np.full(len(idx), 1.0 / len(idx)),
-                            f"cache: {meta['id']} ({len(best[1])} players, {best[0]:,} cached worlds, entry {best[2][:12]})")
-                print("[bench] no cached worlds hold this artifact's slate")
-            if args.source == "cache":
-                raise RuntimeError("no real slate to benchmark: a board built since 2026-11-26 leaves both its "
-                                   "cached worlds and its evaluator artifact")
+            return real_inputs(args, np)
         except Exception as e:
             if args.source == "cache":
-                raise
+                raise                          # real data or nothing: never a synthetic slate under a real name
             print(f"[bench] no usable cache ({type(e).__name__}: {e}); using synthetic inputs")
     rng = np.random.default_rng(args.seed)
     P = args.players

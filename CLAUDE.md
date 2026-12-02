@@ -854,7 +854,13 @@ data-only `sim-history` branch (which never deploys):
     the newest REAL cached slate (`gpu_bench --source cache` refuses synthetic), once per bench version, never
     within 3 h of an NFL slate's start or with the lobby unreadable, GPU skipped above 83 C (nvidia-smi), 45-min
     cap a run; reports via the PC's token door to `/api/pc/bench` (last 20) and `errors/pc-bench-latest.json`.
-    Nothing the server says shapes what runs. Guards PB. **The PC's real-slate bench** (2026-11-27,
+    Nothing the server says shapes what runs. Guards PB. **The score configuration never ran** (2026-11-27 to 12-02,
+    26 identical failures, one every six hours): the bench matched the artifact's DraftKings names to the cached pool's
+    Sleeper names with == (21 of the main slate's 196 differ) and looked at the newest four cache entries only. It now
+    matches as the build does (`gpu_bench.real_inputs`: every entry weighed by its manifest, an older slate when the
+    newest one's worlds are pruned, still real data or a refusal), and a configuration that failed runs again only
+    when the newest artifact it could read changes or after a week (`_bench_slate_sig`, `_GPU_BENCH_FAIL_RETRY_S`); a
+    score run whose GPU pass did not happen stays owed. Guards `tests/guards_auto_bench_match.py` (BM). **The PC's real-slate bench** (2026-11-27,
     Thursday's showdown worlds): every bucket and threshold equal, evaluator 139.6 s CPU vs 3.3 s GPU at
     batch 250 (3.9 s at 50; 2.2 GB VRAM), tournament kernel 211.5 s vs 5.1 s. **The tournament scoring pass on
     the GPU** (`dfs_tourney._score_range_dev`, 2026-11-27): the products, buckets and the field's integer
@@ -1436,7 +1442,12 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
     byte-identical, every score, bucket, ranking, tie and field mass equal; a row holding -0.0 stays
     float64 while built, since int32 has none). **Measured on the PC**: every tournament build carries
     `memory` (memprobe: process and machine peaks) beside the estimate and posts a `build_memory`
-    report to `/api/pc/bench` (a build that lands nothing stops its Watch, `_mem_stop`: until 2026-11-29 each refused build left a thread sampling memory once a second, and the picker guard's seven raced memprobe's MW3); `_task_profile_probe` runs ONE unattended deep probe
+    report to `/api/pc/bench` (**the machine figures have read null since 2026-11-27**: GlobalMemoryStatusEx answers TRUE with total ==
+    available == ~341-348 GB on this 32 GB PC, so no code fault in the reader -- cause unknown until a report carries
+    `system_readers`, each reader's raw answer and why it was refused; `total_gb` is now held to the firmware's
+    installed memory and no longer passes that total to the profile check; **`tree_peak_gb`** -- this process and
+    every descendant from the process list, working sets summed, an upper bound, `tree_private_peak_gb` the lower
+    -- is the build's real footprint and the figure an estimate may be judged on; guards MW6-MW10) (a build that lands nothing stops its Watch, `_mem_stop`: until 2026-11-29 each refused build left a thread sampling memory once a second, and the picker guard's seven raced memprobe's MW3); `_task_profile_probe` runs ONE unattended deep probe
     (`research/profile_probe.py`: interrupted, resumed and fresh builds; resumed must equal fresh) only
     when its whole budget ends 3 h before any slate and outside the Saturday window, after the cycle's
     syncs, its process tree stopped at the cap.
