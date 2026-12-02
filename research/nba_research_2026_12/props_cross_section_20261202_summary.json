@@ -1,0 +1,346 @@
+{
+ "source": "research/nba_research_2026_12/props_cross_section_20261202.json",
+ "fetched_utc": "2026-12-02T12:52:46Z",
+ "games": [
+  "MEM @ DET",
+  "DEN @ PHI",
+  "CHA @ BOS",
+  "ORL @ DAL",
+  "NY @ MIL",
+  "LAL @ NO"
+ ],
+ "milestone_rows_in": 1083,
+ "second_ladder_rows_dropped": 66,
+ "players_with_second_ladder": [
+  "Aaron Gordon (reb)",
+  "Ausar Thompson (reb)",
+  "Cedric Coward (reb)",
+  "Cooper Flagg (reb)",
+  "Daniel Gafford (ast)",
+  "Daniel Gafford (reb)",
+  "Dominick Barlow (ast)",
+  "Duncan Robinson (ast)",
+  "Duncan Robinson (reb)",
+  "Franz Wagner (reb)",
+  "Goga Bitadze (reb)",
+  "Jabari Walker (ast)",
+  "Jabari Walker (reb)",
+  "Jake LaRavia (ast)",
+  "Jayson Tatum (reb)",
+  "John Collins (reb)",
+  "Karl-Anthony Towns (reb)",
+  "Kel'el Ware (reb)",
+  "Kris Murray (reb)",
+  "Kyrie Irving (reb)",
+  "Luka Doncic (reb)",
+  "Mikal Bridges (reb)",
+  "Moussa Diabate (reb)",
+  "Naz Reid (reb)",
+  "Neemias Queta (reb)",
+  "Nikola Jokic (reb)",
+  "OG Anunoby (ast)",
+  "OG Anunoby (reb)",
+  "Paul George (reb)",
+  "VJ Edgecombe (reb)",
+  "Wendell Carter Jr. (reb)",
+  "Zaccharie Risacher (reb)"
+ ],
+ "milestone_overround": 1.0695,
+ "pairs_all": {
+  "n": 115,
+  "mean_dk_minus_kalshi_mid_c": 0.89,
+  "median_abs_c": 1.14,
+  "mean_abs_c": 1.39,
+  "rms_c": 1.83,
+  "share_inside_bid_ask": 0.296,
+  "share_gap_over_5c": 0.017,
+  "kalshi_mean_spread_c": 1.32,
+  "kalshi_zero_volume_share": 0.53
+ },
+ "pairs_by_stat": {
+  "ast": {
+   "n": 18,
+   "mean_dk_minus_kalshi_mid_c": 1.05,
+   "median_abs_c": 0.93,
+   "mean_abs_c": 1.32,
+   "rms_c": 1.61,
+   "share_inside_bid_ask": 0.222,
+   "share_gap_over_5c": 0.0,
+   "kalshi_mean_spread_c": 1.56,
+   "kalshi_zero_volume_share": 0.5
+  },
+  "fg3m": {
+   "n": 51,
+   "mean_dk_minus_kalshi_mid_c": 0.42,
+   "median_abs_c": 1.12,
+   "mean_abs_c": 1.2,
+   "rms_c": 1.49,
+   "share_inside_bid_ask": 0.314,
+   "share_gap_over_5c": 0.0,
+   "kalshi_mean_spread_c": 1.22,
+   "kalshi_zero_volume_share": 0.549
+  },
+  "pra": {
+   "n": 9,
+   "mean_dk_minus_kalshi_mid_c": 2.7,
+   "median_abs_c": 2.3,
+   "mean_abs_c": 3.08,
+   "rms_c": 3.81,
+   "share_inside_bid_ask": 0.333,
+   "share_gap_over_5c": 0.222,
+   "kalshi_mean_spread_c": 1.89,
+   "kalshi_zero_volume_share": 0.333
+  },
+  "pts": {
+   "n": 5,
+   "mean_dk_minus_kalshi_mid_c": 0.31,
+   "median_abs_c": 0.3,
+   "mean_abs_c": 0.78,
+   "rms_c": 1.12,
+   "share_inside_bid_ask": 0.6,
+   "share_gap_over_5c": 0.0,
+   "kalshi_mean_spread_c": 1.2,
+   "kalshi_zero_volume_share": 0.2
+  },
+  "reb": {
+   "n": 32,
+   "mean_dk_minus_kalshi_mid_c": 1.15,
+   "median_abs_c": 1.24,
+   "mean_abs_c": 1.37,
+   "rms_c": 1.65,
+   "share_inside_bid_ask": 0.25,
+   "share_gap_over_5c": 0.0,
+   "kalshi_mean_spread_c": 1.22,
+   "kalshi_zero_volume_share": 0.625
+  }
+ },
+ "reb_milestones_contaminated": {
+  "n": 196,
+  "mean_dk_minus_kalshi_mid_c": -3.83,
+  "median_abs_c": 2.35,
+  "mean_abs_c": 7.56,
+  "rms_c": 18.54,
+  "share_inside_bid_ask": 0.24,
+  "share_gap_over_5c": 0.143,
+  "kalshi_mean_spread_c": 2.68,
+  "kalshi_zero_volume_share": 0.622
+ },
+ "milestones_adj_all_ex_reb": {
+  "n": 821,
+  "mean_dk_minus_kalshi_mid_c": 1.58,
+  "median_abs_c": 1.86,
+  "mean_abs_c": 2.18,
+  "rms_c": 2.63,
+  "share_inside_bid_ask": 0.238,
+  "share_gap_over_5c": 0.052,
+  "kalshi_mean_spread_c": 2.11,
+  "kalshi_zero_volume_share": 0.557
+ },
+ "milestones_adj_by_stat": {
+  "ast": {
+   "n": 154,
+   "mean_dk_minus_kalshi_mid_c": 1.34,
+   "median_abs_c": 1.53,
+   "mean_abs_c": 1.81,
+   "rms_c": 2.16,
+   "share_inside_bid_ask": 0.292,
+   "share_gap_over_5c": 0.019,
+   "kalshi_mean_spread_c": 2.42,
+   "kalshi_zero_volume_share": 0.708
+  },
+  "fg3m": {
+   "n": 277,
+   "mean_dk_minus_kalshi_mid_c": 1.32,
+   "median_abs_c": 1.59,
+   "mean_abs_c": 1.78,
+   "rms_c": 2.07,
+   "share_inside_bid_ask": 0.191,
+   "share_gap_over_5c": 0.011,
+   "kalshi_mean_spread_c": 1.65,
+   "kalshi_zero_volume_share": 0.57
+  },
+  "pra": {
+   "n": 180,
+   "mean_dk_minus_kalshi_mid_c": 2.56,
+   "median_abs_c": 2.94,
+   "mean_abs_c": 3.04,
+   "rms_c": 3.61,
+   "share_inside_bid_ask": 0.283,
+   "share_gap_over_5c": 0.178,
+   "kalshi_mean_spread_c": 2.81,
+   "kalshi_zero_volume_share": 0.506
+  },
+  "pts": {
+   "n": 210,
+   "mean_dk_minus_kalshi_mid_c": 1.25,
+   "median_abs_c": 2.13,
+   "mean_abs_c": 2.23,
+   "rms_c": 2.6,
+   "share_inside_bid_ask": 0.219,
+   "share_gap_over_5c": 0.024,
+   "kalshi_mean_spread_c": 1.9,
+   "kalshi_zero_volume_share": 0.471
+  }
+ },
+ "milestones_adj_by_kalshi_price": {
+  "under_20c": {
+   "n": 258,
+   "mean_dk_minus_kalshi_mid_c": 2.09,
+   "median_abs_c": 1.91,
+   "mean_abs_c": 2.11,
+   "rms_c": 2.42,
+   "share_inside_bid_ask": 0.252,
+   "share_gap_over_5c": 0.019,
+   "kalshi_mean_spread_c": 2.54,
+   "kalshi_zero_volume_share": 0.663
+  },
+  "20_to_80c": {
+   "n": 502,
+   "mean_dk_minus_kalshi_mid_c": 1.71,
+   "median_abs_c": 1.86,
+   "mean_abs_c": 2.26,
+   "rms_c": 2.79,
+   "share_inside_bid_ask": 0.221,
+   "share_gap_over_5c": 0.076,
+   "kalshi_mean_spread_c": 1.88,
+   "kalshi_zero_volume_share": 0.53
+  },
+  "80c_up": {
+   "n": 61,
+   "mean_dk_minus_kalshi_mid_c": -1.7,
+   "median_abs_c": 1.6,
+   "mean_abs_c": 1.8,
+   "rms_c": 2.03,
+   "share_inside_bid_ask": 0.311,
+   "share_gap_over_5c": 0.0,
+   "kalshi_mean_spread_c": 2.2,
+   "kalshi_zero_volume_share": 0.328
+  }
+ },
+ "milestones_adj_by_kalshi_volume": {
+  "zero": {
+   "n": 457,
+   "mean_dk_minus_kalshi_mid_c": 1.7,
+   "median_abs_c": 1.87,
+   "mean_abs_c": 2.17,
+   "rms_c": 2.59,
+   "share_inside_bid_ask": 0.263,
+   "share_gap_over_5c": 0.048,
+   "kalshi_mean_spread_c": 2.42,
+   "kalshi_zero_volume_share": 1.0
+  },
+  "traded": {
+   "n": 364,
+   "mean_dk_minus_kalshi_mid_c": 1.42,
+   "median_abs_c": 1.83,
+   "mean_abs_c": 2.19,
+   "rms_c": 2.67,
+   "share_inside_bid_ask": 0.206,
+   "share_gap_over_5c": 0.058,
+   "kalshi_mean_spread_c": 1.72,
+   "kalshi_zero_volume_share": 0.0
+  }
+ },
+ "largest_gaps": [
+  {
+   "game": "LAL @ NO",
+   "player": "Luka Doncic",
+   "stat": "pra",
+   "k": 55,
+   "dk_adj": 0.3116,
+   "k_bid": 19.0,
+   "k_ask": 26.0,
+   "k_vol": 30.01
+  },
+  {
+   "game": "ORL @ DAL",
+   "player": "Kyrie Irving",
+   "stat": "pra",
+   "k": 35,
+   "dk_adj": 0.3515,
+   "k_bid": 27.0,
+   "k_ask": 28.000000000000004,
+   "k_vol": 33.02
+  },
+  {
+   "game": "ORL @ DAL",
+   "player": "Kyrie Irving",
+   "stat": "pts",
+   "k": 25,
+   "dk_adj": 0.3912,
+   "k_bid": 31.0,
+   "k_ask": 32.0,
+   "k_vol": 37.84
+  },
+  {
+   "game": "NY @ MIL",
+   "player": "Mikal Bridges",
+   "stat": "pra",
+   "k": 25,
+   "dk_adj": 0.248,
+   "k_bid": 14.000000000000002,
+   "k_ask": 21.0,
+   "k_vol": 0.0
+  },
+  {
+   "game": "LAL @ NO",
+   "player": "Saddiq Bey",
+   "stat": "pra",
+   "k": 25,
+   "dk_adj": 0.3667,
+   "k_bid": 28.000000000000004,
+   "k_ask": 31.0,
+   "k_vol": 0.01
+  },
+  {
+   "game": "LAL @ NO",
+   "player": "Luka Doncic",
+   "stat": "pts",
+   "k": 40,
+   "dk_adj": 0.2851,
+   "k_bid": 20.0,
+   "k_ask": 23.0,
+   "k_vol": 2.57
+  },
+  {
+   "game": "NY @ MIL",
+   "player": "OG Anunoby",
+   "stat": "pra",
+   "k": 25,
+   "dk_adj": 0.5,
+   "k_bid": 42.0,
+   "k_ask": 44.0,
+   "k_vol": 15.79
+  },
+  {
+   "game": "DEN @ PHI",
+   "player": "Kentavious Caldwell-Pope",
+   "stat": "pra",
+   "k": 10,
+   "dk_adj": 0.7541,
+   "k_bid": 68.0,
+   "k_ask": 69.0,
+   "k_vol": 0.0
+  },
+  {
+   "game": "MEM @ DET",
+   "player": "Duncan Robinson",
+   "stat": "pra",
+   "k": 15,
+   "dk_adj": 0.5436,
+   "k_bid": 44.0,
+   "k_ask": 51.0,
+   "k_vol": 0.0
+  },
+  {
+   "game": "NY @ MIL",
+   "player": "Karl-Anthony Towns",
+   "stat": "pra",
+   "k": 45,
+   "dk_adj": 0.3328,
+   "k_bid": 26.0,
+   "k_ask": 27.0,
+   "k_vol": 0.0
+  }
+ ]
+}

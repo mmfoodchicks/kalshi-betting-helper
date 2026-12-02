@@ -1,0 +1,608 @@
+{
+ "*": {
+  "design_effect": 3.72,
+  "binned_slope": 0.998,
+  "slope_se_design": 0.018,
+  "intercept": 0.021,
+  "bins": [
+   {
+    "p": 0.057,
+    "hit": 0.063,
+    "n": 7069,
+    "z_design": 1.05
+   },
+   {
+    "p": 0.149,
+    "hit": 0.154,
+    "n": 7872,
+    "z_design": 0.61
+   },
+   {
+    "p": 0.248,
+    "hit": 0.241,
+    "n": 6186,
+    "z_design": -0.68
+   },
+   {
+    "p": 0.349,
+    "hit": 0.355,
+    "n": 5268,
+    "z_design": 0.52
+   },
+   {
+    "p": 0.449,
+    "hit": 0.45,
+    "n": 4473,
+    "z_design": 0.07
+   },
+   {
+    "p": 0.551,
+    "hit": 0.567,
+    "n": 4335,
+    "z_design": 1.13
+   },
+   {
+    "p": 0.649,
+    "hit": 0.649,
+    "n": 4096,
+    "z_design": -0.05
+   },
+   {
+    "p": 0.749,
+    "hit": 0.751,
+    "n": 3874,
+    "z_design": 0.16
+   },
+   {
+    "p": 0.848,
+    "hit": 0.857,
+    "n": 3851,
+    "z_design": 0.74
+   },
+   {
+    "p": 0.936,
+    "hit": 0.935,
+    "n": 2148,
+    "z_design": -0.03
+   }
+  ],
+  "first": {
+   "n": 7694,
+   "games": 234,
+   "ll_engine": 0.5572,
+   "ll_kalshi": 0.5464,
+   "kalshi_better_by": 0.0108,
+   "se": 0.0026,
+   "z": 4.16,
+   "decided": "market_better",
+   "ev_picks": 4740,
+   "ev_roi": -0.0361,
+   "ev_roi_se": 0.0182,
+   "hp_said": 0.862,
+   "hp_hit": 0.8418,
+   "hp_n": 19894
+  },
+  "close": {
+   "n": 37870,
+   "games": 228,
+   "ll_engine": 0.5375,
+   "ll_kalshi": 0.5266,
+   "kalshi_better_by": 0.011,
+   "se": 0.0016,
+   "z": 6.75,
+   "decided": "market_better",
+   "ev_picks": 24140,
+   "ev_roi": -0.051,
+   "ev_roi_se": 0.0103,
+   "hp_said": 0.8594,
+   "hp_hit": 0.8294,
+   "hp_n": 16713
+  }
+ },
+ "ast": {
+  "design_effect": 3.48,
+  "binned_slope": 0.994,
+  "slope_se_design": 0.04,
+  "intercept": 0.063,
+  "bins": [
+   {
+    "p": 0.051,
+    "hit": 0.062,
+    "n": 1805,
+    "z_design": 1.15
+   },
+   {
+    "p": 0.148,
+    "hit": 0.16,
+    "n": 1360,
+    "z_design": 0.64
+   },
+   {
+    "p": 0.247,
+    "hit": 0.234,
+    "n": 918,
+    "z_design": -0.47
+   },
+   {
+    "p": 0.351,
+    "hit": 0.353,
+    "n": 672,
+    "z_design": 0.06
+   },
+   {
+    "p": 0.451,
+    "hit": 0.462,
+    "n": 690,
+    "z_design": 0.32
+   },
+   {
+    "p": 0.551,
+    "hit": 0.57,
+    "n": 679,
+    "z_design": 0.53
+   },
+   {
+    "p": 0.648,
+    "hit": 0.691,
+    "n": 690,
+    "z_design": 1.27
+   },
+   {
+    "p": 0.749,
+    "hit": 0.758,
+    "n": 603,
+    "z_design": 0.26
+   },
+   {
+    "p": 0.85,
+    "hit": 0.856,
+    "n": 701,
+    "z_design": 0.25
+   },
+   {
+    "p": 0.942,
+    "hit": 0.943,
+    "n": 598,
+    "z_design": 0.06
+   }
+  ],
+  "first": {
+   "n": 1351,
+   "games": 190,
+   "ll_engine": 0.5451,
+   "ll_kalshi": 0.5365,
+   "kalshi_better_by": 0.0086,
+   "se": 0.0047,
+   "z": 1.84,
+   "decided": null,
+   "ev_picks": 845,
+   "ev_roi": -0.0048,
+   "ev_roi_se": 0.0267,
+   "hp_said": 0.8855,
+   "hp_hit": 0.8682,
+   "hp_n": 4227
+  },
+  "close": {
+   "n": 6605,
+   "games": 228,
+   "ll_engine": 0.5107,
+   "ll_kalshi": 0.5,
+   "kalshi_better_by": 0.0107,
+   "se": 0.0028,
+   "z": 3.85,
+   "decided": "market_better",
+   "ev_picks": 4233,
+   "ev_roi": -0.0403,
+   "ev_roi_se": 0.0162,
+   "hp_said": 0.8845,
+   "hp_hit": 0.8548,
+   "hp_n": 3388
+  }
+ },
+ "fg3m": {
+  "design_effect": 4.71,
+  "binned_slope": 0.99,
+  "slope_se_design": 0.041,
+  "intercept": 0.036,
+  "bins": [
+   {
+    "p": 0.054,
+    "hit": 0.056,
+    "n": 2542,
+    "z_design": 0.19
+   },
+   {
+    "p": 0.148,
+    "hit": 0.16,
+    "n": 2032,
+    "z_design": 0.72
+   },
+   {
+    "p": 0.248,
+    "hit": 0.252,
+    "n": 1366,
+    "z_design": 0.15
+   },
+   {
+    "p": 0.348,
+    "hit": 0.35,
+    "n": 1190,
+    "z_design": 0.09
+   },
+   {
+    "p": 0.448,
+    "hit": 0.457,
+    "n": 876,
+    "z_design": 0.24
+   },
+   {
+    "p": 0.551,
+    "hit": 0.581,
+    "n": 894,
+    "z_design": 0.82
+   },
+   {
+    "p": 0.649,
+    "hit": 0.648,
+    "n": 853,
+    "z_design": -0.03
+   },
+   {
+    "p": 0.748,
+    "hit": 0.75,
+    "n": 927,
+    "z_design": 0.06
+   },
+   {
+    "p": 0.846,
+    "hit": 0.845,
+    "n": 919,
+    "z_design": -0.03
+   },
+   {
+    "p": 0.92,
+    "hit": 0.928,
+    "n": 251,
+    "z_design": 0.22
+   }
+  ],
+  "first": {
+   "n": 1525,
+   "games": 196,
+   "ll_engine": 0.5708,
+   "ll_kalshi": 0.561,
+   "kalshi_better_by": 0.0098,
+   "se": 0.0042,
+   "z": 2.32,
+   "decided": "market_better",
+   "ev_picks": 889,
+   "ev_roi": -0.0716,
+   "ev_roi_se": 0.0387,
+   "hp_said": 0.8743,
+   "hp_hit": 0.8603,
+   "hp_n": 4854
+  },
+  "close": {
+   "n": 8529,
+   "games": 228,
+   "ll_engine": 0.5338,
+   "ll_kalshi": 0.5258,
+   "kalshi_better_by": 0.008,
+   "se": 0.002,
+   "z": 3.9,
+   "decided": "market_better",
+   "ev_picks": 5115,
+   "ev_roi": -0.0538,
+   "ev_roi_se": 0.0185,
+   "hp_said": 0.8678,
+   "hp_hit": 0.8402,
+   "hp_n": 4036
+  }
+ },
+ "pra": {
+  "design_effect": 2.97,
+  "binned_slope": 0.92,
+  "slope_se_design": 0.053,
+  "intercept": 0.008,
+  "bins": [
+   {
+    "p": 0.076,
+    "hit": 0.254,
+    "n": 67,
+    "z_design": 3.17
+   },
+   {
+    "p": 0.162,
+    "hit": 0.198,
+    "n": 766,
+    "z_design": 1.6
+   },
+   {
+    "p": 0.251,
+    "hit": 0.24,
+    "n": 1217,
+    "z_design": -0.5
+   },
+   {
+    "p": 0.348,
+    "hit": 0.367,
+    "n": 1225,
+    "z_design": 0.78
+   },
+   {
+    "p": 0.451,
+    "hit": 0.436,
+    "n": 1007,
+    "z_design": -0.54
+   },
+   {
+    "p": 0.55,
+    "hit": 0.582,
+    "n": 999,
+    "z_design": 1.17
+   },
+   {
+    "p": 0.65,
+    "hit": 0.623,
+    "n": 872,
+    "z_design": -0.99
+   },
+   {
+    "p": 0.747,
+    "hit": 0.733,
+    "n": 729,
+    "z_design": -0.51
+   },
+   {
+    "p": 0.833,
+    "hit": 0.847,
+    "n": 242,
+    "z_design": 0.35
+   },
+   {
+    "p": 0.912,
+    "hit": 0.875,
+    "n": 8,
+    "z_design": -0.22
+   }
+  ],
+  "first": {
+   "n": 1001,
+   "games": 157,
+   "ll_engine": 0.6155,
+   "ll_kalshi": 0.6038,
+   "kalshi_better_by": 0.0116,
+   "se": 0.007,
+   "z": 1.66,
+   "decided": null,
+   "ev_picks": 669,
+   "ev_roi": -0.0038,
+   "ev_roi_se": 0.0413,
+   "hp_said": 0.7907,
+   "hp_hit": 0.742,
+   "hp_n": 1864
+  },
+  "close": {
+   "n": 5384,
+   "games": 228,
+   "ll_engine": 0.6341,
+   "ll_kalshi": 0.6163,
+   "kalshi_better_by": 0.0178,
+   "se": 0.0038,
+   "z": 4.69,
+   "decided": "market_better",
+   "ev_picks": 3579,
+   "ev_roi": -0.0639,
+   "ev_roi_se": 0.0231,
+   "hp_said": 0.7943,
+   "hp_hit": 0.7352,
+   "hp_n": 1726
+  }
+ },
+ "pts": {
+  "design_effect": 3.35,
+  "binned_slope": 1.014,
+  "slope_se_design": 0.041,
+  "intercept": 0.024,
+  "bins": [
+   {
+    "p": 0.069,
+    "hit": 0.072,
+    "n": 1286,
+    "z_design": 0.21
+   },
+   {
+    "p": 0.146,
+    "hit": 0.141,
+    "n": 2017,
+    "z_design": -0.3
+   },
+   {
+    "p": 0.248,
+    "hit": 0.245,
+    "n": 1375,
+    "z_design": -0.15
+   },
+   {
+    "p": 0.349,
+    "hit": 0.363,
+    "n": 1133,
+    "z_design": 0.53
+   },
+   {
+    "p": 0.449,
+    "hit": 0.457,
+    "n": 927,
+    "z_design": 0.27
+   },
+   {
+    "p": 0.551,
+    "hit": 0.555,
+    "n": 874,
+    "z_design": 0.14
+   },
+   {
+    "p": 0.65,
+    "hit": 0.649,
+    "n": 750,
+    "z_design": -0.01
+   },
+   {
+    "p": 0.748,
+    "hit": 0.765,
+    "n": 665,
+    "z_design": 0.56
+   },
+   {
+    "p": 0.847,
+    "hit": 0.85,
+    "n": 622,
+    "z_design": 0.15
+   },
+   {
+    "p": 0.924,
+    "hit": 0.921,
+    "n": 189,
+    "z_design": -0.09
+   }
+  ],
+  "first": {
+   "n": 2251,
+   "games": 216,
+   "ll_engine": 0.5518,
+   "ll_kalshi": 0.5328,
+   "kalshi_better_by": 0.019,
+   "se": 0.0039,
+   "z": 4.9,
+   "decided": "market_better",
+   "ev_picks": 1462,
+   "ev_roi": -0.073,
+   "ev_roi_se": 0.0226,
+   "hp_said": 0.8476,
+   "hp_hit": 0.8084,
+   "hp_n": 3508
+  },
+  "close": {
+   "n": 8733,
+   "games": 228,
+   "ll_engine": 0.5319,
+   "ll_kalshi": 0.5164,
+   "kalshi_better_by": 0.0156,
+   "se": 0.0025,
+   "z": 6.23,
+   "decided": "market_better",
+   "ev_picks": 6247,
+   "ev_roi": -0.0631,
+   "ev_roi_se": 0.0154,
+   "hp_said": 0.8459,
+   "hp_hit": 0.8033,
+   "hp_n": 2969
+  }
+ },
+ "reb": {
+  "design_effect": 4.09,
+  "binned_slope": 1.033,
+  "slope_se_design": 0.038,
+  "intercept": -0.022,
+  "bins": [
+   {
+    "p": 0.06,
+    "hit": 0.059,
+    "n": 1369,
+    "z_design": -0.03
+   },
+   {
+    "p": 0.149,
+    "hit": 0.136,
+    "n": 1697,
+    "z_design": -0.77
+   },
+   {
+    "p": 0.245,
+    "hit": 0.229,
+    "n": 1310,
+    "z_design": -0.68
+   },
+   {
+    "p": 0.348,
+    "hit": 0.341,
+    "n": 1048,
+    "z_design": -0.26
+   },
+   {
+    "p": 0.449,
+    "hit": 0.445,
+    "n": 973,
+    "z_design": -0.11
+   },
+   {
+    "p": 0.551,
+    "hit": 0.547,
+    "n": 889,
+    "z_design": -0.12
+   },
+   {
+    "p": 0.649,
+    "hit": 0.641,
+    "n": 931,
+    "z_design": -0.25
+   },
+   {
+    "p": 0.752,
+    "hit": 0.753,
+    "n": 950,
+    "z_design": 0.01
+   },
+   {
+    "p": 0.853,
+    "hit": 0.869,
+    "n": 1367,
+    "z_design": 0.83
+   },
+   {
+    "p": 0.938,
+    "hit": 0.936,
+    "n": 1102,
+    "z_design": -0.15
+   }
+  ],
+  "first": {
+   "n": 1566,
+   "games": 187,
+   "ll_engine": 0.5251,
+   "ll_kalshi": 0.5236,
+   "kalshi_better_by": 0.0015,
+   "se": 0.0041,
+   "z": 0.36,
+   "decided": null,
+   "ev_picks": 875,
+   "ev_roi": 0.0068,
+   "ev_roi_se": 0.0379,
+   "hp_said": 0.8664,
+   "hp_hit": 0.8603,
+   "hp_n": 5441
+  },
+  "close": {
+   "n": 8619,
+   "games": 228,
+   "ll_engine": 0.5071,
+   "ll_kalshi": 0.502,
+   "kalshi_better_by": 0.0051,
+   "se": 0.0019,
+   "z": 2.73,
+   "decided": "market_better",
+   "ev_picks": 4966,
+   "ev_roi": -0.0351,
+   "ev_roi_se": 0.0154,
+   "hp_said": 0.8666,
+   "hp_hit": 0.8533,
+   "hp_n": 4594
+  }
+ },
+ "blind_bet_cost": {
+  "ask_c": 45,
+  "fee_c": 1.73,
+  "half_spread_c_ASSUMED": 1.0,
+  "roi": -0.0585
+ }
+}
