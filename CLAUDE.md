@@ -807,7 +807,10 @@ data-only `sim-history` branch (which never deploys):
   close look. The house rules have their own registration (`research/data/dfs_house_rules/prereg.json`): six rules
   each lifted alone (the $11,000 captain floor, K/DST captains, DST beside the opposing captain, two K/DST, one TE
   per team, cheap punts), Holm at 5%, the optimizer's own 20 entries on independent worlds with SEs over SLATES, the
-  same 12 slates. The tab's player picker carries the eligibility mode (Conservative default; the experimental modes
+  same 12 slates. **Kickers** (2026-12-02, `research/reports/sd_kickers.md`, descriptive): starting kickers projected
+  8.07 vs a real 8.28, a kicker in the real best lineup on 5 of 9 showdowns against the sim's ~56%, the boards'
+  portfolios 66% against the public's ~45% -- nothing changed; a kicker-rate change is a new registered test. The
+  tab's player picker carries the eligibility mode (Conservative default; the experimental modes
   labelled 🧪); only `_picked_builds` passes a mode. Every board row carries `rare`: `best` (an integer count of
   worlds the lineup scored most, of n) beside `win` (the duplication-adjusted outright first place, a sum of
   probabilities, with and without ties), top 0.1%, and the Clopper-Pearson 95% bound 1 - 0.025^(1/n) at zero --

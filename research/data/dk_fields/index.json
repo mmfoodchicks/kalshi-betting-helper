@@ -154,5 +154,17 @@
   "sha256": "4b3174763c054361e92d69e92a7c404913b5093c895806beb6b7958d84890b6e",
   "source": "the owner's final export, sent 2026-11-30, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
   "starts": "2026-11-30T01:20:00.0000000Z"
+ },
+ "198215064": {
+  "cash_line": 137.71,
+  "draft_group_id": 157087,
+  "entries": 65359,
+  "final": true,
+  "first": 179.45999,
+  "kind": "showdown",
+  "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+  "sha256": "404ad4f64bdcd6510fb66e09552c7c58bf6b8bd46e9e56bb5630e149fbcfc298",
+  "source": "the owner's final export, sent 2026-12-02, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-01T01:15:00.0000000Z"
  }
 }
