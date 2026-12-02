@@ -1042,6 +1042,37 @@ data-only `sim-history` branch (which never deploys):
   on sim-history; three classics without an export at hand are scored off Sleeper and say so) win, as committed
   summaries do. `/api/dfs/fields?cid=` only loads it; the Real fields card folds it out, kickoff in Mountain time.
   Player names and counts only -- never a handle.
+- **The 2026-12-02 overhaul** (the owner's 20-section brief; workers built, the orchestrator and a Fable reviewer
+  cross-checked every branch before merge). Merged so far:
+  - **NFL freshness** (`research/reports/nfl_data_freshness.md`, guards NF): records are the CURRENT season's (the fallback
+    board printed 2025's), ESPN standings read `seasontype=2` only, the schedule's cache lifetime follows the games
+    (`nfl_live.sched_ttl`: 60 s in play ... 12 h when final), a failed refetch serves the last good copy and holds 60 s
+    (stamped at the FAILURE, never at a fetch in flight), the Kalshi placeholder week never replaces an ESPN copy, state
+    never moves backwards, ties count as ties; every NFL/college/NBA/NHL card dates games in Mountain time.
+  - **One NBA projection** (`nba_projection.py`, contract "nba-proj-1"; `research/reports/nba_projection_audit.md`): the
+    Matchups and Injury screens read the same field from different builds -- now each names its build; the
+    teammates-out term counts only absences of 3 games or fewer (longer ones are in the baselines -- the screen says who
+    was counted); opponent absences are "not modelled" (never "no measured effect"). `nba_availability.py` is the
+    lineup gate: OUT never, doubtful / questionable / unknown / stale / no-read-time only on the owner's confirmation by id.
+  - **DFS picker** (`research/reports/dfs_research_2026_12.md` and the prefs report in tests/guards_auto_prefs.py):
+    a maximum salary, and defense/kicker preferences (exclude, "only where the model strongly supports it" off the
+    automatic board's best-lineup share, class caps, a defense salary ceiling) for the owner's builds only, the
+    unrestricted result shown beside. No builder penalises unused salary, but the classic board's CANDIDATE draws
+    inherit the field sampler's spend pull (`CL_SALARY_USED` 49,400) -- a kappa-0 candidate test needs dfs_tourney.py
+    (pinned until cl_field2's 12-06 read). An ADP identity bug sits in pinned nfl_dfs_sim.py (`adp.get(name.lower())`
+    vs `nfl_adp._norm`): the owner's call.
+  - **The viewer's Players tab** (`nfl_viewer.py`, report section 11): every player's DraftKings mean / median /
+    percentiles over all 5,000 games, the typical game labelled as NOT each player's median; the naming draw credits
+    each gain by P(player | gain) (`_tilted`) so only names change and each player's mean sits within ~2 yards of his
+    Sleeper share (it was +9 / -11 for the lead back / receiver).
+  - **The DFS learning record** (`dfs_learn.py`, `dfs_learn.db`, `research/reports/dfs_learn.md`): write-once lock-time
+    snapshots of every recommendation, counted only when the SERVER saw the build before lock; exact grading from PC
+    kits (never a handle); calibration beside every board claim (display only); the owner's real entries private
+    (username only in vigil-pc.cfg). Verified record: 1 contest. NEVER commit anything tying a lineup to the owner.
+  - Research for later: `research/reports/dk_battle_royale.md` (rules as published; DraftKings' terms bar automated
+    interaction -- any assistant is typed into, never driving the room), `research/reports/nba_lineup_sources.md`
+    (ESPN has no starters pre-tip; nba.com's terms bar gambling/fantasy use and robots disallow /api/*; no lawful free
+    source of CONFIRMED starters -- owner-typed overrides only).
 - **The showdown field, registered** (2026-12-02, `research/sd_field.py`, `research/reports/sd_field.md`, protocol
   `research/reports/sd_field_protocol.md`, `research/data/sd_field/prereg.json` block a4e635c6, candidates first in
   a6e2c49, guards SF1-SF5). On the nine development showdowns the served field's collision is 0.08-0.41x real and
