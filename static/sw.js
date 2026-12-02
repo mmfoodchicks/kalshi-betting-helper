@@ -3,7 +3,7 @@
 // serve a stale app.js after an update). The cache is only an offline fallback.
 // Live /api/ data is always network. Bumping SHELL purges every older cache.
 const SHELL = "vigil-shell-v140";
-const PRECACHE = ["/", "/static/style.css", "/static/app.js", "/static/matchups.js", "/static/nflview.js", "/static/dfspick.js",
+const PRECACHE = ["/", "/static/style.css", "/static/app.js", "/static/matchups.js", "/static/nflview.js", "/static/nflproj.js", "/static/dfspick.js",
                   "/static/icon-192.png", "/static/manifest.json"];
 
 self.addEventListener("install", (e) => {

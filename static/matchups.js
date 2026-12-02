@@ -467,6 +467,7 @@ function mxRender() {
   const inj = !reads.length ? "" : ` · injury report read ${_mxOk(readTs) ? _mxEsc(_mxMt(readTs)) : "-"}${unread ? ` (<b>${unread} game${unread === 1 ? "" : "s"} not read</b>: those players' statuses are unknown)` : ""}`;
   st.innerHTML = `${notes}Built ${_mxEsc(_mxMt(d.built_ts))}${age}${slate} · data: ${_mxEsc(d.as_of || "?")}${inj} · ${(d.players || []).length} players · sources: ${prov || "-"}
     <details><summary>What the labels mean</summary>${Object.values(_MX_LABELS).concat(Object.values(_MX_QUALS)).map(([n, w]) => `<div><b>${_mxEsc(n)}</b>: ${_mxEsc(w)}</div>`).join("")}</details>`;
+  if (_mx.sport === "nfl" && typeof nflProjLine === "function") st.insertAdjacentHTML("beforeend", nflProjLine(d));
   if (_mx.view === "player") body.innerHTML = mxPlayerView();
   else if (_mx.view === "cmp") body.innerHTML = mxCompareView();
   else if (_mx.view === "record") body.innerHTML = mxRecordView();

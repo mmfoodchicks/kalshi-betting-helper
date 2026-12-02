@@ -57,7 +57,7 @@ def _asset_version():
     page reload fetches the new UI without needing a server restart."""
     try:
         latest = max(os.path.getmtime(os.path.join(_STATIC_DIR, f))
-                     for f in ("app.js", "matchups.js", "nflview.js", "dfspick.js", "pick6log.js", "pick6quick.js",
+                     for f in ("app.js", "matchups.js", "nflview.js", "nflproj.js", "dfspick.js", "pick6log.js", "pick6quick.js",
                                "style.css",
                                "sw.js"))
         return str(int(latest))
@@ -2445,6 +2445,9 @@ def api_matchups():
                                    "game (in-game prices are not pre-game prices)."})
         out = _json_finite(dict(payload))
         out.update(status="ok", sport=sport, date=key, age_s=int(age or 0))
+        if sport == "nfl":
+            import nfl_projection
+            out = nfl_projection.attach(out, nfl_projection.safe(nfl_projection.matchups, out))
         return jsonify(out)
     # Today's and tomorrow's boards (MT) drop the players of any game already under way
     # (its quotes are in-game); the next day's board takes over at midnight MT. A past
@@ -2464,6 +2467,9 @@ def api_matchups():
         return jsonify({"status": "none", "sport": sport, "date": key, "building": building, "why": why})
     out = _json_finite(dict(payload))
     out.update(status="ok", sport=sport, date=key, age_s=int(age or 0), building=building)
+    if sport == "nfl":
+        import nfl_projection
+        out = nfl_projection.attach(out, nfl_projection.safe(nfl_projection.matchups, out))
     return jsonify(out)
 
 
@@ -2516,6 +2522,8 @@ def api_dfs_tourney():
     out["last_attempt"] = last_attempt
     out["picked"] = picked
     out["picked_built_ts"] = picked_ts
+    import nfl_projection
+    out = nfl_projection.attach(out, nfl_projection.safe(nfl_projection.tourney, out))
     return jsonify(out)
 
 
@@ -3112,6 +3120,10 @@ def api_simulate_dfs():
             if auto_slate and isinstance(res, dict):
                 res["dk_slate"] = auto_slate
             _dfs_log("nfl", d, res, auto_slate, text)
+            if isinstance(res, dict) and not res.get("error"):
+                import nfl_projection
+                res = nfl_projection.attach(res, nfl_projection.safe(
+                    nfl_projection.dfs_sheet, res, res.get("week"), _nfl_pre_flag(d)))
             return jsonify(res)
         except Exception as e:
             return jsonify({"error": f"nfl dfs failed: {e}"}), 502
@@ -4347,7 +4359,8 @@ def api_nfl_week():
         data = nfl_live.overlay(dict(data, asof={"board": data.get("built_at")}))
     except Exception as _e:
         errlog.note("APP-nfl-week-overlay", _e)
-    return jsonify(data)
+    import nfl_projection
+    return jsonify(nfl_projection.attach(data, nfl_projection.safe(nfl_projection.week_ratings, data)))
 
 
 @app.route("/api/nba/slate")
@@ -4464,7 +4477,8 @@ def api_nfl_slate():
         data = nfl_live.overlay(dict(data, asof={"board": built}))
     except Exception as _e:
         errlog.note("APP-nfl-slate-overlay", _e)
-    return jsonify(data)
+    import nfl_projection
+    return jsonify(nfl_projection.attach(data, nfl_projection.safe(nfl_projection.slate, data, week=week, preseason=pre)))
 
 
 @app.route("/api/nfl/viewer")
@@ -4854,6 +4868,14 @@ def api_nfl_parlay():
             _log(item)
             return {"parlay": item}
 
+        _core_plain = _core
+
+        def _core():
+            # the legs are the slate's: say which model, adjustments and validation they come from
+            import nfl_projection
+            r = _core_plain()
+            return nfl_projection.attach(r, nfl_projection.safe(nfl_projection.combo, None, week)) if isinstance(r, dict) else r
+
         if ptok:
             # Baseball's job pattern, verbatim: the result is stored under the
             # click's token and served idempotently, so a phone that suspends
@@ -5149,7 +5171,9 @@ def api_nfl_presets():
     if not payload:
         return jsonify({"status": "building", "records": records,
                         "best_wins": best_wins}), 202
+    import nfl_projection
     return jsonify({**payload, "age_s": round(age), "records": records,
+                    "projection_meta": nfl_projection.safe(nfl_projection.combo, payload),
                     "best_wins": best_wins, "built_ts": int(time.time() - age),
                     "first_starts": firsts, "quoting": _preset_quoting(payload),
                     "best": nfl_presets.best_today(payload, records)})
@@ -5228,7 +5252,9 @@ def api_nfl_sim():
         return jsonify({"error": f"nfl sim failed: {e}"}), 502
     if not data:
         return jsonify({"error": "simulating the week in the background - retry shortly"}), 502
-    return jsonify(_nfl_props_started(data))
+    import nfl_projection
+    return jsonify(nfl_projection.attach(_nfl_props_started(data), nfl_projection.safe(
+        nfl_projection.week_board, data, week, _nfl_preseason())))
 
 
 @app.route("/api/tennis")
@@ -5808,7 +5834,11 @@ def api_opportunity():
     sport = (request.args.get("sport") or "").lower()
     date = request.args.get("date") or clock.mt_date(time.time()).isoformat()
     try:
-        return jsonify(opportunity.board(sport, date))
+        res = opportunity.board(sport, date)
+        if sport == "nfl":
+            import nfl_projection
+            res = nfl_projection.attach(res, nfl_projection.safe(nfl_projection.opportunity))
+        return jsonify(res)
     except Exception as e:
         errlog.note("OPP-route", e, path=f"{sport} {date}")
         return jsonify({"rows": [], "why": f"the list could not be built ({type(e).__name__})"})
@@ -5819,7 +5849,12 @@ def api_pick6_quote():
     """Vigil's modeled chance for each side DraftKings offers at the owner's line, and the call. Saves nothing."""
     import pick6_ledger
     try:
-        return jsonify(pick6_ledger.quote(request.get_json(force=True, silent=True)))
+        body = request.get_json(force=True, silent=True)
+        res = pick6_ledger.quote(body)
+        if isinstance(body, dict) and str(body.get("sport") or "").lower() == "nfl":
+            import nfl_projection
+            res = nfl_projection.attach(res, nfl_projection.safe(nfl_projection.pick6))
+        return jsonify(res)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 

@@ -400,7 +400,11 @@ def export(back=0):
     season, week = (int(x) for x in latest.replace("nfl_props_", "").split("_w"))
     key = KEY.format(season=season, week=week - int(back))
     payload, ts = deep_cache.load(key)
-    return {"key": key, "generated_at": ts, "payload": payload} if payload else None
+    if not payload:
+        return None
+    import nfl_projection
+    return {"key": key, "generated_at": ts, "payload": payload,
+            "projection_meta": nfl_projection.safe(nfl_projection.props_log, payload, ts)}
 
 
 def tick():

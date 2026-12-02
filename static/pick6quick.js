@@ -180,6 +180,7 @@ function _p6qResult(id, s) {
     <div class="p6q-call ${cls}">${_p6qEsc(v.text || "")}</div>
     ${_p6qRecord(q)}
     <div class="small" style="color:var(--muted)">${_p6qEsc(src)}</div>
+    ${typeof nflProjLine === "function" ? nflProjLine(q) : ""}
     ${q.caveat ? `<div class="small p6q-caveat">${_p6qEsc(q.caveat)}</div>` : ""}
   </div>`;
 }
@@ -243,7 +244,7 @@ function _p6qOpp(id, s) {
   const all = o.rows || [];
   const rows = all.slice(0, s.oppAll ? all.length : _P6Q_OPP_SHOW).map((r, i) => _p6qOppRow(s, r, i)).join("")
     + (all.length > _P6Q_OPP_SHOW ? `<button type="button" class="p6q-more" data-p6qact="oppall">${s.oppAll ? "Show the top " + _P6Q_OPP_SHOW : "Show all " + all.length}</button>` : "");
-  return head + _p6qBoardLine(o) + `<div class="small p6q-hint">${_p6qEsc(o.source || "")}</div>`
+  return head + _p6qBoardLine(o) + `<div class="small p6q-hint">${_p6qEsc(o.source || "")}</div>` + (typeof nflProjLine === "function" ? nflProjLine(o) : "")
     + (o.caveat ? `<div class="small p6q-caveat">${_p6qEsc(o.caveat)}</div>` : "")
     + (rows || `<div class="small p6q-hint">${_p6qEsc(o.why || "nothing to list")}</div>`);
 }
