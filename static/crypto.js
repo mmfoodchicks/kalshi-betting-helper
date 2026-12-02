@@ -71,6 +71,13 @@
     var m = Math.floor(s / 60), r = Math.round(s % 60);
     return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m " + r + "s";
   }
+  function dayFmt(ts) {
+    try {
+      return new Date(ts * 1000).toLocaleDateString("en-US", {timeZone: "America/Denver", month: "short", day: "numeric"});
+    } catch (e) {
+      return new Date(ts * 1000).toISOString().slice(0, 10);
+    }
+  }
   function pct(p) { return p == null ? "–" : (100 * p).toFixed(1) + "%"; }
   function usd(c) { return c == null || !isFinite(c) ? "–" : (c < 0 ? "-$" : "$") + Math.abs(c / 100).toFixed(2); }
   function css(v, dflt) {
@@ -684,6 +691,13 @@
       chip(tag, good) + '</div><div style="display:flex;height:20px;border-radius:5px;overflow:hidden;font-size:0.74rem;' +
       'font-weight:600">' + body + '</div><div class="sub" style="font-size:0.76rem;margin-top:2px">' + note + "</div></div>";
   }
+  // Kalshi's prices on screen are the last read while crypto holds its reads back after a rate-limit answer
+  // (the server's budget is shared with every board): said, so an old quote is never taken for a live one
+  function kalshiNote() {
+    var K = (st.board || {}).kalshi || {};
+    return K.cooldown_s > 0 ? '<div class="sub" style="font-size:0.76rem;color:var(--hold)">Kalshi answered "too many requests": ' +
+      "its prices here are the last read, and the next read is in about " + h(Math.ceil(K.cooldown_s)) + " s.</div>" : "";
+  }
   function hzName(s) { return s < 60 ? "Next " + s + " s" : "Next " + s / 60 + " min"; }
   function outlookHtml(w, r, now) {
     var O = (st.board || {}).outlook || {}, left_s = w.close_ts - now, out = [], leans = 0;
@@ -710,7 +724,12 @@
     var head = leans ? '<div style="margin-top:4px">A small validated lean where shown; everything grey is a coin flip as far as ' +
       "the evidence goes.</div>" : '<div style="margin-top:4px"><b>Direction uncertain</b>: no horizon shown has a lean the ' +
       "evidence separates from 50%.</div>";
-    return head + out.join("");
+    // the registered capped-lean test (research/data/crypto_lean/prereg.json): said, never shown as a lean, until read
+    var L = (st.rec || {}).lean;
+    if (L && L.not_before_ts) head += '<div class="sub" style="font-size:0.76rem;margin-top:2px">A registered test is running on ' +
+      "forecasts logged since " + h(dayFmt(L.start_ts)) + ": does a 53–60% lean beat a coin flip? Read once, not before " +
+      h(dayFmt(L.not_before_ts)) + " MT. Until then every direction bar stays uncertain.</div>";
+    return kalshiNote() + head + out.join("");
   }
   // up / sideways / down, probabilities only: a scenario's path is not drawn (a bridge from now into each band
   // would read as a forecast path, and no drift was validated to bend it)
@@ -1079,15 +1098,25 @@
       '<div class="stats">Trading inside the window: ' + (iw.trades ? h(iw.rule) + ": " + h(iw.trades) + " trades, " +
         (iw.per_trade_c > 0 ? "+" : "") + num(iw.per_trade_c, 2) + "c a trade ± " + num(iw.se_c, 2) + ", total " +
         num(iw.total_c, 0) + "c, worst drawdown " + num(iw.max_drawdown_c, 0) + "c" : "no completed trades yet") + "</div>" +
-      predsHtml(x.preds, x.book) +
+      predsHtml(x.preds, x.book, x.scen) +
       (by ? '<div style="overflow-x:auto"><table style="width:100%;font-size:0.82rem"><tr style="color:var(--muted)"><th>coin</th>' +
         '<th>contract</th><th style="text-align:right">look</th><th style="text-align:right">rows</th>' +
         '<th style="text-align:right">model LL</th><th style="text-align:right">Kalshi LL</th></tr>' + by + "</table></div>" : "") + "</details>";
   }
   // the forecasts' own live record, kept apart from any money record (the owner: predicting another dip is a
   // different achievement from trading on it profitably)
-  function predsHtml(P, B) {
+  function predsHtml(P, B, S) {
     P = P || {};
+    S = S || {};
+    var three = function (a) { return pct(a[0]) + " / " + pct(a[1]) + " / " + pct(a[2]); };
+    var srows = [["3", "3 min"], ["5", "5 min"], ["close", "to the 15-minute close"]].map(function (k) {
+      var x = S[k[0]] || {};
+      if (!x.n) return "";
+      return "<li>up / sideways / down, " + h(k[1]) + " (" + h(x.vs) + "): " + num(1000 * x.diff_nats, 1) + " ± " +
+        num(1000 * (x.se || 0), 1) + " millinats over " + h(x.n) + " forecasts in " + h(x.windows) + " windows" +
+        (x.better ? " · <b>better</b>" : x.worse ? " · <b>worse</b>" : " · not decided") + ". Said " + three(x.said) +
+        ", happened " + three(x.happened) + ".</li>";
+    }).join("");
     var names = {direction_1: "direction, 1 min", direction_3: "direction, 3 min", direction_5: "direction, 5 min",
                  final_low: "final low", final_high: "final high", touch: "touch the target again"};
     var rows = Object.keys(names).map(function (k) {
@@ -1098,7 +1127,8 @@
     }).join("");
     B = B || {};
     return '<div class="stats" style="margin-top:6px"><b>The forecasts</b> (logged at each look before the outcome, graded after ' +
-      "the close; negative is better)" + (rows ? '<ul style="margin:4px 0 4px 18px;padding:0">' + rows + "</ul>" : ": none graded yet. ") +
+      "the close; negative is better)" + (rows || srows ? '<ul style="margin:4px 0 4px 18px;padding:0">' + rows + srows + "</ul>" :
+      ": none graded yet. ") + (srows ? "" : "The up / sideways / down scenarios are logged at the same looks since 2026-12-02; none graded yet. ") +
       "Kalshi book recorder (" + (B.recorded_on === "server" ? "on the server" :
         "on the PC, uploaded every 3 minutes: when the PC is off nothing is recorded") + "): " + h(B.rows || 0) +
       " snapshots over " + num(B.days || 0, 1) + " day(s)" + (B.last_ts ? ", the newest " + h(left(Date.now() / 1000 - B.last_ts)) +
@@ -1177,7 +1207,7 @@
     st.polls += 1;
     var coin = st.coin || "BTC";
     var adv = st.mode !== "beginner";
-    var want = [getJSON("/api/crypto/board?coin=" + encodeURIComponent(coin)),
+    var want = [getJSON("/api/crypto/board?coin=" + encodeURIComponent(coin) + "&tab=" + encodeURIComponent(st.tab)),
                 st.rec && st.polls % 4 ? Promise.resolve(st.rec) : getJSON("/api/crypto/record"),
                 st.research ? Promise.resolve(st.research) : getJSON("/api/crypto/research"),
                 getJSON("/api/crypto/paper"),
@@ -1212,7 +1242,7 @@
     }).then(function (res) {
       var c = res && res[0], k = res && res[1];
       if (c && c[1] && c[1].candles) { st.hist = c[1].candles.slice(-MAXPTS); st.histKey = c[0]; }
-      st.contract = k && !k.error ? k : null;
+      st.contract = k && !k.error ? k : (k && k.paced ? st.contract : null);   // a held-back read keeps what is shown
       drawPrice(); drawContract(); momentum();
     }).catch(function (err) {
       st.loadErr = String(err && err.message);

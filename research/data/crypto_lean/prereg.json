@@ -1,0 +1,139 @@
+{
+ "id": "crypto_lean_band",
+ "registered_utc": "2026-12-02T15:00:00Z",
+ "question": "On forecasts logged after this registration, does a direction lean inside a capped band (the model reads 53-60% one way) pick the side more often than a coin flip, at 1, 3 and 5 minutes?",
+ "why": "The first rule (research/crypto_scenarios.py part B) required EVERY lean size above a threshold to beat a coin flip by 2 SE on development; the rare largest leans failed, so every bar reads 'Direction uncertain'. The development bins between 0.03 and 0.10 did beat it. Those minutes are seen; this asks the same of minutes nobody has read.",
+ "data": "the server's cx_preds rows only (crypto_record.db): p1 / p3 / p5 as logged by crypto_terminal.log_pred at the 15-minute looks (600, 300, 120 and 60 s before the close) from the last complete minute, y1 / y3 / y5 as graded by crypto_terminal.label_pred off Coinbase one-minute candles; BTC, ETH, SOL, XRP, DOGE",
+ "horizons_min": [
+  1,
+  3,
+  5
+ ],
+ "band_bp": [
+  300,
+  1000
+ ],
+ "band": "0.03 <= |p - 0.5| < 0.10 on the logged four-decimal p, compared in whole 1/10,000ths (300 <= gap < 1000)",
+ "hit": "the favoured side (up when p > 0.5, down when p < 0.5) is the side the close of the bar ending h minutes after the forecast's minute is on against the forecast's level; a tie or a missing bar (y NULL) and a void row (graded -1) are left out",
+ "window": {
+  "start_ts": 1796223600,
+  "rows": "a row counts only when its 15-minute window opened at or after start_ts (close_ts - 900 >= start_ts) AND it was logged after start_ts AND its window closed by the window's end; every earlier row is refused in the statement itself (crypto_terminal.lean_sql)",
+  "days_steps": [
+   28,
+   35,
+   42,
+   49,
+   56
+  ],
+  "extension_rule": "the window is the first of 28, 35, 42, 49, 56 days from start_ts at which EVERY horizon has the minimum forecasts and windows in the band, counted WITHOUT outcomes (crypto_terminal.lean_window); at 56 days a horizon still short is 'insufficient'",
+  "read_after_end_s": 21600,
+  "first_read_not_before_utc": "2026-12-30T21:00:00Z",
+  "read": "once (research/data/crypto_lean/read.json refuses a second), from a clean tree whose pinned files hash as below, with no forecast of the window still ungraded"
+ },
+ "not_before_utc": "2026-12-30T21:00:00Z",
+ "minimum": {
+  "forecasts": 2000,
+  "windows": 1000,
+  "meaning": "per horizon: band forecasts WITH an outcome, in distinct 15-minute windows"
+ },
+ "statistic": "per horizon R = hits / forecasts in the band; SE the ratio estimator's clustered by 15-minute window ACROSS coins (cluster = close_ts: the five coins and four looks of one window are one cluster): Var(R) = G/(G-1) x sum over windows of (k_g - R n_g)^2 / N^2; z = (R - 0.5) / SE",
+ "criterion": {
+  "z_min": 2.0,
+  "rule": "a horizon PASSES when z > 2.0 and the minimum is met; each horizon is judged alone",
+  "multiplicity": "three one-sided looks at 2 SE: at most 3 x 2.28% = 6.8% family-wise under the global null (less under their positive dependence). Holm at a family-wise one-sided 5% (2.128 / 1.960 / 1.645) is reported beside each verdict and decides nothing."
+ },
+ "decision": {
+  "pass": "at a horizon that passes, the bar may show the lean's SIDE when the live reading is inside the band, labelled with this read's own hit rate and its 95% interval (never the model's p); a reading outside the band stays 'Direction uncertain'. Display only: nothing is traded, and no settlement figure reads it.",
+  "fail": "the horizon stays 'Direction uncertain'. Not established -- a failed test can be insufficient evidence, never proof of no skill.",
+  "until_read": "every direction bar stays 'Direction uncertain'"
+ },
+ "secondary_reported_only": [
+  "the leans below the band (gap < 300) and above it (gap >= 1000)",
+  "the band by coin (clusters still windows)"
+ ],
+ "development": {
+  "source": "research/data/crypto/scenarios.json 'uncertain' dev_bins (forward-chained out-of-sample predictions on 2026-10-16..11-12), bins 0.03-0.05 and 0.05-0.1 pooled; SEEN, and the reason for the band -- never part of the test",
+  "band": {
+   "1": {
+    "n": 13213,
+    "hit": 0.5398,
+    "share_of_forecasts": 0.142,
+    "above_band": {
+     "n": 66,
+     "hit": 0.5758
+    }
+   },
+   "3": {
+    "n": 27895,
+    "hit": 0.5437,
+    "share_of_forecasts": 0.286,
+    "above_band": {
+     "n": 247,
+     "hit": 0.4858
+    }
+   },
+   "5": {
+    "n": 35207,
+    "hit": 0.5481,
+    "share_of_forecasts": 0.357,
+    "above_band": {
+     "n": 696,
+     "hit": 0.546
+    }
+   }
+  }
+ },
+ "power": {
+  "expected_windows": 2000,
+  "method": "normal approximation at the development band rate with SE = 0.5 / sqrt(windows): the WORST case the minimum allows (every forecast of a window perfectly tied) and at 2,000 windows (of 2,688 in 28 days, assuming three in four hold a band forecast); 'half' is half the development excess. An estimate: the live design effect is not known.",
+  "values": {
+   "1": {
+    "at_minimum_windows": {
+     "full": 0.697,
+     "half": 0.229
+    },
+    "at_expected_windows": {
+     "full": 0.941,
+     "half": 0.413
+    }
+   },
+   "3": {
+    "at_minimum_windows": {
+     "full": 0.778,
+     "half": 0.268
+    },
+    "at_expected_windows": {
+     "full": 0.972,
+     "half": 0.482
+    }
+   },
+   "5": {
+    "at_minimum_windows": {
+     "full": 0.851,
+     "half": 0.316
+    },
+    "at_expected_windows": {
+     "full": 0.989,
+     "half": 0.56
+    }
+   }
+  }
+ },
+ "frozen_sha256": {
+  "research/crypto_lean_read.py": "d87d086494e4fd886a5953539685dcb756f368c94dcaad81663017b25d36d41a",
+  "research/data/crypto/moves.json": "29bf1551909d58f3d7f75c39f23d6b30adc8293411e14073524a97d2a6e86fb2"
+ },
+ "path_sig": "9118c8276327024fe0441ce7ca6f9b0ee23669e2f12ca95c94bd40c4cba9a86e",
+ "path_sig_covers": [
+  "move_grid",
+  "move_features",
+  "direction_now",
+  "log_pred",
+  "label_pred",
+  "lean_sql",
+  "lean_sums",
+  "lean_window"
+ ],
+ "path_sig_meaning": "sha256 of the source of crypto_terminal's functions a logged direction forecast, its label and this read pass through (crypto_terminal.lean_path_sig). The server stamps the signature it ran with on every summary; a different one inside the window is refused by the read. Never edit those functions before the read: a change is a new registration on later minutes.",
+ "paper_only": true
+}
