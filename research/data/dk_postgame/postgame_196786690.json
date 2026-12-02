@@ -1,0 +1,978 @@
+{
+ "best": {
+  "captain": {
+   "name": "Jayden Daniels",
+   "points": 36.0,
+   "team": "WAS"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 87465,
+   "prize": 40850.0,
+   "rank": 1,
+   "tied": {
+    "from": 1,
+    "to_at_least": 20
+   },
+   "top_pct": 0.001
+  },
+  "flex": [
+   {
+    "name": "Christian McCaffrey",
+    "points": 31.7,
+    "team": "SF"
+   },
+   {
+    "name": "George Kittle",
+    "points": 17.9,
+    "team": "SF"
+   },
+   {
+    "name": "Rachaad White",
+    "points": 15.7,
+    "team": "WAS"
+   },
+   {
+    "name": "Chig Okonkwo",
+    "points": 13.9,
+    "team": "WAS"
+   },
+   {
+    "name": "Treylon Burks",
+    "points": 10.6,
+    "team": "WAS"
+   }
+  ],
+  "points": 125.8,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 49400,
+  "unknown": 20
+ },
+ "board": {
+  "built_ts": 1792452276,
+  "draft_group_id": 154960,
+  "mins_before_lock": 50,
+  "priced_this_contest": true,
+  "requested_by": null
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 196786690,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 14097,
+  "entries": 87284,
+  "max_copies": 747,
+  "on_board": [],
+  "pair_collision": 0.000631729507433458,
+  "real_builds_listed": 0,
+  "unique_entries_pct": 6.88
+ },
+ "entries": 87465,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 113.15,
+   "best_rank": 3146,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "Drew Stevens",
+      "Jayden Daniels",
+      "Rachaad White",
+      "Chig Okonkwo"
+     ],
+     "points": 113.15,
+     "prize": 40.0,
+     "proj": 83.8,
+     "rank": 3146,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Christian McCaffrey",
+      "Brock Purdy",
+      "Antonio Williams",
+      "Austin Ekeler",
+      "Chig Okonkwo"
+     ],
+     "points": 109.66,
+     "prize": 35.0,
+     "proj": 89.8,
+     "rank": 6003,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Drew Stevens",
+      "Brock Purdy",
+      "George Kittle",
+      "Austin Ekeler",
+      "Chig Okonkwo"
+     ],
+     "points": 106.41,
+     "prize": 30.0,
+     "proj": 90.2,
+     "rank": 10769,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "George Kittle (CPT)",
+      "Kaelon Black",
+      "Brock Purdy",
+      "Jayden Daniels",
+      "Stefon Diggs",
+      "Chig Okonkwo"
+     ],
+     "points": 103.21,
+     "prize": 30.0,
+     "proj": 84.5,
+     "rank": 18974,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Drew Stevens",
+      "Brock Purdy",
+      "Antonio Williams",
+      "George Kittle",
+      "Rachaad White"
+     ],
+     "points": 101.96,
+     "prize": 0.0,
+     "proj": 88.2,
+     "rank": 22392,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Kittle (CPT)",
+      "49ers",
+      "Christian McCaffrey",
+      "Kaelon Black",
+      "Brock Purdy",
+      "Rachaad White"
+     ],
+     "points": 101.31,
+     "prize": 0.0,
+     "proj": 88.7,
+     "rank": 24221,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Jayden Daniels",
+      "Brandin Cooks",
+      "George Kittle",
+      "Rachaad White",
+      "Chig Okonkwo"
+     ],
+     "points": 99.84,
+     "prize": 0.0,
+     "proj": 89.8,
+     "rank": 28358,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Drew Stevens",
+      "Christian McCaffrey",
+      "Terry McLaurin",
+      "Rachaad White",
+      "Austin Ekeler"
+     ],
+     "points": 96.8,
+     "prize": 0.0,
+     "proj": 84.2,
+     "rank": 36914,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "Brock Purdy",
+      "Jayden Daniels",
+      "Jacob Cowing",
+      "Brandin Cooks"
+     ],
+     "points": 96.21,
+     "prize": 0.0,
+     "proj": 88.9,
+     "rank": 38574,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "49ers",
+      "Brock Purdy",
+      "George Kittle",
+      "Austin Ekeler"
+     ],
+     "points": 95.51,
+     "prize": 0.0,
+     "proj": 90.6,
+     "rank": 40544,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Kaelon Black",
+      "Brock Purdy",
+      "Mike Evans",
+      "Antonio Williams",
+      "Rachaad White"
+     ],
+     "points": 94.16,
+     "prize": 0.0,
+     "proj": 87.5,
+     "rank": 44343,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Brock Purdy",
+      "Jayden Daniels",
+      "Rachaad White",
+      "Austin Ekeler",
+      "Chig Okonkwo"
+     ],
+     "points": 92.26,
+     "prize": 0.0,
+     "proj": 90.0,
+     "rank": 49690,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "Drew Stevens",
+      "Kaelon Black",
+      "Jayden Daniels",
+      "Terry McLaurin"
+     ],
+     "points": 91.95,
+     "prize": 0.0,
+     "proj": 82.2,
+     "rank": 50081,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Kaelon Black",
+      "Brock Purdy",
+      "Mike Evans",
+      "Austin Ekeler"
+     ],
+     "points": 89.71,
+     "prize": 0.0,
+     "proj": 89.1,
+     "rank": 50992,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Eddy Pineiro",
+      "Drew Stevens",
+      "Brock Purdy",
+      "Jayden Daniels",
+      "Chig Okonkwo"
+     ],
+     "points": 85.86,
+     "prize": 0.0,
+     "proj": 88.8,
+     "rank": 52557,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Eddy Pineiro",
+      "Christian McCaffrey",
+      "Brock Purdy",
+      "Antonio Williams",
+      "Austin Ekeler"
+     ],
+     "points": 83.36,
+     "prize": 0.0,
+     "proj": 89.1,
+     "rank": 53574,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Jayden Daniels",
+      "Mike Evans",
+      "Jacob Cowing",
+      "George Kittle",
+      "Austin Ekeler"
+     ],
+     "points": 83.04,
+     "prize": 0.0,
+     "proj": 93.0,
+     "rank": 53704,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Eddy Pineiro",
+      "Kaelon Black",
+      "Mike Evans",
+      "George Kittle",
+      "Rachaad White"
+     ],
+     "points": 81.74,
+     "prize": 0.0,
+     "proj": 89.6,
+     "rank": 54232,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Kittle (CPT)",
+      "Eddy Pineiro",
+      "Brock Purdy",
+      "Jayden Daniels",
+      "Terry McLaurin",
+      "Austin Ekeler"
+     ],
+     "points": 79.61,
+     "prize": 0.0,
+     "proj": 89.1,
+     "rank": 55098,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Terry McLaurin (CPT)",
+      "Kaelon Black",
+      "Brock Purdy",
+      "Jayden Daniels",
+      "Mike Evans",
+      "Austin Ekeler"
+     ],
+     "points": 66.71,
+     "prize": 0.0,
+     "proj": 86.0,
+     "rank": 60343,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 94.84,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 135.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 111.55,
+   "best_rank": 4225,
+   "cashed": 8,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "Kaelon Black",
+      "Jayden Daniels",
+      "Stefon Diggs",
+      "Chig Okonkwo"
+     ],
+     "points": 111.55,
+     "prize": 35.0,
+     "proj": 79.8,
+     "rank": 4225,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Drew Stevens",
+      "Jayden Daniels",
+      "Jacob Cowing",
+      "Stefon Diggs",
+      "Rachaad White"
+     ],
+     "points": 110.65,
+     "prize": 35.0,
+     "proj": 80.7,
+     "rank": 4831,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Eddy Pineiro",
+      "Drew Stevens",
+      "Christian McCaffrey",
+      "Stefon Diggs",
+      "Chig Okonkwo"
+     ],
+     "points": 110.0,
+     "prize": 35.0,
+     "proj": 80.7,
+     "rank": 5542,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 102.18,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 260.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 103.46,
+   "best_rank": 18333,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels (CPT)",
+      "Christian McCaffrey",
+      "Brock Purdy",
+      "Jacob Cowing",
+      "Rachaad White",
+      "Austin Ekeler"
+     ],
+     "points": 103.46,
+     "prize": 30.0,
+     "proj": 90.8,
+     "rank": 18333,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Christian McCaffrey",
+      "Kaelon Black",
+      "Jayden Daniels",
+      "Austin Ekeler",
+      "Chig Okonkwo"
+     ],
+     "points": 103.04,
+     "prize": 0.0,
+     "proj": 91.2,
+     "rank": 19410,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Eddy Pineiro",
+      "Christian McCaffrey",
+      "Jayden Daniels",
+      "Jacob Cowing",
+      "Chig Okonkwo"
+     ],
+     "points": 100.64,
+     "prize": 0.0,
+     "proj": 91.9,
+     "rank": 26107,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 96.41,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 30.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 113.15,
+   "best_rank": 3146,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "Drew Stevens",
+      "Jayden Daniels",
+      "Rachaad White",
+      "Chig Okonkwo"
+     ],
+     "points": 113.15,
+     "prize": 40.0,
+     "proj": 83.8,
+     "rank": 3146,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Kaelon Black",
+      "Brock Purdy",
+      "George Kittle",
+      "Chig Okonkwo"
+     ],
+     "points": 106.41,
+     "prize": 30.0,
+     "proj": 88.4,
+     "rank": 10769,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "49ers",
+      "Kaelon Black",
+      "Jayden Daniels",
+      "George Kittle"
+     ],
+     "points": 104.15,
+     "prize": 30.0,
+     "proj": 84.9,
+     "rank": 16564,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 96.38,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 100.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 111.55,
+   "best_rank": 4225,
+   "cashed": 7,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Eddy Pineiro",
+      "Kaelon Black",
+      "Jayden Daniels",
+      "Stefon Diggs",
+      "Chig Okonkwo"
+     ],
+     "points": 111.55,
+     "prize": 35.0,
+     "proj": 79.8,
+     "rank": 4225,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Stefon Diggs (CPT)",
+      "Drew Stevens",
+      "Christian McCaffrey",
+      "Kaelon Black",
+      "Jayden Daniels",
+      "Rachaad White"
+     ],
+     "points": 107.7,
+     "prize": 30.0,
+     "proj": 76.3,
+     "rank": 8659,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Stefon Diggs (CPT)",
+      "Drew Stevens",
+      "Commanders",
+      "Christian McCaffrey",
+      "Jayden Daniels",
+      "Rachaad White"
+     ],
+     "points": 107.0,
+     "prize": 30.0,
+     "proj": 74.8,
+     "rank": 9607,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 94.05,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 215.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1.5M Monday Night Showdown [$500K to 1st] (WAS @ SF)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 32.2,
+     "name": "Brock Purdy",
+     "on_board": true,
+     "opt": 16.12,
+     "real": 19.86
+    },
+    {
+     "field": 3.0,
+     "name": "Eddy Pineiro",
+     "on_board": true,
+     "opt": 1.32,
+     "real": 0.7
+    },
+    {
+     "field": 2.2,
+     "name": "Drew Stevens",
+     "on_board": true,
+     "opt": 0.88,
+     "real": 0.39
+    },
+    {
+     "field": 2.8,
+     "name": "Chig Okonkwo",
+     "on_board": true,
+     "opt": 1.95,
+     "real": 1.27
+    },
+    {
+     "field": 2.8,
+     "name": "Austin Ekeler",
+     "on_board": true,
+     "opt": 2.51,
+     "real": 1.42
+    },
+    {
+     "field": 1.1,
+     "name": "Luke Farrell",
+     "on_board": true,
+     "opt": 0.2,
+     "real": 0.04
+    },
+    {
+     "field": 1.3,
+     "name": "Jacob Cowing",
+     "on_board": true,
+     "opt": 0.49,
+     "real": 0.31
+    },
+    {
+     "field": 1.2,
+     "name": "Kaelon Black",
+     "on_board": true,
+     "opt": 3.06,
+     "real": 0.56
+    },
+    {
+     "field": 0.6,
+     "name": "John Bates",
+     "on_board": true,
+     "opt": 0.13,
+     "real": 0.01
+    },
+    {
+     "field": 1.4,
+     "name": "Antonio Williams",
+     "on_board": true,
+     "opt": 1.09,
+     "real": 0.9
+    }
+   ],
+   "board_under": [
+    {
+     "field": 8.4,
+     "name": "George Kittle",
+     "on_board": true,
+     "opt": 9.8,
+     "real": 19.51
+    },
+    {
+     "field": 10.8,
+     "name": "Jayden Daniels",
+     "on_board": true,
+     "opt": 12.74,
+     "real": 13.23
+    },
+    {
+     "field": 12.2,
+     "name": "Christian McCaffrey",
+     "on_board": true,
+     "opt": 23.21,
+     "real": 14.61
+    },
+    {
+     "field": 2.5,
+     "name": "Terry McLaurin",
+     "on_board": true,
+     "opt": 4.74,
+     "real": 4.18
+    },
+    {
+     "field": 0.5,
+     "name": "Stefon Diggs",
+     "on_board": true,
+     "opt": 1.57,
+     "real": 1.9
+    },
+    {
+     "field": 1.2,
+     "name": "Brandin Cooks",
+     "on_board": true,
+     "opt": 1.15,
+     "real": 2.51
+    },
+    {
+     "field": 4.1,
+     "name": "Rachaad White",
+     "on_board": true,
+     "opt": 5.69,
+     "real": 5.36
+    },
+    {
+     "field": 0.0,
+     "name": "Treylon Burks",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.38
+    },
+    {
+     "field": 0.0,
+     "name": "Jeremy McNichols",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.36
+    },
+    {
+     "field": 8.9,
+     "name": "Mike Evans",
+     "on_board": true,
+     "opt": 11.89,
+     "real": 9.16
+    }
+   ],
+   "field_mae": 1.17,
+   "opt_mae": 0.91,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 20.7,
+     "name": "Luke Farrell",
+     "on_board": true,
+     "opt": 15.34,
+     "real": 2.88
+    },
+    {
+     "field": 12.3,
+     "name": "John Bates",
+     "on_board": true,
+     "opt": 6.84,
+     "real": 1.47
+    },
+    {
+     "field": 37.9,
+     "name": "Mike Evans",
+     "on_board": true,
+     "opt": 33.15,
+     "real": 28.88
+    },
+    {
+     "field": 18.8,
+     "name": "Jacob Cowing",
+     "on_board": true,
+     "opt": 15.88,
+     "real": 10.04
+    },
+    {
+     "field": 14.9,
+     "name": "Kaelon Black",
+     "on_board": true,
+     "opt": 21.61,
+     "real": 6.61
+    },
+    {
+     "field": 21.2,
+     "name": "49ers",
+     "on_board": true,
+     "opt": 20.65,
+     "real": 15.26
+    },
+    {
+     "field": 10.5,
+     "name": "Commanders",
+     "on_board": true,
+     "opt": 9.56,
+     "real": 4.95
+    },
+    {
+     "field": 25.6,
+     "name": "Austin Ekeler",
+     "on_board": true,
+     "opt": 24.44,
+     "real": 20.52
+    },
+    {
+     "field": 20.6,
+     "name": "Drew Stevens",
+     "on_board": true,
+     "opt": 23.77,
+     "real": 15.56
+    },
+    {
+     "field": 23.9,
+     "name": "Chig Okonkwo",
+     "on_board": true,
+     "opt": 23.74,
+     "real": 19.52
+    }
+   ],
+   "board_under": [
+    {
+     "field": 0.0,
+     "name": "Kyle Juszczyk",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 11.4
+    },
+    {
+     "field": 0.0,
+     "name": "Treylon Burks",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 9.37
+    },
+    {
+     "field": 0.0,
+     "name": "Jeremy McNichols",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 9.26
+    },
+    {
+     "field": 43.4,
+     "name": "Jayden Daniels",
+     "on_board": true,
+     "opt": 44.56,
+     "real": 51.57
+    },
+    {
+     "field": 13.9,
+     "name": "Brandin Cooks",
+     "on_board": true,
+     "opt": 15.16,
+     "real": 21.42
+    },
+    {
+     "field": 6.5,
+     "name": "Stefon Diggs",
+     "on_board": true,
+     "opt": 14.56,
+     "real": 13.08
+    },
+    {
+     "field": 54.4,
+     "name": "Brock Purdy",
+     "on_board": true,
+     "opt": 56.12,
+     "real": 60.48
+    },
+    {
+     "field": 28.3,
+     "name": "Rachaad White",
+     "on_board": true,
+     "opt": 28.42,
+     "real": 34.16
+    },
+    {
+     "field": 0.0,
+     "name": "Jordan Watkins",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 4.84
+    },
+    {
+     "field": 18.8,
+     "name": "Terry McLaurin",
+     "on_board": true,
+     "opt": 25.99,
+     "real": 23.63
+    }
+   ],
+   "field_mae": 4.44,
+   "opt_mae": 4.3,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the summary's listed players (its 40 most owned)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 103.21,
+  "first": 125.799995,
+  "first_prize": 500000.0,
+  "median": 94.14,
+  "places_paid": 19130,
+  "top_1pct": 116.55,
+  "winner": {
+   "lineup": [
+    "Jayden Daniels (CPT)",
+    "Christian McCaffrey",
+    "George Kittle",
+    "Rachaad White",
+    "Chig Okonkwo",
+    "Treylon Burks"
+   ],
+   "points": 125.799995
+  }
+ },
+ "starts_mt": "Mon Oct 19, 6:15 PM MT",
+ "starts_utc": "2026-10-20T00:15:00.0000000Z",
+ "version": 1
+}

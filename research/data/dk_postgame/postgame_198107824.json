@@ -1,0 +1,1033 @@
+{
+ "best": {
+  "finish": {
+   "cashed": true,
+   "of": 140853,
+   "prize": 1000000.0,
+   "rank": 1,
+   "top_pct": 0.001
+  },
+  "optimizer_s": 0.5,
+  "players": [
+   {
+    "name": "Commanders",
+    "points": 20.0,
+    "pos": "DST",
+    "team": "WAS"
+   },
+   {
+    "name": "C.J. Stroud",
+    "points": 27.54,
+    "pos": "QB",
+    "team": "HOU"
+   },
+   {
+    "name": "Greg Dulcich",
+    "points": 17.8,
+    "pos": "TE",
+    "team": "MIA"
+   },
+   {
+    "name": "Jonathan Taylor",
+    "points": 35.9,
+    "pos": "RB",
+    "team": "IND"
+   },
+   {
+    "name": "Bijan Robinson",
+    "points": 29.3,
+    "pos": "RB",
+    "team": "ATL"
+   },
+   {
+    "name": "Malachi Fields",
+    "points": 27.0,
+    "pos": "WR",
+    "team": "NYG"
+   },
+   {
+    "name": "Rhamondre Stevenson",
+    "points": 45.0,
+    "pos": "RB",
+    "team": "NE"
+   },
+   {
+    "name": "Carnell Tate",
+    "points": 25.1,
+    "pos": "WR",
+    "team": "TEN"
+   },
+   {
+    "name": "Zay Flowers",
+    "points": 25.0,
+    "pos": "WR",
+    "team": "BAL"
+   }
+  ],
+  "points": 252.64,
+  "rules": "the sheet's rules: no tight end at FLEX, no defense facing your own players (the best lineup our builder could have built, not necessarily DraftKings' true optimum)",
+  "salary": 49800,
+  "unknown": 196
+ },
+ "board": {
+  "built_ts": 1795972867,
+  "draft_group_id": 157066,
+  "mins_before_lock": 38,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 198107824,
+ "duplication": {
+  "board_pair_collision": 3.022232296329877e-08,
+  "distinct_lineups": 123902,
+  "entries": 140820,
+  "max_copies": 254,
+  "most_copied": {
+   "copies": 254,
+   "lineup": [
+    "Antonio Williams",
+    "Cam Skattebo",
+    "Chris Rodriguez Jr.",
+    "Ja'Marr Chase",
+    "Jakobi Meyers",
+    "Jayden Daniels",
+    "Justin Jefferson",
+    "Patriots",
+    "T.J. Hockenson"
+   ]
+  },
+  "on_board": [],
+  "pair_collision": 1.5301461756614324e-05,
+  "real_builds_listed": 20,
+  "unique_entries_pct": 82.58
+ },
+ "entries": 140853,
+ "entry_fee": 20.0,
+ "kind": "classic",
+ "lists": {
+  "portfolio": {
+   "best": 183.92,
+   "best_rank": 440,
+   "cashed": 13,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Rhamondre Stevenson",
+      "Bijan Robinson",
+      "Josh Cameron",
+      "Jakobi Meyers",
+      "Jaxon Smith-Njigba",
+      "T.J. Hockenson",
+      "Ollie Gordon II",
+      "Dolphins"
+     ],
+     "points": 183.92,
+     "prize": 100.0,
+     "proj": 131.9,
+     "rank": 440,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Ollie Gordon II",
+      "Tyler Allgeier",
+      "Nico Collins",
+      "Zay Flowers",
+      "Jaxon Smith-Njigba",
+      "Dalton Schultz",
+      "Josh Cameron",
+      "Patriots"
+     ],
+     "points": 170.84,
+     "prize": 60.0,
+     "proj": 127.2,
+     "rank": 1908,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Chris Rodriguez Jr.",
+      "Jonathan Taylor",
+      "Nico Collins",
+      "Zay Flowers",
+      "Garrett Wilson",
+      "Dalton Schultz",
+      "Jakobi Meyers",
+      "Colts"
+     ],
+     "points": 170.44,
+     "prize": 60.0,
+     "proj": 130.9,
+     "rank": 1969,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Kirk Cousins",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Jaxon Smith-Njigba",
+      "Justin Jefferson",
+      "Jakobi Meyers",
+      "T.J. Hockenson",
+      "Josh Cameron",
+      "Patriots"
+     ],
+     "points": 166.24,
+     "prize": 50.0,
+     "proj": 135.8,
+     "rank": 3247,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jonathan Taylor",
+      "Samaje Perine",
+      "Jakobi Meyers",
+      "Jaxon Smith-Njigba",
+      "Chris Olave",
+      "Brenton Strange",
+      "Tyler Allgeier",
+      "Patriots"
+     ],
+     "points": 162.82,
+     "prize": 50.0,
+     "proj": 131.6,
+     "rank": 4314,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jayden Daniels",
+      "Jonathan Taylor",
+      "Ollie Gordon II",
+      "Stefon Diggs",
+      "Jaxon Smith-Njigba",
+      "Jakobi Meyers",
+      "Chig Okonkwo",
+      "Chris Rodriguez Jr.",
+      "Patriots"
+     ],
+     "points": 158.3,
+     "prize": 40.0,
+     "proj": 136.4,
+     "rank": 6429,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Ollie Gordon II",
+      "Chris Rodriguez Jr.",
+      "Nico Collins",
+      "Jaxon Smith-Njigba",
+      "Mike Evans",
+      "Brenton Strange",
+      "Josh Cameron",
+      "Patriots"
+     ],
+     "points": 156.14,
+     "prize": 40.0,
+     "proj": 131.3,
+     "rank": 7759,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Bijan Robinson",
+      "Chris Rodriguez Jr.",
+      "Justin Jefferson",
+      "Nico Collins",
+      "Xavier Hutchinson",
+      "Brenton Strange",
+      "Jakobi Meyers",
+      "Patriots"
+     ],
+     "points": 150.14,
+     "prize": 30.0,
+     "proj": 133.2,
+     "rank": 12571,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Samaje Perine",
+      "Bijan Robinson",
+      "Nico Collins",
+      "Zay Flowers",
+      "Jakobi Meyers",
+      "Dalton Schultz",
+      "Breece Hall",
+      "Jets"
+     ],
+     "points": 146.34,
+     "prize": 30.0,
+     "proj": 126.8,
+     "rank": 16710,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Geno Smith",
+      "Ollie Gordon II",
+      "Bijan Robinson",
+      "Garrett Wilson",
+      "Caleb Douglas",
+      "Jaxon Smith-Njigba",
+      "Brenton Strange",
+      "Jakobi Meyers",
+      "Patriots"
+     ],
+     "points": 146.02,
+     "prize": 30.0,
+     "proj": 133.5,
+     "rank": 17059,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jonathan Taylor",
+      "Tony Pollard",
+      "Jakobi Meyers",
+      "Josh Cameron",
+      "Ja'Marr Chase",
+      "T.J. Hockenson",
+      "Omarion Hampton",
+      "Jets"
+     ],
+     "points": 146.02,
+     "prize": 30.0,
+     "proj": 126.4,
+     "rank": 17059,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "J.J. McCarthy",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Malik Nabers",
+      "Jaxon Smith-Njigba",
+      "Jakobi Meyers",
+      "Isaiah Likely",
+      "Josh Cameron",
+      "Saints"
+     ],
+     "points": 142.62,
+     "prize": 30.0,
+     "proj": 131.8,
+     "rank": 21288,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Tyler Allgeier",
+      "Jordan Mason",
+      "Jakobi Meyers",
+      "Jaxon Smith-Njigba",
+      "Nico Collins",
+      "Brenton Strange",
+      "Cam Skattebo",
+      "Patriots"
+     ],
+     "points": 137.62,
+     "prize": 30.0,
+     "proj": 131.8,
+     "rank": 30491,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jonathan Taylor",
+      "Breece Hall",
+      "Jakobi Meyers",
+      "Josh Cameron",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Nico Collins",
+      "Patriots"
+     ],
+     "points": 136.32,
+     "prize": 0.0,
+     "proj": 129.3,
+     "rank": 32883,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kirk Cousins",
+      "Bijan Robinson",
+      "Chase Brown",
+      "Justin Jefferson",
+      "Drake London",
+      "Jakobi Meyers",
+      "T.J. Hockenson",
+      "Tyler Allgeier",
+      "Colts"
+     ],
+     "points": 130.64,
+     "prize": 0.0,
+     "proj": 126.1,
+     "rank": 43337,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "J.J. McCarthy",
+      "Tyler Allgeier",
+      "Jordan Mason",
+      "Malik Nabers",
+      "Zay Flowers",
+      "Nico Collins",
+      "Isaiah Likely",
+      "Jakobi Meyers",
+      "Patriots"
+     ],
+     "points": 127.62,
+     "prize": 0.0,
+     "proj": 124.4,
+     "rank": 48896,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Joe Burrow",
+      "Breece Hall",
+      "Jordan Mason",
+      "Ja'Marr Chase",
+      "Chris Olave",
+      "Josh Cameron",
+      "Brenton Strange",
+      "Chris Rodriguez Jr.",
+      "Patriots"
+     ],
+     "points": 115.74,
+     "prize": 0.0,
+     "proj": 125.1,
+     "rank": 76832,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence",
+      "Aaron Jones Sr.",
+      "Jonathan Taylor",
+      "Jakobi Meyers",
+      "Mike Evans",
+      "Malik Nabers",
+      "Brenton Strange",
+      "Chase Brown",
+      "Dolphins"
+     ],
+     "points": 114.72,
+     "prize": 0.0,
+     "proj": 122.2,
+     "rank": 79258,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jordan Mason",
+      "Ollie Gordon II",
+      "Jakobi Meyers",
+      "Malik Washington",
+      "Justin Jefferson",
+      "Brenton Strange",
+      "Ja'Marr Chase",
+      "Patriots"
+     ],
+     "points": 104.22,
+     "prize": 0.0,
+     "proj": 125.6,
+     "rank": 100686,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Joe Burrow",
+      "Chase Brown",
+      "Chris Rodriguez Jr.",
+      "Ja'Marr Chase",
+      "Jakobi Meyers",
+      "Josh Cameron",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Patriots"
+     ],
+     "points": 102.84,
+     "prize": 0.0,
+     "proj": 127.5,
+     "rank": 101218,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 146.02,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 580.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 163.42,
+   "best_rank": 4127,
+   "cashed": 14,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jordan Mason",
+      "Rhamondre Stevenson",
+      "Josh Cameron",
+      "Mike Evans",
+      "Jaxon Smith-Njigba",
+      "Brenton Strange",
+      "Nico Collins",
+      "Patriots"
+     ],
+     "points": 163.42,
+     "prize": 50.0,
+     "proj": 127.8,
+     "rank": 4127,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jonathan Taylor",
+      "Bijan Robinson",
+      "Jakobi Meyers",
+      "Josh Cameron",
+      "Malik Nabers",
+      "T.J. Hockenson",
+      "Chris Olave",
+      "Cardinals"
+     ],
+     "points": 162.32,
+     "prize": 50.0,
+     "proj": 129.7,
+     "rank": 4470,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "J.J. McCarthy",
+      "Jonathan Taylor",
+      "Samaje Perine",
+      "Malik Nabers",
+      "Jakobi Meyers",
+      "Jaxon Smith-Njigba",
+      "T.J. Hockenson",
+      "Chris Rodriguez Jr.",
+      "Patriots"
+     ],
+     "points": 161.52,
+     "prize": 50.0,
+     "proj": 134.4,
+     "rank": 4719,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 140.02,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 490.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 181.62,
+   "best_rank": 586,
+   "cashed": 18,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Rhamondre Stevenson",
+      "Chris Rodriguez Jr.",
+      "Jakobi Meyers",
+      "Jaxon Smith-Njigba",
+      "Nico Collins",
+      "Hunter Henry",
+      "Tyler Allgeier",
+      "Patriots"
+     ],
+     "points": 181.62,
+     "prize": 80.0,
+     "proj": 134.3,
+     "rank": 586,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Nico Collins",
+      "Jaxon Smith-Njigba",
+      "Jakobi Meyers",
+      "Dalton Schultz",
+      "Tyler Allgeier",
+      "Colts"
+     ],
+     "points": 179.44,
+     "prize": 80.0,
+     "proj": 133.4,
+     "rank": 771,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Jaxon Smith-Njigba",
+      "Justin Jefferson",
+      "Jakobi Meyers",
+      "Dalton Schultz",
+      "Josh Cameron",
+      "Patriots"
+     ],
+     "points": 176.84,
+     "prize": 80.0,
+     "proj": 136.2,
+     "rank": 992,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 157.68,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 870.0,
+   "scored": 20
+  },
+  "top_top01": {
+   "best": 179.44,
+   "best_rank": 771,
+   "cashed": 17,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Nico Collins",
+      "Jaxon Smith-Njigba",
+      "Jakobi Meyers",
+      "Dalton Schultz",
+      "Tyler Allgeier",
+      "Colts"
+     ],
+     "points": 179.44,
+     "prize": 80.0,
+     "proj": 133.4,
+     "rank": 771,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Nico Collins",
+      "Zay Flowers",
+      "Mike Evans",
+      "Dalton Schultz",
+      "Jakobi Meyers",
+      "Patriots"
+     ],
+     "points": 170.94,
+     "prize": 60.0,
+     "proj": 129.9,
+     "rank": 1892,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Chris Rodriguez Jr.",
+      "Jonathan Taylor",
+      "Nico Collins",
+      "Zay Flowers",
+      "Garrett Wilson",
+      "Dalton Schultz",
+      "Jakobi Meyers",
+      "Colts"
+     ],
+     "points": 170.44,
+     "prize": 60.0,
+     "proj": 130.9,
+     "rank": 1969,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 156.58,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 770.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 179.44,
+   "best_rank": 771,
+   "cashed": 18,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Nico Collins",
+      "Jaxon Smith-Njigba",
+      "Jakobi Meyers",
+      "Dalton Schultz",
+      "Tyler Allgeier",
+      "Colts"
+     ],
+     "points": 179.44,
+     "prize": 80.0,
+     "proj": 133.4,
+     "rank": 771,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Chris Rodriguez Jr.",
+      "Jonathan Taylor",
+      "Jakobi Meyers",
+      "Nico Collins",
+      "Jaxon Smith-Njigba",
+      "Mason Taylor",
+      "Tyler Allgeier",
+      "Patriots"
+     ],
+     "points": 171.72,
+     "prize": 60.0,
+     "proj": 135.0,
+     "rank": 1772,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud",
+      "Jonathan Taylor",
+      "Chris Rodriguez Jr.",
+      "Nico Collins",
+      "Zay Flowers",
+      "Mike Evans",
+      "Dalton Schultz",
+      "Jakobi Meyers",
+      "Patriots"
+     ],
+     "points": 170.94,
+     "prize": 60.0,
+     "proj": 129.9,
+     "rank": 1892,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 152.78,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 780.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 174.34,
+   "best_rank": 1369,
+   "cashed": 14,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Kirk Cousins",
+      "Rhamondre Stevenson",
+      "Chris Rodriguez Jr.",
+      "Jakobi Meyers",
+      "Jaxon Smith-Njigba",
+      "Nico Collins",
+      "T.J. Hockenson",
+      "Aaron Jones Sr.",
+      "Dolphins"
+     ],
+     "points": 174.34,
+     "prize": 60.0,
+     "proj": 128.8,
+     "rank": 1369,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jordan Mason",
+      "Rhamondre Stevenson",
+      "Josh Cameron",
+      "Mike Evans",
+      "Jaxon Smith-Njigba",
+      "Brenton Strange",
+      "Nico Collins",
+      "Patriots"
+     ],
+     "points": 163.42,
+     "prize": 50.0,
+     "proj": 127.8,
+     "rank": 4127,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Jonathan Taylor",
+      "Bijan Robinson",
+      "Jakobi Meyers",
+      "Josh Cameron",
+      "Malik Nabers",
+      "T.J. Hockenson",
+      "Chris Olave",
+      "Cardinals"
+     ],
+     "points": 162.32,
+     "prize": 50.0,
+     "proj": 129.7,
+     "rank": 4470,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 140.02,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 510.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+ "ownership": {
+  "any": {
+   "board_over": [
+    {
+     "field": 19.4,
+     "name": "Jonathan Taylor",
+     "on_board": true,
+     "opt": 19.45,
+     "real": 6.73
+    },
+    {
+     "field": 14.0,
+     "name": "Chris Olave",
+     "on_board": true,
+     "opt": 13.79,
+     "real": 7.33
+    },
+    {
+     "field": 11.6,
+     "name": "Drake London",
+     "on_board": true,
+     "opt": 12.15,
+     "real": 7.58
+    },
+    {
+     "field": 16.3,
+     "name": "Malik Nabers",
+     "on_board": true,
+     "opt": 16.68,
+     "real": 12.44
+    },
+    {
+     "field": 30.1,
+     "name": "Jaxon Smith-Njigba",
+     "on_board": true,
+     "opt": 28.09,
+     "real": 26.75
+    },
+    {
+     "field": 17.3,
+     "name": "Bijan Robinson",
+     "on_board": true,
+     "opt": 15.53,
+     "real": 14.22
+    },
+    {
+     "field": 9.0,
+     "name": "Rhamondre Stevenson",
+     "on_board": true,
+     "opt": 9.37,
+     "real": 6.58
+    },
+    {
+     "field": 11.9,
+     "name": "Brenton Strange",
+     "on_board": true,
+     "opt": 12.54,
+     "real": 9.79
+    },
+    {
+     "field": 24.5,
+     "name": "Nico Collins",
+     "on_board": true,
+     "opt": 25.05,
+     "real": 22.6
+    },
+    {
+     "field": 12.5,
+     "name": "Joe Burrow",
+     "on_board": true,
+     "opt": 11.1,
+     "real": 11.17
+    }
+   ],
+   "board_under": [
+    {
+     "field": 17.3,
+     "name": "Chris Rodriguez Jr.",
+     "on_board": true,
+     "opt": 18.52,
+     "real": 46.82
+    },
+    {
+     "field": 11.7,
+     "name": "Cam Skattebo",
+     "on_board": true,
+     "opt": 11.86,
+     "real": 37.6
+    },
+    {
+     "field": 23.9,
+     "name": "Jakobi Meyers",
+     "on_board": true,
+     "opt": 24.92,
+     "real": 44.77
+    },
+    {
+     "field": 8.9,
+     "name": "Patriots",
+     "on_board": true,
+     "opt": 11.57,
+     "real": 28.34
+    },
+    {
+     "field": 5.9,
+     "name": "Antonio Williams",
+     "on_board": true,
+     "opt": 5.94,
+     "real": 22.98
+    },
+    {
+     "field": 22.1,
+     "name": "Justin Jefferson",
+     "on_board": true,
+     "opt": 22.22,
+     "real": 37.31
+    },
+    {
+     "field": 8.3,
+     "name": "T.J. Hockenson",
+     "on_board": true,
+     "opt": 8.94,
+     "real": 22.4
+    },
+    {
+     "field": 11.9,
+     "name": "Chase Brown",
+     "on_board": true,
+     "opt": 12.3,
+     "real": 25.86
+    },
+    {
+     "field": 11.2,
+     "name": "Breece Hall",
+     "on_board": true,
+     "opt": 12.14,
+     "real": 24.6
+    },
+    {
+     "field": 4.0,
+     "name": "Mike Gesicki",
+     "on_board": true,
+     "opt": 3.95,
+     "real": 14.76
+    }
+   ],
+   "field_mae": 7.62,
+   "opt_mae": 7.37,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 136.64,
+  "first": 217.64,
+  "first_prize": 1000000.0,
+  "median": 118.4,
+  "places_paid": 30413,
+  "top_1pct": 173.54001,
+  "winner": {
+   "lineup": [
+    "Jets",
+    "Rhamondre Stevenson",
+    "C.J. Stroud",
+    "Jonathan Taylor",
+    "Omarion Hampton",
+    "T.J. Hockenson",
+    "Zay Flowers",
+    "Nico Collins",
+    "Josh Cameron"
+   ],
+   "points": 217.64
+  }
+ },
+ "starts_mt": "Sun Nov 29, 11:00 AM MT",
+ "starts_utc": "2026-11-29T18:00:00.0000000Z",
+ "version": 1
+}

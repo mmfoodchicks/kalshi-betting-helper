@@ -1,0 +1,1050 @@
+{
+ "best": {
+  "finish": {
+   "cashed": true,
+   "of": 594530,
+   "prize": 1000000.0,
+   "rank": 1,
+   "top_pct": 0.0
+  },
+  "optimizer_s": 0.4,
+  "players": [
+   {
+    "name": "Chiefs",
+    "points": 10.0,
+    "pos": "DST",
+    "team": "KC"
+   },
+   {
+    "name": "Joe Milton III",
+    "points": 34.74,
+    "pos": "QB",
+    "team": "PHI"
+   },
+   {
+    "name": "Jahmyr Gibbs",
+    "points": 51.2,
+    "pos": "RB",
+    "team": "DET"
+   },
+   {
+    "name": "Javonte Williams",
+    "points": 36.3,
+    "pos": "RB",
+    "team": "DAL"
+   },
+   {
+    "name": "Sam LaPorta",
+    "points": 14.4,
+    "pos": "TE",
+    "team": "DET"
+   },
+   {
+    "name": "Rome Odunze",
+    "points": 26.7,
+    "pos": "WR",
+    "team": "CHI"
+   },
+   {
+    "name": "DeVonta Smith",
+    "points": 46.0,
+    "pos": "WR",
+    "team": "PHI"
+   },
+   {
+    "name": "Makai Lemon",
+    "points": 16.1,
+    "pos": "WR",
+    "team": "PHI"
+   },
+   {
+    "name": "D'Andre Swift",
+    "points": 29.2,
+    "pos": "RB",
+    "team": "CHI"
+   }
+  ],
+  "points": 264.64,
+  "rules": "the sheet's rules: no tight end at FLEX, no defense facing your own players (the best lineup our builder could have built, not necessarily DraftKings' true optimum)",
+  "salary": 48200,
+  "unknown": 5
+ },
+ "board": {
+  "built_ts": 1795638661,
+  "draft_group_id": 156932,
+  "mins_before_lock": 1288,
+  "priced_this_contest": true,
+  "requested_by": "PC request"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 197897298,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 301983,
+  "entries": 593669,
+  "max_copies": 899,
+  "most_copied": {
+   "copies": 899,
+   "lineup": [
+    "Amon-Ra St. Brown",
+    "Caleb Williams",
+    "Chiefs",
+    "Colston Loveland",
+    "Emmett Johnson",
+    "Jahmyr Gibbs",
+    "Kalif Raymond",
+    "Rome Odunze",
+    "Sam LaPorta"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 206,
+    "expected_copies": null,
+    "lineup": [
+     "Caleb Williams",
+     "Cowboys",
+     "DeVonta Smith",
+     "Emmett Johnson",
+     "George Pickens",
+     "Javonte Williams",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Sam LaPorta"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 2.6017127668884757e-05,
+  "real_builds_listed": 20,
+  "unique_entries_pct": 37.38
+ },
+ "entries": 594530,
+ "entry_fee": 5.0,
+ "kind": "classic",
+ "lists": {
+  "portfolio": {
+   "best": 203.54,
+   "best_rank": 23632,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Milton III",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "George Pickens",
+      "Amon-Ra St. Brown",
+      "Rome Odunze",
+      "Dallas Goedert",
+      "DeVonta Smith",
+      "Bears"
+     ],
+     "points": 203.54,
+     "prize": 10.0,
+     "proj": 130.9,
+     "rank": 23632,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Saquon Barkley",
+      "Javonte Williams",
+      "CeeDee Lamb",
+      "DeVonta Smith",
+      "Jameson Williams",
+      "Sam LaPorta",
+      "Rome Odunze",
+      "Lions"
+     ],
+     "points": 192.04,
+     "prize": 7.5,
+     "proj": 131.0,
+     "rank": 48205,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "CeeDee Lamb",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Makai Lemon",
+      "Chiefs"
+     ],
+     "points": 180.54,
+     "prize": 7.5,
+     "proj": 132.0,
+     "rank": 89019,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jared Goff",
+      "Jahmyr Gibbs",
+      "Emmett Johnson",
+      "Rome Odunze",
+      "Kalif Raymond",
+      "Rashee Rice",
+      "Sam LaPorta",
+      "Javonte Williams",
+      "Cowboys"
+     ],
+     "points": 179.92,
+     "prize": 7.5,
+     "proj": 134.6,
+     "rank": 91288,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Jahmyr Gibbs",
+      "Emmett Johnson",
+      "George Pickens",
+      "Ryan Flournoy",
+      "DeVonta Smith",
+      "Dallas Goedert",
+      "Makai Lemon",
+      "Lions"
+     ],
+     "points": 177.04,
+     "prize": 7.5,
+     "proj": 125.5,
+     "rank": 102828,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jared Goff",
+      "Emmett Johnson",
+      "D'Andre Swift",
+      "CeeDee Lamb",
+      "Amon-Ra St. Brown",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Kalif Raymond",
+      "Chiefs"
+     ],
+     "points": 172.72,
+     "prize": 7.5,
+     "proj": 133.9,
+     "rank": 127262,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jared Goff",
+      "Javonte Williams",
+      "D'Andre Swift",
+      "George Pickens",
+      "Amon-Ra St. Brown",
+      "Luther Burden III",
+      "Sam LaPorta",
+      "Makai Lemon",
+      "Cowboys"
+     ],
+     "points": 162.62,
+     "prize": 0.0,
+     "proj": 133.5,
+     "rank": 184389,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "George Pickens",
+      "Jameson Williams",
+      "Luther Burden III",
+      "Sam LaPorta",
+      "Rome Odunze",
+      "Cowboys"
+     ],
+     "points": 161.5,
+     "prize": 0.0,
+     "proj": 134.5,
+     "rank": 190724,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Jahmyr Gibbs",
+      "Emmett Johnson",
+      "George Pickens",
+      "Jameson Williams",
+      "Rome Odunze",
+      "Colston Loveland",
+      "Keon Coleman",
+      "Eagles"
+     ],
+     "points": 161.0,
+     "prize": 0.0,
+     "proj": 129.6,
+     "rank": 193552,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Saquon Barkley",
+      "CeeDee Lamb",
+      "George Pickens",
+      "Kalif Raymond",
+      "Sam LaPorta",
+      "DeVonta Smith",
+      "Lions"
+     ],
+     "points": 151.34,
+     "prize": 0.0,
+     "proj": 128.4,
+     "rank": 257619,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Saquon Barkley",
+      "D'Andre Swift",
+      "Ryan Flournoy",
+      "CeeDee Lamb",
+      "DeVonta Smith",
+      "Sam LaPorta",
+      "Luther Burden III",
+      "Bears"
+     ],
+     "points": 149.74,
+     "prize": 0.0,
+     "proj": 127.1,
+     "rank": 268440,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jared Goff",
+      "Javonte Williams",
+      "D'Andre Swift",
+      "George Pickens",
+      "Amon-Ra St. Brown",
+      "Jameson Williams",
+      "Colston Loveland",
+      "Kalif Raymond",
+      "Bills"
+     ],
+     "points": 146.12,
+     "prize": 0.0,
+     "proj": 129.2,
+     "rank": 292921,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "CeeDee Lamb",
+      "Jameson Williams",
+      "Luther Burden III",
+      "Dallas Goedert",
+      "Kalif Raymond",
+      "Chiefs"
+     ],
+     "points": 146.0,
+     "prize": 0.0,
+     "proj": 130.8,
+     "rank": 293733,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "James Cook III",
+      "Saquon Barkley",
+      "George Pickens",
+      "Amon-Ra St. Brown",
+      "Luther Burden III",
+      "Sam LaPorta",
+      "Rome Odunze",
+      "Eagles"
+     ],
+     "points": 145.4,
+     "prize": 0.0,
+     "proj": 133.3,
+     "rank": 297791,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Saquon Barkley",
+      "D'Andre Swift",
+      "George Pickens",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Dallas Goedert",
+      "Jameson Williams",
+      "Chiefs"
+     ],
+     "points": 144.14,
+     "prize": 0.0,
+     "proj": 127.9,
+     "rank": 306312,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "Ryan Flournoy",
+      "Amon-Ra St. Brown",
+      "Rome Odunze",
+      "Colston Loveland",
+      "Rashee Rice",
+      "Cowboys"
+     ],
+     "points": 142.9,
+     "prize": 0.0,
+     "proj": 130.6,
+     "rank": 314698,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Jahmyr Gibbs",
+      "Saquon Barkley",
+      "Kalif Raymond",
+      "Luther Burden III",
+      "CeeDee Lamb",
+      "Sam LaPorta",
+      "Ryan Flournoy",
+      "Chiefs"
+     ],
+     "points": 140.5,
+     "prize": 0.0,
+     "proj": 131.0,
+     "rank": 330929,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "James Cook III",
+      "Saquon Barkley",
+      "CeeDee Lamb",
+      "George Pickens",
+      "Makai Lemon",
+      "Colston Loveland",
+      "Rome Odunze",
+      "Lions"
+     ],
+     "points": 132.14,
+     "prize": 0.0,
+     "proj": 126.5,
+     "rank": 387466,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "James Cook III",
+      "Emmett Johnson",
+      "CeeDee Lamb",
+      "Ryan Flournoy",
+      "Rome Odunze",
+      "Dallas Goedert",
+      "Rashee Rice",
+      "Lions"
+     ],
+     "points": 128.54,
+     "prize": 0.0,
+     "proj": 124.5,
+     "rank": 411812,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jared Goff",
+      "Emmett Johnson",
+      "Saquon Barkley",
+      "Amon-Ra St. Brown",
+      "Jameson Williams",
+      "Luther Burden III",
+      "Colston Loveland",
+      "Rome Odunze",
+      "Eagles"
+     ],
+     "points": 122.42,
+     "prize": 0.0,
+     "proj": 132.9,
+     "rank": 453201,
+     "tied": null
+    }
+   ],
+   "fees": 100.0,
+   "median": 150.54,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 47.5,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 184.42,
+   "best_rank": 74817,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jared Goff",
+      "Javonte Williams",
+      "D'Andre Swift",
+      "CeeDee Lamb",
+      "Amon-Ra St. Brown",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Kalif Raymond",
+      "Bills"
+     ],
+     "points": 184.42,
+     "prize": 7.5,
+     "proj": 133.4,
+     "rank": 74817,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "James Cook III",
+      "Javonte Williams",
+      "George Pickens",
+      "Jameson Williams",
+      "Luther Burden III",
+      "Sam LaPorta",
+      "Rome Odunze",
+      "Cowboys"
+     ],
+     "points": 164.4,
+     "prize": 0.0,
+     "proj": 133.6,
+     "rank": 174321,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Jahmyr Gibbs",
+      "Saquon Barkley",
+      "George Pickens",
+      "Jameson Williams",
+      "Luther Burden III",
+      "Sam LaPorta",
+      "Rome Odunze",
+      "Eagles"
+     ],
+     "points": 163.5,
+     "prize": 0.0,
+     "proj": 134.4,
+     "rank": 179412,
+     "tied": null
+    }
+   ],
+   "fees": 100.0,
+   "median": 146.0,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 7.5,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 193.5,
+   "best_rank": 45085,
+   "cashed": 5,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "Luther Burden III",
+      "Rome Odunze",
+      "George Pickens",
+      "Sam LaPorta",
+      "DeVonta Smith",
+      "Cowboys"
+     ],
+     "points": 193.5,
+     "prize": 7.5,
+     "proj": 135.4,
+     "rank": 45085,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "CeeDee Lamb",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Makai Lemon",
+      "Chiefs"
+     ],
+     "points": 180.54,
+     "prize": 7.5,
+     "proj": 132.0,
+     "rank": 89019,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "Rome Odunze",
+      "CeeDee Lamb",
+      "George Pickens",
+      "Sam LaPorta",
+      "Makai Lemon",
+      "Bears"
+     ],
+     "points": 178.5,
+     "prize": 7.5,
+     "proj": 131.9,
+     "rank": 96486,
+     "tied": null
+    }
+   ],
+   "fees": 100.0,
+   "median": 162.98,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 37.5,
+   "scored": 20
+  },
+  "top_top01": {
+   "best": 176.5,
+   "best_rank": 105882,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "Amon-Ra St. Brown",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Makai Lemon",
+      "Cowboys"
+     ],
+     "points": 176.5,
+     "prize": 7.5,
+     "proj": 134.6,
+     "rank": 105882,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jared Goff",
+      "Emmett Johnson",
+      "D'Andre Swift",
+      "CeeDee Lamb",
+      "Amon-Ra St. Brown",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Kalif Raymond",
+      "Chiefs"
+     ],
+     "points": 172.72,
+     "prize": 7.5,
+     "proj": 133.9,
+     "rank": 127262,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jared Goff",
+      "Javonte Williams",
+      "D'Andre Swift",
+      "Amon-Ra St. Brown",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Rashee Rice",
+      "Cowboys"
+     ],
+     "points": 165.42,
+     "prize": 0.0,
+     "proj": 134.5,
+     "rank": 168552,
+     "tied": null
+    }
+   ],
+   "fees": 100.0,
+   "median": 159.21,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 15.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 193.5,
+   "best_rank": 45085,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "Luther Burden III",
+      "Rome Odunze",
+      "George Pickens",
+      "Sam LaPorta",
+      "DeVonta Smith",
+      "Cowboys"
+     ],
+     "points": 193.5,
+     "prize": 7.5,
+     "proj": 135.4,
+     "rank": 45085,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "Amon-Ra St. Brown",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Makai Lemon",
+      "Cowboys"
+     ],
+     "points": 176.5,
+     "prize": 7.5,
+     "proj": 134.6,
+     "rank": 105882,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "CeeDee Lamb",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Makai Lemon",
+      "Cowboys"
+     ],
+     "points": 175.3,
+     "prize": 7.5,
+     "proj": 134.6,
+     "rank": 112670,
+     "tied": null
+    }
+   ],
+   "fees": 100.0,
+   "median": 160.3,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 22.5,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 184.42,
+   "best_rank": 74817,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jared Goff",
+      "Javonte Williams",
+      "D'Andre Swift",
+      "CeeDee Lamb",
+      "Amon-Ra St. Brown",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Kalif Raymond",
+      "Bills"
+     ],
+     "points": 184.42,
+     "prize": 7.5,
+     "proj": 133.4,
+     "rank": 74817,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "James Cook III",
+      "Javonte Williams",
+      "George Pickens",
+      "Jameson Williams",
+      "Luther Burden III",
+      "Sam LaPorta",
+      "Rome Odunze",
+      "Cowboys"
+     ],
+     "points": 164.4,
+     "prize": 0.0,
+     "proj": 133.6,
+     "rank": 174321,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Jahmyr Gibbs",
+      "Saquon Barkley",
+      "George Pickens",
+      "Jameson Williams",
+      "Luther Burden III",
+      "Sam LaPorta",
+      "Rome Odunze",
+      "Eagles"
+     ],
+     "points": 163.5,
+     "prize": 0.0,
+     "proj": 134.4,
+     "rank": 179412,
+     "tied": null
+    }
+   ],
+   "fees": 100.0,
+   "median": 146.0,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 7.5,
+   "scored": 20
+  }
+ },
+ "name": "NFL $2.5M Thanksgiving Millionaire [$1M to 1st] (Thu)",
+ "ownership": {
+  "any": {
+   "board_over": [
+    {
+     "field": 27.2,
+     "name": "D'Andre Swift",
+     "on_board": true,
+     "opt": 28.21,
+     "real": 18.55
+    },
+    {
+     "field": 19.9,
+     "name": "Rashee Rice",
+     "on_board": true,
+     "opt": 19.89,
+     "real": 13.25
+    },
+    {
+     "field": 27.0,
+     "name": "James Cook III",
+     "on_board": true,
+     "opt": 27.47,
+     "real": 20.88
+    },
+    {
+     "field": 41.7,
+     "name": "CeeDee Lamb",
+     "on_board": true,
+     "opt": 42.3,
+     "real": 35.74
+    },
+    {
+     "field": 36.7,
+     "name": "Javonte Williams",
+     "on_board": true,
+     "opt": 37.8,
+     "real": 31.66
+    },
+    {
+     "field": 19.1,
+     "name": "Eagles",
+     "on_board": true,
+     "opt": 14.99,
+     "real": 14.27
+    },
+    {
+     "field": 24.7,
+     "name": "Dak Prescott",
+     "on_board": true,
+     "opt": 25.41,
+     "real": 20.03
+    },
+    {
+     "field": 15.0,
+     "name": "Bears",
+     "on_board": true,
+     "opt": 16.36,
+     "real": 11.14
+    },
+    {
+     "field": 21.0,
+     "name": "Lions",
+     "on_board": true,
+     "opt": 20.34,
+     "real": 17.43
+    },
+    {
+     "field": 25.1,
+     "name": "Jameson Williams",
+     "on_board": true,
+     "opt": 25.93,
+     "real": 21.94
+    }
+   ],
+   "board_under": [
+    {
+     "field": 18.8,
+     "name": "Colston Loveland",
+     "on_board": true,
+     "opt": 19.62,
+     "real": 40.4
+    },
+    {
+     "field": 40.5,
+     "name": "Emmett Johnson",
+     "on_board": true,
+     "opt": 42.67,
+     "real": 53.4
+    },
+    {
+     "field": 35.3,
+     "name": "Jahmyr Gibbs",
+     "on_board": true,
+     "opt": 33.34,
+     "real": 47.06
+    },
+    {
+     "field": 11.0,
+     "name": "Travis Kelce",
+     "on_board": true,
+     "opt": 10.76,
+     "real": 21.69
+    },
+    {
+     "field": 15.7,
+     "name": "Chiefs",
+     "on_board": true,
+     "opt": 15.85,
+     "real": 25.88
+    },
+    {
+     "field": 4.3,
+     "name": "Darius Cooper",
+     "on_board": true,
+     "opt": 3.79,
+     "real": 13.74
+    },
+    {
+     "field": 26.5,
+     "name": "Saquon Barkley",
+     "on_board": true,
+     "opt": 28.0,
+     "real": 34.28
+    },
+    {
+     "field": 33.2,
+     "name": "George Pickens",
+     "on_board": true,
+     "opt": 34.29,
+     "real": 39.95
+    },
+    {
+     "field": 22.4,
+     "name": "Sam LaPorta",
+     "on_board": true,
+     "opt": 23.93,
+     "real": 28.26
+    },
+    {
+     "field": 6.9,
+     "name": "Josh Downs",
+     "on_board": true,
+     "opt": 6.4,
+     "real": 12.52
+    }
+   ],
+   "field_mae": 4.86,
+   "opt_mae": 4.81,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 172.59999,
+  "first": 262.53998,
+  "first_prize": 1000000.0,
+  "median": 146.44,
+  "places_paid": 123800,
+  "top_1pct": 219.54,
+  "winner": {
+   "lineup": [
+    "Chiefs",
+    "Javonte Williams",
+    "Joe Milton III",
+    "Jahmyr Gibbs",
+    "D'Andre Swift",
+    "Sam LaPorta",
+    "DeVonta Smith",
+    "Jameson Williams",
+    "Rome Odunze"
+   ],
+   "points": 262.53998
+  }
+ },
+ "starts_mt": "Thu Nov 26, 11:00 AM MT",
+ "starts_utc": "2026-11-26T18:00:00.0000000Z",
+ "version": 1
+}

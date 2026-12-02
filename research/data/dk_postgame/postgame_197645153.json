@@ -1,0 +1,991 @@
+{
+ "best": {
+  "finish": {
+   "cashed": true,
+   "of": 147058,
+   "prize": 1000000.0,
+   "rank": 1,
+   "top_pct": 0.001
+  },
+  "optimizer_s": 0.6,
+  "players": [
+   {
+    "name": "Vikings",
+    "points": 18.0,
+    "pos": "DST",
+    "team": "MIN"
+   },
+   {
+    "name": "Patrick Mahomes",
+    "points": 38.42,
+    "pos": "QB",
+    "team": "KC"
+   },
+   {
+    "name": "Emmett Johnson",
+    "points": 38.1,
+    "pos": "RB",
+    "team": "KC"
+   },
+   {
+    "name": "George Pickens",
+    "points": 46.5,
+    "pos": "WR",
+    "team": "DAL"
+   },
+   {
+    "name": "Parker Washington",
+    "points": 31.2,
+    "pos": "WR",
+    "team": "JAX"
+   },
+   {
+    "name": "Deebo Samuel Sr.",
+    "points": 25.9,
+    "pos": "WR",
+    "team": "SF"
+   },
+   {
+    "name": "Christian McCaffrey",
+    "points": 49.3,
+    "pos": "RB",
+    "team": "SF"
+   },
+   {
+    "name": "Gavin Bartholomew",
+    "points": 12.6,
+    "pos": "TE",
+    "team": "MIN"
+   },
+   {
+    "name": "Chuba Hubbard",
+    "points": 34.2,
+    "pos": "RB",
+    "team": "CAR"
+   }
+  ],
+  "points": 294.22,
+  "rules": "the sheet's rules: no tight end at FLEX, no defense facing your own players (the best lineup our builder could have built, not necessarily DraftKings' true optimum)",
+  "salary": 49700,
+  "unknown": 59
+ },
+ "board": {
+  "built_ts": 1794763673,
+  "draft_group_id": 156416,
+  "mins_before_lock": 32,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 197645153,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 136658,
+  "entries": 146985,
+  "max_copies": 144,
+  "on_board": [],
+  "pair_collision": 4.792902962122342e-06,
+  "real_builds_listed": 0,
+  "unique_entries_pct": 89.26
+ },
+ "entries": 147058,
+ "entry_fee": 20.0,
+ "kind": "classic",
+ "lists": {
+  "portfolio": {
+   "best": 182.68,
+   "best_rank": 31676,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Chuba Hubbard",
+      "Kyren Williams",
+      "Parker Washington",
+      "Jakobi Meyers",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Vikings"
+     ],
+     "points": 182.68,
+     "prize": 30.0,
+     "proj": 137.4,
+     "rank": 31676,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Christian McCaffrey",
+      "Kyren Williams",
+      "George Pickens",
+      "CeeDee Lamb",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Chimere Dike",
+      "Browns"
+     ],
+     "points": 180.52,
+     "prize": 0.0,
+     "proj": 128.3,
+     "rank": 34595,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "Blake Corum",
+      "Emmett Johnson",
+      "DJ Moore",
+      "Garrett Wilson",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Chuba Hubbard",
+      "Titans"
+     ],
+     "points": 176.34,
+     "prize": 0.0,
+     "proj": 130.4,
+     "rank": 40243,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Jordan Mason",
+      "Emmett Johnson",
+      "CeeDee Lamb",
+      "George Pickens",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Wan'Dale Robinson",
+      "Saints"
+     ],
+     "points": 175.92,
+     "prize": 0.0,
+     "proj": 129.0,
+     "rank": 40811,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence",
+      "Bijan Robinson",
+      "Jonathan Taylor",
+      "Parker Washington",
+      "Elic Ayomanor",
+      "Justin Jefferson",
+      "Brenton Strange",
+      "Emmett Johnson",
+      "Raiders"
+     ],
+     "points": 175.28,
+     "prize": 0.0,
+     "proj": 130.6,
+     "rank": 41676,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes",
+      "Emmett Johnson",
+      "Bijan Robinson",
+      "Rashee Rice",
+      "Drake London",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Blake Corum",
+      "Jets"
+     ],
+     "points": 174.02,
+     "prize": 0.0,
+     "proj": 133.7,
+     "rank": 43378,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy",
+      "Jonathan Taylor",
+      "Emmett Johnson",
+      "CeeDee Lamb",
+      "Justin Jefferson",
+      "Laquon Treadwell",
+      "George Kittle",
+      "Elic Ayomanor",
+      "Cardinals"
+     ],
+     "points": 162.36,
+     "prize": 0.0,
+     "proj": 129.8,
+     "rank": 62097,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence",
+      "Chuba Hubbard",
+      "Blake Corum",
+      "CeeDee Lamb",
+      "Parker Washington",
+      "Jakobi Meyers",
+      "Tyler Warren",
+      "Wan'Dale Robinson",
+      "Packers"
+     ],
+     "points": 157.08,
+     "prize": 0.0,
+     "proj": 131.1,
+     "rank": 71546,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Bijan Robinson",
+      "Emmett Johnson",
+      "CeeDee Lamb",
+      "Justin Jefferson",
+      "Jakobi Meyers",
+      "Tyler Warren",
+      "Laquon Treadwell",
+      "Texans"
+     ],
+     "points": 157.02,
+     "prize": 0.0,
+     "proj": 133.6,
+     "rank": 71654,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes",
+      "Bijan Robinson",
+      "Kyren Williams",
+      "Justin Jefferson",
+      "Drake London",
+      "Laquon Treadwell",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Packers"
+     ],
+     "points": 156.12,
+     "prize": 0.0,
+     "proj": 136.8,
+     "rank": 73264,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Shough",
+      "Christian McCaffrey",
+      "Emmett Johnson",
+      "Chris Olave",
+      "Justin Jefferson",
+      "Drake London",
+      "Tyler Warren",
+      "Caleb Douglas",
+      "Titans"
+     ],
+     "points": 153.18,
+     "prize": 0.0,
+     "proj": 131.5,
+     "rank": 78525,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Michael Penix Jr.",
+      "Kyren Williams",
+      "Chuba Hubbard",
+      "Drake London",
+      "CeeDee Lamb",
+      "Wan'Dale Robinson",
+      "Kyle Pitts Sr.",
+      "Emmett Johnson",
+      "Raiders"
+     ],
+     "points": 149.94,
+     "prize": 0.0,
+     "proj": 132.6,
+     "rank": 84324,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Shough",
+      "Bijan Robinson",
+      "Chuba Hubbard",
+      "Chris Olave",
+      "Justin Jefferson",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Packers"
+     ],
+     "points": 142.18,
+     "prize": 0.0,
+     "proj": 135.5,
+     "rank": 98210,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Drew Lock",
+      "Bijan Robinson",
+      "Emmett Johnson",
+      "Jaxon Smith-Njigba",
+      "Justin Jefferson",
+      "Jakobi Meyers",
+      "Tyler Warren",
+      "Wan'Dale Robinson",
+      "Packers"
+     ],
+     "points": 140.7,
+     "prize": 0.0,
+     "proj": 136.9,
+     "rank": 100160,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "Bijan Robinson",
+      "Kyren Williams",
+      "Justin Jefferson",
+      "DJ Moore",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Browns"
+     ],
+     "points": 136.94,
+     "prize": 0.0,
+     "proj": 135.8,
+     "rank": 101413,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jordan Love",
+      "Emmett Johnson",
+      "Ollie Gordon II",
+      "Christian Watson",
+      "Matthew Golden",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Jakobi Meyers",
+      "Dolphins"
+     ],
+     "points": 121.3,
+     "prize": 0.0,
+     "proj": 125.2,
+     "rank": 106626,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Shough",
+      "Blake Corum",
+      "Chuba Hubbard",
+      "Chris Olave",
+      "Jalen Coker",
+      "CeeDee Lamb",
+      "Tyler Warren",
+      "Elic Ayomanor",
+      "Packers"
+     ],
+     "points": 115.88,
+     "prize": 0.0,
+     "proj": 128.1,
+     "rank": 108433,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "C.J. Stroud",
+      "Bijan Robinson",
+      "Kyren Williams",
+      "Nico Collins",
+      "Tank Dell",
+      "KC Concepcion Jr.",
+      "Tyler Warren",
+      "Justin Jefferson",
+      "Titans"
+     ],
+     "points": 103.34,
+     "prize": 0.0,
+     "proj": 125.9,
+     "rank": 112613,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Daniel Jones",
+      "James Cook III",
+      "Kyren Williams",
+      "Ashton Dulin",
+      "Caleb Douglas",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Jaxon Smith-Njigba",
+      "Falcons"
+     ],
+     "points": 101.12,
+     "prize": 0.0,
+     "proj": 126.6,
+     "rank": 113353,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bryce Young",
+      "Chuba Hubbard",
+      "Kyren Williams",
+      "Tetairoa McMillan",
+      "Chris Olave",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Chimere Dike",
+      "Titans"
+     ],
+     "points": 81.9,
+     "prize": 0.0,
+     "proj": 130.6,
+     "rank": 119759,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 154.65,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 30.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 215.32,
+   "best_rank": 4777,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Blake Corum",
+      "CeeDee Lamb",
+      "George Pickens",
+      "Justin Jefferson",
+      "George Kittle",
+      "Laquon Treadwell",
+      "Raiders"
+     ],
+     "points": 215.32,
+     "prize": 50.0,
+     "proj": 126.1,
+     "rank": 4777,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Tony Pollard",
+      "George Pickens",
+      "CeeDee Lamb",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Jakobi Meyers",
+      "Raiders"
+     ],
+     "points": 199.32,
+     "prize": 30.0,
+     "proj": 130.3,
+     "rank": 13443,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Emmett Johnson",
+      "James Cook III",
+      "Parker Washington",
+      "Elic Ayomanor",
+      "CeeDee Lamb",
+      "Brenton Strange",
+      "Justin Jefferson",
+      "Cardinals"
+     ],
+     "points": 186.18,
+     "prize": 30.0,
+     "proj": 130.6,
+     "rank": 26946,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 158.41,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 140.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 209.12,
+   "best_rank": 7431,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Bijan Robinson",
+      "Chuba Hubbard",
+      "George Pickens",
+      "Justin Jefferson",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Packers"
+     ],
+     "points": 209.12,
+     "prize": 40.0,
+     "proj": 133.8,
+     "rank": 7431,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Bijan Robinson",
+      "Chuba Hubbard",
+      "Justin Jefferson",
+      "Parker Washington",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Packers"
+     ],
+     "points": 186.18,
+     "prize": 30.0,
+     "proj": 136.9,
+     "rank": 26946,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Shough",
+      "Christian McCaffrey",
+      "Kyren Williams",
+      "Chris Olave",
+      "Justin Jefferson",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Vikings"
+     ],
+     "points": 158.78,
+     "prize": 0.0,
+     "proj": 135.1,
+     "rank": 68504,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 146.65,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 70.0,
+   "scored": 20
+  },
+  "top_top01": {
+   "best": 186.18,
+   "best_rank": 26946,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Bijan Robinson",
+      "Chuba Hubbard",
+      "Justin Jefferson",
+      "Parker Washington",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Packers"
+     ],
+     "points": 186.18,
+     "prize": 30.0,
+     "proj": 136.9,
+     "rank": 26946,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Chuba Hubbard",
+      "Kyren Williams",
+      "Parker Washington",
+      "Jakobi Meyers",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Vikings"
+     ],
+     "points": 182.68,
+     "prize": 30.0,
+     "proj": 137.4,
+     "rank": 31676,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes",
+      "Emmett Johnson",
+      "Bijan Robinson",
+      "Rashee Rice",
+      "Drake London",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Blake Corum",
+      "Jets"
+     ],
+     "points": 174.02,
+     "prize": 0.0,
+     "proj": 133.7,
+     "rank": 43378,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 146.0,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 60.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 186.18,
+   "best_rank": 26946,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Bijan Robinson",
+      "Chuba Hubbard",
+      "Justin Jefferson",
+      "Parker Washington",
+      "Laquon Treadwell",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Packers"
+     ],
+     "points": 186.18,
+     "prize": 30.0,
+     "proj": 136.9,
+     "rank": 26946,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Chuba Hubbard",
+      "Kyren Williams",
+      "Parker Washington",
+      "Jakobi Meyers",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Emmett Johnson",
+      "Vikings"
+     ],
+     "points": 182.68,
+     "prize": 30.0,
+     "proj": 137.4,
+     "rank": 31676,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence",
+      "Emmett Johnson",
+      "Kyren Williams",
+      "Parker Washington",
+      "Elic Ayomanor",
+      "CeeDee Lamb",
+      "Tyler Warren",
+      "Justin Jefferson",
+      "Jets"
+     ],
+     "points": 161.18,
+     "prize": 0.0,
+     "proj": 134.5,
+     "rank": 64209,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 146.0,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 60.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 215.32,
+   "best_rank": 4777,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Blake Corum",
+      "CeeDee Lamb",
+      "George Pickens",
+      "Justin Jefferson",
+      "George Kittle",
+      "Laquon Treadwell",
+      "Raiders"
+     ],
+     "points": 215.32,
+     "prize": 50.0,
+     "proj": 126.1,
+     "rank": 4777,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Tony Pollard",
+      "George Pickens",
+      "CeeDee Lamb",
+      "Justin Jefferson",
+      "Tyler Warren",
+      "Jakobi Meyers",
+      "Raiders"
+     ],
+     "points": 199.32,
+     "prize": 30.0,
+     "proj": 130.3,
+     "rank": 13443,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Emmett Johnson",
+      "James Cook III",
+      "Parker Washington",
+      "Elic Ayomanor",
+      "CeeDee Lamb",
+      "Brenton Strange",
+      "Justin Jefferson",
+      "Cardinals"
+     ],
+     "points": 186.18,
+     "prize": 30.0,
+     "proj": 130.6,
+     "rank": 26946,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 157.05,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 110.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+ "ownership": {
+  "any": {
+   "board_over": [
+    {
+     "field": 14.2,
+     "name": "Drake London",
+     "on_board": true,
+     "opt": 14.04,
+     "real": 7.74
+    },
+    {
+     "field": 20.9,
+     "name": "Bijan Robinson",
+     "on_board": true,
+     "opt": 20.29,
+     "real": 15.22
+    },
+    {
+     "field": 21.4,
+     "name": "CeeDee Lamb",
+     "on_board": true,
+     "opt": 20.71,
+     "real": 16.99
+    },
+    {
+     "field": 12.1,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 10.82,
+     "real": 9.76
+    },
+    {
+     "field": 10.2,
+     "name": "Matthew Golden",
+     "on_board": true,
+     "opt": 10.88,
+     "real": 8.4
+    },
+    {
+     "field": 11.0,
+     "name": "George Pickens",
+     "on_board": true,
+     "opt": 11.55,
+     "real": 10.4
+    }
+   ],
+   "board_under": [
+    {
+     "field": 17.1,
+     "name": "Emmett Johnson",
+     "on_board": true,
+     "opt": 16.36,
+     "real": 64.81
+    },
+    {
+     "field": 15.4,
+     "name": "Christian McCaffrey",
+     "on_board": true,
+     "opt": 13.36,
+     "real": 30.85
+    },
+    {
+     "field": 4.7,
+     "name": "Tank Dell",
+     "on_board": true,
+     "opt": 4.68,
+     "real": 17.35
+    },
+    {
+     "field": 11.7,
+     "name": "James Cook III",
+     "on_board": true,
+     "opt": 11.48,
+     "real": 23.76
+    },
+    {
+     "field": 29.9,
+     "name": "Justin Jefferson",
+     "on_board": true,
+     "opt": 28.79,
+     "real": 40.97
+    },
+    {
+     "field": 14.5,
+     "name": "Chris Olave",
+     "on_board": true,
+     "opt": 15.15,
+     "real": 24.67
+    },
+    {
+     "field": 2.9,
+     "name": "Rams",
+     "on_board": true,
+     "opt": 3.83,
+     "real": 12.73
+    },
+    {
+     "field": 3.5,
+     "name": "Colby Parkinson",
+     "on_board": true,
+     "opt": 3.86,
+     "real": 13.32
+    },
+    {
+     "field": 13.8,
+     "name": "Parker Washington",
+     "on_board": true,
+     "opt": 14.22,
+     "real": 22.57
+    },
+    {
+     "field": 4.5,
+     "name": "Seahawks",
+     "on_board": true,
+     "opt": 5.8,
+     "real": 13.06
+    }
+   ],
+   "field_mae": 6.39,
+   "opt_mae": 6.31,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "Sleeper's box scores scored by DraftKings' rules (no export at hand; a figure can differ from DraftKings')",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 182.37999,
+  "first": 270.26,
+  "first_prize": 1000000.0,
+  "median": 155.84,
+  "places_paid": 30413,
+  "top_1pct": 230.02,
+  "winner": {
+   "lineup": [
+    "Seahawks",
+    "Christian McCaffrey",
+    "Brock Purdy",
+    "Chuba Hubbard",
+    "Emmett Johnson",
+    "Gavin Bartholomew",
+    "George Pickens",
+    "Deebo Samuel Sr.",
+    "Jordyn Tyson"
+   ],
+   "points": 270.26
+  }
+ },
+ "starts_mt": "Sun Nov 15, 11:00 AM MT",
+ "starts_utc": "2026-11-15T18:00:00.0000000Z",
+ "version": 1
+}

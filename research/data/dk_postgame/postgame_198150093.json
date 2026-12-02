@@ -1,0 +1,1245 @@
+{
+ "best": {
+  "captain": {
+   "name": "Blake Corum",
+   "points": 47.25,
+   "team": "LAR"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 47058,
+   "prize": 175000.0,
+   "rank": 1,
+   "tied": {
+    "from": 1,
+    "to_at_least": 2
+   },
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "Brandon McManus",
+    "points": 17.0,
+    "team": "LAR"
+   },
+   {
+    "name": "Kyren Williams",
+    "points": 16.5,
+    "team": "LAR"
+   },
+   {
+    "name": "Christian Watson",
+    "points": 16.5,
+    "team": "GB"
+   },
+   {
+    "name": "Rams",
+    "points": 11.0,
+    "team": "LAR"
+   },
+   {
+    "name": "Konata Mumpfield",
+    "points": 10.9,
+    "team": "LAR"
+   }
+  ],
+  "points": 119.15,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 43800,
+  "unknown": 17
+ },
+ "board": {
+  "built_ts": 1795648250,
+  "draft_group_id": 157072,
+  "mins_before_lock": 109,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 198150093,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 10932,
+  "entries": 46864,
+  "max_copies": 296,
+  "on_board": [],
+  "pair_collision": 0.00057016257707438,
+  "real_builds_listed": 0,
+  "served_field": {
+   "geomean_expected_over_real": 0.083,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 296,
+     "expected_copies": 71.21,
+     "field_rank": 5,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "CJ Daniels",
+      "Christian Watson",
+      "Jordan Love",
+      "Matthew Golden"
+     ]
+    },
+    {
+     "copies": 274,
+     "expected_copies": 40.17,
+     "field_rank": 21,
+     "lineup": [
+      "CJ Daniels (CPT)",
+      "Blake Corum",
+      "Christian Watson",
+      "Jordan Love",
+      "Kyren Williams",
+      "Matthew Golden"
+     ]
+    },
+    {
+     "copies": 153,
+     "expected_copies": 0.23,
+     "field_rank": 25150,
+     "lineup": [
+      "Tyler Higbee (CPT)",
+      "Christian Watson",
+      "Konata Mumpfield",
+      "Matthew Golden",
+      "Matthew Stafford",
+      "Tutu Atwell"
+     ]
+    },
+    {
+     "copies": 148,
+     "expected_copies": 16.82,
+     "field_rank": 217,
+     "lineup": [
+      "Jordan Love (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "CJ Daniels",
+      "Christian Watson",
+      "Matthew Golden"
+     ]
+    },
+    {
+     "copies": 145,
+     "expected_copies": 31.22,
+     "field_rank": 43,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Blake Corum",
+      "CJ Daniels",
+      "Jordan Love",
+      "Matthew Golden",
+      "Tucker Kraft"
+     ]
+    },
+    {
+     "copies": 144,
+     "expected_copies": 8.27,
+     "field_rank": 823,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Blake Corum",
+      "Christian Watson",
+      "Jordan Love",
+      "Packers",
+      "Savion Williams"
+     ]
+    },
+    {
+     "copies": 135,
+     "expected_copies": 15.0,
+     "field_rank": 298,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Jordan Love",
+      "Kyren Williams",
+      "Matthew Golden",
+      "Trey Smack"
+     ]
+    },
+    {
+     "copies": 134,
+     "expected_copies": 3.97,
+     "field_rank": 2380,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Christian Watson",
+      "Davis Allen",
+      "Jordan Love",
+      "Konata Mumpfield",
+      "Matthew Golden"
+     ]
+    },
+    {
+     "copies": 126,
+     "expected_copies": 12.49,
+     "field_rank": 421,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Blake Corum",
+      "CJ Daniels",
+      "Christian Watson",
+      "Jordan Love",
+      "Trey Smack"
+     ]
+    },
+    {
+     "copies": 125,
+     "expected_copies": 14.66,
+     "field_rank": 310,
+     "lineup": [
+      "CJ Daniels (CPT)",
+      "Blake Corum",
+      "Jordan Love",
+      "Kyren Williams",
+      "Matthew Golden",
+      "Matthew Stafford"
+     ]
+    },
+    {
+     "copies": 125,
+     "expected_copies": 26.6,
+     "field_rank": 71,
+     "lineup": [
+      "Jordan Love (CPT)",
+      "CJ Daniels",
+      "Christian Watson",
+      "Kyren Williams",
+      "Matthew Golden",
+      "Savion Williams"
+     ]
+    },
+    {
+     "copies": 122,
+     "expected_copies": 41.1,
+     "field_rank": 20,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "Jordan Love",
+      "Matthew Golden",
+      "Rams"
+     ]
+    },
+    {
+     "copies": 119,
+     "expected_copies": 16.44,
+     "field_rank": 227,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Blake Corum",
+      "CJ Daniels",
+      "Jordan Love",
+      "Kyren Williams",
+      "Tyler Higbee"
+     ]
+    },
+    {
+     "copies": 119,
+     "expected_copies": 11.4,
+     "field_rank": 487,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Blake Corum",
+      "Konata Mumpfield",
+      "Matthew Golden",
+      "Matthew Stafford",
+      "Rams"
+     ]
+    },
+    {
+     "copies": 118,
+     "expected_copies": 13.08,
+     "field_rank": 397,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "CJ Daniels",
+      "Christian Watson",
+      "Jordan Love"
+     ]
+    },
+    {
+     "copies": 118,
+     "expected_copies": 3.02,
+     "field_rank": 3220,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "Jordan Love",
+      "Konata Mumpfield",
+      "Tucker Kraft"
+     ]
+    },
+    {
+     "copies": 110,
+     "expected_copies": 4.88,
+     "field_rank": 1751,
+     "lineup": [
+      "CJ Daniels (CPT)",
+      "Christian Watson",
+      "Jordan Love",
+      "Matthew Golden",
+      "Matthew Stafford",
+      "Tyler Higbee"
+     ]
+    },
+    {
+     "copies": 108,
+     "expected_copies": 50.5,
+     "field_rank": 15,
+     "lineup": [
+      "Jordan Love (CPT)",
+      "CJ Daniels",
+      "Christian Watson",
+      "Kyren Williams",
+      "Matthew Golden",
+      "Packers"
+     ]
+    },
+    {
+     "copies": 107,
+     "expected_copies": 3.02,
+     "field_rank": 3249,
+     "lineup": [
+      "Konata Mumpfield (CPT)",
+      "Blake Corum",
+      "Jordan Love",
+      "Matthew Golden",
+      "Matthew Stafford",
+      "Rams"
+     ]
+    },
+    {
+     "copies": 104,
+     "expected_copies": 5.0,
+     "field_rank": 1708,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "CJ Daniels",
+      "Christian Watson",
+      "Jordan Love",
+      "Konata Mumpfield",
+      "Matthew Golden"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 11.56
+ },
+ "entries": 47058,
+ "entry_fee": 25.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 112.75,
+   "best_rank": 214,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Kyren Williams",
+      "Konata Mumpfield"
+     ],
+     "points": 112.75,
+     "prize": 150.0,
+     "proj": 78.4,
+     "rank": 214,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Matthew Golden"
+     ],
+     "points": 101.25,
+     "prize": 50.0,
+     "proj": 78.9,
+     "rank": 2000,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Matthew Golden",
+      "Blake Corum"
+     ],
+     "points": 93.75,
+     "prize": 40.0,
+     "proj": 80.0,
+     "rank": 5547,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Trey Smack",
+      "Jordan Love",
+      "Matthew Golden",
+      "Kyren Williams",
+      "Colby Parkinson"
+     ],
+     "points": 91.17,
+     "prize": 40.0,
+     "proj": 80.4,
+     "rank": 7114,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Blake Corum",
+      "Colby Parkinson"
+     ],
+     "points": 90.25,
+     "prize": 40.0,
+     "proj": 80.5,
+     "rank": 7673,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Jordan Love",
+      "Matthew Golden",
+      "Tucker Kraft",
+      "Tyler Higbee"
+     ],
+     "points": 86.57,
+     "prize": 40.0,
+     "proj": 76.4,
+     "rank": 9909,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Tyler Higbee",
+      "Konata Mumpfield"
+     ],
+     "points": 76.15,
+     "prize": 0.0,
+     "proj": 77.1,
+     "rank": 19518,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Jordan Love",
+      "Christian Watson",
+      "Matthew Golden",
+      "CJ Daniels"
+     ],
+     "points": 73.77,
+     "prize": 0.0,
+     "proj": 83.9,
+     "rank": 20665,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Jordan Love",
+      "Matthew Stafford",
+      "Blake Corum",
+      "Colby Parkinson",
+      "CJ Daniels"
+     ],
+     "points": 73.37,
+     "prize": 0.0,
+     "proj": 78.8,
+     "rank": 20809,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford (CPT)",
+      "Trey Smack",
+      "Kyren Williams",
+      "Blake Corum",
+      "Tucker Kraft",
+      "Tyler Higbee"
+     ],
+     "points": 71.7,
+     "prize": 0.0,
+     "proj": 74.6,
+     "rank": 21406,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Trey Smack",
+      "Packers",
+      "Jordan Love",
+      "Kyren Williams",
+      "Tucker Kraft"
+     ],
+     "points": 69.27,
+     "prize": 0.0,
+     "proj": 80.3,
+     "rank": 22275,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Trey Smack",
+      "Packers",
+      "Jordan Love",
+      "Kyren Williams",
+      "Tyler Higbee"
+     ],
+     "points": 67.27,
+     "prize": 0.0,
+     "proj": 78.8,
+     "rank": 22991,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Brandon McManus",
+      "Jordan Love",
+      "Kyren Williams",
+      "Tyler Higbee"
+     ],
+     "points": 63.87,
+     "prize": 0.0,
+     "proj": 79.3,
+     "rank": 24207,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Jordan Love",
+      "Matthew Stafford",
+      "Tucker Kraft",
+      "Colby Parkinson"
+     ],
+     "points": 63.27,
+     "prize": 0.0,
+     "proj": 79.1,
+     "rank": 24422,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Rams",
+      "Matthew Stafford",
+      "Matthew Golden",
+      "Tucker Kraft",
+      "Konata Mumpfield"
+     ],
+     "points": 60.55,
+     "prize": 0.0,
+     "proj": 78.2,
+     "rank": 25395,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Jordan Love",
+      "Matthew Stafford",
+      "Tucker Kraft",
+      "Konata Mumpfield",
+      "CJ Daniels"
+     ],
+     "points": 55.27,
+     "prize": 0.0,
+     "proj": 77.1,
+     "rank": 27284,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Jordan Love",
+      "Matthew Stafford",
+      "Blake Corum",
+      "CJ Daniels",
+      "Tutu Atwell"
+     ],
+     "points": 54.07,
+     "prize": 0.0,
+     "proj": 75.6,
+     "rank": 27713,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Brandon McManus",
+      "Jordan Love",
+      "Matthew Stafford",
+      "Colby Parkinson",
+      "Konata Mumpfield"
+     ],
+     "points": 52.37,
+     "prize": 0.0,
+     "proj": 76.5,
+     "rank": 28322,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Packers",
+      "Jordan Love",
+      "Kyren Williams",
+      "Tucker Kraft"
+     ],
+     "points": 51.87,
+     "prize": 0.0,
+     "proj": 79.4,
+     "rank": 28501,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Jordan Love",
+      "Matthew Stafford",
+      "Matthew Golden",
+      "Colby Parkinson",
+      "CJ Daniels"
+     ],
+     "points": 46.77,
+     "prize": 0.0,
+     "proj": 81.6,
+     "rank": 30325,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 70.48,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 360.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 107.25,
+   "best_rank": 891,
+   "cashed": 11,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Konata Mumpfield"
+     ],
+     "points": 107.25,
+     "prize": 60.0,
+     "proj": 70.3,
+     "rank": 891,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Kyren Williams",
+      "Tucker Kraft"
+     ],
+     "points": 100.75,
+     "prize": 50.0,
+     "proj": 72.4,
+     "rank": 2227,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Tyler Higbee"
+     ],
+     "points": 98.75,
+     "prize": 40.0,
+     "proj": 71.7,
+     "rank": 3136,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 86.85,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 470.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 111.37,
+   "best_rank": 411,
+   "cashed": 16,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Jordan Love",
+      "Christian Watson",
+      "Blake Corum"
+     ],
+     "points": 111.37,
+     "prize": 100.0,
+     "proj": 83.3,
+     "rank": 411,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Blake Corum"
+     ],
+     "points": 105.35,
+     "prize": 60.0,
+     "proj": 80.6,
+     "rank": 1183,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Trey Smack",
+      "Brandon McManus",
+      "Christian Watson",
+      "Matthew Golden",
+      "Blake Corum"
+     ],
+     "points": 104.65,
+     "prize": 60.0,
+     "proj": 81.9,
+     "rank": 1323,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 93.26,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 770.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 112.85,
+   "best_rank": 200,
+   "cashed": 10,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Kyren Williams"
+     ],
+     "points": 112.85,
+     "prize": 200.0,
+     "proj": 78.7,
+     "rank": 200,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Kyren Williams",
+      "Konata Mumpfield"
+     ],
+     "points": 112.75,
+     "prize": 150.0,
+     "proj": 78.4,
+     "rank": 214,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Kyren Williams",
+      "Konata Mumpfield"
+     ],
+     "points": 106.75,
+     "prize": 60.0,
+     "proj": 78.6,
+     "rank": 946,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 86.9,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 740.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 107.25,
+   "best_rank": 891,
+   "cashed": 13,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Konata Mumpfield"
+     ],
+     "points": 107.25,
+     "prize": 60.0,
+     "proj": 70.3,
+     "rank": 891,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Kyren Williams",
+      "Tucker Kraft"
+     ],
+     "points": 100.75,
+     "prize": 50.0,
+     "proj": 72.4,
+     "rank": 2227,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Christian Watson",
+      "Tyler Higbee"
+     ],
+     "points": 98.75,
+     "prize": 40.0,
+     "proj": 71.7,
+     "rank": 3136,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 87.1,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 550.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Wednesday Night Showdown [$250K to 1st] (GB @ LAR)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 21.4,
+     "name": "Kyren Williams",
+     "on_board": true,
+     "opt": 19.57,
+     "real": 15.2
+    },
+    {
+     "field": 15.4,
+     "name": "Jordan Love",
+     "on_board": true,
+     "opt": 5.68,
+     "real": 10.41
+    },
+    {
+     "field": 17.3,
+     "name": "Christian Watson",
+     "on_board": true,
+     "opt": 15.07,
+     "real": 12.64
+    },
+    {
+     "field": 2.1,
+     "name": "Brandon McManus",
+     "on_board": true,
+     "opt": 1.26,
+     "real": 0.65
+    },
+    {
+     "field": 2.2,
+     "name": "Colby Parkinson",
+     "on_board": true,
+     "opt": 2.51,
+     "real": 0.83
+    },
+    {
+     "field": 3.3,
+     "name": "Rams",
+     "on_board": true,
+     "opt": 1.69,
+     "real": 1.99
+    },
+    {
+     "field": 1.5,
+     "name": "Trey Smack",
+     "on_board": true,
+     "opt": 1.35,
+     "real": 0.41
+    },
+    {
+     "field": 0.6,
+     "name": "Chris Brooks",
+     "on_board": true,
+     "opt": 0.28,
+     "real": 0.06
+    },
+    {
+     "field": 0.5,
+     "name": "Davis Allen",
+     "on_board": true,
+     "opt": 0.44,
+     "real": 0.32
+    },
+    {
+     "field": 0.4,
+     "name": "MarShawn Lloyd",
+     "on_board": true,
+     "opt": 1.4,
+     "real": 0.26
+    }
+   ],
+   "board_under": [
+    {
+     "field": 6.3,
+     "name": "Blake Corum",
+     "on_board": true,
+     "opt": 12.02,
+     "real": 16.71
+    },
+    {
+     "field": 13.9,
+     "name": "Matthew Golden",
+     "on_board": true,
+     "opt": 14.1,
+     "real": 18.13
+    },
+    {
+     "field": 1.4,
+     "name": "Konata Mumpfield",
+     "on_board": true,
+     "opt": 3.92,
+     "real": 4.97
+    },
+    {
+     "field": 0.8,
+     "name": "CJ Daniels",
+     "on_board": true,
+     "opt": 0.75,
+     "real": 2.38
+    },
+    {
+     "field": 4.7,
+     "name": "Matthew Stafford",
+     "on_board": true,
+     "opt": 5.91,
+     "real": 5.23
+    },
+    {
+     "field": 1.8,
+     "name": "Tyler Higbee",
+     "on_board": true,
+     "opt": 4.62,
+     "real": 2.28
+    },
+    {
+     "field": 0.4,
+     "name": "Tutu Atwell",
+     "on_board": true,
+     "opt": 1.26,
+     "real": 0.87
+    },
+    {
+     "field": 0.5,
+     "name": "Kaleb Johnson",
+     "on_board": true,
+     "opt": 1.47,
+     "real": 0.84
+    },
+    {
+     "field": 3.0,
+     "name": "Tucker Kraft",
+     "on_board": true,
+     "opt": 4.46,
+     "real": 3.34
+    },
+    {
+     "field": 0.4,
+     "name": "Xavier Smith",
+     "on_board": true,
+     "opt": 0.34,
+     "real": 0.45
+    }
+   ],
+   "field_mae": 1.11,
+   "opt_mae": 0.84,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 52.8,
+     "name": "Kyren Williams",
+     "on_board": true,
+     "opt": 37.96,
+     "real": 40.77
+    },
+    {
+     "field": 50.8,
+     "name": "Christian Watson",
+     "on_board": true,
+     "opt": 35.45,
+     "real": 41.84
+    },
+    {
+     "field": 20.2,
+     "name": "Colby Parkinson",
+     "on_board": true,
+     "opt": 21.89,
+     "real": 11.64
+    },
+    {
+     "field": 26.4,
+     "name": "Rams",
+     "on_board": true,
+     "opt": 20.66,
+     "real": 18.54
+    },
+    {
+     "field": 11.2,
+     "name": "Chris Brooks",
+     "on_board": true,
+     "opt": 7.12,
+     "real": 4.03
+    },
+    {
+     "field": 6.6,
+     "name": "Skyy Moore",
+     "on_board": true,
+     "opt": 1.3,
+     "real": 0.6
+    },
+    {
+     "field": 5.3,
+     "name": "Jonnu Smith",
+     "on_board": true,
+     "opt": 1.59,
+     "real": 0.83
+    },
+    {
+     "field": 8.8,
+     "name": "Xavier Smith",
+     "on_board": true,
+     "opt": 8.27,
+     "real": 5.79
+    },
+    {
+     "field": 16.5,
+     "name": "Packers",
+     "on_board": true,
+     "opt": 15.59,
+     "real": 13.82
+    },
+    {
+     "field": 9.5,
+     "name": "Davis Allen",
+     "on_board": true,
+     "opt": 9.06,
+     "real": 7.48
+    }
+   ],
+   "board_under": [
+    {
+     "field": 51.7,
+     "name": "Jordan Love",
+     "on_board": true,
+     "opt": 52.08,
+     "real": 65.64
+    },
+    {
+     "field": 28.0,
+     "name": "Matthew Stafford",
+     "on_board": true,
+     "opt": 47.31,
+     "real": 39.87
+    },
+    {
+     "field": 14.5,
+     "name": "Konata Mumpfield",
+     "on_board": true,
+     "opt": 20.86,
+     "real": 25.56
+    },
+    {
+     "field": 32.8,
+     "name": "Blake Corum",
+     "on_board": true,
+     "opt": 29.32,
+     "real": 40.57
+    },
+    {
+     "field": 14.0,
+     "name": "CJ Daniels",
+     "on_board": true,
+     "opt": 12.39,
+     "real": 19.59
+    },
+    {
+     "field": 19.3,
+     "name": "Brandon McManus",
+     "on_board": true,
+     "opt": 25.62,
+     "real": 22.39
+    },
+    {
+     "field": 9.8,
+     "name": "Savion Williams",
+     "on_board": true,
+     "opt": 8.55,
+     "real": 12.74
+    },
+    {
+     "field": 15.8,
+     "name": "Tyler Higbee",
+     "on_board": true,
+     "opt": 24.73,
+     "real": 17.87
+    },
+    {
+     "field": 0.0,
+     "name": "J. Michael Sturdivant",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.94
+    },
+    {
+     "field": 6.6,
+     "name": "Tutu Atwell",
+     "on_board": true,
+     "opt": 11.27,
+     "real": 7.94
+    }
+   ],
+   "field_mae": 3.33,
+   "opt_mae": 3.33,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the summary's listed players (its 40 most owned)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 86.57,
+  "first": 119.15,
+  "first_prize": 250000.0,
+  "median": 71.37,
+  "places_paid": 9854,
+  "top_1pct": 111.35,
+  "winner": {
+   "lineup": [
+    "Blake Corum (CPT)",
+    "Christian Watson",
+    "Kyren Williams",
+    "Konata Mumpfield",
+    "Brandon McManus",
+    "Rams"
+   ],
+   "points": 119.15
+  }
+ },
+ "starts_mt": "Wed Nov 25, 6:00 PM MT",
+ "starts_utc": "2026-11-26T01:00:00.0000000Z",
+ "version": 1
+}

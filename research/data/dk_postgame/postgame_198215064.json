@@ -1,0 +1,1296 @@
+{
+ "best": {
+  "captain": {
+   "name": "Chuba Hubbard",
+   "points": 70.5,
+   "team": "CAR"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 65359,
+   "prize": 26000.05,
+   "rank": 1,
+   "tied": {
+    "from": 1,
+    "to_at_least": 20
+   },
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "Bucky Irving",
+    "points": 32.7,
+    "team": "TB"
+   },
+   {
+    "name": "Jalen Coker",
+    "points": 31.2,
+    "team": "CAR"
+   },
+   {
+    "name": "Bryce Young",
+    "points": 23.16,
+    "team": "CAR"
+   },
+   {
+    "name": "Panthers",
+    "points": 11.0,
+    "team": "CAR"
+   },
+   {
+    "name": "Mitchell Evans",
+    "points": 10.9,
+    "team": "CAR"
+   }
+  ],
+  "points": 179.46,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 50000,
+  "unknown": 6
+ },
+ "board": {
+  "built_ts": 1796084492,
+  "draft_group_id": 157087,
+  "mins_before_lock": 53,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 198215064,
+ "duplication": {
+  "board_pair_collision": 0.00019178430251589243,
+  "distinct_lineups": 12135,
+  "entries": 65096,
+  "max_copies": 492,
+  "most_copied": {
+   "copies": 492,
+   "lineup": [
+    "Bucky Irving (CPT)",
+    "Baker Mayfield",
+    "Bryce Young",
+    "Cade Otton",
+    "Tetairoa McMillan",
+    "Tommy Tremble"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 492,
+    "expected_copies": 66.7,
+    "lineup": [
+     "Bucky Irving (CPT)",
+     "Baker Mayfield",
+     "Bryce Young",
+     "Cade Otton",
+     "Tetairoa McMillan",
+     "Tommy Tremble"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 246,
+    "expected_copies": 97.4,
+    "lineup": [
+     "Bucky Irving (CPT)",
+     "Baker Mayfield",
+     "Chase McLaughlin",
+     "Chuba Hubbard",
+     "Emeka Egbuka",
+     "Tommy Tremble"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 177,
+    "expected_copies": 25.4,
+    "lineup": [
+     "Bucky Irving (CPT)",
+     "Baker Mayfield",
+     "Buccaneers",
+     "Chase McLaughlin",
+     "Emeka Egbuka",
+     "Jalen Coker"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.0006636206148748689,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.142,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 492,
+     "expected_copies": 66.43,
+     "field_rank": 17,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Bryce Young",
+      "Cade Otton",
+      "Tetairoa McMillan",
+      "Tommy Tremble"
+     ]
+    },
+    {
+     "copies": 389,
+     "expected_copies": 96.99,
+     "field_rank": 6,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Bryce Young",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Darren Waller",
+      "Ryan Fitzgerald"
+     ]
+    },
+    {
+     "copies": 312,
+     "expected_copies": 25.25,
+     "field_rank": 242,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Ted Hurst III",
+      "Tetairoa McMillan"
+     ]
+    },
+    {
+     "copies": 284,
+     "expected_copies": 43.62,
+     "field_rank": 66,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Ted Hurst III"
+     ]
+    },
+    {
+     "copies": 246,
+     "expected_copies": 96.99,
+     "field_rank": 5,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Emeka Egbuka",
+      "Tommy Tremble"
+     ]
+    },
+    {
+     "copies": 232,
+     "expected_copies": 119.69,
+     "field_rank": 2,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Bryce Young",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Darren Waller"
+     ]
+    },
+    {
+     "copies": 232,
+     "expected_copies": 13.44,
+     "field_rank": 759,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Bryce Young",
+      "Chase McLaughlin",
+      "Darren Waller",
+      "Ted Hurst III",
+      "Tetairoa McMillan"
+     ]
+    },
+    {
+     "copies": 225,
+     "expected_copies": 58.55,
+     "field_rank": 28,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Ryan Fitzgerald",
+      "Tetairoa McMillan"
+     ]
+    },
+    {
+     "copies": 222,
+     "expected_copies": 10.01,
+     "field_rank": 1148,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Emeka Egbuka",
+      "Kenny Gainwell"
+     ]
+    },
+    {
+     "copies": 216,
+     "expected_copies": 78.6,
+     "field_rank": 11,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Bryce Young",
+      "Chuba Hubbard",
+      "Tez Johnson",
+      "Tommy Tremble"
+     ]
+    },
+    {
+     "copies": 201,
+     "expected_copies": 61.07,
+     "field_rank": 24,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Darren Waller",
+      "Ryan Fitzgerald",
+      "Tetairoa McMillan"
+     ]
+    },
+    {
+     "copies": 184,
+     "expected_copies": 45.5,
+     "field_rank": 61,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Bryce Young",
+      "Chuba Hubbard",
+      "Tetairoa McMillan",
+      "Tez Johnson",
+      "Tommy Tremble"
+     ]
+    },
+    {
+     "copies": 184,
+     "expected_copies": 7.78,
+     "field_rank": 1681,
+     "lineup": [
+      "Ted Hurst III (CPT)",
+      "Baker Mayfield",
+      "Bryce Young",
+      "Bucky Irving",
+      "Chuba Hubbard",
+      "Tommy Tremble"
+     ]
+    },
+    {
+     "copies": 184,
+     "expected_copies": 35.35,
+     "field_rank": 105,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Ryan Fitzgerald",
+      "Ted Hurst III"
+     ]
+    },
+    {
+     "copies": 181,
+     "expected_copies": 16.24,
+     "field_rank": 566,
+     "lineup": [
+      "Tetairoa McMillan (CPT)",
+      "Baker Mayfield",
+      "Bryce Young",
+      "Bucky Irving",
+      "Cade Otton",
+      "Tommy Tremble"
+     ]
+    },
+    {
+     "copies": 177,
+     "expected_copies": 25.25,
+     "field_rank": 238,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Emeka Egbuka",
+      "Jalen Coker"
+     ]
+    },
+    {
+     "copies": 173,
+     "expected_copies": 93.0,
+     "field_rank": 7,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Bryce Young",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Ryan Fitzgerald"
+     ]
+    },
+    {
+     "copies": 164,
+     "expected_copies": 0.08,
+     "field_rank": 43993,
+     "lineup": [
+      "Emeka Egbuka (CPT)",
+      "Baker Mayfield",
+      "Chuba Hubbard",
+      "Jalen Coker",
+      "Ryan Fitzgerald",
+      "Ted Hurst III"
+     ]
+    },
+    {
+     "copies": 162,
+     "expected_copies": 101.16,
+     "field_rank": 4,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Buccaneers",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Ryan Fitzgerald"
+     ]
+    },
+    {
+     "copies": 162,
+     "expected_copies": 69.28,
+     "field_rank": 15,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Baker Mayfield",
+      "Bryce Young",
+      "Darren Waller",
+      "Tetairoa McMillan",
+      "Tez Johnson"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 8.49
+ },
+ "entries": 65359,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 164.26,
+   "best_rank": 500,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Chuba Hubbard (CPT)",
+      "Ryan Fitzgerald",
+      "Panthers",
+      "Bryce Young",
+      "Jalen Coker",
+      "Emeka Egbuka"
+     ],
+     "points": 164.26,
+     "prize": 100.0,
+     "proj": 72.5,
+     "rank": 500,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Baker Mayfield (CPT)",
+      "Chuba Hubbard",
+      "Bucky Irving",
+      "Bryce Young",
+      "Tez Johnson",
+      "Cade Otton"
+     ],
+     "points": 147.04,
+     "prize": 30.0,
+     "proj": 82.6,
+     "rank": 6240,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Ryan Fitzgerald",
+      "Chuba Hubbard",
+      "Baker Mayfield",
+      "Chris Godwin Jr.",
+      "Cade Otton"
+     ],
+     "points": 143.87,
+     "prize": 30.0,
+     "proj": 82.3,
+     "rank": 8683,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Baker Mayfield",
+      "Emeka Egbuka",
+      "Tommy Tremble"
+     ],
+     "points": 139.87,
+     "prize": 30.0,
+     "proj": 85.7,
+     "rank": 12434,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Chuba Hubbard (CPT)",
+      "Ryan Fitzgerald",
+      "Panthers",
+      "Bryce Young",
+      "Tetairoa McMillan",
+      "Chris Godwin Jr."
+     ],
+     "points": 135.26,
+     "prize": 0.0,
+     "proj": 73.6,
+     "rank": 17333,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jalen Coker (CPT)",
+      "Bucky Irving",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Chris Godwin Jr.",
+      "Tez Johnson"
+     ],
+     "points": 134.78,
+     "prize": 0.0,
+     "proj": 77.2,
+     "rank": 17843,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield (CPT)",
+      "Chuba Hubbard",
+      "Bryce Young",
+      "Emeka Egbuka",
+      "Darren Waller",
+      "Cade Otton"
+     ],
+     "points": 133.84,
+     "prize": 0.0,
+     "proj": 76.3,
+     "rank": 18842,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Buccaneers",
+      "Chuba Hubbard",
+      "Baker Mayfield",
+      "Cade Otton"
+     ],
+     "points": 128.97,
+     "prize": 0.0,
+     "proj": 84.1,
+     "rank": 24569,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Bryce Young",
+      "Jalen Coker",
+      "Baker Mayfield",
+      "Tommy Tremble"
+     ],
+     "points": 126.83,
+     "prize": 0.0,
+     "proj": 85.3,
+     "rank": 27156,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Emeka Egbuka",
+      "Darren Waller",
+      "Cade Otton"
+     ],
+     "points": 125.93,
+     "prize": 0.0,
+     "proj": 83.1,
+     "rank": 28243,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Buccaneers",
+      "Jalen Coker",
+      "Baker Mayfield",
+      "Emeka Egbuka"
+     ],
+     "points": 122.57,
+     "prize": 0.0,
+     "proj": 82.5,
+     "rank": 32305,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Bryce Young",
+      "Tetairoa McMillan",
+      "Baker Mayfield",
+      "Tommy Tremble",
+      "Cade Otton"
+     ],
+     "points": 118.33,
+     "prize": 0.0,
+     "proj": 84.8,
+     "rank": 37429,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield (CPT)",
+      "Bucky Irving",
+      "Bryce Young",
+      "Emeka Egbuka",
+      "Chris Godwin Jr.",
+      "Tommy Tremble"
+     ],
+     "points": 116.54,
+     "prize": 0.0,
+     "proj": 80.2,
+     "rank": 39593,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield (CPT)",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Kenny Gainwell",
+      "Emeka Egbuka",
+      "Chris Godwin Jr."
+     ],
+     "points": 114.48,
+     "prize": 0.0,
+     "proj": 72.2,
+     "rank": 42083,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tetairoa McMillan (CPT)",
+      "Ryan Fitzgerald",
+      "Bucky Irving",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Tez Johnson"
+     ],
+     "points": 107.63,
+     "prize": 0.0,
+     "proj": 80.9,
+     "rank": 50043,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emeka Egbuka (CPT)",
+      "Chase McLaughlin",
+      "Ryan Fitzgerald",
+      "Bucky Irving",
+      "Tetairoa McMillan",
+      "Baker Mayfield"
+     ],
+     "points": 106.92,
+     "prize": 0.0,
+     "proj": 79.3,
+     "rank": 50144,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Chris Godwin Jr.",
+      "Darren Waller"
+     ],
+     "points": 105.43,
+     "prize": 0.0,
+     "proj": 84.8,
+     "rank": 50356,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Buccaneers",
+      "Tetairoa McMillan",
+      "Baker Mayfield",
+      "Chris Godwin Jr."
+     ],
+     "points": 93.57,
+     "prize": 0.0,
+     "proj": 83.6,
+     "rank": 52044,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield (CPT)",
+      "Chase McLaughlin",
+      "Buccaneers",
+      "Bucky Irving",
+      "Kenny Gainwell",
+      "Tetairoa McMillan"
+     ],
+     "points": 84.58,
+     "prize": 0.0,
+     "proj": 80.2,
+     "rank": 53323,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bryce Young (CPT)",
+      "Chase McLaughlin",
+      "Kenny Gainwell",
+      "Tetairoa McMillan",
+      "Baker Mayfield",
+      "Darren Waller"
+     ],
+     "points": 79.06,
+     "prize": 0.0,
+     "proj": 74.7,
+     "rank": 54108,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 124.25,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 190.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 164.26,
+   "best_rank": 500,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Chuba Hubbard (CPT)",
+      "Ryan Fitzgerald",
+      "Panthers",
+      "Bryce Young",
+      "Jalen Coker",
+      "Emeka Egbuka"
+     ],
+     "points": 164.26,
+     "prize": 100.0,
+     "proj": 72.5,
+     "rank": 500,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Chuba Hubbard (CPT)",
+      "Ryan Fitzgerald",
+      "Panthers",
+      "Bryce Young",
+      "Tetairoa McMillan",
+      "Chris Godwin Jr."
+     ],
+     "points": 135.26,
+     "prize": 0.0,
+     "proj": 73.6,
+     "rank": 17333,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emeka Egbuka (CPT)",
+      "Chuba Hubbard",
+      "Kenny Gainwell",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Tommy Tremble"
+     ],
+     "points": 128.48,
+     "prize": 0.0,
+     "proj": 72.8,
+     "rank": 25161,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 118.13,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 100.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 145.87,
+   "best_rank": 7142,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Ryan Fitzgerald",
+      "Chuba Hubbard",
+      "Baker Mayfield",
+      "Emeka Egbuka",
+      "Tommy Tremble"
+     ],
+     "points": 145.87,
+     "prize": 30.0,
+     "proj": 84.0,
+     "rank": 7142,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Baker Mayfield",
+      "Emeka Egbuka",
+      "Tez Johnson"
+     ],
+     "points": 141.67,
+     "prize": 30.0,
+     "proj": 83.5,
+     "rank": 10521,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bucky Irving (CPT)",
+      "Chase McLaughlin",
+      "Chuba Hubbard",
+      "Baker Mayfield",
+      "Emeka Egbuka",
+      "Tommy Tremble"
+     ],
+     "points": 139.87,
+     "prize": 30.0,
+     "proj": 85.7,
+     "rank": 12434,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 122.78,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 120.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 133.84,
+   "best_rank": 18842,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield (CPT)",
+      "Chuba Hubbard",
+      "Bryce Young",
+      "Emeka Egbuka",
+      "Darren Waller",
+      "Cade Otton"
+     ],
+     "points": 133.84,
+     "prize": 0.0,
+     "proj": 76.3,
+     "rank": 18842,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield (CPT)",
+      "Chuba Hubbard",
+      "Bryce Young",
+      "Emeka Egbuka",
+      "Chris Godwin Jr.",
+      "Tez Johnson"
+     ],
+     "points": 132.64,
+     "prize": 0.0,
+     "proj": 74.0,
+     "rank": 20133,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emeka Egbuka (CPT)",
+      "Ryan Fitzgerald",
+      "Chuba Hubbard",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Darren Waller"
+     ],
+     "points": 131.08,
+     "prize": 0.0,
+     "proj": 75.3,
+     "rank": 22019,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 110.23,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 164.26,
+   "best_rank": 500,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Chuba Hubbard (CPT)",
+      "Ryan Fitzgerald",
+      "Panthers",
+      "Bryce Young",
+      "Jalen Coker",
+      "Emeka Egbuka"
+     ],
+     "points": 164.26,
+     "prize": 100.0,
+     "proj": 72.5,
+     "rank": 500,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jalen Coker (CPT)",
+      "Kenny Gainwell",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Emeka Egbuka",
+      "Cade Otton"
+     ],
+     "points": 127.58,
+     "prize": 0.0,
+     "proj": 68.1,
+     "rank": 26249,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jalen Coker (CPT)",
+      "Ryan Fitzgerald",
+      "Bryce Young",
+      "Baker Mayfield",
+      "Emeka Egbuka",
+      "Chris Godwin Jr."
+     ],
+     "points": 127.18,
+     "prize": 0.0,
+     "proj": 70.4,
+     "rank": 26732,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 118.33,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 100.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 43.7,
+     "name": "Bucky Irving",
+     "on_board": true,
+     "opt": 31.38,
+     "real": 38.5
+    },
+    {
+     "field": 10.5,
+     "name": "Baker Mayfield",
+     "on_board": true,
+     "opt": 14.86,
+     "real": 6.41
+    },
+    {
+     "field": 4.2,
+     "name": "Chase McLaughlin",
+     "on_board": true,
+     "opt": 1.48,
+     "real": 1.7
+    },
+    {
+     "field": 7.6,
+     "name": "Bryce Young",
+     "on_board": true,
+     "opt": 6.43,
+     "real": 5.43
+    },
+    {
+     "field": 1.7,
+     "name": "Ryan Fitzgerald",
+     "on_board": true,
+     "opt": 1.14,
+     "real": 0.65
+    },
+    {
+     "field": 1.2,
+     "name": "Panthers",
+     "on_board": true,
+     "opt": 0.98,
+     "real": 0.77
+    },
+    {
+     "field": 1.4,
+     "name": "Tommy Tremble",
+     "on_board": true,
+     "opt": 0.68,
+     "real": 0.98
+    },
+    {
+     "field": 0.4,
+     "name": "John Metchie III",
+     "on_board": true,
+     "opt": 0.14,
+     "real": 0.15
+    },
+    {
+     "field": 0.2,
+     "name": "Trevor Etienne",
+     "on_board": true,
+     "opt": 0.16,
+     "real": 0.06
+    },
+    {
+     "field": 0.5,
+     "name": "Mitchell Evans",
+     "on_board": true,
+     "opt": 0.16,
+     "real": 0.38
+    }
+   ],
+   "board_under": [
+    {
+     "field": 4.7,
+     "name": "Tetairoa McMillan",
+     "on_board": true,
+     "opt": 6.04,
+     "real": 8.99
+    },
+    {
+     "field": 1.9,
+     "name": "Emeka Egbuka",
+     "on_board": true,
+     "opt": 6.99,
+     "real": 5.91
+    },
+    {
+     "field": 0.4,
+     "name": "Ted Hurst III",
+     "on_board": true,
+     "opt": 2.09,
+     "real": 2.53
+    },
+    {
+     "field": 2.1,
+     "name": "Jalen Coker",
+     "on_board": true,
+     "opt": 3.35,
+     "real": 3.93
+    },
+    {
+     "field": 0.6,
+     "name": "Kenny Gainwell",
+     "on_board": true,
+     "opt": 3.65,
+     "real": 2.24
+    },
+    {
+     "field": 10.7,
+     "name": "Chuba Hubbard",
+     "on_board": true,
+     "opt": 11.68,
+     "real": 12.24
+    },
+    {
+     "field": 2.7,
+     "name": "Darren Waller",
+     "on_board": true,
+     "opt": 2.1,
+     "real": 3.22
+    },
+    {
+     "field": 2.7,
+     "name": "Buccaneers",
+     "on_board": true,
+     "opt": 1.25,
+     "real": 3.16
+    },
+    {
+     "field": 0.9,
+     "name": "Cade Otton",
+     "on_board": true,
+     "opt": 1.27,
+     "real": 1.16
+    },
+    {
+     "field": 0.0,
+     "name": "Sean Tucker",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.03
+    }
+   ],
+   "field_mae": 0.84,
+   "opt_mae": 0.78,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 50.9,
+     "name": "Bucky Irving",
+     "on_board": true,
+     "opt": 38.02,
+     "real": 42.82
+    },
+    {
+     "field": 15.7,
+     "name": "Panthers",
+     "on_board": true,
+     "opt": 14.19,
+     "real": 10.48
+    },
+    {
+     "field": 7.1,
+     "name": "Trevor Etienne",
+     "on_board": true,
+     "opt": 4.89,
+     "real": 2.14
+    },
+    {
+     "field": 8.5,
+     "name": "John Metchie III",
+     "on_board": true,
+     "opt": 5.88,
+     "real": 4.06
+    },
+    {
+     "field": 5.5,
+     "name": "Brycen Tremayne",
+     "on_board": true,
+     "opt": 1.17,
+     "real": 1.13
+    },
+    {
+     "field": 4.8,
+     "name": "Payne Durham",
+     "on_board": true,
+     "opt": 0.58,
+     "real": 0.45
+    },
+    {
+     "field": 15.0,
+     "name": "Chris Godwin Jr.",
+     "on_board": true,
+     "opt": 24.84,
+     "real": 10.75
+    },
+    {
+     "field": 11.4,
+     "name": "Mitchell Evans",
+     "on_board": true,
+     "opt": 6.68,
+     "real": 7.24
+    },
+    {
+     "field": 48.9,
+     "name": "Chuba Hubbard",
+     "on_board": true,
+     "opt": 36.52,
+     "real": 45.67
+    },
+    {
+     "field": 11.7,
+     "name": "Tez Johnson",
+     "on_board": true,
+     "opt": 13.55,
+     "real": 9.05
+    }
+   ],
+   "board_under": [
+    {
+     "field": 9.4,
+     "name": "Kenny Gainwell",
+     "on_board": true,
+     "opt": 19.54,
+     "real": 20.27
+    },
+    {
+     "field": 40.9,
+     "name": "Bryce Young",
+     "on_board": true,
+     "opt": 43.96,
+     "real": 51.27
+    },
+    {
+     "field": 8.3,
+     "name": "Ted Hurst III",
+     "on_board": true,
+     "opt": 17.01,
+     "real": 17.51
+    },
+    {
+     "field": 19.3,
+     "name": "Emeka Egbuka",
+     "on_board": true,
+     "opt": 31.82,
+     "real": 28.14
+    },
+    {
+     "field": 32.2,
+     "name": "Tetairoa McMillan",
+     "on_board": true,
+     "opt": 30.97,
+     "real": 37.66
+    },
+    {
+     "field": 14.0,
+     "name": "Cade Otton",
+     "on_board": true,
+     "opt": 19.55,
+     "real": 17.25
+    },
+    {
+     "field": 31.3,
+     "name": "Chase McLaughlin",
+     "on_board": true,
+     "opt": 31.44,
+     "real": 33.47
+    },
+    {
+     "field": 19.9,
+     "name": "Ryan Fitzgerald",
+     "on_board": true,
+     "opt": 23.86,
+     "real": 21.47
+    },
+    {
+     "field": 0.0,
+     "name": "Sean Tucker",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.94
+    },
+    {
+     "field": 0.0,
+     "name": "Bauer Sharp",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.82
+    }
+   ],
+   "field_mae": 2.76,
+   "opt_mae": 2.34,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 137.71,
+  "first": 179.45999,
+  "first_prize": 250000.0,
+  "median": 123.61,
+  "places_paid": 14145,
+  "top_1pct": 162.16,
+  "winner": {
+   "lineup": [
+    "Chuba Hubbard (CPT)",
+    "Bucky Irving",
+    "Bryce Young",
+    "Jalen Coker",
+    "Panthers",
+    "Mitchell Evans"
+   ],
+   "points": 179.45999
+  }
+ },
+ "starts_mt": "Mon Nov 30, 6:15 PM MT",
+ "starts_utc": "2026-12-01T01:15:00.0000000Z",
+ "version": 1
+}

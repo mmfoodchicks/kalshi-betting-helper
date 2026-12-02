@@ -1,0 +1,1019 @@
+{
+ "best": {
+  "finish": {
+   "cashed": true,
+   "of": 147058,
+   "prize": 1000000.0,
+   "rank": 1,
+   "top_pct": 0.001
+  },
+  "optimizer_s": 0.6,
+  "players": [
+   {
+    "name": "Bears",
+    "points": 16.0,
+    "pos": "DST",
+    "team": "CHI"
+   },
+   {
+    "name": "Dak Prescott",
+    "points": 38.9,
+    "pos": "QB",
+    "team": "DAL"
+   },
+   {
+    "name": "Travis Kelce",
+    "points": 25.4,
+    "pos": "TE",
+    "team": "KC"
+   },
+   {
+    "name": "Jonah Coleman",
+    "points": 37.9,
+    "pos": "RB",
+    "team": "DEN"
+   },
+   {
+    "name": "Ashton Jeanty",
+    "points": 27.9,
+    "pos": "RB",
+    "team": "LV"
+   },
+   {
+    "name": "Jack Bech",
+    "points": 22.8,
+    "pos": "WR",
+    "team": "LV"
+   },
+   {
+    "name": "Chuba Hubbard",
+    "points": 29.0,
+    "pos": "RB",
+    "team": "CAR"
+   },
+   {
+    "name": "CeeDee Lamb",
+    "points": 33.2,
+    "pos": "WR",
+    "team": "DAL"
+   },
+   {
+    "name": "Ted Hurst III",
+    "points": 22.6,
+    "pos": "WR",
+    "team": "TB"
+   }
+  ],
+  "points": 253.7,
+  "rules": "the sheet's rules: no tight end at FLEX, no defense facing your own players (the best lineup our builder could have built, not necessarily DraftKings' true optimum)",
+  "salary": 49200,
+  "unknown": 55
+ },
+ "board": {
+  "built_ts": 1795367963,
+  "draft_group_id": 156561,
+  "mins_before_lock": 40,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 197882014,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 133222,
+  "entries": 147015,
+  "max_copies": 234,
+  "on_board": [],
+  "pair_collision": 1.0041611851540488e-05,
+  "real_builds_listed": 0,
+  "unique_entries_pct": 86.33
+ },
+ "entries": 147058,
+ "entry_fee": 20.0,
+ "kind": "classic",
+ "lists": {
+  "portfolio": {
+   "best": 177.2,
+   "best_rank": 7855,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "James Cook III",
+      "Emmett Johnson",
+      "George Pickens",
+      "Chimere Dike",
+      "Luther Burden III",
+      "Brevyn Spann-Ford",
+      "Jonah Coleman",
+      "Steelers"
+     ],
+     "points": 177.2,
+     "prize": 40.0,
+     "proj": 130.8,
+     "rank": 7855,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Tony Pollard",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Elic Ayomanor",
+      "Sam LaPorta",
+      "Emmett Johnson",
+      "Chargers"
+     ],
+     "points": 175.7,
+     "prize": 40.0,
+     "proj": 138.1,
+     "rank": 8861,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Jonah Coleman",
+      "Tony Pollard",
+      "DJ Moore",
+      "Khalil Shakir",
+      "George Pickens",
+      "Mason Taylor",
+      "Emmett Johnson",
+      "Buccaneers"
+     ],
+     "points": 169.06,
+     "prize": 30.0,
+     "proj": 128.8,
+     "rank": 15323,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Jonah Coleman",
+      "Javonte Williams",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Jameson Williams",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Jets"
+     ],
+     "points": 167.14,
+     "prize": 30.0,
+     "proj": 133.0,
+     "rank": 17392,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence",
+      "Bucky Irving",
+      "Emmett Johnson",
+      "Parker Washington",
+      "George Pickens",
+      "Elic Ayomanor",
+      "Brenton Strange",
+      "Jonah Coleman",
+      "Jets"
+     ],
+     "points": 166.34,
+     "prize": 30.0,
+     "proj": 127.7,
+     "rank": 18254,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Bucky Irving",
+      "Tony Pollard",
+      "George Pickens",
+      "Carnell Tate",
+      "Chris Godwin Jr.",
+      "Sam LaPorta",
+      "Emmett Johnson",
+      "Ravens"
+     ],
+     "points": 162.3,
+     "prize": 30.0,
+     "proj": 133.2,
+     "rank": 24276,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Justin Herbert",
+      "Jonah Coleman",
+      "Jaylen Warren",
+      "Ladd McConkey",
+      "Garrett Wilson",
+      "CeeDee Lamb",
+      "Gunnar Helm",
+      "Emmett Johnson",
+      "Buccaneers"
+     ],
+     "points": 156.74,
+     "prize": 0.0,
+     "proj": 129.8,
+     "rank": 34099,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "CeeDee Lamb",
+      "Carnell Tate",
+      "Luther Burden III",
+      "Darren Waller",
+      "Ja'Kobi Lane",
+      "Jets"
+     ],
+     "points": 153.8,
+     "prize": 0.0,
+     "proj": 133.5,
+     "rank": 39293,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Rico Dowdle",
+      "CeeDee Lamb",
+      "Ryan Flournoy",
+      "Chimere Dike",
+      "Colston Loveland",
+      "Bucky Irving",
+      "Buccaneers"
+     ],
+     "points": 153.1,
+     "prize": 0.0,
+     "proj": 125.4,
+     "rank": 40530,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes",
+      "Jaylen Warren",
+      "Tony Pollard",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Elic Ayomanor",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Jets"
+     ],
+     "points": 152.96,
+     "prize": 0.0,
+     "proj": 137.7,
+     "rank": 40777,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Dak Prescott",
+      "D'Andre Swift",
+      "Bucky Irving",
+      "CeeDee Lamb",
+      "Elic Ayomanor",
+      "Rome Odunze",
+      "Brevyn Spann-Ford",
+      "Tony Pollard",
+      "Jets"
+     ],
+     "points": 146.7,
+     "prize": 0.0,
+     "proj": 132.5,
+     "rank": 52366,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes",
+      "D'Andre Swift",
+      "Jonah Coleman",
+      "Jakobi Meyers",
+      "Luther Burden III",
+      "Rashee Rice",
+      "Sam LaPorta",
+      "Emmett Johnson",
+      "Chargers"
+     ],
+     "points": 143.36,
+     "prize": 0.0,
+     "proj": 136.4,
+     "rank": 59964,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "Emmett Johnson",
+      "Javonte Williams",
+      "DJ Moore",
+      "Keon Coleman",
+      "Caleb Douglas",
+      "Sam LaPorta",
+      "Bucky Irving",
+      "Cowboys"
+     ],
+     "points": 134.56,
+     "prize": 0.0,
+     "proj": 129.2,
+     "rank": 79982,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jared Goff",
+      "Jonah Coleman",
+      "Bucky Irving",
+      "Amon-Ra St. Brown",
+      "Chris Godwin Jr.",
+      "Rome Odunze",
+      "Sam LaPorta",
+      "Tony Pollard",
+      "Jets"
+     ],
+     "points": 133.96,
+     "prize": 0.0,
+     "proj": 127.8,
+     "rank": 81347,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bryce Young",
+      "Bucky Irving",
+      "Emmett Johnson",
+      "Tetairoa McMillan",
+      "Zay Flowers",
+      "Rome Odunze",
+      "Darren Waller",
+      "Tony Pollard",
+      "Buccaneers"
+     ],
+     "points": 128.46,
+     "prize": 0.0,
+     "proj": 127.8,
+     "rank": 93858,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bo Nix",
+      "Tony Pollard",
+      "Jaylen Warren",
+      "Jaylen Waddle",
+      "Pat Bryant",
+      "CeeDee Lamb",
+      "Sam LaPorta",
+      "Emmett Johnson",
+      "Saints"
+     ],
+     "points": 123.4,
+     "prize": 0.0,
+     "proj": 127.1,
+     "rank": 100883,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Tony Pollard",
+      "Chuba Hubbard",
+      "Luther Burden III",
+      "Garrett Wilson",
+      "Elic Ayomanor",
+      "Colston Loveland",
+      "Emmett Johnson",
+      "Giants"
+     ],
+     "points": 121.44,
+     "prize": 0.0,
+     "proj": 130.1,
+     "rank": 101616,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bryce Young",
+      "Emmett Johnson",
+      "Jaylen Warren",
+      "Jalen Coker",
+      "Zay Flowers",
+      "Carnell Tate",
+      "Darren Waller",
+      "D'Andre Swift",
+      "Jets"
+     ],
+     "points": 114.16,
+     "prize": 0.0,
+     "proj": 127.5,
+     "rank": 104341,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jared Goff",
+      "Jaylen Warren",
+      "Cam Skattebo",
+      "Amon-Ra St. Brown",
+      "Emeka Egbuka",
+      "Carnell Tate",
+      "Sam LaPorta",
+      "Emmett Johnson",
+      "Giants"
+     ],
+     "points": 108.86,
+     "prize": 0.0,
+     "proj": 127.5,
+     "rank": 106324,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Bucky Irving",
+      "Jaylen Warren",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Rashee Rice",
+      "Sam LaPorta",
+      "Emmett Johnson",
+      "Jets"
+     ],
+     "points": 104.84,
+     "prize": 0.0,
+     "proj": 129.6,
+     "rank": 107828,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 149.83,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 200.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 203.9,
+   "best_rank": 158,
+   "cashed": 10,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Bucky Irving",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Elic Ayomanor",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Giants"
+     ],
+     "points": 203.9,
+     "prize": 200.0,
+     "proj": 135.8,
+     "rank": 158,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Tony Pollard",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Carnell Tate",
+      "Evan Engram",
+      "Emmett Johnson",
+      "Jets"
+     ],
+     "points": 193.0,
+     "prize": 60.0,
+     "proj": 135.9,
+     "rank": 1255,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Bucky Irving",
+      "George Pickens",
+      "Elic Ayomanor",
+      "Luther Burden III",
+      "Travis Kelce",
+      "Jonah Coleman",
+      "Buccaneers"
+     ],
+     "points": 184.3,
+     "prize": 50.0,
+     "proj": 133.3,
+     "rank": 3940,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 158.62,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 570.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 203.9,
+   "best_rank": 158,
+   "cashed": 12,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Bucky Irving",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Elic Ayomanor",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Giants"
+     ],
+     "points": 203.9,
+     "prize": 200.0,
+     "proj": 135.8,
+     "rank": 158,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Jonah Coleman",
+      "Tony Pollard",
+      "George Pickens",
+      "CeeDee Lamb",
+      "Chimere Dike",
+      "Mason Taylor",
+      "Emmett Johnson",
+      "Saints"
+     ],
+     "points": 202.9,
+     "prize": 200.0,
+     "proj": 133.4,
+     "rank": 188,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Tony Pollard",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Carnell Tate",
+      "Evan Engram",
+      "Emmett Johnson",
+      "Jets"
+     ],
+     "points": 193.0,
+     "prize": 60.0,
+     "proj": 135.9,
+     "rank": 1255,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 165.1,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 800.0,
+   "scored": 20
+  },
+  "top_top01": {
+   "best": 203.9,
+   "best_rank": 158,
+   "cashed": 10,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Bucky Irving",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Elic Ayomanor",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Giants"
+     ],
+     "points": 203.9,
+     "prize": 200.0,
+     "proj": 135.8,
+     "rank": 158,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Jonah Coleman",
+      "Tony Pollard",
+      "George Pickens",
+      "CeeDee Lamb",
+      "Chimere Dike",
+      "Mason Taylor",
+      "Emmett Johnson",
+      "Saints"
+     ],
+     "points": 202.9,
+     "prize": 200.0,
+     "proj": 133.4,
+     "rank": 188,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Tony Pollard",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Carnell Tate",
+      "Evan Engram",
+      "Emmett Johnson",
+      "Jets"
+     ],
+     "points": 193.0,
+     "prize": 60.0,
+     "proj": 135.9,
+     "rank": 1255,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 157.97,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 720.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 203.9,
+   "best_rank": 158,
+   "cashed": 12,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Bucky Irving",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Elic Ayomanor",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Giants"
+     ],
+     "points": 203.9,
+     "prize": 200.0,
+     "proj": 135.8,
+     "rank": 158,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Jonah Coleman",
+      "Tony Pollard",
+      "George Pickens",
+      "CeeDee Lamb",
+      "Chimere Dike",
+      "Mason Taylor",
+      "Emmett Johnson",
+      "Saints"
+     ],
+     "points": 202.9,
+     "prize": 200.0,
+     "proj": 133.4,
+     "rank": 188,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Tony Pollard",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Carnell Tate",
+      "Evan Engram",
+      "Emmett Johnson",
+      "Jets"
+     ],
+     "points": 193.0,
+     "prize": 60.0,
+     "proj": 135.9,
+     "rank": 1255,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 161.12,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 780.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 203.9,
+   "best_rank": 158,
+   "cashed": 10,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Bucky Irving",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Rome Odunze",
+      "Elic Ayomanor",
+      "Travis Kelce",
+      "Emmett Johnson",
+      "Giants"
+     ],
+     "points": 203.9,
+     "prize": 200.0,
+     "proj": 135.8,
+     "rank": 158,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Dak Prescott",
+      "Emmett Johnson",
+      "Bucky Irving",
+      "George Pickens",
+      "Elic Ayomanor",
+      "Luther Burden III",
+      "Travis Kelce",
+      "Jonah Coleman",
+      "Buccaneers"
+     ],
+     "points": 184.3,
+     "prize": 50.0,
+     "proj": 133.3,
+     "rank": 3940,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Cam Ward",
+      "Bucky Irving",
+      "Jonah Coleman",
+      "CeeDee Lamb",
+      "Carnell Tate",
+      "Chimere Dike",
+      "Sam LaPorta",
+      "Emmett Johnson",
+      "Chargers"
+     ],
+     "points": 177.92,
+     "prize": 40.0,
+     "proj": 135.2,
+     "rank": 7373,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 158.25,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 540.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+ "ownership": {
+  "any": {
+   "board_over": [
+    {
+     "field": 14.1,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 13.79,
+     "real": 6.7
+    },
+    {
+     "field": 16.2,
+     "name": "Javonte Williams",
+     "on_board": true,
+     "opt": 14.46,
+     "real": 12.19
+    },
+    {
+     "field": 14.3,
+     "name": "D'Andre Swift",
+     "on_board": true,
+     "opt": 13.49,
+     "real": 10.43
+    },
+    {
+     "field": 11.3,
+     "name": "Chuba Hubbard",
+     "on_board": true,
+     "opt": 12.06,
+     "real": 8.57
+    },
+    {
+     "field": 12.7,
+     "name": "Patrick Mahomes",
+     "on_board": true,
+     "opt": 10.53,
+     "real": 10.24
+    },
+    {
+     "field": 10.1,
+     "name": "Travis Kelce",
+     "on_board": true,
+     "opt": 9.31,
+     "real": 7.87
+    },
+    {
+     "field": 13.0,
+     "name": "Rome Odunze",
+     "on_board": true,
+     "opt": 13.38,
+     "real": 10.94
+    },
+    {
+     "field": 9.3,
+     "name": "Jahmyr Gibbs",
+     "on_board": true,
+     "opt": 8.04,
+     "real": 7.33
+    },
+    {
+     "field": 15.2,
+     "name": "Luther Burden III",
+     "on_board": true,
+     "opt": 15.47,
+     "real": 13.34
+    },
+    {
+     "field": 10.9,
+     "name": "Caleb Williams",
+     "on_board": true,
+     "opt": 11.31,
+     "real": 9.14
+    }
+   ],
+   "board_under": [
+    {
+     "field": 29.3,
+     "name": "Emmett Johnson",
+     "on_board": true,
+     "opt": 29.52,
+     "real": 70.7
+    },
+    {
+     "field": 16.0,
+     "name": "Jonah Coleman",
+     "on_board": true,
+     "opt": 16.39,
+     "real": 34.51
+    },
+    {
+     "field": 17.6,
+     "name": "Tony Pollard",
+     "on_board": true,
+     "opt": 17.73,
+     "real": 35.44
+    },
+    {
+     "field": 4.6,
+     "name": "Mark Andrews",
+     "on_board": true,
+     "opt": 4.85,
+     "real": 20.86
+    },
+    {
+     "field": 0.2,
+     "name": "Dawson Knox",
+     "on_board": true,
+     "opt": 0.0,
+     "real": 14.01
+    },
+    {
+     "field": 4.3,
+     "name": "Jordyn Tyson",
+     "on_board": true,
+     "opt": 4.21,
+     "real": 16.51
+    },
+    {
+     "field": 8.4,
+     "name": "Elic Ayomanor",
+     "on_board": true,
+     "opt": 8.12,
+     "real": 19.96
+    },
+    {
+     "field": 11.8,
+     "name": "Carnell Tate",
+     "on_board": true,
+     "opt": 11.46,
+     "real": 23.06
+    },
+    {
+     "field": 14.9,
+     "name": "George Pickens",
+     "on_board": true,
+     "opt": 15.23,
+     "real": 25.91
+    },
+    {
+     "field": 4.2,
+     "name": "Cam Ward",
+     "on_board": true,
+     "opt": 4.42,
+     "real": 14.47
+    }
+   ],
+   "field_mae": 7.23,
+   "opt_mae": 6.89,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "Sleeper's box scores scored by DraftKings' rules (no export at hand; a figure can differ from DraftKings')",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 157.86,
+  "first": 219.3,
+  "first_prize": 1000000.0,
+  "median": 137.24,
+  "places_paid": 30413,
+  "top_1pct": 191.80002,
+  "winner": {
+   "lineup": [
+    "Jets",
+    "Jonah Coleman",
+    "Dak Prescott",
+    "Emmett Johnson",
+    "Breece Hall",
+    "Travis Kelce",
+    "CeeDee Lamb",
+    "Khalil Shakir",
+    "Chimere Dike"
+   ],
+   "points": 219.3
+  }
+ },
+ "starts_mt": "Sun Nov 22, 11:00 AM MT",
+ "starts_utc": "2026-11-22T18:00:00.0000000Z",
+ "version": 1
+}

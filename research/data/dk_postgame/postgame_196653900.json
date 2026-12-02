@@ -1,0 +1,922 @@
+{
+ "best": {
+  "finish": {
+   "cashed": true,
+   "of": 158904,
+   "prize": 1000000.0,
+   "rank": 1,
+   "top_pct": 0.001
+  },
+  "optimizer_s": 0.6,
+  "players": [
+   {
+    "name": "Titans",
+    "points": 21.0,
+    "pos": "DST",
+    "team": "TEN"
+   },
+   {
+    "name": "Tyler Shough",
+    "points": 26.96,
+    "pos": "QB",
+    "team": "NO"
+   },
+   {
+    "name": "Isaiah Likely",
+    "points": 23.9,
+    "pos": "TE",
+    "team": "NYG"
+   },
+   {
+    "name": "Kenneth Walker III",
+    "points": 30.9,
+    "pos": "RB",
+    "team": "KC"
+   },
+   {
+    "name": "James Cook III",
+    "points": 24.3,
+    "pos": "RB",
+    "team": "BUF"
+   },
+   {
+    "name": "Germie Bernard",
+    "points": 25.7,
+    "pos": "WR",
+    "team": "PIT"
+   },
+   {
+    "name": "Omar Cooper Jr.",
+    "points": 25.3,
+    "pos": "WR",
+    "team": "NYJ"
+   },
+   {
+    "name": "Malik Nabers",
+    "points": 31.5,
+    "pos": "WR",
+    "team": "NYG"
+   },
+   {
+    "name": "Tre Tucker",
+    "points": 26.7,
+    "pos": "WR",
+    "team": "LV"
+   }
+  ],
+  "points": 236.26,
+  "rules": "the sheet's rules: no tight end at FLEX, no defense facing your own players (the best lineup our builder could have built, not necessarily DraftKings' true optimum)",
+  "salary": 47600,
+  "unknown": 64
+ },
+ "board": {
+  "built_ts": 1792342915,
+  "draft_group_id": 154941,
+  "mins_before_lock": -2,
+  "priced_this_contest": true,
+  "requested_by": null
+ },
+ "computed_ts": 1796215551,
+ "contest_id": 196653900,
+ "duplication": {
+  "board_pair_collision": null,
+  "distinct_lineups": 150173,
+  "entries": 158819,
+  "max_copies": 150,
+  "on_board": [],
+  "pair_collision": 3.870942275175661e-06,
+  "real_builds_listed": 0,
+  "unique_entries_pct": 91.58
+ },
+ "entries": 158904,
+ "entry_fee": 20.0,
+ "kind": "classic",
+ "lists": {
+  "portfolio": {
+   "best": 139.66,
+   "best_rank": 38939,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Tyler Shough",
+      "Bijan Robinson",
+      "Tyler Allgeier",
+      "Chris Olave",
+      "Malik Nabers",
+      "Germie Bernard",
+      "Juwan Johnson",
+      "Chuba Hubbard",
+      "Cardinals"
+     ],
+     "points": 139.66,
+     "prize": 30.0,
+     "proj": 128.0,
+     "rank": 38939,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Germie Bernard",
+      "Xavier Worthy",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 136.38,
+     "prize": 0.0,
+     "proj": 144.1,
+     "rank": 45810,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Shough",
+      "Bijan Robinson",
+      "Kyren Williams",
+      "Chris Olave",
+      "Devaughn Vele",
+      "Keenan Allen",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Titans"
+     ],
+     "points": 132.36,
+     "prize": 0.0,
+     "proj": 132.6,
+     "rank": 55778,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Huntley",
+      "Kenneth Walker III",
+      "Jonathan Taylor",
+      "Zay Flowers",
+      "Laquon Treadwell",
+      "KC Concepcion Jr.",
+      "Isaiah Likely",
+      "Kyren Williams",
+      "Panthers"
+     ],
+     "points": 128.7,
+     "prize": 0.0,
+     "proj": 134.9,
+     "rank": 66247,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Kenneth Walker III",
+      "Kyren Williams",
+      "Davante Adams",
+      "Kendrick Bourne",
+      "Malik Nabers",
+      "Dallas Goedert",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 127.48,
+     "prize": 0.0,
+     "proj": 137.4,
+     "rank": 69737,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Bucky Irving",
+      "Jonathan Taylor",
+      "Puka Nacua",
+      "Davante Adams",
+      "Laquon Treadwell",
+      "Isaiah Likely",
+      "Germie Bernard",
+      "Buccaneers"
+     ],
+     "points": 127.48,
+     "prize": 0.0,
+     "proj": 135.3,
+     "rank": 69737,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes",
+      "Kyren Williams",
+      "Rhamondre Stevenson",
+      "Xavier Worthy",
+      "Ladd McConkey",
+      "Malik Nabers",
+      "Travis Kelce",
+      "Chuba Hubbard",
+      "Titans"
+     ],
+     "points": 125.68,
+     "prize": 0.0,
+     "proj": 126.4,
+     "rank": 74886,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Shough",
+      "Jonathan Taylor",
+      "Ashton Jeanty",
+      "Puka Nacua",
+      "Malik Nabers",
+      "KC Concepcion Jr.",
+      "Juwan Johnson",
+      "Kenny Gainwell",
+      "Jets"
+     ],
+     "points": 125.66,
+     "prize": 0.0,
+     "proj": 127.2,
+     "rank": 74943,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kirk Cousins",
+      "Jonathan Taylor",
+      "Dameon Pierce",
+      "Puka Nacua",
+      "Keenan Allen",
+      "Wan'Dale Robinson",
+      "Brock Bowers",
+      "Tyler Allgeier",
+      "Jets"
+     ],
+     "points": 115.82,
+     "prize": 0.0,
+     "proj": 129.0,
+     "rank": 100544,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Daniel Jones",
+      "Bijan Robinson",
+      "Kenneth Walker III",
+      "Josh Downs",
+      "Keenan Allen",
+      "Carnell Tate",
+      "Harold Fannin Jr.",
+      "Bucky Irving",
+      "Jets"
+     ],
+     "points": 110.66,
+     "prize": 0.0,
+     "proj": 126.4,
+     "rank": 103144,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Michael Penix Jr.",
+      "Bijan Robinson",
+      "Kyren Williams",
+      "Drake London",
+      "A.J. Brown",
+      "Germie Bernard",
+      "Tyler Higbee",
+      "Ashton Jeanty",
+      "Panthers"
+     ],
+     "points": 109.7,
+     "prize": 0.0,
+     "proj": 136.8,
+     "rank": 103628,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Drake Maye",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "A.J. Brown",
+      "Drake London",
+      "Wan'Dale Robinson",
+      "Dallas Goedert",
+      "Tyler Allgeier",
+      "Chargers"
+     ],
+     "points": 98.6,
+     "prize": 0.0,
+     "proj": 135.4,
+     "rank": 109221,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Chuba Hubbard",
+      "Bijan Robinson",
+      "Puka Nacua",
+      "Davante Adams",
+      "Keenan Allen",
+      "Cade Otton",
+      "KC Concepcion Jr.",
+      "Chargers"
+     ],
+     "points": 94.68,
+     "prize": 0.0,
+     "proj": 132.8,
+     "rank": 111196,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes",
+      "Bijan Robinson",
+      "Tyler Allgeier",
+      "Xavier Worthy",
+      "Puka Nacua",
+      "Luther Burden III",
+      "Travis Kelce",
+      "KC Concepcion Jr.",
+      "Jets"
+     ],
+     "points": 91.58,
+     "prize": 0.0,
+     "proj": 129.9,
+     "rank": 112758,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Jaylen Warren",
+      "Rhamondre Stevenson",
+      "Puka Nacua",
+      "Carnell Tate",
+      "Zay Flowers",
+      "Tyler Higbee",
+      "Tyler Allgeier",
+      "Chargers"
+     ],
+     "points": 88.98,
+     "prize": 0.0,
+     "proj": 131.4,
+     "rank": 114068,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "Bijan Robinson",
+      "Kyren Williams",
+      "Luther Burden III",
+      "Rome Odunze",
+      "Drake London",
+      "Harold Fannin Jr.",
+      "Tyler Allgeier",
+      "Chargers"
+     ],
+     "points": 82.8,
+     "prize": 0.0,
+     "proj": 130.2,
+     "rank": 117182,
+     "tied": null
+    }
+   ],
+   "fees": 320.0,
+   "median": 120.74,
+   "n": 20,
+   "not_scored": 4,
+   "paid": 30.0,
+   "scored": 16
+  },
+  "top_ev": {
+   "best": 141.08,
+   "best_rank": 35964,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Matthew Stafford",
+      "Kyren Williams",
+      "Chuba Hubbard",
+      "Davante Adams",
+      "Carnell Tate",
+      "Tre Tucker",
+      "Isaiah Likely",
+      "Bucky Irving",
+      "Ravens"
+     ],
+     "points": 141.08,
+     "prize": 30.0,
+     "proj": 133.9,
+     "rank": 35964,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Germie Bernard",
+      "Xavier Worthy",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 136.38,
+     "prize": 0.0,
+     "proj": 144.1,
+     "rank": 45810,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Daniel Jones",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Malik Nabers",
+      "Laquon Treadwell",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 130.86,
+     "prize": 0.0,
+     "proj": 137.2,
+     "rank": 60069,
+     "tied": null
+    }
+   ],
+   "fees": 220.0,
+   "median": 127.48,
+   "n": 20,
+   "not_scored": 9,
+   "paid": 30.0,
+   "scored": 11
+  },
+  "top_money": {
+   "best": 147.72,
+   "best_rank": 22053,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Kirk Cousins",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Carnell Tate",
+      "Tre Tucker",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Jets"
+     ],
+     "points": 147.72,
+     "prize": 30.0,
+     "proj": 137.6,
+     "rank": 22053,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Germie Bernard",
+      "Xavier Worthy",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 136.38,
+     "prize": 0.0,
+     "proj": 144.1,
+     "rank": 45810,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Daniel Jones",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Malik Nabers",
+      "Laquon Treadwell",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 130.86,
+     "prize": 0.0,
+     "proj": 137.2,
+     "rank": 60069,
+     "tied": null
+    }
+   ],
+   "fees": 260.0,
+   "median": 121.1,
+   "n": 20,
+   "not_scored": 7,
+   "paid": 30.0,
+   "scored": 13
+  },
+  "top_top01": {
+   "best": 154.76,
+   "best_rank": 12406,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Tyler Shough",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Chris Olave",
+      "Germie Bernard",
+      "Xavier Worthy",
+      "Isaiah Likely",
+      "Ashton Jeanty",
+      "Chargers"
+     ],
+     "points": 154.76,
+     "prize": 40.0,
+     "proj": 132.4,
+     "rank": 12406,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Germie Bernard",
+      "Xavier Worthy",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 136.38,
+     "prize": 0.0,
+     "proj": 144.1,
+     "rank": 45810,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Daniel Jones",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Malik Nabers",
+      "Laquon Treadwell",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 130.86,
+     "prize": 0.0,
+     "proj": 137.2,
+     "rank": 60069,
+     "tied": null
+    }
+   ],
+   "fees": 260.0,
+   "median": 123.58,
+   "n": 20,
+   "not_scored": 7,
+   "paid": 40.0,
+   "scored": 13
+  },
+  "top_top1": {
+   "best": 147.72,
+   "best_rank": 22053,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Kirk Cousins",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Carnell Tate",
+      "Tre Tucker",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Jets"
+     ],
+     "points": 147.72,
+     "prize": 30.0,
+     "proj": 137.6,
+     "rank": 22053,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Germie Bernard",
+      "Xavier Worthy",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 136.38,
+     "prize": 0.0,
+     "proj": 144.1,
+     "rank": 45810,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Daniel Jones",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Malik Nabers",
+      "Laquon Treadwell",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 130.86,
+     "prize": 0.0,
+     "proj": 137.2,
+     "rank": 60069,
+     "tied": null
+    }
+   ],
+   "fees": 220.0,
+   "median": 127.68,
+   "n": 20,
+   "not_scored": 9,
+   "paid": 30.0,
+   "scored": 11
+  },
+  "top_win": {
+   "best": 141.08,
+   "best_rank": 35964,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Matthew Stafford",
+      "Kyren Williams",
+      "Chuba Hubbard",
+      "Davante Adams",
+      "Carnell Tate",
+      "Tre Tucker",
+      "Isaiah Likely",
+      "Bucky Irving",
+      "Ravens"
+     ],
+     "points": 141.08,
+     "prize": 30.0,
+     "proj": 133.9,
+     "rank": 35964,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tyler Shough",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Devaughn Vele",
+      "Keenan Allen",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 129.86,
+     "prize": 0.0,
+     "proj": 138.8,
+     "rank": 62929,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Daniel Jones",
+      "Jonathan Taylor",
+      "Kyren Williams",
+      "Puka Nacua",
+      "Josh Downs",
+      "Germie Bernard",
+      "Isaiah Likely",
+      "Tyler Allgeier",
+      "Panthers"
+     ],
+     "points": 129.66,
+     "prize": 0.0,
+     "proj": 137.9,
+     "rank": 63501,
+     "tied": null
+    }
+   ],
+   "fees": 220.0,
+   "median": 121.46,
+   "n": 20,
+   "not_scored": 9,
+   "paid": 30.0,
+   "scored": 11
+  }
+ },
+ "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]",
+ "ownership": {
+  "any": {
+   "board_over": [
+    {
+     "field": 38.9,
+     "name": "Bijan Robinson",
+     "on_board": true,
+     "opt": 17.96,
+     "real": 24.27
+    },
+    {
+     "field": 25.2,
+     "name": "Jonathan Taylor",
+     "on_board": true,
+     "opt": 22.45,
+     "real": 15.13
+    },
+    {
+     "field": 23.6,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 13.11,
+     "real": 14.49
+    },
+    {
+     "field": 12.7,
+     "name": "Chris Olave",
+     "on_board": true,
+     "opt": 13.19,
+     "real": 7.74
+    },
+    {
+     "field": 27.3,
+     "name": "Kenneth Walker III",
+     "on_board": true,
+     "opt": 17.33,
+     "real": 23.26
+    },
+    {
+     "field": 8.3,
+     "name": "Dalton Kincaid",
+     "on_board": true,
+     "opt": 5.57,
+     "real": 7.79
+    },
+    {
+     "field": 12.1,
+     "name": "Davante Adams",
+     "on_board": true,
+     "opt": 18.7,
+     "real": 12.0
+    }
+   ],
+   "board_under": [
+    {
+     "field": 5.0,
+     "name": "Isaiah Likely",
+     "on_board": true,
+     "opt": 11.74,
+     "real": 35.14
+    },
+    {
+     "field": 6.5,
+     "name": "Panthers",
+     "on_board": true,
+     "opt": 7.07,
+     "real": 31.77
+    },
+    {
+     "field": 5.6,
+     "name": "Germie Bernard",
+     "on_board": true,
+     "opt": 7.15,
+     "real": 21.16
+    },
+    {
+     "field": 8.5,
+     "name": "Malik Nabers",
+     "on_board": true,
+     "opt": 15.68,
+     "real": 24.03
+    },
+    {
+     "field": 6.3,
+     "name": "Xavier Worthy",
+     "on_board": true,
+     "opt": 9.65,
+     "real": 21.27
+    },
+    {
+     "field": 27.9,
+     "name": "Puka Nacua",
+     "on_board": true,
+     "opt": 26.73,
+     "real": 41.68
+    },
+    {
+     "field": 13.6,
+     "name": "Drake London",
+     "on_board": true,
+     "opt": 15.79,
+     "real": 27.08
+    },
+    {
+     "field": 2.3,
+     "name": "Tyler Higbee",
+     "on_board": true,
+     "opt": 6.7,
+     "real": 14.86
+    },
+    {
+     "field": 7.3,
+     "name": "Chuba Hubbard",
+     "on_board": true,
+     "opt": 12.69,
+     "real": 18.24
+    },
+    {
+     "field": 2.6,
+     "name": "Dallas Goedert",
+     "on_board": true,
+     "opt": 5.47,
+     "real": 11.78
+    }
+   ],
+   "field_mae": 8.28,
+   "opt_mae": 6.27,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "Sleeper's box scores scored by DraftKings' rules (no export at hand; a figure can differ from DraftKings')",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 139.6,
+  "first": 210.5,
+  "first_prize": 1000000.0,
+  "median": 124.060005,
+  "places_paid": 37425,
+  "top_1pct": 172.94,
+  "winner": {
+   "lineup": [
+    "Chiefs",
+    "Kenneth Walker III",
+    "Michael Penix Jr.",
+    "D'Andre Swift",
+    "Chuba Hubbard",
+    "Isaiah Likely",
+    "Malik Nabers",
+    "Xavier Worthy",
+    "Germie Bernard"
+   ],
+   "points": 210.5
+  }
+ },
+ "starts_mt": "Sun Oct 18, 11:00 AM MT",
+ "starts_utc": "2026-10-18T17:00:00.0000000Z",
+ "version": 1
+}
