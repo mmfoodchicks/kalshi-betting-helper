@@ -461,6 +461,10 @@ def _task_boards():
     # LAST, because they build inline (~25 s each): every board above has been
     # started once before they take the loop's 300 s.
     _add("matchups-nba", lambda: __import__("matchups").pc_board("nba"))
+    # The NBA DFS projections' simulation store (nba_dfs_proj.precompute, a niced child, ~12 s on a 9-game
+    # night): right after the board it reads, and only when that board's inputs changed. The server's DFS tab
+    # reads it through the boards sync and never simulates in a web worker.
+    _add("nba-dfs-proj", lambda: __import__("nba_dfs_proj").pc_build())
     _add("matchups-nfl", lambda: __import__("matchups").pc_board("nfl"))
     # The NFL game viewer's pieces (nfl_viewer): every upcoming game of the week
     # whose piece is missing or 12 h old, 5,000 deep-engine games each, in a

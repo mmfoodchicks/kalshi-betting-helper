@@ -63,10 +63,13 @@ pre-registered rule in research/reports/nba_dfs_proj.md); "unproven" until a
 rule written first says otherwise. Kalshi's tight prop books beat the
 engine's figures held out (nba_matchup.md); nothing here is an edge.
 
-WHERE IT RUNS. Pure Python (no numpy): ~2,000 worlds of a 10-game slate in
-seconds of CPU. On the server it belongs in a niced child under
-deep_cache.HEAVY_BUILD (build_isolated); the PC can run it inline. Nothing
-CPU-bound belongs in a gunicorn worker.
+WHERE IT RUNS. build(players, game_date) -- what the DFS tab's web routes
+call -- SIMULATES NOTHING: it reads the canonical records and the date's
+precomputed store (0.10-0.12 s and ~55 MB on a real 9-game night,
+measured). The store is precompute(): the PC's boards pass (pc_build) or
+the server's `nba_dfs_proj` deep job, in a niced child under
+deep_cache.HEAVY_BUILD (~12 s, ~215 MB on 9 games). build(simulate=True)
+is the pool-aware Monte Carlo, never in a gunicorn worker.
 """
 import bisect
 import json
@@ -158,6 +161,26 @@ def _prepare(X):
         X["_LP"] = _cholesky(cop["player_cov"])
     X["_sigU"] = list(cop.get("sigma_u") or [0.0] * len(SIM))
     return X
+
+
+_FILL = None
+# the fill-scale bins the measured bias table uses (research/nba_dfs_proj_backtest.py FILL_BINS)
+FILL_BINS = ((0.0, 0.95), (0.95, 1.05), (1.05, 1.15), (1.15, 1.30), (1.30, 9.0))
+
+
+def fill_params():
+    """research/data/nba_dfs_proj/fill_headroom.json: the opt-in headroom fill (H, gamma, chosen on 2024-25)
+    and the measured bias of both fills by fill scale and rank. {} when missing."""
+    global _FILL
+    if _FILL is not None:
+        return _FILL
+    try:
+        with open(os.path.join(DATA_DIR, "fill_headroom.json")) as fh:
+            _FILL = json.load(fh)
+    except (OSError, ValueError) as e:
+        errlog.note("NBADFS-fill", e)
+        _FILL = {}
+    return _FILL
 
 
 def validation_label():
@@ -303,6 +326,57 @@ def water_fill(raw, total, cap):
         free = [i for i in free if i not in over]
         if rem <= 0.0:
             return out
+    return out
+
+
+def headroom_fill(raw, total, cap, H, gamma):
+    """The MEASURED alternative to the proportional fill (opt-in, X["fill"]["mode"] == "headroom"; NOT the
+    validated default -- research/reports/nba_dfs_proj.md, "The 240 fill"). The registered fill scales every
+    man's draw by one factor, so a short-handed team's missing minutes went mostly to its stars: on 2024-25 the
+    top man ran +7.9 minutes high at a fill scale of 1.15-1.30 and +11.9 at 1.30+, where the engine's own
+    minutes were within ~1 (2025-26, descriptive after the read: +6.5 / +12.2). Here the difference D = total -
+    sum(raw) is dealt by headroom: a man's share of an ADDITION is (H - his draw)^gamma, of a CUT his draw x
+    (1 - his draw / H)^gamma -- the bench moves, the 36-minute star barely does. Exact: the result sums to
+    `total`, every entry in [0, cap] (clipped men leave the pool and the rest is dealt again); when no man can
+    move, the proportional fill decides."""
+    n = len(raw)
+    out = [float(r) for r in raw]
+    free = set(range(n))
+    D = float(total) - sum(out)
+    for _ in range(n + 1):
+        if abs(D) < 1e-12 or not free:
+            break
+        if D > 0:
+            w = {i: max(0.0, H - out[i]) ** gamma for i in free}
+        else:
+            w = {i: out[i] * max(0.0, 1.0 - out[i] / H) ** gamma for i in free}
+        sw = sum(w.values())
+        if sw <= 0.0:
+            # no headroom left among the men still free (all at or past H): the REMAINDER goes in proportion to
+            # their current minutes -- never a restart that would throw away what was already dealt
+            w = {i: out[i] for i in free}
+            sw = sum(w.values())
+        if sw <= 0.0:
+            w = {i: 1.0 for i in free}
+            sw = float(len(free))
+        clipped = []
+        for i in free:
+            v = out[i] + D * w[i] / sw
+            if v > cap:
+                clipped.append((i, cap))
+            elif v < 0.0:
+                clipped.append((i, 0.0))
+        if not clipped:
+            for i in free:
+                out[i] += D * w[i] / sw
+            D = 0.0
+            break
+        for i, v in clipped:
+            D -= v - out[i]
+            out[i] = v
+            free.discard(i)
+    if abs(D) > 1e-9:
+        return water_fill(raw, total, cap)
     return out
 
 
@@ -457,7 +531,11 @@ def _team_minutes(parts, rng, X, B=0.0, a=0.0, Bt=0.0, at=0.0):
         lt = script_loading(at, parts[i].st_e) if at else 0.0
         u = _phi(lg * B + lt * Bt + math.sqrt(max(0.0, 1.0 - lg * lg - lt * lt)) * e)
         raw.append(parts[i].m_hat * node_draw(parts[i].nodes, u))
-    mins = water_fill(raw, REG_MINUTES, MAX_REG)
+    fill = X.get("fill") or {}
+    if fill.get("mode") == "headroom":
+        mins = headroom_fill(raw, REG_MINUTES, MAX_REG, fill["H"], fill["gamma"])
+    else:
+        mins = water_fill(raw, REG_MINUTES, MAX_REG)        # the registered, validated fill
     return dict(zip(playing, mins))
 
 
@@ -621,12 +699,14 @@ def summarize(r, n, salary=None):
 
 
 # ---- inputs from the pool ----------------------------------------------------------------------
-_SEV = {"out": 5, "doubtful": 4, "questionable": 3, "probable": 2, "active": 1, "unknown": 0}
+_SEV = {"out": 5, "doubtful": 4, "questionable": 3, "unknown": 2, "probable": 1, "active": 0}
+_VALUE_OF = {"out": "out", "doubtful": "questionable", "questionable": "questionable", "probable": "questionable",
+             "active": "active", "unknown": "unknown"}
 
 
 def norm_status(s):
-    """A pool's or ESPN's status -> out / doubtful / questionable / probable /
-    active / unknown."""
+    """A pool's status word -> out / doubtful / questionable / probable / active / unknown
+    (nba_availability's levels)."""
     t = (s or "").strip().lower()
     if t in ("o", "out", "ir", "inj", "injured", "suspended", "susp", "na", "nwt", "inactive", "ofs"):
         return "out"
@@ -641,15 +721,31 @@ def norm_status(s):
     return "unknown"
 
 
+def effective_status(board_status, pool_status):
+    """The status a row carries: the board's record (ESPN's report as the board read it -- the canonical
+    status, nba_projection) unless the pool's own word is MORE severe (DraftKings marking a man out after the
+    board's read), in which case a copy that says so. An empty or unknown pool word never softens the board's."""
+    import nba_availability as AV
+    base = dict(board_status or {})
+    if not base:
+        base = {"value": "unknown", "level": "unknown", "source": "no status record on the board"}
+    lv_b = AV.level_of(base)
+    lv_p = norm_status(pool_status)
+    if lv_p in ("unknown", "active") or _SEV[lv_p] <= _SEV[lv_b]:
+        return base
+    return dict(base, level=lv_p, value=_VALUE_OF[lv_p], pool=pool_status,
+                source=f"the DraftKings pool's status '{pool_status}' (more severe than {base.get('source') or 'the board'})")
+
+
 def _norm_name(n):
-    import nba_matchup as NM
-    return NM._norm(n)
+    import nba_projection as NP
+    return NP._norm(n)
 
 
 def _espn_team(code):
-    import nba_matchup as NM
-    c = (code or "").upper()
-    return NM._DK_TEAM.get(c, c)
+    import nba_projection as NP
+    c = str(code or "").upper()
+    return NP._DK_TEAM.get(c, c)
 
 
 def _game_seed(seed, key):
@@ -665,27 +761,105 @@ def _ghost_part(X, key, side):
     return Part(key, side, m, NM.min_nodes(m, NM.params(), "min_dist"), gp.get("p_play", 0.4))
 
 
+# ---- the canonical baseline (nba_projection) -----------------------------------------------------
+_REC_STATS = (("pts", "pts", "pts"), ("reb", "reb", "reb"), ("ast", "ast", "ast"), ("fg3m", "tpm", "tpm"))
+RUNG6_BY = "nba_matchup rung 6 (teammates out)"
+
+
+def record_baseline(rec):
+    """(rates {pts, reb, ast, tpm}, m_hat, node ratios) off one canonical record's published distributions
+    (dist.rate_adj, minutes.projected, minutes.nodes) -- rung 6 INSIDE, applied once by nba_matchup -- or None
+    when the record carries no per-stat distribution (a player under the board's minutes floor, filled by the
+    engine with dk_fp only)."""
+    proj = (rec or {}).get("projection") or {}
+    stats = proj.get("stats") or {}
+    rates = {}
+    for s_rec, s, _m in _REC_STATS:
+        d = (stats.get(s_rec) or {}).get("dist") or {}
+        if not isinstance(d.get("rate_adj"), (int, float)):
+            return None
+        rates[s] = float(d["rate_adj"])
+    mins = proj.get("minutes") or {}
+    m, nodes = mins.get("projected"), mins.get("nodes")
+    if not isinstance(m, (int, float)) or m <= 0 or not nodes:
+        return None
+    return rates, float(m), [float(x) / m for x in nodes]
+
+
+def reapply_rung6(rec, P, ctx, by):
+    """Rung 6 with a DIFFERENT absence set than the board's (a man the pool rules out after the board's read,
+    or a questionable man's if-out scenario), the contract's way: start from
+    nba_projection.without_teammates_out(record) -- rung 6 divided back out of each rate_adj -- claim the new
+    adjustment on that copy (claim_injury: a record already adjusted raises InjuryAppliedTwice, so the board's
+    figure can never be multiplied a second time), then multiply the engine's own term for the new set.
+    Returns (rates {pts, reb, ast, tpm}, the claimed copy)."""
+    import nba_matchup as NM
+    import nba_projection as NP
+    wo = NP.claim_injury(NP.without_teammates_out(rec), by)
+    ship, _mm = NM._shipped(P)
+    x = NM.tm_out_x(ctx)
+    rates = {}
+    for s_rec, s, m in _REC_STATS:
+        d = ((wo.get("projection") or {}).get("stats") or {}).get(s_rec, {}).get("dist") or {}
+        if not d.get("teammates_out_removed"):
+            raise NP.InjuryAppliedTwice(f"{rec.get('name')}: {s_rec}'s distribution still carries rung 6")
+        coef = (P["coefs"].get(m) or {}).get("tm_out", 0.0) if 6 in ship.get(m, [1]) else 0.0
+        rates[s] = float(d["rate_adj"]) * math.exp(coef * x[m])
+    return rates, wo
+
+
 # ---- the entry point ---------------------------------------------------------------------------
-def build(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *, state=None, statuses=None,
-          games=None, questionable="play", keep_worlds=True, entries=None):
-    """The projections for one DraftKings NBA pool on `game_date` (the ISO US
-    date of the slate). `players`: [{dk_id, name, team, opp, positions,
-    salary, status (optional), game_id / start_ts (optional), starter
-    (optional, True only for a confirmed starter), fppg (optional, the pool's
-    own AvgPointsPerGame)}].
+def build(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *, simulate=False, state=None,
+          questionable="play", keep_worlds=True, entries=None, boards=None, records=None, fill="proportional"):
+    """The projections for one DraftKings NBA pool on `game_date` (the owner's
+    Mountain-time date of the slate, the Matchups board's date). `players`:
+    [{dk_id, name, team, opp, positions, salary, status (optional, the pool's
+    own word), game_id / start_ts (optional), starter (optional, True only for
+    a confirmed starter), fppg (optional, the pool's AvgPointsPerGame)}].
+
+    THE BASELINE IS THE CANONICAL ONE (nba_projection, contract nba-proj-1):
+    each pool player's record comes from nba_projection.for_pool -- the
+    published Matchups board's figures (rates, minutes and nodes, rung 6
+    applied ONCE, inside nba_matchup), and for a player under the board's
+    18-minute floor the engine run with the BOARD's status read -- and every
+    status is the board's read of ESPN's report. The book is used only for
+    what the record does not carry: steals / blocks / turnovers (no injury term
+    exists for them), the men outside the pool who take minutes, the play
+    model's history, and that same floor's per-stat figures.
 
     Returns {"players": [one row per input, in input order], "worlds": [one
     list of n fantasy-point draws per row, None for a row not projected] or
-    None, "meta": {...}}. A row the engine cannot project carries fp None and
-    `reason`. Never raises (a failure is a payload that says so, ledgered
-    NBADFS-build). `state`, `statuses`, `games` and `entries` are injected by
-    the backtest and the guards; production reads the deep store and ESPN.
-    """
+    None, "meta": {...}}. Every row carries `status` (the effective status
+    RECORD, so nba_availability.filter_pool / check_lineup gate the rows
+    directly), `availability` and `gate`. A row the engine cannot project
+    carries fp None and `reason`. Never raises (a failure is a payload that
+    says so, ledgered NBADFS-build). `state`, `entries`, `boards` and
+    `records` are injected by the guards; production reads the deep store
+    and the published board.
+
+    fill: "proportional" (the default: the registered, validated 240 fill) or
+    "headroom" (opt-in, UNPROVEN: the measured fill that keeps a short-handed
+    team's stars near their own minutes; its prospective test is registered
+    in research/reports/nba_dfs_proj.md). Rows on a team the default fill must
+    stretch or squeeze far carry `minutes_fill_far` with the measured bias.
+
+    simulate=False (THE DEFAULT, safe in a gunicorn web worker): nothing is
+    simulated here. The rows and worlds are READ from the date's precomputed
+    store (`precompute`, built by the PC's boards pass or a niced child under
+    deep_cache.HEAVY_BUILD), matched to the pool through the canonical records
+    (nba_projection.for_pool, no engine fill); a man the store does not hold
+    gets the canonical record's own figures (conditional on playing, no
+    worlds) or fp None, each saying so. simulate=True runs the Monte Carlo
+    in this process: the PC, the niced child, research and the guards only."""
     t0 = time.time()
     now = time.time() if now is None else now
     try:
-        return _build(players or [], game_date, now, int(n_worlds), seed, state, statuses, games, questionable,
-                      keep_worlds, entries, t0)
+        if fill not in ("proportional", "headroom"):
+            raise ValueError(f"fill must be 'proportional' or 'headroom', not {fill!r}")
+        if not simulate:
+            return _web_build(players or [], game_date, now, boards, records, keep_worlds, fill, t0)
+        return _build(players or [], game_date, now, int(n_worlds), seed, state, questionable, keep_worlds,
+                      entries, boards, records, t0, fill)
     except Exception as e:
         errlog.note("NBADFS-build", e, path=game_date)
         return {"players": [_unprojected(p, "the projection failed this time (ledgered NBADFS-build)")
@@ -693,14 +867,71 @@ def build(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *,
                 "meta": {"model": MODEL, "version": VERSION, "game_date": game_date, "error": f"{type(e).__name__}: {e}"}}
 
 
-def _unprojected(p, reason, status=None, flags=None):
-    return {"dk_id": p.get("dk_id"), "name": p.get("name"), "team": p.get("team"), "opp": p.get("opp"),
-            "positions": list(p.get("positions") or []), "salary": p.get("salary"),
-            "status": status or norm_status(p.get("status")), "starter": "unknown", "starter_prob": None,
-            "minutes": None, "stats": None, "dd_prob": None, "td_prob": None, "fp": None, "fp_per_min": None,
-            "value_per_k": None, "hist_fppg": None, "dk_fppg": _dk_fppg(p), "flags": list(flags or []) + ["not_projected"],
-            "reason": reason, "uncertainty": None, "scenarios": None,
+NO_RECORD = {"value": "unknown", "level": "unknown", "read_ts": None,
+             "source": "no canonical record (the published board does not carry him)"}
+
+
+def canonical_status(rec, fallback=None):
+    """The status a row carries: the canonical record's `status` UNCHANGED (nba_projection, the board's read of
+    ESPN's report with its read_ts), else the board's read for a man it lists, else NO_RECORD. The pool's own
+    word is never merged in: it rides beside as `pool_status`, and the DFS core combines the two."""
+    st = (rec or {}).get("status")
+    if isinstance(st, dict) and st:
+        return st
+    return fallback if isinstance(fallback, dict) and fallback else dict(NO_RECORD)
+
+
+def _pool_flags(st, pool_word):
+    """`pool_more_severe` when the pool's own status is stricter than the canonical one."""
+    import nba_availability as AV
+    lv_p = norm_status(pool_word)
+    if lv_p not in ("unknown", "active") and _SEV[lv_p] > _SEV[AV.level_of(st)]:
+        return ["pool_more_severe"]
+    return []
+
+
+def _unprojected(p, reason, status=None, flags=None, now=None, rec=None):
+    import nba_availability as AV
+    st = canonical_status(rec, status)
+    return {"dk_id": p.get("dk_id"), "cpt_id": p.get("cpt_id"), "player_id": (rec or {}).get("player_id"),
+            "name": p.get("name"), "team": p.get("team"), "opp": p.get("opp"),
+            "positions": list(p.get("positions") or []), "salary": p.get("salary"), "status": st,
+            "status_level": AV.level_of(st), "pool_status": p.get("status"),
+            "availability": AV.classify(st, now=now), "gate": AV.gate(st, now=now), "starter": "unknown",
+            "starter_prob": None, "minutes": None, "stats": None, "dd_prob": None, "td_prob": None, "fp": None,
+            "fp_per_min": None, "value_per_k": None, "hist_fppg": None, "dk_fppg": _dk_fppg(p),
+            "flags": _status_flags(st, now) + _pool_flags(st, p.get("status")) + list(flags or []) + ["not_projected"],
+            "reason": reason, "uncertainty": None, "scenarios": None, "canonical": _canon(rec),
             "meta": {"model": MODEL, "version": VERSION, "validation": validation_label()["label"]}}
+
+
+def _canon(rec, source=None):
+    if not rec:
+        return None
+    m = rec.get("meta") or {}
+    dk = (((rec.get("projection") or {}).get("stats") or {}).get("dk_fp") or {}).get("mean")
+    return {"contract": m.get("contract"), "source": source or m.get("source"), "projection_ts": m.get("projection_ts"),
+            "data_through": m.get("data_through"), "status_read_ts": m.get("status_read_ts"),
+            "snapshot_matches_board": m.get("snapshot_matches_board"), "injury": rec.get("injury"),
+            "dk_fp_mean": dk}
+
+
+def _status_flags(st, now):
+    import nba_availability as AV
+    c = AV.classify(st, now=now)
+    g = AV.gate(st, now=now)
+    out = []
+    if c["level"] not in ("active",):
+        out.append({"unknown": "status_unknown"}.get(c["level"], c["level"]))
+    if c["stale"]:
+        out.append("status_stale")
+    if not isinstance(c["read_ts"], (int, float)):
+        out.append("status_no_read_time")
+    if g["decision"] == "confirm":
+        out.append("gate_confirm")
+    elif g["decision"] == "blocked":
+        out.append("gate_blocked")
+    return out
 
 
 def _dk_fppg(p):
@@ -712,155 +943,150 @@ def _dk_fppg(p):
     return {"value": v, "source": "DraftKings' AvgPointsPerGame as the pool supplied it (a lagging season average)"}
 
 
-def _build(players, game_date, now, n, seed, state, statuses, games, questionable, keep_worlds, entries, t0):
+def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, entries, boards, records, t0,
+           fill="proportional"):
+    import nba_availability as AV
     import nba_matchup as NM
     import nba_matchup_data as D
     import nba_matchup_profiles as M
+    import nba_projection as NP
     P = NM.params()
     X = params()
+    if fill == "headroom" and X.get("_LT"):
+        hf = fill_params()
+        if not hf:
+            raise ValueError("fill='headroom' but research/data/nba_dfs_proj/fill_headroom.json is missing")
+        X = dict(X, fill={"mode": "headroom", "H": hf["H"], "gamma": hf["gamma"]})
     season = D.season_of(game_date)
     meta = {"model": MODEL, "version": VERSION, "game_date": game_date, "n_worlds": n, "built_ts": time.time(),
-            "proj_ts": now, "questionable_mode": questionable, "validation": validation_label(),
+            "proj_ts": now, "questionable_mode": questionable,
+            "validation": (validation_label() if fill == "proportional" else
+                           {"label": "unproven", "detail": "fill='headroom': chosen on 2024-25, its registered "
+                                                           "prospective test not yet read"}),
+            "fill": fill,
             "scoring": "DraftKings NBA Classic (dk_score); a Showdown captain is 1.5x the whole line",
-            "notes": []}
+            "baseline": "nba_projection.for_pool (contract nba-proj-1): the published Matchups NBA board"}
     if not P.get("coefs") or not X.get("_LT"):
         why = "no committed fit (research/data/nba_matchup or research/data/nba_dfs_proj)"
-        return {"players": [_unprojected(p, why) for p in players], "worlds": None, "meta": dict(meta, error=why)}
+        return {"players": [_unprojected(p, why, now=now) for p in players], "worlds": None, "meta": dict(meta, error=why)}
+    idx, age, _piece = NP._board(game_date, boards)
+    if not idx or not idx.get("players"):
+        why = f"no Matchups NBA board published for {game_date}: the canonical projection (nba_projection) has nothing"
+        return {"players": [_unprojected(p, why, now=now) for p in players], "worlds": None, "meta": dict(meta, error=why)}
+    pm = idx.get("projection_meta") or {}
     state = state or NM.load_book(season)
     if not state or not state.get("book"):
         why = f"no matchup book for {season} yet (the nba_matchup job has not run)"
-        return {"players": [_unprojected(p, why) for p in players], "worlds": None, "meta": dict(meta, error=why)}
+        return {"players": [_unprojected(p, why, now=now) for p in players], "worlds": None, "meta": dict(meta, error=why)}
     if state.get("through") and game_date <= state["through"]:
         # the as-of rule: a book that holds the date's games (or later) would read their results
         why = (f"the matchup book already holds games through {state['through']}: a projection for {game_date} "
                "would read that date's own results")
-        return {"players": [_unprojected(p, why) for p in players], "worlds": None, "meta": dict(meta, error=why)}
+        return {"players": [_unprojected(p, why, now=now) for p in players], "worlds": None, "meta": dict(meta, error=why)}
+    recs = records if records is not None else NP.for_pool(game_date, players, now=now, engine_fill=True,
+                                                             boards=boards, state=state)
     book = state["book"]
     book.roll(season)
     logs = state.get("logs") or {}
-    meta["data_through"] = state.get("through")
-    meta["data_ts"] = state.get("ts") or state.get("built")
-    if games is None:
+    snapshot_ok = bool(state.get("through")) and state.get("through") == pm.get("data_through")
+    meta.update({"data_through": state.get("through"), "data_ts": state.get("ts") or state.get("built"),
+                 "board": {"projection_ts": idx.get("built_ts"), "data_through": pm.get("data_through"),
+                           "fit_id": pm.get("fit_id"), "payload_version": pm.get("payload_version"),
+                           "board_age_s": None if age is None else int(age)},
+                 "snapshot_matches_board": snapshot_ok})
+    if not snapshot_ok:
+        meta.setdefault("notes", []).append(
+            f"the book here ends {state.get('through')}, the board's ends {pm.get('data_through')}: board players keep "
+            "the board's figures; steals / blocks / turnovers and the men under the board's floor come from this book")
+    listed = {}
+    for k, v in (pm.get("listed") or {}).items():
         try:
-            games = NM.fetch_games(game_date)
-        except Exception as e:
-            errlog.note("NBADFS-games", e, path=game_date)
-            games = []
+            listed[int(k)] = v
+        except (TypeError, ValueError):
+            continue
+    reads = pm.get("statuses") or {}
+    games = [g for g in idx.get("games") or []]
     gi = {}
     for g in games:
-        gi[g["home"]] = (g, 0, g["away"])
-        gi[g["away"]] = (g, 1, g["home"])
-    if statuses is None:
-        try:
-            statuses = NM.fetch_statuses([g["game_id"] for g in games]) if games else {}
-        except Exception as e:
-            errlog.note("NBADFS-injuries", e, path=game_date)
-            statuses = {}
-    meta["injury_report"] = "ESPN injury report (game summaries)" if statuses else "none read"
+        gi[g["home"]] = g
+        gi[g["away"]] = g
     if entries is None:
         entries = _season_entries(season, game_date)
     app = appearances(entries, game_date)
     season_dn = M._day(f"{season}-08-01")
-    idx = {}
-    for pid, pl in book.players.items():
-        if pl.team and pl.name:
-            idx.setdefault((_norm_name(pl.name), pl.team), pid)
     rows = [None] * len(players)
-    # who plays for whom, and every man's status
     by_team = {}
     for j, pl in enumerate(players):
         team = _espn_team(pl.get("team"))
+        rec = recs[j] if j < len(recs) else None
         if team not in gi:
-            rows[j] = _unprojected(pl, f"{pl.get('team')} has no game on {game_date} in ESPN's schedule")
+            rows[j] = _unprojected(pl, f"{pl.get('team')} has no game on the {game_date} Matchups board", now=now,
+                                   rec=rec)
             continue
-        pid = idx.get((_norm_name(pl.get("name")), team))
-        by_team.setdefault(team, []).append((j, pid))
+        pid = int(rec["player_id"]) if rec and str(rec.get("player_id") or "").isdigit() else None
+        by_team.setdefault(team, []).append((j, pid, rec))
+
+    def board_status(pid, team):
+        """The board's status for a man the pool does not carry (for_pool's own rule)."""
+        if pid in listed:
+            return listed[pid]
+        rd = reads.get(str(gi[team]["game_id"])) or {}
+        return ({"value": "active", "level": "active", "source": "ESPN injury report (not listed)",
+                 "read_ts": rd.get("read_ts")} if rd.get("ok") else
+                {"value": "unknown", "level": "unknown", "source": "the board's report for his game was not read",
+                 "read_ts": None})
+    board_out = (lambda pid: (listed.get(pid) or {}).get("value") == "out")
     worlds = [None] * len(players)
     seed_used = seed if seed is not None else random.SystemRandom().randrange(2 ** 31)
     meta["seed"] = seed_used
-    # the games, each simulated once with both sides together
-    for g in sorted({str(v[0]["game_id"]): v[0] for v in gi.values()}.values(), key=lambda g: str(g["game_id"])):
+    for g in sorted({str(g["game_id"]): g for g in games}.values(), key=lambda g: str(g["game_id"])):
         sides = (g["home"], g["away"])
         if not any(t in by_team for t in sides):
             continue
         started = g.get("start_ts") is not None and now >= g["start_ts"]
         game_parts, inputs, team_info = [[], []], {}, {}
         for s, team in enumerate(sides):
-            opp = sides[1 - s]
-            pool = by_team.get(team, [])
-            pool_pids = {pid for _j, pid in pool if pid is not None}
-            cands = set(NM._candidates(book, team, statuses)) | pool_pids
-            # every man's status: the pool's own and ESPN's report, the more severe wins
-            pid_status = {pid: _status(None, _espn(statuses, pid)) for pid in cands}
-            pool_status = {}
-            for j, pid in pool:
-                pool_status[j] = _status(players[j].get("status"), _espn(statuses, pid) if pid is not None else None)
-                if pid is not None:
-                    pid_status[pid] = max(pid_status.get(pid, "unknown"), pool_status[j], key=lambda v: _SEV[v])
-
-            def is_out(pid, _ps=pid_status):
-                v = _ps.get(pid)
-                return v == "out" or (questionable == "out" and v in ("questionable", "doubtful"))
-            ctx = NM.team_context(book, team, game_date, is_out, P, book.team(team))
-            team_info[team] = {"pid_status": pid_status, "pool_status": pool_status, "ctx": ctx, "pool": pool,
-                               "is_out": is_out}
-            parts = []
-            for pid in sorted(cands, key=str):
-                if is_out(pid):
-                    continue
-                sn = book.player(pid, game_date)
-                if sn is None:
-                    continue
-                inp = engine_inputs(P, book, sn, team, opp, s == 0, ctx, logs.get(pid) or [], game_date)
-                pp = p_play(X, play_features(app.get(pid), inp["m_hat"], inp["days"], inp["st_e"], inp["missed_last"]))
-                parts.append(Part(("p", pid), s, inp["m_hat"], inp["nodes"], pp, rate=inp["rate"], disp=inp["disp"],
-                                  out=pid in pool_pids, st_e=inp["st_e"]))
-                inputs[pid] = dict(inp, p_play=pp, index=len(parts) - 1)
-            # a debut takes minutes once however many pool rows name him (a Showdown lists CPT and FLEX)
-            seen = set()
-            for j, pid in pool:
-                nm = _norm_name(players[j].get("name"))
-                if pid is None and pool_status[j] != "out" and nm not in seen:
-                    seen.add(nm)
-                    parts.append(_ghost_part(X, ("g", nm), s))
-            game_parts[s] = parts
+            ti = _team_inputs(P, X, NM, AV, book, logs, app, team, sides[1 - s], s, game_date, by_team.get(team, []),
+                              players, board_status, board_out, questionable, listed)
+            ti["fill"] = fill
+            team_info[team] = ti
+            game_parts[s] = ti["parts"]
+            inputs.update(ti["inputs"])
         gseed = _game_seed(seed_used, f"{sides[1]}@{sides[0]}")
         res = simulate({"parts": game_parts}, X, n, random.Random(gseed))
-        # the questionable men: each one's team re-played with him out (questionable="play" only)
         scen_res = {}
         if questionable != "out":
             for s, team in enumerate(sides):
                 ti = team_info[team]
-                for q_pid in sorted({pid for _j, pid in ti["pool"] if pid is not None
-                                     and ti["pid_status"].get(pid) in ("questionable", "doubtful")}, key=str):
-                    scen_res[q_pid] = _if_out(P, X, book, logs, app, team_info, team, sides, s, q_pid, game_date, n,
+                for q_pid in sorted({pid for _j, pid, _r in ti["pool"] if pid is not None
+                                     and AV.level_of(ti["status"].get(pid)) in ("questionable", "doubtful")}, key=str):
+                    scen_res[q_pid] = _if_out(P, X, NM, book, logs, app, ti, team, sides, s, q_pid, game_date, n,
                                               gseed, players)
-        # the rows
         for s, team in enumerate(sides):
             ti = team_info[team]
-            for j, pid in ti["pool"]:
+            for j, pid, rec in ti["pool"]:
                 pl = players[j]
-                st_ = ti["pid_status"].get(pid) if pid is not None else ti["pool_status"][j]
+                st_ = ti["pool_status"][j]
                 if pid is None:
-                    rows[j] = _unprojected(pl, "no NBA history in the engine's book (a debut, or a name the book "
-                                               "spells differently): minutes reserved from the debut prior, no "
-                                               "projection", status=st_, flags=["unmatched"])
+                    rows[j] = _unprojected(pl, "no NBA history in the engine's book and no board record (a debut, or "
+                                               "a name the book spells differently): minutes reserved from the debut "
+                                               "prior, no projection", status=None, flags=["unmatched"], now=now)
                     continue
                 if ti["is_out"](pid):
-                    r = _unprojected(pl, "ruled out: zero minutes; counted in his teammates' context" +
-                                     (" (questionable treated as out by request)" if st_ != "out" else ""),
-                                     status=st_, flags=["out"])
+                    r = _unprojected(pl, "ruled out: zero minutes; his minutes go to the men who play" +
+                                     (" (questionable treated as out by request)" if AV.level_of(st_) != "out" else ""),
+                                     status=st_, flags=["out"], now=now, rec=rec)
                     r["minutes"] = {"mean": 0.0, "p10": 0.0, "p50": 0.0, "p90": 0.0, "p_play": 0.0, "mean_if_plays": None}
                     rows[j] = r
                     continue
                 inp = inputs.get(pid)
                 if inp is None:
-                    rows[j] = _unprojected(pl, "no snapshot in the engine's book", status=st_)
+                    rows[j] = _unprojected(pl, "no snapshot in the engine's book", status=st_, now=now, rec=rec)
                     continue
                 rr = res[(s, inp["index"])]
                 sm = summarize(rr, n, pl.get("salary"))
-                rows[j] = _row(pl, pid, st_, inp, sm, ti, logs.get(pid) or [], season_dn, started,
-                               scen_res.get(pid), players, now)
+                rows[j] = _row(pl, pid, st_, inp, sm, ti, logs.get(pid) or [], season_dn, started, scen_res.get(pid),
+                               players, now, rec)
                 if keep_worlds:
                     worlds[j] = rr["fp"]
     meta["timing_s"] = round(time.time() - t0, 2)
@@ -868,7 +1094,7 @@ def _build(players, game_date, now, n, seed, state, statuses, games, questionabl
     meta["sim_se_note"] = ("each row's sim_se.mean is its SD / sqrt(n_worlds); quantiles move by about "
                            "sd x sqrt(q (1 - q) / n) / density")
     meta["structure"] = {
-        "minutes": "the engine's minutes nodes with a game and a team script draw (loadings by starter rate), "
+        "minutes": "the canonical minutes and nodes with a game and a team script draw (loadings by starter rate), "
                    "water-filled to 240 a team (48 cap), overtime at its measured rate",
         "correlation": "Gaussian copula measured on 2024-25 (within a player, teammates with a sum-to-zero "
                        "competition term, opponents); each team's expected volume per stat conserved against "
@@ -877,22 +1103,83 @@ def _build(players, game_date, now, n, seed, state, statuses, games, questionabl
     meta["worlds_note"] = ("worlds[j] is row j's n DraftKings points; world w is one draw of the whole slate, "
                            "shared by every row; None for a row not projected. A Showdown CPT row is the same "
                            "man: score him x CAPTAIN_MULT (1.5)")
+    meta["gate_note"] = ("rows carry the effective status RECORD: nba_availability.filter_pool(rows, id_key='player_id' "
+                         "or 'dk_id', confirmed=...) and check_lineup gate a new lineup (OUT blocked; doubtful, "
+                         "questionable, unknown, stale or no read time need the owner's confirmation)")
     for j, pl in enumerate(players):
         if rows[j] is None:
-            rows[j] = _unprojected(pl, "not reached")
+            rows[j] = _unprojected(pl, "not reached", now=now)
     return {"players": rows, "worlds": worlds if keep_worlds else None, "meta": meta}
 
 
-def _espn(statuses, pid):
-    """ESPN's raw status of a man (nba_matchup.fetch_statuses keeps it as "espn";
-    a caller's {"value": ...} is read too)."""
-    st = (statuses or {}).get(pid) or {}
-    return st.get("espn") or st.get("value")
+def _team_inputs(P, X, NM, AV, book, logs, app, team, opp, s, game_date, pool, players, board_status, board_out,
+                 questionable, listed):
+    """One team's men for the simulation. Statuses: the pool's records (the board's read; a more severe pool
+    word wins, effective_status) and, for the men outside the pool, the board's read. Rung 6: the board applied
+    it for its OWN absence set; when the effective set is the same, board players keep the board's rates as
+    published (never re-multiplied); when it differs (the pool rules a regular out after the board's read, or
+    questionable="out"), board players' rates are re-derived through reapply_rung6 (without_teammates_out +
+    claim_injury) and the engine's men read the new context directly."""
+    pool_pids = {pid for _j, pid, _r in pool if pid is not None}
+    cands = set(NM._candidates(book, team, listed)) | pool_pids
+    status, pool_status = {}, {}
+    for pid in cands:
+        status[pid] = board_status(pid, team)
+    for j, pid, rec in pool:
+        pool_status[j] = effective_status((rec or {}).get("status") or (board_status(pid, team) if pid is not None
+                                                                        else None), players[j].get("status"))
+        if pid is not None:
+            status[pid] = pool_status[j]
 
-
-def _status(pool_status, espn_status):
-    a, b = norm_status(pool_status), norm_status(espn_status)
-    return a if _SEV[a] >= _SEV[b] else b
+    def is_out(pid, _st=status):
+        lv = AV.level_of(_st.get(pid)) if pid in _st else ("out" if board_out(pid) else "active")
+        return lv == "out" or (questionable == "out" and lv in ("questionable", "doubtful"))
+    ctx = NM.team_context(book, team, game_date, is_out, P, book.team(team))
+    ctx_board = NM.team_context(book, team, game_date, board_out, P, book.team(team))
+    same_set = sorted(map(str, ctx.get("who") or [])) == sorted(map(str, ctx_board.get("who") or []))
+    rec_of = {pid: rec for _j, pid, rec in pool if pid is not None and rec}
+    parts, inputs = [], {}
+    for pid in sorted(cands, key=str):
+        if is_out(pid):
+            continue
+        sn = book.player(pid, game_date)
+        if sn is None:
+            continue
+        inp = engine_inputs(P, book, sn, team, opp, s == 0, ctx, logs.get(pid) or [], game_date)
+        rec = rec_of.get(pid)
+        base = record_baseline(rec) if rec else None
+        src, parity, claimed = "engine", None, None
+        if base is not None:
+            rates_b, m_hat, ratios = base
+            if not same_set:
+                rates_b, claimed = reapply_rung6(rec, P, ctx, "nba_dfs_proj: rung 6 re-derived for the pool's "
+                                                              "newer absence set")
+            parity = max(abs(inp["rate"][k] / rates_b[k] - 1.0) for k in rates_b if rates_b[k] > 0)
+            rate = dict(inp["rate"])
+            rate.update(rates_b)
+            inp = dict(inp, rate=rate, m_hat=m_hat, nodes=ratios)
+            src = "board"
+        pp = p_play(X, play_features(app.get(pid), inp["m_hat"], inp["days"], inp["st_e"], inp["missed_last"]))
+        parts.append(Part(("p", pid), s, inp["m_hat"], inp["nodes"], pp, rate=inp["rate"], disp=inp["disp"],
+                          out=pid in pool_pids, st_e=inp["st_e"]))
+        inputs[pid] = dict(inp, p_play=pp, index=len(parts) - 1, source=src, parity=parity,
+                           rung6=("board" if src == "board" and same_set else "re-derived" if src == "board"
+                                  else "engine"), claimed=claimed)
+    # a debut takes minutes once however many pool rows name him (a Showdown lists CPT and FLEX)
+    seen = set()
+    for j, pid, _rec in pool:
+        nm = _norm_name(players[j].get("name"))
+        if pid is None and AV.level_of(pool_status[j]) != "out" and nm not in seen:
+            seen.add(nm)
+            parts.append(_ghost_part(X, ("g", nm), s))
+    # how far the fill must stretch (>1) or squeeze (<1) this team, and each man's minutes rank: the measured
+    # bias of the default fill depends on both (fill_headroom.json by_bin)
+    raw = sum(p.pp * p.m_hat * sum(p.nodes) / len(p.nodes) for p in parts)
+    order = sorted((p for p in parts if p.proj), key=lambda p: (-p.m_hat, str(p.key)))
+    rank = {p.key[1]: ("top" if k == 0 else "next2" if k < 3 else "rest") for k, p in enumerate(order)}
+    return {"fill_scale": REG_MINUTES / raw if raw > 0 else 1.0, "rank": rank,
+            "parts": parts, "inputs": inputs, "pool": pool, "pool_status": pool_status, "status": status,
+            "is_out": is_out, "ctx": ctx, "same_set": same_set, "rec_of": rec_of}
 
 
 def _season_entries(season, game_date):
@@ -911,38 +1198,39 @@ def _season_entries(season, game_date):
     return out
 
 
-def _if_out(P, X, book, logs, app, team_info, team, sides, s, q_pid, game_date, n, gseed, players):
-    """{dk_id: {"fp_mean", "minutes_mean"}} for every teammate in the pool when
-    the questionable man sits: his team re-played (rates with him in the
-    rung-6 context, minutes re-filled) on min(n, 1000) worlds."""
-    import nba_matchup as NM
-    ti = team_info[team]
+def _if_out(P, X, NM, book, logs, app, ti, team, sides, s, q_pid, game_date, n, gseed, players):
+    """{"teammates": {dk_id: {"fp_mean", "minutes_mean"}}} for the pool's teammates when the questionable man
+    sits: his team re-played on min(n, 1000) worlds with him out -- minutes re-filled, and rung 6 for the new
+    absence set through reapply_rung6 (board players: without_teammates_out + claim_injury, never on top of the
+    board's figure; the engine's men read the new context directly)."""
     base_out = ti["is_out"]
 
     def is_out(pid):
         return pid == q_pid or base_out(pid)
     ctx = NM.team_context(book, team, game_date, is_out, P, book.team(team))
     opp = sides[1 - s]
-    pool_pids = {pid for _j, pid in ti["pool"] if pid is not None}
-    cands = set(NM._candidates(book, team, {})) | pool_pids
+    pool_pids = {pid for _j, pid, _r in ti["pool"] if pid is not None}
     parts, keys = [], []
-    for pid in sorted(cands, key=str):
+    for pid, inp0 in sorted(ti["inputs"].items(), key=lambda kv: str(kv[0])):
         if is_out(pid):
             continue
         sn = book.player(pid, game_date)
-        if sn is None:
-            continue
         inp = engine_inputs(P, book, sn, team, opp, s == 0, ctx, logs.get(pid) or [], game_date)
-        pp = p_play(X, play_features(app.get(pid), inp["m_hat"], inp["days"], inp["st_e"], inp["missed_last"]))
-        parts.append(Part(("p", pid), 0, inp["m_hat"], inp["nodes"], pp, rate=inp["rate"], disp=inp["disp"],
-                          out=pid in pool_pids))
+        rec = ti["rec_of"].get(pid)
+        if inp0["source"] == "board":
+            rates_b, _wo = reapply_rung6(rec, P, ctx, f"nba_dfs_proj: if-out scenario for {q_pid}")
+            rate = dict(inp["rate"])
+            rate.update(rates_b)
+            inp = dict(inp, rate=rate, m_hat=inp0["m_hat"], nodes=inp0["nodes"])
+        parts.append(Part(("p", pid), 0, inp["m_hat"], inp["nodes"], inp0["p_play"], rate=inp["rate"],
+                          disp=inp["disp"], out=pid in pool_pids, st_e=inp["st_e"]))
         keys.append(pid)
-    for j, pid in ti["pool"]:
-        if pid is None and ti["pool_status"][j] != "out":
-            parts.append(_ghost_part(X, ("g", j), 0))
+    for p in ti["parts"]:
+        if not p.proj:
+            parts.append(Part(p.key, 0, p.m_hat, p.nodes, p.pp))
     m = min(n, 1000)
     res = simulate({"parts": [parts, []]}, X, m, random.Random(gseed ^ 0x5A5A5A))
-    dk_of = {pid: players[j].get("dk_id") for j, pid in ti["pool"] if pid is not None}
+    dk_of = {pid: players[j].get("dk_id") for j, pid, _r in ti["pool"] if pid is not None}
     out = {}
     for i, pid in enumerate(keys):
         r = res[(0, i)]
@@ -952,14 +1240,10 @@ def _if_out(P, X, book, logs, app, team_info, team, sides, s, q_pid, game_date, 
     return {"n_worlds": m, "teammates": out}
 
 
-def _row(pl, pid, status, inp, sm, ti, hist, season_dn, started, scen, players, now):
-    flags = []
-    if status in ("questionable", "doubtful"):
-        flags.append(status)
-    elif status == "probable":
-        flags.append("probable")
-    elif status == "unknown":
-        flags.append("status_unknown")
+def _row(pl, pid, status, inp, sm, ti, hist, season_dn, started, scen, players, now, rec):
+    import nba_availability as AV
+    cstat = canonical_status(rec, status)
+    flags = _status_flags(cstat, now) + _pool_flags(cstat, pl.get("status"))
     if started:
         flags.append("after_lock")
     if inp["g_hist"] < 10:
@@ -972,44 +1256,409 @@ def _row(pl, pid, status, inp, sm, ti, hist, season_dn, started, scen, players, 
         flags.append("dnp_risk")
     if sm["minutes"]["mean"] < 10:
         flags.append("low_minutes")
-    qs = [players[j].get("name") for j, p2 in ti["pool"]
-          if p2 is not None and p2 != pid and ti["pid_status"].get(p2) in ("questionable", "doubtful")]
-    if qs:
+    if inp["source"] == "board" and inp["parity"] is not None and inp["parity"] > 2e-3:
+        flags.append("board_build_differs")
+    scale = ti.get("fill_scale", 1.0)
+    fill_note = None
+    if ti.get("fill", "proportional") == "proportional" and not (0.95 <= scale < 1.15):
+        # the default fill is measured to mis-deal minutes this far out (research/reports/nba_dfs_proj.md,
+        # "The 240 fill"): a short-handed team's stars run high, a crowded team's low
+        flags.append("minutes_fill_far")
+        b = next(i for i, (lo, hi) in enumerate(FILL_BINS) if lo <= scale < hi)
+        rk = (ti.get("rank") or {}).get(pid, "rest")
+        meas = ((fill_params().get("by_bin") or {}).get("proportional") or {}).get(f"{b}:{rk}")
+        fill_note = {"name": "minutes_fill_far", "team_fill_scale": round(scale, 3), "rank": rk,
+                     "measured_2024_25": ({"n": meas[0], "minutes_bias": meas[1], "minutes_mae": meas[2]}
+                                          if meas else None),
+                     "note": "the registered fill scales every man's draw alike; this far from 1 it was measured to "
+                             "over-deal (short-handed) or under-deal (crowded) the top men's minutes -- "
+                             "fill='headroom' is the measured alternative, not yet proven"}
+    if inp["rung6"] == "re-derived":
+        flags.append("rung6_rederived")
+    if any(p2 is not None and p2 != pid and AV.level_of(ti["status"].get(p2)) in ("questionable", "doubtful")
+           for _j, p2, _r in ti["pool"]):
         flags.append("teammate_questionable")
     confirmed = pl.get("starter") is True
     st_e = inp["st_e"]
     starter = "confirmed" if confirmed else ("projected" if st_e >= 0.5 else "unknown")
-    # the parameter band: every rate moved by its own sampling SE together (the
-    # engine's own band), read off the mean through the DK weights
+    if confirmed:
+        flags.append("confirmed_starter_not_modelled")
+    # the parameter band: every rate moved by its own sampling SE together (the engine's own band), read off
+    # the mean through the DK weights
     lin = sum(DK_W[s] * inp["rate"][s] for s in STATS)
     s_lin = math.sqrt(sum((DK_W[s] * inp["rate"][s] * inp["se"][s]) ** 2 for s in STATS)) / lin if lin > 0 else 0.0
     mean = sm["fp"]["mean"]
-    adjustments = [{"name": "teammates_out (engine rung 6)", "who": len(ti["ctx"].get("who") or []),
-                    "usage_share": round(ti["ctx"]["use"], 4)},
-                   {"name": "p_play (fitted 2024-25)", "value": round(inp["p_play"], 4)},
-                   {"name": "minutes_240 (fill)", "engine_m_hat": round(inp["m_hat"], 2),
-                    "sim_mean_if_plays": sm["minutes"]["mean_if_plays"]}]
-    row = {"dk_id": pl.get("dk_id"), "name": pl.get("name"), "team": pl.get("team"), "opp": pl.get("opp"),
-           "positions": list(pl.get("positions") or []), "salary": pl.get("salary"), "status": status,
-           "starter": starter, "starter_prob": round(st_e, 3), "minutes": sm["minutes"], "stats": sm["stats"],
-           "dd_prob": sm["dd_prob"], "td_prob": sm["td_prob"], "fp": sm["fp"], "fp_per_min": sm["fp_per_min"],
-           "value_per_k": sm["value_per_k"],
-           "hist_fppg": dict(hist_fppg(hist, season_dn),
-                             source="ESPN box scores, this season's games played, scored by dk_score (reconstructed; "
-                                    "not DraftKings' own AvgPointsPerGame)"),
-           "dk_fppg": _dk_fppg(pl), "flags": flags, "reason": None,
-           "uncertainty": {"fp_sd": sm["fp"]["sd"], "sim_se_mean": sm["sim_se"]["mean"],
-                           "mean_band": [round(mean * math.exp(-s_lin), 2), round(mean * math.exp(s_lin), 2)],
-                           "mean_band_note": "every per-minute rate moved by its own sampling SE together (minutes and "
-                                             "coefficient uncertainty are not in the band)"},
-           "scenarios": ({"if_out": scen, "note": "his teammates with him OUT (rung-6 context, minutes re-filled)"}
-                         if scen else None),
-           "meta": {"model": MODEL, "version": VERSION, "proj_ts": now, "baseline": "nba_matchup engine: as-of "
-                    "per-minute rates x the shipped minutes model (research/reports/nba_matchup.md)",
-                    "adjustments": adjustments, "validation": validation_label()["label"]}}
-    if confirmed:
-        row["flags"].append("confirmed_starter_not_modelled")
-    return row
+    adjustments = [
+        {"name": "teammates_out", "applied_by": (RUNG6_BY + " in the canonical record (once)") if inp["rung6"] == "board"
+         else (RUNG6_BY + ", re-derived from without_teammates_out(record) for a newer absence set (claim_injury)")
+         if inp["rung6"] == "re-derived" else RUNG6_BY + " (engine, the board's status read)",
+         "counted": len(ti["ctx"].get("who") or []), "usage_share": round(ti["ctx"]["use"], 4)},
+        {"name": "p_play (fitted 2024-25)", "value": round(inp["p_play"], 4),
+         "note": "a coach's DNP: the canonical figures are conditional on playing"},
+        {"name": "minutes_240 (fill)", "canonical_minutes": round(inp["m_hat"], 2),
+         "sim_mean_if_plays": sm["minutes"]["mean_if_plays"],
+         "note": "the ruled-out men's MINUTES go to the men who play; the engine's minutes model does not move them "
+                 "(its teammates-out version, M6, failed its test); per-minute rates are not touched"},
+        {"name": "usage_conservation (eta fitted 2024-25)",
+         "note": "world-to-world: a team's expected volume per stat (which already excludes the ruled-out men) is "
+                 "kept when a man plays more or less than his draw; not an absence adjustment"}]
+    return {"dk_id": pl.get("dk_id"), "cpt_id": pl.get("cpt_id"), "player_id": str(pid), "name": pl.get("name"),
+            "team": pl.get("team"), "opp": pl.get("opp"), "positions": list(pl.get("positions") or []),
+            "salary": pl.get("salary"), "status": cstat, "status_level": AV.level_of(cstat),
+            "pool_status": pl.get("status"), "availability": AV.classify(cstat, now=now),
+            "gate": AV.gate(cstat, now=now), "starter": starter, "starter_prob": round(st_e, 3),
+            "minutes": sm["minutes"], "stats": sm["stats"], "dd_prob": sm["dd_prob"], "td_prob": sm["td_prob"],
+            "fp": sm["fp"], "fp_per_min": sm["fp_per_min"], "value_per_k": sm["value_per_k"],
+            "hist_fppg": dict(hist_fppg(hist, season_dn),
+                              source="ESPN box scores, this season's games played, scored by dk_score "
+                                     "(reconstructed; not DraftKings' own AvgPointsPerGame)"),
+            "dk_fppg": _dk_fppg(pl), "flags": flags, "reason": None,
+            "uncertainty": {"fp_sd": sm["fp"]["sd"], "sim_se_mean": sm["sim_se"]["mean"],
+                            "mean_band": [round(mean * math.exp(-s_lin), 2), round(mean * math.exp(s_lin), 2)],
+                            "mean_band_note": "every per-minute rate moved by its own sampling SE together (minutes "
+                                              "and coefficient uncertainty are not in the band)"},
+            "scenarios": ({"if_out": scen, "note": "his teammates with him OUT (rung 6 re-derived for the new set, "
+                                                   "minutes re-filled)"} if scen else None),
+            "canonical": _canon(rec, "published Matchups NBA board" if inp["source"] == "board" else None),
+            "meta": {"model": MODEL, "version": VERSION, "proj_ts": now,
+                     "baseline": ("the canonical record (nba_projection, the published board): rates, minutes and "
+                                  "nodes" if inp["source"] == "board" else
+                                  "the engine with the board's status read (under the board's minutes floor)")
+                     + "; steals / blocks / turnovers from the engine's book",
+                     "rates_used": {s: inp["rate"][s] for s in STATS}, "rates_source": inp["source"],
+                     "rung6": inp["rung6"], "minutes_projected": inp["m_hat"],
+                     "fill": ti.get("fill", "proportional"), "team_fill_scale": round(scale, 3),
+                     "adjustments": adjustments + ([fill_note] if fill_note else []),
+                     "validation": (validation_label()["label"] if ti.get("fill", "proportional") == "proportional"
+                                    else "unproven")}}
+
+
+# ---- the precomputed store (the web path reads it; the PC or a niced child writes it) -------------------------
+STORE_PREFIX = "nbadfs_"
+STORE_VERSION = 1
+STORE_SEED = 20261202          # the store's worlds are seeded by date: a rebuild on unchanged inputs is identical
+# fields a row carries only for a given pool (filled from the request on the web path, never stored)
+_POOL_KEYS = ("dk_id", "cpt_id", "positions", "salary", "value_per_k", "dk_fppg", "pool_status")
+
+
+def store_name(game_date):
+    return f"{STORE_PREFIX}{game_date}"
+
+
+def pack_worlds(w):
+    """A row's worlds as bytes: every DraftKings NBA score is a multiple of 0.25, so 4 x fp is an exact integer
+    (int16 when it fits, else int32 -- the type code leads)."""
+    import array
+    v = [int(round(x * 4)) for x in w]
+    code = "h" if all(-32768 <= x <= 32767 for x in v) else "i"
+    return code.encode() + array.array(code, v).tobytes()
+
+
+def unpack_worlds(b):
+    import array
+    a = array.array(b[:1].decode())
+    a.frombytes(b[1:])
+    return [x / 4.0 for x in a]
+
+
+def _inputs_sig(idx):
+    """What the board's figures depend on: its book's last day, its fit, its games and every status it read --
+    the store is rebuilt when this changes, not on every 15-minute board rebuild."""
+    import hashlib
+    pm = (idx or {}).get("projection_meta") or {}
+    listed = sorted((str(k), str((v or {}).get("level") or (v or {}).get("value"))) for k, v in
+                    (pm.get("listed") or {}).items())
+    games = sorted((str(g.get("game_id")), g.get("home"), g.get("away")) for g in (idx or {}).get("games") or [])
+    blob = json.dumps([pm.get("data_through"), pm.get("fit_id"), games, listed], sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def load_store(game_date, boards=None):
+    """(store, age_s) for a date, or (None, None). Reads one boardshare file."""
+    import boardshare
+    get = boards or boardshare.get
+    st, age = get(store_name(game_date), None)
+    if not isinstance(st, dict) or st.get("version") != STORE_VERSION:
+        return None, None
+    return st, age
+
+
+def due(game_date=None, boards=None):
+    """{"date", "why", "sig"} when the date's store is missing or older than its board's inputs, else None."""
+    import nba_projection as NP
+    if game_date is None:
+        import matchups
+        game_date = matchups.today_mt()
+    idx, _age, _pc = NP._board(game_date, boards)
+    if not idx or not idx.get("players"):
+        return None
+    sig = _inputs_sig(idx)
+    st, _a = load_store(game_date, boards)
+    if st is None:
+        return {"date": game_date, "why": "no store for the date", "sig": sig}
+    if st.get("inputs_sig") != sig:
+        return {"date": game_date, "why": "the board's inputs changed since the store was built", "sig": sig}
+    return None
+
+
+def precompute(game_date, n_worlds=N_WORLDS_DEFAULT, seed=None, boards=None, state=None, entries=None, now=None,
+               publish=True):
+    """The Monte Carlo for a whole date (PC or a niced child ONLY): every man of the published board's games --
+    the board's players (ruled-out ones included) and every man the book holds for those teams, so the bench
+    has rows -- simulated together (build(simulate=True)), stored by ESPN player id with each row's worlds packed
+    (`pack_worlds`). Returns a small summary; the store goes to boardshare (`store_name`)."""
+    import boardshare
+    import nba_matchup as NM
+    import nba_matchup_data as D
+    import nba_projection as NP
+    t0 = time.time()
+    idx, _age, _pc = NP._board(game_date, boards)
+    if not idx or not idx.get("players"):
+        return {"skipped": f"no Matchups NBA board published for {game_date}"}
+    season = D.season_of(game_date)
+    state = state or NM.load_book(season)
+    if not state or not state.get("book"):
+        return {"skipped": f"no matchup book for {season}"}
+    book = state["book"]
+    got = NP.load(game_date, now=now, boards=boards)
+    pool, seen = [], set()
+    for r in got.get("records") or []:
+        pid = str(r.get("player_id"))
+        if pid in seen or not r.get("name"):
+            continue
+        seen.add(pid)
+        pool.append({"dk_id": pid, "name": r["name"], "team": r["team"], "opp": r.get("opp")})
+    pm = idx.get("projection_meta") or {}
+    listed = {}
+    for k, v in (pm.get("listed") or {}).items():
+        try:
+            listed[int(k)] = v
+        except (TypeError, ValueError):
+            continue
+    book.roll(season)
+    for g in idx.get("games") or []:
+        for team, opp in ((g["home"], g["away"]), (g["away"], g["home"])):
+            for pid in NM._candidates(book, team, listed):
+                p = book.players.get(pid)
+                if str(pid) in seen or p is None or not p.name:
+                    continue
+                seen.add(str(pid))
+                pool.append({"dk_id": str(pid), "name": p.name, "team": team, "opp": opp})
+    seed = STORE_SEED if seed is None else seed
+    out = build(pool, game_date, now=now, n_worlds=n_worlds, seed=seed, simulate=True, state=state,
+                entries=entries, boards=boards)
+    rows, names, worlds = {}, {}, {}
+    for p, r, w in zip(pool, out["players"], out.get("worlds") or [None] * len(pool)):
+        if r.get("player_id") is None:
+            continue
+        pid = str(r["player_id"])
+        rows[pid] = {k: v for k, v in r.items() if k not in _POOL_KEYS}
+        names[f"{_norm_name(p['name'])}|{p['team']}"] = pid
+        if w is not None:
+            worlds[pid] = pack_worlds(w)
+    store = {"version": STORE_VERSION, "date": game_date, "built_ts": time.time(), "board_ts": idx.get("built_ts"),
+             "inputs_sig": _inputs_sig(idx), "n_worlds": n_worlds, "seed": seed, "fill": "proportional",
+             "rows": rows, "names": names, "worlds": worlds,
+             "meta": {k: v for k, v in (out.get("meta") or {}).items() if k not in ("worlds_index",)},
+             "secs": round(time.time() - t0, 1)}
+    if publish:
+        boardshare.put(store_name(game_date), store)
+    return {"date": game_date, "rows": len(rows), "with_worlds": len(worlds), "n_worlds": n_worlds,
+            "secs": store["secs"], "inputs_sig": store["inputs_sig"], "store": None if publish else store}
+
+
+def _precompute_blob(raw):
+    import pickle
+    job = pickle.loads(raw)
+    return pickle.dumps(precompute(job["date"], n_worlds=job.get("n_worlds", N_WORLDS_DEFAULT)),
+                        protocol=pickle.HIGHEST_PROTOCOL)
+
+
+def precompute_isolated(game_date, n_worlds=N_WORLDS_DEFAULT, timeout=900):
+    """precompute() in a niced child (the server's placement; the caller holds deep_cache.HEAVY_BUILD). A failed
+    child returns {"skipped": why} (ledgered NBADFS-pre-child), never an exception."""
+    import pickle
+    import subprocess
+    import sys
+    try:
+        out = subprocess.run(
+            [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
+             "import sys, nba_dfs_proj; sys.stdout.buffer.write(nba_dfs_proj._precompute_blob(sys.stdin.buffer.read()))"],
+            input=pickle.dumps({"date": game_date, "n_worlds": n_worlds}),
+            cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            timeout=timeout)
+        if out.returncode == 0 and out.stdout:
+            return pickle.loads(out.stdout)
+        errlog.note("NBADFS-pre-child", msg=f"child rc={out.returncode}")
+    except Exception as e:
+        errlog.note("NBADFS-pre-child", e)
+    return {"skipped": "the precompute child failed (ledgered NBADFS-pre-child)"}
+
+
+def pc_build():
+    """The PC's boards pass (pc_worker._task_boards, right after the Matchups NBA board): the owner's
+    Mountain-time today's store when it is missing or its board's inputs changed, in a niced child. A payload
+    (or {"skipped": why}) -- never None, which the pass reads as still building."""
+    try:
+        import pro_sim
+        if not pro_sim.in_season("nba"):
+            return {"skipped": "out of season"}
+    except Exception as e:
+        errlog.note("NBADFS-season", e)
+    d = due()
+    if not d:
+        return {"skipped": "the store is current with the board"}
+    return precompute_isolated(d["date"])
+
+
+def run_job():
+    """The server's fallback (app.py's `nba_dfs_proj` job, PC-first, the caller holds HEAVY_BUILD): same rule as
+    pc_build. Returns a small summary for the deep store's freshness marker."""
+    d = due()
+    if not d:
+        return {"fresh": True, "built": time.time()}
+    out = precompute_isolated(d["date"])
+    return dict(out, built=time.time())
+
+
+# ---- the web path ---------------------------------------------------------------------------------------------
+def _web_build(players, game_date, now, boards, records, keep_worlds, fill, t0):
+    """Read-only (module docstring of build): the canonical records (nba_projection.for_pool without the engine
+    fill: the published board only) and the date's precomputed store. No simulation, no book."""
+    import nba_availability as AV
+    import nba_projection as NP
+    meta = {"model": MODEL, "version": VERSION, "game_date": game_date, "built_ts": time.time(), "proj_ts": now,
+            "path": "web (read only: the precomputed store and the canonical records; nothing simulated here)",
+            "validation": validation_label(), "fill": "proportional",
+            "scoring": "DraftKings NBA Classic (dk_score); a Showdown captain is 1.5x the whole line",
+            "baseline": "nba_projection.for_pool (contract nba-proj-1): the published Matchups NBA board"}
+    if fill != "proportional":
+        meta["notes"] = ["the store holds the registered proportional fill; fill='headroom' needs simulate=True"]
+    recs = records if records is not None else NP.for_pool(game_date, players, now=now, engine_fill=False,
+                                                             boards=boards)
+    store, sage = load_store(game_date, boards)
+    idx, _age, _pc = NP._board(game_date, boards)
+    sig_now = _inputs_sig(idx) if idx else None
+    stale = bool(store and sig_now and store.get("inputs_sig") != sig_now)
+    meta.update({"store": None if store is None else {"built_ts": store.get("built_ts"), "age_s": None if sage is None
+                                                        else int(sage), "n_worlds": store.get("n_worlds"),
+                                                        "seed": store.get("seed"), "inputs_current": not stale},
+                 "n_worlds": (store or {}).get("n_worlds")})
+    if store is None:
+        meta["notes"] = meta.get("notes", []) + [
+            "no simulation store for this date yet (the PC's boards pass or the server's nba_dfs_proj job builds "
+            "it): rows carry the canonical figures, conditional on playing, and no worlds"]
+    elif stale:
+        meta["notes"] = meta.get("notes", []) + [
+            "the simulation store was built before the board's latest inputs (a status or the book changed): its "
+            "figures are shown flagged until it is rebuilt; a man the board now rules out is not projected"]
+    rows, worlds = [None] * len(players), [None] * len(players)
+    pid_of = {}
+    for j, pl in enumerate(players):
+        rec = recs[j] if j < len(recs) else None
+        pid = str(rec["player_id"]) if rec and rec.get("player_id") is not None else None
+        if pid is None and store:
+            pid = (store.get("names") or {}).get(f"{_norm_name(pl.get('name'))}|{_espn_team(pl.get('team'))}")
+        pid_of[j] = pid
+    dk_of_pid = {}
+    for j, pid in pid_of.items():
+        if pid is not None:
+            dk_of_pid.setdefault(pid, players[j].get("dk_id"))
+    now_out = {pid for j, pid in pid_of.items() if pid and AV.level_of(canonical_status(recs[j] if j < len(recs)
+                                                                                       else None)) == "out"}
+    for j, pl in enumerate(players):
+        rec = recs[j] if j < len(recs) else None
+        pid = pid_of[j]
+        srow = ((store or {}).get("rows") or {}).get(pid) if pid else None
+        cst = canonical_status(rec, (srow or {}).get("status"))
+        if AV.level_of(cst) == "out":
+            r = _unprojected(pl, "ruled out: no projection", status=cst, flags=["out"], now=now, rec=rec)
+            r["minutes"] = {"mean": 0.0, "p10": 0.0, "p50": 0.0, "p90": 0.0, "p_play": 0.0, "mean_if_plays": None}
+            rows[j] = r
+            continue
+        if srow is not None:
+            r = dict(srow)
+            r.update({"dk_id": pl.get("dk_id"), "cpt_id": pl.get("cpt_id"), "name": pl.get("name"),
+                      "team": pl.get("team"), "opp": pl.get("opp"), "positions": list(pl.get("positions") or []),
+                      "salary": pl.get("salary"), "pool_status": pl.get("status"), "dk_fppg": _dk_fppg(pl),
+                      "status": cst, "status_level": AV.level_of(cst), "availability": AV.classify(cst, now=now),
+                      "gate": AV.gate(cst, now=now)})
+            mean = (r.get("fp") or {}).get("mean")
+            r["value_per_k"] = round(mean / (pl["salary"] / 1000.0), 3) if mean is not None and pl.get("salary") else None
+            keep = [f for f in (srow.get("flags") or []) if f not in _STATUS_FLAGS]
+            fl = _status_flags(cst, now) + _pool_flags(cst, pl.get("status")) + keep
+            if stale:
+                fl.append("simulation_older_than_board")
+                tm_out = [p for p in now_out if (((store.get("rows") or {}).get(p) or {}).get("team") == srow.get("team"))
+                          and AV.level_of((((store.get("rows") or {}).get(p) or {}).get("status"))) != "out"]
+                if tm_out:
+                    fl.append("teammate_out_after_simulation")
+            r["flags"] = fl
+            sc = r.get("scenarios")
+            if sc and isinstance(sc.get("if_out"), dict):
+                tms = {str(dk_of_pid.get(k, k)): v for k, v in ((sc["if_out"].get("teammates") or {}).items())}
+                r["scenarios"] = dict(sc, if_out=dict(sc["if_out"], teammates=tms))
+            r["meta"] = dict(srow.get("meta") or {}, path="store")
+            rows[j] = r
+            if keep_worlds and pid in ((store or {}).get("worlds") or {}):
+                worlds[j] = unpack_worlds(store["worlds"][pid])
+            continue
+        if rec and rec.get("projection"):
+            rows[j] = _canonical_row(pl, rec, cst, now, store is None)
+            continue
+        rows[j] = _unprojected(pl, ("not on the published board (under its 18-minute floor, or unmatched) and not in "
+                                    "the simulation store" if store else "not on the published board, and no "
+                                    "simulation store for this date yet"), status=cst, now=now, rec=rec,
+                               flags=["unmatched"] if rec is None else [])
+    meta["timing_s"] = round(time.time() - t0, 3)
+    meta["worlds_index"] = [j for j in range(len(players)) if worlds[j] is not None]
+    meta["worlds_note"] = ("worlds[j] is row j's n DraftKings points from the date's store (one seeded draw of the "
+                           "whole date, shared by every row); None where the store does not hold him")
+    return {"players": rows, "worlds": worlds if keep_worlds and any(w is not None for w in worlds) else None,
+            "meta": meta}
+
+
+_STATUS_FLAGS = ("out", "doubtful", "questionable", "probable", "status_unknown", "status_stale",
+                 "status_no_read_time", "gate_confirm", "gate_blocked", "pool_more_severe")
+_Z = {"p10": -1.2815515655446004, "p25": -0.6744897501960817, "median": 0.0, "p75": 0.6744897501960817,
+      "p90": 1.2815515655446004, "p95": 1.6448536269514722}
+
+
+def _canonical_row(pl, rec, cst, now, no_store):
+    """A row from the canonical record alone (no simulation): the board's dk_fp mean and SD (CONDITIONAL on
+    playing; the engine's own distribution, which put 17-18% of real outcomes under its p10 held out), its
+    minutes and stat means; quantiles Normal(mean, sd) floored at 0; no worlds, no P(play), no DD/TD."""
+    import nba_availability as AV
+    proj = rec.get("projection") or {}
+    st = proj.get("stats") or {}
+    dk = st.get("dk_fp") or {}
+    mean, sd = dk.get("mean"), dk.get("sd")
+    fp = None
+    if isinstance(mean, (int, float)):
+        sd = sd if isinstance(sd, (int, float)) and sd > 0 else 0.55 * mean
+        fp = dict({k: round(max(0.0, mean + z * sd), 3) for k, z in _Z.items()}, mean=round(mean, 3), sd=round(sd, 3))
+    m = (proj.get("minutes") or {}).get("projected")
+    stats = {"pts": (st.get("pts") or {}).get("mean"), "reb": (st.get("reb") or {}).get("mean"),
+             "ast": (st.get("ast") or {}).get("mean"), "tpm": (st.get("fg3m") or {}).get("mean"),
+             "stl": None, "blk": None, "tov": None}
+    return {"dk_id": pl.get("dk_id"), "cpt_id": pl.get("cpt_id"), "player_id": str(rec.get("player_id")),
+            "name": pl.get("name"), "team": pl.get("team"), "opp": pl.get("opp"),
+            "positions": list(pl.get("positions") or []), "salary": pl.get("salary"), "status": cst,
+            "status_level": AV.level_of(cst), "pool_status": pl.get("status"),
+            "availability": AV.classify(cst, now=now), "gate": AV.gate(cst, now=now), "starter": "unknown",
+            "starter_prob": None,
+            "minutes": {"mean": m, "p10": None, "p50": m, "p90": None, "p_play": None, "mean_if_plays": m},
+            "stats": stats, "dd_prob": None, "td_prob": None, "fp": fp,
+            "fp_per_min": round(mean / m, 4) if fp and m else None,
+            "value_per_k": round(mean / (pl["salary"] / 1000.0), 3) if fp and pl.get("salary") else None,
+            "hist_fppg": None, "dk_fppg": _dk_fppg(pl),
+            "flags": _status_flags(cst, now) + _pool_flags(cst, pl.get("status"))
+            + ["no_simulation", "conditional_on_playing"] + (["no_store"] if no_store else []),
+            "reason": None, "uncertainty": {"fp_sd": fp["sd"] if fp else None, "sim_se_mean": None, "mean_band": None},
+            "scenarios": None, "canonical": _canon(rec, "published Matchups NBA board"),
+            "meta": {"model": MODEL, "version": VERSION, "proj_ts": now, "path": "canonical record (no simulation)",
+                     "baseline": "the canonical record's dk_fp (nba_matchup, conditional on playing)",
+                     "validation": "unproven"}}
 
 
 # ---- the server's placement ---------------------------------------------------------------------
@@ -1018,13 +1667,15 @@ def _build_blob(raw):
     job = pickle.loads(raw)
     return pickle.dumps(build(job["players"], job["game_date"], now=job.get("now"), n_worlds=job.get("n_worlds",
                         N_WORLDS_DEFAULT), seed=job.get("seed"), questionable=job.get("questionable", "play"),
-                        keep_worlds=job.get("keep_worlds", True)), protocol=pickle.HIGHEST_PROTOCOL)
+                        keep_worlds=job.get("keep_worlds", True), fill=job.get("fill", "proportional")),
+                        protocol=pickle.HIGHEST_PROTOCOL)
 
 
 def build_isolated(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, questionable="play",
-                   keep_worlds=True, timeout=600):
+                   keep_worlds=True, timeout=600, fill="proportional"):
     """build() in a niced child (the server's placement: pure-Python
-    simulation, ~10-20 MB of book state). The caller holds
+    simulation; measured on a real 7-game night at 2,000 worlds, 8-10 s and a
+    195 MB peak including the ~140 MB book replay). The caller holds
     deep_cache.HEAVY_BUILD. A failed child returns a payload that says so
     (ledgered NBADFS-child), never an exception."""
     import pickle
@@ -1035,7 +1686,8 @@ def build_isolated(players, game_date, now=None, n_worlds=N_WORLDS_DEFAULT, seed
             [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
              "import sys, nba_dfs_proj; sys.stdout.buffer.write(nba_dfs_proj._build_blob(sys.stdin.buffer.read()))"],
             input=pickle.dumps({"players": players, "game_date": game_date, "now": now, "n_worlds": n_worlds,
-                                "seed": seed, "questionable": questionable, "keep_worlds": keep_worlds}),
+                                "seed": seed, "questionable": questionable, "keep_worlds": keep_worlds,
+                                "fill": fill}),
             cwd=os.path.dirname(os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             timeout=timeout)
         if out.returncode == 0 and out.stdout:

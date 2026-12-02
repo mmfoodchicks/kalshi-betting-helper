@@ -484,6 +484,87 @@ def _fit_conserve(recs, out_so_far):
             "rule": "the grid value nearest the real teammate FP covariances by pair kind (pair-count weighted)"}
 
 
+FILL_GRID = tuple((H, gm) for H in (28.0, 30.0, 33.0, 36.0, 40.0, 44.0, 48.0) for gm in (1.0, 2.0, 3.0))
+FILL_BINS = ((0.0, 0.95), (0.95, 1.05), (1.05, 1.15), (1.15, 1.30), (1.30, 9.0))
+
+
+def _fill_scale(men, Xd):
+    """240 / the team's expected raw minutes (each man's P(play) x his engine mean minutes, debuts at their
+    prior): how far the fill must stretch or squeeze this team."""
+    raw = 0.0
+    for man in men:
+        if man["proj"]:
+            raw += X.p_play(Xd, man["feats"]) * man["m_hat"] * sum(man["nodes"]) / len(man["nodes"])
+        else:
+            raw += Xd["debut"]["p_play"] * Xd["debut"]["minutes_if_plays"]
+    return 240.0 / raw if raw > 0 else 1.0
+
+
+def fill_table(recs, Xd, n=200, games=None):
+    """Minutes-only worlds of each game under Xd's fill: (overall minutes MAE, {(scale bin, rank): [n, bias,
+    MAE]}) of each man's mean simulated minutes (DNP = 0) against his real minutes; rank top / next2 / rest by
+    the engine's minutes projection within the team."""
+    sample = recs if games is None else recs[::max(1, len(recs) // games)][:games]
+    sc = Xd.get("script") or {}
+    tot = cnt = 0.0
+    tab = {}
+    for g in sample:
+        ws = _minutes_worlds(g, Xd, sc.get("a", 0.0), n, X._game_seed(13, g["gid"]), sc.get("a_team", 0.0))
+        for s in (0, 1):
+            men = g["sides"][s]["men"]
+            scale = _fill_scale(men, Xd)
+            b = next(i for i, (lo, hi) in enumerate(FILL_BINS) if lo <= scale < hi)
+            side = sorted([(man, w) for s2, man, w in ws if s2 == s], key=lambda t: -t[0]["m_hat"])
+            for k, (man, w) in enumerate(side):
+                act = man["act"]["min"] if man["act"]["played"] else 0.0
+                e = sum(w) / len(w) - act
+                tot += abs(e)
+                cnt += 1
+                t = tab.setdefault((b, "top" if k == 0 else "next2" if k < 3 else "rest"), [0, 0.0, 0.0])
+                t[0] += 1
+                t[1] += e
+                t[2] += abs(e)
+    return tot / cnt, {k: [v[0], v[1] / v[0], v[2] / v[0]] for k, v in tab.items()}
+
+
+def fitfill(work):
+    """The headroom fill's H and gamma (nba_dfs_proj.headroom_fill), chosen on 2024-25 ONLY by the minutes MAE
+    of minutes-only worlds against the real box (every man, DNP = 0), with the proportional fill scored beside
+    it on the same worlds; written to research/data/nba_dfs_proj/fill_headroom.json -- the registered
+    params.json is not touched."""
+    recs = load_rows(work, FIT_SEASON)
+    with open(os.path.join(OUT_DIR, "params.json")) as fh:
+        base = json.load(fh)
+    Xd0 = {"play": base["play"], "debut": base["debut"], "script": base["script"]}
+    sample = recs[::max(1, len(recs) // 400)][:400]
+    mae0, tab0 = fill_table(sample, Xd0)
+    log(f"[fitfill] proportional: minutes MAE {mae0:.4f}")
+    grid = [{"mode": "proportional", "mae": round(mae0, 4)}]
+    best = None
+    for H, gm in FILL_GRID:
+        Xd = dict(Xd0, fill={"mode": "headroom", "H": H, "gamma": gm})
+        mae, _tab = fill_table(sample, Xd)
+        grid.append({"mode": "headroom", "H": H, "gamma": gm, "mae": round(mae, 4)})
+        log(f"[fitfill] headroom H={H} gamma={gm}: minutes MAE {mae:.4f}")
+        if best is None or mae < best[2]:
+            best = (H, gm, mae)
+    Xb = dict(Xd0, fill={"mode": "headroom", "H": best[0], "gamma": best[1]})
+    _m, tab1 = fill_table(sample, Xb)
+    out = {"mode": "headroom", "H": best[0], "gamma": best[1], "fit_season": FIT_SEASON, "games": len(sample),
+           "rule": "the grid value with the lowest minutes MAE of minutes-only worlds (every man, DNP = 0)",
+           "grid": grid, "built": time.time(),
+           "bins": [list(b) for b in FILL_BINS],
+           "by_bin": {"proportional": {f"{b}:{r}": [round(x, 3) for x in v] for (b, r), v in tab0.items()},
+                      "headroom": {f"{b}:{r}": [round(x, 3) for x in v] for (b, r), v in tab1.items()}},
+           "status": "unproven: chosen on 2024-25; its registered prospective test is in research/reports/nba_dfs_proj.md"}
+    with open(os.path.join(OUT_DIR, "fill_headroom.json"), "w") as fh:
+        json.dump(out, fh, indent=1, sort_keys=True)
+    log(f"[fitfill] chose H={best[0]} gamma={best[1]} (MAE {best[2]:.4f} vs proportional {mae0:.4f})")
+    for (b, r) in sorted(tab0):
+        p, h = tab0[(b, r)], tab1.get((b, r), [0, 0, 0])
+        log(f"[fitfill] scale {FILL_BINS[b]} {r:5}: n {p[0]}, bias {p[1]:+.2f} -> {h[1]:+.2f}, MAE {p[2]:.2f} -> {h[2]:.2f}")
+
+
 SCRIPT_GRID = tuple((ag, at) for ag in (0.0, 0.3, 0.4, 0.5, 0.6) for at in (0.0, 0.2, 0.3, 0.4, 0.5))
 
 
@@ -835,6 +916,130 @@ def _corr_check(res):
     return out
 
 
+# ---- the headroom fill's registered prospective read ----------------------------------------------------------
+FILL_PREREG_BEGIN, FILL_PREREG_END = "<!-- PREREG2 BEGIN -->", "<!-- PREREG2 END -->"
+FILL_PREREG_SHA256 = "cee518a9d03eab056285ace6deb6d9bae4fb0048202b4e399b26f6a729d79fb5"   # frozen 2026-12-02
+FILL_WINDOW = ("2026-12-03", "2027-01-31")
+FILL_READ_NOT_BEFORE = "2027-02-03"
+
+
+def fill_prereg_hash():
+    txt = open(REPORT).read()
+    a, b = txt.index(FILL_PREREG_BEGIN), txt.index(FILL_PREREG_END)
+    return hashlib.sha256(txt[a:b + len(FILL_PREREG_END)].encode()).hexdigest()
+
+
+def _eval_fill_game(args):
+    """Both fills on one game, the same seed: per pool man (proportional, headroom) mean minutes and FP
+    summaries."""
+    g, n, hf = args
+    Xa = X.params()
+    Xb = dict(Xa, fill={"mode": "headroom", "H": hf["H"], "gamma": hf["gamma"]})
+    out = {}
+    for arm, Xp in (("proportional", Xa), ("headroom", Xb)):
+        parts, keys = _parts(g, Xp)
+        res = X.simulate({"parts": parts}, Xp, n, random.Random(X._game_seed(20270203, g["gid"])))
+        for s in (0, 1):
+            for i, man in enumerate(keys[s]):
+                if man is None:
+                    continue
+                sm = X.summarize(res[(s, i)], n)
+                o = out.setdefault((s, man["pid"]), {"gid": g["gid"], "man": man})
+                o[arm] = {"min": sm["minutes"]["mean"], "fp": sm["fp"]}
+    return list(out.values())
+
+
+def readfill(work, n=1000, today=None):
+    """The registered prospective read of fill='headroom' (research/reports/nba_dfs_proj.md, PREREG2): refuses
+    before FILL_READ_NOT_BEFORE, on any other rule text, and when the window's games are not all in the rows."""
+    import datetime
+    import multiprocessing as mp
+    today = today or datetime.datetime.utcnow().date().isoformat()
+    if today < FILL_READ_NOT_BEFORE:
+        raise SystemExit(f"readfill refuses: the registered read is not before {FILL_READ_NOT_BEFORE} UTC")
+    if FILL_PREREG_SHA256 is None or fill_prereg_hash() != FILL_PREREG_SHA256:
+        raise SystemExit("readfill refuses: the second rule is not frozen, or its text changed")
+    with open(os.path.join(OUT_DIR, "fill_headroom.json")) as fh:
+        hf = json.load(fh)
+    recs = [g for g in load_rows(work, 2026) if FILL_WINDOW[0] <= g["day"] <= FILL_WINDOW[1]]
+    if not recs or max(g["day"] for g in recs) < FILL_WINDOW[1]:
+        raise SystemExit("readfill refuses: the rows do not reach the window's end (rebuild `rows` for 2026)")
+    with mp.Pool(int(os.environ.get("NBADFS_WORKERS", "3"))) as pool:
+        res = [o for out in pool.imap(_eval_fill_game, [(g, n, hf) for g in recs], chunksize=4) for o in out]
+    pool_rows = [r for r in res if r["man"]["g_hist"] >= 5 and r["man"]["m_hat"] >= 10.0
+                 and r["man"]["base"]["avg"] is not None]
+    act_min = [r["man"]["act"]["min"] if r["man"]["act"]["played"] else 0.0 for r in pool_rows]
+    act_fp = [r["man"]["act"]["fp"] for r in pool_rows]
+    gid = (lambda r: r["gid"])
+    dA, seA = _paired(pool_rows, [abs(r["proportional"]["min"] - a) for r, a in zip(pool_rows, act_min)],
+                      [abs(r["headroom"]["min"] - a) for r, a in zip(pool_rows, act_min)], gid)
+    dB, seB = _paired(pool_rows, [(r["headroom"]["fp"]["mean"] - y) ** 2 for r, y in zip(pool_rows, act_fp)],
+                      [(r["proportional"]["fp"]["mean"] - y) ** 2 for r, y in zip(pool_rows, act_fp)], gid)
+    below = sum(_below(y, r["headroom"]["fp"]["p10"]) for r, y in zip(pool_rows, act_fp)) / len(pool_rows)
+    above = sum(1.0 - _below(y, r["headroom"]["fp"]["p90"]) - (0.5 if y == r["headroom"]["fp"]["p90"] else 0.0)
+                for r, y in zip(pool_rows, act_fp)) / len(pool_rows)
+    A = seA > 0 and dA / seA >= 2.0
+    B = seB <= 0 or dB / seB <= 1.0
+    C = 0.07 <= below <= 0.13 and 0.07 <= above <= 0.13
+    out = {"rule_sha256": FILL_PREREG_SHA256, "window": FILL_WINDOW, "games": len(recs), "rows": len(pool_rows),
+           "minutes_mae_proportional_minus_headroom": [dA, seA], "fp_mse_headroom_minus_proportional": [dB, seB],
+           "headroom_below_p10": below, "headroom_above_p90": above, "A": A, "B": B, "C": C,
+           "verdict": "adopt headroom as the default" if A and B and C else "keep the proportional fill",
+           "built": time.time()}
+    with open(os.path.join(OUT_DIR, "fill_read.json"), "w") as fh:
+        json.dump(out, fh, indent=1, sort_keys=True)
+    log(f"[readfill] {out['verdict']}: {out}")
+
+
+BASELINES = ("season_avg (DK FPPG reconstruction)", "last10_avg", "last5_min x season_fpm", "engine_min x season_fpm",
+             "engine_dk_fp (nba_matchup)")
+
+
+def decide(m):
+    """The registered rule on one season's metrics: (primary pass, interval pass, detail)."""
+    tab = m["fp_pool"]
+    prim = {}
+    for b in BASELINES:
+        d, se, z = tab[b]["sq_err_minus_ref"]
+        prim[b] = {"mse_baseline_minus_proj": d, "se": se, "z": z, "pass": d > 0 and z is not None and z >= 2.0}
+    me = tab["nba_dfs_proj"]
+    interval = {"below_p10": me["below_p10"], "above_p90": me["above_p90"],
+                "pass": 0.07 <= me["below_p10"] <= 0.13 and 0.07 <= me["above_p90"] <= 0.13}
+    return all(v["pass"] for v in prim.values()), interval["pass"], {"primary": prim, "interval": interval}
+
+
+def report(work):
+    """Score the held-out seasons, apply the registered rule ONCE, write validation.json."""
+    if PREREG_SHA256 is None or prereg_hash() != PREREG_SHA256:
+        raise SystemExit("report refuses: the pre-registered rule text changed")
+    out = {"rule_sha256": PREREG_SHA256, "seasons": {}, "built": time.time()}
+    verdicts = []
+    for season in TEST_SEASONS:
+        with gzip.open(os.path.join(work, f"eval_{season}.pkl.gz"), "rb") as fh:
+            res = pickle.load(fh)
+        m = metrics(res)
+        p, i, det = decide(m)
+        verdicts.append((p, i))
+        out["seasons"][str(season)] = {"metrics": m, "primary_pass": p, "interval_pass": i, "decision": det}
+        log(f"[report {season}] primary {'PASS' if p else 'FAIL'}, interval {'PASS' if i else 'FAIL'}")
+    if all(p and i for p, i in verdicts):
+        label = "validated"
+    elif all(p for p, _i in verdicts):
+        label = "validated_mean"
+    else:
+        label = "unproven"
+    out["label"] = label
+    out["summary"] = ("pre-registered walk-forward test (research/reports/nba_dfs_proj.md): "
+                      + "; ".join(f"{s}: mean {'beats' if v[0] else 'does not beat'} every baseline at z >= 2, "
+                                  f"p10/p90 tails {'inside' if v[1] else 'outside'} [0.07, 0.13]"
+                                  for s, v in zip(TEST_SEASONS, verdicts)))
+    with open(os.path.join(OUT_DIR, "validation.json"), "w") as fh:
+        json.dump(out, fh, indent=1, sort_keys=True)
+    log(f"[report] label {label} -> research/data/nba_dfs_proj/validation.json")
+    print(json.dumps({s: {"primary": v["decision"]["primary"], "interval": v["decision"]["interval"]}
+                      for s, v in out["seasons"].items()}, indent=1))
+
+
 def main(argv):
     cmd = argv[0]
     if cmd == "rows":
@@ -845,6 +1050,14 @@ def main(argv):
         devcheck(argv[1], int(argv[2]) if len(argv) > 2 else 500)
     elif cmd == "eval":
         eval_(argv[1], argv[2], int(argv[3]) if len(argv) > 3 else 1000)
+    elif cmd == "readfill":
+        readfill(argv[1])
+    elif cmd == "prereg2":
+        print(fill_prereg_hash())
+    elif cmd == "fitfill":
+        fitfill(argv[1])
+    elif cmd == "report":
+        report(argv[1])
     elif cmd == "prereg":
         print(prereg_hash())
     else:
