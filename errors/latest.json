@@ -1,6 +1,17 @@
 {
  "errors": [
   {
+   "code": "DK-refused",
+   "id": 3093,
+   "last_ts": 1796141208.242889,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": "com/draftgroups/v1/draftgroups/157397/draftables?format=json",
+   "pid": 444,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dk.py\", line 97, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1796141208.242889
+  },
+  {
    "code": "FAN-pit",
    "id": 3092,
    "last_ts": 1796080367.919747,
@@ -3752,7 +3763,7 @@
    "ts": 1795583249.2895703
   }
  ],
- "generated_at": 1796090178.8607855,
+ "generated_at": 1796177905.2681353,
  "summary": [
   {
    "code": "NFL-DRIFT",
@@ -3782,9 +3793,9 @@
    "code": "DK-refused",
    "first_ts": 1795902571.2426271,
    "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1796064086.3519232,
-   "n": 15,
-   "variants": 7
+   "last_ts": 1796141208.242889,
+   "n": 16,
+   "variants": 8
   },
   {
    "code": "CRYPTO-grade",

@@ -1,7 +1,25 @@
 {
  "boards": [
   {
-   "age_s": 5686,
+   "age_s": 86477,
+   "built_ts": 1796091426,
+   "contest": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
+   "dg": 157403,
+   "ends_ts": 1796361300,
+   "entries": 70588,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "label": "KC vs LAR",
+   "pick": false,
+   "starts": "2026-12-04T01:15:00.0000000Z",
+   "teams": [
+    "KC",
+    "LAR"
+   ],
+   "worlds": 60000
+  },
+  {
+   "age_s": 93412,
    "built_ts": 1796084492,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
    "dg": 157087,
@@ -19,7 +37,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 9083,
+   "age_s": 96809,
    "built_ts": 1796081094,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
    "dg": 157087,
@@ -37,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 90547,
+   "age_s": 178274,
    "built_ts": 1795999631,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
    "dg": 157086,
@@ -55,7 +73,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 117308,
+   "age_s": 205035,
    "built_ts": 1795972867,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157066,
@@ -71,7 +89,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 280913,
+   "age_s": 368640,
    "built_ts": 1795809262,
    "contest": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
    "dg": 157076,
@@ -89,7 +107,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 351167,
+   "age_s": 438893,
    "built_ts": 1795739009,
    "contest": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
    "dg": 157075,
@@ -107,7 +125,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 414750,
+   "age_s": 502476,
    "built_ts": 1795675423,
    "contest": "NFL $400K Second Helping Showdown [$100K to 1st] (PHI @ DAL)",
    "dg": 157074,
@@ -125,7 +143,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 419466,
+   "age_s": 507193,
    "built_ts": 1795670711,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st] (Thu)",
    "dg": 156932,
@@ -141,7 +159,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 441925,
+   "age_s": 529651,
    "built_ts": 1795648250,
    "contest": "NFL Showdown $1M Wednesday Night Showdown [$250K to 1st] (GB @ LAR)",
    "dg": 157072,
@@ -159,7 +177,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 451516,
+   "age_s": 539242,
    "built_ts": 1795638661,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st] (Thu)",
    "dg": 156932,
@@ -173,24 +191,6 @@
    "starts": "2026-11-26T18:00:00.0000000Z",
    "teams": null,
    "worlds": 180000
-  },
-  {
-   "age_s": 607849,
-   "built_ts": 1795482322,
-   "contest": "NFL Showdown $500K Field General [$100K to 1st] (CIN @ WAS)",
-   "dg": 156793,
-   "ends_ts": 1795497300,
-   "entries": 1251,
-   "entry_fee": 444.0,
-   "kind": "showdown",
-   "label": "CIN vs WAS",
-   "pick": false,
-   "starts": "2026-11-24T01:15:00.0000000Z",
-   "teams": [
-    "CIN",
-    "WAS"
-   ],
-   "worlds": 60000
   }
  ],
  "pending": [],

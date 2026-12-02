@@ -1,11 +1,11 @@
-# Error ledger — updated 2026-12-01
+# Error ledger — updated 2026-12-02
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
 | `NFL-DRIFT` | 453 | 11-29 21:18 | Rush Yds: the model sits -5.4 points off Kalshi's mid over 154 rungs in 4 games |
 | `FIELDCAP-dk` | 41 | 11-28 21:49 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-log` | 25 | 11-30 12:45 | HTTPError: HTTP Error 429: Too Many Requests |
-| `DK-refused` | 15 | 11-30 18:41 | HTTPError: HTTP Error 403: Forbidden |
+| `DK-refused` | 16 | 12-01 16:06 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-grade` | 12 | 11-30 19:10 | HTTPError: HTTP Error 429: Too Many Requests |
 | `KAL-candles` | 10 | 11-30 00:47 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 3 | 11-28 04:14 | TimeoutError: The read operation timed out |
