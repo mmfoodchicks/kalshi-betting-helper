@@ -929,10 +929,13 @@ function _mxStatusBanner(p) {
   const st = p.status || {}, lv = _mxLevel(st);
   if (lv === "active" || lv === "probable") return "";
   const read = _mxOk(st.read_ts) ? `, read ${_mxEsc(_mxMt(st.read_ts))}` : "";
-  const what = lv === "out"
-    ? "No projection: he is not expected to play. Kalshi settles a player who never enters at the pre-game price."
-    : lv === "unknown" ? "His status could not be confirmed: every figure below assumes he plays."
-      : "Every figure below assumes he plays; if he sits, Kalshi settles at the pre-game price.";
+  // what the card below holds decides the words: the NBA board prices no market for a player it read as OUT, the NFL
+  // board can; Kalshi's NBA rule (a player who never enters settles at the pre-game price) is said for the NBA only
+  const priced = (p.markets || []).length > 0;
+  const kalshi = _mx.sport === "nba" ? " If he sits, Kalshi settles his props at the pre-game price." : "";
+  const what = !priced ? `No projection: he is not expected to play.${kalshi}`
+    : lv === "unknown" ? `His status could not be confirmed: every figure below assumes he plays.${kalshi}`
+      : `Every figure below assumes he plays.${kalshi}`;
   const col = lv === "out" || lv === "doubtful" ? "var(--no)" : "#e8b93c";
   return `<div class="small" style="margin:6px 0;padding:4px 8px;border-left:3px solid ${col}"><b>${_mxEsc((_MX_FLAG[lv] || ["STATUS UNKNOWN"])[0])}</b> · ${_mxEsc(st.espn || "")}${st.espn ? " · " : ""}${_mxEsc(st.source || "no source")}${read}. ${what}</div>`;
 }
