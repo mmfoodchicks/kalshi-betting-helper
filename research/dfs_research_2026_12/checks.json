@@ -1,0 +1,3663 @@
+{
+ "board_contests": [
+  {
+   "contest": "193028192",
+   "dg": "151307",
+   "fee": 4444.0,
+   "first_share_pct": 33.3,
+   "max_entries": 750,
+   "name": "NFL $3M MEGA Millionaire [$1M to 1st]",
+   "paid_pct": 18.7,
+   "per_user": 22,
+   "rake_at_full_pct": 9.99,
+   "top_ev_cash_pct_mean": 45.743,
+   "top_ev_roi_pct_mean": 635.795,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "193028195",
+   "dg": "151307",
+   "fee": 444.0,
+   "first_share_pct": 20.0,
+   "max_entries": 2502,
+   "name": "NFL $1M Field General [$200K to 1st]",
+   "paid_pct": 20.8,
+   "per_user": 75,
+   "rake_at_full_pct": 9.98,
+   "top_ev_cash_pct_mean": 47.735,
+   "top_ev_roi_pct_mean": 762.803,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "195648007",
+   "dg": "153428",
+   "fee": 20.0,
+   "first_share_pct": 33.3,
+   "max_entries": 176470,
+   "name": "NFL $3M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 22.0,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 51.362,
+   "top_ev_roi_pct_mean": 5758.317,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "195648008",
+   "dg": "153428",
+   "fee": 555.0,
+   "first_share_pct": 33.3,
+   "max_entries": 6006,
+   "name": "NFL $3M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.9,
+   "per_user": 150,
+   "rake_at_full_pct": 10.0,
+   "top_ev_cash_pct_mean": 52.032,
+   "top_ev_roi_pct_mean": 1873.757,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "195905122",
+   "dg": "153769",
+   "fee": 20.0,
+   "first_share_pct": 36.4,
+   "max_entries": 161764,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 23.1,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 37.27,
+   "top_ev_roi_pct_mean": 2494.387,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "195905124",
+   "dg": "153769",
+   "fee": 555.0,
+   "first_share_pct": 36.4,
+   "max_entries": 5505,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 21.0,
+   "per_user": 150,
+   "rake_at_full_pct": 9.99,
+   "top_ev_cash_pct_mean": 37.418,
+   "top_ev_roi_pct_mean": 863.772,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "196151355",
+   "dg": "154078",
+   "fee": 333.0,
+   "first_share_pct": 20.0,
+   "max_entries": 4170,
+   "name": "NFL $1.25M Wildcat [$250K to 1st]",
+   "paid_pct": 24.0,
+   "per_user": 125,
+   "rake_at_full_pct": 9.98,
+   "top_ev_cash_pct_mean": 36.822,
+   "top_ev_roi_pct_mean": 436.07,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "196151357",
+   "dg": "154078",
+   "fee": 20.0,
+   "first_share_pct": 36.4,
+   "max_entries": 161764,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 23.1,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 30.857,
+   "top_ev_roi_pct_mean": 1831.4,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "196151359",
+   "dg": "154078",
+   "fee": 4444.0,
+   "first_share_pct": 39.4,
+   "max_entries": 634,
+   "name": "NFL $2.5M MEGA Millionaire [$1M to 1st]",
+   "paid_pct": 18.8,
+   "per_user": 19,
+   "rake_at_full_pct": 9.99,
+   "top_ev_cash_pct_mean": 34.79,
+   "top_ev_roi_pct_mean": 352.277,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "196403750",
+   "dg": "154468",
+   "fee": 333.0,
+   "first_share_pct": 20.0,
+   "max_entries": 4170,
+   "name": "NFL $1.25M Wildcat [$250K to 1st]",
+   "paid_pct": 24.0,
+   "per_user": 125,
+   "rake_at_full_pct": 9.98,
+   "top_ev_cash_pct_mean": 57.905,
+   "top_ev_roi_pct_mean": 1434.47,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "196403752",
+   "dg": "154468",
+   "fee": 20.0,
+   "first_share_pct": 36.4,
+   "max_entries": 161764,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]",
+   "paid_pct": 23.1,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 55.575,
+   "top_ev_roi_pct_mean": 6741.713,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "196403754",
+   "dg": "154468",
+   "fee": 4444.0,
+   "first_share_pct": 39.4,
+   "max_entries": 634,
+   "name": "NFL $2.5M MEGA Millionaire [$1M to 1st]",
+   "paid_pct": 18.8,
+   "per_user": 19,
+   "rake_at_full_pct": 9.99,
+   "top_ev_cash_pct_mean": 52.538,
+   "top_ev_roi_pct_mean": 1034.165,
+   "top_money_cash_pct_mean": null,
+   "top_money_roi_pct_mean": null
+  },
+  {
+   "contest": "196653900",
+   "dg": "154941",
+   "fee": 20.0,
+   "first_share_pct": 36.4,
+   "max_entries": 161764,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]",
+   "paid_pct": 23.1,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 56.445,
+   "top_ev_roi_pct_mean": 2353.775,
+   "top_money_cash_pct_mean": 63.19,
+   "top_money_roi_pct_mean": 1693.885
+  },
+  {
+   "contest": "196653901",
+   "dg": "154941",
+   "fee": 555.0,
+   "first_share_pct": 40.0,
+   "max_entries": 5005,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.3,
+   "per_user": 150,
+   "rake_at_full_pct": 10.0,
+   "top_ev_cash_pct_mean": 56.312,
+   "top_ev_roi_pct_mean": 1120.27,
+   "top_money_cash_pct_mean": 59.245,
+   "top_money_roi_pct_mean": 1010.72
+  },
+  {
+   "contest": "196905290",
+   "dg": "155198",
+   "fee": 20.0,
+   "first_share_pct": 40.0,
+   "max_entries": 147058,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]",
+   "paid_pct": 20.7,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 42.388,
+   "top_ev_roi_pct_mean": 626.85,
+   "top_money_cash_pct_mean": 50.427,
+   "top_money_roi_pct_mean": 420.31
+  },
+  {
+   "contest": "196905293",
+   "dg": "155198",
+   "fee": 150.0,
+   "first_share_pct": 44.4,
+   "max_entries": 16666,
+   "name": "NFL $2.25M Midseason Warm Up Millionaire [$1M to 1st]",
+   "paid_pct": 20.1,
+   "per_user": 150,
+   "rake_at_full_pct": 10.0,
+   "top_ev_cash_pct_mean": 44.8,
+   "top_ev_roi_pct_mean": 462.45,
+   "top_money_cash_pct_mean": 49.523,
+   "top_money_roi_pct_mean": 384.375
+  },
+  {
+   "contest": "197411852",
+   "dg": "155994",
+   "fee": 20.0,
+   "first_share_pct": 40.0,
+   "max_entries": 147058,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.7,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 40.763,
+   "top_ev_roi_pct_mean": 567.415,
+   "top_money_cash_pct_mean": 47.195,
+   "top_money_roi_pct_mean": 405.38
+  },
+  {
+   "contest": "197411853",
+   "dg": "155994",
+   "fee": 333.0,
+   "first_share_pct": 20.0,
+   "max_entries": 3336,
+   "name": "NFL $1M Wildcat [$200K to 1st]",
+   "paid_pct": 20.1,
+   "per_user": 100,
+   "rake_at_full_pct": 9.98,
+   "top_ev_cash_pct_mean": 44.477,
+   "top_ev_roi_pct_mean": 295.73,
+   "top_money_cash_pct_mean": 46.28,
+   "top_money_roi_pct_mean": 269.792
+  },
+  {
+   "contest": "197645153",
+   "dg": "156416",
+   "fee": 20.0,
+   "first_share_pct": 40.0,
+   "max_entries": 147058,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.7,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 49.078,
+   "top_ev_roi_pct_mean": 621.1,
+   "top_money_cash_pct_mean": 54.873,
+   "top_money_roi_pct_mean": 468.462
+  },
+  {
+   "contest": "197645154",
+   "dg": "156416",
+   "fee": 555.0,
+   "first_share_pct": 40.0,
+   "max_entries": 5005,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.3,
+   "per_user": 150,
+   "rake_at_full_pct": 10.0,
+   "top_ev_cash_pct_mean": 51.652,
+   "top_ev_roi_pct_mean": 446.795,
+   "top_money_cash_pct_mean": 54.225,
+   "top_money_roi_pct_mean": 403.877
+  },
+  {
+   "contest": "197882014",
+   "dg": "156561",
+   "fee": 20.0,
+   "first_share_pct": 40.0,
+   "max_entries": 147058,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.7,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 48.623,
+   "top_ev_roi_pct_mean": 747.615,
+   "top_money_cash_pct_mean": 51.513,
+   "top_money_roi_pct_mean": 597.132
+  },
+  {
+   "contest": "197882015",
+   "dg": "156561",
+   "fee": 555.0,
+   "first_share_pct": 40.0,
+   "max_entries": 5005,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.3,
+   "per_user": 150,
+   "rake_at_full_pct": 10.0,
+   "top_ev_cash_pct_mean": 49.737,
+   "top_ev_roi_pct_mean": 473.0,
+   "top_money_cash_pct_mean": 50.888,
+   "top_money_roi_pct_mean": 434.155
+  },
+  {
+   "contest": "197897295",
+   "dg": "156932",
+   "fee": 333.0,
+   "first_share_pct": 20.0,
+   "max_entries": 4170,
+   "name": "NFL $1.25M Thanksgiving Wildcat [$250K to 1st] (Thu)",
+   "paid_pct": 24.0,
+   "per_user": 125,
+   "rake_at_full_pct": 9.98,
+   "top_ev_cash_pct_mean": 46.88,
+   "top_ev_roi_pct_mean": 452.22,
+   "top_money_cash_pct_mean": 50.247,
+   "top_money_roi_pct_mean": 317.487
+  },
+  {
+   "contest": "197897297",
+   "dg": "156932",
+   "fee": 4444.0,
+   "first_share_pct": 39.4,
+   "max_entries": 634,
+   "name": "NFL $2.5M MEGA Millionaire [$1M to 1st] (Thu)",
+   "paid_pct": 18.8,
+   "per_user": 19,
+   "rake_at_full_pct": 9.99,
+   "top_ev_cash_pct_mean": 40.672,
+   "top_ev_roi_pct_mean": 374.848,
+   "top_money_cash_pct_mean": 42.783,
+   "top_money_roi_pct_mean": 301.46
+  },
+  {
+   "contest": "197897298",
+   "dg": "156932",
+   "fee": 5.0,
+   "first_share_pct": 40.0,
+   "max_entries": 594530,
+   "name": "NFL $2.5M Thanksgiving Millionaire [$1M to 1st] (Thu)",
+   "paid_pct": 20.8,
+   "per_user": 150,
+   "rake_at_full_pct": 15.9,
+   "top_ev_cash_pct_mean": 41.867,
+   "top_ev_roi_pct_mean": 5660.69,
+   "top_money_cash_pct_mean": 45.86,
+   "top_money_roi_pct_mean": 2190.742
+  },
+  {
+   "contest": "198107824",
+   "dg": "157066",
+   "fee": 20.0,
+   "first_share_pct": 40.0,
+   "max_entries": 147058,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.7,
+   "per_user": 150,
+   "rake_at_full_pct": 15.0,
+   "top_ev_cash_pct_mean": 45.203,
+   "top_ev_roi_pct_mean": 644.308,
+   "top_money_cash_pct_mean": 51.68,
+   "top_money_roi_pct_mean": 391.94
+  },
+  {
+   "contest": "198107827",
+   "dg": "157066",
+   "fee": 555.0,
+   "first_share_pct": 44.4,
+   "max_entries": 4504,
+   "name": "NFL $2.25M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.1,
+   "per_user": 135,
+   "rake_at_full_pct": 9.99,
+   "top_ev_cash_pct_mean": 48.16,
+   "top_ev_roi_pct_mean": 415.657,
+   "top_money_cash_pct_mean": 50.772,
+   "top_money_roi_pct_mean": 349.01
+  }
+ ],
+ "classic": [
+  {
+   "board": {
+    "portfolio": {
+     "at_cap_pct": 65.0,
+     "bring_back_pct": 50.0,
+     "by_board_field_pct": {
+      "own_geomean": 8.402,
+      "own_sum": 100.47
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 85.0,
+      "WR": 15.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 5.0,
+     "n": 20,
+     "own_geomean": 11.36,
+     "own_sum": 134.575,
+     "salary_mean": 49945,
+     "stack_pct": [
+      0.0,
+      55.0,
+      45.0,
+      0.0
+     ],
+     "unlisted_players": 55
+    },
+    "top_ev": {
+     "at_cap_pct": 50.0,
+     "bring_back_pct": 37.5,
+     "by_board_field_pct": {
+      "own_geomean": 7.75,
+      "own_sum": 90.508
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 77.5,
+      "WR": 22.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 17.5,
+     "n": 40,
+     "own_geomean": 12.285,
+     "own_sum": 148.902,
+     "salary_mean": 49880,
+     "stack_pct": [
+      0.0,
+      75.0,
+      25.0,
+      0.0
+     ],
+     "unlisted_players": 100
+    },
+    "top_money": {
+     "at_cap_pct": 57.5,
+     "bring_back_pct": 2.5,
+     "by_board_field_pct": {
+      "own_geomean": 8.773,
+      "own_sum": 106.7
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 87.5,
+      "WR": 12.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 10.0,
+     "n": 40,
+     "own_geomean": 14.092,
+     "own_sum": 165.142,
+     "salary_mean": 49915,
+     "stack_pct": [
+      0.0,
+      97.5,
+      2.5,
+      0.0
+     ],
+     "unlisted_players": 74
+    },
+    "top_top1": {
+     "at_cap_pct": 62.5,
+     "bring_back_pct": 17.5,
+     "by_board_field_pct": {
+      "own_geomean": 8.67,
+      "own_sum": 103.295
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 87.5,
+      "WR": 12.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 15.0,
+     "n": 40,
+     "own_geomean": 13.581,
+     "own_sum": 159.489,
+     "salary_mean": 49910,
+     "stack_pct": [
+      0.0,
+      95.0,
+      5.0,
+      0.0
+     ],
+     "unlisted_players": 81
+    },
+    "top_win": {
+     "at_cap_pct": 55.0,
+     "bring_back_pct": 40.0,
+     "by_board_field_pct": {
+      "own_geomean": 7.635,
+      "own_sum": 87.718
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 77.5,
+      "WR": 22.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 15.0,
+     "n": 40,
+     "own_geomean": 11.927,
+     "own_sum": 144.47,
+     "salary_mean": 49890,
+     "stack_pct": [
+      0.0,
+      77.5,
+      22.5,
+      0.0
+     ],
+     "unlisted_players": 102
+    }
+   },
+   "board_field_model": {
+    "engine": 9,
+    "max_own_pct": 38.7,
+    "mean_salary": 49110,
+    "model": null
+   },
+   "chalk_top5_real_vs_board": [
+    [
+     "Puka Nacua",
+     "WR",
+     8100,
+     41.68,
+     27.9,
+     22.6,
+     14.0
+    ],
+    [
+     "Isaiah Likely",
+     "TE",
+     4800,
+     35.14,
+     5.0,
+     13.6,
+     23.9
+    ],
+    [
+     "Panthers",
+     "DST",
+     2500,
+     31.77,
+     6.5,
+     8.6,
+     4.0
+    ],
+    [
+     "Drake London",
+     "WR",
+     7000,
+     27.08,
+     13.6,
+     18.2,
+     12.2
+    ],
+    [
+     "Kyren Williams",
+     "RB",
+     6800,
+     25.13,
+     17.0,
+     21.1,
+     9.7
+    ]
+   ],
+   "contest": 196653900,
+   "dg": 154941,
+   "entries": 158904,
+   "real_field": {
+    "bring_back_pct": 32.13,
+    "salary_at_cap_pct": 49.59,
+    "salary_mean": 49879.2,
+    "stack_pct": [
+     16.96,
+     48.42,
+     32.43,
+     2.19
+    ]
+   },
+   "real_most_copied20": {
+    "n": 0
+   },
+   "real_most_owned": [
+    "Puka Nacua",
+    41.68
+   ],
+   "real_top40_own_sq_sum": 1.254,
+   "real_top5_distinct": {
+    "at_cap_pct": 60.0,
+    "bring_back_pct": 20.0,
+    "by_board_field_pct": {
+     "own_geomean": 7.034,
+     "own_sum": 80.3
+    },
+    "flex_pct": {
+     "RB": 20.0,
+     "TE": 60.0,
+     "WR": 20.0
+    },
+    "left_1000_plus_pct": 0.0,
+    "left_300_plus_pct": 0.0,
+    "n": 5,
+    "own_geomean": 12.692,
+    "own_sum": 145.7,
+    "salary_mean": 49960,
+    "stack_pct": [
+     40.0,
+     40.0,
+     20.0,
+     0.0
+    ],
+    "unlisted_players": 11
+   },
+   "top40_own_mae": {
+    "field_pct": 8.28,
+    "opt_pct": 6.27
+   }
+  },
+  {
+   "board": {
+    "portfolio": {
+     "at_cap_pct": 70.0,
+     "bring_back_pct": 55.0,
+     "by_board_field_pct": {
+      "own_geomean": 12.255,
+      "own_sum": 125.35
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 40.0,
+      "WR": 60.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 0.0,
+     "n": 20,
+     "own_geomean": 11.847,
+     "own_sum": 164.699,
+     "salary_mean": 49965,
+     "stack_pct": [
+      0.0,
+      55.0,
+      45.0,
+      0.0
+     ],
+     "unlisted_players": 64
+    },
+    "top_ev": {
+     "at_cap_pct": 52.5,
+     "bring_back_pct": 27.5,
+     "by_board_field_pct": {
+      "own_geomean": 12.504,
+      "own_sum": 128.58
+     },
+     "expected_copies_mean": 0.013,
+     "flex_pct": {
+      "RB": 37.5,
+      "WR": 62.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 10.0,
+     "n": 40,
+     "own_geomean": 14.105,
+     "own_sum": 188.844,
+     "salary_mean": 49920,
+     "stack_pct": [
+      0.0,
+      60.0,
+      40.0,
+      0.0
+     ],
+     "unlisted_players": 94
+    },
+    "top_money": {
+     "at_cap_pct": 47.5,
+     "bring_back_pct": 2.5,
+     "by_board_field_pct": {
+      "own_geomean": 13.49,
+      "own_sum": 137.832
+     },
+     "expected_copies_mean": 0.062,
+     "flex_pct": {
+      "RB": 60.0,
+      "WR": 40.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 10.0,
+     "n": 40,
+     "own_geomean": 14.456,
+     "own_sum": 196.074,
+     "salary_mean": 49912,
+     "stack_pct": [
+      0.0,
+      87.5,
+      12.5,
+      0.0
+     ],
+     "unlisted_players": 100
+    },
+    "top_top1": {
+     "at_cap_pct": 50.0,
+     "bring_back_pct": 12.5,
+     "by_board_field_pct": {
+      "own_geomean": 13.563,
+      "own_sum": 136.938
+     },
+     "expected_copies_mean": 0.062,
+     "flex_pct": {
+      "RB": 55.0,
+      "WR": 45.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 10.0,
+     "n": 40,
+     "own_geomean": 14.605,
+     "own_sum": 196.627,
+     "salary_mean": 49908,
+     "stack_pct": [
+      0.0,
+      77.5,
+      22.5,
+      0.0
+     ],
+     "unlisted_players": 96
+    },
+    "top_win": {
+     "at_cap_pct": 60.0,
+     "bring_back_pct": 40.0,
+     "by_board_field_pct": {
+      "own_geomean": 11.878,
+      "own_sum": 124.373
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 42.5,
+      "WR": 57.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 10.0,
+     "n": 40,
+     "own_geomean": 13.227,
+     "own_sum": 181.698,
+     "salary_mean": 49930,
+     "stack_pct": [
+      0.0,
+      65.0,
+      35.0,
+      0.0
+     ],
+     "unlisted_players": 112
+    }
+   },
+   "board_field_model": {
+    "engine": 10,
+    "max_own_pct": 29.9,
+    "mean_salary": 49305,
+    "model": "optimizer"
+   },
+   "chalk_top5_real_vs_board": [
+    [
+     "Emmett Johnson",
+     "RB",
+     4700,
+     64.81,
+     17.1,
+     14.5,
+     38.1
+    ],
+    [
+     "Justin Jefferson",
+     "WR",
+     6800,
+     40.97,
+     29.9,
+     19.1,
+     16.4
+    ],
+    [
+     "Christian McCaffrey",
+     "RB",
+     8500,
+     30.85,
+     15.4,
+     21.7,
+     49.3
+    ],
+    [
+     "Chuba Hubbard",
+     "RB",
+     7200,
+     25.4,
+     17.2,
+     19.1,
+     34.2
+    ],
+    [
+     "Tyler Warren",
+     "TE",
+     4400,
+     25.35,
+     16.9,
+     14.2,
+     2.4
+    ]
+   ],
+   "contest": 197645153,
+   "dg": 156416,
+   "entries": 147058,
+   "real_field": {
+    "bring_back_pct": 34.49,
+    "salary_at_cap_pct": 47.53,
+    "salary_mean": 49867.5,
+    "stack_pct": [
+     15.5,
+     53.84,
+     28.94,
+     1.71
+    ]
+   },
+   "real_most_copied20": {
+    "n": 0
+   },
+   "real_most_owned": [
+    "Emmett Johnson",
+    64.81
+   ],
+   "real_top40_own_sq_sum": 1.413,
+   "real_top5_distinct": {
+    "at_cap_pct": 40.0,
+    "bring_back_pct": 60.0,
+    "by_board_field_pct": {
+     "own_geomean": 8.226,
+     "own_sum": 90.72
+    },
+    "flex_pct": {
+     "RB": 100.0
+    },
+    "left_1000_plus_pct": 0.0,
+    "left_300_plus_pct": 0.0,
+    "n": 5,
+    "own_geomean": 13.116,
+    "own_sum": 174.354,
+    "salary_mean": 49920,
+    "stack_pct": [
+     20.0,
+     60.0,
+     20.0,
+     0.0
+    ],
+    "unlisted_players": 10
+   },
+   "top40_own_mae": {
+    "casual_pct": 7.75,
+    "field_pct": 6.39,
+    "opt_pct": 6.31
+   }
+  },
+  {
+   "board": {
+    "portfolio": {
+     "at_cap_pct": 65.0,
+     "bring_back_pct": 60.0,
+     "by_board_field_pct": {
+      "own_geomean": 11.649,
+      "own_sum": 120.52
+     },
+     "expected_copies_mean": 0.025,
+     "flex_pct": {
+      "RB": 95.0,
+      "WR": 5.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 0.0,
+     "n": 20,
+     "own_geomean": 11.062,
+     "own_sum": 166.527,
+     "salary_mean": 49960,
+     "stack_pct": [
+      0.0,
+      30.0,
+      70.0,
+      0.0
+     ],
+     "unlisted_players": 69
+    },
+    "top_ev": {
+     "at_cap_pct": 62.5,
+     "bring_back_pct": 60.0,
+     "by_board_field_pct": {
+      "own_geomean": 12.21,
+      "own_sum": 127.107
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 97.5,
+      "WR": 2.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 7.5,
+     "n": 40,
+     "own_geomean": 13.576,
+     "own_sum": 194.114,
+     "salary_mean": 49938,
+     "stack_pct": [
+      0.0,
+      47.5,
+      52.5,
+      0.0
+     ],
+     "unlisted_players": 105
+    },
+    "top_money": {
+     "at_cap_pct": 50.0,
+     "bring_back_pct": 42.5,
+     "by_board_field_pct": {
+      "own_geomean": 12.649,
+      "own_sum": 132.445
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 87.5,
+      "WR": 12.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 12.5,
+     "n": 40,
+     "own_geomean": 13.902,
+     "own_sum": 199.638,
+     "salary_mean": 49910,
+     "stack_pct": [
+      0.0,
+      67.5,
+      32.5,
+      0.0
+     ],
+     "unlisted_players": 100
+    },
+    "top_top1": {
+     "at_cap_pct": 50.0,
+     "bring_back_pct": 65.0,
+     "by_board_field_pct": {
+      "own_geomean": 12.571,
+      "own_sum": 131.635
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 77.5,
+      "WR": 22.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 7.5,
+     "n": 40,
+     "own_geomean": 14.817,
+     "own_sum": 207.477,
+     "salary_mean": 49918,
+     "stack_pct": [
+      0.0,
+      30.0,
+      70.0,
+      0.0
+     ],
+     "unlisted_players": 95
+    },
+    "top_win": {
+     "at_cap_pct": 62.5,
+     "bring_back_pct": 67.5,
+     "by_board_field_pct": {
+      "own_geomean": 11.939,
+      "own_sum": 124.89
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 95.0,
+      "WR": 5.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 7.5,
+     "n": 40,
+     "own_geomean": 13.152,
+     "own_sum": 188.458,
+     "salary_mean": 49940,
+     "stack_pct": [
+      0.0,
+      45.0,
+      55.0,
+      0.0
+     ],
+     "unlisted_players": 112
+    }
+   },
+   "board_field_model": {
+    "engine": 10,
+    "max_own_pct": 29.3,
+    "mean_salary": 49274,
+    "model": "optimizer"
+   },
+   "chalk_top5_real_vs_board": [
+    [
+     "Emmett Johnson",
+     "RB",
+     6000,
+     70.7,
+     29.3,
+     19.1,
+     27.3
+    ],
+    [
+     "Tony Pollard",
+     "RB",
+     6500,
+     35.44,
+     17.6,
+     18.0,
+     14.0
+    ],
+    [
+     "CeeDee Lamb",
+     "WR",
+     8800,
+     34.72,
+     25.7,
+     22.4,
+     33.2
+    ],
+    [
+     "Jonah Coleman",
+     "RB",
+     6300,
+     34.51,
+     16.0,
+     17.2,
+     37.9
+    ],
+    [
+     "George Pickens",
+     "WR",
+     6800,
+     25.91,
+     14.9,
+     15.5,
+     26.8
+    ]
+   ],
+   "contest": 197882014,
+   "dg": 156561,
+   "entries": 147058,
+   "real_field": {
+    "bring_back_pct": 43.98,
+    "salary_at_cap_pct": 48.45,
+    "salary_mean": 49874.4,
+    "stack_pct": [
+     12.74,
+     51.12,
+     33.45,
+     2.69
+    ]
+   },
+   "real_most_copied20": {
+    "n": 0
+   },
+   "real_most_owned": [
+    "Emmett Johnson",
+    70.7
+   ],
+   "real_top40_own_sq_sum": 1.543,
+   "real_top5_distinct": {
+    "at_cap_pct": 60.0,
+    "bring_back_pct": 80.0,
+    "by_board_field_pct": {
+     "own_geomean": 10.692,
+     "own_sum": 120.38
+    },
+    "flex_pct": {
+     "RB": 40.0,
+     "TE": 40.0,
+     "WR": 20.0
+    },
+    "left_1000_plus_pct": 0.0,
+    "left_300_plus_pct": 20.0,
+    "n": 5,
+    "own_geomean": 14.144,
+    "own_sum": 198.084,
+    "salary_mean": 49900,
+    "stack_pct": [
+     0.0,
+     20.0,
+     80.0,
+     0.0
+    ],
+    "unlisted_players": 12
+   },
+   "top40_own_mae": {
+    "casual_pct": 9.57,
+    "field_pct": 7.23,
+    "opt_pct": 6.89
+   }
+  },
+  {
+   "board": {
+    "portfolio": {
+     "at_cap_pct": 65.0,
+     "bring_back_pct": 100.0,
+     "by_board_field_pct": {
+      "own_geomean": 25.307,
+      "own_sum": 240.635
+     },
+     "expected_copies_mean": 9.22,
+     "flex_pct": {
+      "RB": 5.0,
+      "WR": 95.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 5.0,
+     "n": 20,
+     "own_geomean": 25.804,
+     "own_sum": 253.361,
+     "salary_mean": 49945,
+     "stack_pct": [
+      0.0,
+      15.0,
+      85.0,
+      0.0
+     ],
+     "unlisted_players": 1
+    },
+    "top_ev": {
+     "at_cap_pct": 22.5,
+     "bring_back_pct": 100.0,
+     "by_board_field_pct": {
+      "own_geomean": 26.222,
+      "own_sum": 246.48
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 2.5,
+      "WR": 97.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 35.0,
+     "n": 40,
+     "own_geomean": 27.179,
+     "own_sum": 260.966,
+     "salary_mean": 49792,
+     "stack_pct": [
+      0.0,
+      0.0,
+      100.0,
+      0.0
+     ],
+     "unlisted_players": 3
+    },
+    "top_money": {
+     "at_cap_pct": 25.0,
+     "bring_back_pct": 75.0,
+     "by_board_field_pct": {
+      "own_geomean": 27.175,
+      "own_sum": 256.96
+     },
+     "expected_copies_mean": 4.76,
+     "flex_pct": {
+      "RB": 5.0,
+      "WR": 95.0
+     },
+     "in_public_top20_copied": 1,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 35.0,
+     "n": 40,
+     "own_geomean": 28.649,
+     "own_sum": 275.969,
+     "salary_mean": 49805,
+     "stack_pct": [
+      0.0,
+      52.5,
+      47.5,
+      0.0
+     ],
+     "unlisted_players": 2
+    },
+    "top_top1": {
+     "at_cap_pct": 30.0,
+     "bring_back_pct": 100.0,
+     "by_board_field_pct": {
+      "own_geomean": 26.634,
+      "own_sum": 250.793
+     },
+     "expected_copies_mean": 3.915,
+     "flex_pct": {
+      "RB": 2.5,
+      "WR": 97.5
+     },
+     "in_public_top20_copied": 1,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 30.0,
+     "n": 40,
+     "own_geomean": 27.896,
+     "own_sum": 268.64,
+     "salary_mean": 49818,
+     "stack_pct": [
+      0.0,
+      2.5,
+      97.5,
+      0.0
+     ],
+     "unlisted_players": 3
+    },
+    "top_win": {
+     "at_cap_pct": 22.5,
+     "bring_back_pct": 100.0,
+     "by_board_field_pct": {
+      "own_geomean": 26.222,
+      "own_sum": 246.48
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 2.5,
+      "WR": 97.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 35.0,
+     "n": 40,
+     "own_geomean": 27.179,
+     "own_sum": 260.966,
+     "salary_mean": 49792,
+     "stack_pct": [
+      0.0,
+      0.0,
+      100.0,
+      0.0
+     ],
+     "unlisted_players": 3
+    }
+   },
+   "board_field_model": {
+    "engine": 10,
+    "max_own_pct": 41.7,
+    "mean_salary": 49109,
+    "model": "optimizer"
+   },
+   "chalk_top5_real_vs_board": [
+    [
+     "Emmett Johnson",
+     "RB",
+     7200,
+     53.4,
+     40.5,
+     18.4,
+     19.6
+    ],
+    [
+     "Jahmyr Gibbs",
+     "RB",
+     9500,
+     47.06,
+     35.3,
+     25.9,
+     51.2
+    ],
+    [
+     "Colston Loveland",
+     "TE",
+     5000,
+     40.4,
+     18.8,
+     12.7,
+     0.5
+    ],
+    [
+     "George Pickens",
+     "WR",
+     6300,
+     39.95,
+     33.2,
+     15.3,
+     11.7
+    ],
+    [
+     "CeeDee Lamb",
+     "WR",
+     8300,
+     35.74,
+     41.7,
+     21.0,
+     23.4
+    ]
+   ],
+   "contest": 197897298,
+   "dg": 156932,
+   "entries": 594530,
+   "real_field": {
+    "bring_back_pct": 68.62,
+    "salary_at_cap_pct": 37.0,
+    "salary_mean": 49782.6,
+    "stack_pct": [
+     5.95,
+     33.2,
+     48.36,
+     12.48
+    ]
+   },
+   "real_most_copied20": {
+    "at_cap_pct": 60.0,
+    "bring_back_pct": 100.0,
+    "left_1000_plus_pct": 0.0,
+    "left_300_plus_pct": 10.0,
+    "n": 20,
+    "own_geomean": 29.974,
+    "own_sum": 286.934,
+    "salary_mean": 49930,
+    "stack_pct": [
+     0.0,
+     10.0,
+     60.0,
+     30.0
+    ],
+    "unlisted_players": 0
+   },
+   "real_most_owned": [
+    "Emmett Johnson",
+    53.4
+   ],
+   "real_top40_own_sq_sum": 2.359,
+   "real_top5_distinct": {
+    "at_cap_pct": 33.3,
+    "bring_back_pct": 0.0,
+    "by_board_field_pct": {
+     "own_geomean": 22.103,
+     "own_sum": 217.467
+    },
+    "flex_pct": {
+     "RB": 66.7,
+     "WR": 33.3
+    },
+    "left_1000_plus_pct": 33.3,
+    "left_300_plus_pct": 66.7,
+    "n": 3,
+    "own_geomean": 24.717,
+    "own_sum": 240.173,
+    "salary_mean": 49533,
+    "stack_pct": [
+     0.0,
+     33.3,
+     66.7,
+     0.0
+    ],
+    "unlisted_players": 0
+   },
+   "top40_own_mae": {
+    "casual_pct": 6.86,
+    "field_pct": 4.86,
+    "opt_pct": 4.81
+   }
+  },
+  {
+   "board": {
+    "portfolio": {
+     "at_cap_pct": 55.0,
+     "bring_back_pct": 30.0,
+     "by_board_field_pct": {
+      "own_geomean": 13.653,
+      "own_sum": 136.19
+     },
+     "expected_copies_mean": 0.075,
+     "flex_pct": {
+      "RB": 50.0,
+      "WR": 50.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 5.0,
+     "n": 20,
+     "own_geomean": 14.676,
+     "own_sum": 178.523,
+     "salary_mean": 49915,
+     "stack_pct": [
+      0.0,
+      20.0,
+      80.0,
+      0.0
+     ],
+     "unlisted_players": 36
+    },
+    "top_ev": {
+     "at_cap_pct": 50.0,
+     "bring_back_pct": 20.0,
+     "by_board_field_pct": {
+      "own_geomean": 13.618,
+      "own_sum": 137.065
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 35.0,
+      "WR": 65.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 2.5,
+     "left_300_plus_pct": 17.5,
+     "n": 40,
+     "own_geomean": 14.585,
+     "own_sum": 179.794,
+     "salary_mean": 49875,
+     "stack_pct": [
+      0.0,
+      37.5,
+      62.5,
+      0.0
+     ],
+     "unlisted_players": 79
+    },
+    "top_money": {
+     "at_cap_pct": 67.5,
+     "bring_back_pct": 0.0,
+     "by_board_field_pct": {
+      "own_geomean": 14.688,
+      "own_sum": 148.2
+     },
+     "expected_copies_mean": 0.037,
+     "flex_pct": {
+      "RB": 45.0,
+      "WR": 55.0
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 2.5,
+     "left_300_plus_pct": 17.5,
+     "n": 40,
+     "own_geomean": 15.721,
+     "own_sum": 191.056,
+     "salary_mean": 49885,
+     "stack_pct": [
+      0.0,
+      50.0,
+      50.0,
+      0.0
+     ],
+     "unlisted_players": 63
+    },
+    "top_top1": {
+     "at_cap_pct": 57.5,
+     "bring_back_pct": 15.0,
+     "by_board_field_pct": {
+      "own_geomean": 14.513,
+      "own_sum": 144.372
+     },
+     "expected_copies_mean": 0.025,
+     "flex_pct": {
+      "RB": 62.5,
+      "WR": 37.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 17.5,
+     "n": 40,
+     "own_geomean": 15.02,
+     "own_sum": 183.815,
+     "salary_mean": 49895,
+     "stack_pct": [
+      0.0,
+      17.5,
+      82.5,
+      0.0
+     ],
+     "unlisted_players": 70
+    },
+    "top_win": {
+     "at_cap_pct": 50.0,
+     "bring_back_pct": 22.5,
+     "by_board_field_pct": {
+      "own_geomean": 13.429,
+      "own_sum": 135.642
+     },
+     "expected_copies_mean": 0.0,
+     "flex_pct": {
+      "RB": 27.5,
+      "WR": 72.5
+     },
+     "in_public_top20_copied": 0,
+     "left_1000_plus_pct": 0.0,
+     "left_300_plus_pct": 15.0,
+     "n": 40,
+     "own_geomean": 14.457,
+     "own_sum": 178.957,
+     "salary_mean": 49902,
+     "stack_pct": [
+      0.0,
+      42.5,
+      57.5,
+      0.0
+     ],
+     "unlisted_players": 80
+    }
+   },
+   "board_field_model": {
+    "engine": 10,
+    "max_own_pct": 30.1,
+    "mean_salary": 48922,
+    "model": "optimizer"
+   },
+   "chalk_top5_real_vs_board": [
+    [
+     "Chris Rodriguez Jr.",
+     "RB",
+     5300,
+     46.82,
+     17.3,
+     15.8,
+     21.8
+    ],
+    [
+     "Jakobi Meyers",
+     "WR",
+     4500,
+     44.77,
+     23.9,
+     13.8,
+     12.0
+    ],
+    [
+     "Cam Skattebo",
+     "RB",
+     6100,
+     37.6,
+     11.7,
+     15.3,
+     7.3
+    ],
+    [
+     "Justin Jefferson",
+     "WR",
+     7800,
+     37.31,
+     22.1,
+     18.5,
+     15.4
+    ],
+    [
+     "Ja'Marr Chase",
+     "WR",
+     8900,
+     31.77,
+     23.5,
+     19.4,
+     2.5
+    ]
+   ],
+   "contest": 198107824,
+   "dg": 157066,
+   "entries": 140853,
+   "real_field": {
+    "bring_back_pct": 33.47,
+    "salary_at_cap_pct": 44.31,
+    "salary_mean": 49840.4,
+    "stack_pct": [
+     12.98,
+     46.46,
+     37.9,
+     2.66
+    ]
+   },
+   "real_most_copied20": {
+    "at_cap_pct": 55.0,
+    "bring_back_pct": 40.0,
+    "left_1000_plus_pct": 0.0,
+    "left_300_plus_pct": 20.0,
+    "n": 20,
+    "own_geomean": 25.217,
+    "own_sum": 253.815,
+    "salary_mean": 49900,
+    "stack_pct": [
+     0.0,
+     25.0,
+     75.0,
+     0.0
+    ],
+    "unlisted_players": 7
+   },
+   "real_most_owned": [
+    "Chris Rodriguez Jr.",
+    46.82
+   ],
+   "real_top40_own_sq_sum": 1.691,
+   "real_top5_distinct": {
+    "at_cap_pct": 60.0,
+    "bring_back_pct": 40.0,
+    "by_board_field_pct": {
+     "own_geomean": 10.94,
+     "own_sum": 117.16
+    },
+    "flex_pct": {
+     "RB": 100.0
+    },
+    "left_1000_plus_pct": 0.0,
+    "left_300_plus_pct": 20.0,
+    "n": 5,
+    "own_geomean": 12.864,
+    "own_sum": 159.548,
+    "salary_mean": 49840,
+    "stack_pct": [
+     20.0,
+     40.0,
+     40.0,
+     0.0
+    ],
+    "unlisted_players": 7
+   },
+   "top40_own_mae": {
+    "casual_pct": 10.4,
+    "field_pct": 7.62,
+    "opt_pct": 7.37
+   }
+  }
+ ],
+ "contests": [
+  {
+   "cash_line": 139.6,
+   "collision": 3.870942275175661e-06,
+   "contest": 196653900,
+   "entries": 158904,
+   "fee": 20.0,
+   "filled_pct": 98.2,
+   "first": 210.5,
+   "first_per_fee": 50000,
+   "first_share_pct": 36.4,
+   "first_tied": 1,
+   "in_duplicated_pct": 8.42,
+   "kind": "classic",
+   "max_copies": 150,
+   "max_entries": 161764,
+   "max_entry_users_entries_pct": 17.37,
+   "mean_copies_seen": null,
+   "median": 124.060005,
+   "name": "NFL $2.75M Fantasy Football Millionaire [$1M to 1st, $100K Leaderboard Eligible]",
+   "paid_pct": 23.6,
+   "prize_pool": 2750000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 13.47,
+   "top1": 172.94
+  },
+  {
+   "cash_line": 93.68,
+   "collision": 0.000505106654547457,
+   "contest": 196786588,
+   "entries": 78431,
+   "fee": 15.0,
+   "filled_pct": 100.0,
+   "first": 117.33999,
+   "first_per_fee": 16667,
+   "first_share_pct": 25.0,
+   "first_tied": 2,
+   "in_duplicated_pct": 93.49,
+   "kind": "showdown",
+   "max_copies": 314,
+   "max_entries": 78431,
+   "max_entry_users_entries_pct": 27.73,
+   "mean_copies_seen": null,
+   "median": 81.84,
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DAL @ GB)",
+   "paid_pct": 22.0,
+   "prize_pool": 1000000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 112.34
+  },
+  {
+   "cash_line": 103.21,
+   "collision": 0.000631729507433458,
+   "contest": 196786690,
+   "entries": 87465,
+   "fee": 20.0,
+   "filled_pct": 99.1,
+   "first": 125.799995,
+   "first_per_fee": 25000,
+   "first_share_pct": 33.3,
+   "first_tied": 5,
+   "in_duplicated_pct": 93.12,
+   "kind": "showdown",
+   "max_copies": 747,
+   "max_entries": 88235,
+   "max_entry_users_entries_pct": 25.21,
+   "mean_copies_seen": null,
+   "median": 94.14,
+   "name": "NFL Showdown $1.5M Monday Night Showdown [$500K to 1st] (WAS @ SF)",
+   "paid_pct": 21.9,
+   "prize_pool": 1500000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 14.25,
+   "top1": 116.55
+  },
+  {
+   "cash_line": 182.37999,
+   "collision": 4.792902962122342e-06,
+   "contest": 197645153,
+   "entries": 147058,
+   "fee": 20.0,
+   "filled_pct": 100.0,
+   "first": 270.26,
+   "first_per_fee": 50000,
+   "first_share_pct": 40.0,
+   "first_tied": 2,
+   "in_duplicated_pct": 10.74,
+   "kind": "classic",
+   "max_copies": 144,
+   "max_entries": 147058,
+   "max_entry_users_entries_pct": 16.32,
+   "mean_copies_seen": null,
+   "median": 155.84,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.7,
+   "prize_pool": 2500000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 230.02
+  },
+  {
+   "cash_line": 157.86,
+   "collision": 1.0041611851540488e-05,
+   "contest": 197882014,
+   "entries": 147058,
+   "fee": 20.0,
+   "filled_pct": 100.0,
+   "first": 219.3,
+   "first_per_fee": 50000,
+   "first_share_pct": 40.0,
+   "first_tied": 1,
+   "in_duplicated_pct": 13.67,
+   "kind": "classic",
+   "max_copies": 234,
+   "max_entries": 147058,
+   "max_entry_users_entries_pct": 16.12,
+   "mean_copies_seen": null,
+   "median": 137.24,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 20.7,
+   "prize_pool": 2500000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 191.80002
+  },
+  {
+   "cash_line": 172.59999,
+   "collision": 2.6017127668884757e-05,
+   "contest": 197897298,
+   "entries": 594530,
+   "fee": 5.0,
+   "filled_pct": 100.0,
+   "first": 262.53998,
+   "first_per_fee": 200000,
+   "first_share_pct": 40.0,
+   "first_tied": 2,
+   "in_duplicated_pct": 62.62,
+   "kind": "classic",
+   "max_copies": 899,
+   "max_entries": 594530,
+   "max_entry_users_entries_pct": 27.73,
+   "mean_copies_seen": 16.45,
+   "median": 146.44,
+   "name": "NFL $2.5M Thanksgiving Millionaire [$1M to 1st] (Thu)",
+   "paid_pct": 20.8,
+   "prize_pool": 2500000.0,
+   "rake_at_full_pct": 15.9,
+   "rake_pct": 15.9,
+   "top1": 219.54
+  },
+  {
+   "cash_line": 76.26,
+   "collision": 0.0008037728322900969,
+   "contest": 197912905,
+   "entries": 65359,
+   "fee": 20.0,
+   "filled_pct": 100.0,
+   "first": 99.490005,
+   "first_per_fee": 12500,
+   "first_share_pct": 22.5,
+   "first_tied": 5,
+   "in_duplicated_pct": 91.72,
+   "kind": "showdown",
+   "max_copies": 502,
+   "max_entries": 65359,
+   "max_entry_users_entries_pct": 25.7,
+   "mean_copies_seen": null,
+   "median": 67.91,
+   "name": "NFL Showdown $1.11M Thursday Night Showdown [$250K to 1st] (IND @ HOU)",
+   "paid_pct": 21.6,
+   "prize_pool": 1111111.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 89.39
+  },
+  {
+   "cash_line": 86.649994,
+   "collision": 0.0009060443160332167,
+   "contest": 198005475,
+   "entries": 70588,
+   "fee": 20.0,
+   "filled_pct": 100.0,
+   "first": 123.01,
+   "first_per_fee": 15000,
+   "first_share_pct": 25.0,
+   "first_tied": 1,
+   "in_duplicated_pct": 91.77,
+   "kind": "showdown",
+   "max_copies": 760,
+   "max_entries": 70588,
+   "max_entry_users_entries_pct": 26.78,
+   "mean_copies_seen": null,
+   "median": 76.89,
+   "name": "NFL Showdown $1.2M Monday Night Showdown [$300K to 1st] (CIN @ WAS)",
+   "paid_pct": 21.4,
+   "prize_pool": 1200000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 105.21
+  },
+  {
+   "cash_line": 136.64,
+   "collision": 1.5301461756614324e-05,
+   "contest": 198107824,
+   "entries": 140853,
+   "fee": 20.0,
+   "filled_pct": 95.8,
+   "first": 217.64,
+   "first_per_fee": 50000,
+   "first_share_pct": 40.0,
+   "first_tied": 1,
+   "in_duplicated_pct": 17.42,
+   "kind": "classic",
+   "max_copies": 254,
+   "max_entries": 147058,
+   "max_entry_users_entries_pct": 19.49,
+   "mean_copies_seen": 3.15,
+   "median": 118.4,
+   "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "paid_pct": 21.6,
+   "prize_pool": 2500000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 11.25,
+   "top1": 173.54001
+  },
+  {
+   "cash_line": 71.340004,
+   "collision": 0.0006137324646708369,
+   "contest": 198130093,
+   "entries": 37647,
+   "fee": 25.0,
+   "filled_pct": 100.0,
+   "first": 90.299995,
+   "first_per_fee": 8000,
+   "first_share_pct": 25.0,
+   "first_tied": 3,
+   "in_duplicated_pct": 89.59,
+   "kind": "showdown",
+   "max_copies": 172,
+   "max_entries": 37647,
+   "max_entry_users_entries_pct": 31.88,
+   "mean_copies_seen": 24.01,
+   "median": 59.75,
+   "name": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
+   "paid_pct": 20.5,
+   "prize_pool": 800000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 83.44
+  },
+  {
+   "cash_line": 86.57,
+   "collision": 0.00057016257707438,
+   "contest": 198150093,
+   "entries": 47058,
+   "fee": 25.0,
+   "filled_pct": 100.0,
+   "first": 119.15,
+   "first_per_fee": 10000,
+   "first_share_pct": 25.0,
+   "first_tied": 2,
+   "in_duplicated_pct": 88.44,
+   "kind": "showdown",
+   "max_copies": 296,
+   "max_entries": 47058,
+   "max_entry_users_entries_pct": 32.19,
+   "mean_copies_seen": null,
+   "median": 71.37,
+   "name": "NFL Showdown $1M Wednesday Night Showdown [$250K to 1st] (GB @ LAR)",
+   "paid_pct": 20.9,
+   "prize_pool": 1000000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 111.35
+  },
+  {
+   "cash_line": 59.48,
+   "collision": 0.0014837737649080617,
+   "contest": 198174394,
+   "entries": 58823,
+   "fee": 20.0,
+   "filled_pct": 100.0,
+   "first": 99.78,
+   "first_per_fee": 12500,
+   "first_share_pct": 25.0,
+   "first_tied": 1,
+   "in_duplicated_pct": 89.87,
+   "kind": "showdown",
+   "max_copies": 1206,
+   "max_entries": 58823,
+   "max_entry_users_entries_pct": 32.13,
+   "mean_copies_seen": 87.96,
+   "median": 50.36,
+   "name": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
+   "paid_pct": 21.1,
+   "prize_pool": 1000000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 85.240005
+  },
+  {
+   "cash_line": 80.0,
+   "collision": 0.0008672998330635943,
+   "contest": 198214967,
+   "entries": 47058,
+   "fee": 25.0,
+   "filled_pct": 100.0,
+   "first": 101.61,
+   "first_per_fee": 10000,
+   "first_share_pct": 25.0,
+   "first_tied": 2,
+   "in_duplicated_pct": 90.41,
+   "kind": "showdown",
+   "max_copies": 683,
+   "max_entries": 47058,
+   "max_entry_users_entries_pct": 32.19,
+   "mean_copies_seen": 41.76,
+   "median": 71.15,
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
+   "paid_pct": 20.9,
+   "prize_pool": 1000000.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 95.700005
+  },
+  {
+   "cash_line": 137.71,
+   "collision": 0.0006636206148748689,
+   "contest": 198215064,
+   "entries": 65359,
+   "fee": 20.0,
+   "filled_pct": 100.0,
+   "first": 179.45999,
+   "first_per_fee": 12500,
+   "first_share_pct": 22.5,
+   "first_tied": 5,
+   "in_duplicated_pct": 91.51,
+   "kind": "showdown",
+   "max_copies": 492,
+   "max_entries": 65359,
+   "max_entry_users_entries_pct": 29.84,
+   "mean_copies_seen": 44.2,
+   "median": 123.61,
+   "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+   "paid_pct": 21.6,
+   "prize_pool": 1111111.0,
+   "rake_at_full_pct": 15.0,
+   "rake_pct": 15.0,
+   "top1": 162.16
+  }
+ ],
+ "ref": "origin/sim-history",
+ "ref_commit": "84249e78081283e43a40226ee136a6dbbefd5129",
+ "showdown": [
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 45.0,
+     "captain_pos_pct": {
+      "RB": 15.0,
+      "WR": 85.0
+     },
+     "expected_copies_max": 58.1,
+     "expected_copies_mean": 14.415,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 5.0,
+     "n": 20,
+     "own_geomean": 22.435,
+     "own_sum": 169.672,
+     "salary_mean": 49870,
+     "split_pct": {
+      "3-3": 20.0,
+      "4-2": 40.0,
+      "5-1": 40.0
+     },
+     "with_dst_pct": 25.0,
+     "with_kicker_pct": 55.0
+    },
+    "top_ev": {
+     "at_cap_pct": 28.3,
+     "captain_pos_pct": {
+      "QB": 10.0,
+      "RB": 23.3,
+      "WR": 66.7
+     },
+     "expected_copies_max": 2.6,
+     "expected_copies_mean": 0.692,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 1.7,
+     "left_500_plus_pct": 33.3,
+     "n": 60,
+     "own_geomean": 20.091,
+     "own_sum": 148.658,
+     "salary_mean": 49555,
+     "split_pct": {
+      "3-3": 15.0,
+      "4-2": 35.0,
+      "5-1": 50.0
+     },
+     "with_dst_pct": 50.0,
+     "with_kicker_pct": 56.7
+    },
+    "top_money": {
+     "at_cap_pct": 26.7,
+     "captain_pos_pct": {
+      "QB": 45.0,
+      "WR": 55.0
+     },
+     "expected_copies_max": 58.1,
+     "expected_copies_mean": 16.233,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 33.3,
+     "n": 60,
+     "own_geomean": 19.212,
+     "own_sum": 157.778,
+     "salary_mean": 49612,
+     "split_pct": {
+      "3-3": 26.7,
+      "4-2": 50.0,
+      "5-1": 23.3
+     },
+     "with_dst_pct": 5.0,
+     "with_kicker_pct": 43.3
+    },
+    "top_top1": {
+     "at_cap_pct": 38.3,
+     "captain_pos_pct": {
+      "QB": 21.7,
+      "RB": 5.0,
+      "WR": 73.3
+     },
+     "expected_copies_max": 32.9,
+     "expected_copies_mean": 2.048,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 18.3,
+     "n": 60,
+     "own_geomean": 20.525,
+     "own_sum": 154.526,
+     "salary_mean": 49743,
+     "split_pct": {
+      "3-3": 21.7,
+      "4-2": 31.7,
+      "5-1": 46.7
+     },
+     "with_dst_pct": 23.3,
+     "with_kicker_pct": 58.3
+    },
+    "top_win": {
+     "at_cap_pct": 11.7,
+     "captain_pos_pct": {
+      "QB": 5.0,
+      "RB": 31.7,
+      "WR": 63.3
+     },
+     "expected_copies_max": 0.9,
+     "expected_copies_mean": 0.268,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 16.7,
+     "left_500_plus_pct": 63.3,
+     "n": 60,
+     "own_geomean": 19.803,
+     "own_sum": 146.924,
+     "salary_mean": 48962,
+     "split_pct": {
+      "3-3": 20.0,
+      "4-2": 36.7,
+      "5-1": 43.3
+     },
+     "with_dst_pct": 50.0,
+     "with_kicker_pct": 71.7
+    }
+   },
+   "board_mins_before_lock": 27,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 196786588,
+   "dg": 154959,
+   "entries": 78431,
+   "first_tied": 2,
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DAL @ GB)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 1.2,
+     "K": 1.4,
+     "QB": 19.4,
+     "RB": 17.7,
+     "TE": 8.1,
+     "WR": 52.2
+    },
+    "salary_mean": 49265.5,
+    "salary_median": 49600.0,
+    "split_pct": {
+     "3-3": 37.83,
+     "4-2": 48.05,
+     "5-1": 14.12
+    }
+   },
+   "real_max_copies": 314,
+   "real_top5_distinct": {
+    "at_cap_pct": 50.0,
+    "captain_pos_pct": {
+     "WR": 100.0
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 0.0,
+    "left_500_plus_pct": 50.0,
+    "n": 2,
+    "own_geomean": 28.395,
+    "own_sum": 192.515,
+    "salary_mean": 49200,
+    "split_pct": {
+     "3-3": 100.0
+    },
+    "with_dst_pct": 0.0,
+    "with_kicker_pct": 0.0
+   },
+   "winner": {
+    "all_six_in_board_pool": true,
+    "captain": "Matthew Golden",
+    "captain_cpt_own_pct": 12.74,
+    "captain_pos": "WR",
+    "field_only_players": [],
+    "salary": 48400
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 30.0,
+     "captain_pos_pct": {
+      "QB": 35.0,
+      "RB": 30.0,
+      "TE": 15.0,
+      "WR": 20.0
+     },
+     "expected_copies_max": 145.2,
+     "expected_copies_mean": 33.565,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 5.0,
+     "n": 20,
+     "own_geomean": 23.698,
+     "own_sum": 170.716,
+     "salary_mean": 49825,
+     "split_pct": {
+      "3-3": 40.0,
+      "4-2": 30.0,
+      "5-1": 30.0
+     },
+     "with_dst_pct": 15.0,
+     "with_kicker_pct": 55.0
+    },
+    "top_ev": {
+     "at_cap_pct": 13.3,
+     "captain_pos_pct": {
+      "QB": 31.7,
+      "RB": 50.0,
+      "TE": 1.7,
+      "WR": 16.7
+     },
+     "expected_copies_max": 10.0,
+     "expected_copies_mean": 1.282,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 6.7,
+     "left_500_plus_pct": 41.7,
+     "n": 60,
+     "own_geomean": 18.455,
+     "own_sum": 134.601,
+     "salary_mean": 49418,
+     "split_pct": {
+      "3-3": 23.3,
+      "4-2": 46.7,
+      "5-1": 30.0
+     },
+     "with_dst_pct": 35.0,
+     "with_kicker_pct": 83.3
+    },
+    "top_money": {
+     "at_cap_pct": 20.0,
+     "captain_pos_pct": {
+      "QB": 48.3,
+      "RB": 50.0,
+      "WR": 1.7
+     },
+     "expected_copies_max": 145.2,
+     "expected_copies_mean": 45.622,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 25.0,
+     "n": 60,
+     "own_geomean": 22.811,
+     "own_sum": 165.59,
+     "salary_mean": 49690,
+     "split_pct": {
+      "3-3": 23.3,
+      "4-2": 43.3,
+      "5-1": 33.3
+     },
+     "with_dst_pct": 16.7,
+     "with_kicker_pct": 66.7
+    },
+    "top_top1": {
+     "at_cap_pct": 8.3,
+     "captain_pos_pct": {
+      "QB": 11.7,
+      "RB": 70.0,
+      "TE": 6.7,
+      "WR": 11.7
+     },
+     "expected_copies_max": 58.1,
+     "expected_copies_mean": 11.515,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 40.0,
+     "n": 60,
+     "own_geomean": 21.465,
+     "own_sum": 154.998,
+     "salary_mean": 49570,
+     "split_pct": {
+      "3-3": 31.7,
+      "4-2": 36.7,
+      "5-1": 31.7
+     },
+     "with_dst_pct": 31.7,
+     "with_kicker_pct": 78.3
+    },
+    "top_win": {
+     "at_cap_pct": 13.3,
+     "captain_pos_pct": {
+      "QB": 43.3,
+      "RB": 31.7,
+      "WR": 25.0
+     },
+     "expected_copies_max": 1.4,
+     "expected_copies_mean": 0.457,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 15.0,
+     "left_500_plus_pct": 55.0,
+     "n": 60,
+     "own_geomean": 17.323,
+     "own_sum": 129.434,
+     "salary_mean": 49038,
+     "split_pct": {
+      "3-3": 18.3,
+      "4-2": 43.3,
+      "5-1": 38.3
+     },
+     "with_dst_pct": 36.7,
+     "with_kicker_pct": 81.7
+    }
+   },
+   "board_mins_before_lock": 50,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 196786690,
+   "dg": 154960,
+   "entries": 87465,
+   "first_tied": 5,
+   "name": "NFL Showdown $1.5M Monday Night Showdown [$500K to 1st] (WAS @ SF)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 2.7,
+     "K": 1.1,
+     "QB": 33.1,
+     "RB": 22.5,
+     "TE": 20.9,
+     "WR": 19.7
+    },
+    "salary_mean": 49242.7,
+    "salary_median": 49500.0,
+    "split_pct": {
+     "3-3": 35.56,
+     "4-2": 46.49,
+     "5-1": 17.96
+    }
+   },
+   "real_max_copies": 747,
+   "real_top5_distinct": {
+    "at_cap_pct": 0.0,
+    "captain_pos_pct": {
+     "QB": 100.0
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 0.0,
+    "left_500_plus_pct": 100.0,
+    "n": 1,
+    "own_geomean": 23.41,
+    "own_sum": 165.55,
+    "salary_mean": 49400,
+    "split_pct": {
+     "4-2": 100.0
+    },
+    "with_dst_pct": 0.0,
+    "with_kicker_pct": 0.0
+   },
+   "winner": {
+    "all_six_in_board_pool": false,
+    "captain": "Jayden Daniels",
+    "captain_cpt_own_pct": 13.23,
+    "captain_pos": "QB",
+    "salary": 49400
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 35.0,
+     "captain_pos_pct": {
+      "QB": 55.0,
+      "RB": 20.0,
+      "WR": 25.0
+     },
+     "expected_copies_max": 65.3,
+     "expected_copies_mean": 17.125,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 15.0,
+     "n": 20,
+     "own_geomean": 26.489,
+     "own_sum": 178.865,
+     "salary_mean": 49755,
+     "split_pct": {
+      "3-3": 15.0,
+      "4-2": 35.0,
+      "5-1": 50.0
+     },
+     "with_dst_pct": 20.0,
+     "with_kicker_pct": 85.0
+    },
+    "top_ev": {
+     "at_cap_pct": 11.7,
+     "captain_pos_pct": {
+      "QB": 23.3,
+      "RB": 41.7,
+      "TE": 26.7,
+      "WR": 8.3
+     },
+     "expected_copies_max": 9.4,
+     "expected_copies_mean": 1.327,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 8.3,
+     "left_500_plus_pct": 50.0,
+     "n": 60,
+     "own_geomean": 18.445,
+     "own_sum": 152.816,
+     "salary_mean": 49297,
+     "split_pct": {
+      "3-3": 35.0,
+      "4-2": 26.7,
+      "5-1": 38.3
+     },
+     "with_dst_pct": 28.3,
+     "with_kicker_pct": 36.7
+    },
+    "top_money": {
+     "at_cap_pct": 15.0,
+     "captain_pos_pct": {
+      "QB": 95.0,
+      "WR": 5.0
+     },
+     "expected_copies_max": 97.1,
+     "expected_copies_mean": 30.538,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 5.0,
+     "left_500_plus_pct": 55.0,
+     "n": 60,
+     "own_geomean": 29.02,
+     "own_sum": 190.326,
+     "salary_mean": 49208,
+     "split_pct": {
+      "3-3": 11.7,
+      "4-2": 40.0,
+      "5-1": 48.3
+     },
+     "with_dst_pct": 11.7,
+     "with_kicker_pct": 78.3
+    },
+    "top_top1": {
+     "at_cap_pct": 20.0,
+     "captain_pos_pct": {
+      "QB": 78.3,
+      "RB": 3.3,
+      "TE": 3.3,
+      "WR": 15.0
+     },
+     "expected_copies_max": 51.8,
+     "expected_copies_mean": 13.902,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 35.0,
+     "n": 60,
+     "own_geomean": 26.058,
+     "own_sum": 175.635,
+     "salary_mean": 49535,
+     "split_pct": {
+      "3-3": 13.3,
+      "4-2": 45.0,
+      "5-1": 41.7
+     },
+     "with_dst_pct": 8.3,
+     "with_kicker_pct": 58.3
+    },
+    "top_win": {
+     "at_cap_pct": 5.0,
+     "captain_pos_pct": {
+      "QB": 5.0,
+      "RB": 70.0,
+      "TE": 25.0
+     },
+     "expected_copies_max": 1.0,
+     "expected_copies_mean": 0.26,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 15.0,
+     "left_500_plus_pct": 70.0,
+     "n": 60,
+     "own_geomean": 15.346,
+     "own_sum": 138.216,
+     "salary_mean": 48943,
+     "split_pct": {
+      "3-3": 20.0,
+      "4-2": 28.3,
+      "5-1": 51.7
+     },
+     "with_dst_pct": 48.3,
+     "with_kicker_pct": 63.3
+    }
+   },
+   "board_mins_before_lock": 9,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 197912905,
+   "dg": 156781,
+   "entries": 65359,
+   "first_tied": 5,
+   "name": "NFL Showdown $1.11M Thursday Night Showdown [$250K to 1st] (IND @ HOU)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 4.5,
+     "K": 2.7,
+     "QB": 30.2,
+     "RB": 26.2,
+     "TE": 5.1,
+     "WR": 31.2
+    },
+    "salary_mean": 48880.3,
+    "salary_median": 49300.0,
+    "split_pct": {
+     "3-3": 20.49,
+     "4-2": 41.31,
+     "5-1": 38.19
+    }
+   },
+   "real_max_copies": 502,
+   "real_top5_distinct": {
+    "at_cap_pct": 100.0,
+    "captain_pos_pct": {
+     "QB": 100.0
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 0.0,
+    "left_500_plus_pct": 0.0,
+    "n": 1,
+    "own_geomean": 16.78,
+    "own_sum": 190.22,
+    "salary_mean": 50000,
+    "split_pct": {
+     "5-1": 100.0
+    },
+    "with_dst_pct": 100.0,
+    "with_kicker_pct": 0.0
+   },
+   "winner": {
+    "all_six_in_board_pool": false,
+    "captain": "C.J. Stroud",
+    "captain_cpt_own_pct": 28.31,
+    "captain_pos": "QB",
+    "salary": 50000
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 25.0,
+     "captain_pos_pct": {
+      "QB": 50.0,
+      "RB": 20.0,
+      "WR": 30.0
+     },
+     "expected_copies_max": 1.1,
+     "expected_copies_mean": 0.31,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 10.0,
+     "n": 20,
+     "own_geomean": 23.483,
+     "own_sum": 174.049,
+     "salary_mean": 49835,
+     "split_pct": {
+      "3-3": 25.0,
+      "4-2": 50.0,
+      "5-1": 25.0
+     },
+     "with_dst_pct": 25.0,
+     "with_kicker_pct": 50.0
+    },
+    "top_ev": {
+     "at_cap_pct": 6.7,
+     "captain_pos_pct": {
+      "QB": 20.0,
+      "RB": 45.0,
+      "WR": 35.0
+     },
+     "expected_copies_max": 0.8,
+     "expected_copies_mean": 0.147,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 48.3,
+     "n": 60,
+     "own_geomean": 22.534,
+     "own_sum": 169.881,
+     "salary_mean": 49528,
+     "split_pct": {
+      "3-3": 10.0,
+      "4-2": 25.0,
+      "5-1": 65.0
+     },
+     "with_dst_pct": 46.7,
+     "with_kicker_pct": 46.7
+    },
+    "top_money": {
+     "at_cap_pct": 6.7,
+     "captain_pos_pct": {
+      "QB": 80.0,
+      "RB": 6.7,
+      "WR": 13.3
+     },
+     "expected_copies_max": 1.3,
+     "expected_copies_mean": 0.483,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 45.0,
+     "n": 60,
+     "own_geomean": 25.075,
+     "own_sum": 177.186,
+     "salary_mean": 49525,
+     "split_pct": {
+      "3-3": 26.7,
+      "4-2": 53.3,
+      "5-1": 20.0
+     },
+     "with_dst_pct": 20.0,
+     "with_kicker_pct": 41.7
+    },
+    "top_top1": {
+     "at_cap_pct": 5.0,
+     "captain_pos_pct": {
+      "QB": 23.3,
+      "RB": 48.3,
+      "WR": 28.3
+     },
+     "expected_copies_max": 1.1,
+     "expected_copies_mean": 0.177,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 51.7,
+     "n": 60,
+     "own_geomean": 23.031,
+     "own_sum": 173.224,
+     "salary_mean": 49512,
+     "split_pct": {
+      "3-3": 11.7,
+      "4-2": 35.0,
+      "5-1": 53.3
+     },
+     "with_dst_pct": 41.7,
+     "with_kicker_pct": 48.3
+    },
+    "top_win": {
+     "at_cap_pct": 3.3,
+     "captain_pos_pct": {
+      "QB": 10.0,
+      "RB": 46.7,
+      "WR": 43.3
+     },
+     "expected_copies_max": 0.6,
+     "expected_copies_mean": 0.07,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 1.7,
+     "left_500_plus_pct": 51.7,
+     "n": 60,
+     "own_geomean": 21.217,
+     "own_sum": 160.983,
+     "salary_mean": 49462,
+     "split_pct": {
+      "3-3": 8.3,
+      "4-2": 23.3,
+      "5-1": 68.3
+     },
+     "with_dst_pct": 60.0,
+     "with_kicker_pct": 56.7
+    }
+   },
+   "board_mins_before_lock": 10,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 198005475,
+   "dg": 156793,
+   "entries": 70588,
+   "first_tied": 1,
+   "name": "NFL Showdown $1.2M Monday Night Showdown [$300K to 1st] (CIN @ WAS)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 1.2,
+     "K": 1.1,
+     "QB": 35.6,
+     "RB": 11.7,
+     "TE": 11.7,
+     "WR": 38.6
+    },
+    "salary_mean": 49338.8,
+    "salary_median": 49600.0,
+    "split_pct": {
+     "3-3": 34.56,
+     "4-2": 45.45,
+     "5-1": 20.0
+    }
+   },
+   "real_max_copies": 760,
+   "real_top5_distinct": {
+    "at_cap_pct": 0.0,
+    "captain_pos_pct": {
+     "QB": 100.0
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 0.0,
+    "left_500_plus_pct": 100.0,
+    "n": 3,
+    "own_geomean": 18.913,
+    "own_sum": 128.58,
+    "salary_mean": 48900,
+    "split_pct": {
+     "4-2": 100.0
+    },
+    "with_dst_pct": 0.0,
+    "with_kicker_pct": 100.0
+   },
+   "winner": {
+    "all_six_in_board_pool": true,
+    "captain": "Joe Burrow",
+    "captain_cpt_own_pct": 22.77,
+    "captain_pos": "QB",
+    "field_only_players": [
+     "Jacory Croskey-Merritt"
+    ],
+    "salary": 48500
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 0.0,
+     "captain_pos_pct": {
+      "QB": 25.0,
+      "RB": 70.0,
+      "TE": 5.0
+     },
+     "expected_copies_max": 75.3,
+     "expected_copies_mean": 14.98,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 10.0,
+     "left_500_plus_pct": 40.0,
+     "n": 20,
+     "own_geomean": 25.547,
+     "own_sum": 179.614,
+     "salary_mean": 49430,
+     "split_pct": {
+      "3-3": 40.0,
+      "4-2": 30.0,
+      "5-1": 30.0
+     },
+     "with_dst_pct": 20.0,
+     "with_kicker_pct": 80.0
+    },
+    "top_ev": {
+     "at_cap_pct": 6.7,
+     "captain_pos_pct": {
+      "QB": 41.7,
+      "RB": 33.3,
+      "TE": 3.3,
+      "WR": 21.7
+     },
+     "expected_copies_max": 4.5,
+     "expected_copies_mean": 1.192,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 3.3,
+     "left_500_plus_pct": 41.7,
+     "n": 60,
+     "own_geomean": 21.423,
+     "own_sum": 153.466,
+     "salary_mean": 49497,
+     "split_pct": {
+      "3-3": 31.7,
+      "4-2": 30.0,
+      "5-1": 38.3
+     },
+     "with_dst_pct": 38.3,
+     "with_kicker_pct": 70.0
+    },
+    "top_money": {
+     "at_cap_pct": 0.0,
+     "captain_pos_pct": {
+      "QB": 31.7,
+      "RB": 68.3
+     },
+     "expected_copies_max": 75.3,
+     "expected_copies_mean": 23.64,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 73.3,
+     "n": 60,
+     "own_geomean": 26.255,
+     "own_sum": 187.338,
+     "salary_mean": 49168,
+     "split_pct": {
+      "3-3": 48.3,
+      "4-2": 41.7,
+      "5-1": 10.0
+     },
+     "with_dst_pct": 6.7,
+     "with_kicker_pct": 73.3
+    },
+    "top_top1": {
+     "at_cap_pct": 1.7,
+     "captain_pos_pct": {
+      "QB": 33.3,
+      "RB": 56.7,
+      "WR": 10.0
+     },
+     "expected_copies_max": 22.4,
+     "expected_copies_mean": 9.075,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 3.3,
+     "left_500_plus_pct": 56.7,
+     "n": 60,
+     "own_geomean": 24.509,
+     "own_sum": 175.497,
+     "salary_mean": 49308,
+     "split_pct": {
+      "3-3": 33.3,
+      "4-2": 43.3,
+      "5-1": 23.3
+     },
+     "with_dst_pct": 16.7,
+     "with_kicker_pct": 86.7
+    },
+    "top_win": {
+     "at_cap_pct": 6.7,
+     "captain_pos_pct": {
+      "QB": 28.3,
+      "RB": 21.7,
+      "TE": 10.0,
+      "WR": 40.0
+     },
+     "expected_copies_max": 1.0,
+     "expected_copies_mean": 0.403,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 6.7,
+     "left_500_plus_pct": 56.7,
+     "n": 60,
+     "own_geomean": 20.008,
+     "own_sum": 154.621,
+     "salary_mean": 49272,
+     "split_pct": {
+      "3-3": 40.0,
+      "4-2": 26.7,
+      "5-1": 33.3
+     },
+     "with_dst_pct": 28.3,
+     "with_kicker_pct": 66.7
+    }
+   },
+   "board_mins_before_lock": 57,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 198130093,
+   "dg": 157075,
+   "entries": 37647,
+   "first_tied": 3,
+   "name": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 2.9,
+     "K": 2.0,
+     "QB": 26.6,
+     "RB": 49.4,
+     "TE": 6.7,
+     "WR": 12.5
+    },
+    "salary_mean": 49216.0,
+    "salary_median": 49500.0,
+    "split_pct": {
+     "3-3": 37.23,
+     "4-2": 47.79,
+     "5-1": 14.97
+    }
+   },
+   "real_max_copies": 172,
+   "real_top5_distinct": {
+    "at_cap_pct": 0.0,
+    "captain_pos_pct": {
+     "RB": 100.0
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 66.7,
+    "left_500_plus_pct": 100.0,
+    "n": 3,
+    "own_geomean": 25.08,
+    "own_sum": 159.417,
+    "salary_mean": 46700,
+    "split_pct": {
+     "3-3": 66.7,
+     "4-2": 33.3
+    },
+    "with_dst_pct": 100.0,
+    "with_kicker_pct": 100.0
+   },
+   "winner": {
+    "all_six_in_board_pool": true,
+    "captain": "Emmett Johnson",
+    "captain_cpt_own_pct": 32.93,
+    "captain_pos": "RB",
+    "field_only_players": [],
+    "salary": 46900
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 15.0,
+     "captain_pos_pct": {
+      "QB": 5.0,
+      "RB": 55.0,
+      "WR": 40.0
+     },
+     "expected_copies_max": 71.5,
+     "expected_copies_mean": 11.155,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 30.0,
+     "n": 20,
+     "own_geomean": 25.974,
+     "own_sum": 180.808,
+     "salary_mean": 49670,
+     "split_pct": {
+      "3-3": 25.0,
+      "4-2": 45.0,
+      "5-1": 30.0
+     },
+     "with_dst_pct": 35.0,
+     "with_kicker_pct": 70.0
+    },
+    "top_ev": {
+     "at_cap_pct": 3.3,
+     "captain_pos_pct": {
+      "QB": 11.7,
+      "RB": 75.0,
+      "WR": 13.3
+     },
+     "expected_copies_max": 4.4,
+     "expected_copies_mean": 0.585,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 53.3,
+     "left_500_plus_pct": 81.7,
+     "n": 60,
+     "own_geomean": 22.452,
+     "own_sum": 155.257,
+     "salary_mean": 47400,
+     "split_pct": {
+      "3-3": 3.3,
+      "4-2": 20.0,
+      "5-1": 76.7
+     },
+     "with_dst_pct": 55.0,
+     "with_kicker_pct": 70.0
+    },
+    "top_money": {
+     "at_cap_pct": 5.0,
+     "captain_pos_pct": {
+      "QB": 5.0,
+      "RB": 91.7,
+      "WR": 3.3
+     },
+     "expected_copies_max": 71.5,
+     "expected_copies_mean": 16.062,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 45.0,
+     "n": 60,
+     "own_geomean": 26.788,
+     "own_sum": 182.682,
+     "salary_mean": 49530,
+     "split_pct": {
+      "3-3": 8.3,
+      "4-2": 43.3,
+      "5-1": 48.3
+     },
+     "with_dst_pct": 36.7,
+     "with_kicker_pct": 71.7
+    },
+    "top_top1": {
+     "at_cap_pct": 8.3,
+     "captain_pos_pct": {
+      "QB": 13.3,
+      "RB": 78.3,
+      "WR": 8.3
+     },
+     "expected_copies_max": 15.8,
+     "expected_copies_mean": 4.515,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 10.0,
+     "left_500_plus_pct": 61.7,
+     "n": 60,
+     "own_geomean": 25.423,
+     "own_sum": 170.054,
+     "salary_mean": 49083,
+     "split_pct": {
+      "3-3": 1.7,
+      "4-2": 20.0,
+      "5-1": 78.3
+     },
+     "with_dst_pct": 45.0,
+     "with_kicker_pct": 61.7
+    },
+    "top_win": {
+     "at_cap_pct": 0.0,
+     "captain_pos_pct": {
+      "QB": 11.7,
+      "RB": 81.7,
+      "WR": 6.7
+     },
+     "expected_copies_max": 0.7,
+     "expected_copies_mean": 0.167,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 66.7,
+     "left_500_plus_pct": 90.0,
+     "n": 60,
+     "own_geomean": 21.112,
+     "own_sum": 147.69,
+     "salary_mean": 46767,
+     "split_pct": {
+      "3-3": 3.3,
+      "4-2": 18.3,
+      "5-1": 78.3
+     },
+     "with_dst_pct": 53.3,
+     "with_kicker_pct": 63.3
+    }
+   },
+   "board_mins_before_lock": 109,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 198150093,
+   "dg": 157072,
+   "entries": 47058,
+   "first_tied": 2,
+   "name": "NFL Showdown $1M Wednesday Night Showdown [$250K to 1st] (GB @ LAR)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 3.4,
+     "K": 1.1,
+     "QB": 15.7,
+     "RB": 33.1,
+     "TE": 6.8,
+     "WR": 40.0
+    },
+    "salary_mean": 48912.4,
+    "salary_median": 49400.0,
+    "split_pct": {
+     "3-3": 37.47,
+     "4-2": 45.57,
+     "5-1": 16.95
+    }
+   },
+   "real_max_copies": 296,
+   "real_top5_distinct": {
+    "at_cap_pct": 0.0,
+    "captain_pos_pct": {
+     "RB": 100.0
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 50.0,
+    "left_500_plus_pct": 100.0,
+    "n": 2,
+    "own_geomean": 28.115,
+    "own_sum": 185.85,
+    "salary_mean": 46500,
+    "split_pct": {
+     "4-2": 50.0,
+     "5-1": 50.0
+    },
+    "with_dst_pct": 100.0,
+    "with_kicker_pct": 100.0
+   },
+   "winner": {
+    "all_six_in_board_pool": true,
+    "captain": "Blake Corum",
+    "captain_cpt_own_pct": 16.71,
+    "captain_pos": "RB",
+    "field_only_players": [],
+    "salary": 43800
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 15.0,
+     "captain_pos_pct": {
+      "QB": 25.0,
+      "RB": 70.0,
+      "WR": 5.0
+     },
+     "expected_copies_max": 110.1,
+     "expected_copies_mean": 27.03,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 10.0,
+     "left_500_plus_pct": 40.0,
+     "n": 20,
+     "own_geomean": 31.948,
+     "own_sum": 219.941,
+     "salary_mean": 49070,
+     "split_pct": {
+      "3-3": 25.0,
+      "4-2": 50.0,
+      "5-1": 25.0
+     },
+     "with_dst_pct": 40.0,
+     "with_kicker_pct": 65.0
+    },
+    "top_ev": {
+     "at_cap_pct": 6.7,
+     "captain_pos_pct": {
+      "QB": 33.3,
+      "RB": 50.0,
+      "WR": 16.7
+     },
+     "expected_copies_max": 11.7,
+     "expected_copies_mean": 1.158,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 35.0,
+     "left_500_plus_pct": 75.0,
+     "n": 60,
+     "own_geomean": 24.794,
+     "own_sum": 179.367,
+     "salary_mean": 48033,
+     "split_pct": {
+      "3-3": 28.3,
+      "4-2": 33.3,
+      "5-1": 38.3
+     },
+     "with_dst_pct": 43.3,
+     "with_kicker_pct": 76.7
+    },
+    "top_money": {
+     "at_cap_pct": 10.0,
+     "captain_pos_pct": {
+      "QB": 31.7,
+      "RB": 68.3
+     },
+     "expected_copies_max": 110.1,
+     "expected_copies_mean": 34.873,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 18.3,
+     "left_500_plus_pct": 65.0,
+     "n": 60,
+     "own_geomean": 33.059,
+     "own_sum": 229.237,
+     "salary_mean": 48717,
+     "split_pct": {
+      "3-3": 30.0,
+      "4-2": 53.3,
+      "5-1": 16.7
+     },
+     "with_dst_pct": 46.7,
+     "with_kicker_pct": 63.3
+    },
+    "top_top1": {
+     "at_cap_pct": 11.7,
+     "captain_pos_pct": {
+      "QB": 25.0,
+      "RB": 65.0,
+      "WR": 10.0
+     },
+     "expected_copies_max": 110.1,
+     "expected_copies_mean": 15.612,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 13.3,
+     "left_500_plus_pct": 65.0,
+     "n": 60,
+     "own_geomean": 30.537,
+     "own_sum": 211.692,
+     "salary_mean": 48800,
+     "split_pct": {
+      "3-3": 21.7,
+      "4-2": 40.0,
+      "5-1": 38.3
+     },
+     "with_dst_pct": 45.0,
+     "with_kicker_pct": 83.3
+    },
+    "top_win": {
+     "at_cap_pct": 5.0,
+     "captain_pos_pct": {
+      "QB": 38.3,
+      "RB": 38.3,
+      "WR": 23.3
+     },
+     "expected_copies_max": 0.9,
+     "expected_copies_mean": 0.273,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 56.7,
+     "left_500_plus_pct": 80.0,
+     "n": 60,
+     "own_geomean": 21.723,
+     "own_sum": 160.664,
+     "salary_mean": 46598,
+     "split_pct": {
+      "3-3": 25.0,
+      "4-2": 26.7,
+      "5-1": 48.3
+     },
+     "with_dst_pct": 51.7,
+     "with_kicker_pct": 78.3
+    }
+   },
+   "board_mins_before_lock": 6,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 198174394,
+   "dg": 157076,
+   "entries": 58823,
+   "first_tied": 1,
+   "name": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 6.4,
+     "K": 1.7,
+     "QB": 15.0,
+     "RB": 63.2,
+     "TE": 2.8,
+     "WR": 10.9
+    },
+    "salary_mean": 48201.3,
+    "salary_median": 48900.0,
+    "split_pct": {
+     "3-3": 32.19,
+     "4-2": 47.98,
+     "5-1": 19.83
+    }
+   },
+   "real_max_copies": 1206,
+   "real_top5_distinct": {
+    "at_cap_pct": 0.0,
+    "captain_pos_pct": {
+     "DST": 100.0
+    },
+    "k_dst_captain": 3,
+    "left_2100_plus_pct": 100.0,
+    "left_500_plus_pct": 100.0,
+    "n": 3,
+    "own_geomean": 16.943,
+    "own_sum": 161.447,
+    "salary_mean": 42433,
+    "split_pct": {
+     "4-2": 100.0
+    },
+    "with_dst_pct": 100.0,
+    "with_kicker_pct": 66.7
+   },
+   "winner": {
+    "all_six_in_board_pool": true,
+    "captain": "Steelers",
+    "captain_cpt_own_pct": 1.15,
+    "captain_pos": "DST",
+    "field_only_players": [],
+    "salary": 43300
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 25.0,
+     "captain_pos_pct": {
+      "QB": 35.0,
+      "RB": 45.0,
+      "TE": 10.0,
+      "WR": 10.0
+     },
+     "expected_copies_max": 42.0,
+     "expected_copies_mean": 14.71,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 10.0,
+     "left_500_plus_pct": 30.0,
+     "n": 20,
+     "own_geomean": 28.081,
+     "own_sum": 193.268,
+     "salary_mean": 49445,
+     "split_pct": {
+      "3-3": 25.0,
+      "4-2": 35.0,
+      "5-1": 40.0
+     },
+     "with_dst_pct": 40.0,
+     "with_kicker_pct": 60.0
+    },
+    "top_ev": {
+     "at_cap_pct": 5.0,
+     "captain_pos_pct": {
+      "QB": 26.7,
+      "RB": 46.7,
+      "TE": 16.7,
+      "WR": 10.0
+     },
+     "expected_copies_max": 2.6,
+     "expected_copies_mean": 0.578,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 75.0,
+     "left_500_plus_pct": 91.7,
+     "n": 60,
+     "own_geomean": 22.317,
+     "own_sum": 156.27,
+     "salary_mean": 45270,
+     "split_pct": {
+      "3-3": 11.7,
+      "4-2": 16.7,
+      "5-1": 71.7
+     },
+     "with_dst_pct": 75.0,
+     "with_kicker_pct": 80.0
+    },
+    "top_money": {
+     "at_cap_pct": 11.7,
+     "captain_pos_pct": {
+      "QB": 61.7,
+      "RB": 35.0,
+      "TE": 1.7,
+      "WR": 1.7
+     },
+     "expected_copies_max": 94.1,
+     "expected_copies_mean": 31.907,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 8.3,
+     "left_500_plus_pct": 51.7,
+     "n": 60,
+     "own_geomean": 28.091,
+     "own_sum": 189.295,
+     "salary_mean": 49255,
+     "split_pct": {
+      "3-3": 16.7,
+      "4-2": 48.3,
+      "5-1": 35.0
+     },
+     "with_dst_pct": 23.3,
+     "with_kicker_pct": 73.3
+    },
+    "top_top1": {
+     "at_cap_pct": 20.0,
+     "captain_pos_pct": {
+      "QB": 38.3,
+      "RB": 28.3,
+      "TE": 23.3,
+      "WR": 10.0
+     },
+     "expected_copies_max": 42.0,
+     "expected_copies_mean": 8.195,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 15.0,
+     "left_500_plus_pct": 51.7,
+     "n": 60,
+     "own_geomean": 26.485,
+     "own_sum": 182.615,
+     "salary_mean": 49048,
+     "split_pct": {
+      "3-3": 26.7,
+      "4-2": 36.7,
+      "5-1": 36.7
+     },
+     "with_dst_pct": 38.3,
+     "with_kicker_pct": 76.7
+    },
+    "top_win": {
+     "at_cap_pct": 0.0,
+     "captain_pos_pct": {
+      "QB": 46.7,
+      "RB": 50.0,
+      "WR": 3.3
+     },
+     "expected_copies_max": 0.5,
+     "expected_copies_mean": 0.097,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 100.0,
+     "left_500_plus_pct": 100.0,
+     "n": 60,
+     "own_geomean": 19.096,
+     "own_sum": 135.465,
+     "salary_mean": 42680,
+     "split_pct": {
+      "4-2": 3.3,
+      "5-1": 96.7
+     },
+     "with_dst_pct": 100.0,
+     "with_kicker_pct": 85.0
+    }
+   },
+   "board_mins_before_lock": 33,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 198214967,
+   "dg": 157086,
+   "entries": 47058,
+   "first_tied": 2,
+   "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 6.0,
+     "K": 1.3,
+     "QB": 21.5,
+     "RB": 37.8,
+     "TE": 14.6,
+     "WR": 18.8
+    },
+    "salary_mean": 48126.1,
+    "salary_median": 49000.0,
+    "split_pct": {
+     "3-3": 29.53,
+     "4-2": 48.14,
+     "5-1": 22.33
+    }
+   },
+   "real_max_copies": 683,
+   "real_top5_distinct": {
+    "at_cap_pct": 0.0,
+    "captain_pos_pct": {
+     "QB": 33.3,
+     "TE": 33.3,
+     "WR": 33.3
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 100.0,
+    "left_500_plus_pct": 100.0,
+    "n": 3,
+    "own_geomean": 23.207,
+    "own_sum": 191.823,
+    "salary_mean": 45533,
+    "split_pct": {
+     "4-2": 100.0
+    },
+    "with_dst_pct": 0.0,
+    "with_kicker_pct": 100.0
+   },
+   "winner": {
+    "all_six_in_board_pool": true,
+    "captain": "Michael Mayer",
+    "captain_cpt_own_pct": 2.76,
+    "captain_pos": "TE",
+    "field_only_players": [],
+    "salary": 44800
+   }
+  },
+  {
+   "board": {
+    "portfolio20": {
+     "at_cap_pct": 35.0,
+     "captain_pos_pct": {
+      "QB": 30.0,
+      "RB": 55.0,
+      "WR": 15.0
+     },
+     "expected_copies_max": 97.4,
+     "expected_copies_mean": 28.105,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 5.0,
+     "n": 20,
+     "own_geomean": 26.038,
+     "own_sum": 180.262,
+     "salary_mean": 49785,
+     "split_pct": {
+      "3-3": 25.0,
+      "4-2": 40.0,
+      "5-1": 35.0
+     },
+     "with_dst_pct": 30.0,
+     "with_kicker_pct": 70.0
+    },
+    "top_ev": {
+     "at_cap_pct": 6.7,
+     "captain_pos_pct": {
+      "QB": 45.0,
+      "RB": 10.0,
+      "WR": 45.0
+     },
+     "expected_copies_max": 1.3,
+     "expected_copies_mean": 0.248,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 5.0,
+     "left_500_plus_pct": 60.0,
+     "n": 60,
+     "own_geomean": 20.559,
+     "own_sum": 153.09,
+     "salary_mean": 49235,
+     "split_pct": {
+      "3-3": 31.7,
+      "4-2": 36.7,
+      "5-1": 31.7
+     },
+     "with_dst_pct": 18.3,
+     "with_kicker_pct": 43.3
+    },
+    "top_money": {
+     "at_cap_pct": 20.0,
+     "captain_pos_pct": {
+      "QB": 30.0,
+      "RB": 70.0
+     },
+     "expected_copies_max": 130.7,
+     "expected_copies_mean": 34.412,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 40.0,
+     "n": 60,
+     "own_geomean": 27.92,
+     "own_sum": 189.398,
+     "salary_mean": 49480,
+     "split_pct": {
+      "3-3": 11.7,
+      "4-2": 55.0,
+      "5-1": 33.3
+     },
+     "with_dst_pct": 25.0,
+     "with_kicker_pct": 70.0
+    },
+    "top_top1": {
+     "at_cap_pct": 3.3,
+     "captain_pos_pct": {
+      "QB": 61.7,
+      "RB": 8.3,
+      "WR": 30.0
+     },
+     "expected_copies_max": 40.3,
+     "expected_copies_mean": 4.258,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 0.0,
+     "left_500_plus_pct": 51.7,
+     "n": 60,
+     "own_geomean": 23.047,
+     "own_sum": 167.34,
+     "salary_mean": 49477,
+     "split_pct": {
+      "3-3": 30.0,
+      "4-2": 41.7,
+      "5-1": 28.3
+     },
+     "with_dst_pct": 15.0,
+     "with_kicker_pct": 60.0
+    },
+    "top_win": {
+     "at_cap_pct": 5.0,
+     "captain_pos_pct": {
+      "QB": 45.0,
+      "RB": 8.3,
+      "WR": 46.7
+     },
+     "expected_copies_max": 0.6,
+     "expected_copies_mean": 0.17,
+     "k_dst_captain": 0,
+     "left_2100_plus_pct": 11.7,
+     "left_500_plus_pct": 63.3,
+     "n": 60,
+     "own_geomean": 20.04,
+     "own_sum": 150.249,
+     "salary_mean": 49078,
+     "split_pct": {
+      "3-3": 30.0,
+      "4-2": 33.3,
+      "5-1": 36.7
+     },
+     "with_dst_pct": 21.7,
+     "with_kicker_pct": 41.7
+    }
+   },
+   "board_mins_before_lock": 53,
+   "board_rules": [
+    "no defense beside the opposing team's captain",
+    "no kicker or defense as a GPP captain",
+    "at most two kickers/defenses and two $2,000-or-under punts",
+    "one tight end per team",
+    "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+    "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
+   ],
+   "contest": 198215064,
+   "dg": 157087,
+   "entries": 65359,
+   "first_tied": 5,
+   "name": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
+   "real_field": {
+    "captain_pos_pct_listed": {
+     "DST": 3.9,
+     "K": 2.4,
+     "QB": 11.9,
+     "RB": 53.1,
+     "TE": 5.7,
+     "WR": 23.0
+    },
+    "salary_mean": 49001.7,
+    "salary_median": 49400.0,
+    "split_pct": {
+     "3-3": 36.23,
+     "4-2": 46.49,
+     "5-1": 17.28
+    }
+   },
+   "real_max_copies": 492,
+   "real_top5_distinct": {
+    "at_cap_pct": 100.0,
+    "captain_pos_pct": {
+     "RB": 100.0
+    },
+    "k_dst_captain": 0,
+    "left_2100_plus_pct": 0.0,
+    "left_500_plus_pct": 0.0,
+    "n": 1,
+    "own_geomean": 18.39,
+    "own_sum": 143.0,
+    "salary_mean": 50000,
+    "split_pct": {
+     "5-1": 100.0
+    },
+    "with_dst_pct": 100.0,
+    "with_kicker_pct": 0.0
+   },
+   "winner": {
+    "all_six_in_board_pool": true,
+    "captain": "Chuba Hubbard",
+    "captain_cpt_own_pct": 12.24,
+    "captain_pos": "RB",
+    "field_only_players": [
+     "Mitchell Evans"
+    ],
+    "salary": 50000
+   }
+  }
+ ],
+ "summaries": 14
+}
