@@ -415,5 +415,18 @@
   "waits_for": "12 NFL showdowns recorded before lock (sd_capture on the PC) and scored by research/dfs_eligibility_compare.py",
   "report": "research/reports/dfs_eligibility.md",
   "result": "research/data/dfs_house_rules/read.json"
+ },
+ {
+  "id": "nfl_slate_prop_recal",
+  "area": "NFL combo maker",
+  "kind": "registered",
+  "title": "Slate-sim player props: a fixed per-stat recalibration (receiving yards, receptions, anytime TD) against the raw sim",
+  "decides": "whether the slate sim's prop rung figures may be recommended to the owner for recalibration: on the frozen close rungs, ladders weighted 1/rungs, the pooled log-loss gain of the recalibrated figure over the raw sim's above 2 SE clustered by game on at least 60 games. Rushing yards are left to N2, passing yards are out; a pass ships nothing without the owner's sign-off",
+  "registration": "research/data/nfl_slate_prop_recal/prereg.json",
+  "script": "research/nfl_slate_prop_recal_read.py",
+  "not_before": "2027-01-06T00:00:00Z",
+  "waits_for": "every game from 2026-12-04 01:15 UTC through week 18 (props-file weeks 13-18) played, the last one's kickoff + 52 h passed, and the props logs on sim-history",
+  "report": "research/reports/nfl_slate_prop_recal.md",
+  "result": "research/data/nfl_slate_prop_recal/read.json"
  }
 ]
