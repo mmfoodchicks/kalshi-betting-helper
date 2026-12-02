@@ -91,6 +91,21 @@ _MAX_PAGES = 15
 # the next two weeks in full -- and every board, maker and quick pick read
 # them as unpriced for the index's lifetime. A page that still fails now fails the BUILD, and
 # index() keeps the last good one (it already did for an empty build).
+#
+# The FIRST page too (2026-12-02). It used to end the walk as an empty series, "the empty walk index()
+# already handles" -- true only of the moneylines (no pair, no index). A spread, total or prop series whose
+# first page failed was simply left out, and the index was published as whole: every spread, or every
+# receiving-yards rung, unpriced on every worker for the index's lifetime. The ledger, 10-22 to 10-28: 17
+# pages failed for good (15 x 429, 2 x 503) and only 5 of them failed a build -- the other 12 were first
+# pages, an index missing a series twice a day. A first page that ANSWERS with no markets is still an empty
+# series (a prop series Kalshi has not listed yet); kalshi_nba_props._fetch has always raised on both.
+# One exception: a first page Kalshi refuses with a 4xx other than 429 is a series it will not serve at all.
+#
+# Why no pause between pages: a page is only given up after kalshi._get_json's three tries (Retry-After
+# honoured) inside each of this loop's three, nine requests over ten seconds or more. A 429 that outlasts
+# that is the address's whole budget being spent elsewhere (the same days' KAL-candles and MXR-grade-fetch
+# 429s), not this walk's burst, and a build runs where a request waits for it. Since 11-08 the ledger holds
+# one failed build a week; the cost of one is an index two minutes older.
 _RETRY_WAITS = (1.5, 4.0)
 
 
@@ -111,10 +126,14 @@ def _fetch(series, max_pages=_MAX_PAGES):
                 err = _e
         if d is None:
             errlog.note("KNFL-markets-fetch", err)
-            if out:
-                raise RuntimeError(f"{series}: page {page + 1} failed after {len(out)} markets "
-                                   "-- a partial series is not an index")
-            break
+            code = getattr(err, "code", None)
+            if not out and isinstance(code, int) and 400 <= code < 500 and code != 429:
+                # Kalshi itself says the series cannot be read as asked (not a throttle, not an outage): no
+                # retry will change it, and failing every build over it would pin the last good index for
+                # as long as it lasts. The series is left out, ledgered above, as before 2026-12-02.
+                break
+            raise RuntimeError(f"{series}: page {page + 1} failed after {len(out)} markets "
+                               "-- a partial series is not an index")
         out.extend(d.get("markets") or [])
         cursor = d.get("cursor")
         if not cursor:

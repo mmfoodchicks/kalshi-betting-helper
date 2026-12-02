@@ -21396,13 +21396,18 @@ try:
     except RuntimeError as _e16:
         _f16c = str(_e16)
     _k13._get_json = _pages16({1: 5})
-    _f16d = _kn13._fetch("KXGUARD")
+    try:
+        _kn13._fetch("KXGUARD")
+        _f16d = "returned"
+    except RuntimeError as _e16d:
+        _f16d = str(_e16d)
 finally:
     _k13._get_json, _kn13._RETRY_WAITS = _ogj16, _ow16
 ck("a series fetch retries a page Kalshi refuses (429) and never hands back part of a series as the whole: a page that keeps "
-   "failing fails the build (index() keeps the last good one), a first page that fails is the empty walk index() already handles",
+   "failing fails the build (index() keeps the last good one) -- the FIRST page too (repinned 2026-12-02: it read as an empty "
+   "series, and an index missing every spread was published as whole; tests/guards_auto_knfl_firstpage.py)",
    _f16a == ["m1a", "m1b", "m2a", "m2b", "m3a", "m3b"] and _f16b == _f16a
-   and "page 3 failed after 4 markets" in _f16c and _f16d == []
+   and "page 3 failed after 4 markets" in _f16c and "page 1 failed after 0 markets" in _f16d
    and _kn13._RETRY_WAITS == (1.5, 4.0),
    str((_f16a, _f16b, _f16c, _f16d)))
 
