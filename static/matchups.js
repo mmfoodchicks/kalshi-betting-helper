@@ -80,6 +80,33 @@ function _mxStat(s) { return Object.prototype.hasOwnProperty.call(_MX_STAT, s) ?
 function _mxMt(ts) {
   return _mxOk(ts) ? new Date(ts * 1000).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Denver" }) + " MT" : "";
 }
+// A player's injury status, flagged wherever he is drawn (the owner, 2026-12-01: players ESPN listed OUT kept big
+// projections on screen). The board's own read of ESPN's report as nba_availability.classify words it: OUT, DOUBTFUL,
+// QUESTIONABLE, PROBABLE, STATUS UNKNOWN (a report not read for his game, or a word ESPN used that the board does not
+// know), and stale when the read is older than the board's limit; the source and the read time in the tooltip. A
+// figure for a flagged player is real but CONDITIONAL on his playing (Kalshi settles a player who never enters at the
+// pre-game price), so the flag sits beside it, never instead of it.
+const _MX_FLAG = { out: ["OUT", "var(--no)"], doubtful: ["DOUBTFUL", "var(--no)"], questionable: ["QUESTIONABLE", "#e8b93c"],
+  probable: ["PROBABLE", "var(--muted)"], unknown: ["STATUS UNKNOWN", "#e8b93c"] };
+function _mxLevel(st) {
+  const s = st && typeof st === "object" ? st : { value: st };
+  const lv = String(s.level || "").toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(_MX_FLAG, lv) || lv === "active") return lv;
+  const v = String(s.value || "").toLowerCase();
+  return v === "out" || v === "questionable" || v === "active" ? v : "unknown";
+}
+function _mxStaleS() { const s = ((_mx.data || {}).projection_meta || {}).status_stale_s; return _mxOk(s) ? s : 3600; }
+function _mxStatusChip(st) {
+  if (!st || typeof st !== "object") return "";
+  const lv = _mxLevel(st), f = Object.prototype.hasOwnProperty.call(_MX_FLAG, lv) ? _MX_FLAG[lv] : null;
+  const age = _mxOk(st.read_ts) ? Date.now() / 1000 - st.read_ts : null;
+  const stale = age != null && age > _mxStaleS();
+  if (!f && !stale) return "";
+  const [txt, col] = f || ["STALE STATUS", "#e8b93c"];
+  const word = st.espn || st.raw;    // the source's own word: ESPN's (NBA) or Sleeper's tag (NFL)
+  const tip = `${word ? `${word}: ` : ""}${st.source || "no source"}${_mxOk(st.read_ts) ? `, read ${_mxMt(st.read_ts)}` : ""}${stale ? ` - stale: not re-read for over ${Math.round(_mxStaleS() / 60)} minutes` : ""}. Every figure here assumes he plays.`;
+  return ` <span class="small" title="${_mxEsc(tip)}" style="cursor:help;white-space:nowrap;color:${col};border:1px solid ${col};border-radius:4px;padding:0 4px">${_mxEsc(txt)}${f && stale ? " · stale" : ""}</span>`;
+}
 function _mxKind(k) {
   const c = { observed: "var(--yes)", modelled: "var(--accent,#7aa2ff)", proxy: "#e8b93c", assumption: "var(--no)" }[k] || "var(--muted)";
   return `<span class="small" style="color:${c};border:1px solid ${c};border-radius:4px;padding:0 4px">${_mxEsc(k || "unlabelled")}</span>`;
@@ -433,7 +460,12 @@ function mxRender() {
   // lost) -- said on every slate, above everything else.
   const notes = (d.notes || []).map((n) => `<div style="margin:4px 0;padding:4px 8px;border-left:3px solid #e8b93c;color:var(--text,inherit)">${_mxEsc(n)}</div>`).join("");
   const slate = d.slate ? ` · ${_mxEsc(d.slate)}` : "";
-  st.innerHTML = `${notes}Built ${_mxEsc(_mxMt(d.built_ts))}${age}${slate} · data: ${_mxEsc(d.as_of || "?")} · ${(d.players || []).length} players · sources: ${prov || "-"}
+  // when this build read ESPN's injury report (the earliest game's read), and how many games it could not read
+  const reads = Object.values((d.projection_meta || {}).statuses || {});
+  const readTs = reads.filter((r) => r && r.ok && _mxOk(r.read_ts)).map((r) => r.read_ts).sort((a, b) => a - b)[0];
+  const unread = reads.filter((r) => r && !r.ok).length;
+  const inj = !reads.length ? "" : ` · injury report read ${_mxOk(readTs) ? _mxEsc(_mxMt(readTs)) : "-"}${unread ? ` (<b>${unread} game${unread === 1 ? "" : "s"} not read</b>: those players' statuses are unknown)` : ""}`;
+  st.innerHTML = `${notes}Built ${_mxEsc(_mxMt(d.built_ts))}${age}${slate} · data: ${_mxEsc(d.as_of || "?")}${inj} · ${(d.players || []).length} players · sources: ${prov || "-"}
     <details><summary>What the labels mean</summary>${Object.values(_MX_LABELS).concat(Object.values(_MX_QUALS)).map(([n, w]) => `<div><b>${_mxEsc(n)}</b>: ${_mxEsc(w)}</div>`).join("")}</details>`;
   if (_mx.view === "player") body.innerHTML = mxPlayerView();
   else if (_mx.view === "cmp") body.innerHTML = mxCompareView();
@@ -633,7 +665,7 @@ function mxScanView(d) {
       ? `<span class="ptchip on" title="${_mxEsc(_MX_LABELS.proven[1])}" style="cursor:help">Proven (${_mxSide(_mxRowSide(r))}) ${Number(rec.hits)}/${Number(rec.n)}</span> `
       : rec.against ? `<span class="small" title="He cleared this line in ${Number(rec.hits)} of his ${Number(rec.n)} games this season: the side shown went against him in 80% or more of them." style="cursor:help;color:var(--no);border:1px dashed var(--no);border-radius:4px;padding:0 4px">against his record ${Number(rec.hits)}/${Number(rec.n)}</span> ` : "";
     return `<tr style="border-top:1px solid var(--line,#333)">
-      <td style="text-align:left"><a href="#" data-mx="open" data-val="${_mxEsc(r.p.player_id)}">${_mxEsc(r.p.name)}</a> <span class="small" style="color:var(--muted)">${_mxEsc(r.p.pos || "")} ${_mxEsc(r.p.team)} v ${_mxEsc(r.p.opp)}</span></td>
+      <td style="text-align:left"><a href="#" data-mx="open" data-val="${_mxEsc(r.p.player_id)}">${_mxEsc(r.p.name)}</a>${_mxStatusChip(r.p.status)} <span class="small" style="color:var(--muted)">${_mxEsc(r.p.pos || "")} ${_mxEsc(r.p.team)} v ${_mxEsc(r.p.opp)}</span></td>
       <td>${_mxEsc(_mxStat(r.m.stat))} ${_mxEsc(r.l.k)}+${rec ? ` <span class="small" style="color:var(--muted);white-space:nowrap" title="games he cleared this line / games played this season">${Number(rec.hits)}/${Number(rec.n)}</span>` : ""}${r.more ? ` <span class="small" style="color:var(--muted);white-space:nowrap">+${Number(r.more)} more</span>` : ""}</td>
       <td>${_mxLeadCell(r.l, _mxRowSide(r), r.m.stat, true)}</td>
       <td style="white-space:nowrap">${r.l.market ? (_mxRowSide(r) === "no" ? `${_mxCents(mk.no_bid)} / ${_mxCents(mk.no_ask)}` : `${_mxCents(mk.yes_bid)} / ${_mxCents(mk.yes_ask)}`) : "-"}</td>
@@ -731,7 +763,7 @@ function mxProvenView(d) {
     // five narrow columns that fit a phone (the scanner's eight scroll sideways): the team under the name,
     // the record alone -- its colour is the side, green cleared, red missed
     return `<tr style="border-top:1px solid var(--line,#333)">
-      <td style="text-align:left;padding:3px 0"><a href="#" data-mx="open" data-val="${_mxEsc(r.p.player_id)}">${_mxEsc(r.p.name)}</a><span class="small" style="display:block;color:var(--muted)">${_mxEsc(r.p.pos || "")} ${_mxEsc(r.p.team)} v ${_mxEsc(r.p.opp)}</span></td>
+      <td style="text-align:left;padding:3px 0"><a href="#" data-mx="open" data-val="${_mxEsc(r.p.player_id)}">${_mxEsc(r.p.name)}</a>${_mxStatusChip(r.p.status)}<span class="small" style="display:block;color:var(--muted)">${_mxEsc(r.p.pos || "")} ${_mxEsc(r.p.team)} v ${_mxEsc(r.p.opp)}</span></td>
       <td>${_mxEsc(_mxStat(r.m.stat))} ${_mxEsc(r.l.k)}+${r.more ? ` <span class="small" style="color:var(--muted);white-space:nowrap">+${Number(r.more)} more</span>` : ""}</td>
       <td style="white-space:nowrap;padding-left:8px"><b style="color:${col}">${Number(r.h.hits)}/${Number(r.h.n)}</b></td>
       <td style="white-space:nowrap;padding-left:8px"><span class="small" style="color:var(--muted)">${_mxSide(r.side)}</span> <b>${_mxCents(r.ask)}</b></td>
@@ -858,10 +890,61 @@ function _mxBreakdown(p) {
   }).join("");
   return `<div style="margin-top:8px"><div class="small"><b>Where the projection comes from</b> <span style="color:var(--muted)">- the model's components, each with its basis</span></div><table class="small" style="border-collapse:collapse;width:100%;text-align:right">${body}</table></div>`;
 }
-function _mxPlayerCard(p, idx, compact) {
+// Where an NBA projection comes from, named (2026-12-02; research/reports/nba_projection_audit.md): the build and its
+// data, the injury report's read, the minutes and baseline it assumes, which teammates the teammates-out term
+// counted (applied once, inside the figures) and which it did not, the opponent's absences (not modelled) and the
+// engine's validation. On 2026-12-01 two screens showed two builds' figures for the same players and neither said
+// which; the build time here is the first thing to compare.
+function _mxProvenance(p, piece) {
+  if (_mx.sport !== "nba") return "";
+  const pm = (piece || {}).projection_meta;
+  if (!pm) return `<div class="small" style="color:var(--muted);margin-top:6px">This board was built before it named its build and assumptions; the next rebuild (within 15 minutes) does.</div>`;
+  const ic = (piece || {}).injury_context || {};
+  const ctx = Object.prototype.hasOwnProperty.call(ic, p.team) ? ic[p.team] : null;
+  const octx = Object.prototype.hasOwnProperty.call(ic, p.opp) ? ic[p.opp] : null;
+  const rd = (pm.statuses || {})[String(p.game_id)] || {};
+  const mins = p.minutes || {}, val = pm.validation || {}, vk = val.vs_kalshi;
+  const names = (xs) => (xs || []).map((c) => _mxEsc(c.name)).join(", ");
+  const nc = ((ctx || {}).not_counted || []).map((c) => `${_mxEsc(c.name)} <span style="color:var(--muted)">(${_mxEsc(c.status || "")}: ${_mxEsc(c.why || "")})</span>`).join("; ");
+  const mult = ctx && ctx.mult ? Object.entries(ctx.mult).map(([k, v]) => `${_mxEsc(_mxStat(k))} ×${_mxNum(v, 3)}`).join(", ") : "";
+  const oppOut = octx ? (octx.counted || []).concat((octx.not_counted || []).filter((c) => c.level === "out")) : [];
+  // the list above and this game's detail are separate files: say so when they came from different builds
+  const listTs = (_mx.data || {}).built_ts;
+  const other = _mxOk(listTs) && _mxOk(piece.built_ts) && Math.abs(listTs - piece.built_ts) > 1
+    ? ` · <b>a different build from the list (${_mxEsc(_mxMt(listTs))})</b>` : "";
+  return `<details style="margin-top:6px"><summary class="small"><b>Projection source</b> <span style="color:var(--muted)">${_mxEsc(pm.model)} v${_mxEsc(pm.payload_version)} · built ${_mxEsc(_mxMt(piece.built_ts))} · games through ${_mxEsc(pm.data_through || "?")} · injury report ${rd.ok ? `read ${_mxEsc(_mxMt(rd.read_ts))}` : "not read"}${other}</span></summary>
+    <div class="small" style="margin-left:8px">
+      <div><b>Model</b>: ${_mxEsc(pm.model)} (fit ${_mxEsc(pm.fit_id || "?")}, payload v${_mxEsc(pm.payload_version)}); built ${_mxEsc(_mxMt(piece.built_ts))}; data: games through ${_mxEsc(pm.data_through || "?")}.</div>
+      <div><b>Injury report</b>: ${rd.ok ? `read ${_mxEsc(_mxMt(rd.read_ts))}` : "not read for this game: every status here is unknown"}. ${_mxEsc(pm.status_rule || "")}</div>
+      <div><b>Minutes</b>: ${_mxNum(mins.projected)} projected (${_mxEsc((pm.minutes || {}).basis || "")}).</div>
+      <div><b>Baseline</b>: ${_mxEsc((pm.baseline || {}).basis || "")}.</div>
+      <div><b>Teammates out, counted</b> (applied once, inside every figure): ${ctx ? (names(ctx.counted) || "none") : "-"}${mult ? `; every teammate's per-minute rate ${mult}` : ""}.</div>
+      ${nc ? `<div><b>Listed but not counted</b>: ${nc}.</div>` : ""}
+      <div><b>${_mxEsc(p.opp)} absences</b>: ${oppOut.length ? names(oppOut) : "none listed"}. Not modelled: the engine has no opponent-absence term.</div>
+      <div><b>Validation</b>: ${_mxEsc(val.basis || "")}${vk ? `; against Kalshi (${_mxEsc(vk.season)}, ${_mxNum(vk.n, 0)} markets) log loss ${_mxNum(vk.ll_model, 3)} vs Kalshi's ${_mxNum(vk.ll_kalshi, 3)}: Kalshi the better forecaster` : ""}.</div>
+      <div style="color:var(--muted)">${_mxEsc(pm.conditional_on_playing || "")}.</div>
+    </div></details>`;
+}
+// A flagged player's card opens on what his status means for the figures below: none at all when he is OUT.
+function _mxStatusBanner(p) {
+  const st = p.status || {}, lv = _mxLevel(st);
+  if (lv === "active" || lv === "probable") return "";
+  const read = _mxOk(st.read_ts) ? `, read ${_mxEsc(_mxMt(st.read_ts))}` : "";
+  // what the card below holds decides the words: the NBA board prices no market for a player it read as OUT, the NFL
+  // board can; Kalshi's NBA rule (a player who never enters settles at the pre-game price) is said for the NBA only
+  const priced = (p.markets || []).length > 0;
+  const kalshi = _mx.sport === "nba" ? " If he sits, Kalshi settles his props at the pre-game price." : "";
+  const what = !priced ? `No projection: he is not expected to play.${kalshi}`
+    : lv === "unknown" ? `His status could not be confirmed: every figure below assumes he plays.${kalshi}`
+      : `Every figure below assumes he plays.${kalshi}`;
+  const col = lv === "out" || lv === "doubtful" ? "var(--no)" : "#e8b93c";
+  return `<div class="small" style="margin:6px 0;padding:4px 8px;border-left:3px solid ${col}"><b>${_mxEsc((_MX_FLAG[lv] || ["STATUS UNKNOWN"])[0])}</b> · ${_mxEsc(st.espn || st.raw || "")}${st.espn || st.raw ? " · " : ""}${_mxEsc(st.source || "no source")}${read}. ${what}</div>`;
+}
+function _mxPlayerCard(p, idx, compact, piece) {
   const st = p.status || {};
   return `<div style="border:1px solid var(--line,#333);border-radius:8px;padding:8px 10px;margin-bottom:10px">
-    <div><b>${_mxEsc(p.name)}</b> <span class="small" style="color:var(--muted)">${_mxEsc(p.pos || "")} · ${_mxEsc(p.team)} v ${_mxEsc(p.opp)}${st.value ? ` · status ${_mxEsc(st.value)}${st.source ? ` (${_mxEsc(st.source)}${st.ts ? `, ${_mxEsc(_mxMt(st.ts))}` : ""})` : ""}` : ""}</span></div>
+    <div><b>${_mxEsc(p.name)}</b>${_mxStatusChip(st)} <span class="small" style="color:var(--muted)">${_mxEsc(p.pos || "")} · ${_mxEsc(p.team)} v ${_mxEsc(p.opp)}${st.value ? ` · status ${_mxEsc(st.value)}${st.source ? ` (${_mxEsc(st.source)}${st.ts ? `, ${_mxEsc(_mxMt(st.ts))}` : ""})` : ""}` : ""}</span></div>
+    ${_mxStatusBanner(p)}${_mxProvenance(p, piece)}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:6px">
       <div><div class="small"><b>How he produces</b></div>${_mxFacts(p.role)}</div>
       <div><div class="small"><b>What ${_mxEsc(p.opp)} concedes</b></div>${_mxFacts(p.opponent_profile)}</div>
@@ -886,7 +969,7 @@ function _mxCardFor(id, idx, compact) {
   if (!piece || piece.loading) return `<div class="empty">Loading his matchup detail…</div>`;
   if (piece.error) return `<div class="empty">${_mxEsc(piece.error)}</div>`;
   const p = _mxFull(id);
-  return p ? _mxPlayerCard(p, idx, compact) : `<div class="empty">He is not in his game's published detail - reload the slate.</div>`;
+  return p ? _mxPlayerCard(p, idx, compact, piece) : `<div class="empty">He is not in his game's published detail - reload the slate.</div>`;
 }
 function mxPlayerView() {
   return `<div class="small" style="margin-bottom:6px">${_mxPicker(_mx.player, "pick")}</div>${_mxCardFor(_mx.player, 0)}`;
