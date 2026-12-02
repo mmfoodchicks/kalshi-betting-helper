@@ -1,0 +1,150 @@
+{
+ "compare": {
+  "DraftKings line vs Kalshi at logging": {
+   "diff": 0.0072,
+   "games": 72,
+   "ll_fig": 0.5352,
+   "ll_ref": 0.528,
+   "se_game": 0.0026,
+   "se_week": 0.0038,
+   "weeks": 6,
+   "z_week": 1.87
+  },
+  "DraftKings line vs Kalshi's close": {
+   "diff": 0.0044,
+   "games": 71,
+   "ll_fig": 0.5411,
+   "ll_ref": 0.5367,
+   "se_game": 0.0105,
+   "se_week": 0.0172,
+   "weeks": 6,
+   "z_week": 0.26
+  },
+  "Kalshi at logging vs Kalshi's close": {
+   "diff": 0.0058,
+   "games": 98,
+   "ll_fig": 0.5843,
+   "ll_ref": 0.5784,
+   "se_game": 0.0096,
+   "se_week": 0.0123,
+   "weeks": 8,
+   "z_week": 0.47
+  },
+  "deep engine vs Kalshi at logging": {
+   "diff": 0.0214,
+   "games": 99,
+   "ll_fig": 0.601,
+   "ll_ref": 0.5795,
+   "se_game": 0.015,
+   "se_week": 0.0136,
+   "weeks": 8,
+   "z_week": 1.58
+  },
+  "drive model vs Kalshi at logging": {
+   "diff": 0.0311,
+   "games": 99,
+   "ll_fig": 0.6106,
+   "ll_ref": 0.5795,
+   "se_game": 0.0135,
+   "se_week": 0.0167,
+   "weeks": 8,
+   "z_week": 1.86
+  },
+  "drive model vs Kalshi's close": {
+   "diff": 0.0362,
+   "games": 98,
+   "ll_fig": 0.6146,
+   "ll_ref": 0.5784,
+   "se_game": 0.0156,
+   "se_week": 0.0189,
+   "weeks": 8,
+   "z_week": 1.91
+  }
+ },
+ "favourite_bands": [
+  [
+   0.5,
+   38,
+   0.556,
+   0.526
+  ],
+  [
+   0.6,
+   30,
+   0.636,
+   0.767
+  ],
+  [
+   0.7,
+   20,
+   0.743,
+   0.65
+  ],
+  [
+   0.8,
+   10,
+   0.827,
+   0.9
+  ],
+  [
+   0.9,
+   1,
+   0.931,
+   1.0
+  ]
+ ],
+ "owner": "nfl",
+ "plumbing": {
+  "close snapshot > 2 h before the start": 0,
+  "close snapshot at/after the start": 0,
+  "duplicate tickers": 0,
+  "events": 113,
+  "events whose two rows do not sum to 1 (|p+p'-1| > 0.01)": 0,
+  "events with one side only": 0,
+  "graded": 198,
+  "graded with a null outcome": 0,
+  "logged at/after the start": 2,
+  "nfl_book logged > 6 h after the owner row": 26,
+  "nfl_book logged at/after the start": 2,
+  "nfl_book rows": 172,
+  "nfl_deep logged > 6 h after the owner row": 0,
+  "nfl_deep logged at/after the start": 2,
+  "nfl_deep rows": 226,
+  "no close_mkt": 30,
+  "no event_ts": 0,
+  "no mkt at logging": 0,
+  "ungraded, started > 2 days before the newest row": 0
+ },
+ "rows": 226,
+ "shadows": [
+  "nfl_deep",
+  "nfl_book"
+ ],
+ "slope": {
+  "DraftKings line": [
+   1.573,
+   0.39,
+   72
+  ],
+  "Kalshi at logging": [
+   1.217,
+   0.294,
+   99
+  ],
+  "Kalshi's close": [
+   1.221,
+   0.294,
+   98
+  ],
+  "deep engine": [
+   0.912,
+   0.24,
+   99
+  ],
+  "drive model": [
+   1.131,
+   0.314,
+   99
+  ]
+ }
+}
