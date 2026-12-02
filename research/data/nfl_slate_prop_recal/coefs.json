@@ -1,0 +1,19 @@
+{
+ "candidate": "per-stat two-parameter logistic recalibration of the slate sim's prop rung figure",
+ "fitted_on": "2026 weeks 7-12, close rungs, ladders weighted 1/rungs",
+ "formula": "q = sigmoid(a + b * logit(clip(p, 0.001, 0.999)))",
+ "stats": {
+  "Rec Yds": {
+   "a": -0.0132,
+   "b": 0.6885
+  },
+  "Receptions": {
+   "a": -0.0591,
+   "b": 0.7319
+  },
+  "TD": {
+   "a": -0.3357,
+   "b": 0.7807
+  }
+ }
+}

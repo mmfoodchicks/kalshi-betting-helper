@@ -1,0 +1,183 @@
+{
+ "by_stat": {
+  "Rec Yds": {
+   "in_sample_vs_kalshi": {
+    "gain": -0.01053,
+    "games": 86,
+    "ladders": 1087.0,
+    "ll_recal": 0.58163,
+    "ll_ref": 0.5711,
+    "rungs": 7638,
+    "se": 0.00507,
+    "z": -2.078
+   },
+   "in_sample_vs_raw": {
+    "gain": 0.01504,
+    "games": 86,
+    "ladders": 1087.0,
+    "ll_recal": 0.58163,
+    "ll_ref": 0.59668,
+    "rungs": 7638,
+    "se": 0.00365,
+    "z": 4.123
+   },
+   "lowo": {
+    "gain": 0.01464,
+    "games": 86,
+    "se": 0.00362,
+    "z": 4.039
+   }
+  },
+  "Receptions": {
+   "in_sample_vs_kalshi": {
+    "gain": -0.01336,
+    "games": 86,
+    "ladders": 1057.0,
+    "ll_recal": 0.57266,
+    "ll_ref": 0.5593,
+    "rungs": 4374,
+    "se": 0.00639,
+    "z": -2.09
+   },
+   "in_sample_vs_raw": {
+    "gain": 0.00928,
+    "games": 86,
+    "ladders": 1057.0,
+    "ll_recal": 0.57266,
+    "ll_ref": 0.58194,
+    "rungs": 4374,
+    "se": 0.00288,
+    "z": 3.225
+   },
+   "lowo": {
+    "gain": 0.00872,
+    "games": 86,
+    "se": 0.00287,
+    "z": 3.035
+   }
+  },
+  "TD": {
+   "in_sample_vs_kalshi": {
+    "gain": -0.0169,
+    "games": 86,
+    "ladders": 1468.0,
+    "ll_recal": 0.43647,
+    "ll_ref": 0.41958,
+    "rungs": 1934,
+    "se": 0.00293,
+    "z": -5.774
+   },
+   "in_sample_vs_raw": {
+    "gain": 0.00223,
+    "games": 86,
+    "ladders": 1468.0,
+    "ll_recal": 0.43647,
+    "ll_ref": 0.43871,
+    "rungs": 1934,
+    "se": 0.00123,
+    "z": 1.811
+   },
+   "lowo": {
+    "gain": 0.00173,
+    "games": 86,
+    "se": 0.00128,
+    "z": 1.353
+   }
+  }
+ },
+ "candidate_form": "per_stat",
+ "forms_lowo": {
+  "per_stat": {
+   "gain": 0.00766,
+   "games": 86,
+   "se": 0.00185,
+   "z": 4.148
+  },
+  "per_stat_slope": {
+   "gain": 0.00696,
+   "games": 86,
+   "se": 0.0018,
+   "z": 3.862
+  },
+  "pooled": {
+   "gain": 0.0051,
+   "games": 86,
+   "se": 0.0017,
+   "z": 3.008
+  }
+ },
+ "games": 86,
+ "in_sample_vs_kalshi": {
+  "gain": -0.01395,
+  "games": 86,
+  "ladders": 3612.0,
+  "ll_recal": 0.52001,
+  "ll_ref": 0.50606,
+  "rungs": 13946,
+  "se": 0.00333,
+  "z": -4.182
+ },
+ "in_sample_vs_raw": {
+  "gain": 0.00815,
+  "games": 86,
+  "ladders": 3612.0,
+  "ll_recal": 0.52001,
+  "ll_ref": 0.52816,
+  "rungs": 13946,
+  "se": 0.00184,
+  "z": 4.435
+ },
+ "lowo": {
+  "gain": 0.00766,
+  "games": 86,
+  "se": 0.00185,
+  "z": 4.148
+ },
+ "outcomes_sha256": "d11ff9d4b57e4be4d6f0e8ef14435ac63a430318a9346b8f3e2c73a9b100f46d",
+ "power": {
+  "60": {
+   "at_dev_gain": 0.928,
+   "at_half_dev_gain": 0.393
+  },
+  "75": {
+   "at_dev_gain": 0.969,
+   "at_half_dev_gain": 0.473
+  },
+  "88": {
+   "at_dev_gain": 0.986,
+   "at_half_dev_gain": 0.538
+  }
+ },
+ "props_files_sha256": {
+  "nfl_props_2026_w07.json": "82ee3650e07ecbb6ec7ba3037394f0a55dda1393241ef76c92140c55b43f5bc1",
+  "nfl_props_2026_w08.json": "61f1461a32c6cec4b6a419f8a96d62b4661d4c4a33607d7baf4ff4003e05900b",
+  "nfl_props_2026_w09.json": "116d95cdc901807b994eb153dd3e265d6c30fdaaaac5376a0a1dc4c6b5bcbea5",
+  "nfl_props_2026_w10.json": "f0f1b37774fed5d50ca21d888aa543bec2fcf6bb47a0394aa896f9c200e2e76d",
+  "nfl_props_2026_w11.json": "10c304cd4a76eee0c193084369614a4048a333e9b10735da65d20f2581322aec",
+  "nfl_props_2026_w12.json": "f05339356226edd0f9e800e8dc040e84a51bb2789977bb4a4ee28966b778f306"
+ },
+ "raw_vs_kalshi": {
+  "gain": -0.0221,
+  "games": 86,
+  "ladders": 3612.0,
+  "ll_recal": 0.52816,
+  "ll_ref": 0.50606,
+  "rungs": 13946,
+  "se": 0.00431,
+  "z": -5.125
+ },
+ "rungs": 13946,
+ "skipped": {
+  "game not final / not matched": 786,
+  "prop void / player not in the box": 238,
+  "week without model rungs or outcomes: w06": 1
+ },
+ "weeks": [
+  "07",
+  "08",
+  "09",
+  "10",
+  "11",
+  "12"
+ ]
+}

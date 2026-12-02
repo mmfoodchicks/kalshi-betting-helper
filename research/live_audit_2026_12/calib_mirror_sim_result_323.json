@@ -1,0 +1,46 @@
+{
+ "full": {
+  "mirrored": {
+   "adopted": 13,
+   "adopted_with_|T-1|_or_|b|_>=0.15": 13,
+   "rate": 0.217,
+   "row_floor": 250,
+   "seasons": 60
+  },
+  "one_row": {
+   "adopted": 12,
+   "adopted_with_|T-1|_or_|b|_>=0.15": 12,
+   "rate": 0.2,
+   "row_floor": 250,
+   "seasons": 60
+  }
+ },
+ "games": 323,
+ "margin": 0.001,
+ "temp_only": {
+  "mirrored": {
+   "adopted": 110,
+   "adopted_T_min_max": [
+    0.8,
+    2.05
+   ],
+   "median_|T-1|_when_adopted": 0.2,
+   "rate": 0.275,
+   "seasons": 400,
+   "share_at_grid_floor_0.80": 0.491,
+   "share_of_seasons_T>=1.5": 0.015
+  },
+  "one_row": {
+   "adopted": 72,
+   "adopted_T_min_max": [
+    0.8,
+    2.2
+   ],
+   "median_|T-1|_when_adopted": 0.2,
+   "rate": 0.18,
+   "seasons": 400,
+   "share_at_grid_floor_0.80": 0.625,
+   "share_of_seasons_T>=1.5": 0.015
+  }
+ }
+}
