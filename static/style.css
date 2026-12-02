@@ -1416,6 +1416,18 @@ body.nv-lock { overflow: hidden; }
 .nv-not li { margin: 3px 0; }
 .nv-foot { color: var(--faint); font-size: 0.74rem; margin-top: 10px; line-height: 1.45; }
 .nv-panel .nv-tbl { min-width: 560px; }
+/* The Players tab (nflview.js _nvPlayers): four definitions, a caveat, the team
+   medians, then one sortable table a position; rows expand into a breakdown. */
+.nv-pdefs { font-size: 0.78rem; color: var(--text); margin: 4px 0 6px; display: grid; gap: 3px; }
+.nv-pdefs b { color: var(--text); }
+.nv-pwarn { color: var(--hold); }
+.nv-pfilt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 2px; }
+.nv-ps { cursor: pointer; user-select: none; }
+.nv-prow { cursor: pointer; }
+.nv-prow.on td { background: rgba(91, 140, 255, 0.10); }
+.nv-pexp > td { white-space: normal; text-align: left; background: var(--bg2); }
+.nv-pbrk { display: grid; gap: 4px; font-size: 0.78rem; padding: 4px 2px; }
+.nv-panel .nv-pst { min-width: 0; width: auto; }
 .nv-panel:has(.nv-tbl) { overflow-x: auto; }
 .nv-open {
   margin-top: 6px; background: var(--card2); color: var(--text); border: 1px solid var(--border2);

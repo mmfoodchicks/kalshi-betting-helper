@@ -389,3 +389,148 @@ Its remaining items, and what was done:
 | G3 | The two node checks passed silently without node. | Without node their titles say "(skipped for a stated reason: ...)", the suite's convention. |
 | m4, note 1 | The gate was claimed before the `HEAVY_BUILD` wait, so a long wait could let a second worker take it over. | It is claimed inside the block (section 5). A guard holds `HEAVY_BUILD`, sees no claim during the wait, then sees the claim held through the child and released after. A mutant claiming before the wait is caught. |
 | m4, note 2 | "Another game is being simulated first" was also said for the SAME game's build on another worker. | "A simulation is running; this game follows." |
+
+## 11. Every player over every game (2026-12-02)
+
+The owner, researching DraftKings Best Ball rosters: each player's own figures without re-running random
+sims, with the distinction made explicit between a random simulated game, the representative (typical) game,
+the median team outcome and each player's own median and mean.
+
+### 11.1 What was built
+
+- **The deal** (`nfl_viewer.PlayerDeal`, fed by `simulate_matchup(deal=)`). Each of the 5,000 games is told by
+  `tell()` on its own seed, exactly as the play-by-play names a shown game, and each player's line is the sum of
+  his credits. Two additions, both what DraftKings' box score and `nfl_dfs_engine.deal_team` do: a kneel-down is
+  the quarterback's rush for -1 yard, and the kicker's made field goals are tiered by distance off the engine's
+  box. Nothing new is drawn.
+- **Who gained the yards** (11.2). The catcher of a non-touchdown completion and the carrier of a non-touchdown
+  run are drawn by his share TIMES how likely this play's gain is at his own projected yards a catch / a carry.
+  The first version used the share alone.
+- **The points.** DraftKings classic off `dk_scoring` in integer hundredths, PER GAME, then summarised: mean,
+  median (the textbook one), 10th / 25th / 75th / 90th / 95th (the DFS boards' order statistic), the chance of
+  10 / 15 / 20 / 25 / 30, every stat's mean and median. Every `NFL_OFF` category is scored except the two no
+  player is dealt (2-pt conversions, which the engine tries as a team; fumble-recovery TDs, which it does not
+  play) -- the DFS boards' `dk_offense` scores neither. D/ST and kicker points are `nfl_dfs_engine.dk_dst` /
+  `dk_kicker` one game at a time in pure Python (points allowed by the owner's 2026-11-26 rule).
+- **The team.** Each side's median, mean and typical-game value of points, yards, touchdowns, turnovers, sacks,
+  field goals, 2-pt, and the offence's, D/ST's and kicker's points.
+- **The shown games** carry each player's points, line and percentile in his own range (`pl` in the game's
+  JSON). `build_game` refuses a shown game whose folded line differs from the deal's at that index, so the
+  typical game is provably one draw of the distributions it is shown beside.
+- **Where.** The PC's boards pass and the server's fallback child, pure Python. The head's block is ~250 bytes a
+  player (4.2-4.9 KB for 16-20 players), bounded by `PD_MAX` 30,000; the piece measured 411-449 KB against
+  `PIECE_MAX` 600,000.
+- **Cost.** The deal adds `tell()` on every game (the selection run +67-86%); the gain tilt ~0.33 ms a game
+  (~1.7 s a matchup) plus its density once a process (0.5 s) and the fit once a roster (0.08 s). A PC-sized
+  build measured 18.8-23.1 s a game on the shared dev box, as its load varied (was 16.5-19.7). A 16-game week
+  now takes three 150-s passes, landing at worst ~1,500-1,550 s after due, inside `_pc_lag()`'s 1,670.
+- **The screen.** A Players tab:
+  - the four definitions, the engine named and "modelled", the caveat below;
+  - the median team outcome;
+  - one sortable table a position (QB, RB, WR, TE, K, D/ST): points mean, median, 10th, 90th, the chance of the
+    position's threshold, the shown game's points with his percentile, its stats as median · mean;
+  - each row expanding into every quantile, threshold and stat.
+
+### 11.2 Who gained the yards: the bias found and the fix
+
+**The bias.** The first version drew who caught a pass by projected receptions alone, whatever the play
+gained, so every catch carried the team's average gain: ~10.6-10.8 yards a catch for a back and a lead receiver
+alike, where Sleeper had 7.1-7.7 and 13.4. A lead back read ~2 DraftKings points a game high, a lead receiver
+~1.2-1.6 low. The orchestrator ruled it unacceptable for a Best Ball research tool and asked for the fix in the
+naming draw, with nothing the engine played allowed to move.
+
+**The fix** (`nfl_viewer._tilted`, `fit_scales`, `gain_density`, `gain_scales`):
+
+    P(player | gain) ~ a_p x share_p x g(gain / s_p) / s_p
+
+- **g** is the engine's own league gain distribution for that kind of play: every non-touchdown completion (run)
+  of 400 league-average games on the shipped tables, fixed seeds, smoothed over whole yards. It is the same to
+  the last bit in every process.
+- **The target** for each man is his Sleeper yards a catch (a carry) over his team's, lightly shrunk toward the
+  team's (0.5 catches, 1 carry): a token projection is not a deep threat.
+- **The scale family.** f_p(y) = g(y / s_p) / s_p: a man at 1.19x his team's yards a catch is g stretched by
+  1.19.
+- **The fit.** Each man's two parameters, a share multiplier a_p and a scale s_p, are FITTED so that, with the
+  team's gains distributed as g, the draw hands him exactly his share of the catches and his own yards a catch
+  relative to the team's, within 1%.
+  - The team's share-weighted mean scale is held at 1. Without the hold, a common stretch and wider ratios trade
+    off along a ridge: the fit never settled and drove the lead receiver's scale into the clamp.
+  - Without a_p the posterior's catch shares drift, and fitting the scale alone moved catches instead of yards:
+    a lead receiver at -3.7 receiving yards, worse than the plain ratio's -2.0.
+- **What stays fixed.** One draw per play as before, so the generator's sequence never shifts. Every gain, every
+  team total, every told game's team box and every defender's name are unchanged; only who is named for the
+  yards moves.
+- **Touchdowns** keep the touchdown shares (rctd / rtd): their gain is cut at the goal line, so it says little
+  about who ran the route.
+- **No yardage line.** Rows with none tilt nothing, so they get the first version's draw exactly.
+
+**Measured** (`research/nfl_viewer_players_check.py`, 5,000 league-average games). The same eight Sleeper-shaped
+lines on both sides (a mid-range offence, not a real team), each team's box dealt three ways: the first version,
+the tilt, and `nfl_dfs_engine.deal_team` -- the deal the DFS boards use, which `research/reports/nfl_dfs_engine.md`
+tested on 2025 (80% ranges held 76-83% of real results by role). Team totals are identical, so every difference
+is the allocation's. Bias is the player's mean minus his Sleeper share of the team's simulated total (both sides
+averaged; carries by the men the draw holds -- the WR1's 0.3 carries are under the first version's 2% floor and
+go to the others, which explains the WR1's -2.06 rushing and part of the RB1's +1.5):
+
+| role | catches bias, first -> tilt (deal) | rec yds bias, first -> tilt (deal) | rush yds bias, first -> tilt (deal) | yds a catch: Sleeper / first / tilt / deal | yds a carry: Sleeper / first / tilt | DK pts mean: first / tilt / deal | SD vs deal: first / tilt |
+|---|---|---|---|---|---|---|---|
+| QB | +0.00 -> +0.00 (+0.00) | +0.00 -> +0.00 (+0.00) | -0.20 -> +0.21 (+2.60) | -- / -- / -- / -- | 4.5 / 4.45 / 4.56 | 17.5 / 17.54 / 17.86 | 0.95 / 0.95 |
+| RB1 | -0.08 -> -0.06 (-0.01) | +9.18 -> +1.06 (+0.54) | +1.63 -> +1.48 (-5.45) | 7.74 / 10.6 / 7.96 / 7.69 | 4.38 / 4.49 / 4.47 | 18.6 / 17.75 / 16.76 | 0.97 / 0.93 |
+| RB2 | -0.03 -> -0.03 (+0.01) | +5.07 -> +1.23 (+0.34) | +0.64 -> +0.38 (+2.42) | 7.14 / 10.63 / 7.9 / 7.09 | 4.33 / 4.46 / 4.41 | 7.2 / 6.8 / 7.12 | 0.88 / 0.84 |
+| WR1 | +0.09 -> +0.06 (-0.01) | -11.41 -> -1.45 (-1.28) | -2.06 -> -2.06 (+0.43) | 13.39 / 10.8 / 12.56 / 12.73 | 6.67 / -- / -- | 15.59 / 16.81 / 16.98 | 0.89 / 0.95 |
+| WR2 | +0.04 -> +0.02 (+0.02) | -4.38 -> -0.97 (+0.17) | +0.00 -> +0.00 (+0.00) | 12.38 / 10.86 / 11.68 / 11.94 | -- / -- / -- | 11.23 / 11.61 / 11.85 | 0.91 / 0.93 |
+| WR3 | -0.01 -> -0.01 (-0.01) | -1.68 -> -0.53 (-0.24) | +0.00 -> +0.00 (+0.00) | 11.72 / 10.78 / 11.17 / 11.27 | -- / -- / -- | 7.43 / 7.55 / 7.55 | 0.95 / 0.97 |
+| TE1 | -0.01 -> +0.02 (+0.00) | +3.23 -> +0.66 (+0.48) | +0.00 -> +0.00 (+0.00) | 10.26 / 10.72 / 10.01 / 10.02 | -- / -- / -- | 10.2 / 9.93 / 9.91 | 0.98 / 0.95 |
+
+What it says:
+
+- **Receiving yards.** The tilt removes 85-90% of the first version's bias: the lead back +9.18 -> +1.06 a game,
+  the lead receiver -11.41 -> -1.45, near the deal's own (+0.54, -1.28). Catch shares stay within 0.06 a game.
+  Yards a catch: lead receiver 12.56 of a projected 13.39 (the deal 12.73), lead back 7.96 of 7.74 (7.69). The
+  rest is the game, not the family: touchdown catches keep the touchdown shares, and the red zone shortens every
+  gain.
+- **Rushing.** It sits closer to Sleeper's proportions than the deal's. The deal's lognormal share noise,
+  normalised afterwards, pulls a lead back's mean share toward equality (-5.45 yards).
+- **Points.** The lead back moves 18.60 -> 17.75 (the deal 16.76; the rest of that gap is the deal's rushing
+  above) and the lead receiver 15.59 -> 16.81 (16.98).
+- **Spreads.** 0.84-0.97x the deal's. Targets still vary like a plain count (dispersion 1.0, where the deal's
+  are 1.15-1.49 and real ones 1.37-1.48): the viewer has no game-to-game share noise, so a player's range is a
+  little narrower than the boards'. The screen says so.
+- **Not tested against real games**, either way.
+
+### 11.3 Guards (`tests/guards_auto_viewer_players.py`, section VP)
+
+- **VP1** hand-worked lines (44.88 with both bonuses, 40.00 at exactly 100 receiving yards with a return TD,
+  31.76 at 299 / 99 / 99, a kicker's 18); every `NFL_OFF` key scored or named; equal to `dk_offense`, `dk_dst` /
+  `off_points` and `dk_kicker` on 3,005 lines and 1,500 engine games.
+- **VP2** per game then summarised (a 280 / 280 / 320 / 320 passer averages 13.50, never the 15.00 of his
+  300-yard mean line); every figure of a built piece against a brute force from the logs, folded and scored
+  independently.
+- **VP3** conservation in every game, the unassigned count exactly the engine's fumbles on a play logged as a
+  safety (the engine counts the lost fumble; 1 team-game in ~2,000), a missing ball carrier reported; the
+  team rows the sum of the players'.
+- **VP4** every shown game's figures at their index; a mismatching build refused; the deal moves no game; two
+  builds identical.
+- **VP5** the size bounds on the real fixture; a block over `PD_MAX` dropped with `NFLV-pdsize`.
+- **VP6** the screen's words and its render under node (no NaN, no raw string, every sort and filter, the old
+  piece's message, a quarterback's breakdown labelled as a player's: the first render read his pass attempts as a
+  D/ST's "Points allowed", the two sharing the key `pa`).
+- **VP7** the gain tilt:
+  - the density is the engine's own (positive, summing to 1, its mean within 0.35 yards of the engine's
+    measured on other seeds, bit-identical in a fresh process);
+  - the fit returns exact shares and ratios within 1.5% with the hold at 1, and four times the steps move
+    nothing;
+  - only the names move: on 150 games told both ways every kind, spot, yard, banner and defender is identical,
+    the team totals are the engine's, and every moved name is a non-touchdown run or catch;
+  - rows without yardage are the first version exactly;
+  - **the check that would have caught the bias**: over 1,200 games every receiver's catches lie within 0.25 a
+    game of his Sleeper share, his receiving yards within 2.5 yards or 8%, his yards a catch within 8% of his
+    own ratio -- and the first version FAILS it on the lead back and the lead receiver.
+- **Mutants** (in memory, each caught):
+  - the 100-yard receiving bonus dropped (VP1, VP2);
+  - kneel-downs not folded (VP2, VP3);
+  - the D/ST ignoring the pick-six rule (VP1);
+  - the quantile index shifted (VP2);
+  - the deal telling game i on game i+1's seed (the build refuses it);
+  - conservation that never reports (VP3);
+  - for the tilt: no tilt, an inverted scale, the unfitted ratio (Bayes alone), the fit without its hold (VP7).
