@@ -32,6 +32,12 @@ What each group proves:
   * ROUTES and SCREEN: the routes with projections unavailable (they say so and build nothing) and with a
     stand-in model; the screen escapes every name, has no inline handlers, labels the historical average and the
     unmodelled ownership, and reads times in Mountain time.
+  * THE SERVER'S LIMITS (the 2026-12-02 review of 99003c0): dominance's game and team conditions each have a pool
+    that fails without them (a mutated copy of _dominated is run and must go wrong); no request makes a search run
+    past SOLVE_TIME_S on the server (a late swap asking 60 s gets 4; the PC keeps the owner's); one search a
+    process, a second told "busy" (429) at once; on the server a projection is only READ (a build() that cannot
+    promise read-only is refused, never called) and its worlds are kept to WORLDS_SERVER_MAX a player as float32
+    COPIES, measured; every route is behind the dfs tier.
 
 Hermetic: no network (DraftKings' files are committed fixtures, research/data/fixtures/nba_dfs, their sources in
 its manifest.json); nba_dfs_proj is stubbed. Every check that depends on the clock (a status read's age, a game's
@@ -763,16 +769,16 @@ def _pool_checks(ck, N):
        and s2["players"][0]["hist_fppg"] != slate["players"][0]["hist_fppg"])
     called = {}
 
-    def fake_build(players, date=None):
-        called["n"] = len(players)
-        called["date"] = date
-        called["keys"] = sorted(players[0])
+    def fake_build(players, game_date, now=None, n_worlds=2000, seed=None, *, simulate=False):
+        called.update(n=len(players), date=game_date, keys=sorted(players[0]), simulate=simulate, n_worlds=n_worlds)
         return _synth(slate, 1)
     Jf = N.load_projections(slate, builder=fake_build)
     ck("ND N5: the projection model is called with the FILE's pool (its ids, positions, salaries, statuses) and the "
-       "slate's Eastern date, under whichever argument names its build() takes",
+       "slate's date as the owner's Mountain-time board date (nba_dfs_proj.build's game_date), simulate=False on "
+       "the server and no world count of ours",
        called.get("n") == 318 and called.get("date") == "2026-12-02" and "dk_id" in called.get("keys", [])
-       and "salary" in called.get("keys", []) and Jf["available"] and Jf["counts"]["projected"] == 318, str(called))
+       and "salary" in called.get("keys", []) and called.get("simulate") is False and called.get("n_worlds") == 2000
+       and Jf["available"] and Jf["counts"]["projected"] == 318, str(called))
 
 
 # ---- EXPORT ----------------------------------------------------------------------------------------------------
@@ -955,7 +961,7 @@ def _route_checks(ck, N):
         r4 = c.post("/api/nba/dfs/validate", json={"csv": text99, "lineups": [hand[:7] + [hand[0]]],
                                                    "confirmed": hand}, headers=tok)
         stub = types.ModuleType("nba_dfs_proj")
-        stub.build = lambda players, date=None: _synth(N.parse_csv(text), 61)
+        stub.build = lambda players, game_date=None, simulate=False: _synth(N.parse_csv(text), 61)
         sys.modules["nba_dfs_proj"] = stub
         N._PROJ_CACHE.clear()
         r5 = c.post("/api/nba/dfs/build", json={"csv": text, "settings": {"n": 2}}, headers=tok)
@@ -1177,6 +1183,276 @@ def _screen_checks(ck, N):
        and ".nd-ctl {" in css and "flex-wrap: wrap" in css[css.index(".nd-ctl {"):css.index(".nd-ctl {") + 200])
 
 
+# ---- THE SERVER'S LIMITS (the review of 99003c0) -------------------------------------------------------------------
+def _mutant(N, drop):
+    """A copy of _dominated with the two lines `drop` (the condition and its `continue`) removed, compiled in the
+    module's own namespace -- the mutation the review ran."""
+    import inspect
+    src = inspect.getsource(N._dominated)
+    lines = src.splitlines(True)
+    at = [i for i, ln in enumerate(lines) if ln.strip() == drop]
+    assert len(at) == 1 and lines[at[0] + 1].strip() == "continue", drop
+    del lines[at[0]:at[0] + 2]
+    ns = dict(vars(N))
+    exec("".join(lines), ns)
+    return ns["_dominated"]
+
+
+def _with_dominated(N, fn, P):
+    saved = N._dominated
+    N._dominated = fn
+    try:
+        return N.solve(P)
+    finally:
+        N._dominated = saved
+
+
+_GAME_RULE = "if P.min_games >= 2 and len(games) == 1 and p.game not in games:"
+_TEAM_RULE = "if P.min_teams >= 2 and len(teams) == 1 and p.team not in teams:"
+
+
+def _dominance_checks(ck, N):
+    # classic: game G1 holds the whole field; G2 holds one man, p (PG only, dearer and worse than three G1 point
+    # guards). Every lineup needs two games, so p is in EVERY legal lineup -- his only dominators all sit in G1.
+    R = N._Row
+    pg, sg, sf, pf, c = (_slots_of(N, (x,)) for x in ("PG", "SG", "SF", "PF", "C"))
+    rows, k = [], 0
+    for slots, n in ((pg, 3), (sg, 2), (sf, 2), (pf, 2), (c, 2)):
+        for _ in range(n):
+            rows.append(R(k, k, slots, 5000, 40.0, "AAA" if k % 2 else "BBB", "G1", False, False, 0, "classic", k))
+            k += 1
+    p = R(k, k, pg, 6000, 10.0, "CCC", "G2", False, False, 0, "classic", k)
+    rows.append(p)
+    P = N.Problem(rows, N.CLASSIC_SLOTS, cap=50000, min_games=2, time_s=30)
+    real = N.solve(P)
+    bf = _bf(rows, N.CLASSIC_SLOTS, 50000, min_games=2)
+    mut = _with_dominated(N, _mutant(N, _GAME_RULE), P)
+    real_ok = bool(real and real["proven"] and abs(real["value"] - bf[0]) < 1e-9 and p.pid in {r.pid for r in real["rows"]})
+    ck("ND D1: dominance's GAME condition is load-bearing: a pool whose second game holds one man, every dominator of "
+       "his in the first game -- the solver keeps him (the brute-force optimum, 290, holds him); the same search with "
+       "that one condition removed from _dominated drops him and finds no lineup (or a worse one)",
+       real_ok and bf[0] == 290.0 and (mut is None or not mut.get("rows") or mut["value"] < bf[0] - 1e-9),
+       str((real and real["value"], bf and bf[0], mut and mut.get("value"))))
+    # showdown: team T1 holds seven men, T2 one, p (dearer and worse at UTIL and at CPT than all seven): both teams
+    # are needed, so p is in every legal lineup
+    rows = []
+    for i in range(7):
+        rows.append(R(2 * i, i, frozenset(("UTIL",)), 5000, 40.0, "T1", "G0", False, False, 0, "UTIL", 2 * i))
+        rows.append(R(2 * i + 1, i, frozenset(("CPT",)), 7500, 60.0, "T1", "G0", False, False, 0, "CPT", 2 * i + 1))
+    rows.append(R(14, 7, frozenset(("UTIL",)), 6000, 10.0, "T2", "G0", False, False, 0, "UTIL", 14))
+    rows.append(R(15, 7, frozenset(("CPT",)), 9000, 15.0, "T2", "G0", False, False, 0, "CPT", 15))
+    P = N.Problem(rows, N.SHOWDOWN_SLOTS, cap=50000, min_games=0, time_s=30)
+    real = N.solve(P)
+    best = None
+    for cpt in range(8):
+        cr = rows[2 * cpt + 1]
+        for five in itertools.combinations([rows[2 * j] for j in range(8) if j != cpt], 5):
+            if cr.sal + sum(r.sal for r in five) > 50000 or len({cr.team} | {r.team for r in five}) < 2:
+                continue
+            v = cr.val + sum(r.val for r in five)
+            best = v if best is None or v > best else best
+    mut = _with_dominated(N, _mutant(N, _TEAM_RULE), P)
+    ck("ND D2: dominance's TEAM condition is load-bearing in showdown: one man on the second team, every dominator "
+       "(at UTIL and at CPT) on the first -- the solver keeps him (the brute-force optimum, 230); without that "
+       "condition the search drops him and finds no lineup (or a worse one)",
+       bool(real and real["proven"] and abs(real["value"] - best) < 1e-9 and 7 in {r.pid for r in real["rows"]})
+       and best == 230.0 and (mut is None or not mut.get("rows") or mut["value"] < best - 1e-9),
+       str((real and real["value"], best, mut and mut.get("value"))))
+
+
+def _limit_checks(ck, N):
+    import app as A
+    text = _read(_FIX, "DKSalaries_157582.csv")
+    slate = N.parse_csv(text)
+    now = 1796256000 + 600            # 7:10 PM ET on the fixture's night: the 7:00 games have tipped
+    J = N.join_projections(slate, _synth(slate, 51, read_ts=now - 60))
+    lu = None
+    for seed in range(40):
+        b = N.build(slate, N.join_projections(slate, _synth(slate, 100 + seed)), {"n": 1, "team_max": 2})["lineups"][0]
+        if 2 <= sum(x["game"] in {"DEN@PHI", "MEM@DET"} for x in b["lineup"]) <= 5:
+            lu = b
+            break
+    ids = N.lineup_ids(lu)
+    seen = []
+    real_solve = N.solve
+
+    def spy(P):
+        seen.append(P.time_s)
+        return real_solve(P)
+    saved_pc = os.environ.pop("VIGIL_PC_WORKER", None)
+    try:
+        N.solve = spy
+        r_srv = N.late_swap(slate, J, ids, settings={"time_s": 60}, now=now)
+        srv = list(seen)
+        del seen[:]
+        b_srv = N.build(slate, J, {"n": 1, "time_s": 60}, now=now)
+        srv_b = list(seen)
+        del seen[:]
+        os.environ["VIGIL_PC_WORKER"] = "1"
+        N.late_swap(slate, J, ids, settings={"time_s": 60}, now=now)
+        pc = list(seen)
+    finally:
+        N.solve = real_solve
+        os.environ.pop("VIGIL_PC_WORKER", None)
+        if saved_pc is not None:
+            os.environ["VIGIL_PC_WORKER"] = saved_pc
+    ck(f"ND T1: no request runs a search past SOLVE_TIME_S ({N.SOLVE_TIME_S:g} s) on the server: a late swap asking "
+       "time_s 60 searches at most 4 s a solve, a build likewise; on the PC (VIGIL_PC_WORKER) the owner's 60 stands",
+       lu is not None and srv and max(srv) <= N.SOLVE_TIME_S and srv_b and max(srv_b) <= N.SOLVE_TIME_S
+       and pc and max(pc) == 60 and not r_srv.get("error") and b_srv["lineups"],
+       str((srv, srv_b, pc, r_srv.get("error"))))
+    # one search a process: a second is told busy at once, never queued
+    c = A.app.test_client()
+    tok = {"X-Sim-Token": "guard-token"}
+    saved_tok, saved_mod = A._SIM_TOKEN, sys.modules.get("nba_dfs_proj", "missing")
+    A._SIM_TOKEN = "guard-token"
+    stub = types.ModuleType("nba_dfs_proj")
+    stub.build = lambda players, game_date=None, simulate=False: _synth(slate, 61)
+    held = N._SEARCH.acquire(blocking=False)
+    t0 = time.time()
+    try:
+        sys.modules["nba_dfs_proj"] = stub
+        N._PROJ_CACHE.clear()
+        busy = []
+        for fn, a in ((N.build, (slate, J, {"n": 1})), (N.late_swap, (slate, J, ids, {}, now))):
+            try:
+                fn(*a)
+                busy.append(False)
+            except N.Busy:
+                busy.append(True)
+        rb = c.post("/api/nba/dfs/build", json={"csv": text, "settings": {"n": 1}}, headers=tok)
+        rl = c.post("/api/nba/dfs/lateswap", json={"csv": text, "lineup": ids}, headers=tok)
+        waited = time.time() - t0
+    finally:
+        if held:
+            N._SEARCH.release()
+        A._SIM_TOKEN = saved_tok
+        if saved_mod == "missing":
+            sys.modules.pop("nba_dfs_proj", None)
+        else:
+            sys.modules["nba_dfs_proj"] = saved_mod
+        N._PROJ_CACHE.clear()
+    after = N.build(slate, J, {"n": 1})
+    ck("ND T2: one lineup search a process (nba_dfs._SEARCH, never waited on): while one runs, build and late swap "
+       "raise Busy and the build and late-swap routes answer 429 'busy, try again' at once; released, the next build "
+       "runs",
+       held and busy == [True, True] and rb.status_code == 429 and rb.get_json().get("busy") is True
+       and "busy, try again" in rb.get_json().get("error", "") and rl.status_code == 429 and waited < 5
+       and after["lineups"] and not N._SEARCH.locked(), str((busy, rb.status_code, rl.status_code, waited)))
+    src = _read(_ROOT, "app.py")
+    bodies = {}
+    for name in ("pool", "slate", "build", "validate", "lateswap"):
+        i = src.index(f"\ndef api_nba_dfs_{name}(")
+        bodies[name] = src[i:src.index("\n@app.route", i)]
+    ck("ND T3: every NBA DFS route is behind the dfs tier (_locked(\"dfs\")), the slate and validate routes "
+       "included", all('_locked("dfs")' in b for b in bodies.values()),
+       str([k for k, b in bodies.items() if '_locked("dfs")' not in b]))
+
+
+def _server_read_checks(ck, N):
+    import array
+    import gc
+    import tracemalloc
+    slate = N.parse_csv(_read(_FIX, "DKSalaries_157582.csv"))
+    calls = []
+
+    def computes(players, game_date=None):
+        calls.append("computes")
+        return _synth(slate, 1)
+
+    def b_simulate(players, game_date=None, simulate=True):
+        calls.append(("simulate", simulate))
+        return _synth(slate, 2)
+
+    def b_read_only(players, game_date=None, read_only=False):
+        calls.append(("read_only", read_only))
+        return _synth(slate, 3)
+
+    def reader(players, game_date=None):
+        calls.append("read")
+        return _synth(slate, 4)
+    saved_pc = os.environ.pop("VIGIL_PC_WORKER", None)
+    try:
+        j_refused = N.load_projections(slate, builder=computes)
+        j_sim = N.load_projections(slate, builder=b_simulate)
+        j_ro = N.load_projections(slate, builder=b_read_only)
+        j_rd = N.load_projections(slate, builder=computes, reader=reader)
+        srv_calls = list(calls)
+        del calls[:]
+        os.environ["VIGIL_PC_WORKER"] = "1"
+        j_pc = N.load_projections(slate, builder=computes)
+        pc_calls = list(calls)
+    finally:
+        os.environ.pop("VIGIL_PC_WORKER", None)
+        if saved_pc is not None:
+            os.environ["VIGIL_PC_WORKER"] = saved_pc
+    ck("ND M1: on the server a projection is only READ -- a build() that can promise nothing (no simulate, no "
+       "read_only) is refused and never called; build(simulate=...) is called with simulate=False, "
+       "build(read_only=...) with read_only=True, and a read() is preferred to any build; on the PC build() runs",
+       not j_refused["available"] and "only READS" in j_refused["why"]
+       and srv_calls == [("simulate", False), ("read_only", True), "read"]
+       and j_sim["available"] and j_ro["available"] and j_rd["available"]
+       and pc_calls == ["computes"] and j_pc["available"], str((srv_calls, pc_calls, j_refused.get("why"))))
+
+    # the worlds: COPIES, float32, at most WORLDS_SERVER_MAX a player on the server
+    def with_worlds(n_w, holes=()):
+        out = _synth(slate, 5)
+        out["worlds"] = [None if i in holes else [float(i % 97) + 0.25 + (k % 13) for k in range(n_w)]
+                         for i in range(len(out["players"]))]
+        return out
+    saved_pc = os.environ.pop("VIGIL_PC_WORKER", None)
+    try:
+        src = with_worlds(3000, holes={0, 5})
+        J = N.join_projections(slate, src)
+        first = J["worlds"][1][0] if J["worlds"] and 1 in J["worlds"] else None
+        src["worlds"][1][0] = -999.0                       # the builder's own list changes after the join
+        os.environ["VIGIL_PC_WORKER"] = "1"
+        Jpc = N.join_projections(slate, with_worlds(3000))
+    finally:
+        os.environ.pop("VIGIL_PC_WORKER", None)
+        if saved_pc is not None:
+            os.environ["VIGIL_PC_WORKER"] = saved_pc
+    ws = J["worlds"] or {}
+    ck(f"ND M2: on the server a projection's worlds are kept to WORLDS_SERVER_MAX ({N.WORLDS_SERVER_MAX:,}) a player "
+       "as float32 COPIES (array('f'): the builder's list changed afterwards leaves them as they were); a man the "
+       "model gives no worlds (None) has none and the rest keep theirs; on the PC all 3,000 are kept",
+       J["n_worlds"] == N.WORLDS_SERVER_MAX and J["worlds_given"] == 3000
+       and all(isinstance(w, array.array) and w.typecode == "f" and len(w) == N.WORLDS_SERVER_MAX for w in ws.values())
+       and 0 not in ws and 5 not in ws and len(ws) == 316 and J["counts"]["with_worlds"] == 316
+       and first == ws[1][0] and ws[1][0] != -999.0
+       and Jpc["n_worlds"] == 3000 and all(len(w) == 3000 for w in Jpc["worlds"].values()),
+       str((J["n_worlds"], J.get("worlds_given"), len(ws))))
+
+    # measured: what a joined projection RETAINS once the builder's answer is gone (250 players x 10,000 worlds)
+    def retained(pc):
+        saved = os.environ.pop("VIGIL_PC_WORKER", None)
+        if pc:
+            os.environ["VIGIL_PC_WORKER"] = "1"
+        try:
+            sub = dict(slate, players=slate["players"][:250])
+            gc.collect()
+            tracemalloc.start()
+            out = _synth(sub, 6)
+            out["worlds"] = [[float(i) + k * 0.001 for k in range(10000)] for i in range(250)]
+            built = tracemalloc.get_traced_memory()[0]
+            J = N.join_projections(sub, out)
+            del out
+            gc.collect()
+            kept = tracemalloc.get_traced_memory()[0]
+            tracemalloc.stop()
+            return built / 1e6, kept / 1e6, J["n_worlds"]
+        finally:
+            os.environ.pop("VIGIL_PC_WORKER", None)
+            if saved is not None:
+                os.environ["VIGIL_PC_WORKER"] = saved
+    b_srv, k_srv, n_srv = retained(False)
+    b_pc, k_pc, n_pc = retained(True)
+    ck(f"ND M3: measured (tracemalloc, 250 players x 10,000 worlds): the builder's lists take {b_srv:.0f} MB; once "
+       f"they are gone the server's joined projection keeps {k_srv:.1f} MB ({n_srv:,} float32 worlds a player), the "
+       f"PC's {k_pc:.1f} MB (all {n_pc:,}) -- a reference to the builder's lists would have kept all {b_srv:.0f}",
+       n_srv == 2000 and n_pc == 10000 and b_srv > 60 and k_srv < 4 and k_pc < 14, str((b_srv, k_srv, b_pc, k_pc)))
+
+
 def run(ck):
     import nba_dfs as N
     _guarded(ck, "rules", _rules_checks, ck, N)
@@ -1189,6 +1465,9 @@ def run(ck):
     _guarded(ck, "availability", _av_checks, ck, N)
     _guarded(ck, "routes", _route_checks, ck, N)
     _guarded(ck, "screen", _screen_checks, ck, N)
+    _guarded(ck, "dominance conditions", _dominance_checks, ck, N)
+    _guarded(ck, "the server's limits", _limit_checks, ck, N)
+    _guarded(ck, "server reads", _server_read_checks, ck, N)
 
 
 if __name__ == "__main__":

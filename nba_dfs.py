@@ -64,12 +64,15 @@ parametric method, each step an exact solve). Nothing here is called "+EV" or "t
 payout is modelled for NBA yet.
 """
 
+import array
 import collections
 import csv
 import hashlib
 import io
 import math
+import os
 import re
+import threading
 import time
 
 import errlog
@@ -107,17 +110,58 @@ _GAME_RE = re.compile(r"^\s*([A-Za-z0-9]{2,4})\s*@\s*([A-Za-z0-9]{2,4})\b(.*)$")
 _WHEN_RE = re.compile(r"^\s*(\d{2})/(\d{2})/(\d{4})\s+(\d{1,2}):(\d{2})\s*([AP]M)\s*(?:ET|EST|EDT)?\s*$", re.I)
 
 OBJECTIVES = ("mean", "median", "floor", "ceiling", "value")
-# One lineup's search stops here and keeps the best lineup found (labelled "not proven optimal"). Measured on
-# the 2026-12-02 nine-game main slate (318 players, 275 healthy) with synthetic projections: a proven optimum in
-# well under a second (guards). The server is one core; a portfolio has its own total budget.
+# One lineup's search stops here and keeps the best lineup found (labelled "not proven optimal"); a portfolio has
+# its own total budget. These are BACKSTOPS for a pathological request, never the expected time. Measured:
+#   the guards (2026-12-02, DraftKings' 9-game main slate, 318 players / 275 healthy, synthetic projections): a
+#   proven optimum in 0.04 s, a ten-entry portfolio with every cap 0.4 s;
+#   the review (2026-12-02, a 220-player nine-game synthetic pool): one lineup mean 0.19 s, value 0.07 s; 20
+#   lineups mean 0.77 s, ceiling 0.75 s -- all proven; process peak RSS 76 MB.
+# The search runs in the web worker (pure Python, one core), so on the server no request may ask for more than
+# SOLVE_TIME_S a search (_time_cap: a late swap's time_s of 60 stops at 4), and one search runs at a time in a
+# process (_SEARCH: gunicorn runs 8 threads a worker; a second request is told "busy", never queued behind it).
 SOLVE_TIME_S = 4.0
 PORTFOLIO_TIME_S = 12.0
 MAX_SERVER_LINEUPS = 20        # the server's web worker builds up to this many; more is the PC's work
+# On the server a projection's simulated worlds are kept to this many a player, as float32 (array('f')): 250 players
+# x 10,000 worlds as Python lists retained the builder's ~80 MB a slate in a cache of two slates a worker (the
+# review's estimate, ~480 MB over three workers); 2,000 is 2 MB a slate. The worlds feed only the lineup's
+# simulated spread, which is labelled with the count it used.
+WORLDS_SERVER_MAX = 2000
 _EPS = 1e-9
 
 
 class SlateError(ValueError):
     """The file (or feed) is not a DraftKings NBA salary file this module can trust; the message says why."""
+
+
+class Busy(RuntimeError):
+    """Another search is running in this process; the caller says "busy, try again" (never waits behind it)."""
+
+
+_SEARCH = threading.Lock()
+
+
+def on_pc():
+    """True on the owner's PC (pc_worker sets VIGIL_PC_WORKER): there a search and a projection build may run long."""
+    return bool(os.environ.get("VIGIL_PC_WORKER"))
+
+
+def _time_cap(t):
+    """A search's time limit: the owner's on the PC, at most SOLVE_TIME_S on the server."""
+    return t if on_pc() else min(t, SOLVE_TIME_S)
+
+
+def _one_search(fn):
+    """Runs `fn` holding this process's search lock, without waiting for it: Busy when another search holds it."""
+    def run(*a, **kw):
+        if not _SEARCH.acquire(blocking=False):
+            raise Busy("another lineup search is running on this server process; try again in a moment")
+        try:
+            return fn(*a, **kw)
+        finally:
+            _SEARCH.release()
+    run.__name__, run.__doc__, run.__wrapped__ = fn.__name__, fn.__doc__, fn
+    return run
 
 
 # ---- the salary file -------------------------------------------------------------------------------------------
@@ -408,25 +452,36 @@ def _norm(name):
     return " ".join(s.split())
 
 
-def _call_build(fn, slate):
-    """Calls nba_dfs_proj.build with the slate's pool under whichever names its signature takes: the contract
-    is the RETURN shape; the arguments are this module's offer (players / pool, the date, the slate)."""
+def _params(fn):
     import inspect
+    try:
+        return inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return {}
+
+
+def _call_build(fn, slate, read_only=False):
+    """Calls nba_dfs_proj.build (or .read) with the slate's pool under whichever names its signature takes: the
+    contract is the RETURN shape; the arguments are this module's offer (players / pool, the date, the slate, and
+    on the server read_only=True -- a promise the module must keep: read a published projection, compute nothing)."""
     import clock
-    import datetime
     pool = [{"dk_id": p["id"], "cpt_id": p["cpt_id"], "name": p["name"], "team": p["team"], "opp": p["opp"],
              "positions": list(p["positions"]), "roster_positions": sorted(p["slots"]), "salary": p["salary"],
              "cpt_salary": p["cpt_salary"], "status": p["status"], "game": p["game"], "start_ts": p["start_ts"],
              "hist_fppg": p["hist_fppg"]} for p in slate["players"]]
     first = slate.get("first_start_ts")
-    date = (datetime.datetime.fromtimestamp(first, clock.ET).date().isoformat() if first else None)
+    # the projection module's date is the owner's MOUNTAIN-time date of the slate (the Matchups board's date,
+    # nba_dfs_proj.build's contract); an NBA tip is never late enough for it to differ from the Eastern date
+    date = clock.mt_date(first).isoformat() if first else None
     offer = {"players": pool, "pool": pool, "slate": {"mode": slate["mode"], "games": slate["games"],
                                                       "signature": slate["signature"], "date": date},
              "date": date, "game_date": date, "mode": slate["mode"]}
-    try:
-        params = inspect.signature(fn).parameters
-    except (TypeError, ValueError):
-        params = {}
+    if read_only:
+        # both spellings of the promise: nba_dfs_proj.build(simulate=False) reads its precomputed store and the
+        # canonical records and simulates nothing (its docstring, measured 0.10-0.12 s on a 9-game night)
+        offer["read_only"] = True
+        offer["simulate"] = False
+    params = _params(fn)
     kw = {k: v for k, v in offer.items() if k in params}
     if not kw:
         first_param = next(iter(params.values()), None)
@@ -436,36 +491,51 @@ def _call_build(fn, slate):
     return fn(**kw)
 
 
-def load_projections(slate, builder=None):
+def _unavailable(why):
+    return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {}, "why": why}
+
+
+def load_projections(slate, builder=None, reader=None):
     """{available, why, players: {pid: proj}, worlds: {pid: [..]} or None, n_worlds, meta, counts} for a slate.
 
     The projections module's players are matched to the FILE by dk_id (either of a showdown player's two ids),
     then by name and team; a projection for anyone outside the file is ignored and counted, never added. A
-    player the file lists with no projection is shown and never built. `builder` is for the guards (a stand-in
-    for nba_dfs_proj.build)."""
+    player the file lists with no projection is shown and never built.
+
+    WHERE IT RUNS. Every route calls this inside a web request, so on the server (no VIGIL_PC_WORKER) it only READS
+    a published projection: nba_dfs_proj.read when the module has one, else nba_dfs_proj.build called with
+    simulate=False (the module's read-only web path: its precomputed store and the canonical records, nothing
+    simulated) or read_only=True -- and a build() that takes neither is refused (it could compute inside the
+    request). On the PC build() runs as it is. `builder` / `reader` are for the guards (stand-ins for the module's
+    two)."""
     key = slate["signature"]
     now = time.time()
-    if builder is None:
+    server = not on_pc()
+    if builder is None and reader is None:
         hit = _PROJ_CACHE.get(key)
         if hit and now - hit[0] < _PROJ_TTL_S:
             return hit[1]
         try:
             import nba_dfs_proj
         except ImportError:
-            return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
-                    "why": "NBA projections are not available yet (the projection model is still being built)"}
+            return _unavailable("NBA projections are not available yet (the projection model is still being built)")
+        reader = getattr(nba_dfs_proj, "read", None) if server else None
         builder = getattr(nba_dfs_proj, "build", None)
-        if builder is None:
-            return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
-                    "why": "the projection module has no build()"}
+        if reader is None and builder is None:
+            return _unavailable("the projection module has neither read() nor build()")
+    fn, read_only = (reader, False) if (server and reader is not None) else (builder, server)
+    if fn is None or (read_only and not {"read_only", "simulate"} & set(_params(fn))):
+        return _unavailable("this server only READS a published NBA projection, and the projection module offers no "
+                            "read-only call (read(), build(simulate=False) or build(read_only=True)); the PC builds "
+                            "projections")
     try:
-        out = _call_build(builder, slate)
+        out = _call_build(fn, slate, read_only=read_only)
     except Exception as e:
         errlog.note("NBADFS-proj", e, path=key)
         return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
                 "why": f"the projection model failed ({type(e).__name__}); nothing was built"}
     joined = join_projections(slate, out)
-    if builder is not None and joined.get("available"):
+    if joined.get("available"):
         _PROJ_CACHE[key] = (now, joined)
         while len(_PROJ_CACHE) > 2:
             _PROJ_CACHE.popitem(last=False)
@@ -478,7 +548,7 @@ def _clean_proj(x):
     if f["median"] is None:
         f["median"] = _num(fp.get("p50"))
     mins = x.get("minutes") if isinstance(x.get("minutes"), dict) else {}
-    m = {k: _num(mins.get(k)) for k in ("mean", "p10", "p50", "p90")}
+    m = {k: _num(mins.get(k)) for k in ("mean", "p10", "p50", "p90", "p_play")}
     flags = [str(v)[:60] for v in (x.get("flags") or []) if v is not None][:12] if isinstance(
         x.get("flags"), (list, tuple)) else []
     stats = {str(k)[:24]: _num(v) for k, v in (x.get("stats") or {}).items()} if isinstance(
@@ -548,42 +618,64 @@ def join_projections(slate, out):
             mism.append(slate["players"][pid]["name"])
         got[pid] = c
         idx_of[pid] = i
-    worlds, n_worlds = None, 0
+    worlds, n_worlds, n_given = None, 0, 0
     W = out.get("worlds")
-    if isinstance(W, (list, tuple)) and len(W) == len(out["players"]) and got:
-        lens = {len(W[i]) for i in idx_of.values() if isinstance(W[i], (list, tuple))}
-        if len(lens) == 1 and all(isinstance(W[i], (list, tuple)) for i in idx_of.values()):
-            n_worlds = lens.pop()
-            worlds = {pid: W[i] for pid, i in idx_of.items()} if n_worlds else None
-    elif W is not None and hasattr(W, "shape"):            # a numpy matrix (the PC)
-        try:
+    # the worlds are COPIED (never the builder's own rows, which would keep its whole matrix alive in the cache),
+    # and on the server kept to WORLDS_SERVER_MAX a player as float32 -- simulated worlds are exchangeable, so the
+    # first N are a sample of N, and the lineup's simulated spread says how many it used
+    keep = None if on_pc() else WORLDS_SERVER_MAX
+    try:
+        if isinstance(W, (list, tuple)) and len(W) == len(out["players"]) and got:
+            # nba_dfs_proj's read-only path gives worlds only to the men its store holds (None for a man projected
+            # off the canonical record alone): those men have worlds, the rest none, and a lineup holding one of
+            # them shows no simulated spread (_lineup_sims). Lengths that disagree keep no worlds at all.
+            have = {pid: W[i] for pid, i in idx_of.items() if isinstance(W[i], (list, tuple)) and len(W[i])}
+            lens = {len(w) for w in have.values()}
+            if len(lens) == 1:
+                n_given = lens.pop()
+                n_worlds = n_given if keep is None else min(n_given, keep)
+                worlds = {pid: array.array("f", w[:n_worlds]) for pid, w in have.items()}
+            elif len(lens) > 1:
+                errlog.note("NBADFS-worlds", ValueError(f"worlds of {len(lens)} different lengths"))
+        elif W is not None and hasattr(W, "shape"):            # a numpy matrix (the PC)
             if W.shape[0] == len(out["players"]):
-                n_worlds = int(W.shape[1])
-                worlds = {pid: W[i].tolist() for pid, i in idx_of.items()}
-        except (AttributeError, IndexError, TypeError) as e:
-            errlog.note("NBADFS-worlds", e)
-            worlds, n_worlds = None, 0
+                n_given = int(W.shape[1])
+                n_worlds = n_given if keep is None else min(n_given, keep)
+                worlds = {pid: array.array("f", W[i][:n_worlds].tolist()) for pid, i in idx_of.items()}
+    except (AttributeError, IndexError, TypeError, ValueError, OverflowError) as e:
+        errlog.note("NBADFS-worlds", e)
+        worlds, n_worlds = None, 0
     meta = out.get("meta") if isinstance(out.get("meta"), dict) else {}
     meta = {str(k)[:32]: v for k, v in list(meta.items())[:20] if isinstance(v, (str, int, float, bool)) or v is None}
     n_pool = len(slate["players"])
     return {"available": bool(got), "why": None if got else "the projection model matched no player in this file",
             "players": got, "statuses": statuses, "worlds": worlds, "n_worlds": n_worlds, "meta": meta,
+            "worlds_given": n_given,
             "counts": {"pool": n_pool, "projected": len(got), "no_projection": n_pool - len(got),
+                       "with_worlds": len(worlds or {}),
                        "outside_file_ignored": len(outside), "salary_mismatch": len(mism)},
             "outside_file": outside[:20], "salary_mismatch": mism[:20]}
 
 
+# nba_dfs_proj's own flags for a man whose ROLE is in doubt (its _row): dnp_risk = P(he plays) under 0.8, low_minutes
+# = a mean under 10 minutes, returning = 3+ games missed. Its minutes_fill_far is about the TEAM's 240-minute fill,
+# not his role, and is not one.
+_ROLE_FLAGS = ("dnp_risk", "low_minutes", "returning")
+
+
 def uncertain_rotation(proj):
-    """True when the projection says his role is in doubt: a flag naming rotation, role or minutes uncertainty,
-    or minutes whose low tenth is half his median or less (a real chance he loses the role). A reading rule for
-    the owner's cap, not a fitted number."""
+    """True when the projection says his role is in doubt: one of its role flags (_ROLE_FLAGS) or a flag naming
+    rotation, role or uncertain minutes, P(he plays) under 0.8, or minutes whose low tenth is half his median or less
+    (a real chance he loses the role). A reading rule for the owner's cap, not a fitted number."""
     if not proj:
         return False
     for f in proj.get("flags") or ():
         f = f.lower()
-        if "rotation" in f or "uncertain" in f or "role" in f or "minutes" in f:
+        if f in _ROLE_FLAGS or "rotation" in f or "uncertain" in f or "role" in f:
             return True
     m = proj.get("minutes") or {}
+    if m.get("p_play") is not None and m["p_play"] < 0.8:
+        return True
     p10, p50 = m.get("p10"), m.get("p50") if m.get("p50") is not None else m.get("mean")
     return p10 is not None and p50 is not None and p50 >= 8 and p10 <= 0.5 * p50
 
@@ -1229,7 +1321,7 @@ def _settings(raw, slate):
            "team_max": num("team_max", 1, n, None), "game_max": num("game_max", 1, n, None),
            "team_stack": num("team_stack", 2, n, 3), "team_exposure": num("team_exposure", 0, 100, None),
            "game_stack": num("game_stack", 2, n, 4), "game_exposure": num("game_exposure", 0, 100, None),
-           "time_s": num("time_s", 0.2, 60, SOLVE_TIME_S, float)}
+           "time_s": _time_cap(num("time_s", 0.2, 60, SOLVE_TIME_S, float))}
     if out["floor_q"] not in (10, 25) or out["ceil_q"] not in (90, 95):
         raise ValueError("floor_q is 10 or 25 and ceil_q is 90 or 95")
     if out["salary_min"] > out["salary_max"]:
@@ -1266,6 +1358,7 @@ def _pid_of(slate, ident):
     return None if hit is None else hit[0]
 
 
+@_one_search
 def build(slate, proj_joined, settings=None, n=None, now=None):
     """A portfolio of `n` lineups (default the settings' n), each the EXACT best remaining lineup given the earlier
     ones and the owner's rules -- sequential, so the portfolio as a whole is not jointly optimal, and it says so.
@@ -1557,6 +1650,7 @@ def _explain(slate, proj, lu, sol, S, prev, lock_pids, cpt_pids, force):
 
 
 # ---- late swap -----------------------------------------------------------------------------------------------
+@_one_search
 def late_swap(slate, proj_joined, current, settings=None, now=None):
     """Re-optimize a classic lineup after some games have started. `current`: the lineup's eight upload ids in
     DraftKings' slot order. A player whose game has started (or whose start the file does not give) is LOCKED in

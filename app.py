@@ -4404,6 +4404,9 @@ def api_nba_dfs_pool():
     """DraftKings' player pool for one NBA draft group as DraftKings' own salary-file text (nba_dfs.
     csv_from_draftables: the same ids, slots, salaries and Eastern Game Info as the file DraftKings exports)."""
     import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
     try:
         dg = int(request.args.get("dg") or 0)
     except ValueError:
@@ -4428,6 +4431,9 @@ def api_nba_dfs_slate():
     DraftKings' historical average in its place), each player's availability gate (nba_availability, no
     confirmations: the tab holds the owner's), the games, the projection status and the rules."""
     import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
     d = request.get_json(force=True, silent=True) or {}
     try:
         slate, _text = _nba_dfs_input(d)
@@ -4476,6 +4482,8 @@ def api_nba_dfs_build():
         return jsonify({"error": pj.get("why") or "projections are unavailable", "lineups": []}), 409
     try:
         res = nba_dfs.build(slate, pj, settings)
+    except nba_dfs.Busy as e:              # one search a process at a time (nba_dfs._SEARCH): never queued
+        return jsonify({"error": f"busy, try again: {e}", "busy": True}), 429
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     res["signature"] = slate["signature"]
@@ -4491,6 +4499,9 @@ def api_nba_dfs_validate():
     `confirmed` the upload ids the owner confirmed (nba_availability: doubtful / questionable / unknown / stale
     players pass only so; OUT never)."""
     import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
     d = request.get_json(force=True, silent=True) or {}
     try:
         slate, text = _nba_dfs_input(d)
@@ -4538,6 +4549,8 @@ def api_nba_dfs_lateswap():
     pj = _nba_dfs_proj(slate)
     try:
         res = nba_dfs.late_swap(slate, pj, lineup, d.get("settings") if isinstance(d.get("settings"), dict) else {})
+    except nba_dfs.Busy as e:
+        return jsonify({"error": f"busy, try again: {e}", "busy": True}), 429
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     res["signature"] = slate["signature"]
