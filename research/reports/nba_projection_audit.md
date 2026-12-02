@@ -18,8 +18,10 @@ so the two builds themselves could not be re-read. Section 7 lists what that lea
    (Minnesota 1.03 and 0.90). So the two builds differed in the players' own inputs, meaning the book (box scores) or
    the minutes. Neither screen said which build it showed. That gap was the defect, and it is now fixed: every figure
    names its build (section 1.5).
-2. **Minnesota's +3.25.** Rung 6 counted **one** absence, LaMelo Ball. The seven deltas invert to one multiplier, x1.0371,
-   which is what Ball's usage-minutes produce. Edwards, DiVincenzo and Clark had missed far more than three straight
+2. **Minnesota's +3.25.** The seven deltas invert to ONE team multiplier, x1.0371, i.e. usage-minutes out of about
+   0.18. That is **consistent with** rung 6 counting a single absence, LaMelo Ball (the only one of the four with a
+   recent game, missing two straight). It is not proven: the board's counted list was not published then, and Ball's
+   usage share is inferred, not read. Edwards, DiVincenzo and Clark had missed far more than three straight
    games. The term is fitted on, and applied to, absences of three games or fewer: a longer absence is already in the
    teammates' minutes and most of their per-minute rates. This is the design, not a failure to redistribute, and the
    evidence supports the term's size. The screen's defect was listing all four as "Out" beside a boost that only one of
@@ -156,15 +158,20 @@ A player is **counted** when ESPN lists him "Out" and `Book.rotation` holds him:
 no more than 3 straight team games missed (the function's docstring says "played in one of the last 3"; the code's
 `t.tg - p.last_tg <= 3` keeps a player who missed exactly 3).
 
-### 2.2 Who was counted (measured, not guessed)
+### 2.2 Who was counted (measured where measurable; the single absence is an inference)
+
+The inversion proves ONE team multiplier (use about 0.18). That rung 6 counted Ball and only Ball is **consistent
+with** it and with the rotation rule applied to the box scores below, not proven: that build did not publish its
+counted list (boards now do, `injury_context`), and Ball's usage share is inferred, not read from the book.
 
 - **Inversion of the shown deltas.** Dosunmu +0.70 on 19.60 gives a multiplier of 1.0370; McDaniels +0.59 on 16.46
   gives 1.0372. One multiplier, 1.0371 (+/-0.0003 rounding), so ln(1 + use) = 0.1667 and use = 0.181. The other five
   deltas fit the same multiplier at plausible means (Kuminga 13.7, Shannon 13.1, Hyland 11.7, Gobert 9.2, Lyles 7.0).
   The seven deltas sum to 0.0358 x about 91 points.
 - **ESPN box scores** for Minnesota's games, read on Oct 21, Oct 28, Oct 30 and Nov 17 through Dec 1:
-  - **Ball** played Nov 17-25 (29-35 min), then missed Nov 27 and 29. Two straight games missed, so he is counted.
-    0.181 is his usage-minutes (for example a usage share of 0.28 at 31 minutes).
+  - **Ball** played Nov 17-25 (29-35 min), then missed Nov 27 and 29. Two straight games missed, so the rule counts
+    him. 0.181 is a plausible figure for his usage-minutes (for example a usage share of 0.28 at 31 minutes); his
+    actual shrunk usage share was not read.
   - **Edwards** played the opener (45 points) and none of the games read from Oct 28 on. ESPN's "Out" listing is dated
     Oct 29: at least 9, most likely 17, straight games missed. Not counted.
   - **DiVincenzo** appears in none of the ten boxes read. Not counted.
@@ -268,8 +275,11 @@ never guessing doubtful or probable.
 | probable | ok, flagged | yes |
 | active (not listed on a report that was read) | ok | yes |
 | any "ok" level read more than an hour ago | confirm | only if confirmed, unless the caller accepts stale reads for the whole pool (`accept_stale=True`, a deliberate choice: the real fix is a fresh board) |
+| any "ok" level with NO read time (a version-1 board, statuses handed in) | confirm | the same: its age is unknown, so it is treated as possibly stale (review F2) |
 
-`filter_pool` splits a pool and `check_lineup` raises `LineupBlocked` naming each player. Lineups already entered are
+OUT wins when either the record's `level` or its `value` says out (review F2: a record whose two fields disagree is
+never let through on the milder one). `filter_pool` splits a pool and `check_lineup` raises `LineupBlocked` naming each
+player. Lineups already entered are
 history and are never re-checked. The stale limit equals `nba_matchup.STATUS_STALE_S` (guarded). Guard: NP7.
 
 ## 5. The canonical NBA projection (the contract for the NBA DFS engine)
@@ -306,10 +316,21 @@ history and are never re-checked. The stale limit equals `nba_matchup.STATUS_STA
   board_age_s, validation, source}.
 
 **Double-count protection.** Every canonical record has `injury.applied = True`. A consumer with its own absence model
-must start from `without_teammates_out(record)`, which divides rung 6 back out **exactly**: NP6 checks it against the
-board built with nobody out, to rounding. It then stamps its own adjustment with `claim_injury(record, by)`.
-`claim_injury` raises `InjuryAppliedTwice` on a record already adjusted. dk_fp is not separable (its bonuses are not
-linear in the rates) and is dropped from the unadjusted copy.
+must start from `without_teammates_out(record)`, which divides rung 6 back out **exactly**, from each mean AND from
+the distribution's adjusted rate (`dist.rate_adj`, marked `teammates_out_removed`). NP6 checks both against the board
+built with nobody out, to rounding. The first version divided the means only, so a consumer simulating from `dist`
+and then claiming its own adjustment would have counted twice (review F1). A multiplier the copy cannot read drops
+`dist` from it. It then stamps its own adjustment with `claim_injury(record, by)`. `claim_injury` raises
+`InjuryAppliedTwice` on a record already adjusted. dk_fp is not separable (its bonuses are not linear in the rates) and
+is dropped from the unadjusted copy.
+
+**Tuned stats on Pick 6 (review F3).** `mx_record.apply_tuning` writes a tuned stat's figure into each rung's `p` and
+keeps the engine's in `p_raw`. `pick6_nba` used to check its rebuild against `p`, so the first tuned NBA stat would
+have refused every quote and lean for it (no NBA stat is tuned today). It now checks against the engine's figure
+(`p_raw` when present), then applies the stat's adopted tuning exactly as the tab does (round(sigmoid(a + b logit p), 4)
+on every rung), verified against the tab's own tuned rungs. The choice was to apply the tuning, not to label the
+figure raw, so that the Pick 6 figure is the tab's figure on the same line. The quote says it is tuned, with the
+engine's raw figure beside it. A tuned market whose tuning is not on the board is refused with that reason (NP11).
 
 **For `nba_dfs_proj.py`** (built by another worker; not read here):
 
@@ -328,12 +349,28 @@ read and book, to rounding: one snapshot, one figure.
 
 NP1 status words. NP2 a report not read means unknown. NP3 the published context is what was applied. NP4 status vs
 book signatures. NP5 every screen reads one figure and names its build. NP6 the canonical record, exact removal, no
-double application. NP7 the lineup gate. NP8 `for_pool` and parity. NP9 the Pick 6 quote's status. NP10 the screens.
+double application (with the review's F1: the distribution too). NP7 the lineup gate (with F2: no read time, and a
+level / value disagreement). NP8 `for_pool` and parity. NP9 the Pick 6 quote's status. NP10 the screens. NP11 a tuned
+stat on Pick 6 (F3). NP12 an NFL Doubtful flags DOUBTFUL, its `value` and pricing unchanged (F4: the NFL board keeps
+"questionable" as the value of a Doubtful tag and now adds `level` and Sleeper's raw tag).
 
-Each would have failed on the code before this commit (NP1: "Suspension" read unknown; NP2: the failed game read
-active; NP3 / NP5 / NP6 / NP8: no `injury_context` / `projection_meta` / `nba_projection`; NP9: "no distribution";
-NP10: no chips). The existing files touched still pass: `guards_nba_matchup`, `guards_matchups`,
-`guards_auto_opportunity`, `guards_auto_pick6_quick`, `guards_auto_pick6_leans`, `guards_records`, `guards_ui`.
+Each would have failed on the code before its commit:
+
+| guard | what the old code did |
+|---|---|
+| NP1 | "Suspension" read unknown |
+| NP2 | the failed game read active |
+| NP3 / NP5 / NP6 / NP8 | no `injury_context` / `projection_meta` / `nba_projection` |
+| NP6's dist check | `rate_adj` kept rung 6 |
+| NP7's additions | no read time passed as ok, and the level won over `value` "out" |
+| NP9 | "no distribution" |
+| NP10 | no chips |
+| NP11 | a tuned stat refused |
+| NP12 | the chip read QUESTIONABLE |
+
+The existing files touched still pass: `guards_nba_matchup`, `guards_matchups`, `guards_auto_opportunity`,
+`guards_auto_pick6`, `guards_auto_pick6_quick`, `guards_auto_pick6_leans`, `guards_records`, `guards_ui`,
+`guards_nfl_matchup_model`.
 
 ## 7. Not verified
 
@@ -347,7 +384,13 @@ NP10: no chips). The existing files touched still pass: `guards_nba_matchup`, `g
 
 ## 8. For the owner
 
-Nothing here moved a model number: no coefficient, threshold, rule, registered criterion or pinned file changed.
+On ESPN's observed vocabulary ("Out", "Day-To-Day"), nothing here moved a model number: no coefficient, threshold, rule,
+registered criterion or pinned file changed. One mapping widens what counts as OUT: Suspension, Inactive, Not With
+Team, and any *_OUT or suspension type. When those words appear, the player's markets are removed and, if he is a
+regular, his teammates' rung-6 multiplier moves. That was accepted in review as closer to the fit, whose rung 6 read
+every box absence. Pick 6 now applies an NBA stat's tuning when one is adopted (none is today), so its figure stays the
+tab's.
+
 Optional new research, each the owner's call and tested on 2026-27 games:
 
 - a long-absence term (section 2.4);

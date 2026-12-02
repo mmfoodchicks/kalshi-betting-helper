@@ -21,6 +21,9 @@ through the production code -- nba_matchup.board, matchups.publish, the readers:
        with the board on a player it holds; an OUT player is blocked
   NP9  the Pick 6 quote says OUT for a player ruled out, and names a doubtful player's status on his figure
   NP10 the screens draw it: status flags, the projection source, the build line, "not modelled"
+  NP11 a tuned stat is still priced on Pick 6, at the tab's tuned figure (review F3)
+  NP12 an NFL Doubtful flags DOUBTFUL with its pricing unchanged (review F4)
+  (review F1 is in NP6 -- the distribution loses rung 6 too; F2 in NP7 -- no read time is no trust)
 
     python3 tests/guards_auto_nba_projection.py      # exits 1 on any failed check
 """
@@ -257,6 +260,17 @@ def run(ck):
         un = NP.without_teammates_out(r2)
         un_pts = un["projection"]["stats"]["pts"]["mean"]
         base_pts = _pts(p0["1002"])
+        # the review's F1: the distribution loses rung 6 too -- a consumer simulating from dist must not carry it
+        un_dist = un["projection"]["stats"]["pts"].get("dist") or {}
+        base_rate = next(m for m in p0["1002"]["markets"] if m["stat"] == "pts")["dist"]["params"]["rate_adj"]
+        dist_ok = (isinstance(un_dist.get("rate_adj"), float) and abs(un_dist["rate_adj"] / base_rate - 1) < 1e-4
+                   and abs(un_dist["rate_adj"] * adj["teammates_out"] / dist["rate_adj"] - 1) < 1e-9
+                   and un_dist.get("teammates_out_removed") is True and dist.get("teammates_out_removed") is None
+                   and un_dist.get("rate_raw") == dist.get("rate_raw"))
+        import copy as _copy
+        blind = _copy.deepcopy(r2)
+        blind["projection"]["stats"]["pts"]["adjustments"]["teammates_out"] = None
+        dist_dropped = "dist" not in NP.without_teammates_out(blind)["projection"]["stats"]["pts"]
         twice = False
         try:
             NP.claim_injury(dict(r2), "a DFS redistribution")
@@ -273,8 +287,11 @@ def run(ck):
            "minutes it assumes (and that they do not react to teammates out), each stat's mean with its baseline and "
            "the shipped factors grouped (as-of rate x intercept x pace/home x defense x teammates-out = the adjusted "
            "rate), and rung 6 marked APPLIED with the teammates it counted; an OUT player has no projection and says "
-           "why; without_teammates_out divides rung 6 back out EXACTLY (equal to the board built with nobody out); "
-           "claim_injury refuses a record already adjusted -- no injury adjustment can be applied twice",
+           "why; without_teammates_out divides rung 6 back out EXACTLY -- the mean AND the distribution's adjusted "
+           "rate, each equal to the board built with nobody out (the review's F1: the first version left dist's "
+           "rate_adj with rung 6 inside, so a consumer simulating from it and claiming its own adjustment counted "
+           "twice), and a multiplier it cannot read drops dist from the copy; claim_injury refuses a record already "
+           "adjusted -- no injury adjustment can be applied twice",
            meta.get("contract") == NP.CONTRACT and meta.get("payload_version") == 2 and meta.get("fit_id") == "guard-fit"
            and meta.get("projection_ts") == b["built_ts"] and meta.get("data_through") == "2024-11-14"
            and isinstance(meta.get("status_read_ts"), float)
@@ -283,8 +300,10 @@ def run(ck):
            and r2["injury"]["applied"] and r2["injury"]["counted"] == [_nm(1000)]
            and r1000.get("projection") is None and "ruled out" in r1000.get("why", "")
            and r1000["gate"]["decision"] == "blocked"
-           and abs(un_pts - base_pts) <= 0.011 and twice and once["injury"]["applied"] and again,
-           f"{meta} prod={prod} un={un_pts} base={base_pts} twice={twice} again={again}")
+           and abs(un_pts - base_pts) <= 0.011 and twice and once["injury"]["applied"] and again
+           and dist_ok and dist_dropped,
+           f"{meta} prod={prod} un={un_pts} base={base_pts} twice={twice} again={again} dist={un_dist} "
+           f"base_rate={base_rate} dropped={dist_dropped}")
 
         # ---- NP7: the lineup gate --------------------------------------------------------------------------------
         t0 = 1_000_000.0
@@ -308,18 +327,32 @@ def run(ck):
                 raised.append(False)
             except AV.LineupBlocked:
                 raised.append(True)
+        # the review's F2: an ok-level status with NO read time (a version-1 piece, statuses handed in) has an
+        # unknown age -- confirm, never ok; and OUT wins when either field says out
+        no_ts = {"value": "active", "level": "active", "source": "ESPN injury report (not listed)"}
+        g_nots, g_nots_acc = AV.gate(no_ts, now=t0), AV.gate(no_ts, now=t0, accept_stale=True)
+        g_prob = AV.gate({"value": "questionable", "level": "probable", "source": "x"}, now=t0)
+        split = (AV.level_of({"level": "questionable", "value": "out"}) == "out"
+                 and AV.level_of({"level": "active", "value": "out"}) == "out"
+                 and AV.gate({"level": "active", "value": "out", "read_ts": t0}, now=t0, confirmed=True,
+                             accept_stale=True)["decision"] == "blocked")
+        f2_ok = (g_nots["decision"] == "confirm" and not g_nots["allowed"] and g_nots_acc["allowed"]
+                 and g_prob["decision"] == "confirm" and split)
         ck("NP7 the lineup gate the DFS engine applies to a NEW lineup: OUT is blocked even when 'confirmed' with stale "
            "reads accepted; doubtful, questionable and unknown need the owner's confirmation by id (never silently "
            "available); probable and active pass; an active status read over an hour ago needs confirmation unless "
-           "the caller accepts stale reads; a record from before levels (value only) is read as questionable; a "
-           "lineup holding an OUT or unconfirmed questionable player raises; the stale limit is the engine's",
+           "the caller accepts stale reads; an active or probable status with NO read time (age unknown) needs "
+           "confirmation too, and OUT wins when either its level or its value says out (the review's F2: both let "
+           "a since-ruled-out player in unconfirmed); a record from before levels (value only) is read as "
+           "questionable; a lineup holding an OUT or unconfirmed questionable player raises; the stale limit is the "
+           "engine's",
            [g[lv]["decision"] for lv in AV.LEVELS] == ["blocked", "confirm", "confirm", "ok", "ok", "confirm"]
            and not gc["out"]["allowed"] and all(gc[lv]["allowed"] for lv in AV.LEVELS if lv != "out")
            and stale["decision"] == "confirm" and not stale["allowed"] and stale_ok["allowed"]
            and ok_ids == ["1"] and ok_conf == ["1", "2"] and raised == [True, True, False]
            and AV.level_of({"value": "questionable"}) == "questionable" and AV.STATUS_STALE_S == NM.STATUS_STALE_S
-           and AV.classify(s("doubtful"), now=t0)["flag"] == "DOUBTFUL",
-           str([g, stale, ok_ids, ok_conf, raised]))
+           and AV.classify(s("doubtful"), now=t0)["flag"] == "DOUBTFUL" and f2_ok,
+           str([g, stale, ok_ids, ok_conf, raised, g_nots, g_nots_acc, g_prob, split]))
 
         # ---- NP8: for_pool -----------------------------------------------------------------------------------------
         b18 = NM.board(DATE, games=games[:1], statuses=st, state=state, with_market=False, min_minutes=18.0)
@@ -361,6 +394,43 @@ def run(ck):
            and q_dbt[0] is not None and "DOUBTFUL" in q_dbt[1] and "assumes he plays" in q_dbt[1]
            and q_dbt[2]["status"]["level"] == "doubtful" and q_ok[0] is not None and "assumes he plays" not in q_ok[1],
            str([q_out, q_dbt[1], q_ok[1]]))
+
+        # ---- NP11: a tuned stat (the review's F3) -----------------------------------------------------------------
+        import copy as _copy
+        import random
+        import mx_record
+        tb = _copy.deepcopy(b)
+        tun = {"pts": {"family": "platt", "a": 0.15, "b": 0.85, "fitted_ts": 1234.0, "n_eff": 500, "days": 12,
+                       "gain": 0.002, "se": 0.0005}}
+        n_tuned = mx_record.apply_tuning(tb, "nba", tun=tun, now=now)
+        matchups.publish("nba", DATE, tb)
+        pick6_nba._LEANS.clear()
+        q_t = pick6_nba.price(DATE, dict(pick, player=_nm(1002)), now, norm)          # More 14.5 = P(15+)
+        mk_t = next(m for p in tb["players"] if p["name"] == _nm(1002) for m in p["markets"] if m["stat"] == "pts")
+        ln15 = next(ln for ln in mk_t["lines"] if ln["k"] == 15)
+        # the first version checked the rebuild against `p`, which the tuning overwrote: the same market without
+        # p_raw is what it saw -- refused
+        old_view = dict(mk_t, lines=[{k: v for k, v in ln.items() if k != "p_raw"} for ln in mk_t["lines"]])
+        old_refused = pick6_nba._market_sf(old_view, 16, P)[0] is None
+        raw_sf = pick6_nba._market_sf(mk_t, 16, P)[0]
+        no_params = pick6_nba._tuned_sf(raw_sf, mk_t, {})
+        lt = pick6_nba.leans(DATE, now)
+        rng = random.Random(5)
+        same_fn = all(abs(pick6_nba._sigm(z) - mx_record._sig(z)) < 1e-15 and abs(pick6_nba._lgt(p_) - mx_record._lg(p_))
+                      < 1e-12 for z, p_ in ((rng.uniform(-30, 30), rng.random()) for _ in range(500)))
+        ck("NP11 a stat the Matchups record TUNED (mx_record.apply_tuning: `p` the tuned figure, `p_raw` the engine's) "
+           "is still priced on Pick 6: the rebuild is checked against the engine's own figure, then the stat's "
+           "adopted tuning is applied exactly as the tab applies it, so a Pick 6 quote equals the tab's tuned figure "
+           "at that line and says it is tuned (with the raw figure beside it); the leans price it too; a tuned market "
+           "whose tuning is not on the board is refused with the reason; the first version (checked against `p`) "
+           "refused every quote and lean of a tuned stat; the logit and sigmoid are mx_record's",
+           n_tuned > 0 and old_refused and raw_sf is not None and q_t[0] is not None
+           and abs(q_t[0] - ln15["p"]) <= 1e-3 and abs(q_t[0] - ln15["p_raw"]) > 2e-3
+           and q_t[2]["tuned"] == "platt:1234.0" and "tuned to its graded record" in q_t[1]
+           and no_params[0] is None and "not priced" in no_params[2]
+           and lt["skipped"] == 0 and all(r["tuned"] == "platt:1234.0" for r in lt["rows"] if r["stat"] == "pts")
+           and all(r["tuned"] is None for r in lt["rows"] if r["stat"] != "pts") and same_fn,
+           str([n_tuned, old_refused, q_t, ln15, no_params[2], lt.get("skipped")])[:700])
     finally:
         NM._PARAMS = saved[0]
         boardshare._DIR = saved[1]
@@ -369,6 +439,20 @@ def run(ck):
         racing._get_json = saved[3]
         opportunity._MEM.clear()
         opportunity._MEM.update(saved[4])
+        pick6_nba._LEANS.clear()          # rows cached off this guard's synthetic board never outlive it
+
+    # ---- NP12: an NFL Doubtful flags DOUBTFUL (the review's F4) -----------------------------------------------------
+    import nfl_matchup
+    nsrc = open(os.path.join(_ROOT, "nfl_matchup.py"), encoding="utf-8").read()
+    mjs = open(os.path.join(_ROOT, "static", "matchups.js"), encoding="utf-8").read()
+    ck("NP12 an NFL player Sleeper tags Doubtful keeps `value` 'questionable' -- every NFL figure, filter and price "
+       "unchanged -- and gains `level` 'doubtful' and his raw tag, so the Matchups chip reads DOUBTFUL (it read "
+       "QUESTIONABLE) and the tooltip and banner show Sleeper's own word",
+       nfl_matchup.STATUS["Doubtful"] == "questionable" and nfl_matchup.STATUS["Questionable"] == "questionable"
+       and 'level = "doubtful" if pl.get("injury_status") == "Doubtful" else status' in nsrc
+       and '"status": {"value": status, "level": level, "raw": pl.get("injury_status") or None,' in nsrc
+       and "const word = st.espn || st.raw;" in mjs and "st.espn || st.raw" in mjs
+       and "doubtful: [\"DOUBTFUL\"" in mjs)
 
     # ---- NP10: the screens draw it ---------------------------------------------------------------------------------
     js = open(os.path.join(_ROOT, "static", "matchups.js"), encoding="utf-8").read()

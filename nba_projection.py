@@ -37,8 +37,9 @@ THE RECORD (CONTRACT "nba-proj-1"), one per player:
                  "status_read_ts", "board_age_s", "validation", "source"}
 
 DOUBLE-COUNT PROTECTION. injury.applied is True on every record. A consumer with its own absence model must start
-from without_teammates_out(record) (rung 6 divided back out, exactly, of points / rebounds / assists / threes and
-their combos; dk_fp is not separable and is dropped) and stamp its own adjustment with claim_injury(record, by);
+from without_teammates_out(record) (rung 6 divided back out, exactly, of points / rebounds / assists / threes -- each
+mean AND its distribution's rate_adj -- and their combos; dk_fp is not separable and is dropped) and stamp its own
+adjustment with claim_injury(record, by);
 claim_injury raises InjuryAppliedTwice on a record whose adjustment is already applied. Re-adjusting a canonical
 figure any other way breaks this contract.
 
@@ -288,6 +289,18 @@ def without_teammates_out(rec):
         if isinstance(m, (int, float)) and m > 0 and isinstance(blk.get("mean"), (int, float)):
             blk["mean"] = round(blk["mean"] / m, 4)
             blk["adjustments"] = dict(blk["adjustments"], teammates_out=1.0)
+            # the distribution too: a consumer that simulates from dist (rate_adj x minutes x the nodes) and then
+            # claims its own adjustment would otherwise count rung 6 twice (the 2026-12-02 review's F1). The rate is
+            # the same exact division as the mean; rate_raw (the as-of rate, before any term) is unchanged.
+            d = dict(blk.get("dist") or {})
+            if isinstance(d.get("rate_adj"), (int, float)):
+                d["rate_adj"] = d["rate_adj"] / m
+                d["teammates_out_removed"] = True
+            blk["dist"] = d
+        elif blk.get("dist"):
+            # a multiplier that cannot be read cannot be divided out: the distribution leaves the copy (as dk_fp
+            # does) rather than travel with rung 6 still inside it
+            blk.pop("dist", None)
     for c, parts in COMBOS.items():
         if c in stats and all(isinstance((stats.get(p) or {}).get("mean"), (int, float)) for p in parts):
             stats[c] = dict(stats[c], mean=round(sum(stats[p]["mean"] for p in parts), 4))

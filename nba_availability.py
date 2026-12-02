@@ -19,8 +19,9 @@ word, the source, ESPN's date on the listing and `read_ts`, when the build read 
        unknown       confirm -- the report was not read for his game, or ESPN's word is not one we know
        probable      ok, flagged
        active        ok (not listed on a report that WAS read)
-     and a STALE read of any level that would be ok becomes confirm, unless the caller accepts stale reads for the
-     whole pool (accept_stale=True, a deliberate choice: the fix is a fresh board).
+     and a STALE read of any level that would be ok -- or one with NO read time, whose age is unknown -- becomes
+     confirm, unless the caller accepts stale reads for the whole pool (accept_stale=True, a deliberate choice:
+     the fix is a fresh board). A record whose level and value disagree is OUT when either says out.
   filter_pool / check_lineup -> the pool split by the gate; a lineup holding a blocked or unconfirmed player raises.
 
 Historical snapshots are never rewritten here: these functions read a status and return a new dict.
@@ -42,13 +43,17 @@ class LineupBlocked(ValueError):
 
 def level_of(status):
     """The status's level. A record from before 2026-12-02 has only `value` (out / questionable / active /
-    unknown): questionable there is read as questionable, never as doubtful or probable."""
+    unknown): questionable there is read as questionable, never as doubtful or probable. OUT wins when EITHER
+    field says out (the 2026-12-02 review's F2: a record whose level and value disagree is never let through on
+    the milder of the two)."""
     st = status if isinstance(status, dict) else {"value": status}
     lv = str(st.get("level") or "").lower()
+    v = str(st.get("value") or "").lower()
+    if lv == "out" or v == "out":
+        return "out"
     if lv in LEVELS:
         return lv
-    v = str(st.get("value") or "").lower()
-    return v if v in ("out", "questionable", "active") else "unknown"
+    return v if v in ("questionable", "active") else "unknown"
 
 
 def classify(status, now=None, stale_s=STATUS_STALE_S):
@@ -85,6 +90,12 @@ def gate(status, now=None, confirmed=False, accept_stale=False, stale_s=STATUS_S
     if decision == "ok" and c["stale"] and not accept_stale:
         decision = "confirm"
         reason = f"{c['text']}: a status this old is not trusted for a new lineup"
+    elif decision == "ok" and not isinstance(c["read_ts"], (int, float)) and not accept_stale:
+        # no read time at all (a board from before 2026-12-02, or statuses handed in without one): its age is
+        # unknown, so it is treated as possibly stale -- a player ruled out since must not walk into a lineup
+        # unconfirmed (the 2026-12-02 review's F2)
+        decision = "confirm"
+        reason = f"{c['text']}: no read time, so its age is unknown -- not trusted for a new lineup unconfirmed"
     if decision == "blocked":
         allowed = False
     elif decision == "confirm":

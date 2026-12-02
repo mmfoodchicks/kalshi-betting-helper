@@ -103,7 +103,8 @@ function _mxStatusChip(st) {
   const stale = age != null && age > _mxStaleS();
   if (!f && !stale) return "";
   const [txt, col] = f || ["STALE STATUS", "#e8b93c"];
-  const tip = `${st.espn ? `${st.espn}: ` : ""}${st.source || "no source"}${_mxOk(st.read_ts) ? `, read ${_mxMt(st.read_ts)}` : ""}${stale ? ` - stale: not re-read for over ${Math.round(_mxStaleS() / 60)} minutes` : ""}. Every figure here assumes he plays.`;
+  const word = st.espn || st.raw;    // the source's own word: ESPN's (NBA) or Sleeper's tag (NFL)
+  const tip = `${word ? `${word}: ` : ""}${st.source || "no source"}${_mxOk(st.read_ts) ? `, read ${_mxMt(st.read_ts)}` : ""}${stale ? ` - stale: not re-read for over ${Math.round(_mxStaleS() / 60)} minutes` : ""}. Every figure here assumes he plays.`;
   return ` <span class="small" title="${_mxEsc(tip)}" style="cursor:help;white-space:nowrap;color:${col};border:1px solid ${col};border-radius:4px;padding:0 4px">${_mxEsc(txt)}${f && stale ? " · stale" : ""}</span>`;
 }
 function _mxKind(k) {
@@ -937,7 +938,7 @@ function _mxStatusBanner(p) {
     : lv === "unknown" ? `His status could not be confirmed: every figure below assumes he plays.${kalshi}`
       : `Every figure below assumes he plays.${kalshi}`;
   const col = lv === "out" || lv === "doubtful" ? "var(--no)" : "#e8b93c";
-  return `<div class="small" style="margin:6px 0;padding:4px 8px;border-left:3px solid ${col}"><b>${_mxEsc((_MX_FLAG[lv] || ["STATUS UNKNOWN"])[0])}</b> · ${_mxEsc(st.espn || "")}${st.espn ? " · " : ""}${_mxEsc(st.source || "no source")}${read}. ${what}</div>`;
+  return `<div class="small" style="margin:6px 0;padding:4px 8px;border-left:3px solid ${col}"><b>${_mxEsc((_MX_FLAG[lv] || ["STATUS UNKNOWN"])[0])}</b> · ${_mxEsc(st.espn || st.raw || "")}${st.espn || st.raw ? " · " : ""}${_mxEsc(st.source || "no source")}${read}. ${what}</div>`;
 }
 function _mxPlayerCard(p, idx, compact, piece) {
   const st = p.status || {};
