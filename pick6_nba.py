@@ -184,6 +184,12 @@ def price(game_date, pick, now, norm):
         return None, "the board has no start time for his game: no pre-game figure"
     if matchups.game_started(g, now):
         return None, "his game has started: Vigil gives a pre-game figure only"
+    import nba_availability as AV
+    av = AV.classify(row.get("status"), now=now)
+    if av["level"] == "out":
+        # an OUT player has no markets on the board: say why, never "no distribution" (2026-12-02)
+        return None, (f"{av['text']}: no figure -- a player who does not play is a void on Pick6 "
+                      "(the board is rebuilt every 15 minutes; check the status if he has been cleared since)")
     piece, _pa = matchups.game("nba", game_date, row.get("game_id"))
     full = [p for p in (piece or {}).get("players") or [] if norm(p.get("name")) == nm]
     if len(full) != 1:
@@ -198,9 +204,13 @@ def price(game_date, pick, now, norm):
     if sf is None:
         return None, why
     proj = mk.get("adjusted_mean")
+    # his status rides the figure's own text: a doubtful or questionable player is priced IF he plays, never
+    # silently as available (a void if he sits); a status not read, or read over an hour ago, says so too
+    flag = av["flag"] or ("STATUS STALE" if av["stale"] else None)
     tag = (f"NBA matchup engine, {game_date}, board {int((age or 0) // 60)} min old, any line"
-           + (f", projected {proj}" if proj is not None else ""))
-    extra = {"model": "nba_matchup", "proj": proj}
+           + (f", projected {proj}" if proj is not None else "")
+           + (f" -- {flag}: {av['text']}; the figure assumes he plays" if flag else ""))
+    extra = {"model": "nba_matchup", "proj": proj, "status": {k: av[k] for k in ("level", "flag", "stale", "text")}}
     if abs(L - round(L)) > 1e-9:
         p_more = sf[int(math.floor(L)) + 1]
         return (p_more if pick["side"] == "More" else 1.0 - p_more), tag, extra
@@ -259,6 +269,7 @@ def _lean_rows(idx, game_date, now):
     """Every lean on the board's games not yet started (one game piece read at a time; nothing kept but the
     rows). (rows, skipped) -- skipped counts markets whose rebuild was refused."""
     import matchups
+    import nba_availability as AV
     P = _params()
     games = {str(g.get("game_id")): g for g in idx.get("games") or []}
     rows, skipped = [], 0
@@ -267,9 +278,10 @@ def _lean_rows(idx, game_date, now):
             continue
         piece, _pa = matchups.game("nba", game_date, gid)
         for p in (piece or {}).get("players") or []:
+            av = AV.classify(p.get("status"), now=now)
             st = p.get("status")
             st = (st.get("value") if isinstance(st, dict) else st) or ""
-            if st == "out":
+            if st == "out" or av["level"] == "out":
                 continue
             mks = {m.get("stat"): m for m in p.get("markets") or []}
             for stat, floor_mean in LEAN_STATS:
@@ -296,7 +308,12 @@ def _lean_rows(idx, game_date, now):
                              "prob": round(100.0 * prob, 1), "proj": round(float(mean), 1),
                              "game": g.get("label") or f"{p.get('team')} v {p.get('opp')}",
                              "game_id": gid, "start_ts": g.get("start_ts"),
-                             "status": st if st not in ("", "active", "unknown") else None, "rec": rec})
+                             "status": st if st not in ("", "active", "unknown") else None, "rec": rec,
+                             # the flag every NBA screen shows (nba_availability): DOUBTFUL, QUESTIONABLE,
+                             # PROBABLE, STATUS UNKNOWN, and stale when the read is over an hour old
+                             "status_flag": av["flag"], "status_stale": av["stale"], "status_text": av["text"],
+                             "status_read_ts": (p.get("status") or {}).get("read_ts")
+                             if isinstance(p.get("status"), dict) else None})
     return rows, skipped
 
 
@@ -323,6 +340,10 @@ def leans(game_date, now):
     games = {str(g.get("game_id")): g for g in idx.get("games") or []}
     started = sum(1 for g in games.values() if matchups.game_started(g, now))
     rows = [r for r in hit[2] if not matchups.game_started(games.get(r["game_id"]) or {"state": "post"}, now)]
+    # a cached row's read can turn stale while it sits in the cache: judged at every read, never at the build
+    import nba_availability as AV
+    rows = [dict(r, status_stale=isinstance(r.get("status_read_ts"), (int, float))
+                 and now - r["status_read_ts"] > AV.STATUS_STALE_S) for r in rows]
     why = None
     if not rows:
         why = ("every game on that board has started" if started and started == len(games)

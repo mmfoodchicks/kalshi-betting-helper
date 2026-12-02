@@ -189,20 +189,49 @@ function _p6qResult(id, s) {
 // "Check" fills the picker with the player and the prop that moved; the owner types DraftKings' line.
 const _P6Q_OPP_SHOW = 12;
 const _P6Q_OPP_STAT = { pts: "pts", reb: "reb", ast: "ast", fg3m: "tpm", targets: "rec", carries: "rush_yd" };
+// A player's status flag (nba_availability.classify via the server: DOUBTFUL, QUESTIONABLE, PROBABLE, STATUS
+// UNKNOWN, and stale over an hour old) -- a figure for him assumes he plays.
+function _p6qFlag(flag, stale, text) {
+  if (!flag && !stale) return "";
+  return ` <span class="p6q-flag" title="${_p6qEsc(text || "")}">${_p6qEsc(flag || "STATUS")}${stale ? " · stale" : ""}</span>`;
+}
+// A projection to one decimal on every NBA screen (the Matchups card prints one; the engine publishes two).
+function _p6qProj(x) { return x == null || !isFinite(Number(x)) ? "-" : Number(x).toFixed(1); }
 function _p6qOppRow(s, r, i) {
   const what = s.sport === "nba"
-    ? (r.boosts || []).map((b) => `+${_p6qEsc(b.delta)} ${_p6qEsc(b.label)}${b.projected != null ? ` (proj ${_p6qEsc(b.projected)})` : ""}`).join(" · ")
+    ? (r.boosts || []).map((b) => `+${_p6qEsc(b.delta)} ${_p6qEsc(b.label)}${b.projected != null ? ` (proj ${_p6qEsc(_p6qProj(b.projected))})` : ""}`).join(" · ")
     : (r.moves || []).map((m) => `${_p6qEsc(m.what)} ${_p6qEsc(m.proj)} projected: ${_p6qEsc(m.proj_share)}% of the team's vs ${_p6qEsc(m.recent_share)}% his last ${_p6qEsc(m.window)} games (+${_p6qEsc(m.jump)})`).join(" · ");
-  const outs = s.sport === "nba"
-    ? (r.teammates_out || []).map((n) => _p6qEsc(n)).join(", ")
-    : (r.out || []).map((o) => `${_p6qEsc(o.name)} <span class="small">(${_p6qEsc(o.why || "")}${o.recent_tgt_share != null ? `, ${_p6qEsc(o.recent_tgt_share)}% of targets` : ""}${o.recent_car_share != null && o.recent_car_share >= 5 ? `, ${_p6qEsc(o.recent_car_share)}% of carries` : ""})</span>`).join(", ");
-  const opp = (r.opp_out || []).length ? `<div class="small p6q-oppout">${_p6qEsc(r.opp)} missing (no measured effect): ${(r.opp_out || []).map((n) => _p6qEsc(n)).join(", ")}</div>` : "";
+  // NBA: which teammates the term COUNTED (in the boost above) and which it did not, with why -- the 2026-12-01
+  // Minnesota row named four out beside a boost one of them made. A board built before it said keeps the plain list.
+  let outs;
+  if (s.sport === "nba" && Array.isArray(r.teammates_counted)) {
+    const nc = (r.teammates_not_counted || []).map((c) => `${_p6qEsc(c.name)} <span class="small">(${_p6qEsc(c.status || "")}: ${_p6qEsc(c.why || "")})</span>`).join("; ");
+    outs = `Out, counted in this boost: ${r.teammates_counted.length ? r.teammates_counted.map((n) => _p6qEsc(n)).join(", ") : "none"}`
+      + (nc ? `</div><div class="small p6q-oppout">Not counted: ${nc}` : "");
+  } else {
+    outs = "Out: " + (s.sport === "nba"
+      ? (r.teammates_out || []).map((n) => _p6qEsc(n)).join(", ")
+      : (r.out || []).map((o) => `${_p6qEsc(o.name)} <span class="small">(${_p6qEsc(o.why || "")}${o.recent_tgt_share != null ? `, ${_p6qEsc(o.recent_tgt_share)}% of targets` : ""}${o.recent_car_share != null && o.recent_car_share >= 5 ? `, ${_p6qEsc(o.recent_car_share)}% of carries` : ""})</span>`).join(", "));
+  }
+  const opp = (r.opp_out || []).length ? `<div class="small p6q-oppout">${_p6qEsc(r.opp)} missing (not modelled): ${(r.opp_out || []).map((n) => _p6qEsc(n)).join(", ")}</div>` : "";
+  // a row from a game piece built at another time than the board's list says so (two builds, two figures)
+  const b = (s.opp || {}).board || {};
+  const other = r.built_ts && b.built_ts && Math.abs(r.built_ts - b.built_ts) > 1
+    ? `<div class="small p6q-oppout">This game's detail was built ${_p6qEsc(_p6qWhen(r.built_ts))}, the list ${_p6qEsc(_p6qWhen(b.built_ts))}.</div>` : "";
+  const st = r.status || {};
   return `<div class="p6q-opprow">
-    <div class="p6q-oppname"><b>${_p6qEsc(r.player)}</b> <span class="small">${_p6qEsc(r.pos || "")} ${_p6qEsc(r.team || "")} v ${_p6qEsc(r.opp || "")}${r.start_ts ? " · " + _p6qEsc(_p6qWhen(r.start_ts)) : ""}</span>
+    <div class="p6q-oppname"><b>${_p6qEsc(r.player)}</b>${_p6qFlag(st.flag, st.stale, st.text)} <span class="small">${_p6qEsc(r.pos || "")} ${_p6qEsc(r.team || "")} v ${_p6qEsc(r.opp || "")}${r.start_ts ? " · " + _p6qEsc(_p6qWhen(r.start_ts)) : ""}</span>
       <button type="button" data-p6qact="oppcheck" data-i="${Number(i)}">Check</button></div>
     <div class="small">${what}</div>
-    <div class="small">Out: ${outs}</div>${opp}
+    <div class="small">${outs}</div>${opp}${other}
   </div>`;
+}
+// The build an NBA list read (the board's build time, its data, the injury report's read): two screens that disagree
+// are two builds, and this line says which one this is.
+function _p6qBoardLine(o) {
+  const b = o.board;
+  if (!b) return "";
+  return `<div class="small p6q-hint">Board built ${_p6qEsc(_p6qWhen(b.built_ts))} · games through ${_p6qEsc(b.data_through || "?")} · injury report read ${b.status_read_ts ? _p6qEsc(_p6qWhen(b.status_read_ts)) : "-"}${b.payload_version && b.payload_version < 2 ? " · built before it named which teammates it counted" : ""}</div>`;
 }
 function _p6qOpp(id, s) {
   const o = s.opp;
@@ -214,7 +243,7 @@ function _p6qOpp(id, s) {
   const all = o.rows || [];
   const rows = all.slice(0, s.oppAll ? all.length : _P6Q_OPP_SHOW).map((r, i) => _p6qOppRow(s, r, i)).join("")
     + (all.length > _P6Q_OPP_SHOW ? `<button type="button" class="p6q-more" data-p6qact="oppall">${s.oppAll ? "Show the top " + _P6Q_OPP_SHOW : "Show all " + all.length}</button>` : "");
-  return head + `<div class="small p6q-hint">${_p6qEsc(o.source || "")}</div>`
+  return head + _p6qBoardLine(o) + `<div class="small p6q-hint">${_p6qEsc(o.source || "")}</div>`
     + (o.caveat ? `<div class="small p6q-caveat">${_p6qEsc(o.caveat)}</div>` : "")
     + (rows || `<div class="small p6q-hint">${_p6qEsc(o.why || "nothing to list")}</div>`);
 }
@@ -238,7 +267,7 @@ function _p6qLeans(id, s) {
     `<option value="${_p6qEsc(k)}"${k === s.leanStat ? " selected" : ""}>${_p6qEsc(_P6Q_LEAN_STAT[k] || k)}</option>`).join("")}</select>`;
   const rows = _p6qLeanRows(s).map((r, i) => `<div class="p6row p6row-nfl p6row-lean" style="cursor:default">
       <span class="p6side ${r.side === "More" ? "more" : "less"}">${_p6qEsc(_P6Q_LAB[r.side] || r.side)} ${_p6qEsc(r.line)}</span>
-      <span class="p6name">${_p6qEsc(r.player)} <span class="p6stat">${_p6qEsc(_P6Q_LEAN_STAT[r.stat] || r.stat)} · ${_p6qEsc(r.team)}${r.status ? " · " + _p6qEsc(r.status) : ""}${r.rec && r.rec.n ? ` · <span class="p6rec">${_p6qEsc(p6qRecText(r.side, r.line, r.rec))}</span>` : ""}</span></span>
+      <span class="p6name">${_p6qEsc(r.player)}${_p6qFlag(r.status_flag, r.status_stale, r.status_text)} <span class="p6stat">${_p6qEsc(_P6Q_LEAN_STAT[r.stat] || r.stat)} · ${_p6qEsc(r.team)}${r.status && !r.status_flag ? " · " + _p6qEsc(r.status) : ""}${r.rec && r.rec.n ? ` · <span class="p6rec">${_p6qEsc(p6qRecText(r.side, r.line, r.rec))}</span>` : ""}</span></span>
       <span class="p6game">${_p6qEsc(r.game)}${r.start_ts ? " · " + _p6qEsc(_p6qWhen(r.start_ts)) : ""}</span>
       <span class="p6prob"><b>${Number(r.prob).toFixed(1)}%</b><span class="p6proj">proj ${_p6qEsc(r.proj)}</span></span>
       <button type="button" data-p6qact="leancheck" data-i="${Number(i)}">Check</button></div>`).join("");
