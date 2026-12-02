@@ -909,7 +909,8 @@ def pick_stamp(pk, waived=(), notes=()):
     import dfs_portfolio
     pf = getattr(pk, "prefs", None)
     left_out = set(pf["drop"]) if pf else set()
-    return {"exclude": sorted(pk.exclude - left_out),   # drop never holds a name he excluded himself "force": sorted(pk.force), "captain": pk.captain,
+    # (drop never holds a name he excluded himself)
+    return {"exclude": sorted(pk.exclude - left_out), "force": sorted(pk.force), "captain": pk.captain,
             "waived": list(waived), "notes": list(notes),
             **dfs_portfolio.stamp(getattr(pk, "rules", None), getattr(pk, "port", None)),
             **({"prefs": dfs_portfolio.prefs_stamp(pf)} if pf else {})}
