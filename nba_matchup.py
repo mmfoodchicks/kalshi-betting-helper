@@ -736,35 +736,105 @@ def _epoch(iso):
         return None
 
 
-def status_of(espn_status):
-    s = (espn_status or "").lower()
-    if s == "out":
+# ESPN's NBA injury listing (each game summary's `injuries`: a status text and type.name, e.g. "Out" /
+# INJURY_STATUS_OUT, "Day-To-Day" / INJURY_STATUS_DAYTODAY) as a LEVEL. Anything that says he will not play is
+# "out": before 2026-12-02 only the literal "Out" was, so a suspension or an out-for-season listing read "unknown",
+# was priced as a player in the lineup and was never counted in his teammates' rung 6 (research counts every box
+# absence, research/reports/nba_matchup.md). Doubtful, questionable, day-to-day and probable stay apart in `level`
+# so every screen can flag them; `value` keeps its three-way meaning for the code that reads it (out /
+# questionable / unknown, plus "active" for a player a READ report does not list).
+STATUS_LEVELS = ("out", "doubtful", "questionable", "probable", "active", "unknown")
+_OUT_TEXT = ("out", "suspension", "suspended", "inactive", "not with team")
+
+
+def status_level(espn_status, type_name=None):
+    """One of STATUS_LEVELS ("active" is never returned here: it means NOT listed on a report that was read)."""
+    s = " ".join((espn_status or "").lower().replace("_", " ").split())
+    t = (type_name or "").upper()
+    if s in _OUT_TEXT or s.startswith("out ") or t.endswith("_OUT") or "SUSPEN" in t:
         return "out"
-    if s in ("day-to-day", "questionable", "doubtful", "probable", "game time decision"):
+    if s == "doubtful" or t.endswith("DOUBTFUL"):
+        return "doubtful"
+    if s in ("questionable", "day-to-day", "day to day", "game time decision", "gtd") \
+            or t.endswith("QUESTIONABLE") or t.endswith("DAYTODAY"):
+        return "questionable"
+    if s == "probable" or t.endswith("PROBABLE"):
+        return "probable"
+    return "unknown"
+
+
+def status_of(espn_status, type_name=None):
+    lv = status_level(espn_status, type_name)
+    if lv == "out":
+        return "out"
+    if lv in ("doubtful", "questionable", "probable"):
         return "questionable"
     return "unknown"
 
 
-def fetch_statuses(game_ids):
-    """{espn player id: {"value", "source", "ts", "espn"}} from each game's
-    pre-game summary (ESPN's injury report). A failed fetch leaves its
-    players 'unknown' (ledgered NBAM-injuries)."""
+def fetch_statuses_read(game_ids, now=None):
+    """(statuses, reads) from each game's pre-game summary (ESPN's injury report).
+    statuses: {espn player id: {"value", "level", "espn", "source", "ts" (ESPN's own date on the listing),
+    "read_ts" (when THIS build read it), "game_id", "team"}}; reads: {game id: {"ok", "read_ts", "listed"}} --
+    which games' reports were actually read. A failed fetch is ledgered NBAM-injuries and its game's players are
+    'unknown' in board(), never 'active' (before 2026-12-02 one failed game read 'not listed' whenever another
+    game's report had answered, so that game's OUT players were priced as active)."""
     import racing
-    out = {}
+    import time as _t
+    out, reads = {}, {}
     for gid in game_ids:
         try:
             d = racing._get_json(f"{_SB}/summary?event={gid}", timeout=20)
         except Exception as e:
             errlog.note("NBAM-injuries", e, path=str(gid))
+            reads[str(gid)] = {"ok": False, "read_ts": None, "listed": 0}
             continue
-        for t in (d or {}).get("injuries") or []:
+        read_ts = _t.time() if now is None else now
+        if not isinstance(d, dict):
+            errlog.note("NBAM-injuries", msg=f"{gid}: the summary was not a JSON object")
+            reads[str(gid)] = {"ok": False, "read_ts": None, "listed": 0}
+            continue
+        n = 0
+        for t in d.get("injuries") or []:
+            team = ((t.get("team") or {}).get("abbreviation") or "").upper() or None
             for i in t.get("injuries") or []:
                 pid = (i.get("athlete") or {}).get("id")
                 if not pid:
                     continue
-                out[int(pid)] = {"value": status_of(i.get("status")), "espn": i.get("status"),
-                                 "source": "ESPN injury report (game summary)", "ts": _epoch(i.get("date"))}
-    return out
+                tn = (i.get("type") or {}).get("name") if isinstance(i.get("type"), dict) else None
+                out[int(pid)] = {"value": status_of(i.get("status"), tn), "level": status_level(i.get("status"), tn),
+                                 "espn": i.get("status"), "source": "ESPN injury report (game summary)",
+                                 "ts": _epoch(i.get("date")), "read_ts": read_ts, "game_id": str(gid), "team": team,
+                                 "name": (i.get("athlete") or {}).get("displayName")}
+                n += 1
+        reads[str(gid)] = {"ok": True, "read_ts": read_ts, "listed": n}
+    return out, reads
+
+
+def fetch_statuses(game_ids):
+    """{espn player id: status} (fetch_statuses_read without the per-game ledger). A failed fetch leaves its
+    players out of the dict (ledgered NBAM-injuries)."""
+    return fetch_statuses_read(game_ids)[0]
+
+
+def rotation_why(book, team, pid, min_e6=15.0, within=3):
+    """Why a player is NOT in Book.rotation(team) -- the regulars rung 6 counts when ruled out -- or None when he
+    is. The same two conditions (minutes, recency) and the same thresholds, in words. `within` is a run of
+    MISSED games: rotation keeps a player whose last game was at most `within` team games ago."""
+    t = book.teams.get(team)
+    p = book.players.get(pid)
+    if t is None or p is None or not p.n_all:
+        return "no game in the book (this season or last): nothing of his to redistribute"
+    if p.team != team:
+        return f"his last game in the book was for {p.team}"
+    gap = t.tg - p.last_tg
+    if gap > within:
+        return (f"has missed {team}'s last {gap} games: his absence is largely already in his teammates' recent "
+                f"minutes and per-minute rates (the term counts absences of {within} games or fewer, as it was fitted)")
+    e6 = p.mx[1] / p.mw[1] if p.mw[1] else 0.0
+    if e6 < min_e6:
+        return f"not a regular ({e6:.0f} minutes on his six-game average; the term counts {min_e6:.0f}+)"
+    return None
 
 
 def _round(x, n=3):
@@ -1112,6 +1182,108 @@ def _day_iso(dn):
     return (datetime.date(2000, 1, 1) + datetime.timedelta(days=int(dn))).isoformat()
 
 
+# The board's provenance contract (2026-12-02; research/reports/nba_projection_audit.md). Two screens showed
+# different points for the same players on 2026-12-01 because they read two different BUILDS of this board and
+# neither said which; every payload now names its build, its data and its assumptions once, at the top level
+# (the index and every game piece carry it, matchups._TOP_KEYS).
+#   1: before 2026-12-02 (no projection_meta / injury_context; status without level / read_ts)
+#   2: projection_meta, injury_context, status level + read_ts, a game whose report was not read is "unknown"
+PAYLOAD_VERSION = 2
+# A status read more than an hour before it is looked at is flagged stale: a served board is normally rebuilt
+# every 15 minutes (matchups.TTL), or within the PC's grace (boardshare.PC_GRACE_S, 30 minutes, +12 of slack), so
+# an hour-old read means the rebuilds stopped -- and the NBA's report moves through the afternoon.
+STATUS_STALE_S = 3600
+
+
+def team_injury_context(book, team, statuses, ctx, P):
+    """What rung 6 (teammates out) assumed for one team on this board, published so a screen can say WHO moved
+    its players' projections. `counted`: listed out AND a regular by Book.rotation -- exactly the players
+    team_context read; `not_counted`: listed out but outside the rotation (rotation_why's reason: a long absence
+    is already in his teammates' recent minutes and rates, and the term was fitted on absences of three games or
+    fewer), or listed doubtful / questionable / probable (only "Out" counts: priced as playing); `mult`: what the
+    term multiplied EVERY teammate's per-minute rate by, per market -- one figure for the whole team (the term is
+    one usage pool, not who absorbs it; minutes do not move: the minutes model that read absences, M6, failed its
+    held-out test)."""
+    who = list(ctx.get("who") or [])
+    whoset = set(who)
+    coefs = P.get("coefs") or {}
+    ship, _mm = _shipped(P)
+    x = tm_out_x(ctx)
+
+    def name_of(pid):
+        p = book.players.get(pid)
+        return (p.name if p is not None and p.name else None) or (statuses.get(pid) or {}).get("name") or str(pid)
+
+    counted = [{"player_id": str(pid), "name": name_of(pid), "status": (statuses.get(pid) or {}).get("espn") or "Out"}
+               for pid in who]
+    not_counted = []
+    for pid, st in statuses.items():
+        if pid in whoset:
+            continue
+        p = book.players.get(pid)
+        st_team = st.get("team") or (p.team if p is not None else None)
+        if st_team != team:
+            continue
+        lv = st.get("level") or ("out" if st.get("value") == "out" else "unknown")
+        if st.get("value") == "out":
+            why = rotation_why(book, team, pid) or "a regular listed out but not read by the term (report this)"
+        else:
+            why = (f"listed {st.get('espn') or lv}: only 'Out' counts as absent, so he is priced as playing and "
+                   "his teammates get nothing for him")
+        not_counted.append({"player_id": str(pid), "name": name_of(pid), "status": st.get("espn") or lv,
+                            "level": lv, "why": why})
+    counted.sort(key=lambda r: r["name"])
+    not_counted.sort(key=lambda r: (r["level"] != "out", r["name"]))
+    return {"counted": counted, "not_counted": not_counted,
+            "x": {STAT_NAME[m]: _sig(x[m]) for m in MARKETS},
+            "mult": {STAT_NAME[m]: _sig(math.exp((coefs.get(m) or {}).get("tm_out", 0.0) * x[m])
+                                        if 6 in ship.get(m, [1]) else 1.0) for m in MARKETS}}
+
+
+_LISTED_KEYS = ("value", "level", "espn", "ts", "read_ts", "game_id", "team", "name")
+
+
+def projection_meta(P, state, built_ts, reads, statuses=None):
+    """The board's build, data and assumptions (PAYLOAD_VERSION 2), once per payload. `listed` is every player
+    ESPN's reports listed for the date's games (a few per team), so a reader projecting a player under the
+    board's minutes floor (nba_projection.for_pool) reads the SAME absences rung 6 read."""
+    ship, mm = _shipped(P)
+    sh = P.get("shipped") or {}
+    W = P.get("rate_W") or {}
+    mt = P.get("market_test") or {}
+    tight = mt.get("tight") or {}
+    return {
+        "model": "nba_matchup", "payload_version": PAYLOAD_VERSION, "fit_id": P.get("fit_id"),
+        "fit_built": P.get("built"), "projection_ts": built_ts,
+        "data_through": state.get("through"), "data_ts": state.get("ts") or state.get("built"),
+        "statuses": {str(g): dict(r) for g, r in (reads or {}).items()},
+        "listed": {str(pid): {k: st.get(k) for k in _LISTED_KEYS if st.get(k) is not None}
+                   for pid, st in (statuses or {}).items() if isinstance(st, dict)},
+        "status_stale_s": STATUS_STALE_S,
+        "status_rule": ("ESPN's injury report in each game's summary, read when this board was built. 'Out' and "
+                        "suspensions count as absent (removed, and read by his teammates' rung 6 when he is a "
+                        "regular); doubtful, questionable, day-to-day and probable are flagged and priced as playing."),
+        "conditional_on_playing": ("every figure assumes he plays: Kalshi settles a player who never enters at the "
+                                   "pre-game price, and DraftKings Pick6 voids him"),
+        "minutes": {"model": mm, "reacts_to_teammates_out": mm == "m6",
+                    "basis": ("his own history only: minutes averages over his last 2 / 6 / 15 games, this and last "
+                              "season's average, his starts, rest; the version that read teammates' missing minutes "
+                              "(M6) failed its held-out test (research/reports/nba_matchup.md)")},
+        "baseline": {"basis": ("per-minute rate = (this season + a x last season + b x a recent average with a "
+                               "10-game half-life) shrunk toward his position's league rate by K minutes, x projected "
+                               "minutes, x the game's pace over his own (rung 1, with home court)"),
+                     "weights": {STAT_NAME[m]: {"a": (W.get(m) or [None])[0], "b": (W.get(m) or [None, None])[1],
+                                                "K": (W.get(m) or [None, None, None])[2]} for m in MARKETS}},
+        "validation": {"basis": "rule frozen first; 2024-25 chose, 2025-26 tested once (research/reports/nba_matchup.md)",
+                       "markets": {STAT_NAME[m]: {"rungs": ship[m], "test_gain": (sh.get(m) or {}).get("test_gain"),
+                                                  "test_z": (sh.get(m) or {}).get("test_z")} for m in MARKETS},
+                       "vs_kalshi": ({"season": mt.get("season"), "n": tight.get("n"), "ll_model": tight.get("ll_p"),
+                                      "ll_kalshi": tight.get("ll_mid"),
+                                      "text": "Kalshi's tight books were the better forecaster (lower log loss)"}
+                                     if tight.get("n") else None)},
+    }
+
+
 def _candidates(book, team, statuses, max_gap=10, min_games=3):
     t = book.teams.get(team)
     out = []
@@ -1176,11 +1348,18 @@ def board(date, games=None, statuses=None, state=None, kalshi_idx=None, with_mar
     if not games:
         out["notes"].append(f"no NBA games found for {date}")
         return out
+    reads = None
     try:
-        statuses = statuses if statuses is not None else fetch_statuses([g["game_id"] for g in games])
+        if statuses is None:
+            statuses, reads = fetch_statuses_read([g["game_id"] for g in games])
     except Exception as e:
         errlog.note("NBAM-injuries", e, path=date)
         statuses = {}
+    if reads is None:
+        # statuses handed in (research, the guards): every game's report counts as read when any listing came
+        # with them -- the old rule, kept: an empty dict is "no report read"
+        reads = {str(g["game_id"]): {"ok": bool(statuses), "read_ts": out["built_ts"] if statuses else None,
+                                     "listed": None, "supplied": True} for g in games}
     if with_market and kalshi_idx is None:
         try:
             import kalshi_nba_props as KP
@@ -1192,6 +1371,8 @@ def board(date, games=None, statuses=None, state=None, kalshi_idx=None, with_mar
     logs = state.get("logs") or {}
     out["games"] = [{"game_id": str(g["game_id"]), "home": g["home"], "away": g["away"], "start_ts": g.get("start_ts")}
                     for g in games]
+    out["injury_context"] = {}
+    out["projection_meta"] = projection_meta(P, state, out["built_ts"], reads, statuses)
     for g in games:
         ek = None
         if kalshi_idx is not None:
@@ -1200,23 +1381,36 @@ def board(date, games=None, statuses=None, state=None, kalshi_idx=None, with_mar
                 ek = KP.event_key(kalshi_idx, g["home"], g["away"])
             except Exception as e:
                 errlog.note("NBAM-kalshi-key", e)
+        rd = reads.get(str(g["game_id"])) or {}
         for side, team, opp in ((0, g["home"], g["away"]), (1, g["away"], g["home"])):
             cands = _candidates(book, team, statuses)
             is_out = (lambda pid: (statuses.get(pid) or {}).get("value") == "out")
             ctx = team_context(book, team, date, is_out, P, book.team(team))
+            out["injury_context"][team] = team_injury_context(book, team, statuses, ctx, P)
             for pid in cands:
                 sn = book.player(pid, date)
                 if sn is None:
                     continue
-                st = statuses.get(pid) or {"value": "active" if statuses else "unknown",
-                                           "source": "ESPN injury report (not listed)" if statuses else "no injury report read",
-                                           "ts": None}
+                if pid in statuses:
+                    st = statuses[pid]
+                elif rd.get("ok"):
+                    st = {"value": "active", "level": "active", "source": "ESPN injury report (not listed)",
+                          "ts": None, "read_ts": rd.get("read_ts")}
+                else:
+                    # this game's report was NOT read: his status is unknown, never "active" (a player ESPN lists
+                    # Out would otherwise be priced as available, and missing from his teammates' rung 6)
+                    st = {"value": "unknown", "level": "unknown", "ts": None, "read_ts": None,
+                          "source": ("ESPN injury report NOT read for this game (the fetch failed; ledgered "
+                                     "NBAM-injuries)") if not rd.get("supplied") else "no injury report read"}
                 name = sn.get("name") or str(pid)
                 if st.get("value") == "out":
+                    counted = pid in set(ctx.get("who") or [])
+                    why = None if counted else rotation_why(book, team, pid)
                     out["players"].append({"player_id": str(pid), "name": name, "team": team, "opp": opp,
                                            "game_id": str(g["game_id"]), "pos": None, "status": st, "role": {},
                                            "opponent_profile": {}, "factors": [], "markets": [], "comparables": [],
-                                           "notes": ["ruled out: counted in his teammates' rung-6 context"]})
+                                           "notes": ["ruled out: counted in his teammates' rung-6 context" if counted
+                                                     else f"ruled out, NOT counted in his teammates' rung 6: {why}"]})
                     continue
                 try:
                     pl = player_payload(pid, name, team, opp, g["game_id"], side == 0, sn, book, P, ctx,
