@@ -1271,6 +1271,27 @@ data-only `sim-history` branch (which never deploys):
   fortnight as the direction test: not independent evidence. Final reversal shows the random walk's "meaningful"
   move beside the validated any-size figures, never a predicted turn. Each paper position has a value graph off
   Kalshi's bids after the fee.
+  **2026-12-02** (three commits; guards `tests/guards_auto_crypto_lean.py` LN / SC, `tests/guards_auto_crypto_rate.py` RL).
+  **The capped lean is REGISTERED** (`research/data/crypto_lean/prereg.json`, `research/crypto_lean_read.py`,
+  `research/reports/crypto_lean.md`): does a lean with 0.03 <= |p - 0.5| < 0.10 beat a coin flip at 1 / 3 / 5 minutes,
+  on `cx_preds` rows whose window opened at or after 2026-12-02 15:00 UTC; 2 SE of the ratio estimator clustered by
+  15-minute window ACROSS coins; 2,000 forecasts in 1,000 windows a horizon; 28 days (35-56 on counts alone); read
+  once, not before 2026-12-30 21:00 UTC, from the record the error-log workflow pulls (`errors/crypto-record-latest.json`,
+  its `lean` block: counts only until the date -- no statement names an outcome column before it). NEVER edit
+  `move_grid`, `move_features`, `direction_now`, `log_pred`, `label_pred`, `lean_sql`, `lean_sums`, `lean_window` or
+  `moves.json` before the read (the signature is pinned and the server stamps the one it ran with). Every bar stays
+  "Direction uncertain" until then. **The scenarios are logged live** on the forecast's own row (eleven columns, no
+  new row: `scen_row` / `log_scen` / `label_scen` / `record_scen`), graded by the research's definition, the record
+  clustered by window; forecasts are graded 285 s after the close (a 5-minute bar ends at +240 s and Coinbase answers
+  a minute in progress). The 60-second look has NEVER logged (the loop wakes at 59 s; both loggers refuse under 60).
+  **Kalshi's budget, measured** (`research/reports/crypto_rate.md`): the IP bucket is 600 tokens refilled 200 a second,
+  a LIST read costs 50 (a single market 10), and Kalshi's edge serves every public GET for 15 s -- so the PC's
+  5-second book poll sees one answer for up to 15 s. Crypto now reads through one door (`_kalshi`): pages one attempt
+  and never a retry, 4 at once and 15 a minute a process, a cooldown after a 429 with the last answer served only
+  while it is still the right market; the recorder its own bucket, two retries 2.5 s and 5 s apart, one batched read
+  for the five 15-minute markets; `CRYPTO-429` once per ten minutes. Replay (`research/crypto_kalshi_rate.py`):
+  recorder 108 -> 34 reads an hour, a fully throttled look 15 -> 3 requests, an open tab 16.2 -> 6.7 reads a minute.
+  `KAL-candles` is `kalshi.price_move`, not crypto.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

@@ -691,6 +691,13 @@
       chip(tag, good) + '</div><div style="display:flex;height:20px;border-radius:5px;overflow:hidden;font-size:0.74rem;' +
       'font-weight:600">' + body + '</div><div class="sub" style="font-size:0.76rem;margin-top:2px">' + note + "</div></div>";
   }
+  // Kalshi's prices on screen are the last read while crypto holds its reads back after a rate-limit answer
+  // (the server's budget is shared with every board): said, so an old quote is never taken for a live one
+  function kalshiNote() {
+    var K = (st.board || {}).kalshi || {};
+    return K.cooldown_s > 0 ? '<div class="sub" style="font-size:0.76rem;color:var(--hold)">Kalshi answered "too many requests": ' +
+      "its prices here are the last read, and the next read is in about " + h(Math.ceil(K.cooldown_s)) + " s.</div>" : "";
+  }
   function hzName(s) { return s < 60 ? "Next " + s + " s" : "Next " + s / 60 + " min"; }
   function outlookHtml(w, r, now) {
     var O = (st.board || {}).outlook || {}, left_s = w.close_ts - now, out = [], leans = 0;
@@ -722,7 +729,7 @@
     if (L && L.not_before_ts) head += '<div class="sub" style="font-size:0.76rem;margin-top:2px">A registered test is running on ' +
       "forecasts logged since " + h(dayFmt(L.start_ts)) + ": does a 53–60% lean beat a coin flip? Read once, not before " +
       h(dayFmt(L.not_before_ts)) + " MT. Until then every direction bar stays uncertain.</div>";
-    return head + out.join("");
+    return kalshiNote() + head + out.join("");
   }
   // up / sideways / down, probabilities only: a scenario's path is not drawn (a bridge from now into each band
   // would read as a forecast path, and no drift was validated to bend it)
@@ -1200,7 +1207,7 @@
     st.polls += 1;
     var coin = st.coin || "BTC";
     var adv = st.mode !== "beginner";
-    var want = [getJSON("/api/crypto/board?coin=" + encodeURIComponent(coin)),
+    var want = [getJSON("/api/crypto/board?coin=" + encodeURIComponent(coin) + "&tab=" + encodeURIComponent(st.tab)),
                 st.rec && st.polls % 4 ? Promise.resolve(st.rec) : getJSON("/api/crypto/record"),
                 st.research ? Promise.resolve(st.research) : getJSON("/api/crypto/research"),
                 getJSON("/api/crypto/paper"),
@@ -1235,7 +1242,7 @@
     }).then(function (res) {
       var c = res && res[0], k = res && res[1];
       if (c && c[1] && c[1].candles) { st.hist = c[1].candles.slice(-MAXPTS); st.histKey = c[0]; }
-      st.contract = k && !k.error ? k : null;
+      st.contract = k && !k.error ? k : (k && k.paced ? st.contract : null);   // a held-back read keeps what is shown
       drawPrice(); drawContract(); momentum();
     }).catch(function (err) {
       st.loadErr = String(err && err.message);

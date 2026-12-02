@@ -55,8 +55,10 @@ import os
 import re
 import sqlite3
 import statistics
+import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 from collections import deque
 from datetime import datetime, timedelta, timezone
@@ -118,11 +120,216 @@ def _get(url, timeout=6):
         return json.loads(r.read().decode("utf-8"))
 
 
+# ---- Kalshi reads: one door, on crypto's own budget (2026-12-02) ----------------------------------------------
+# The server's Kalshi budget is shared with every board, and it is counted per IP. Read off Kalshi's own answers
+# on 2026-12-02 (unauthenticated; the 429's x-ratelimit-* headers) and its documentation
+# (docs.kalshi.com/getting_started/rate_limits: token buckets per IP, "most requests cost 10 tokens", public reads
+# charge the IP's budget first, 429s carry no cooldown penalty, back off):
+#   - the IP's bucket holds 600 tokens and refills 200 a second (x-ratelimit-limit 600; x-ratelimit-reset is the
+#     time to FULL: remaining 323 -> 1.385 s, 538 -> 0.31 s);
+#   - every LIST read this module makes -- /markets with any filter, /events, candlesticks -- costs 50 tokens
+#     (x-ratelimit-cost: 50), a single market 10. So the whole app has 4 list reads a second, 12 in a burst;
+#   - every public GET is served from Kalshi's edge for 15 s (cache-control: public, max-age=15; "Hit from
+#     cloudfront" with an age): the same URL inside 15 s is the same answer whoever asks, and asking sooner buys
+#     nothing. A URL that changes every call (a timestamp in it) never hits the edge.
+# What ran before, counted from the code (research/crypto_kalshi_rate.py replays both): the recorder made 105 reads
+# an hour in bursts of 5 to 10 a look, each retried twice within ~2 s on a 429 by the boards' getter (up to 30
+# requests, 1,500 tokens, at the moment the bucket was empty); an open tab made ~19 reads a minute, 4 or 5 of them
+# in the same second of every refresh (250 of the bucket's 600 tokens), from three workers with three caches.
+# The ledger's CRYPTO-log / CRYPTO-grade / CRYPTO-prev15 429s were those. Now:
+#   - PAGES take one attempt, never a retry, from a bucket of KX_PAGE_BURST reads refilled one every
+#     KX_PAGE_EVERY_S (per process); a 429 starts a cooldown (KX_COOL_S, doubling to KX_COOL_MAX_S) in which no
+#     page read is sent. A read that is not sent serves the last answer it holds IF that answer is still the
+#     right market (never last hour's ladder), else raises Paced -- the board shows that part as unavailable;
+#   - the RECORDER has its own bucket (a page can never spend a look's reads) and retries a 429 twice, SPACED
+#     (KX_REC_RETRY_S: the bucket refills from empty in 3 s), never at once; a read refused through both retries
+#     ends that look's Kalshi reads (KX_REC_BREAK_S) -- the old loop went on to ask for every other coin;
+#   - throttling is ledgered as itself, CRYPTO-429, once per KX_NOTE_S with its counts -- not as its symptoms.
+KX_CDN_S = 15
+KX_PAGE_BURST, KX_PAGE_EVERY_S = 4, 4.0          # at most 15 page reads a minute a process, 4 at once
+KX_REC_BURST, KX_REC_EVERY_S = 8, 5.0            # a look needs at most 6 (one m15 batch, five hourly ladders)
+KX_REC_WAIT_S = 20.0                             # the recorder may wait this long for a token; a page never waits
+KX_REC_RETRY_S = (2.5, 5.0)
+KX_REC_BREAK_S = 30.0                            # a read refused through both retries ends the look's Kalshi reads
+KX_COOL_S, KX_COOL_MAX_S = 15.0, 240.0
+KX_NOTE_S = 600.0
+_kx = {"calls": 0, "r429": 0, "paced": 0, "stale": 0, "until": 0.0, "step": 0.0, "noted": 0.0, "n0": 0, "r0": 0,
+       "rec_until": 0.0}
+_kx_lock = threading.Lock()
+_lane = threading.local()
+
+
+class Paced(Exception):
+    """A Kalshi read crypto chose not to send (its budget, or a cooldown after a 429). Not an error: counted in
+    kalshi_status(), never ledgered."""
+
+
+class _Bucket:
+    def __init__(self, burst, every):
+        self.burst, self.every, self.n, self.t = float(burst), float(every), float(burst), time.time()
+
+    def take(self, wait=0.0):
+        with _kx_lock:
+            now = time.time()
+            self.n = min(self.burst, self.n + max(0.0, now - self.t) / self.every)
+            self.t = now
+            if self.n >= 1.0:
+                self.n -= 1.0
+                return True
+            need = (1.0 - self.n) * self.every
+            if need > wait:
+                return False
+            self.n -= 1.0                        # owed: the sleep below pays it
+        time.sleep(need)
+        return True
+
+
+_buckets = {"page": _Bucket(KX_PAGE_BURST, KX_PAGE_EVERY_S), "rec": _Bucket(KX_REC_BURST, KX_REC_EVERY_S)}
+
+
+def _in_lane(name):
+    """Runs a function in a lane of the door: "rec" (the recorder: its own bucket, spaced retries) or "act" (the
+    owner's own click -- a paper buy or sell reads ONE market, 10 tokens: one attempt, never held back)."""
+    def deco(fn):
+        def run(*a, **k):
+            prev = getattr(_lane, "v", "page")
+            _lane.v = name
+            try:
+                return fn(*a, **k)
+            finally:
+                _lane.v = prev
+        run.__name__, run.__doc__, run.__wrapped__ = fn.__name__, fn.__doc__, fn
+        return run
+    return deco
+
+
+_recorder = _in_lane("rec")
+
+
+def _note(code, e, **kw):
+    """The ledger, except for a read crypto chose not to send (counted, not an error)."""
+    if not isinstance(e, Paced):
+        errlog.note(code, e, **kw)
+
+
+def _kx_429(lane, now):
+    _kx["r429"] += 1
+    _kx["step"] = min(KX_COOL_MAX_S, max(KX_COOL_S, _kx["step"] * 2))
+    _kx["until"] = now + _kx["step"]
+    if now - _kx["noted"] >= KX_NOTE_S:
+        errlog.note("CRYPTO-429", msg=f"Kalshi answered 429 to {_kx['r429'] - _kx['r0']} of {_kx['calls'] - _kx['n0']} "
+                                      f"crypto reads since the last note; page reads paused {_kx['step']:.0f} s", path=lane)
+        _kx.update(noted=now, n0=_kx["calls"], r0=_kx["r429"])
+
+
 def _kalshi(path):
-    """Kalshi's public trade API through the app's throttled getter (429 and
-    5xx backoff, Retry-After honoured): read-only, no key."""
+    """Kalshi's public trade API: GET only, no key, on crypto's own budget (above)."""
     import kalshi
-    return kalshi._get_json(kalshi.BASE + path, timeout=10)
+    lane = getattr(_lane, "v", "page")
+    now = time.time()
+    if lane != "act" and now < _kx["until" if lane == "page" else "rec_until"]:
+        _kx["paced"] += 1
+        raise Paced("cooling down after a 429")
+    if lane != "act" and not _buckets[lane].take(KX_REC_WAIT_S if lane == "rec" else 0.0):
+        _kx["paced"] += 1
+        raise Paced("crypto's Kalshi budget is spent for the moment")
+    waits = KX_REC_RETRY_S if lane == "rec" else ()
+    for k in range(len(waits) + 1):
+        _kx["calls"] += 1
+        try:
+            d = _get(kalshi.BASE + path, timeout=10)
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            _kx_429(lane, time.time())
+            if lane != "rec":
+                raise Paced("Kalshi answered 429") from None
+            if k == len(waits):
+                _kx["rec_until"] = time.time() + KX_REC_BREAK_S
+                raise
+            time.sleep(waits[k])
+            continue
+        if _kx["step"] and time.time() >= _kx["until"]:
+            _kx["step"] = _kx["step"] / 2 if _kx["step"] > KX_COOL_S else 0.0
+        return d
+
+
+def kalshi_status():
+    """What the door did in this process (the board prints it when a read was held back)."""
+    now = time.time()
+    return {"calls": _kx["calls"], "r429": _kx["r429"], "paced": _kx["paced"], "stale": _kx["stale"],
+            "cooldown_s": round(max(0.0, _kx["until"] - now), 1)}
+
+
+def _shared_dir():
+    """Where the workers share Kalshi answers kept longer than the edge's 15 s (three gunicorn workers held three
+    caches: a 60-second ladder was fetched by whichever worker had not seen it). A fixed handful of small files
+    (coin x kind), rewritten in place; off in a hermetic test process unless a directory is named."""
+    d = os.environ.get("CRYPTO_CACHE_DIR")
+    if d is None and not os.environ.get("VIGIL_NO_BG"):
+        d = os.path.join(tempfile.gettempdir(), "vigil-cx-cache")
+    return d or None
+
+
+def _shared_read(key):
+    d = _shared_dir()
+    if not d:
+        return None
+    try:
+        with open(os.path.join(d, "-".join(str(k) for k in key) + ".json"), encoding="utf-8") as fh:
+            got = json.load(fh)
+        return (float(got["ts"]), got["v"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None                               # absent or half-written: a miss, by design
+
+
+def _shared_write(key, ts, val):
+    d = _shared_dir()
+    if not d:
+        return
+    try:
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, "-".join(str(k) for k in key) + ".json")
+        tmp = f"{path}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump({"ts": ts, "v": val}, fh)
+        os.replace(tmp, path)
+    except (OSError, TypeError, ValueError) as e:
+        errlog.note("CRYPTO-shared", e, path=str(key))
+
+
+def _kcached(key, ttl, fn, fresh=False, ok=None, shared=False):
+    """The cache in front of a Kalshi read. Keys are bounded (coin x kind). `ok(value)` says whether a held answer
+    is still the right market; one that is not is never served. An answer the right market's but past its TTL is
+    served only when the read was not sent (Paced), counted as stale. A value that fails `ok` straight from a
+    fetch (Kalshi has not listed or settled it yet) is handed back once and asked for again by the next board.
+    `fresh` (the recorder at a look) always asks."""
+    now = time.time()
+    good = (lambda v: True) if ok is None else ok
+    with _cache_lock:
+        hit = _cache.get(key)
+    if shared and not fresh:
+        sh = _shared_read(key)
+        if sh and (not hit or sh[0] > hit[0]):
+            hit = sh
+            with _cache_lock:
+                _cache[key] = hit
+    if hit and not fresh:
+        age = now - hit[0]
+        if age < ttl and good(hit[1]):
+            return hit[1]
+    try:
+        val = fn()
+    except Paced:
+        if fresh or not hit or not good(hit[1]):
+            raise
+        _kx["stale"] += 1
+        return hit[1]
+    with _cache_lock:
+        _cache[key] = (time.time(), val)
+    if shared:
+        _shared_write(key, time.time(), val)
+    return val
 
 
 def _cached(key, ttl, fn, fresh=False):
@@ -472,15 +679,50 @@ def _quote(m, coin):
             "volume": _f(m.get("volume_fp"))}
 
 
-def m15_market(coin, fresh=False):
-    """The open fifteen-minute market for `coin` (one at a time)."""
+def m15_batch(now=None, fresh=False):
+    """The five coins' open fifteen-minute markets in ONE read (`tickers=`, the tickers built from the next
+    quarter-hour as the book recorder builds them): {"close": ts, "rows": {coin: quote}}. One URL for every coin,
+    every worker and the recorder, so Kalshi's edge serves it to all of them for its 15 s. A coin whose ticker
+    the answer does not carry is simply absent (m15_market reads its series instead)."""
+    close = next_close(now or time.time(), 900)
+    tickers = {m15_ticker(COINS[c]["m15"], close): c for c in COINS}
+
+    def fetch():
+        ms = (_kalshi("/markets?tickers=" + ",".join(tickers)) or {}).get("markets") or []
+        rows = {}
+        for m in ms:
+            coin = tickers.get(m.get("ticker"))
+            if coin and m.get("close_time") and m.get("rules_primary"):
+                rows[coin] = _quote(m, coin)
+        return {"close": close, "rows": rows}
+    return _kcached(("m15all",), KX_CDN_S, fetch, fresh=fresh, ok=lambda v: v.get("close") == close)
+
+
+def m15_series(coin, fresh=False):
+    """The open fifteen-minute market read by its series (the fallback when the batch does not carry it)."""
     series = COINS[coin]["m15"]
 
     def fetch():
         ms = (_kalshi(f"/markets?series_ticker={series}&status=open&limit=5") or {}).get("markets") or []
         ms = [m for m in ms if m.get("close_time")]
         return _quote(min(ms, key=lambda m: m["close_time"]), coin) if ms else None
-    return _cached(("m15", coin), 5, fetch, fresh=fresh)
+    return _kcached(("m15", coin), KX_CDN_S, fetch, fresh=fresh,
+                    ok=lambda v: v is None or (v.get("close_ts") or 0) > time.time())
+
+
+def m15_market(coin, fresh=False, batch=None):
+    """The open fifteen-minute market for `coin`: from the batched read (`batch`, or one fetched here), else its
+    series. Every time and strike is still Kalshi's own (the market's fields and rules text)."""
+    if batch is None:
+        try:
+            batch = m15_batch(fresh=fresh)
+        except Paced:
+            raise
+        except Exception as e:
+            errlog.note("CRYPTO-m15-batch", e)
+            batch = {}
+    q = (batch.get("rows") or {}).get(coin)
+    return q if q else m15_series(coin, fresh=fresh)
 
 
 _ET = None
@@ -502,8 +744,9 @@ def hourly_event_ticker(series, close_utc):
     return f"{series}-{et:%y}{et.strftime('%b').upper()}{et:%d}{et:%H}"
 
 
-def hourly_markets(coin, now=None, fresh=False):
-    """The next hour's above/below ladder for `coin`, compact."""
+def hourly_markets(coin, now=None, fresh=False, ttl=KX_CDN_S):
+    """The next hour's above/below ladder for `coin`, compact. `ttl`: 15 s while the Hourly tab is the one shown
+    (the edge's own cache time), a minute otherwise -- a 188-strike ladder is a 50-token read and ~360 KB."""
     series = COINS[coin]["hourly"]
     now = now or time.time()
     close = datetime.fromtimestamp(now, timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
@@ -517,8 +760,7 @@ def hourly_markets(coin, now=None, fresh=False):
                 "markets": sorted(rows, key=lambda r: r["rule"]["strike"])}
     # keyed on the coin alone (an event-keyed cache would gain a key an hour,
     # forever); a cached ladder for an hour already gone is fetched again
-    val = _cached(("hourly", coin), 15, fetch, fresh=fresh)
-    return val if val.get("event") == ev else _cached(("hourly", coin), 15, fetch, fresh=True)
+    return _kcached(("hourly", coin), ttl, fetch, fresh=fresh, ok=lambda v: v.get("event") == ev, shared=True)
 
 
 def _edges(ticker, p, q):
@@ -989,8 +1231,10 @@ def _survive(d, delta, sig, tau, terms=4000):
 # rules text), never a clock rule: the markets differ by coin and Kalshi can move them. Daily is the event that
 # closes at 5 PM Eastern (event tickers <series>-YYMONDD17, read 2026-11-28 for all five coins); a coin with
 # none open within 26 hours has no Daily tab. The previous window keeps ITS OWN strike.
-def _settled_m15(coin):
-    """The last settled 15-minute market: its window, its own strike and its official settlement average."""
+def _settled_m15(coin, open_ts=None):
+    """The last settled 15-minute market: its window, its own strike and its official settlement average. It
+    changes once a quarter-hour, so it is kept five minutes and asked again only when it is not the window that
+    closed where the open one began (`open_ts`)."""
     series = COINS[coin]["m15"]
 
     def fetch():
@@ -1002,7 +1246,8 @@ def _settled_m15(coin):
         return {"ticker": m.get("ticker"), "open_ts": _ts(m.get("open_time")), "close_ts": _ts(m.get("close_time")),
                 "strike": r["strike"] if r else None, "settle": _f(m.get("expiration_value")),
                 "result": str(m.get("result") or "").lower() or None}
-    return _cached(("settled15", coin), 60, fetch)
+    return _kcached(("settled15", coin), 300, fetch, shared=True,
+                    ok=lambda v: open_ts is None or bool(v and v.get("close_ts") and abs(v["close_ts"] - open_ts) < 1))
 
 
 def _event_settle(event):
@@ -1023,8 +1268,9 @@ def _prev_hour(coin, close_ts):
         own = min(strikes, key=lambda k: abs(k - settle)) if settle and strikes else None
         return {"event": ev, "open_ts": prev_close - 3600, "close_ts": prev_close, "settle": settle, "strike": own,
                 "strike_basis": "the strike nearest its settlement value (an hourly event lists many strikes)"}
-    val = _cached(("prevhour", coin), 120, fetch)
-    return val if val.get("event") == ev else _cached(("prevhour", coin), 120, fetch, fresh=True)
+    # a settled hour never changes: kept the hour, asked again only for a new hour or while unsettled
+    return _kcached(("prevhour", coin), 3600, fetch, shared=True,
+                    ok=lambda v: v.get("event") == ev and v.get("settle") is not None)
 
 
 def daily_event(coin, now=None):
@@ -1040,16 +1286,21 @@ def daily_event(coin, now=None):
             if t and datetime.fromtimestamp(t, timezone.utc).astimezone(_et()).hour == 17:
                 out.append((t, e.get("event_ticker")))
         return sorted(out)
-    for t, ev in _cached(("dailyev", coin), 300, fetch):
+    for t, ev in _kcached(("dailyev", coin), 900, fetch, shared=True):
         if now < t <= now + 26 * 3600:
             return ev, t
     return None
 
 
-def _ladder_window(coin, ev, level, sigma, now, kind):
-    ms = (_kalshi(f"/markets?event_ticker={ev}&limit=400") or {}).get("markets") or []
-    rows = [_quote(m, coin) for m in ms]
-    rows = [r for r in rows if r["rule"] and r["rule"]["op"] == ">"]
+def _ladder_window(coin, ev, level, sigma, now, kind, ttl=30):
+    def fetch():
+        ms = (_kalshi(f"/markets?event_ticker={ev}&limit=400") or {}).get("markets") or []
+        rows = [_quote(m, coin) for m in ms]
+        return {"event": ev, "rows": [r for r in rows if r["rule"] and r["rule"]["op"] == ">"]}
+    # the QUOTES are what is kept (shared by the workers); the pricing below is redone on every board. An empty
+    # ladder fails `ok`, so it is asked again (after the edge's 15 s), never kept as "no daily market"
+    rows = _kcached(("dailywin", coin), ttl, fetch, shared=True,
+                    ok=lambda v: v.get("event") == ev and bool(v.get("rows")))["rows"]
     if not rows or not level:
         return None
     tgt = min(rows, key=lambda r: abs(r["rule"]["strike"] - level))
@@ -1059,7 +1310,7 @@ def _ladder_window(coin, ev, level, sigma, now, kind):
             "target_basis": "the listed strike nearest the level now (the event lists %d)" % len(rows)}
 
 
-def windows(coin, out, level, sigma, now):
+def windows(coin, out, level, sigma, now, tab=None):
     """The three tabs' windows for the board: times and targets from Kalshi's metadata."""
     w = {}
     m = out.get("m15")
@@ -1067,9 +1318,9 @@ def windows(coin, out, level, sigma, now):
         w["m15"] = {"kind": "m15", "ticker": m["ticker"], "open_ts": m.get("open_ts") or (m["close_ts"] - 900),
                     "close_ts": m["close_ts"], "target": m}
         try:
-            w["m15"]["previous"] = _settled_m15(coin)
+            w["m15"]["previous"] = _settled_m15(coin, w["m15"]["open_ts"])
         except Exception as e:
-            errlog.note("CRYPTO-prev15", e, path=coin)
+            _note("CRYPTO-prev15", e, path=coin)
     h = out.get("hourly")
     if h and h.get("markets") and level:
         tgt = min(h["markets"], key=lambda r: abs(r["rule"]["strike"] - level))
@@ -1079,7 +1330,7 @@ def windows(coin, out, level, sigma, now):
         try:
             w["hourly"]["previous"] = _prev_hour(coin, h["close_ts"])
         except Exception as e:
-            errlog.note("CRYPTO-prevhour", e, path=coin)
+            _note("CRYPTO-prevhour", e, path=coin)
     try:
         d = daily_event(coin, now)
         # the event's name travels apart from its window, so the page can tell "Kalshi lists no daily market" from
@@ -1087,20 +1338,18 @@ def windows(coin, out, level, sigma, now):
         w["daily_event"] = d[0] if d else None
         w["daily"] = None
         if d:
-            val = _cached(("dailywin", coin), 30, lambda: _ladder_window(coin, d[0], level, sigma, now, "daily"))
-            if not val or val["event"] != d[0]:
-                val = _cached(("dailywin", coin), 30, lambda: _ladder_window(coin, d[0], level, sigma, now, "daily"),
-                              fresh=True)
-            w["daily"] = val
+            w["daily"] = _ladder_window(coin, d[0], level, sigma, now, "daily",
+                                        ttl=KX_CDN_S if tab == "daily" else 30 if tab is None else 60)
     except Exception as e:
-        errlog.note("CRYPTO-daily", e, path=coin)
+        _note("CRYPTO-daily", e, path=coin)
         w["daily"] = None
     return w
 
 
-def board(coin):
+def board(coin, tab=None):
     """Everything the tab shows for one coin, one call. Light: a few cached
-    HTTP GETs and closed-form arithmetic (no simulation)."""
+    HTTP GETs and closed-form arithmetic (no simulation). `tab` is the market tab on screen: its ladder is read
+    at the edge's 15 s, the other tabs' once a minute."""
     coin = coin.upper()
     if coin not in COINS:
         raise ValueError(f"unknown coin {coin}")
@@ -1134,10 +1383,10 @@ def board(coin):
         out["final"] = final_reversal(out["m15"], out.get("direction"))      # the research's own sigma
         out["outlook"] = outlook(out.get("direction"), out["m15"])
     except Exception as e:
-        errlog.note("CRYPTO-m15", e, path=coin)
+        _note("CRYPTO-m15", e, path=coin)
         out["m15"] = None
     try:
-        h = hourly_markets(coin, now)
+        h = hourly_markets(coin, now, ttl=KX_CDN_S if tab in (None, "hourly") else 60)
         if h and level:
             near = sorted(h["markets"], key=lambda r: abs(r["rule"]["strike"] - level))[:9]
             out["hourly"] = {"event": h["event"], "close_ts": h["close_ts"], "unpriced": h["unpriced"],
@@ -1146,13 +1395,14 @@ def board(coin):
         else:
             out["hourly"] = None
     except Exception as e:
-        errlog.note("CRYPTO-hourly", e, path=coin)
+        _note("CRYPTO-hourly", e, path=coin)
         out["hourly"] = None
     try:
-        out["windows"] = windows(coin, out, level, sigma, now)
+        out["windows"] = windows(coin, out, level, sigma, now, tab)
     except Exception as e:
-        errlog.note("CRYPTO-windows", e, path=coin)
+        _note("CRYPTO-windows", e, path=coin)
         out["windows"] = {}
+    out["kalshi"] = kalshi_status()
     return out
 
 
@@ -1248,16 +1498,28 @@ def due_look(tau, looks, slack=45):
     return None
 
 
+@_recorder
 def log_tick(now=None):
     """One look: every coin's open fifteen-minute market and its hourly strikes
     nearest the level, logged at their looks. Everything is fetched fresh at
-    this moment (never a cached quote from before it)."""
+    this moment (never a cached quote from before it). The five fifteen-minute markets are ONE read
+    (m15_batch), made only when a fifteen-minute look is due by the clock: the hourly looks at :30 and :45
+    used to read all five for nothing (ten reads an hour)."""
     now = now or time.time()
     n = 0
+    batch = None
+    if due_look(next_close(now, 900) - now, CHECKPOINTS["m15"]):
+        try:
+            batch = m15_batch(now, fresh=True)
+        except Exception as e:
+            # the batch was refused after its spaced retries: this look's fifteen-minute rows are lost, and the
+            # five series are NOT read one by one into the same throttle (that was the old burst)
+            errlog.note("CRYPTO-log", e, path="m15-batch")
+            batch = None
     for coin in COINS:
         try:
             rows = []
-            q = m15_market(coin, fresh=True)
+            q = m15_market(coin, fresh=True, batch=batch) if batch is not None else None
             cp15 = due_look(q["close_ts"] - now, CHECKPOINTS["m15"]) if q and q.get("close_ts") else None
             close_h = (math.floor(now / 3600.0) + 1) * 3600.0
             cph = due_look(close_h - now, CHECKPOINTS["hourly"])
@@ -1296,6 +1558,7 @@ def log_tick(now=None):
     return n
 
 
+@_recorder
 def grade_tick(now=None, max_markets=200, batch=20):
     """Grade rows whose market has closed, off Kalshi's own result and its
     official settlement value: one batched read (`tickers=`, twenty a call --
@@ -1619,6 +1882,7 @@ def _series_ok(ticker, coin):
     return bool(ticker) and any(str(ticker).startswith(s + "-") for s in (c.get("m15"), c.get("hourly")) if s)
 
 
+@_in_lane("act")
 def _market_now(ticker, coin):
     """One market, read fresh, priced by the model at this moment."""
     m = (_kalshi(f"/markets/{ticker}") or {}).get("market") or {}
@@ -1752,7 +2016,7 @@ def paper_positions():
                 px = proxy(coin)
                 rows[m.get("ticker")] = price_row(_quote(m, coin), px.get("price"), realised_vol(coin), now)
         except Exception as e:
-            errlog.note("CRYPTO-paper-quote", e)
+            _note("CRYPTO-paper-quote", e)
     out = []
     live = {o[1] for o in opens}
     for k in [k for k in _POSHIST if k not in live]:
@@ -1763,7 +2027,7 @@ def paper_positions():
         try:
             vh = position_value(tk, side, qty, ets, ec, ef, ev)
         except Exception as e:
-            errlog.note("CRYPTO-posvalue", e, path=tk)
+            _note("CRYPTO-posvalue", e, path=tk)
             vh = None
         out.append({"id": pid, "ticker": tk, "coin": coin, "side": side, "qty": qty, "close_ts": close_ts,
                     "entry_ts": ets, "entry_c": ec, "entry_fee_c": ef, "p_entry": pe, "held_s": round(now - ets),
@@ -1788,8 +2052,8 @@ def position_value(ticker, side, qty, entry_ts, entry_c, entry_fee_c, ev=None):
     now = int(time.time())
 
     def fetch():
-        d = _kalshi(f"/series/{series}/markets/{ticker}/candlesticks?start_ts={int(entry_ts) - 60}&end_ts={now}"
-                    "&period_interval=1") or {}
+        d = _kalshi(f"/series/{series}/markets/{ticker}/candlesticks?start_ts={int(entry_ts) - 60}"
+                    f"&end_ts={now // 60 * 60 + 60}&period_interval=1") or {}
         return [(k.get("end_period_ts"), _cents((k.get("yes_bid") or {}).get("close_dollars")),
                  _cents((k.get("yes_ask") or {}).get("close_dollars"))) for k in (d.get("candlesticks") or [])[-1440:]]
     hit = _POSHIST.get(ticker)
@@ -1817,6 +2081,7 @@ def position_value(ticker, side, qty, entry_ts, entry_c, entry_fee_c, ev=None):
                      "fills seconds later at whatever the book then shows"}
 
 
+@_recorder
 def settle_paper(now=None):
     """Open positions past their close settle at Kalshi's result (no fee); the table is held to
     MAX_PAPER_ROWS by dropping the oldest closed or settled rows."""
@@ -1849,16 +2114,17 @@ def contract_history(coin, ticker):
     series = ticker.split("-")[0]
 
     def fetch():
-        now = int(time.time())
-        d = _kalshi(f"/series/{series}/markets/{ticker}/candlesticks?start_ts={now - 3600}&end_ts={now}"
+        # the minute, not the second: one-minute candles, and a URL with the second in it is a new URL every
+        # call -- Kalshi's edge never served it, so each cost its 50 tokens
+        now = int(time.time()) // 60 * 60
+        d = _kalshi(f"/series/{series}/markets/{ticker}/candlesticks?start_ts={now - 3600}&end_ts={now + 60}"
                     "&period_interval=1") or {}
         out = []
         for k in (d.get("candlesticks") or [])[-60:]:
             out.append([k.get("end_period_ts"), _cents((k.get("yes_bid") or {}).get("close_dollars")),
                         _cents((k.get("yes_ask") or {}).get("close_dollars")), _f(k.get("volume_fp"))])
         return {"ticker": ticker, "candles": out}
-    val = _cached(("contract", coin), 20, fetch)
-    return val if val.get("ticker") == ticker else _cached(("contract", coin), 20, fetch, fresh=True)
+    return _kcached(("contract", coin), 30, fetch, ok=lambda v: v.get("ticker") == ticker, shared=True)
 
 
 # The record a page reads is computed by the BACKGROUND OWNER after each

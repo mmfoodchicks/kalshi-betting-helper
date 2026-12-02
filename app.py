@@ -3398,7 +3398,8 @@ def api_crypto_board():
     if coin not in crypto_terminal.COINS:
         return jsonify({"error": "unknown coin"}), 400
     try:
-        return jsonify(crypto_terminal.board(coin))
+        tab = request.args.get("tab")
+        return jsonify(crypto_terminal.board(coin, tab if tab in ("m15", "hourly", "daily") else None))
     except Exception as e:
         errlog.note("CRYPTO-board", e, path=coin)
         return jsonify({"error": f"crypto board failed: {type(e).__name__}"}), 502
@@ -3470,6 +3471,10 @@ def api_crypto_contract():
         return jsonify({"error": "bad params"}), 400
     try:
         return jsonify(crypto_terminal.contract_history(coin, ticker))
+    except crypto_terminal.Paced:
+        # a read crypto chose not to send (its Kalshi budget, or a cooldown after a 429): not an error, and the
+        # page keeps the history it has
+        return jsonify({"error": "Kalshi reads are paused for a moment", "paced": True})
     except Exception as e:
         errlog.note("CRYPTO-contract", e, path=ticker[:40])
         return jsonify({"error": f"contract history failed: {type(e).__name__}"}), 502
@@ -3494,6 +3499,8 @@ def api_crypto_paper_open():
                                                   qty=d.get("qty"), dollars=d.get("dollars")))
     except (ValueError, TypeError) as e:
         return jsonify({"error": str(e)}), 400
+    except crypto_terminal.Paced:
+        return jsonify({"error": "Kalshi answered \"too many requests\"; try again in a few seconds"}), 503
     except Exception as e:
         errlog.note("CRYPTO-paper-open", e)
         return jsonify({"error": f"paper open failed: {type(e).__name__}"}), 502
@@ -3530,6 +3537,8 @@ def api_crypto_paper_close():
         return jsonify(crypto_terminal.paper_close(int(d.get("id"))))
     except (ValueError, TypeError) as e:
         return jsonify({"error": str(e)}), 400
+    except crypto_terminal.Paced:
+        return jsonify({"error": "Kalshi answered \"too many requests\"; try again in a few seconds"}), 503
     except Exception as e:
         errlog.note("CRYPTO-paper-close", e)
         return jsonify({"error": f"paper close failed: {type(e).__name__}"}), 502
