@@ -569,6 +569,16 @@ def run(ck):
        and SN.committable({"entries": 999})[0] is False and SN.committable({"entries": 1000})[0] is True,
        f"{rc_small} {wrote_small} {rc_dry} {rc_big} {wrote_big} {refused_pg} {pg_written}")
 
+    # ==== NF10: no workflow publishes the NBA fields (sim-history is public; the small-field rule lives in the away
+    # script only -- the review of acc4737, N4) ======================================================================
+    wf_dir = os.path.join(_ROOT, ".github", "workflows")
+    named = [f for f in sorted(os.listdir(wf_dir)) if f.endswith((".yml", ".yaml"))
+             and "/api/nba/fields" in open(os.path.join(wf_dir, f)).read()]
+    ck("NF10 no workflow pulls /api/nba/fields to the public data branch: the PC's deep store keeps every field size, "
+       "and only the away script refuses a field under COMMIT_MIN_ENTRIES -- a workflow that published the route "
+       "would put small contests (lineups tied to the owner by elimination) in public; filter through "
+       "dk_standings_nba.committable first", not named, str(named))
+
 if __name__ == "__main__":
     PASS, FAIL = [], []
 

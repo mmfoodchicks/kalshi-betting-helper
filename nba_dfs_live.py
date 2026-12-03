@@ -690,7 +690,10 @@ def overlay(slate, joined, now=None, live=None, overrides=None, caps_applied=Fal
     for p in slate["players"]:
         pid = p["pid"]
         e = _game_entry(live, p["team"], p.get("start_ts"))
-        if e and e.get("ok") is not False:
+        # the LAST GOOD listing is laid on whatever the newest read's `ok` says (a failed read keeps it, tick's "the
+        # last good listing stays"): skipping it when the next read failed admitted a man the watch had just read OUT,
+        # on the board's older record and the hour rule (the review of 967575f, B2); `ok` decides only `watched`
+        if e and e.get("listed") is not None:
             st = _watch_status(statuses.get(pid), e.get("game_id") or "g", p["name"], p["team"],
                                {(e.get("game_id") or "g"): e})
             if st is not statuses.get(pid):

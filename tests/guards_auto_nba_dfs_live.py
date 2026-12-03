@@ -289,6 +289,34 @@ def _stale_checks(ck, L):
     g_stale_hr = N.gate_pool(slate, joined(now - 3700, watched=False), now=now)
     v_off = L.view(slate, now=now, live=dead, overrides={})
     v_on = L.view(slate, now=now, live=live, overrides={})
+    # B2 (the review of 967575f): the watch read him OUT 3 minutes ago and its NEXT read failed -- the last good listing
+    # still stands (blocked), whether or not the game counts as watched; and a broken overlay fails closed (S3)
+    tip_n = tip1
+    t_now = tip_n - 37 * 60
+    board_rec = joined(t_now - 33 * 60, watched=False)
+    a_pid = slate["players"][0]["pid"]
+    a_name, a_team = slate["players"][0]["name"], slate["players"][0]["team"]
+    out_listing = {"x": {"name": a_name, "team": a_team, "value": "out", "level": "out", "espn": "Out"}}
+    res_b2 = {}
+    for ok in (True, False):
+        lv_ = {"games": {"g1": {"home": "AAA", "away": "BBB", "tip_ts": tip_n, "listed": out_listing,
+                                "read_ts": t_now - 180, "ok": ok}}}
+        jj = L.overlay(slate, board_rec, now=t_now, live=lv_, overrides={})
+        res_b2[ok] = (N.gate_pool(slate, jj, now=t_now)[a_pid]["decision"], bool(jj["statuses"][a_pid].get("watched")))
+    saved_ov = L.overlay
+    try:
+        L.overlay = lambda *a_, **k_: (_ for _ in ()).throw(RuntimeError("overlay down"))
+        jb = N.live_overlay(slate, joined(now - 660, watched=False), now=now)
+    finally:
+        L.overlay = saved_ov
+    g_broken = N.gate_pool(slate, jb, now=now)
+    early_b = [g_broken[p["pid"]]["decision"] for p in slate["players"] if p["team"] in ("AAA", "BBB")]
+    ck("NL4c a man the watch read OUT stays blocked when its NEXT read fails (the last good listing is laid on; `ok` "
+       "decides only the 10-minute tag), and a broken overlay fails CLOSED: every record keeps the 10-minute rule, so "
+       "an 11-minute-old read 20 minutes out waits for a confirmation and the card says why",
+       res_b2[True] == ("blocked", True) and res_b2[False] == ("blocked", False)
+       and set(early_b) == {"confirm"} and "confirmation" in (jb.get("live") or {}).get("error", ""),
+       str((res_b2, early_b, jb.get("live"))))
     ck("NL4b the 10 minutes apply only to a game the injury watch is READING: unwatched (the watch off) or with its "
        "last read failed, an 11-minute-old read 20 minutes before the tip passes on the hour rule, an hour-old one is "
        "still held; the card names the rule per game ('the injury watch is not reading this game')",

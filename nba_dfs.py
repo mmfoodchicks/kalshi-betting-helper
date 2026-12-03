@@ -597,7 +597,14 @@ def live_overlay(slate, joined, now=None):
         return L.overlay(slate, joined, now=now)
     except Exception as e:
         errlog.note("NBADFS-live", e, path=slate.get("signature"))
-        return dict(joined or {}, live={"error": f"the injury watch could not be read ({type(e).__name__})"})
+        # fail CLOSED: every record keeps the 10-minute near-tip rule (`watched`), so a broken overlay can never let an
+        # unrefreshed read through on the hour rule near the tip -- the owner confirms instead (review of 967575f, S3)
+        j = dict(joined or {})
+        j["statuses"] = {k: (dict(v, watched=True) if isinstance(v, dict) else v)
+                         for k, v in (j.get("statuses") or {}).items()}
+        j["live"] = {"error": f"the injury watch could not be read ({type(e).__name__}); near the tip every read "
+                              "older than 10 minutes waits for your confirmation"}
+        return j
 
 
 def _clean_proj(x):
