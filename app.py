@@ -58,7 +58,7 @@ def _asset_version():
     try:
         latest = max(os.path.getmtime(os.path.join(_STATIC_DIR, f))
                      for f in ("app.js", "matchups.js", "nflview.js", "dfspick.js", "pick6log.js", "pick6quick.js",
-                               "style.css",
+                               "moneylabel.js", "budget.js", "style.css",
                                "sw.js"))
         return str(int(latest))
     except OSError:
@@ -3018,6 +3018,48 @@ def api_dfs_learn_mine():
         return jsonify(_json_finite({"mine": view, "ts": ts}))
     except Exception as e:
         return jsonify({"error": f"mine failed: {e}", "mine": None}), 502
+
+
+def _budget_owner_only():
+    """The budget is the owner's page alone: a caller on the automation token (the workflows, the PC) is refused,
+    so no workflow can pull the real-money summary and nothing automated can set the owner's limit."""
+    if request.headers.get("X-Sim-Token"):
+        return jsonify({"error": "the budget is the owner's page only"}), 403
+    return None
+
+
+@app.route("/api/budget", methods=["GET"])
+def api_budget():
+    """The owner's weekly and per-slate budget (budget.py) with this week's REAL money the app has a record of (the
+    bet log and his DraftKings exports, Mountain-time week) and PAPER apart. Displayed, never enforced: Vigil places
+    nothing. SQL sums only."""
+    refused = _budget_owner_only()
+    if refused:
+        return refused
+    try:
+        import budget
+        return jsonify(_json_finite(budget.summary()))
+    except Exception as e:
+        errlog.note("BUDGET-route", e)
+        return jsonify({"error": f"budget failed: {type(e).__name__}"}), 502
+
+
+@app.route("/api/budget", methods=["POST"])
+def api_budget_set():
+    """Set both limits ({"weekly": dollars or null, "per_slate": dollars or null}); answers with the summary."""
+    refused = _budget_owner_only()
+    if refused:
+        return refused
+    d = request.get_json(force=True, silent=True) or {}
+    import budget
+    try:
+        budget.save_settings(d.get("weekly"), d.get("per_slate"))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except OSError as e:
+        errlog.note("BUDGET-write", e)
+        return jsonify({"error": "the budget could not be saved on the server"}), 502
+    return jsonify(_json_finite(budget.summary()))
 
 
 @app.route("/api/dfs/lookback/seed", methods=["POST"])

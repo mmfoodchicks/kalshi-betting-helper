@@ -6722,6 +6722,8 @@ function simModeChange() {
   const m = $("simMode").value;
   for (const g of ["price", "game", "weather"]) $("g_" + g).classList.toggle("hidden", m !== g);
   $("g_dfs").classList.toggle("hidden", m !== "dfs");
+  // the owner's budget beside the DFS view's Build and entries controls (static/budget.js)
+  if (m === "dfs" && typeof loadVigilBudget === "function") loadVigilBudget();
   if (m === "game") fillSimGames();
   if (m === "weather") fillSimWxDates();
 }
@@ -8166,6 +8168,8 @@ function dfsRecommend(apply) {
     if ($("dfsField")) $("dfsField").value = sample;
     if (lineups && $("dfsLineups")) $("dfsLineups").value = lineups;
   }
+  // a count set here (or by "Use these") fires no input event: the budget note beside the box reads it again
+  if (typeof vigilBudgetPaint === "function") vigilBudgetPaint();
   const curObj = ($("dfsObjective") || {}).value;
   const curSm = parseInt(($("dfsField") || {}).value, 10) || 0;
   const already = curObj === obj && Math.abs(curSm - sample) < 100;
@@ -8369,6 +8373,7 @@ async function loadDfsSlates() {
   if (info) info.textContent = "";
   _dfsDkContests = []; _dfsDkShape = null; _dfsDkPay = null;
   loadDfsTourney(null);
+  if (typeof loadVigilBudget === "function") loadVigilBudget();
   try {
     const d = await (await fetch(`/api/dfs/slates?sport=${encodeURIComponent(sp)}`)).json();
     const sl = (d.slates || []).filter((x) => x.n_contests > 0);
@@ -8427,6 +8432,7 @@ async function applyDfsContest(id) {
     const set = (elid, v) => { const el = $(elid); if (el && v != null) el.value = v; };
     set("dfsEntries", c.max_entries || 0);
     set("dfsEntry", c.entry_fee || 1);
+    if (typeof vigilBudgetPaint === "function") vigilBudgetPaint();     // the sheet's budget note reads the new fee
     set("dfsFirst", c.first_prize || 0);
     set("dfsPool", c.prize_pool || 0);
     set("dfsContest", c.kind || "gpp");
@@ -8624,7 +8630,7 @@ function renderDfsTourneyBuild(msg) {
   const group = (label, xs) => xs.length ? `<optgroup label="${label}">${xs.map(opt).join("")}</optgroup>` : "";
   const opts = group("Built automatically by the PC", auto) + group("Other slates", rest)
     + group("No $1M+ contest - the PC does not build these", none);
-  bx.build.innerHTML = `<div class="small" style="margin-top:6px">🛠 Build on the PC: <select id="dfsTourneyPickBuild" style="width:auto;padding:2px 4px"><option value="">- pick a slate -</option>${opts}</select> <button class="track-mini" type="button" onclick="dfsTourneyRequest()" title="Queue exactly the slate picked for the PC's next cycle. It builds requests before anything else: a showdown takes about 20 minutes, a classic slate about an hour.">Build</button>${msg ? ` <span style="color:var(--muted)">${escapeHtml(msg)}</span>` : ""}</div><div id="dfsPickPc"></div>`;
+  bx.build.innerHTML = `<div class="small" style="margin-top:6px">🛠 Build on the PC: <select id="dfsTourneyPickBuild" style="width:auto;padding:2px 4px"><option value="">- pick a slate -</option>${opts}</select> <button class="track-mini" type="button" onclick="dfsTourneyRequest()" title="Queue exactly the slate picked for the PC's next cycle. It builds requests before anything else: a showdown takes about 20 minutes, a classic slate about an hour.">Build</button>${msg ? ` <span style="color:var(--muted)">${escapeHtml(msg)}</span>` : ""}</div>${typeof vigilBudgetSpot === "function" ? vigilBudgetSpot(null, null, "pc") : ""}<div id="dfsPickPc"></div>`;
   if (keep && nfl.some((x) => String(x.draft_group_id) === keep)) $("dfsTourneyPickBuild").value = keep;
   // the picker for that slate (its pool stays in memory across redraws)
   if (typeof dfsPickLoad === "function" && keep && nfl.some((x) => String(x.draft_group_id) === keep)) dfsPickLoad("pc", keep);
@@ -8916,7 +8922,7 @@ function renderDfsTourney(d) {
     ${typeof dfsCalSummary === "function" ? dfsCalSummary(calK) : ""}
     ${exp ? `<div class="small" style="color:var(--muted);margin-top:2px">⚠️ <b>Experimental win, EV and ROI</b>: ${expWhy}. Top 1% and top 0.1% are the ranking columns; the raw numbers stay on the sheet for comparison while the tail estimator is validated.</div>` : ""}
     ${chalkHtml}
-    <div style="margin-top:8px"><b>Portfolio</b> <span class="small" style="color:var(--muted)">- each entry adds the games the ones before it do not cover; the first k rows are the best k</span><div class="small" style="margin-top:2px">${sizeBtns}</div>${typeof dfsPortCal === "function" ? dfsPortCal(calK) : ""}</div>
+    <div style="margin-top:8px"><b>Portfolio</b> <span class="small" style="color:var(--muted)">- each entry adds the games the ones before it do not cover; the first k rows are the best k</span><div class="small" style="margin-top:2px">${sizeBtns}</div>${typeof vigilBudgetSpot === "function" ? vigilBudgetSpot(portRows.length, c.entry_fee, "portfolio") : ""}${typeof dfsPortCal === "function" ? dfsPortCal(calK) : ""}</div>
     ${table(portRows, "portfolio")}
     ${typeof dfsConcentrationHtml === "function" ? dfsConcentrationHtml(dfsConcentration(portRows, (d.pick || {}).force, ((d.pick || {}).portfolio || {}).player_pct), classic ? ((((d.results || {})[_dfsTourneyCid] || {}).portfolio || {}).limits) : ((((d.portfolio || {})[_dfsTourneyK]) || {}).limits)) : ""}
     <div style="margin-top:8px"><b>Single entries</b> <span class="small" style="margin-left:6px">${listBtns}</span></div>

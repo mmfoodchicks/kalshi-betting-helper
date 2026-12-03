@@ -9,6 +9,10 @@ function _dlEsc(x) {
 function _dlNum(x, d) { return x == null ? "-" : Number(x).toLocaleString(undefined, { maximumFractionDigits: d == null ? 2 : d }); }
 function _dlPct(p, d) { return p == null ? "-" : `${(100 * p).toFixed(d == null ? 1 : d)}%`; }
 function _dlUsd(x) { return x == null ? "-" : (x < 0 ? "−$" : "$") + Math.abs(Number(x)).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+// Every amount this card draws carries its kind (static/moneylabel.js): the boards' claims SIMULATED, the graded
+// lineups' fees and payouts PAPER, the owner's own entries REAL MONEY.
+function _dlM(x, kind) { return x == null || typeof vigilMoney !== "function" ? _dlUsd(x) : vigilMoney(_dlUsd(x), kind); }
+function _dlT(kind) { return typeof vigilMoneyTag === "function" ? vigilMoneyTag(kind) : ""; }
 // The owner reads Mountain time.
 function _dlMt(ts) {
   if (!ts) return "";
@@ -62,7 +66,7 @@ function _dlClaims(rec) {
 function _dlEv(rec) {
   const e = rec.ev || {};
   if (!e.rows) return "";
-  return `<div class="small" style="margin-top:8px"><b>EV.</b> ${_dlNum(e.rows, 0)} lineups, each entered once on paper: the boards claimed ${_dlUsd(e.claimed)} back on ${_dlUsd(e.fees)} of fees (ROI ${_dlNum(e.claimed_roi_pct, 1)}%); the real results paid ${_dlUsd(e.paid)} (ROI ${_dlNum(e.paper_roi_pct, 1)}%) -- ${_dlNum(e.paid_over_claimed, 3)} of the claim (± ${_dlNum(e.ratio_se_by_contest, 3)} by contest).
+  return `<div class="small" style="margin-top:8px"><b>EV.</b> ${_dlT("paper")} ${_dlNum(e.rows, 0)} lineups, each entered once on paper: the boards claimed ${_dlT("simulated")} ${_dlM(e.claimed, "simulated")} back on ${_dlM(e.fees, "paper")} of fees (ROI ${_dlNum(e.claimed_roi_pct, 1)}%); the real results paid ${_dlM(e.paid, "paper")} (ROI ${_dlNum(e.paper_roi_pct, 1)}%) -- ${_dlNum(e.paid_over_claimed, 3)} of the claim (± ${_dlNum(e.ratio_se_by_contest, 3)} by contest).
     <span style="color:var(--faint)">Most of a claimed EV is first-place and top-0.1% money, which none of these lineups reached and whose chances cannot be judged yet, so that ± understates the doubt: read it as "the money below the top came nowhere near the claim", not as a measured multiple.</span></div>`;
 }
 
@@ -87,12 +91,12 @@ function _dlCards(rec) {
     const rows = Object.keys(L).filter((k) => L[k].scored).map((k) => {
       const r = L[k];
       const net = r.paid != null && r.fees != null ? r.paid - r.fees : null;
-      return `<tr><td>${_dlEsc(_dlListName(k))}</td><td style="text-align:right">${r.cashed}/${r.scored}</td><td style="text-align:right">${r.top1}</td><td style="text-align:right">${_dlNum(r.best)} <span style="color:var(--faint)">(${_dlNum(r.best_rank, 0)})</span></td><td style="text-align:right">${_dlUsd(r.fees)} → ${_dlUsd(r.paid)}</td><td style="text-align:right">${net == null ? "-" : _dlUsd(net)}</td></tr>`;
+      return `<tr><td>${_dlEsc(_dlListName(k))}</td><td style="text-align:right">${r.cashed}/${r.scored}</td><td style="text-align:right">${r.top1}</td><td style="text-align:right">${_dlNum(r.best)} <span style="color:var(--faint)">(${_dlNum(r.best_rank, 0)})</span></td><td style="text-align:right">${_dlM(r.fees, "paper")} → ${_dlM(r.paid, "paper")}</td><td style="text-align:right">${net == null ? "-" : _dlM(net, "paper")}</td></tr>`;
     }).join("");
     const how = `${c.source === "board_pick" ? "your picked board · " : c.source === "sheet" ? "the lineup sheet · " : ""}${_dlEsc(c.capture || "")} · built ${_dlNum(c.mins_before_lock, 0)} min before lock · graded ${c.tier === "exact" ? "exactly on your export" : "on the summary (cash and first place exact; the rest approximate)"}`;
     return `<details style="margin-top:4px"><summary class="small">${_dlEsc(c.name || c.contest_id)} · ${_dlMt(c.lock_ts)}</summary><div class="small" style="color:var(--faint)">${how}</div>${_dlTable('<th style="text-align:left">list</th><th>cashed</th><th>top 1%</th><th>best (rank)</th><th>fees → paid</th><th>net</th>', rows)}</details>`;
   };
-  return `<div class="small" style="margin-top:8px"><b>Each graded contest</b> (paper: every lineup entered once)</div>${cards.map(one).join("")}`;
+  return `<div class="small" style="margin-top:8px"><b>Each graded contest</b> ${_dlT("paper")} (every lineup entered once)</div>${cards.map(one).join("")}`;
 }
 
 // The regression case: one lineup the LV @ CLE board printed, its expected copies against the export's count.
@@ -110,20 +114,20 @@ function _dlPcTier(pc) {
 
 // REAL: the owner's own entries. Kept and drawn apart from every hypothetical figure above.
 function _dlMine(m) {
-  const head = `<details class="matchup-card" style="margin-top:10px;border-left:3px solid #e0a656" id="dfsLearnMine"><summary class="small">💵 REAL entries · your DraftKings money</summary>`;
+  const head = `<details class="matchup-card" style="margin-top:10px;border-left:3px solid #e0a656" id="dfsLearnMine"><summary class="small">💵 REAL entries · your DraftKings money ${_dlT("real")}</summary>`;
   if (!m || !(m.contests || []).length) {
     return `${head}<div class="small" style="color:var(--muted);margin-top:6px">No real entries yet. Add <b>"dk_username"</b> (your DraftKings username) to vigil-pc.cfg on the PC; each standings export dropped in pc-standings/ is then read for your own entries. The username stays on the PC and is never stored.</div></details>`;
   }
-  const tot = `<div class="small" style="margin-top:6px"><b>REAL:</b> ${_dlNum(m.entries, 0)} entries · fees <b>${_dlUsd(m.fees)}</b> · winnings <b>${_dlUsd(m.won)}</b> · net <b>${_dlUsd(m.net)}</b>${m.contests_without_payouts ? ` <span style="color:var(--muted)">(${_dlNum(m.contests_without_payouts, 0)} contest(s) without a payout table: not in the winnings)</span>` : ""}</div>`;
+  const tot = `<div class="small" style="margin-top:6px"><b>REAL:</b> ${_dlNum(m.entries, 0)} entries · fees <b>${_dlM(m.fees, "real")}</b> · winnings <b>${_dlM(m.won, "real")}</b> · net <b>${_dlM(m.net, "real")}</b>${m.contests_without_payouts ? ` <span style="color:var(--muted)">(${_dlNum(m.contests_without_payouts, 0)} contest(s) without a payout table: not in the winnings)</span>` : ""}</div>`;
   const one = (c) => {
     const rows = (c.entries || []).map((e) => {
       const b = e.board;
       const lu = (e.lineup || []).map((x) => `${_dlEsc(x[1])}${x[0] === "CPT" ? " (CPT)" : ""}`).join(" · ");
       const vs = b ? `${b.source === "board_pick" ? "picked board" : "board"}: ${_dlNum(b.expected_copies, 1)} copies expected, cash ${_dlNum(b.cash_pct, 1)}%` : `<span style="color:var(--faint)">not on the board</span>`;
-      return `<tr><td>${lu}</td><td style="text-align:right">${_dlNum(e.points)}</td><td style="text-align:right">${_dlNum(e.rank, 0)}${e.tied_with ? ` <span style="color:var(--faint)">(tied with ${_dlNum(e.tied_with, 0)})</span>` : ""}</td><td style="text-align:right">${e.payout ? _dlUsd(e.payout) : "-"}</td><td style="text-align:right">${_dlNum(e.copies, 0)}</td><td>${vs}</td></tr>`;
+      return `<tr><td>${lu}</td><td style="text-align:right">${_dlNum(e.points)}</td><td style="text-align:right">${_dlNum(e.rank, 0)}${e.tied_with ? ` <span style="color:var(--faint)">(tied with ${_dlNum(e.tied_with, 0)})</span>` : ""}</td><td style="text-align:right">${e.payout ? _dlM(e.payout, "real") : "-"}</td><td style="text-align:right">${_dlNum(e.copies, 0)}</td><td>${vs}</td></tr>`;
     }).join("");
     const net = c.won != null ? c.won - (c.fees || 0) : null;
-    return `<details style="margin-top:4px"><summary class="small">${_dlEsc(c.name || c.contest_id)} · ${_dlEsc(_dlMtIso(c.starts))} · ${_dlNum(c.n, 0)} entries, ${_dlUsd(c.fees)} → ${_dlUsd(c.won)}${net == null ? "" : ` (${_dlUsd(net)})`}</summary>${_dlTable('<th style="text-align:left">your lineup</th><th>pts</th><th>rank</th><th>won</th><th>copies</th><th style="text-align:left">Vigil before lock</th>', rows)}</details>`;
+    return `<details style="margin-top:4px"><summary class="small">${_dlEsc(c.name || c.contest_id)} · ${_dlEsc(_dlMtIso(c.starts))} · ${_dlNum(c.n, 0)} entries, ${_dlM(c.fees, "real")} → ${_dlM(c.won, "real")}${net == null ? "" : ` (${_dlM(net, "real")})`}</summary>${_dlTable('<th style="text-align:left">your lineup</th><th>pts</th><th>rank</th><th>won</th><th>copies</th><th style="text-align:left">Vigil before lock</th>', rows)}</details>`;
   };
   return `${head}${tot}${(m.contests || []).map(one).join("")}<div class="small" style="color:var(--faint);margin-top:6px">REAL money, summed apart from every paper figure above. Winnings are DraftKings' payout table at your rank, a tie's prizes split as DraftKings splits them (the export carries no winnings column). Copies count every identical entry, yours included.</div></details>`;
 }
@@ -137,7 +141,7 @@ function dfsLearnHtml(rec, mine) {
   const cannot = (rec.cannot_judge_yet || []).map((k) => _DL_CLAIMS[k] || k);
   const warn = `<div class="small" style="margin-top:6px;color:#e0a656">Small sample: ${_dlEsc(rec.small_sample || "")}${cannot.length ? ` Cannot be judged yet: ${_dlEsc(cannot.join(", "))}.` : ""}</div>`;
   const built = `<div class="small" style="color:var(--faint);margin-top:6px">${_dlEsc(rec.built || "")}. Hypothetical: each lineup entered once on paper, added to the real field at its score, a tie's prizes split. Every recommendation is frozen at lock and never rewritten; nothing here changes a board.</div>`;
-  return `<details class="matchup-card" style="margin-top:10px" id="dfsLearn"><summary class="small">📈 Learning record · ${_dlNum(rec.contests, 0)} contest${rec.contests === 1 ? "" : "s"} graded · hypothetical</summary>
+  return `<details class="matchup-card" style="margin-top:10px" id="dfsLearn"><summary class="small">📈 Learning record · ${_dlNum(rec.contests, 0)} contest${rec.contests === 1 ? "" : "s"} graded · hypothetical ${_dlT("paper")}</summary>
     ${warn}<div class="small" style="margin-top:4px">Verified: the server saw each of these builds before lock.</div>${_dlClaims(rec)}${_dlEv(rec)}${_dlCopies(rec)}${_dlPcTier(rec.pc_clock_only)}${_dlRegression(rec.regression)}${_dlCards(rec)}${built}</details>${_dlMine(mine)}`;
 }
 
@@ -213,9 +217,9 @@ function dfsMeaningHtml(kind) {
   const r = _dlRec || {}, pc = r.pc_clock_only || {};
   const vk = (r.kinds || {})[kind] || 0, pk = (pc.kinds || {})[kind] || 0;
   return `<details style="margin-top:4px"><summary class="small">What these numbers mean</summary><div class="small" style="margin-top:4px;line-height:1.4;white-space:normal">
-    <p style="margin:4px 0"><b>Simulated.</b> Every percentage, dollar and copies figure on this board comes from simulated games scored against a MODELLED field of opponents. They are what the model expects if the model is right.</p>
-    <p style="margin:4px 0"><b>Historical.</b> The 📏 lines are the learning record: what boards like this one claimed before lock, graded on DraftKings' real results. "0.65x" means claims of that kind came true about two thirds as often as claimed; the ± is a standard error over contests (the lineups of one contest share one game, so contests are the sample). "Verified" boards were seen by the server before lock; "PC clock" boards only carry the PC's own time stamp, so they inform but decide nothing. The ratio is never applied to the board's figures: they are shown as the board computed them.</p>
-    <p style="margin:4px 0"><b>Real money.</b> Only the 💵 REAL entries card below is money: your own DraftKings entries, fees and winnings. Everything else here is paper.</p>
+    <p style="margin:4px 0">${_dlT("simulated")} <b>Simulated.</b> Every percentage, dollar and copies figure on this board comes from simulated games scored against a MODELLED field of opponents. They are what the model expects if the model is right.</p>
+    <p style="margin:4px 0">${_dlT("historical")} <b>Historical.</b> The 📏 lines are the learning record: what boards like this one claimed before lock, graded on DraftKings' real results. "0.65x" means claims of that kind came true about two thirds as often as claimed; the ± is a standard error over contests (the lineups of one contest share one game, so contests are the sample). "Verified" boards were seen by the server before lock; "PC clock" boards only carry the PC's own time stamp, so they inform but decide nothing. The ratio is never applied to the board's figures: they are shown as the board computed them.</p>
+    <p style="margin:4px 0">${_dlT("real")} <b>Real money.</b> Only the 💵 REAL entries card below is money: your own DraftKings entries, fees and winnings. Everything else here is paper (${_dlT("paper")}: as if entered, no money moved).</p>
     <p style="margin:4px 0"><b>Calibration.</b> A well-calibrated 30% comes true about 30 times in 100. A claim is judged only once boards have expected 10+ hits of it over 5+ contests; first place and the top 0.1% are far too rare to judge yet.</p>
     <p style="margin:4px 0"><b>More simulations do not fix the model.</b> More worlds shrink sampling noise around the model's own answer; they cannot correct a field model that is wrong. Measured on week 1 (research/reports/cl_worlds.md): 160,000 worlds instead of 40,000 moved the top-1% list by +0.004 points and the money list by +0.010 (1.47 SE with production's spread: nothing proven), a 1.2M-lineup field bought nothing, and a board's own top first-place and EV figures read 2-4x high in-sample. The real field duplicates the boards' lineups 2-3x more than the field model expects, at any number of worlds.</p>
     <p style="margin:4px 0"><b>Sample sizes.</b> ${_dlNum(vk, 0)} verified and ${_dlNum(pk, 0)} PC-clock ${_dlEsc(kind)} contest${vk + pk === 1 ? "" : "s"} graded so far. Small: read every ratio with its ±.</p></div></details>`;

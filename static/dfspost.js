@@ -8,6 +8,11 @@ function _dpgEsc(x) {
 }
 function _dpgNum(x, d) { return x == null ? "-" : Number(x).toLocaleString(undefined, { maximumFractionDigits: d == null ? 2 : d }); }
 function _dpgUsd(x) { return x == null ? "-" : "$" + Number(x).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+// Every amount carries its kind (static/moneylabel.js): the contest's own fee and prizes HISTORICAL (real, not the
+// owner's money), the board's lists entered on paper PAPER; a lineup's salary is DraftKings' cap units, not money.
+function _dpgM(text, kind) { return typeof vigilMoney === "function" ? vigilMoney(text, kind) : _dpgEsc(text); }
+function _dpgT(kind) { return typeof vigilMoneyTag === "function" ? vigilMoneyTag(kind) : ""; }
+function _dpgSal(x) { return x == null ? "-" : (typeof vigilSalary === "function" ? vigilSalary(_dpgUsd(x)) : _dpgUsd(x)); }
 function _dpgRank(f) {
   if (!f || f.rank == null) return "-";
   return `about ${_dpgNum(f.rank, 0)}${f.of ? " of " + _dpgNum(f.of, 0) : ""}`;
@@ -27,7 +32,7 @@ function _dpgBest(pg) {
   const names = b.captain
     ? [`${_dpgEsc(b.captain.name)} (CPT, ${_dpgNum(b.captain.points)})`].concat((b.flex || []).map((p) => `${_dpgEsc(p.name)} (${_dpgNum(p.points)})`))
     : (b.players || []).map((p) => `${_dpgEsc(p.pos)} ${_dpgEsc(p.name)} (${_dpgNum(p.points)})`);
-  return `<div class="small" style="margin-top:6px"><b>Best lineup on the real points: ${_dpgNum(b.points)}</b> for ${_dpgUsd(b.salary)} · would have finished ${_dpgRank(b.finish)}<br>${names.join(" · ")}<br><span style="color:var(--faint)">${_dpgEsc(b.rules || "")}${b.unknown ? ` · ${_dpgNum(b.unknown, 0)} pool player(s) had no known points and could not be in it` : ""}</span></div>`;
+  return `<div class="small" style="margin-top:6px"><b>Best lineup on the real points: ${_dpgNum(b.points)}</b> for ${_dpgSal(b.salary)} salary · would have finished ${_dpgRank(b.finish)}<br>${names.join(" · ")}<br><span style="color:var(--faint)">${_dpgEsc(b.rules || "")}${b.unknown ? ` · ${_dpgNum(b.unknown, 0)} pool player(s) had no known points and could not be in it` : ""}</span></div>`;
 }
 
 function _dpgLists(pg) {
@@ -38,13 +43,13 @@ function _dpgLists(pg) {
     const r = L[k];
     if (!r.scored) return `<tr><td>${_dpgEsc(_DPG_LISTS[k])}</td><td colspan="5" style="color:var(--muted)">not scored: ${_dpgNum(r.not_scored, 0)} lineup(s) hold a player with no known points</td></tr>`;
     const net = r.paid != null && r.fees != null ? r.paid - r.fees : null;
-    return `<tr><td>${_dpgEsc(_DPG_LISTS[k])}</td><td style="text-align:right">${_dpgNum(r.best)} <span style="color:var(--faint)">(about ${_dpgNum(r.best_rank, 0)})</span></td><td style="text-align:right">${_dpgNum(r.median)}</td><td style="text-align:right">${r.cashed}/${r.scored}</td><td style="text-align:right">${_dpgUsd(r.fees)} → ${_dpgUsd(r.paid)}</td><td style="text-align:right">${net == null ? "-" : (net >= 0 ? "+" : "−") + _dpgUsd(Math.abs(net))}</td></tr>`;
+    return `<tr><td>${_dpgEsc(_DPG_LISTS[k])}</td><td style="text-align:right">${_dpgNum(r.best)} <span style="color:var(--faint)">(about ${_dpgNum(r.best_rank, 0)})</span></td><td style="text-align:right">${_dpgNum(r.median)}</td><td style="text-align:right">${r.cashed}/${r.scored}</td><td style="text-align:right">${r.fees == null ? "-" : _dpgM(_dpgUsd(r.fees), "paper")} → ${r.paid == null ? "-" : _dpgM(_dpgUsd(r.paid), "paper")}</td><td style="text-align:right">${net == null ? "-" : _dpgM((net >= 0 ? "+" : "−") + _dpgUsd(Math.abs(net)), "paper")}</td></tr>`;
   }).join("");
   const port = (L.portfolio || {}).entries || [];
-  const portRows = port.map((e, i) => `<tr><td>${i + 1}</td><td>${(e.lineup || []).map(_dpgEsc).join(" · ")}</td><td style="text-align:right">${_dpgNum(e.points)}</td><td style="text-align:right">${_dpgNum(e.rank, 0)}${e.tied ? ` <span style="color:var(--faint)">(tied to ${_dpgNum(e.tied.to_at_least, 0)}+)</span>` : ""}</td><td style="text-align:right">${e.prize ? _dpgUsd(e.prize) : "-"}</td></tr>`).join("");
+  const portRows = port.map((e, i) => `<tr><td>${i + 1}</td><td>${(e.lineup || []).map(_dpgEsc).join(" · ")}</td><td style="text-align:right">${_dpgNum(e.points)}</td><td style="text-align:right">${_dpgNum(e.rank, 0)}${e.tied ? ` <span style="color:var(--faint)">(tied to ${_dpgNum(e.tied.to_at_least, 0)}+)</span>` : ""}</td><td style="text-align:right">${e.prize ? _dpgM(_dpgUsd(e.prize), "paper") : "-"}</td></tr>`).join("");
   const portFold = port.length ? `<details style="margin-top:4px"><summary class="small">The portfolio's ${port.length} entries on the real points</summary><div class="scroller" style="overflow-x:auto"><table class="small" style="border-collapse:collapse;min-width:100%"><thead><tr><th></th><th style="text-align:left">lineup</th><th>real pts</th><th>about rank</th><th>paid</th></tr></thead><tbody>${portRows}</tbody></table></div></details>` : "";
   return `<div class="scroller" style="overflow-x:auto;margin-top:8px"><table class="small" style="border-collapse:collapse;min-width:100%"><thead><tr><th style="text-align:left">the board's</th><th>best (rank)</th><th>median</th><th>cashed</th><th>fees → paid</th><th>net</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="small" style="color:var(--faint)">Paper only: ${_dpgEsc(pg.paper_note || "")}. The first ${_dpgNum((L[keys[0]] || {}).n, 0)} lineups of each list.</div>${portFold}`;
+    <div class="small" style="color:var(--faint)">${_dpgT("paper")} Paper only: ${_dpgEsc(pg.paper_note || "")}. The first ${_dpgNum((L[keys[0]] || {}).n, 0)} lineups of each list.</div>${portFold}`;
 }
 
 function _dpgDup(pg) {
@@ -87,7 +92,7 @@ function dfsPostgameHtml(pg) {
   const own = pg.ownership || {};
   const ownHtml = own.any ? _dpgOwnTable(own.any, "Ownership") : _dpgOwnTable(own.captain, "Captain ownership") + _dpgOwnTable(own.flex, "Flex ownership");
   return `<details class="matchup-card" style="margin-top:10px" id="dfsPostgame"><summary class="small">📋 Postgame · ${_dpgEsc(_dpgWhen(pg))}</summary>
-    <div class="small" style="margin-top:6px">First place scored <b>${_dpgNum(r.first)}</b>${r.first_prize ? " (" + _dpgUsd(r.first_prize) + ")" : ""} · cash line <b>${_dpgNum(r.cash_line)}</b>${r.places_paid ? " (" + _dpgNum(r.places_paid, 0) + " places paid)" : ""} · field median ${_dpgNum(r.median)}${pg.entry_fee ? " · " + _dpgUsd(pg.entry_fee) + " entry" : ""}${win}</div>
+    <div class="small" style="margin-top:6px">${_dpgT("historical")} First place scored <b>${_dpgNum(r.first)}</b>${r.first_prize ? " (" + _dpgM(_dpgUsd(r.first_prize), "historical") + ")" : ""} · cash line <b>${_dpgNum(r.cash_line)}</b>${r.places_paid ? " (" + _dpgNum(r.places_paid, 0) + " places paid)" : ""} · field median ${_dpgNum(r.median)}${pg.entry_fee ? " · " + _dpgM(_dpgUsd(pg.entry_fee), "historical") + " entry" : ""}${win}</div>
     ${_dpgBest(pg)}${_dpgLists(pg)}${_dpgDup(pg)}${ownHtml}
     <div class="small" style="color:var(--faint);margin-top:6px">${_dpgEsc(built)} Real points: ${_dpgEsc(pg.points_source || "")}. Hindsight only: nothing here changes a board.</div></details>`;
 }

@@ -1533,3 +1533,22 @@ body.nv-lock { overflow: hidden; }
 .p6stat .p6rec { color: var(--text); }
 /* the week board's tested hit rate beside its figure on the NFL Pick 6 list */
 .p6prob .p6tested { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+/* one label for every money figure (static/moneylabel.js): a chip a section carries -- a phone has no hover -- and
+   a quiet underline on each amount, solid only for the owner's REAL money */
+.money-tag { display: inline-block; white-space: nowrap; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em;
+  padding: 0 5px; border-radius: 4px; border: 1px solid currentColor; line-height: 1.45; vertical-align: 1px; cursor: help; }
+.money-tag-real { color: #e0a656; }
+.money-tag-paper { color: var(--muted); }
+.money-tag-simulated { color: var(--link); }
+.money-tag-historical { color: var(--faint); }
+.money-tag-unlabelled { color: var(--no); }
+.money { white-space: nowrap; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1px;
+  text-underline-offset: 3px; }
+.money-real { text-decoration-style: solid; text-decoration-color: #e0a656; }
+.money-salary { white-space: nowrap; }
+/* the owner's budget on the DFS view (static/budget.js): the note beside a Build or an entries count wraps on a phone */
+.vb-spot { margin: 4px 0; white-space: normal; overflow-wrap: anywhere; }
+.vb-over { color: var(--hold); }
+.vb-ok, .vb-faint { color: var(--muted); }
+.vb-card .vb-sec { margin-top: 8px; line-height: 1.45; }
+.vb-form { margin-top: 6px; flex-wrap: wrap; gap: 6px; align-items: center; }

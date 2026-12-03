@@ -83,6 +83,9 @@ research/data/nfl_rush_model/prospective_dataset/
 # fetched by the PC beside its predlog.db; never source
 calib_params.json
 mx_record.db*
+# the owner's budget (budget.py): his own limits, on the server beside the ledger; never source, never shared
+vigil_budget.json
+vigil_budget.json.tmp
 
 # nflverse play-by-play fetched for the coaching engine (CC BY 4.0): raw files and row caches never enter git
 research/data/nfl_coach/nflverse/
