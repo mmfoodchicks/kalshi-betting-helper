@@ -1,0 +1,1943 @@
+"""DraftKings NBA DFS: the salary file, the rules, an exact optimizer, portfolios, late swap, the upload CSV
+(2026-12-02; the owner's priority 2).
+
+Everything a lineup is checked against comes from DraftKings, read on 2026-12-02:
+
+  * Game types (the lobby's own GameTypes list, www.draftkings.com/lobby/getcontests?sport=NBA): Classic is
+    70 ("Create an 8-player lineup while staying under the $50,000 salary cap. Includes Late Swap."), Showdown
+    Captain Mode is 81. The same lobby carried Tiers (73), Single Stat - Points (343), In-Game Showdown (H2)
+    (112: the second HALF of a game, not the game a projection is for), Snake (188) and Snake Showdown (193):
+    none takes a salary-cap lineup of the whole game, so dk._LINEUP_TYPES["nba"] lists 70 and 81 only.
+  * The rules (api.draftkings.com/lineups/v1/gametypes/{70,81}/rules): Classic is eight slots in the order PG,
+    SG, SF, PF, C, G, F, UTIL (lineupTemplate order 1-8), salary cap 50,000, players from at least TWO games and
+    at least TWO teams (gameCount.minValue 2, teamCount.minValue 2), every player once (uniquePlayers), late swap
+    allowed. Showdown Captain Mode is CPT ("Scores 1.5x Fantasy Points") plus five UTIL, cap 50,000, both teams
+    (teamCount.minValue 2, error INVALID_TEAM_COUNT_SD), every player once, late swap NOT allowed.
+  * Multi-position eligibility (the salary file and the draftables feed agree, checked on all 318 players of
+    draft group 157582): a player's "Roster Position" lists every slot he may fill -- PG/G/UTIL,
+    PG/SG/G/UTIL, SG/SF/F/G/UTIL, SF/PF/F/UTIL, PF/C/F/UTIL, C/UTIL, PG/SF/F/G/UTIL. A center is a C or a UTIL
+    and never an F; DraftKings' column, not a rule of ours, decides.
+  * The captain's price: each player is listed TWICE in a showdown file, a CPT row at 1.5x his UTIL salary
+    (Jokic 19,200 / 12,800; Maxey 15,300 / 10,200 on DEN @ PHI 157733), each row with its OWN id. The CPT row's
+    salary is read from the file, never computed.
+  * The ids (DKSalaries.csv, www.draftkings.com/lineup/getavailableplayerscsv): the file's ID column is a
+    draftable id -- a classic player's FIRST row in the draftables feed (every one of 318 checked), a showdown
+    player's CPT row and UTIL row each their own. A lineup is uploaded by those ids (the "Name + ID" column is
+    the name and that id), so the export carries exactly the file's ids and nothing else; dk.salaries_csv
+    writes DraftKings' playerDkId instead (6 digits, not an upload id) and is not used here.
+  * Game Info is "DEN@PHI 12/02/2026 07:00PM ET": Eastern, said so. The draftables feed carries UTC with a Z;
+    csv_from_draftables writes it back in the file's own Eastern shape (dk._export_game), so a pool fetched from
+    DraftKings and a file the owner downloads are the same text (a guard holds them equal row for row).
+
+The pool IS the file: a player not in it does not exist, and every exported lineup is re-checked against the
+ORIGINAL file -- ids, slots, salary, teams, games -- before a byte of CSV is written.
+
+Availability is nba_availability's one gate (research/reports/nba_projection_audit.md section 4), applied to every
+NEW lineup this module builds, edits, late-swaps or exports: filter_pool before any search, check_lineup before any
+export. OUT never enters (no override); doubtful, questionable, unknown, stale (read over an hour ago) and
+no-read-time players enter only when the owner confirms each by id; probable and active enter. The status a player
+is gated on is the projection's canonical record (the board's ESPN read, its source and read time), made STRICTER --
+never milder -- by DraftKings' own Status column (DraftKings OUT is out; its Q / GTD is questionable). With no
+projection there is no timed read, so every player needs the owner's confirmation. Players whose games have started
+are an entered lineup's history and are not re-gated (late swap cannot move them).
+
+Projections come from nba_dfs_proj.build (another workstream; its return shape is the contract this module
+reads -- `players` with dk_id, fp {mean, median, p10, p25, p75, p90, p95, sd}, minutes, status, starter, flags;
+`worlds` players x n or None). Until it exists the module says projections are unavailable and builds nothing:
+DraftKings' AvgPointsPerGame is shown as a HISTORICAL average and is never used as tonight's projection.
+
+The optimizer (`solve`) is EXACT for the objective it is given: a branch and bound over the pool sorted by value,
+bounded by a knapsack table (the best k players under the remaining salary, positions relaxed), with slot
+legality an exact bipartite matching and every DraftKings rule checked at the leaf. Two exact reductions keep it
+fast in pure Python: dominance (a player is dropped only when enough players who can fill every slot he can,
+cost no more and score no less exist that one of them is always free to replace him -- see _dominated, which
+also says which owner settings narrow it), and the table's suffix bound. A search that hits its time limit says
+"not proven optimal" and keeps the best lineup it found; nothing claims optimality it did not prove. Guards
+(tests/guards_auto_nba_dfs.py) hold it equal to a brute force over every subset on small random pools and to an
+independent exhaustive search (no dominance, a value-only bound, another order) on real slates.
+
+Objectives are LINEAR in the players, and named for what they are: mean (expected points), median, floor and
+ceiling (the SUM of each player's quantile -- not the lineup's own quantile, which no sum gives; when the
+projection carries simulated worlds the lineup's simulated distribution is reported beside it, labelled
+simulated), and value (projected points per $1,000 of salary used: a ratio, solved exactly by Dinkelbach's
+parametric method, each step an exact solve). Nothing here is called "+EV" or "top 1%": no field, ownership or
+payout is modelled for NBA yet.
+"""
+
+import array
+import collections
+import csv
+import hashlib
+import io
+import math
+import os
+import re
+import threading
+import time
+
+import errlog
+import nba_availability as AV
+
+# ---- DraftKings' rules (sources in the module docstring) ------------------------------------------------------
+CLASSIC_SLOTS = ("PG", "SG", "SF", "PF", "C", "G", "F", "UTIL")
+SHOWDOWN_SLOTS = ("CPT", "UTIL", "UTIL", "UTIL", "UTIL", "UTIL")
+CAP = 50000
+CPT_MULT = 1.5
+CLASSIC_MIN_GAMES = 2
+MIN_TEAMS = 2
+GAME_TYPES = {"classic": 70, "showdown": 81}
+LATE_SWAP = {"classic": True, "showdown": False}
+MAX_UPLOAD_ROWS = 500          # DraftKings' help: "you cannot exceed 500 lineups in a single CSV file"
+# The roster slots a base position can fill (DraftKings' Roster Position column; used only to cross-check it).
+_POS_SLOTS = {"PG": ("PG", "G", "UTIL"), "SG": ("SG", "G", "UTIL"), "SF": ("SF", "F", "UTIL"),
+              "PF": ("PF", "F", "UTIL"), "C": ("C", "UTIL")}
+# The draftables feed's rosterSlotId for each NBA slot (lineupTemplate of game types 70 and 81).
+SLOT_IDS = {458: "PG", 459: "SG", 460: "SF", 461: "PF", 462: "C", 464: "G", 463: "F", 465: "UTIL",
+            476: "CPT", 475: "UTIL"}
+# A late-swap slot's flexibility: the later a player's game, the more flexible the slot he should hold, so a
+# swap after the early games lock still has somewhere to go (UTIL takes anyone, G and F take a family).
+_FLEX = {"UTIL": 3, "G": 2, "F": 2}
+
+# Statuses. DraftKings' NBA glossary (gametype rules): Q (Questionable), O / OUT, GTD, PPD. Anything that is not
+# healthy and not out is treated as QUESTIONABLE -- an unknown word must never read as healthy.
+_HEALTHY = {"", "NONE", "ACTIVE", "HEALTHY", "AVAILABLE", "PROBABLE", "P"}
+_OUT = {"OUT", "O", "IR", "INJ", "SUSP", "SUS", "SUSPENDED", "NA", "DNP", "INACTIVE", "PPD", "POSTPONED"}
+
+HEADER = ["Position", "Name + ID", "Name", "ID", "Roster Position", "Salary", "Game Info", "TeamAbbrev",
+          "AvgPointsPerGame", "Status", "Starting"]
+_REQUIRED = ("Name", "ID", "Roster Position", "Salary", "Game Info", "TeamAbbrev")
+_GAME_RE = re.compile(r"^\s*([A-Za-z0-9]{2,4})\s*@\s*([A-Za-z0-9]{2,4})\b(.*)$")
+_WHEN_RE = re.compile(r"^\s*(\d{2})/(\d{2})/(\d{4})\s+(\d{1,2}):(\d{2})\s*([AP]M)\s*(?:ET|EST|EDT)?\s*$", re.I)
+
+OBJECTIVES = ("mean", "median", "floor", "ceiling", "value")
+# One lineup's search stops here and keeps the best lineup found (labelled "not proven optimal"); a portfolio has
+# its own total budget. These are BACKSTOPS for a pathological request, never the expected time. Measured:
+#   the guards (2026-12-02, DraftKings' 9-game main slate, 318 players / 275 healthy, synthetic projections): a
+#   proven optimum in 0.04 s, a ten-entry portfolio with every cap 0.4 s;
+#   the review (2026-12-02, a 220-player nine-game synthetic pool): one lineup mean 0.19 s, value 0.07 s; 20
+#   lineups mean 0.77 s, ceiling 0.75 s -- all proven; process peak RSS 76 MB.
+# The search runs in the web worker (pure Python, one core), so on the server no request may ask for more than
+# SOLVE_TIME_S a search (_time_cap: a late swap's time_s of 60 stops at 4), and one search runs at a time in a
+# process (_SEARCH: gunicorn runs 8 threads a worker; a second request is told "busy", never queued behind it).
+SOLVE_TIME_S = 4.0
+PORTFOLIO_TIME_S = 12.0
+MAX_SERVER_LINEUPS = 20        # the server's web worker builds up to this many; more is the PC's work
+# On the server a projection's simulated worlds are kept to this many a player, as float32 (array('f')): 250 players
+# x 10,000 worlds as Python lists retained the builder's ~80 MB a slate in a cache of two slates a worker (the
+# review's estimate, ~480 MB over three workers); 2,000 is 2 MB a slate. The worlds feed only the lineup's
+# simulated spread, which is labelled with the count it used.
+WORLDS_SERVER_MAX = 2000
+_EPS = 1e-9
+
+
+class SlateError(ValueError):
+    """The file (or feed) is not a DraftKings NBA salary file this module can trust; the message says why."""
+
+
+class Busy(RuntimeError):
+    """Another search is running in this process; the caller says "busy, try again" (never waits behind it)."""
+
+
+_SEARCH = threading.Lock()
+
+
+def on_pc():
+    """True on the owner's PC (pc_worker sets VIGIL_PC_WORKER): there a search and a projection build may run long."""
+    return bool(os.environ.get("VIGIL_PC_WORKER"))
+
+
+def _time_cap(t):
+    """A search's time limit: the owner's on the PC, at most SOLVE_TIME_S on the server."""
+    return t if on_pc() else min(t, SOLVE_TIME_S)
+
+
+def _one_search(fn):
+    """Runs `fn` holding this process's search lock, without waiting for it: Busy when another search holds it."""
+    def run(*a, **kw):
+        if not _SEARCH.acquire(blocking=False):
+            raise Busy("another lineup search is running on this server process; try again in a moment")
+        try:
+            return fn(*a, **kw)
+        finally:
+            _SEARCH.release()
+    run.__name__, run.__doc__, run.__wrapped__ = fn.__name__, fn.__doc__, fn
+    return run
+
+
+# ---- the salary file -------------------------------------------------------------------------------------------
+def _game_ts(mo, dd, yy, hh, mi, ampm):
+    import datetime
+    import clock
+    h = int(hh) % 12 + (12 if ampm.upper() == "PM" else 0)
+    try:
+        dt = datetime.datetime(int(yy), int(mo), int(dd), h, int(mi), tzinfo=clock.ET)
+    except ValueError:
+        return None
+    return int(dt.timestamp())
+
+
+def _status_class(s):
+    s = (s or "").strip().upper()
+    if s in _HEALTHY:
+        return "ok"
+    if s in _OUT:
+        return "out"
+    return "questionable"
+
+
+def _starting(v):
+    v = (v or "").strip().lower()
+    if v in ("y", "yes", "true", "1", "starting", "starter", "confirmed", "s"):
+        return True
+    if v in ("n", "no", "false", "0", "bench", "not starting"):
+        return False
+    return None
+
+
+def _num(v):
+    try:
+        f = float(str(v).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
+def parse_csv(text):
+    """A DraftKings NBA salary file (DKSalaries.csv) -> the slate dict every other function reads.
+
+    {mode: classic|showdown, slots, players: [...], games: {key: {away, home, start_ts}}, rows: {id: (pid, kind)},
+     signature, n_rows, notes}. Each player: pid (index), name, team, opp, game, start_ts, positions, slots
+     (classic: the Roster Position set), salary, id (classic upload id / showdown UTIL id), cpt_id, cpt_salary
+     (showdown), status (as written), avail (ok | questionable | out), starting (True/False/None),
+     hist_fppg (DraftKings' AvgPointsPerGame: SHOWN as a historical average, never a projection).
+    SlateError on anything that would make an exported lineup untrustworthy."""
+    text = (text or "")
+    if text[:1] == "\ufeff":
+        text = text[1:]
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if len(lines) < 2:
+        raise SlateError("the file has no players (paste DraftKings' salary CSV with its header row)")
+    rdr = csv.reader(io.StringIO("\n".join(lines)))
+    head = [h.strip() for h in next(rdr)]
+    col = {h.lower(): i for i, h in enumerate(head)}
+    missing = [h for h in _REQUIRED if h.lower() not in col]
+    if missing:
+        raise SlateError("this is not DraftKings' salary file: no " + ", ".join(missing) + " column "
+                         "(download it from the contest's Export to CSV, header row included)")
+
+    def cell(r, name):
+        i = col.get(name.lower())
+        return (r[i] if i is not None and i < len(r) else "").strip()
+
+    raw, notes = [], []
+    seen_ids = set()
+    for ln, r in enumerate(rdr, start=2):
+        if not any(c.strip() for c in r):
+            continue
+        rid = cell(r, "ID")
+        if not rid.isdigit():
+            raise SlateError(f"line {ln}: ID {rid[:20]!r} is not a DraftKings id")
+        if rid in seen_ids:
+            raise SlateError(f"line {ln}: ID {rid} appears twice")
+        seen_ids.add(rid)
+        name = cell(r, "Name")
+        if not name:
+            raise SlateError(f"line {ln}: no Name")
+        nid = cell(r, "Name + ID")
+        if nid and not nid.endswith(f"({rid})"):
+            raise SlateError(f"line {ln}: 'Name + ID' {nid[:40]!r} does not carry ID {rid}")
+        sal = _num(cell(r, "Salary"))
+        if sal is None or sal <= 0 or sal != int(sal):
+            raise SlateError(f"line {ln}: salary {cell(r, 'Salary')[:12]!r} for {name} is not a whole dollar amount")
+        rp = [x.strip().upper() for x in cell(r, "Roster Position").split("/") if x.strip()]
+        if not rp:
+            raise SlateError(f"line {ln}: no Roster Position for {name}")
+        gm = _GAME_RE.match(cell(r, "Game Info"))
+        if not gm:
+            raise SlateError(f"line {ln}: Game Info {cell(r, 'Game Info')[:40]!r} is not DraftKings' 'AWY@HOM "
+                             "MM/DD/YYYY HH:MMPM ET'")
+        away, home = gm.group(1).upper(), gm.group(2).upper()
+        when = _WHEN_RE.match(gm.group(3) or "")
+        start = _game_ts(*when.groups()) if when else None
+        if start is None and (gm.group(3) or "").strip():
+            # a postponed or reworded game keeps its players; with no start time it is locked for late swap
+            note = f"{away}@{home}: no readable start time in {gm.group(3).strip()[:30]!r}"
+            if note not in notes:
+                notes.append(note)
+        team = cell(r, "TeamAbbrev").upper()
+        if team not in (away, home):
+            raise SlateError(f"line {ln}: {name}'s team {team} is not in his game {away}@{home}")
+        pos = [x.strip().upper() for x in cell(r, "Position").split("/") if x.strip()]
+        raw.append({"id": rid, "name": name, "team": team, "away": away, "home": home, "start": start,
+                    "positions": pos, "rp": rp, "salary": int(sal), "status": cell(r, "Status").upper(),
+                    "starting": _starting(cell(r, "Starting")), "hist": _num(cell(r, "AvgPointsPerGame")),
+                    "line": ln})
+    if not raw:
+        raise SlateError("the file has no players")
+
+    rps = {x for r in raw for x in r["rp"]}
+    if "CPT" in rps:
+        if not rps <= {"CPT", "UTIL"} or any(len(r["rp"]) != 1 for r in raw):
+            raise SlateError("a showdown file lists each player as CPT or UTIL, one slot a row; this one mixes "
+                             "formats")
+        mode, slots = "showdown", SHOWDOWN_SLOTS
+    else:
+        bad = rps - set(CLASSIC_SLOTS)
+        if bad:
+            raise SlateError(f"roster positions {sorted(bad)} are not NBA Classic slots (PG SG SF PF C G F UTIL)")
+        mode, slots = "classic", CLASSIC_SLOTS
+
+    games = {}
+    for r in raw:
+        key = f"{r['away']}@{r['home']}"
+        g = games.setdefault(key, {"away": r["away"], "home": r["home"], "start_ts": r["start"]})
+        if g["start_ts"] != r["start"]:
+            raise SlateError(f"game {key} carries two start times in the file")
+    teams_game = {}
+    for key, g in games.items():
+        for t in (g["away"], g["home"]):
+            if teams_game.setdefault(t, key) != key:
+                raise SlateError(f"team {t} plays twice in the file ({teams_game[t]} and {key})")
+
+    players, rows = [], {}
+    if mode == "classic":
+        seen = {}
+        for r in raw:
+            k = (r["name"].lower(), r["team"])
+            if k in seen:
+                raise SlateError(f"{r['name']} ({r['team']}) is listed twice in a classic file")
+            seen[k] = 1
+            derived = sorted({s for p in r["positions"] for s in _POS_SLOTS.get(p, ())})
+            if r["positions"] and set(derived) != set(r["rp"]):
+                notes.append(f"{r['name']}: Roster Position {'/'.join(r['rp'])} differs from his position "
+                             f"{'/'.join(r['positions'])}; DraftKings' Roster Position decides")
+            players.append(_player(len(players), r, frozenset(r["rp"])))
+            rows[r["id"]] = (players[-1]["pid"], "classic")
+        if len(games) < CLASSIC_MIN_GAMES:
+            raise SlateError(f"a classic lineup needs players from {CLASSIC_MIN_GAMES}+ games and this file has "
+                             f"{len(games)}")
+    else:
+        if len(games) != 1:
+            raise SlateError(f"a showdown file is one game; this one has {len(games)}")
+        by = collections.OrderedDict()
+        for r in raw:
+            by.setdefault((r["name"].lower(), r["team"]), {})
+            slot = r["rp"][0]
+            if slot in by[(r["name"].lower(), r["team"])]:
+                raise SlateError(f"{r['name']} has two {slot} rows")
+            by[(r["name"].lower(), r["team"])][slot] = r
+        for k, two in by.items():
+            if set(two) != {"CPT", "UTIL"}:
+                raise SlateError(f"{k[0]} ({k[1]}) needs a CPT row and a UTIL row; the file has "
+                                 f"{'/'.join(sorted(two))}")
+            u, c = two["UTIL"], two["CPT"]
+            if c["salary"] != round(u["salary"] * CPT_MULT):
+                notes.append(f"{u['name']}: CPT salary {c['salary']:,} is not 1.5x his UTIL {u['salary']:,}; the "
+                             "file's CPT price is used")
+            if c["status"] != u["status"]:
+                notes.append(f"{u['name']}: CPT and UTIL rows carry different statuses; the stricter is used")
+            p = _player(len(players), u, frozenset(("UTIL",)))
+            p["cpt_id"], p["cpt_salary"] = c["id"], c["salary"]
+            order = {"ok": 0, "questionable": 1, "out": 2}
+            if order[_status_class(c["status"])] > order[p["avail"]]:
+                p["avail"], p["status"] = _status_class(c["status"]), c["status"]
+            players.append(p)
+            rows[u["id"]] = (p["pid"], "UTIL")
+            rows[c["id"]] = (p["pid"], "CPT")
+    sig = hashlib.sha256("\n".join(sorted(
+        f"{r['id']}|{r['name']}|{r['team']}|{'/'.join(r['rp'])}|{r['salary']}|{r['away']}@{r['home']}|{r['start']}"
+        for r in raw)).encode()).hexdigest()[:16]
+    first = min((g["start_ts"] for g in games.values() if g["start_ts"]), default=None)
+    return {"mode": mode, "slots": list(slots), "players": players, "games": games, "rows": rows,
+            "signature": sig, "n_rows": len(raw), "notes": notes[:30], "n_notes": len(notes),
+            "first_start_ts": first, "game_type_id": GAME_TYPES[mode]}
+
+
+def _player(pid, r, slots):
+    opp = r["home"] if r["team"] == r["away"] else r["away"]
+    return {"pid": pid, "id": r["id"], "name": r["name"], "team": r["team"], "opp": opp,
+            "game": f"{r['away']}@{r['home']}", "start_ts": r["start"], "positions": r["positions"],
+            "slots": slots, "salary": r["salary"], "cpt_id": None, "cpt_salary": None,
+            "status": r["status"], "avail": _status_class(r["status"]), "starting": r["starting"],
+            "hist_fppg": r["hist"]}
+
+
+# ---- DraftKings' draftables feed -> the same file ----------------------------------------------------------------
+def csv_from_draftables(d):
+    """DraftKings' draftables JSON for one NBA draft group -> DKSalaries.csv text, row for row the file DraftKings'
+    own export writes (ids, Roster Position in the feed's slot order, salary, Eastern Game Info, team, FPPG,
+    status). SlateError when the feed holds a slot this module does not know (DraftKings changed the template)."""
+    import dk
+    rows = [x for x in (d or {}).get("draftables") or [] if x.get("displayName") and x.get("draftableId")]
+    if not rows:
+        raise SlateError("DraftKings returned no players for that draft group")
+    fppg_id = next((s.get("id") for s in (d.get("draftStats") or []) if (s.get("abbr") or "").upper() == "FPPG"),
+                   None)
+    per = collections.OrderedDict()
+    for x in rows:
+        slot = SLOT_IDS.get(x.get("rosterSlotId"))
+        if slot is None:
+            raise SlateError(f"DraftKings lists roster slot {x.get('rosterSlotId')} this module does not know")
+        per.setdefault(x.get("playerId") or x["displayName"], []).append((x.get("rosterSlotId"), slot, x))
+    showdown = any(s == "CPT" for v in per.values() for _i, s, _x in v)
+    out = []
+    for _pid, lst in per.items():
+        x0 = lst[0][2]             # the player's first row: a classic player's upload id (all 318 checked)
+        comp = x0.get("competition") or {}
+        game = dk._export_game((comp.get("name") or "").replace(" ", ""), comp.get("startTime"))
+        attrs = {a.get("id"): a.get("value") for a in (x0.get("draftStatAttributes") or [])}
+        raw_ppg = attrs.get(fppg_id) if fppg_id is not None else None
+        f = _num(raw_ppg)
+        # DraftKings' own file writes 0 where the feed shows "-" (no games yet): 2026-12-02, Amari Williams et al.
+        ppg = f"{f:g}" if f is not None else ("0" if str(raw_ppg or "").strip() == "-" else "")
+        st = (x0.get("status") or "").strip()
+        st = "" if st.upper() in ("NONE", "") else st.upper()
+        if x0.get("isDisabled") and not st:
+            st = "OUT"
+        pos = x0.get("position") or ""
+        if showdown:
+            for _i, slot, x in lst:
+                out.append([pos, f"{x['displayName']} ({x['draftableId']})", x["displayName"], str(x["draftableId"]),
+                            slot, int(x.get("salary") or 0), game, x.get("teamAbbreviation") or "", ppg, st, ""])
+        else:
+            out.append([pos, f"{x0['displayName']} ({x0['draftableId']})", x0["displayName"],
+                        # DraftKings' file lists the slots in roster-slot id order (PG/SF/F/G/UTIL: F is 463, G 464)
+                        str(x0["draftableId"]), "/".join(s for _i, s, _x in sorted(lst, key=lambda t: t[0])),
+                        int(x0.get("salary") or 0), game,
+                        x0.get("teamAbbreviation") or "", ppg, st, ""])
+    out.sort(key=lambda r: -r[5])          # DraftKings' own file runs salary high to low (stable on feed order)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(HEADER)
+    w.writerows(out)
+    return buf.getvalue()
+
+
+def fetch_pool(draft_group_id):
+    """{csv, draft_group_id, source, age_s} for an NBA draft group, read through dk._get (which falls back to the
+    copy the PC relays while DraftKings refuses the server). Cached 10 minutes like dk's own pool reads; a failure
+    is held 60 s (dk._lobby_cached). None when DraftKings has nothing."""
+    import dk
+    try:
+        dg = int(draft_group_id)
+    except (TypeError, ValueError):
+        return None
+
+    def build():
+        meta = {}
+        try:
+            d = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30, meta=meta)
+        except Exception as e:
+            errlog.note("NBADFS-pool", e, path=str(dg))
+            return None
+        try:
+            text = csv_from_draftables(d)
+        except SlateError as e:
+            errlog.note("NBADFS-pool-shape", e, path=str(dg))
+            return {"error": str(e)}
+        return {"csv": text, "draft_group_id": dg, "source": meta.get("source", "draftkings"),
+                "age_s": meta.get("age_s", 0.0), "fetched_ts": time.time()}
+    return dk._lobby_cached(("nba_dfs_pool", dg), 600, build)
+
+
+# ---- projections (nba_dfs_proj) --------------------------------------------------------------------------------
+_PROJ_CACHE = collections.OrderedDict()       # signature -> (ts, joined); two entries, ten minutes
+_PROJ_TTL_S = 600
+_FP_KEYS = ("mean", "median", "p10", "p25", "p75", "p90", "p95", "sd")
+
+
+def _norm(name):
+    s = re.sub(r"[^a-z0-9 ]", "", (name or "").lower().replace("-", " "))
+    s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "", s)
+    return " ".join(s.split())
+
+
+def _params(fn):
+    import inspect
+    try:
+        return inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return {}
+
+
+def _call_build(fn, slate, read_only=False):
+    """Calls nba_dfs_proj.build (or .read) with the slate's pool under whichever names its signature takes: the
+    contract is the RETURN shape; the arguments are this module's offer (players / pool, the date, the slate, and
+    on the server read_only=True -- a promise the module must keep: read a published projection, compute nothing)."""
+    import clock
+    pool = [{"dk_id": p["id"], "cpt_id": p["cpt_id"], "name": p["name"], "team": p["team"], "opp": p["opp"],
+             "positions": list(p["positions"]), "roster_positions": sorted(p["slots"]), "salary": p["salary"],
+             "cpt_salary": p["cpt_salary"], "status": p["status"], "game": p["game"], "start_ts": p["start_ts"],
+             "hist_fppg": p["hist_fppg"]} for p in slate["players"]]
+    first = slate.get("first_start_ts")
+    # the projection module's date is the owner's MOUNTAIN-time date of the slate (the Matchups board's date,
+    # nba_dfs_proj.build's contract); an NBA tip is never late enough for it to differ from the Eastern date
+    date = clock.mt_date(first).isoformat() if first else None
+    offer = {"players": pool, "pool": pool, "slate": {"mode": slate["mode"], "games": slate["games"],
+                                                      "signature": slate["signature"], "date": date},
+             "date": date, "game_date": date, "mode": slate["mode"]}
+    if read_only:
+        # both spellings of the promise: nba_dfs_proj.build(simulate=False) reads its precomputed store and the
+        # canonical records and simulates nothing (its docstring, measured 0.10-0.12 s on a 9-game night)
+        offer["read_only"] = True
+        offer["simulate"] = False
+    params = _params(fn)
+    kw = {k: v for k, v in offer.items() if k in params}
+    if not kw:
+        first_param = next(iter(params.values()), None)
+        if first_param is not None and first_param.kind in (first_param.POSITIONAL_ONLY,
+                                                            first_param.POSITIONAL_OR_KEYWORD):
+            return fn(pool)
+    return fn(**kw)
+
+
+def _unavailable(why):
+    return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {}, "why": why}
+
+
+def load_projections(slate, builder=None, reader=None):
+    """{available, why, players: {pid: proj}, worlds: {pid: [..]} or None, n_worlds, meta, counts} for a slate.
+
+    The projections module's players are matched to the FILE by dk_id (either of a showdown player's two ids),
+    then by name and team; a projection for anyone outside the file is ignored and counted, never added. A
+    player the file lists with no projection is shown and never built.
+
+    WHERE IT RUNS. Every route calls this inside a web request, so on the server (no VIGIL_PC_WORKER) it only READS
+    a published projection: nba_dfs_proj.read when the module has one, else nba_dfs_proj.build called with
+    simulate=False (the module's read-only web path: its precomputed store and the canonical records, nothing
+    simulated) or read_only=True -- and a build() that takes neither is refused (it could compute inside the
+    request). On the PC build() runs as it is. `builder` / `reader` are for the guards (stand-ins for the module's
+    two)."""
+    now = time.time()
+    server = not on_pc()
+    date = slate_date(slate)
+    live = builder is None and reader is None
+    # a new recalculation by the injury watch (nba_dfs_live) is a new projection: the cache is keyed on its file
+    key = f"{slate['signature']}|{_recalc_mtime(date) if live else None}"
+    if live:
+        hit = _PROJ_CACHE.get(key)
+        if hit and now - hit[0] < _PROJ_TTL_S:
+            return hit[1]
+        try:
+            import nba_dfs_proj
+        except ImportError:
+            return _unavailable("NBA projections are not available yet (the projection model is still being built)")
+        reader = getattr(nba_dfs_proj, "read", None) if server else None
+        builder = getattr(nba_dfs_proj, "build", None)
+        if reader is None and builder is None:
+            return _unavailable("the projection module has neither read() nor build()")
+    fn, read_only = (reader, False) if (server and reader is not None) else (builder, server)
+    if fn is None or (read_only and not {"read_only", "simulate"} & set(_params(fn))):
+        return _unavailable("this server only READS a published NBA projection, and the projection module offers no "
+                            "read-only call (read(), build(simulate=False) or build(read_only=True)); the PC builds "
+                            "projections")
+    try:
+        out = _call_build(fn, slate, read_only=read_only)
+    except Exception as e:
+        errlog.note("NBADFS-proj", e, path=key)
+        return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
+                "why": f"the projection model failed ({type(e).__name__}); nothing was built"}
+    if live:
+        out = with_recalc(slate, out, date)
+    joined = join_projections(slate, out)
+    if joined.get("available"):
+        _PROJ_CACHE[key] = (now, joined)
+        while len(_PROJ_CACHE) > 2:
+            _PROJ_CACHE.popitem(last=False)
+    return joined
+
+
+def slate_date(slate):
+    """The projection's date for a file: the owner's Mountain-time date of its first tip (nba_dfs_proj's game_date)."""
+    import clock
+    first = slate.get("first_start_ts")
+    return clock.mt_date(first).isoformat() if first else None
+
+
+def _recalc_mtime(date):
+    if not date:
+        return None
+    try:
+        import nba_dfs_live
+        return nba_dfs_live.recalc_mtime(date)
+    except Exception as e:
+        errlog.note("NBADFS-live", e, path=date)
+        return None
+
+
+def with_recalc(slate, out, date):
+    """The projection to join for this file: the injury watch's recalculation (nba_dfs_live.published -- the same
+    model, simulate=True, on the watch's newer status read) when it is newer than the read projection's simulation
+    store and covers EVERY player of the file; otherwise the read projection as it came."""
+    try:
+        import nba_dfs_live as L
+        rc = L.published(date) if date else None
+    except Exception as e:
+        errlog.note("NBADFS-live", e, path=date)
+        return out
+    if not rc or not isinstance(rc.get("out"), dict) or not isinstance(rc.get("ts"), (int, float)):
+        return out
+    st = ((out or {}).get("meta") or {}).get("store") or {}
+    if isinstance(st.get("built_ts"), (int, float)) and st["built_ts"] >= rc["ts"]:
+        return out
+    keys = set(rc.get("keys") or ())
+    if any(L.key_of(p["name"], p["team"]) not in keys for p in slate["players"]):
+        return out                       # a file loaded since: its players wait for the next recalculation
+    o = dict(rc["out"])
+    o["meta"] = dict(o.get("meta") or {}, live_recalc_ts=rc["ts"], live_status_read_ts=rc.get("status_read_ts"),
+                     path="the injury watch's recalculation (nba_dfs_live: nba_dfs_proj on the newest injury read)")
+    return o
+
+
+def live_overlay(slate, joined, now=None):
+    """The injury watch's newest reads and the owner's overrides laid on a joined projection (nba_dfs_live.overlay;
+    per request, never cached). A failure leaves the projection as it was and says so."""
+    try:
+        import nba_dfs_live as L
+        return L.overlay(slate, joined, now=now)
+    except Exception as e:
+        errlog.note("NBADFS-live", e, path=slate.get("signature"))
+        return dict(joined or {}, live={"error": f"the injury watch could not be read ({type(e).__name__})"})
+
+
+def _clean_proj(x):
+    fp = x.get("fp") if isinstance(x.get("fp"), dict) else {}
+    f = {k: _num(fp.get(k)) for k in _FP_KEYS}
+    if f["median"] is None:
+        f["median"] = _num(fp.get("p50"))
+    mins = x.get("minutes") if isinstance(x.get("minutes"), dict) else {}
+    m = {k: _num(mins.get(k)) for k in ("mean", "p10", "p50", "p90", "p_play")}
+    flags = [str(v)[:60] for v in (x.get("flags") or []) if v is not None][:24] if isinstance(
+        x.get("flags"), (list, tuple)) else []
+    stats = {str(k)[:24]: _num(v) for k, v in (x.get("stats") or {}).items()} if isinstance(
+        x.get("stats"), dict) else {}
+    st = x.get("status")
+    word = (st.get("level") or st.get("value") or "") if isinstance(st, dict) else (st or "")
+    return {"fp": f, "minutes": m, "stats": {k: v for k, v in list(stats.items())[:16] if v is not None},
+            "status": str(word).upper()[:20], "status_record": _status_rec_of(x), "starter": x.get("starter"),
+            "dd_prob": _num(x.get("dd_prob")), "td_prob": _num(x.get("td_prob")),
+            "fp_per_min": _num(x.get("fp_per_min")), "value_per_k": _num(x.get("value_per_k")),
+            "flags": flags, "salary": _num(x.get("salary")),
+            "meta": {str(k)[:24]: v for k, v in list((x.get("meta") or {}).items())[:8]
+                     if isinstance(v, (str, int, float, bool)) or v is None} if isinstance(x.get("meta"), dict)
+            else {}}
+
+
+_REC_KEYS = ("value", "level", "espn", "source", "read_ts", "date")
+
+
+def _status_rec_of(x):
+    """The canonical status record a projection carries (nba_projection's record `status`: ESPN's word, level,
+    source, read_ts), copied; a bare word is kept as a record with NO read time (so it is never trusted unconfirmed);
+    None when the projection says nothing."""
+    st = x.get("status")
+    if isinstance(st, dict):
+        rec = {k: st.get(k) for k in _REC_KEYS if k in st}
+        rt = rec.get("read_ts")
+        if isinstance(rt, bool) or not isinstance(rt, (int, float)) or not math.isfinite(rt):
+            rec["read_ts"] = None
+        return rec
+    if isinstance(st, str) and st.strip():
+        return {"value": st.strip().lower(), "source": "the projection's status word (no read time)", "read_ts": None}
+    return None
+
+
+def join_projections(slate, out):
+    """The projections module's answer joined to the file (see load_projections)."""
+    if not isinstance(out, dict) or not isinstance(out.get("players"), list):
+        return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
+                "why": "the projection model returned no players"}
+    by_id, by_name = {}, {}
+    for p in slate["players"]:
+        by_id[str(p["id"])] = p["pid"]
+        if p["cpt_id"]:
+            by_id[str(p["cpt_id"])] = p["pid"]
+        by_name.setdefault((_norm(p["name"]), p["team"]), p["pid"])
+    got, outside, mism, statuses = {}, [], [], {}
+    idx_of = {}
+    for i, x in enumerate(out["players"]):
+        if not isinstance(x, dict):
+            continue
+        pid = by_id.get(str(x.get("dk_id") or "").strip())
+        if pid is None:
+            pid = by_name.get((_norm(x.get("name")), str(x.get("team") or "").upper()))
+        if pid is None:
+            outside.append(str(x.get("name") or x.get("dk_id"))[:40])
+            continue
+        if pid in got:
+            continue
+        c = _clean_proj(x)
+        if c["status_record"] is not None and pid not in statuses:
+            statuses[pid] = c["status_record"]      # kept for a ruled-out player too (he carries no figures)
+        if c["fp"]["mean"] is None:
+            continue
+        sal = slate["players"][pid]["salary"]
+        if c["salary"] is not None and int(c["salary"]) != sal:
+            mism.append(slate["players"][pid]["name"])
+        got[pid] = c
+        idx_of[pid] = i
+    worlds, n_worlds, n_given = None, 0, 0
+    W = out.get("worlds")
+    # the worlds are COPIED (never the builder's own rows, which would keep its whole matrix alive in the cache),
+    # and on the server kept to WORLDS_SERVER_MAX a player as float32 -- simulated worlds are exchangeable, so the
+    # first N are a sample of N, and the lineup's simulated spread says how many it used
+    keep = None if on_pc() else WORLDS_SERVER_MAX
+    try:
+        if isinstance(W, (list, tuple)) and len(W) == len(out["players"]) and got:
+            # nba_dfs_proj's read-only path gives worlds only to the men its store holds (None for a man projected
+            # off the canonical record alone): those men have worlds, the rest none, and a lineup holding one of
+            # them shows no simulated spread (_lineup_sims). Lengths that disagree keep no worlds at all.
+            have = {pid: W[i] for pid, i in idx_of.items()
+                    if isinstance(W[i], (list, tuple, array.array)) and len(W[i])}
+            lens = {len(w) for w in have.values()}
+            if len(lens) == 1:
+                n_given = lens.pop()
+                n_worlds = n_given if keep is None else min(n_given, keep)
+                worlds = {pid: array.array("f", w[:n_worlds]) for pid, w in have.items()}
+            elif len(lens) > 1:
+                errlog.note("NBADFS-worlds", ValueError(f"worlds of {len(lens)} different lengths"))
+        elif W is not None and hasattr(W, "shape"):            # a numpy matrix (the PC)
+            if W.shape[0] == len(out["players"]):
+                n_given = int(W.shape[1])
+                n_worlds = n_given if keep is None else min(n_given, keep)
+                worlds = {pid: array.array("f", W[i][:n_worlds].tolist()) for pid, i in idx_of.items()}
+    except (AttributeError, IndexError, TypeError, ValueError, OverflowError) as e:
+        errlog.note("NBADFS-worlds", e)
+        worlds, n_worlds = None, 0
+    meta = _clean_meta(out.get("meta"))
+    n_pool = len(slate["players"])
+    return {"available": bool(got), "why": None if got else "the projection model matched no player in this file",
+            "players": got, "statuses": statuses, "worlds": worlds, "n_worlds": n_worlds, "meta": meta,
+            "worlds_given": n_given,
+            "counts": {"pool": n_pool, "projected": len(got), "no_projection": n_pool - len(got),
+                       "with_worlds": len(worlds or {}),
+                       "outside_file_ignored": len(outside), "salary_mismatch": len(mism)},
+            "outside_file": outside[:20], "salary_mismatch": mism[:20]}
+
+
+# nba_dfs_proj's own flags for a man whose ROLE is in doubt (its _row): dnp_risk = P(he plays) under 0.8, low_minutes
+# = a mean under 10 minutes, returning = 3+ games missed. Its minutes_fill_far is about the TEAM's 240-minute fill,
+# not his role, and is not one.
+_ROLE_FLAGS = ("dnp_risk", "low_minutes", "returning")
+
+
+def _clean_meta(m):
+    """The projection's meta for the card: its scalars, plus nba_dfs_proj's validation verdict (label, detail and the
+    caveats the card prints beside the label), its notes (no simulation store yet, a store older than the board) and
+    its store's build time -- each bounded, nothing else nested."""
+    if not isinstance(m, dict):
+        return {}
+    out = {str(k)[:32]: v for k, v in list(m.items())[:40] if isinstance(v, (str, int, float, bool)) or v is None}
+
+    def strs(xs, n, w):
+        return [str(x)[:w] for x in xs if isinstance(x, (str, int, float))][:n] if isinstance(xs, (list, tuple)) else []
+    v = m.get("validation")
+    if isinstance(v, dict):
+        out["validation"] = {"label": str(v.get("label") or "unproven")[:40], "detail": str(v.get("detail") or "")[:600],
+                             "caveats": strs(v.get("caveats"), 12, 400)}
+    elif isinstance(v, str):
+        out["validation"] = {"label": v[:40], "detail": "", "caveats": []}
+    if m.get("notes"):
+        out["notes"] = strs(m.get("notes"), 8, 400)
+    st = m.get("store")
+    if isinstance(st, dict):
+        out["store"] = {k: st.get(k) for k in ("built_ts", "age_s", "n_worlds", "inputs_current")
+                        if isinstance(st.get(k), (int, float, bool)) or st.get(k) is None}
+    return out
+
+
+def uncertain_rotation(proj):
+    """True when the projection says his role is in doubt: one of its role flags (_ROLE_FLAGS) or a flag naming
+    rotation, role or uncertain minutes, P(he plays) under 0.8, or minutes whose low tenth is half his median or less
+    (a real chance he loses the role). A reading rule for the owner's cap, not a fitted number."""
+    if not proj:
+        return False
+    for f in proj.get("flags") or ():
+        f = f.lower()
+        if f in _ROLE_FLAGS or "rotation" in f or "uncertain" in f or "role" in f:
+            return True
+    m = proj.get("minutes") or {}
+    if m.get("p_play") is not None and m["p_play"] < 0.8:
+        return True
+    p10, p50 = m.get("p10"), m.get("p50") if m.get("p50") is not None else m.get("mean")
+    return p10 is not None and p50 is not None and p50 >= 8 and p10 <= 0.5 * p50
+
+
+# DraftKings' own Status column as one of nba_availability's levels. It can only make a player LESS available: an
+# unknown word is "unknown" (a confirmation), never healthy.
+_DK_LEVEL = {"OUT": "out", "O": "out", "IR": "out", "INJ": "out", "SUSP": "out", "SUS": "out", "SUSPENDED": "out",
+             "NA": "out", "DNP": "out", "INACTIVE": "out", "PPD": "out", "POSTPONED": "out",
+             "D": "doubtful", "DOUBTFUL": "doubtful", "Q": "questionable", "QUESTIONABLE": "questionable",
+             "GTD": "questionable", "DTD": "questionable", "P": "probable", "PROBABLE": "probable"}
+_STRICT = ("out", "doubtful", "questionable", "unknown", "probable", "active")       # strictest first
+
+
+def status_record(player, proj_joined=None):
+    """The status record nba_availability gates this player on: the projection's canonical record (the board's
+    ESPN read, with its source and read time) when there is one, else an UNKNOWN record with no read time; then
+    DraftKings' Status column applied only where it is stricter (DraftKings OUT is out whatever the board read)."""
+    base = ((proj_joined or {}).get("statuses") or {}).get(player["pid"])
+    rec = dict(base) if base else {"value": "unknown", "level": "unknown", "read_ts": None,
+                                   "source": "no injury report read for him (no projection carries one)"}
+    word = (player.get("status") or "").strip().upper()
+    dk = "active" if word in _HEALTHY else _DK_LEVEL.get(word, "unknown")
+    lv = AV.level_of(rec)
+    if rec.get("owner") and lv == "active":
+        # the owner's OWNER-CONFIRMED "starting" (nba_dfs_live.merge_status) is newer than the file he downloaded
+        if dk != "active":
+            rec["source"] = f"{rec.get('source')}; DraftKings' file (older) lists {word}"
+        return rec
+    if dk != "active" and _STRICT.index(dk) < _STRICT.index(lv):
+        rec["level"] = dk
+        rec["value"] = "out" if dk == "out" else "questionable" if dk in ("doubtful", "questionable") else dk
+        rec["source"] = f"{rec.get('source') or 'no source'}; DraftKings' file lists {word}"
+    return rec
+
+
+def _stale_of(now):
+    """Each player's stale limit: an hour, or 10 minutes from 30 minutes before his game's tip
+    (nba_availability.stale_limit; the league's starters are submitted then, research/reports/nba_lineup_sources.md)."""
+    return lambda p: AV.stale_limit(p.get("start_ts"), now)
+
+
+def confirmed_ids(slate, idents):
+    """The owner's confirmations as the players' upload ids (a showdown CPT id names the same player).
+    ValueError for an id not in the file."""
+    out = []
+    for x in idents or ():
+        pid = _pid_of(slate, x)
+        if pid is None:
+            raise ValueError(f"confirmed: id {str(x)[:20]} is not in this file")
+        if slate["players"][pid]["id"] not in out:
+            out.append(slate["players"][pid]["id"])
+    return out
+
+
+def gate_pool(slate, proj_joined, now=None, confirmed=()):
+    """{pid: gate} for the whole file through nba_availability.filter_pool (the gate every new lineup passes):
+    each gate {decision ok | confirm | blocked, allowed, level, stale, reason} plus the flag, the source, the read
+    time and whether the owner confirmed him. `confirmed`: upload ids (confirmed_ids)."""
+    now = time.time() if now is None else now
+    pool = [{"player_id": p["id"], "name": p["name"], "pid": p["pid"], "status": status_record(p, proj_joined),
+             "start_ts": p["start_ts"]} for p in slate["players"]]
+    ok, out = AV.filter_pool(pool, now=now, confirmed=confirmed, id_key="player_id", stale_s=_stale_of(now))
+    gates = {}
+    for x in ok:
+        gates[x["pid"]] = dict(x["availability"], _rec=x["status"])
+    for b in out:
+        gates[b["player"]["pid"]] = dict(b["gate"], _rec=b["player"]["status"])
+    conf = {str(c) for c in confirmed or ()}
+    for pid, g in gates.items():
+        rec = g.pop("_rec")
+        c = AV.classify(rec, now=now, stale_s=AV.stale_limit(slate["players"][pid]["start_ts"], now))
+        g.update(flag=("STALE" if c["stale"] and g["decision"] != "blocked" else c["flag"]), source=c["source"],
+                 read_ts=c["read_ts"], confirmed=slate["players"][pid]["id"] in conf)
+    return gates
+
+
+def _gate_word(g):
+    if g is None:
+        return "no availability read"
+    return ("out: " if g["decision"] == "blocked" else "needs your confirmation: ") + g["reason"]
+
+
+# ---- the exact optimizer -----------------------------------------------------------------------------------------
+class _Row(object):
+    __slots__ = ("rid", "pid", "slots", "cls", "sal", "su", "val", "team", "game", "q", "unc", "start", "kind",
+                 "key", "uid")
+
+    def __init__(self, rid, pid, slots, sal, val, team, game, q, unc, start, kind, uid):
+        self.rid, self.pid, self.slots, self.sal, self.val = rid, pid, slots, sal, val
+        self.team, self.game, self.q, self.unc, self.start, self.kind, self.uid = team, game, q, unc, start, kind, uid
+        self.cls = None
+        self.su = 0
+        self.key = None
+
+
+def _match(classes, counts, slot_list):
+    """Is there an assignment of counts[c] players of each class c (a frozenset of slot names) to distinct slots
+    of slot_list? Kuhn's augmenting paths over the expanded players."""
+    people = [classes[c] for c, n in enumerate(counts) for _ in range(n)]
+    if len(people) > len(slot_list):
+        return False
+    owner = [-1] * len(slot_list)
+
+    def aug(i, seen):
+        for s, name in enumerate(slot_list):
+            if name in people[i] and not seen[s]:
+                seen[s] = True
+                if owner[s] < 0 or aug(owner[s], seen):
+                    owner[s] = i
+                    return True
+        return False
+    for i in range(len(people)):
+        if not aug(i, [False] * len(slot_list)):
+            return False
+    return True
+
+
+def _assign(rows, slot_list, start_of=None):
+    """One legal assignment of `rows` to `slot_list` (a list of names), or None: the one that gives the LATEST
+    starter the most flexible slot, then the next latest, and so on (late swap: UTIL, then G/F, hold the late
+    games). Exhaustive over the legal assignments (at most eight players)."""
+    order = sorted(range(len(rows)), key=lambda i: (-((start_of or {}).get(rows[i].pid) or 0), rows[i].uid))
+    best = [None, None]
+    used = [False] * len(slot_list)
+    pick = [None] * len(rows)
+
+    def rec(k, score):
+        if k == len(order):
+            if best[0] is None or score > best[0]:
+                best[0], best[1] = list(score), list(pick)
+            return
+        i = order[k]
+        tried = set()
+        for s, name in enumerate(slot_list):
+            if used[s] or name not in rows[i].slots or name in tried:
+                continue
+            tried.add(name)                      # two UTIL instances are the same choice
+            used[s] = True
+            pick[i] = s
+            score.append(_FLEX.get(name, 1))
+            rec(k + 1, score)
+            score.pop()
+            used[s] = False
+            pick[i] = None
+    rec(0, [])
+    return best[1]
+
+
+class Problem(object):
+    """One lineup to solve. rows: _Row list (the candidates, values set); slots: the open slot names (late swap
+    removes the fixed ones); fixed: rows already placed (late swap's locked players: their salary, team and game
+    count toward every rule); forced: pid -> candidate rows (a lock: one of them must be in the lineup)."""
+
+    def __init__(self, rows, slots, cap=CAP, min_games=0, min_teams=MIN_TEAMS, salary_min=0, team_max=None,
+                 game_max=None, team_caps=None, game_caps=None, q_max=None, unc_max=None, prev=(), max_overlap=None,
+                 fixed=(), forced=None, prune=True, time_s=SOLVE_TIME_S, bound="table", order="value"):
+        self.rows, self.slots, self.cap, self.min_games, self.min_teams = rows, list(slots), cap, min_games, min_teams
+        self.salary_min, self.team_max, self.game_max = salary_min or 0, team_max, game_max
+        self.team_caps, self.game_caps = dict(team_caps or {}), dict(game_caps or {})
+        self.q_max, self.unc_max = q_max, unc_max
+        self.prev = [frozenset(x) for x in prev]
+        self.max_overlap = max_overlap
+        self.fixed, self.forced = list(fixed), dict(forced or {})
+        self.prune, self.time_s, self.bound, self.order = prune, time_s, bound, order
+
+
+def _team_limited(P):
+    return bool(P.team_max or P.game_max or P.team_caps or P.game_caps)
+
+
+def _dominated(P, rows, classic):
+    """The rows an exact search may drop: p goes when a set D of rows each dominates it -- fills every slot p can
+    (slots superset), costs no more (exactly as much when a salary floor is set), scores no less, and ranks above
+    it in the strict order (value, cheaper, earlier) -- and D is big enough that, in ANY lineup holding p, some
+    member of D is outside it and can take p's slot:
+
+      * classic (one row a player): |D| >= the number of distinct slots D and p can fill (D's members in a lineup
+        hold distinct slots of that union, and p holds one more); a showdown player has two rows, so there
+        |players of D| >= 6 (the whole lineup);
+      * the team and game rules: when every OTHER lineup member sits in one game G (classic, two games needed) or
+        on one team T (showdown, both teams needed), the substitute must come from outside it -- so D may not lie
+        wholly inside a single game (team) that is not p's own; members from p's own game (team) are safe;
+      * the owner's settings: a team or game cap restricts D to p's own TEAM (counts unchanged); a cap on
+        questionable or uncertain-rotation players keeps D to rows no more flagged than p; a uniqueness rule keeps
+        D to players in no earlier lineup (the swap cannot raise an overlap); forced and fixed rows are never
+        dropped.
+
+    The swap keeps every rule, never lowers the score, and strictly raises the lineup in that order, so the
+    order's best optimal lineup holds no dropped row: dropping them all at once is exact (the guards hold it
+    equal to the unpruned search)."""
+    same_team = _team_limited(P)
+    floor_eq = P.salary_min > 0
+    prev_union = set().union(*P.prev) if (P.prev and P.max_overlap is not None) else set()
+    keep_always = {r.rid for rr in P.forced.values() for r in rr}
+    out = set()
+    n_size = len(P.slots) + len(P.fixed)
+    for i, p in enumerate(rows):
+        if p.rid in keep_always:
+            continue
+        D_pids, union, games, teams = set(), set(p.slots), set(), set()
+        for q in rows[:i]:                      # rows are sorted by the strict order: only earlier rows rank above
+            if q.pid == p.pid or not (q.slots >= p.slots) or q.val < p.val:
+                continue
+            if (q.sal != p.sal) if floor_eq else (q.sal > p.sal):
+                continue
+            if same_team and q.team != p.team:
+                continue
+            if P.q_max is not None and q.q and not p.q:
+                continue
+            if P.unc_max is not None and q.unc and not p.unc:
+                continue
+            if q.pid in prev_union:
+                continue
+            D_pids.add(q.pid)
+            union |= q.slots
+            games.add(q.game)
+            teams.add(q.team)
+        if not D_pids:
+            continue
+        need = len(union) if classic else n_size
+        if len(D_pids) < need:
+            continue
+        if not same_team:
+            if P.min_teams >= 2 and len(teams) == 1 and p.team not in teams:
+                continue
+            if P.min_games >= 2 and len(games) == 1 and p.game not in games:
+                continue
+        out.add(p.rid)
+    return out
+
+
+def _tables(rows, K, B, every):
+    """Suffix knapsack tables: tab[c][k][b] = the best total value of k rows taken from rows[c*every:] with salary
+    units <= b, positions and duplicate players relaxed (an upper bound for any completion). -inf when no k fit."""
+    NEG = float("-inf")
+    cur = [[0.0] * (B + 1)] + [[NEG] * (B + 1) for _ in range(K)]
+    snaps = {}
+    n = len(rows)
+    last_c = (n - 1) // every if n else 0
+    snaps[last_c + 1] = [list(x) for x in cur]
+    for j in range(n - 1, -1, -1):
+        r = rows[j]
+        s, v = r.su, r.val
+        if s <= B:
+            for k in range(K, 0, -1):
+                prev, row = cur[k - 1], cur[k]
+                if s:
+                    shifted = prev[:B + 1 - s]
+                    tail = row[s:]
+                    row[s:] = [a if a >= b + v else b + v for a, b in zip(tail, shifted)]
+                else:
+                    cur[k] = [a if a >= b + v else b + v for a, b in zip(row, prev)]
+        if j % every == 0:
+            snaps[j // every] = [list(x) for x in cur]
+    return snaps
+
+
+def _top_values(rows, K, every):
+    """The value-only bound (the reference search's): tab[c][k] = the sum of the k best values in rows[c*every:]."""
+    snaps = {}
+    n = len(rows)
+    for c in range((n - 1) // every + 2):
+        vals = sorted((r.val for r in rows[c * every:]), reverse=True)
+        acc, t = [0.0], 0.0
+        for k in range(K):
+            if k < len(vals):
+                t += vals[k]
+                acc.append(t)
+            else:
+                acc.append(float("-inf"))
+        snaps[c] = acc
+    return snaps
+
+
+def solve(P):
+    """The best lineup for Problem P: {rows: [_Row], value, proven, nodes, pruned, seconds} or None when no
+    lineup satisfies every rule. `proven` is False only when the time limit stopped the search."""
+    t0 = time.time()
+    classic = "CPT" not in P.slots and not any(r.kind == "CPT" for r in P.fixed)
+    fixed_pids = {r.pid for r in P.fixed}
+    rows = [r for r in P.rows if r.pid not in fixed_pids]
+    # the strict order dominance ranks by: value, then cheaper, then the row's stable id
+    rows.sort(key=lambda r: (-r.val, r.sal, r.uid))
+    dropped = _dominated(P, rows, classic) if P.prune else set()
+    rows = [r for r in rows if r.rid not in dropped]
+    if P.order != "value":                 # the reference search walks another order (salary high to low)
+        rows.sort(key=lambda r: (-r.sal, -r.val, r.uid))
+    forced = {pid: [r for r in rr if r.rid not in dropped and r.pid not in fixed_pids]
+              for pid, rr in P.forced.items() if pid not in fixed_pids}
+    if any(not v for v in forced.values()):
+        return None
+    forced_rids = {r.rid for rr in forced.values() for r in rr}
+    free = [r for r in rows if r.pid not in forced]
+    K = len(P.slots)
+    if K - len(forced) < 0:
+        return None
+    # salary units: the gcd of every salary and the cap (DraftKings prices in $100s: 500 units), else $100 floors
+    import functools
+    g = functools.reduce(math.gcd, [P.cap] + [r.sal for r in rows] + [r.sal for r in P.fixed])
+    unit = g if g and P.cap // g <= 2000 else 100
+    for r in rows:
+        r.su = r.sal // unit
+    classes, cls_of = [], {}
+    for r in rows:
+        if r.slots not in cls_of:
+            cls_of[r.slots] = len(classes)
+            classes.append(r.slots)
+        r.cls = cls_of[r.slots]
+    memo = {}
+
+    def feasible(counts):
+        t = tuple(counts)
+        v = memo.get(t)
+        if v is None:
+            v = memo[t] = _match(classes, counts, P.slots)
+        return v
+
+    fixed_sal = sum(r.sal for r in P.fixed)
+    team_n0 = collections.Counter(r.team for r in P.fixed)
+    game_n0 = collections.Counter(r.game for r in P.fixed)
+    q0 = sum(1 for r in P.fixed if r.q)
+    u0 = sum(1 for r in P.fixed if r.unc)
+    ov0 = [len(fixed_pids & m) for m in P.prev]
+    every = 4
+    best = {"val": float("-inf"), "rows": None}
+    stats = {"nodes": 0, "stopped": False}
+    deadline = t0 + max(0.05, P.time_s)
+
+    def team_ok(team, n):
+        cap_t = P.team_caps.get(team)
+        if cap_t is not None and n > cap_t:
+            return False
+        return P.team_max is None or n <= P.team_max
+
+    def game_ok(game, n):
+        cap_g = P.game_caps.get(game)
+        if cap_g is not None and n > cap_g:
+            return False
+        return P.game_max is None or n <= P.game_max
+
+    def run(cands, base_rows):
+        n = len(cands)
+        k_need = K - len(base_rows)
+        B = max(0, (P.cap - fixed_sal - sum(r.sal for r in base_rows)) // unit)
+        if P.bound == "table":
+            tabs = _tables(cands, k_need, B, every)
+        else:
+            tabs = _top_values(cands, k_need, every)
+        last = (n - 1) // every + 1          # the empty suffix's table (0 when there are no candidates)
+
+        def ub(j, k, b):
+            c = j // every if j < n else last
+            t = tabs.get(c)
+            if t is None:
+                t = tabs[last]
+            if P.bound == "table":
+                return t[k][b if b <= B else B] if b >= 0 else float("-inf")
+            return t[k]
+        counts = [0] * len(classes)
+        team_n = collections.Counter(team_n0)
+        game_n = collections.Counter(game_n0)
+        pids = set(fixed_pids)
+        ov = list(ov0)
+        state = {"q": q0, "u": u0}
+        for r in base_rows:
+            counts[r.cls] += 1
+            team_n[r.team] += 1
+            game_n[r.game] += 1
+            pids.add(r.pid)
+            state["q"] += r.q
+            state["u"] += r.unc
+            for m, M in enumerate(P.prev):
+                if r.pid in M:
+                    ov[m] += 1
+        if not feasible(counts):
+            return
+        for t, c_ in team_n.items():
+            if not team_ok(t, c_):
+                return
+        for gm, c_ in game_n.items():
+            if not game_ok(gm, c_):
+                return
+        if P.q_max is not None and state["q"] > P.q_max or P.unc_max is not None and state["u"] > P.unc_max:
+            return
+        if P.max_overlap is not None and any(o > P.max_overlap for o in ov):
+            return
+        chosen = list(base_rows)
+        sal0 = fixed_sal + sum(r.sal for r in base_rows)
+        val0 = sum(r.val for r in base_rows)
+        if sal0 > P.cap:
+            return
+
+        def leaf(sal, val):
+            if sal < P.salary_min:
+                return
+            if len(team_n) < P.min_teams or (P.min_games and len(game_n) < P.min_games):
+                return
+            if val > best["val"] + _EPS:
+                best["val"], best["rows"] = val, list(chosen)
+
+        def rec(start, k, sal, val):
+            if k == 0:
+                leaf(sal, val)
+                return
+            stats["nodes"] += 1
+            if not (stats["nodes"] & 1023) and time.time() > deadline:
+                stats["stopped"] = True
+            if stats["stopped"]:
+                return
+            b = (P.cap - sal) // unit
+            for j in range(start, n - k + 1):
+                if val + ub(j, k, b) <= best["val"] + _EPS:
+                    break
+                r = cands[j]
+                if r.pid in pids or sal + r.sal > P.cap:
+                    continue
+                if val + r.val + ub(j + 1, k - 1, (P.cap - sal - r.sal) // unit) <= best["val"] + _EPS:
+                    continue
+                if not team_ok(r.team, team_n[r.team] + 1) or not game_ok(r.game, game_n[r.game] + 1):
+                    continue
+                if r.q and P.q_max is not None and state["q"] + 1 > P.q_max:
+                    continue
+                if r.unc and P.unc_max is not None and state["u"] + 1 > P.unc_max:
+                    continue
+                if P.max_overlap is not None and any(r.pid in M and ov[m] + 1 > P.max_overlap
+                                                     for m, M in enumerate(P.prev)):
+                    continue
+                counts[r.cls] += 1
+                if not feasible(counts):
+                    counts[r.cls] -= 1
+                    continue
+                pids.add(r.pid)
+                team_n[r.team] += 1
+                game_n[r.game] += 1
+                state["q"] += r.q
+                state["u"] += r.unc
+                hit = [m for m, M in enumerate(P.prev) if r.pid in M]
+                for m in hit:
+                    ov[m] += 1
+                chosen.append(r)
+                rec(j + 1, k - 1, sal + r.sal, val + r.val)
+                chosen.pop()
+                for m in hit:
+                    ov[m] -= 1
+                state["q"] -= r.q
+                state["u"] -= r.unc
+                game_n[r.game] -= 1
+                if not game_n[r.game]:
+                    del game_n[r.game]
+                team_n[r.team] -= 1
+                if not team_n[r.team]:
+                    del team_n[r.team]
+                pids.discard(r.pid)
+                counts[r.cls] -= 1
+                if stats["stopped"]:
+                    return
+        if k_need == 0:
+            leaf(sal0, val0)
+        else:
+            rec(0, k_need, sal0, val0)
+
+    import itertools
+    combos = itertools.product(*[forced[pid] for pid in sorted(forced)]) if forced else [()]
+    for combo in combos:
+        if stats["stopped"]:
+            break
+        if len({r.pid for r in combo}) != len(combo):
+            continue
+        cands = [r for r in free if r.rid not in forced_rids]
+        run(cands, list(combo))
+    out = {"rows": best["rows"], "value": best["val"] if best["rows"] is not None else None,
+           "proven": not stats["stopped"], "stopped": stats["stopped"], "nodes": stats["nodes"],
+           "pruned": len(dropped), "candidates": len(rows), "seconds": round(time.time() - t0, 3)}
+    if best["rows"] is None and not stats["stopped"]:
+        return None                      # PROVEN: no lineup satisfies every rule
+    return out                           # rows None here means the time limit stopped it before any lineup
+
+
+def _stopped_why():
+    return ("the time limit stopped the search before it found a lineup (nothing is proven either way; try a "
+            "longer time limit)")
+
+
+# ---- from a slate to a problem ---------------------------------------------------------------------------------
+def _obj_value(objective, proj, floor_q=25, ceil_q=90):
+    fp = proj["fp"]
+    if objective in ("mean", "value"):
+        return fp["mean"]
+    if objective == "median":
+        return fp["median"]
+    if objective == "floor":
+        return fp["p10"] if floor_q == 10 else fp["p25"]
+    if objective == "ceiling":
+        return fp["p95"] if ceil_q == 95 else fp["p90"]
+    return None
+
+
+def _rows_for(slate, proj, objective, opts, exclude=(), lam=0.0):
+    """The candidate rows (one a classic player; a CPT and a UTIL row a showdown player), valued for the
+    objective, with everyone the rules or the owner's settings keep out left out -- and why, per player."""
+    rows, why_out = [], {}
+    showdown = slate["mode"] == "showdown"
+    gates = opts.get("gates") or {}
+    for p in slate["players"]:
+        pid = p["pid"]
+        pr = proj.get(pid)
+        if pid in exclude:
+            why_out[pid] = "excluded by you"
+            continue
+        if pr is None:
+            why_out[pid] = "no projection"
+            continue
+        g = gates.get(pid)
+        if g is None or not g["allowed"]:        # nba_availability.filter_pool said no (or was never asked)
+            why_out[pid] = _gate_word(g)
+            continue
+        q = g["decision"] == "confirm"           # in only because the owner confirmed him: counts toward q_max
+        v = _obj_value(objective, pr, opts.get("floor_q", 25), opts.get("ceil_q", 90))
+        if v is None:
+            why_out[pid] = f"the projection has no {objective} figure"
+            continue
+        unc = uncertain_rotation(pr)
+        if objective == "value":
+            v = v - lam * p["salary"]
+        if showdown:
+            rows.append(_Row(len(rows), pid, frozenset(("UTIL",)), p["salary"], v, p["team"], p["game"], q, unc,
+                             p["start_ts"], "UTIL", 2 * pid))
+            cv = (pr["fp"]["mean"] * CPT_MULT - lam * p["cpt_salary"]) if objective == "value" else v * CPT_MULT
+            rows.append(_Row(len(rows), pid, frozenset(("CPT",)), p["cpt_salary"], cv, p["team"], p["game"], q, unc,
+                             p["start_ts"], "CPT", 2 * pid + 1))
+        else:
+            rows.append(_Row(len(rows), pid, p["slots"], p["salary"], v, p["team"], p["game"], q, unc, p["start_ts"],
+                             "classic", pid))
+    return rows, why_out
+
+
+def _describe(slate, proj, placed, worlds, objective, n_worlds, gates=None):
+    """placed: [(slot name, row)] in DraftKings' slot order -> the lineup dict."""
+    P = slate["players"]
+    gates = gates or {}
+    out, tot = [], collections.Counter()
+    for slot, r in placed:
+        p = P[r.pid]
+        pr = proj.get(r.pid) or {}
+        mult = CPT_MULT if slot == "CPT" else 1.0
+        upload = p["cpt_id"] if slot == "CPT" else p["id"]
+        sal = p["cpt_salary"] if slot == "CPT" else p["salary"]
+        fp = pr.get("fp") or {}
+        row = {"slot": slot, "id": upload, "pid": r.pid, "name": p["name"], "team": p["team"], "opp": p["opp"],
+               "game": p["game"], "start_ts": p["start_ts"], "salary": sal, "status": p["status"],
+               "avail": _AVAIL.get((gates.get(r.pid) or {}).get("decision"), "unknown"),
+               "flag": (gates.get(r.pid) or {}).get("flag"), "uncertain": uncertain_rotation(pr),
+               "positions": p["positions"],
+               "mean": _r2(fp.get("mean"), mult), "median": _r2(fp.get("median"), mult),
+               "p25": _r2(fp.get("p25"), mult), "p90": _r2(fp.get("p90"), mult)}
+        out.append(row)
+        tot["salary"] += sal
+        for k in ("mean", "median", "p25", "p90"):
+            if row[k] is not None:
+                tot[k] += row[k]
+    res = {"lineup": out, "salary": tot["salary"], "remaining": CAP - tot["salary"],
+           "sum_mean": round(tot["mean"], 2), "sum_median": round(tot["median"], 2),
+           "sum_p25": round(tot["p25"], 2), "sum_p90": round(tot["p90"], 2),
+           "teams": sorted({x["team"] for x in out}), "games": sorted({x["game"] for x in out})}
+    if worlds and n_worlds:
+        res["simulated"] = _lineup_sims(placed, worlds, n_worlds)
+    return res
+
+
+_AVAIL = {"ok": "ok", "confirm": "confirmed", "blocked": "out"}     # a built lineup's confirm-level men were confirmed
+
+
+def _r2(v, mult=1.0):
+    return None if v is None else round(v * mult, 2)
+
+
+def _lineup_sims(placed, worlds, n):
+    """The lineup's own simulated distribution off the projection's worlds (the captain at 1.5x)."""
+    tot = [0.0] * n
+    for slot, r in placed:
+        w = worlds.get(r.pid)
+        if w is None or len(w) != n:
+            return None
+        m = CPT_MULT if slot == "CPT" else 1.0
+        tot = [a + m * float(b) for a, b in zip(tot, w)]
+    tot.sort()
+
+    def q(x):
+        return round(tot[min(n - 1, max(0, int(round(x * (n - 1)))))], 2)
+    return {"n_worlds": n, "mean": round(sum(tot) / n, 2), "p10": q(0.10), "p25": q(0.25), "p50": q(0.50),
+            "p75": q(0.75), "p90": q(0.90), "p95": q(0.95), "label": "simulated"}
+
+
+def _place(slate, rows, slot_list, fixed_pairs=()):
+    """[(slot, row)] in DraftKings' slot order: fixed rows keep their slots, the rest take the open ones with
+    the latest starters in the most flexible slots (_assign)."""
+    full = list(slate["slots"])
+    taken = {}
+    for slot_idx, r in fixed_pairs:
+        taken[slot_idx] = r
+    open_idx = [i for i in range(len(full)) if i not in taken]
+    start_of = {p["pid"]: p["start_ts"] for p in slate["players"]}
+    if slate["mode"] == "showdown":
+        cpt = [r for r in rows if r.kind == "CPT"]
+        utl = sorted([r for r in rows if r.kind != "CPT"], key=lambda r: (-r.sal, r.uid))
+        seq = cpt + utl
+        placed = list(taken.items())
+        for i, r in zip(open_idx, seq):
+            placed.append((i, r))
+        placed.sort(key=lambda t: t[0])
+        return [(full[i], r) for i, r in placed]
+    pick = _assign(rows, [full[i] for i in open_idx], start_of)
+    if pick is None:
+        return None
+    placed = list(taken.items()) + [(open_idx[pick[k]], rows[k]) for k in range(len(rows))]
+    placed.sort(key=lambda t: t[0])
+    return [(full[i], r) for i, r in placed]
+
+
+def _settings(raw, slate):
+    """The owner's build settings, normalised; ValueError with the setting named on a bad one."""
+    raw = raw or {}
+    n = len(slate["slots"])
+
+    def num(k, lo, hi, default=None, cast=int):
+        v = raw.get(k)
+        if v in (None, ""):
+            return default
+        try:
+            f = float(v)
+        except (TypeError, ValueError):
+            raise ValueError(f"{k} must be a number")
+        if not math.isfinite(f):
+            raise ValueError(f"{k} must be a number")
+        if cast is int and f != int(f):
+            raise ValueError(f"{k} must be a whole number")
+        f = cast(f)
+        if not lo <= f <= hi:
+            raise ValueError(f"{k} must be between {lo} and {hi}")
+        return f
+    obj = raw.get("objective") or "mean"
+    if obj not in OBJECTIVES:
+        raise ValueError(f"objective must be one of {', '.join(OBJECTIVES)}")
+    q = raw.get("questionable") or "exclude"
+    if q != "exclude":
+        # nba_availability: doubtful / questionable / unknown / stale players are confirmed ONE BY ONE, by id
+        raise ValueError("questionable players are never allowed as a group: confirm each one by id (confirmed)")
+    out = {"objective": obj, "questionable": q,
+           "floor_q": num("floor_q", 10, 25, 25), "ceil_q": num("ceil_q", 90, 95, 90),
+           "n": num("n", 1, MAX_UPLOAD_ROWS, 1), "q_max": num("q_max", 0, n, None),
+           "uncertain_max": num("uncertain_max", 0, n, None),
+           "salary_min": num("salary_min", 0, CAP, 0), "salary_max": num("salary_max", 1, CAP, CAP),
+           "min_unique": num("min_unique", 1, n, 1), "max_exposure": num("max_exposure", 1, 100, 100),
+           "team_max": num("team_max", 1, n, None), "game_max": num("game_max", 1, n, None),
+           "team_stack": num("team_stack", 2, n, 3), "team_exposure": num("team_exposure", 0, 100, None),
+           "game_stack": num("game_stack", 2, n, 4), "game_exposure": num("game_exposure", 0, 100, None),
+           "time_s": _time_cap(num("time_s", 0.2, 60, SOLVE_TIME_S, float))}
+    if out["floor_q"] not in (10, 25) or out["ceil_q"] not in (90, 95):
+        raise ValueError("floor_q is 10 or 25 and ceil_q is 90 or 95")
+    if out["salary_min"] > out["salary_max"]:
+        raise ValueError("salary_min is above salary_max")
+    for k in ("locks", "excludes", "captains", "confirmed"):
+        v = raw.get(k) or []
+        if not isinstance(v, (list, tuple)) or len(v) > (400 if k == "confirmed" else 60):
+            raise ValueError(f"{k} must be a list of ids (60 at most)")
+        out[k] = [str(x).strip() for x in v if str(x).strip()]
+    expo = raw.get("exposure") or {}
+    if not isinstance(expo, dict) or len(expo) > 120:
+        raise ValueError("exposure must be {id: {min, max}} (120 players at most)")
+    out["exposure"] = {}
+    for k, v in expo.items():
+        if not isinstance(v, dict):
+            raise ValueError("each exposure is {min, max}")
+        try:
+            lo = 0.0 if v.get("min") in (None, "") else float(v.get("min"))
+            hi = 100.0 if v.get("max") in (None, "") else float(v.get("max"))
+        except (TypeError, ValueError):
+            raise ValueError(f"exposure for {k}: min and max are whole percentages")
+        if not (math.isfinite(lo) and math.isfinite(hi)) or lo != int(lo) or hi != int(hi):
+            raise ValueError(f"exposure for {k}: min and max are whole percentages")
+        lo, hi = int(lo), int(hi)
+        if not 0 <= lo <= hi <= 100:
+            raise ValueError(f"exposure for {k}: min and max are 0-100 with min <= max")
+        out["exposure"][str(k)] = (lo, hi)
+    return out
+
+
+def _pid_of(slate, ident):
+    """A player's pid from an upload id (either showdown row) or None."""
+    hit = slate["rows"].get(str(ident).strip())
+    return None if hit is None else hit[0]
+
+
+@_one_search
+def build(slate, proj_joined, settings=None, n=None, now=None):
+    """A portfolio of `n` lineups (default the settings' n), each the EXACT best remaining lineup given the earlier
+    ones and the owner's rules -- sequential, so the portfolio as a whole is not jointly optimal, and it says so.
+
+    Settings (all optional): objective, confirmed (ids of players the availability gate holds for a confirmation)
+    and q_max (the most confirmed players a lineup), uncertain_max, salary_min /
+    salary_max, locks / excludes / captains (ids; captains = showdown players locked AS captain), exposure
+    {id: {min, max}} and max_exposure (% of the entries), min_unique (players each lineup must differ by),
+    team_max / game_max (per lineup), team_exposure (% of entries a team may hold team_stack+ players in; on a
+    showdown the captain's team), game_exposure (% of entries with game_stack+ players from one game).
+    Returns {lineups, notes, refused?, ...}; ValueError on a malformed setting."""
+    if not proj_joined or not proj_joined.get("available"):
+        return {"error": (proj_joined or {}).get("why") or "projections are unavailable", "lineups": []}
+    S = _settings(settings, slate)
+    n = int(n or S["n"])
+    t0 = time.time()
+    now = t0 if now is None else now
+    proj = proj_joined["players"]
+    conf = confirmed_ids(slate, S["confirmed"])
+    gates = gate_pool(slate, proj_joined, now=now, confirmed=conf)
+    showdown = slate["mode"] == "showdown"
+    notes, refused = [], []
+    lock_pids, ex_pids, cpt_pids = [], set(), []
+    for k, dest in (("locks", lock_pids), ("captains", cpt_pids)):
+        for ident in S[k]:
+            pid = _pid_of(slate, ident)
+            if pid is None:
+                raise ValueError(f"{k}: id {ident} is not in this file")
+            if pid not in dest:
+                dest.append(pid)
+    if cpt_pids and not showdown:
+        raise ValueError("a captain lock is for showdown files")
+    if len(cpt_pids) > 1:
+        raise ValueError("one captain a lineup")
+    for ident in S["excludes"]:
+        pid = _pid_of(slate, ident)
+        if pid is None:
+            raise ValueError(f"excludes: id {ident} is not in this file")
+        ex_pids.add(pid)
+    for pid in lock_pids + cpt_pids:
+        p = slate["players"][pid]
+        if pid in ex_pids:
+            raise ValueError(f"{p['name']} is both locked and excluded")
+        if pid not in proj:
+            raise ValueError(f"{p['name']} is locked but has no projection")
+        g = gates[pid]
+        if g["decision"] == "blocked":
+            raise ValueError(f"{p['name']} cannot be locked: {g['reason']} (OUT never enters a lineup)")
+        if not g["allowed"]:
+            raise ValueError(f"{p['name']} needs your confirmation before he can be locked: {g['reason']}")
+    expo_pid = {}
+    for ident, (lo, hi) in S["exposure"].items():
+        pid = _pid_of(slate, ident)
+        if pid is None:
+            raise ValueError(f"exposure: id {ident} is not in this file")
+        expo_pid[pid] = (lo, hi)
+        if lo > 0 and pid not in lock_pids and pid not in cpt_pids:
+            p = slate["players"][pid]
+            if pid in ex_pids:
+                raise ValueError(f"{p['name']} has a minimum exposure and is excluded")
+            if pid not in proj:
+                raise ValueError(f"{p['name']} has a minimum exposure but no projection")
+            g = gates[pid]
+            if g["decision"] == "blocked":
+                raise ValueError(f"{p['name']} cannot have a minimum exposure: {g['reason']}")
+            if not g["allowed"]:
+                # a minimum is a choice of SOME lineups; it is no confirmation of the player himself
+                raise ValueError(f"{p['name']} needs your confirmation before he can have a minimum exposure: "
+                                 f"{g['reason']}")
+    import dfs_portfolio
+    max_n = {pid: dfs_portfolio.cap_count(hi, n) for pid, (lo, hi) in expo_pid.items()}
+    min_n = {pid: -(-lo * n // 100) for pid, (lo, hi) in expo_pid.items() if lo > 0}
+    g_cap = dfs_portfolio.cap_count(S["max_exposure"], n) if S["max_exposure"] < 100 else None
+    team_cap_n = dfs_portfolio.cap_count(S["team_exposure"], n) if S["team_exposure"] is not None else None
+    game_cap_n = dfs_portfolio.cap_count(S["game_exposure"], n) if S["game_exposure"] is not None else None
+    opts = {"gates": gates, "floor_q": S["floor_q"], "ceil_q": S["ceil_q"]}
+    used = collections.Counter()
+    team_hits, game_hits = collections.Counter(), collections.Counter()
+    lineups, prev = [], []
+    worlds = proj_joined.get("worlds")
+    n_w = proj_joined.get("n_worlds") or 0
+    deadline = t0 + PORTFOLIO_TIME_S
+    for i in range(n):
+        left = n - i
+        excl = set(ex_pids)
+        for pid, c in used.items():
+            cap_p = max_n.get(pid, g_cap)
+            if pid in lock_pids or pid in cpt_pids:
+                continue
+            if cap_p is not None and c >= cap_p:
+                excl.add(pid)
+        force = list(lock_pids) + list(cpt_pids)
+        for pid, need in min_n.items():
+            if need - used[pid] >= left and pid not in force:
+                force.append(pid)
+        team_caps = {}
+        if team_cap_n is not None:
+            for t, c in team_hits.items():
+                if c >= team_cap_n:
+                    team_caps[t] = S["team_stack"] - 1
+        game_caps = {}
+        if game_cap_n is not None and not showdown:
+            for gm, c in game_hits.items():
+                if c >= game_cap_n:
+                    game_caps[gm] = S["game_stack"] - 1
+        sol, how = _solve_one(slate, proj, S, opts, excl, force, cpt_pids, team_caps, game_caps, prev,
+                              min(S["time_s"], max(0.2, deadline - time.time())), team_cap_n)
+        if sol is None:
+            refused.append(f"lineup {i + 1}: {how}")
+            break
+        placed = _place(slate, sol["rows"], slate["slots"])
+        lu = _describe(slate, proj, placed, worlds, S["objective"], n_w, gates)
+        lu.update(objective=S["objective"], objective_value=round(sol["value"], 4), proven=sol["proven"],
+                  nodes=sol["nodes"], pruned=sol["pruned"], candidates=sol["candidates"], seconds=sol["seconds"],
+                  dinkelbach=sol.get("dinkelbach"))
+        lu["explain"] = _explain(slate, proj, lu, sol, S, prev, lock_pids, cpt_pids, force)
+        lineups.append(lu)
+        ids = frozenset(r.pid for r in sol["rows"])
+        prev.append(ids)
+        for pid in ids:
+            used[pid] += 1
+        tc = collections.Counter(r.team for r in sol["rows"])
+        if showdown:
+            ct = next(r.team for r in sol["rows"] if r.kind == "CPT")
+            team_hits[ct] += 1
+        else:
+            for t, c in tc.items():
+                if c >= S["team_stack"]:
+                    team_hits[t] += 1
+            for gm, c in collections.Counter(r.game for r in sol["rows"]).items():
+                if c >= S["game_stack"]:
+                    game_hits[gm] += 1
+        if time.time() > deadline and i + 1 < n:
+            refused.append(f"stopped after {i + 1} lineups: the portfolio's {PORTFOLIO_TIME_S:.0f} s budget on this "
+                           "server is spent (a larger portfolio is the PC's work)")
+            break
+    for pid, need in min_n.items():
+        if used[pid] < need:
+            refused.append(f"{slate['players'][pid]['name']}: minimum exposure {need} entries not reached "
+                           f"({used[pid]})")
+    conc = None
+    if lineups:
+        conc = dfs_portfolio.concentration([{"lineup": lu["lineup"]} for lu in lineups])
+    held = [slate["players"][pid]["name"] for pid, g in gates.items() if g["decision"] == "confirm" and not g["allowed"]
+            and pid in proj]
+    return {"mode": slate["mode"], "objective": S["objective"], "lineups": lineups, "requested": n,
+            "notes": notes, "refused": refused, "concentration": conc,
+            "availability": {"gate": "nba_availability.filter_pool", "blocked": sum(
+                g["decision"] == "blocked" for g in gates.values()), "needs_confirmation": len(held),
+                "needs_confirmation_names": held[:40], "confirmed": sorted(
+                    slate["players"][pid]["name"] for pid, g in gates.items() if g["decision"] == "confirm"
+                    and g["allowed"])},
+            "proven_all": all(lu["proven"] for lu in lineups) if lineups else False,
+            "sequential": n > 1, "seconds": round(time.time() - t0, 3),
+            "settings": {k: v for k, v in S.items() if k not in ("exposure",)},
+            "labels": {"objective": _OBJ_LABEL[S["objective"]],
+                       "portfolio": "each lineup is the exact best under your rules GIVEN the lineups before it; "
+                                    "the set as a whole is built in order, not jointly"},
+            "ownership": "not modelled yet"}
+
+
+_OBJ_LABEL = {"mean": "projected points (the sum of the players' means)",
+              "median": "the sum of the players' median projections (not the lineup's own median)",
+              "floor": "the sum of the players' low-quantile projections (not the lineup's own quantile)",
+              "ceiling": "the sum of the players' high-quantile projections (not the lineup's own quantile)",
+              "value": "projected points per $1,000 of salary used (exact, by Dinkelbach's method)"}
+
+
+def _problem(slate, rows, S, force, cpt_pids, team_caps, game_caps, prev, time_s, fixed=(), slots=None,
+             prune=True):
+    showdown = slate["mode"] == "showdown"
+    forced = {}
+    for pid in force:
+        rr = [r for r in rows if r.pid == pid]
+        if pid in cpt_pids:
+            rr = [r for r in rr if r.kind == "CPT"]
+        forced[pid] = rr
+    size = len(slate["slots"])
+    return Problem(rows, slots if slots is not None else slate["slots"], cap=min(CAP, S["salary_max"]),
+                   min_games=0 if showdown else CLASSIC_MIN_GAMES, min_teams=MIN_TEAMS,
+                   salary_min=S["salary_min"], team_max=S["team_max"], game_max=S["game_max"],
+                   team_caps=team_caps, game_caps=game_caps,
+                   q_max=S["q_max"], unc_max=S["uncertain_max"],
+                   prev=prev, max_overlap=(size - S["min_unique"]) if prev and S["min_unique"] > 1 else (
+                       size - 1 if prev else None),
+                   fixed=fixed, forced=forced, prune=prune, time_s=time_s)
+
+
+def _solve_one(slate, proj, S, opts, excl, force, cpt_pids, team_caps, game_caps, prev, time_s, team_cap_n=None,
+               fixed=(), slots=None, prune=True):
+    """(solution, None) or (None, why). The value objective runs Dinkelbach: maximize sum(mean) - lam*sum(salary)
+    exactly, set lam to the winner's ratio, repeat until the best is 0 -- the ratio's exact optimum."""
+    showdown = slate["mode"] == "showdown"
+    if S["objective"] != "value":
+        rows, why = _rows_for(slate, proj, S["objective"], opts, excl)
+        if showdown and team_caps:
+            rows = [r for r in rows if not (r.kind == "CPT" and r.team in team_caps)]
+            team_caps = {}
+        sol = solve(_problem(slate, rows, S, force, cpt_pids, team_caps, game_caps, prev, time_s, fixed, slots,
+                             prune))
+        if sol is None:
+            return None, _why_none(slate, rows, force, S)
+        return (sol, None) if sol["rows"] is not None else (None, _stopped_why())
+    # Dinkelbach: lam is the best ratio found so far; an exact solve of sum(mean - lam*salary) either finds a
+    # lineup above 0 (a better ratio: lam moves up to it) or proves none exists (lam is the optimum).
+    lam, t_end, it = 0.0, time.time() + time_s, 0
+    sol_best = None
+    fixed_mean = sum((proj.get(r.pid) or {}).get("fp", {}).get("mean") or 0.0 for r in fixed) if fixed else 0.0
+    while True:
+        it += 1
+        rows, why = _rows_for(slate, proj, "value", opts, excl, lam=lam)
+        if showdown and team_caps:
+            rows = [r for r in rows if not (r.kind == "CPT" and r.team in team_caps)]
+        tc = {} if showdown else team_caps
+        fx = [_revalue(r, proj, lam) for r in fixed]
+        sol = solve(_problem(slate, rows, S, force, cpt_pids, tc, game_caps, prev, max(0.2, t_end - time.time()),
+                             fx, slots, prune))
+        if sol is None or sol["rows"] is None:
+            if sol_best is not None:          # only the time limit can end a later step this way
+                sol_best["proven"] = False
+                return sol_best, None
+            return (None, _why_none(slate, rows, force, S)) if sol is None else (None, _stopped_why())
+        pts = fixed_mean + sum(_mean_of(r, proj) for r in sol["rows"])
+        sal = sum(r.sal for r in fx) + sum(r.sal for r in sol["rows"])
+        obj = sol["value"] + sum(r.val for r in fx)
+        ratio = (pts / sal * 1000) if sal else 0.0
+        sol["dinkelbach"] = {"iterations": it, "ratio_per_k": round(ratio, 4)}
+        if sol_best is not None and sol_best["value"] > ratio:
+            sol_best["proven"] = sol_best["proven"] and sol["proven"]
+            sol_best["dinkelbach"] = sol["dinkelbach"]
+            sol = sol_best                    # a stopped step can return worse than the ratio already held
+        sol["value"] = max(ratio, sol["value"] if sol is sol_best else ratio)
+        if not sol["proven"]:
+            return sol, None
+        if obj <= 1e-7:
+            return sol, None
+        if it >= 30:                          # never seen (it converges in a handful); say so if it happens
+            sol["proven"] = False
+            return sol, None
+        sol_best = sol
+        lam = pts / sal
+
+
+def _revalue(r, proj, lam):
+    m = _mean_of(r, proj)
+    x = _Row(r.rid, r.pid, r.slots, r.sal, m - lam * r.sal, r.team, r.game, r.q, r.unc, r.start, r.kind, r.uid)
+    return x
+
+
+def _mean_of(r, proj):
+    m = ((proj.get(r.pid) or {}).get("fp") or {}).get("mean") or 0.0
+    return m * CPT_MULT if r.kind == "CPT" else m
+
+
+def _why_none(slate, rows, force, S):
+    if not rows:
+        return "no player can be used (every one is out, excluded, unprojected or held out by a setting)"
+    if force:
+        return ("no legal lineup holds every locked player under the cap and your rules: " +
+                ", ".join(slate["players"][p]["name"] for p in force))
+    return "no legal lineup satisfies the cap, the roster slots, DraftKings' team/game rules and your settings"
+
+
+def _explain(slate, proj, lu, sol, S, prev, lock_pids, cpt_pids, force):
+    """Plain words on why this lineup: what it maximizes, what bound it, who rides on a setting."""
+    out = []
+    out.append(("Proven optimal" if sol["proven"] else "NOT proven optimal (the time limit stopped the search; "
+                "this is the best lineup it found)") + f" for {_OBJ_LABEL[S['objective']]}" +
+               (", given the lineups above" if prev else "") + ".")
+    nt, ng = len(lu["teams"]), len(lu["games"])
+    out.append(f"Salary ${lu['salary']:,} of ${CAP:,} (${lu['remaining']:,} left); "
+               f"{nt} team{'s' if nt != 1 else ''}, {ng} game{'s' if ng != 1 else ''}.")
+    best_val = sorted(lu["lineup"], key=lambda x: -((x["mean"] or 0) / max(1, x["salary"])))[:2]
+    if best_val:
+        out.append("Best value: " + ", ".join(f"{x['name']} ({1000 * (x['mean'] or 0) / max(1, x['salary']):.2f} "
+                                              f"pts per $1K)" for x in best_val) + ".")
+    locked = [x["name"] for x in lu["lineup"] if x["pid"] in set(force)]
+    if locked:
+        out.append("Locked in (your lock or a minimum exposure): " + ", ".join(locked) + ".")
+    qs = [f"{x['name']} ({x['flag'] or 'unconfirmed status'})" for x in lu["lineup"] if x["avail"] == "confirmed"]
+    if qs:
+        out.append("In only because you confirmed him: " + ", ".join(qs) + ".")
+    unc = [x["name"] for x in lu["lineup"] if x["uncertain"]]
+    if unc:
+        out.append("Uncertain rotation role: " + ", ".join(unc) + ".")
+    if slate["mode"] == "classic":
+        out.append("Slots: the latest games hold UTIL, then G and F, so a late swap has room.")
+    return out
+
+
+# ---- late swap -----------------------------------------------------------------------------------------------
+@_one_search
+def late_swap(slate, proj_joined, current, settings=None, now=None):
+    """Re-optimize a classic lineup after some games have started. `current`: the lineup's eight upload ids in
+    DraftKings' slot order. A player whose game has started (or whose start the file does not give) is LOCKED in
+    his slot; the open slots take the best lineup from players whose games have not started, with the salary
+    left, every DraftKings rule checked on the whole lineup, and the latest starters placed in UTIL, then G/F.
+    Showdown has no late swap (DraftKings' game type 81: allowLateSwap false)."""
+    if slate["mode"] != "classic" or not LATE_SWAP["classic"]:
+        return {"error": "DraftKings allows no late swap in Showdown Captain Mode (game type 81)"}
+    now = time.time() if now is None else now
+    entries = [str(x).strip() for x in (current or [])]
+    if len(entries) != len(CLASSIC_SLOTS):
+        return {"error": f"a classic lineup is {len(CLASSIC_SLOTS)} ids in DraftKings' slot order "
+                         f"({', '.join(CLASSIC_SLOTS)})"}
+    check = validate(slate, [entries], now=now)          # structure only: an entered lineup is history
+    if check["results"][0]["errors"]:
+        return {"error": "the current lineup is not legal: " + "; ".join(check["results"][0]["errors"])}
+    proj = (proj_joined or {}).get("players") or {}
+    S = _settings(settings, slate)
+    # every player who can still come IN passes the gate; the started ones are locked and not re-gated
+    gates = gate_pool(slate, proj_joined, now=now, confirmed=confirmed_ids(slate, S["confirmed"]))
+    opts = {"gates": gates, "floor_q": S["floor_q"], "ceil_q": S["ceil_q"]}
+    P = slate["players"]
+    fixed_pairs, locked, open_slots = [], [], []
+    for i, ident in enumerate(entries):
+        pid = _pid_of(slate, ident)
+        p = P[pid]
+        started = p["start_ts"] is None or p["start_ts"] <= now
+        if started:
+            pr = proj.get(pid)
+            v = _obj_value(S["objective"], pr, S["floor_q"], S["ceil_q"]) if pr else 0.0
+            r = _Row(-1 - i, pid, p["slots"], p["salary"], v or 0.0, p["team"], p["game"], False, False,
+                     p["start_ts"], "classic", pid)
+            fixed_pairs.append((i, r))
+            locked.append({"slot": CLASSIC_SLOTS[i], "name": p["name"], "id": p["id"],
+                           "why": "his game has started" if p["start_ts"] else "the file gives no start time"})
+        else:
+            open_slots.append(CLASSIC_SLOTS[i])
+    if not open_slots:
+        return {"error": "every game in this lineup has started; nothing can be swapped", "locked": locked}
+    if not proj_joined or not proj_joined.get("available"):
+        return {"error": (proj_joined or {}).get("why") or "projections are unavailable", "locked": locked}
+    gone = {pid for pid in range(len(P)) if P[pid]["start_ts"] is None or P[pid]["start_ts"] <= now}
+    fixed_rows = [r for _i, r in fixed_pairs]
+    sol, how = _solve_one(slate, proj, S, opts, gone, [], [], {}, {}, [], S["time_s"], None,
+                          fixed=fixed_rows, slots=open_slots)
+    if sol is None:
+        return {"error": f"no legal swap: {how}", "locked": locked}
+    placed = _place(slate, sol["rows"], slate["slots"], fixed_pairs)
+    lu = _describe(slate, proj, placed, proj_joined.get("worlds"), S["objective"], proj_joined.get("n_worlds") or 0,
+                   gates)
+    before = [{"slot": CLASSIC_SLOTS[i], "name": P[_pid_of(slate, x)]["name"], "id": x} for i, x in enumerate(entries)]
+    moved = [{"slot": a["slot"], "out": a["name"], "in": b["name"]} for a, b in zip(before, lu["lineup"])
+             if a["id"] != b["id"]]
+    lu.update(proven=sol["proven"], objective=S["objective"], objective_value=round(sol["value"], 4),
+              seconds=sol["seconds"])
+    return {"lineup": lu, "locked": locked, "before": before, "changes": moved,
+            "explain": [("Proven optimal" if sol["proven"] else "NOT proven optimal (time limit)") +
+                        f" for {_OBJ_LABEL[S['objective']]} with {len(locked)} player(s) locked where they are.",
+                        "Locked players never move; open slots take players whose games have not started and who "
+                        "pass the availability gate (doubtful, questionable, unknown or stale only if you confirmed "
+                        "them), the latest games in UTIL, then G and F."]}
+
+
+# ---- validation and the upload file ------------------------------------------------------------------------------
+def validate(slate, lineups, now=None, gate=None):
+    """Each lineup (upload ids in DraftKings' slot order) checked against the FILE: every id in it, the right row
+    for the slot (a showdown CPT id at CPT, a UTIL id at UTIL; a classic player's Roster Position holding the
+    slot), no player twice, the salary from the file's own salaries at or under $50,000, two teams (and two
+    games on classic). With `gate` ({"proj": the joined projections or None, "confirmed": upload ids}) every
+    player whose game has not started also passes nba_availability.check_lineup (OUT never; a confirm-level
+    player only when confirmed) -- an error, not a warning. Warnings (never blocking): DraftKings lists him OUT or
+    questionable, a game already started. {ok, results: [{errors, warnings, salary}]}."""
+    slots = slate["slots"]
+    res = []
+    P = slate["players"]
+    now = time.time() if now is None else now
+    if len(lineups) > MAX_UPLOAD_ROWS:
+        return {"ok": False, "results": [], "error": f"DraftKings takes at most {MAX_UPLOAD_ROWS} lineups a file"}
+    for lu in lineups:
+        errs, warns, sal = [], [], 0
+        ids = [str(x).strip() for x in (lu or [])]
+        if len(ids) != len(slots):
+            res.append({"errors": [f"{len(ids)} players; DraftKings' {slate['mode']} lineup is {len(slots)} "
+                                   f"({', '.join(slots)})"], "warnings": [], "salary": None})
+            continue
+        seen, teams, games = set(), set(), set()
+        for slot, ident in zip(slots, ids):
+            hit = slate["rows"].get(ident)
+            if hit is None:
+                errs.append(f"{slot}: id {ident[:12]} is not in this salary file")
+                continue
+            pid, kind = hit
+            p = P[pid]
+            if slate["mode"] == "showdown":
+                if (slot == "CPT") != (kind == "CPT"):
+                    errs.append(f"{slot}: {p['name']}'s id {ident} is his {kind} id")
+                sal += p["cpt_salary"] if kind == "CPT" else p["salary"]
+            else:
+                if slot not in p["slots"]:
+                    errs.append(f"{slot}: {p['name']} is {'/'.join(sorted(p['slots']))} in this file, not {slot}")
+                sal += p["salary"]
+            if pid in seen:
+                errs.append(f"{p['name']} is in the lineup twice")
+            seen.add(pid)
+            teams.add(p["team"])
+            games.add(p["game"])
+            if p["avail"] == "out":
+                warns.append(f"{p['name']} is listed {p['status'] or 'OUT'}")
+            elif p["avail"] == "questionable":
+                warns.append(f"{p['name']} is listed {p['status']}")
+            if p["start_ts"] is not None and p["start_ts"] <= now:
+                warns.append(f"{p['name']}'s game has started: DraftKings will not change that slot")
+        if sal > CAP:
+            errs.append(f"salary ${sal:,} is over the ${CAP:,} cap")
+        if len(teams) < MIN_TEAMS and not any("not in this salary file" in e for e in errs):
+            errs.append("DraftKings needs players from at least two teams")
+        if slate["mode"] == "classic" and len(games) < CLASSIC_MIN_GAMES and not any(
+                "not in this salary file" in e for e in errs):
+            errs.append("DraftKings needs players from at least two games")
+        if gate is not None:
+            live = [P[pid] for pid in seen if P[pid]["start_ts"] is None or P[pid]["start_ts"] > now]
+            recs = [{"player_id": p["id"], "name": p["name"], "status": status_record(p, gate.get("proj")),
+                     "start_ts": p["start_ts"]} for p in live]
+            try:
+                AV.check_lineup(recs, now=now, confirmed=gate.get("confirmed") or (), id_key="player_id",
+                                stale_s=_stale_of(now))
+            except AV.LineupBlocked as e:
+                errs.append(f"availability: {e}")
+        res.append({"errors": errs, "warnings": warns, "salary": sal})
+    return {"ok": bool(res) and all(not r["errors"] for r in res), "results": res}
+
+
+def export_csv(original_csv, lineups, now=None, proj_joined=None, confirmed=()):
+    """The upload file: DraftKings' slot header (PG,SG,SF,PF,C,G,F,UTIL or CPT,UTIL x5) and one row of upload ids
+    a lineup, written only after every lineup re-validates against the ORIGINAL salary file (re-parsed here, never
+    a cached copy) AND passes nba_availability.check_lineup (statuses from `proj_joined`, the owner's
+    `confirmed` ids; with no projection every player needs a confirmation). {ok, csv} or {ok: False, results}."""
+    slate = parse_csv(original_csv)
+    rows = [[str(x).strip() for x in (lu or [])] for lu in lineups]
+    if not rows:
+        return {"ok": False, "error": "no lineups to export", "results": []}
+    now = time.time() if now is None else now
+    check = validate(slate, rows, now=now, gate={"proj": proj_joined, "confirmed": confirmed_ids(slate, confirmed)})
+    if not check["ok"]:
+        bad = [f"lineup {i + 1}: {'; '.join(r['errors'])}" for i, r in enumerate(check["results"]) if r["errors"]]
+        return {"ok": False, "results": check["results"],
+                "error": check.get("error") or ("nothing exported -- " + " | ".join(bad[:5])
+                                                + (f" | and {len(bad) - 5} more" if len(bad) > 5 else ""))}
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow(slate["slots"])
+    w.writerows(rows)
+    return {"ok": True, "csv": buf.getvalue(), "n": len(rows), "mode": slate["mode"],
+            "signature": slate["signature"], "results": check["results"]}
+
+
+def lineup_ids(lu):
+    """The upload ids of a built lineup in DraftKings' slot order."""
+    return [x["id"] for x in lu["lineup"]]
+
+
+# ---- what the tab's pool table shows -----------------------------------------------------------------------------
+def pool_view(slate, proj_joined, gates=None):
+    """One row a player for the tab: the file's facts, the projection's figures where there is one, and None (shown
+    as a dash) where there is not -- never DraftKings' average in a projection's place -- and the availability
+    gate's word on him (gate_pool with no confirmations: the screen holds the owner's)."""
+    proj = (proj_joined or {}).get("players") or {}
+    gates = gates if gates is not None else gate_pool(slate, proj_joined)
+    owner = {o.get("pid"): o for o in (((proj_joined or {}).get("live") or {}).get("overrides") or [])}
+    out = []
+    for p in slate["players"]:
+        pr = proj.get(p["pid"])
+        g = gates.get(p["pid"]) or {}
+        fp = (pr or {}).get("fp") or {}
+        mins = (pr or {}).get("minutes") or {}
+        mean = fp.get("mean")
+        out.append({"pid": p["pid"], "id": p["id"], "cpt_id": p["cpt_id"], "name": p["name"], "team": p["team"],
+                    "opp": p["opp"], "game": p["game"], "start_ts": p["start_ts"], "salary": p["salary"],
+                    "cpt_salary": p["cpt_salary"], "positions": p["positions"],
+                    "slots": sorted(p["slots"], key=lambda s: CLASSIC_SLOTS.index(s) if s in CLASSIC_SLOTS else 9),
+                    "status": p["status"],
+                    "avail": {"blocked": "out", "confirm": "confirm"}.get(g.get("decision"), "ok"),
+                    "gate": {k: g.get(k) for k in ("decision", "level", "flag", "stale", "reason", "source", "read_ts")},
+                    "starter": (pr or {}).get("starter") if pr else p["starting"], "hist_fppg": p["hist_fppg"],
+                    "projected": pr is not None, "minutes": mins or None, "mean": fp.get("mean"),
+                    "median": fp.get("median"), "floor": fp.get("p25"), "p10": fp.get("p10"),
+                    "ceiling": fp.get("p90"), "p95": fp.get("p95"), "sd": fp.get("sd"),
+                    "value_per_k": (round(1000 * mean / p["salary"], 2) if mean is not None else None),
+                    "uncertain": uncertain_rotation(pr), "flags": (pr or {}).get("flags") or [],
+                    "stats": (pr or {}).get("stats") or {}, "dd_prob": (pr or {}).get("dd_prob"),
+                    "td_prob": (pr or {}).get("td_prob"), "fp_per_min": (pr or {}).get("fp_per_min"),
+                    "ownership": None,
+                    # the owner's OWNER-CONFIRMED words on him (nba_dfs_live), never an automatic source's
+                    "owner": ({k: owner[p["pid"]].get(k) for k in ("label", "status", "minutes", "tip_ts")}
+                              if p["pid"] in owner else None)})
+    return out

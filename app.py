@@ -190,6 +190,14 @@ try:
         mx_record.start()
 except Exception as _e:
     errlog.note("APP-mod-mx", _e)
+# The NBA DFS injury watch (nba_dfs_live): ESPN's listing every 5 minutes from 90 minutes before each tip, the
+# night's projections recalculated in a niced child when it moves. The owner only; VIGIL_NBA_LIVE=off stops it.
+try:
+    import nba_dfs_live
+    if _BG_OWNER:
+        nba_dfs_live.start()
+except Exception as _e:
+    errlog.note("APP-mod-nbalive", _e)
 
 
 @app.after_request
@@ -4483,6 +4491,254 @@ def api_nba_slate():
     if not data:
         return jsonify({"error": "simulating the slate in the background - retry shortly"}), 502
     return jsonify(data)
+
+
+# ---- NBA DFS (nba_dfs.py): the owner's DraftKings salary file or DraftKings' pool, the rules, the exact optimizer,
+# late swap and the upload file. Stateless: the tab holds the file's text and posts it with each request; every
+# request re-reads it, so an export is always checked against the file the lineups were built from.
+_NBA_DFS_CSV_MAX = 400_000          # a nine-game DraftKings NBA file is 35 KB
+
+
+def _nba_dfs_input(d):
+    """(slate, csv text) from a request body: the owner's file (`csv`) or DraftKings' pool for a draft group
+    (`dg`, read through dk's relay-aware fetch). nba_dfs.SlateError says what is wrong."""
+    import nba_dfs
+    text = d.get("csv") if isinstance(d.get("csv"), str) else ""
+    if not text.strip() and d.get("dg"):
+        got = nba_dfs.fetch_pool(d.get("dg"))
+        if not got:
+            raise nba_dfs.SlateError("DraftKings did not return that slate's players (try again, or load the "
+                                     "salary file you downloaded)")
+        if got.get("error"):
+            raise nba_dfs.SlateError(got["error"])
+        text = got["csv"]
+    if not text.strip():
+        raise nba_dfs.SlateError("load DraftKings' NBA salary file (or pick a DraftKings slate)")
+    if len(text) > _NBA_DFS_CSV_MAX:
+        raise nba_dfs.SlateError("that file is far larger than a DraftKings NBA salary file")
+    return nba_dfs.parse_csv(text), text
+
+
+def _nba_dfs_proj(slate):
+    """The file's projections (nba_dfs.load_projections: read only here) with the injury watch's newest reads and
+    the owner's overrides laid on (nba_dfs.live_overlay, per request)."""
+    import nba_dfs
+    try:
+        pj = nba_dfs.load_projections(slate)
+    except Exception as e:                     # the projection model is another workstream's: say so, build nothing
+        errlog.note("NBADFS-proj-route", e, path=slate.get("signature"))
+        pj = {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
+              "why": f"projections failed to load ({type(e).__name__}); nothing is built"}
+    return nba_dfs.live_overlay(slate, pj)
+
+
+@app.route("/api/nba/dfs/pool")
+def api_nba_dfs_pool():
+    """DraftKings' player pool for one NBA draft group as DraftKings' own salary-file text (nba_dfs.
+    csv_from_draftables: the same ids, slots, salaries and Eastern Game Info as the file DraftKings exports)."""
+    import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    try:
+        dg = int(request.args.get("dg") or 0)
+    except ValueError:
+        dg = 0
+    if not dg:
+        return jsonify({"error": "dg (draft group) required"}), 400
+    got = nba_dfs.fetch_pool(dg)
+    if not got:
+        import dk_relay
+        msg = ("DraftKings refused this server's request for the player pool; your PC relays it within about 5 "
+               "minutes when it is on -- or load the salary file you downloaded" if dk_relay.refused_recently()
+               else "DraftKings returned no players for that slate")
+        return jsonify({"error": msg}), 503
+    if got.get("error"):
+        return jsonify({"error": got["error"]}), 502
+    return jsonify(got)
+
+
+@app.route("/api/nba/dfs/slate", methods=["POST"])
+def api_nba_dfs_slate():
+    """The pool table: every player in the file with the projection's figures where there is one (never
+    DraftKings' historical average in its place), each player's availability gate (nba_availability, no
+    confirmations: the tab holds the owner's), the games, the projection status and the rules."""
+    import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, _text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    pj = _nba_dfs_proj(slate)
+    try:                                       # the night's recalculation projects every file the owner loads
+        import nba_dfs_live
+        nba_dfs_live.register_pool(nba_dfs.slate_date(slate), slate["players"])
+    except Exception as e:
+        errlog.note("NBADFS-live-pool", e, path=slate.get("signature"))
+    return jsonify({"mode": slate["mode"], "signature": slate["signature"], "games": slate["games"],
+                    "first_start_ts": slate["first_start_ts"], "notes": slate["notes"],
+                    "players": nba_dfs.pool_view(slate, pj),
+                    "projections": {"available": pj.get("available"), "why": pj.get("why"),
+                                    "counts": pj.get("counts"), "meta": pj.get("meta"),
+                                    "n_worlds": pj.get("n_worlds"), "outside_file": pj.get("outside_file"),
+                                    "live": pj.get("live")},
+                    "rules": {"slots": slate["slots"], "cap": nba_dfs.CAP, "game_type_id": slate["game_type_id"],
+                              "min_teams": nba_dfs.MIN_TEAMS,
+                              "min_games": nba_dfs.CLASSIC_MIN_GAMES if slate["mode"] == "classic" else None,
+                              "late_swap": nba_dfs.LATE_SWAP[slate["mode"]],
+                              "captain_mult": nba_dfs.CPT_MULT if slate["mode"] == "showdown" else None},
+                    "max_lineups": nba_dfs.MAX_SERVER_LINEUPS, "ownership": "not modelled yet",
+                    "read_ts": time.time()})
+
+
+@app.route("/api/nba/dfs/build", methods=["POST"])
+def api_nba_dfs_build():
+    """Lineups from the exact optimizer (nba_dfs.build): one, or a portfolio built in order under the owner's
+    rules. Pure Python in this worker, so the count is capped (nba_dfs.MAX_SERVER_LINEUPS) and every search has a
+    time limit; a lineup the limit stopped says it is not proven optimal."""
+    import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, _text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    settings = d.get("settings") if isinstance(d.get("settings"), dict) else {}
+    try:
+        n = int(settings.get("n") or 1)
+    except (TypeError, ValueError):
+        return jsonify({"error": "n must be a whole number"}), 400
+    if n > nba_dfs.MAX_SERVER_LINEUPS and not os.environ.get("VIGIL_PC_WORKER"):
+        return jsonify({"error": f"this server builds up to {nba_dfs.MAX_SERVER_LINEUPS} lineups at a time (pure "
+                                 "Python on one core)"}), 400
+    pj = _nba_dfs_proj(slate)
+    if not pj.get("available"):
+        return jsonify({"error": pj.get("why") or "projections are unavailable", "lineups": []}), 409
+    try:
+        res = nba_dfs.build(slate, pj, settings)
+    except nba_dfs.Busy as e:              # one search a process at a time (nba_dfs._SEARCH): never queued
+        return jsonify({"error": f"busy, try again: {e}", "busy": True}), 429
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    res["signature"] = slate["signature"]
+    res["export_ids"] = [nba_dfs.lineup_ids(lu) for lu in res.get("lineups") or []]
+    return jsonify(res)
+
+
+@app.route("/api/nba/dfs/validate", methods=["POST"])
+def api_nba_dfs_validate():
+    """Check lineups (upload ids in DraftKings' slot order) against the ORIGINAL file and, when every one passes,
+    return the upload CSV (nba_dfs.export_csv re-parses the file itself). A lineup the owner edited goes through
+    here before it can be exported. `signature`, when sent, must be the file the lineups were built from;
+    `confirmed` the upload ids the owner confirmed (nba_availability: doubtful / questionable / unknown / stale
+    players pass only so; OUT never)."""
+    import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    if d.get("signature") and str(d.get("signature")) != slate["signature"]:
+        return jsonify({"error": "the salary file changed since these lineups were built; build them again"}), 409
+    lineups = d.get("lineups")
+    if not isinstance(lineups, list) or not lineups:
+        return jsonify({"error": "lineups: a list of lineups, each the upload ids in DraftKings' slot order"}), 400
+    if len(lineups) > nba_dfs.MAX_UPLOAD_ROWS:
+        return jsonify({"error": f"DraftKings takes at most {nba_dfs.MAX_UPLOAD_ROWS} lineups a file"}), 400
+    if not all(isinstance(x, list) for x in lineups):
+        return jsonify({"error": "each lineup is a list of upload ids"}), 400
+    confirmed = d.get("confirmed") or []
+    if not isinstance(confirmed, list) or len(confirmed) > 400:
+        return jsonify({"error": "confirmed: a list of upload ids (the players you confirmed)"}), 400
+    # nba_availability.check_lineup on every player who can still be changed, off the projections' status reads
+    # (none: every player needs the owner's confirmation)
+    pj = _nba_dfs_proj(slate)
+    try:
+        out = nba_dfs.export_csv(text, lineups, proj_joined=pj, confirmed=confirmed)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    out["slots"] = slate["slots"]
+    return jsonify(out), (200 if out.get("ok") else 422)
+
+
+@app.route("/api/nba/dfs/lateswap", methods=["POST"])
+def api_nba_dfs_lateswap():
+    """Late swap on a classic lineup (nba_dfs.late_swap): players whose games have started stay in their slots;
+    the open slots are re-optimized from players whose games have not."""
+    import nba_dfs
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, _text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    lineup = d.get("lineup")
+    if not isinstance(lineup, list):
+        return jsonify({"error": "lineup: the eight upload ids in DraftKings' slot order"}), 400
+    pj = _nba_dfs_proj(slate)
+    try:
+        res = nba_dfs.late_swap(slate, pj, lineup, d.get("settings") if isinstance(d.get("settings"), dict) else {})
+    except nba_dfs.Busy as e:
+        return jsonify({"error": f"busy, try again: {e}", "busy": True}), 429
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    res["signature"] = slate["signature"]
+    return jsonify(res), (200 if not res.get("error") else 422)
+
+
+@app.route("/api/nba/dfs/override", methods=["POST"])
+def api_nba_dfs_override():
+    """The owner's word on one player of the file (nba_dfs_live.set_override): kind "starting" | "out" |
+    "minutes" (with `minutes`) | "clear" | "clear_minutes". Stamped with its time, labelled OWNER-CONFIRMED, kept
+    server-side (a small JSON beside the boards) and expiring at his game's tip. Nothing is rebuilt here."""
+    import nba_dfs
+    import nba_dfs_live
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, _text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    pid = nba_dfs._pid_of(slate, d.get("id") or "")
+    if pid is None:
+        return jsonify({"error": "id: that player is not in this file"}), 400
+    try:
+        ov = nba_dfs_live.set_override(slate["players"][pid], str(d.get("kind") or ""), d.get("minutes"))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"override": ov, "live": nba_dfs_live.view(slate)})
+
+
+@app.route("/api/nba/dfs/live", methods=["POST"])
+def api_nba_dfs_live():
+    """The injury watch for the file (nba_dfs_live.view): each game's window and last read, the changes since
+    `since` (the owner's last build), the overrides in force and when the projections were last recalculated.
+    Reads two small files; nothing is fetched or computed here."""
+    import nba_dfs
+    import nba_dfs_live
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, _text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    since = d.get("since")
+    since = float(since) if isinstance(since, (int, float)) and not isinstance(since, bool) else None
+    return jsonify(nba_dfs_live.view(slate, since=since))
 
 
 @app.route("/api/nhl/slate")

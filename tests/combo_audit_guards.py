@@ -19574,19 +19574,21 @@ _lobby6 = {
         {"n": "NFL Single Stat $10,600 3-Player (Touchdowns)", "dg": 3}, {"n": "NFL Tiers $10,600 3-Player (Afternoon Only)", "dg": 4},
         {"n": "NFL Snake Showdown $10,600 3-Player (BUF @ LV)", "dg": 5}, {"n": "NFL In-Game $10,600 3-Player (2H DAL @ GB)", "dg": 6},
         {"n": "NFL Best Ball $1,060 12-Player (W7-W17 Sit + Go)", "dg": 7}, {"n": "NFL Showdown $1M Sunday Night Showdown (DAL @ GB)", "dg": 8}]}
+# the unpinned-sport example was NBA until 2026-12-02, when NBA's ids were pinned (dk._LINEUP_TYPES["nba"], guards
+# in tests/guards_auto_nba_dfs.py); NHL's are not
 _nba6 = {"DraftGroups": [
-        {"DraftGroupId": 11, "Sport": "NBA", "ContestTypeId": 70, "ContestStartTimeSuffix": None, "GameCount": 9, "StartDateEst": "2026-10-21T19:00:00.0000000"},
-        {"DraftGroupId": 12, "Sport": "NBA", "ContestTypeId": 999, "ContestStartTimeSuffix": None, "GameCount": 9, "StartDateEst": "2026-10-21T19:00:00.0000000"}],
-    "Contests": [{"n": "NBA $250K Shot", "dg": 11}, {"n": "NBA Snake $10,600 3-Player", "dg": 12}, {"n": "NBA Snake $5,300 3-Player", "dg": 12}]}
+        {"DraftGroupId": 11, "Sport": "NHL", "ContestTypeId": 70, "ContestStartTimeSuffix": None, "GameCount": 9, "StartDateEst": "2026-10-21T19:00:00.0000000"},
+        {"DraftGroupId": 12, "Sport": "NHL", "ContestTypeId": 999, "ContestStartTimeSuffix": None, "GameCount": 9, "StartDateEst": "2026-10-21T19:00:00.0000000"}],
+    "Contests": [{"n": "NHL $250K Shot", "dg": 11}, {"n": "NHL Snake $10,600 3-Player", "dg": 12}, {"n": "NHL Snake $5,300 3-Player", "dg": 12}]}
 try:
     _dk6.racing._cached = lambda key, ttl, build: build()
-    _dk6._get = lambda url, timeout=25: _nba6 if "sport=NBA" in url else _lobby6
+    _dk6._get = lambda url, timeout=25: _nba6 if "sport=NHL" in url else _lobby6
     _sl6 = [s["draft_group_id"] for s in _dk6.slates("nfl")]
-    _sb6 = [s["draft_group_id"] for s in _dk6.slates("nba")]
+    _sb6 = [s["draft_group_id"] for s in _dk6.slates("nhl")]
 finally:
     _dk6.racing._cached, _dk6._get = _rc6, _get6
 ck("the NFL slate picker offers only the formats a lineup builder can make (Classic, Showdown): week 6's lobby carried Snake (UNTAGGED, listed exactly like the 10-game main slate), Single Stat, Tiers, Snake Showdown, In-Game 2H and Best Ball beside them",
-   _sl6 == [1, 8] and _dk6._LINEUP_TYPES == {"nfl": {21, 96}}, str(_sl6))
+   _sl6 == [1, 8] and _dk6._LINEUP_TYPES.get("nfl") == {21, 96} and "nhl" not in _dk6._LINEUP_TYPES, str(_sl6))
 ck("and a sport whose format ids are not pinned drops a draft group whose every contest is a non-lineup format, read off the contest names",
    _sb6 == [11] and "snake" in _dk6._NEVER_NAMES and "single stat" in _dk6._NEVER_NAMES and "in-game" in _dk6._NEVER_NAMES, str(_sb6))
 _dr6 = {"draftables": [

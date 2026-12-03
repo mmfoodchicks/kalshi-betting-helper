@@ -375,6 +375,11 @@
       <div id="nbaSummary" class="small"></div>
       <div id="nbaResults" class="markets"><div class="empty">Loading…</div></div>
     </section>
+    <section id="nbaDfs" class="card nd">
+      <h2>💰 NBA DFS (DraftKings)</h2>
+      <p class="sub">Pick a DraftKings slate or load the contest's <b>salary file</b> (DraftKings' Export to CSV): that file <b>is</b> the player pool - nobody outside it, DraftKings' own slots, salaries and ids. Lineups come from an <b>exact optimizer</b> (proven best for the objective you pick, or it says it is not) under DraftKings' rules: Classic PG SG SF PF C G F UTIL, $50,000, players from 2+ teams and 2+ games; Showdown a 1.5x captain and five UTIL from both teams. Questionable players stay out unless you allow them. <b>Export</b> writes DraftKings' upload file after re-checking every lineup against the salary file; <b>Late swap</b> keeps players whose games have started in their slots. DraftKings' season average is shown as history, never used as tonight's projection; ownership is not modelled yet.</p>
+      <div class="nd-body"></div>
+    </section>
     <section id="p6QuickNBA" class="card p6q" data-sport="nba"></section>
    </div><!-- /tab-nba -->
 
@@ -917,6 +922,7 @@
   <script src="/static/nflbr.js?v={{ v }}"></script>
   <script src="/static/pick6log.js?v={{ v }}"></script>
   <script src="/static/pick6quick.js?v={{ v }}"></script>
+  <script src="/static/nbadfs.js?v={{ v }}"></script>
   <script src="/static/research.js?v={{ v }}"></script>
   <script src="/static/crypto.js?v={{ v }}"></script>
 </body>

@@ -1,0 +1,511 @@
+"""Guards for the NBA DFS injury watch, recalculation and the owner's overrides (2026-12-02; nba_dfs_live.py, the
+context-aware stale limit in nba_availability, the /api/nba/dfs/override and /live routes, static/nbadfs.js).
+Section NL.
+
+  NL1  the watch: only games inside 90 minutes of their tip are read, each at most every 5 minutes, at most
+       MAX_READS_PER_TICK a pass, PACE_S apart, none before T-90 or after the tip; a failed read keeps the last
+       listing and is tried again next cadence
+  NL2  the change log: a listing that moves between two reads logs each move with ESPN's words and the read time
+  NL3  the recalculation goes through the projection model itself (nba_dfs_proj.build(simulate=True), the real
+       module, on the projection audit's synthetic league): a man the watch newly reads OUT is out and his
+       teammates' figures are EXACTLY the model's own for that absence (the pool marking him out, same seed) --
+       teammates-out applied once; the other game is bit for bit unchanged and logs nothing; the card serves the
+       recalculation (newer than the store, covering the file; worlds float32 under the server's cap) and falls
+       back to the store for a file it does not cover
+  NL4  the stale limit near the tip: from 30 minutes before a game's tip a read older than 10 minutes is stale (the
+       gate holds the player for a confirmation, in the pool and in validate); before that the hour stands; a watch
+       read that changed nothing still refreshes the read time
+  NL5  the owner's overrides: OWNER-CONFIRMED, time-stamped, expiring at the tip, refused after it; "out" is OUT in
+       the gate whatever a read says; "starting" lets a questionable man in without a confirmation and beats
+       DraftKings' (older) file, unless ESPN lists him OUT in a NEWER read; a minutes limit is recorded and shown NOT
+       YET APPLIED (the model takes no cap); the routes answer and sit behind the dfs tier
+  NL6  never in a web request: no route reads ESPN or recalculates; the loop starts in the background owner only
+       (VIGIL_NO_BG and VIGIL_NBA_LIVE=off stop it); the recalculation runs in a niced child under the heavy-build
+       gate and says "busy" rather than wait for it
+  NL7  the card: the override buttons, the OWNER-CONFIRMED chip, the changes since the last build with a one-tap
+       Rebuild, a 60-second poll that reads the watch and never builds; every server string escaped
+  NL8  the owner's 2026-12-01 example (UTAH @ GS, ESPN event 401910075; trimmed box committed): Podziemski and Melton
+       questionable at T-90 (SYNTHETIC reads -- ESPN keeps only the current listing), cleared at T-30: the log says
+       so with the read time, the gate held both before and lets both in after, Brandon Williams ($4,100) was never
+       held, Curry stays out -- and ESPN's box agrees (both started; Williams 18 minutes off the bench)
+
+Hermetic: no network; every file goes to a temporary boardshare directory; every clock is passed in.
+
+    python3 tests/guards_auto_nba_dfs_live.py       # exits 1 on any failed check
+"""
+import json
+import os
+import sys
+import tempfile
+import time
+
+os.environ.setdefault("VIGIL_NO_BG", "1")
+_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, _ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_FIX = os.path.join(_ROOT, "research", "data", "fixtures", "nba_dfs_live", "espn_401910075_utah_gs.json")
+
+
+def _read(*p):
+    with open(os.path.join(*p), encoding="utf-8") as f:
+        return f.read()
+
+
+def _guarded(ck, label, fn, *a):
+    try:
+        fn(*a)
+    except Exception as e:
+        import traceback
+        ck("NL " + label + " (the checks raised)", False, f"{type(e).__name__}: {e} " + traceback.format_exc()[-900:])
+
+
+class _Tmp(object):
+    """A temporary boardshare directory for the watch's files."""
+
+    def __enter__(self):
+        import boardshare
+        self.saved = boardshare._DIR
+        self.dir = tempfile.mkdtemp(prefix="nbalive_guard_")
+        boardshare._DIR = os.path.join(self.dir, "boards")
+        return self
+
+    def __exit__(self, *a):
+        import shutil
+        import boardshare
+        boardshare._DIR = self.saved
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def _listing(team_rows, gid, read_ts):
+    """fetch_statuses_read's shape for one game's listing: {id: record}, {gid: read}."""
+    import nba_matchup as NM
+    import zlib
+    out = {}
+    for team, name, word in team_rows:
+        # ESPN's id: one man, one id, read to read
+        out[900000 + zlib.crc32(name.encode()) % 90000] = {
+                           "value": NM.status_of(word), "level": NM.status_level(word), "espn": word,
+                           "source": "ESPN injury report (game summary)", "ts": read_ts - 600, "read_ts": read_ts,
+                           "game_id": str(gid), "team": team, "name": name}
+    return out, {str(gid): {"ok": True, "read_ts": read_ts, "listed": len(out)}}
+
+
+# ---- NL1 / NL2: the watch -----------------------------------------------------------------------------------------
+def _watch_checks(ck, L):
+    t0 = 2000000000.0
+    games = [{"game_id": str(i), "home": f"H{i}", "away": f"A{i}", "start_ts": t0 + 3600 * i, "date": "2033-05-18"}
+             for i in range(2, 16)]
+    calls, sleeps = [], []
+
+    def read(gids):
+        calls.append((now_box[0], tuple(gids)))
+        return {}, {g: {"ok": True, "read_ts": now_box[0], "listed": 0} for g in gids}
+    now_box = [0.0]
+    log = []
+    with _Tmp():
+        for m in range(0, 15 * 60, 1):                 # one pass a minute for 15 hours
+            now_box[0] = t0 + 60 * m
+            r = L.tick(now=now_box[0], games=games, read=read, recalc=lambda d, p: None, sleep=sleeps.append)
+            log.append(r)
+    per_game = {}
+    for ts, gids in calls:
+        for g in gids:
+            per_game.setdefault(g, []).append(ts)
+    tip = {g["game_id"]: g["start_ts"] for g in games}
+    in_win = all(tip[g] - L.WINDOW_S <= ts < tip[g] for g, tss in per_game.items() for ts in tss)
+    cadence = all(b - a >= L.READ_EVERY_S for tss in per_game.values() for a, b in zip(tss, tss[1:]))
+    counts = {g: len(tss) for g, tss in per_game.items()}
+    bounded = all(len(r["read"]) <= L.MAX_READS_PER_TICK for r in log)
+    paced = all(s == L.PACE_S for s in sleeps) and len(sleeps) == sum(max(0, len(r["read"]) - 1) for r in log)
+    # a crowded pass: 14 games tipping together -> at most MAX_READS_PER_TICK read, the rest next pass
+    crowd = [dict(g, start_ts=t0 + 3000) for g in games]
+    got = []
+    with _Tmp():
+        r1 = L.tick(now=t0, games=crowd, read=lambda gids: (got.append(gids) or ({}, {gids[0]: {"ok": True, "read_ts": t0}})),
+                    recalc=lambda d, p: None, sleep=lambda s: None)
+        r2 = L.tick(now=t0 + 60, games=crowd, read=lambda gids: (got.append(gids) or ({}, {gids[0]: {"ok": True, "read_ts": t0 + 60}})),
+                    recalc=lambda d, p: None, sleep=lambda s: None)
+        # a failed read keeps the last listing and is due again after the cadence
+        fails = []
+        g1 = [dict(games[0], game_id="1", start_ts=t0 + 3000)]
+        L.tick(now=t0 + 10, games=g1, read=lambda gids: _listing([("H1", "Some One", "Out")], "1", t0 + 10),
+               recalc=lambda d, p: None, sleep=lambda s: None)
+        L.tick(now=t0 + 400, games=g1, read=lambda gids: (fails.append(1) or ({}, {"1": {"ok": False}})),
+               recalc=lambda d, p: None, sleep=lambda s: None)
+        kept = L._load(L.LIVE_FILE)["games"]["1"]
+        L.tick(now=t0 + 500, games=g1, read=lambda gids: (fails.append(2) or ({}, {"1": {"ok": False}})),
+               recalc=lambda d, p: None, sleep=lambda s: None)
+    ck("NL1 the watch reads a game only from 90 minutes before its tip until the tip, at most every 5 minutes (18 "
+       "reads a game over its window), at most 12 games a pass, 1 s apart; a failed read keeps the last listing "
+       "(and its read time, which ages) and waits the cadence before the next try",
+       in_win and cadence and set(counts.values()) == {18} and len(counts) == 14 and bounded and paced
+       and len(r1["read"]) == L.MAX_READS_PER_TICK and len(r2["read"]) == 14 - L.MAX_READS_PER_TICK
+       and kept.get("ok") is False and len(kept.get("listed") or {}) == 1 and kept.get("read_ts") == t0 + 10
+       and fails == [1], str((counts, r1["read"][:2], len(r2["read"]), fails)))
+    with _Tmp():
+        g = [{"game_id": "7", "home": "GS", "away": "UTAH", "start_ts": t0 + 3000, "date": "2033-05-18"}]
+        L.tick(now=t0, games=g, read=lambda gids: _listing([("GS", "Brandin Podziemski", "Day-To-Day"),
+                                                            ("GS", "Stephen Curry", "Out")], "7", t0),
+               recalc=lambda d, p: None, sleep=lambda s: None)
+        L.tick(now=t0 + 300, games=g, read=lambda gids: _listing([("GS", "Stephen Curry", "Out"),
+                                                                  ("UTAH", "Josh Green", "Out")], "7", t0 + 300),
+               recalc=lambda d, p: None, sleep=lambda s: None)
+        ch = L._load(L.LIVE_FILE)["changes"]
+    by = {c["name"]: c for c in ch}
+    ck("NL2 the change log: between two reads Podziemski Day-To-Day -> not listed logs 'questionable -> active' and "
+       "Josh Green not listed -> Out logs 'active -> out', each with ESPN's words and the read time; Curry, Out "
+       "both times, logs nothing",
+       len(ch) == 2 and by["Brandin Podziemski"]["from"] == "questionable" and by["Brandin Podziemski"]["to"] == "active"
+       and by["Brandin Podziemski"]["from_word"] == "Day-To-Day" and by["Brandin Podziemski"]["ts"] == t0 + 300
+       and by["Josh Green"]["to"] == "out" and "Stephen Curry" not in by, str(ch)[:400])
+
+
+# ---- NL3: the recalculation through the real model ------------------------------------------------------------------
+def _recalc_checks(ck, L):
+    import array
+    import matchups
+    import nba_dfs as N
+    import nba_dfs_proj as X
+    import nba_matchup as NM
+    import guards_auto_nba_projection as G
+    import guards_auto_nba_dfs as T
+    saved = (NM._PARAMS, os.environ.pop("VIGIL_PC_WORKER", None))
+    with _Tmp():
+        try:
+            P = G._params()
+            NM._PARAMS = P
+            now = time.time()
+            state, entries = G._state(P), G._league()
+            st = {1000: G._st("out", "Out", "AAA", now - 60), 1003: G._st("doubtful", "Doubtful", "AAA", now - 60)}
+            games = G._games(now)
+            matchups.publish("nba", G.DATE, NM.board(G.DATE, games=games, statuses=st, state=state,
+                                                     with_market=False, min_minutes=18.0))
+            X.precompute(G.DATE, n_worlds=300, state=state, entries=entries, now=now)
+            slate = N.parse_csv(T._proj_fixture_csv(N, G))
+            n_reg, grew = L.register_pool(N.slate_date(slate), slate["players"], now=now)
+            t_read = now + 2000                          # game 900 (tip now + 7,200) is in its window; 901 is not
+
+            def read(gids):
+                rows = [("AAA", G._nm(1000), "Out"), ("AAA", G._nm(1002), "Out"), ("AAA", G._nm(1003), "Doubtful")]
+                return _listing(rows, "900", t_read) if gids == ["900"] else ({}, {})
+            gl = [dict(g, date=G.DATE) for g in games]
+            res = L.tick(now=t_read, games=gl, read=read, sleep=lambda s: None,
+                         recalc=lambda d, p: L.recalc(d, p, state=state, entries=entries))
+            rc = L.published(G.DATE)
+            # the model's OWN path for the same absence: the pool marks him out, the same seed
+            pool2 = [dict(p, status="O" if p["name"] == G._nm(1002) else p.get("status"))
+                     for p in L._load(L.POOLS_FILE)[G.DATE]["players"]]
+            own = X.build(pool2, G.DATE, now=t_read, n_worlds=L.N_WORLDS, seed=rc["seed"], simulate=True, state=state,
+                          entries=entries)
+            live = L._load(L.LIVE_FILE)
+            ch = live["changes"]
+            N._PROJ_CACHE.clear()
+            J = N.load_projections(slate)
+            # a file with a player the recalculation does not cover is served the store's projection
+            extra = dict(slate, players=slate["players"] + [dict(slate["players"][0], pid=len(slate["players"]),
+                                                                 name="Late Addition", id="79998")])
+            N._PROJ_CACHE.clear()
+            Je = N.load_projections(extra)
+        finally:
+            NM._PARAMS = saved[0]
+            if saved[1] is not None:
+                os.environ["VIGIL_PC_WORKER"] = saved[1]
+            N._PROJ_CACHE.clear()
+    out = rc["out"]
+    a = {r["name"]: r for r in out["players"]}
+    b = {r["name"]: r for r in own["players"]}
+    same = all((a[k]["fp"] or {}).get("mean") == (b[k]["fp"] or {}).get("mean")
+               and (a[k]["minutes"] or {}).get("mean") == (b[k]["minutes"] or {}).get("mean") for k in a)
+    once = all(((a[k].get("meta") or {}).get("rung6") in ("re-derived", "board", None, "engine")) for k in a)
+    moved_teams = {c["team"] for c in ch if c["kind"] == "projection"}
+    ws = J.get("worlds") or {}
+    ck("NL3 the recalculation is the projection model's own: a man the watch newly reads OUT (Player baac) is "
+       "unprojected and his teammates' means and minutes EQUAL nba_dfs_proj.build's own answer for that absence (the "
+       "pool marking him out, the same seed) -- teammates-out applied once, inside the model; the other game (BBB, "
+       "CCC) is bit for bit unchanged and logs nothing; the change log names him (active -> out) and his "
+       "teammates' moves; the card serves the recalculation (newer than the store, covering the file; 2,000 float32 "
+       "worlds) and a file it does not cover gets the store's projection",
+       grew and n_reg == 25 and res["recalc"] == [G.DATE] and a[G._nm(1002)]["fp"] is None and same and once
+       and moved_teams <= {"AAA", "DDD"} and "AAA" in moved_teams
+       and any(c["kind"] == "status" and c["name"] == G._nm(1002) and c["to"] == "out" for c in ch)
+       and "recalculation" in (J["meta"].get("path") or "") and J["n_worlds"] == 2000
+       and all(isinstance(w, array.array) and w.typecode == "f" for w in ws.values())
+       and "recalculation" not in (Je["meta"].get("path") or "") and Je["available"],
+       str((res, moved_teams, same, J["meta"].get("path"), Je["meta"].get("path")))[:600])
+
+
+# ---- NL4: the stale limit near the tip ------------------------------------------------------------------------------
+def _gen(tip_year=2099):
+    head = "Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame,Status\n"
+    rows = [("PG", "Alpha One", 50001, "PG/G/UTIL", 7000, "AAA"), ("SG", "Beta Two", 50002, "SG/G/UTIL", 6000, "BBB"),
+            ("SF", "Gamma Three", 50003, "SF/F/UTIL", 5000, "AAA"), ("PF", "Delta Four", 50004, "PF/F/UTIL", 5000, "BBB"),
+            ("C", "Eps Five", 50005, "C/UTIL", 5000, "CCC"), ("PG", "Zeta Six", 50006, "PG/G/UTIL", 5000, "DDD"),
+            ("SF", "Eta Seven", 50007, "SF/F/UTIL", 5000, "CCC"), ("C", "Theta Eight", 50008, "C/UTIL", 5000, "DDD")]
+    lines = [head]
+    for pos, name, uid, rp, sal, team in rows:
+        gi = f"BBB@AAA 05/18/{tip_year} 07:00PM ET" if team in ("AAA", "BBB") else f"DDD@CCC 05/18/{tip_year} 09:00PM ET"
+        lines.append(f"{pos},{name} ({uid}),{name},{uid},{rp},{sal},{gi},{team},20.0,\n")
+    return "".join(lines)
+
+
+def _stale_checks(ck, L):
+    import nba_availability as AV
+    import nba_dfs as N
+    slate = N.parse_csv(_gen())
+    tip1 = slate["players"][0]["start_ts"]
+    ids = [p["id"] for p in slate["players"]]
+
+    def joined(read_ts):
+        return {"available": False, "players": {}, "statuses": {
+            p["pid"]: {"value": "active", "level": "active", "source": "ESPN injury report (not listed)",
+                       "read_ts": read_ts} for p in slate["players"]}}
+    # 20 minutes before the 7 PM tip, a read 11 minutes old: stale for the 7 PM game, fine for the 9 PM game
+    now = tip1 - 1200
+    g = N.gate_pool(slate, joined(now - 660), now=now)
+    early = [g[p["pid"]]["decision"] for p in slate["players"] if p["team"] in ("AAA", "BBB")]
+    late = [g[p["pid"]]["decision"] for p in slate["players"] if p["team"] in ("CCC", "DDD")]
+    v_bad = N.validate(slate, [ids], now=now, gate={"proj": joined(now - 660), "confirmed": ()})
+    v_ok = N.validate(slate, [ids], now=now, gate={"proj": joined(now - 540), "confirmed": ()})
+    g40 = N.gate_pool(slate, joined(tip1 - 2400 - 3000), now=tip1 - 2400)
+    unit = (AV.stale_limit(tip1, tip1 - 1801) == 3600 and AV.stale_limit(tip1, tip1 - 1800) == 600
+            and AV.stale_limit(tip1, tip1 + 60) == 600 and AV.stale_limit(None, tip1) == 3600
+            and AV.STATUS_STALE_S == 3600)
+    # a watch read that changed nothing refreshes the read time the gate ages
+    live = {"games": {"g1": {"home": "AAA", "away": "BBB", "tip_ts": tip1, "listed": {}, "read_ts": now - 60,
+                             "ok": True}}}
+    j2 = L.overlay(slate, joined(now - 660), now=now, live=live, overrides={})
+    g2 = N.gate_pool(slate, j2, now=now)
+    ck("NL4 the stale limit near the tip (nba_availability.stale_limit): from 30 minutes before a game's tip a read "
+       "older than 10 minutes is stale -- 20 minutes out, an 11-minute-old read holds the 7 PM game's players for a "
+       "confirmation (the pool and validate alike) while the 9 PM game's pass; a 9-minute-old read passes; 40 minutes "
+       "out a 50-minute-old read passes; a watch read that changed nothing refreshes the read time and lets them in",
+       unit and set(early) == {"confirm"} and set(late) == {"ok"} and not v_bad["ok"]
+       and "availability" in json.dumps(v_bad["results"]) and v_ok["ok"]
+       and all(x["decision"] == "ok" for x in g40.values())
+       and all(g2[p["pid"]]["decision"] == "ok" for p in slate["players"]) and j2["live"]["refreshed"] == 4,
+       str((early, late, v_bad["results"][0]["errors"][:1], j2["live"]["refreshed"])))
+
+
+# ---- NL5: the owner's overrides --------------------------------------------------------------------------------------
+def _override_checks(ck, L):
+    import nba_dfs as N
+    import app as A
+    text = _gen().replace("Alpha One,50001,PG/G/UTIL,7000,BBB@AAA 05/18/2099 07:00PM ET,AAA,20.0,",
+                          "Alpha One,50001,PG/G/UTIL,7000,BBB@AAA 05/18/2099 07:00PM ET,AAA,20.0,Q")
+    slate = N.parse_csv(text)
+    P = {p["name"]: p for p in slate["players"]}
+    tip = P["Alpha One"]["start_ts"]
+    now = tip - 2400
+    q = {"value": "questionable", "level": "questionable", "espn": "Day-To-Day", "read_ts": now - 120,
+         "source": "ESPN injury report (game summary)"}
+
+    def joined(rec):
+        st = {p["pid"]: {"value": "active", "level": "active", "read_ts": now - 120, "source": "x"}
+              for p in slate["players"]}
+        st[P["Alpha One"]["pid"]] = rec
+        return {"available": False, "players": {}, "statuses": st}
+    with _Tmp():
+        ov = L.set_override(P["Alpha One"], "starting", now=now)
+        held = N.gate_pool(slate, joined(q), now=now)[P["Alpha One"]["pid"]]["decision"]
+        j = L.overlay(slate, joined(q), now=now + 60, live={}, overrides=None)
+        g_start = N.gate_pool(slate, j, now=now + 60)[P["Alpha One"]["pid"]]
+        newer_out = dict(q, level="out", value="out", espn="Out", read_ts=now + 30)
+        j_no = L.overlay(slate, joined(newer_out), now=now + 60, live={}, overrides=None)
+        g_no = N.gate_pool(slate, j_no, now=now + 60)[P["Alpha One"]["pid"]]
+        L.set_override(P["Beta Two"], "out", now=now)
+        L.set_override(P["Beta Two"], "minutes", minutes=24, now=now + 1)
+        j_out = L.overlay(slate, joined(q), now=now + 60, live={}, overrides=None)
+        g_out = N.gate_pool(slate, j_out, now=now + 60)[P["Beta Two"]["pid"]]
+        caps = j_out["live"]["minutes_caps"]
+        live_ovs = L.active_overrides(now + 60)
+        gone = L.active_overrides(tip + 1)
+        try:
+            L.set_override(P["Alpha One"], "out", now=tip + 5)
+            after_tip = "accepted"
+        except ValueError as e:
+            after_tip = str(e)
+        try:
+            L.set_override(P["Alpha One"], "minutes", minutes=60, now=now)
+            bad_min = "accepted"
+        except ValueError:
+            bad_min = "refused"
+        # the routes
+        c = A.app.test_client()
+        tok = {"X-Sim-Token": "guard-token"}
+        saved_tok = A._SIM_TOKEN
+        A._SIM_TOKEN = "guard-token"
+        try:
+            r1 = c.post("/api/nba/dfs/override", json={"csv": text, "id": "50003", "kind": "starting"}, headers=tok)
+            r2 = c.post("/api/nba/dfs/override", json={"csv": text, "id": "50003", "kind": "maybe"}, headers=tok)
+            r3 = c.post("/api/nba/dfs/override", json={"csv": text, "id": "123", "kind": "out"}, headers=tok)
+            r4 = c.post("/api/nba/dfs/live", json={"csv": text, "since": 0}, headers=tok)
+            r5 = c.post("/api/nba/dfs/slate", json={"csv": text}, headers=tok)
+        finally:
+            A._SIM_TOKEN = saved_tok
+        j5 = r5.get_json()
+        row5 = next(p for p in j5["players"] if p["id"] == "50003")
+    src = _read(_ROOT, "app.py")
+    routes_locked = all('_locked("dfs")' in src[src.index(f"\ndef api_nba_dfs_{n}("):src.index("\n@app.route", src.index(
+        f"\ndef api_nba_dfs_{n}("))] for n in ("override", "live"))
+    ck("NL5 the owner's overrides: each is OWNER-CONFIRMED and time-stamped, expires at the tip and is refused after "
+       "it; 'starting' lets a Day-To-Day man in without a confirmation and beats DraftKings' older Q -- unless ESPN "
+       "lists him OUT in a read NEWER than the word; 'out' blocks a man every read calls active; a minutes limit is "
+       "kept and shown NOT YET APPLIED (the model takes no cap), 60 minutes refused; the override and live routes "
+       "answer (400 for a bad kind or an id not in the file), the pool row carries the owner's chip, both routes sit "
+       "behind the dfs tier",
+       ov["label"] == "OWNER-CONFIRMED" and ov["status"]["ts"] == now and ov["tip_ts"] == tip
+       and held == "confirm" and g_start["decision"] == "ok" and "OWNER-CONFIRMED" in g_start["source"]
+       and g_no["decision"] == "blocked" and g_out["decision"] == "blocked"
+       and len(caps) == 1 and caps[0]["limit"] == 24 and caps[0]["applied"] is False
+       and "NOT YET APPLIED" in (j_out["live"]["caps_note"] or "")
+       and len(live_ovs) == 2 and gone == {} and "tipped" in after_tip and bad_min == "refused"
+       and r1.status_code == 200 and r1.get_json()["override"]["label"] == "OWNER-CONFIRMED"
+       and r2.status_code == 400 and r3.status_code == 400 and r4.status_code == 200 and "games" in r4.get_json()
+       and (row5["owner"] or {}).get("label") == "OWNER-CONFIRMED" and routes_locked,
+       str((held, g_start.get("decision"), g_no.get("decision"), g_out.get("decision"), caps, after_tip,
+            r1.status_code, r2.status_code, r3.status_code, r4.status_code, row5.get("owner")))[:600])
+
+
+# ---- NL6: never in a web request ---------------------------------------------------------------------------------
+def _placement_checks(ck, L):
+    import deep_cache
+    src = _read(_ROOT, "app.py")
+    bodies = []
+    for n in ("pool", "slate", "build", "validate", "lateswap", "override", "live"):
+        i = src.index(f"\ndef api_nba_dfs_{n}(")
+        bodies.append(src[i:src.index("\n@app.route", i)])
+    i = src.index("\ndef _nba_dfs_proj(")
+    bodies.append(src[i:src.index("\n@app.route", i)])
+    web = "".join(bodies)
+    no_fetch = not any(x in web for x in ("tick(", "recalc(", "_recalc_child", "fetch_statuses", "nba_matchup"))
+    start_at = src.index("nba_dfs_live.start()")
+    owner_only = "if _BG_OWNER:" in src[start_at - 80:start_at]
+    held = deep_cache.HEAVY_BUILD.acquire(blocking=False)
+    try:
+        t = time.time()
+        busy = L._recalc_child("2099-01-01", {"pool": []})
+        waited = time.time() - t
+    finally:
+        if held:
+            deep_cache.HEAVY_BUILD.release()
+    saved = (L._started, os.environ.get("VIGIL_NBA_LIVE"))
+    try:
+        L._started = False
+        L.start()                                    # VIGIL_NO_BG is set in this process
+        no_bg = L._started is False
+        os.environ.pop("VIGIL_NO_BG", None)
+        os.environ["VIGIL_NBA_LIVE"] = "off"
+        L.start()
+        off = L._started is False
+    finally:
+        os.environ["VIGIL_NO_BG"] = "1"
+        L._started = saved[0]
+        if saved[1] is None:
+            os.environ.pop("VIGIL_NBA_LIVE", None)
+        else:
+            os.environ["VIGIL_NBA_LIVE"] = saved[1]
+    lsrc = _read(_ROOT, "nba_dfs_live.py")
+    child = lsrc[lsrc.index("def _recalc_child("):lsrc.index("def recalc(") if "def recalc(" in lsrc else None]
+    ck("NL6 never in a web request: no NBA DFS route reads ESPN or recalculates (they read two small files and the "
+       "published projection); the loop starts only in the background owner (`if _BG_OWNER:`), never under "
+       "VIGIL_NO_BG or VIGIL_NBA_LIVE=off; the recalculation is a niced child (deep_cache.run_child) under the "
+       "heavy-build gate, and with the gate held it answers 'busy' at once instead of waiting",
+       no_fetch and owner_only and held and busy == "busy" and waited < 1 and no_bg and off
+       and "run_child" in child and "acquire(blocking=False)" in child,
+       str((no_fetch, owner_only, busy, round(waited, 3), no_bg, off)))
+
+
+# ---- NL7: the card --------------------------------------------------------------------------------------------------
+def _card_checks(ck, L):
+    js = _read(_ROOT, "static", "nbadfs.js")
+    poll = js[js.index("async function _ndPoll("):js.index("async function _ndOverride(")]
+    ck("NL7 the card: per-player buttons for 'Confirmed starting', 'Confirmed out' and a minutes limit (sent to "
+       "/api/nba/dfs/override), the OWNER-CONFIRMED chip and its NOT YET APPLIED minutes note; the changes since the "
+       "last build with a Rebuild button only a tap starts; a 60-second poll that reads /api/nba/dfs/live and never "
+       "builds; every name from the server escaped",
+       'data-kind="starting"' in js and 'data-kind="out"' in js and 'data-kind="minutes"' in js
+       and "/api/nba/dfs/override" in js and "OWNER-CONFIRMED" in js and "NOT YET APPLIED" in js
+       and 'data-nd="rebuild"' in js and 'act === "rebuild"' in js and "_ND_POLL_MS = 60000" in js
+       and "/api/nba/dfs/live" in poll and "_ndBuild" not in poll and "_ndRebuild" not in poll
+       and "${_ndEsc(c.name)}" in js and "Nothing is rebuilt, entered or changed until you tap it" in js)
+
+
+# ---- NL8: the owner's 2026-12-01 example ---------------------------------------------------------------------------
+def _regression_checks(ck, L):
+    import datetime
+    import nba_dfs as N
+    fx = json.loads(_read(_FIX))
+    tip = datetime.datetime.strptime(fx["tip"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+    box = {a["name"]: a for t in fx["box"].values() for a in t}
+    # a DraftKings-shaped file of the game's men (salaries made up but Williams's, the owner's $4,100)
+    head = "Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame,Status\n"
+    names = [(a["name"], team) for team, rows in fx["box"].items() for a in rows] + [("Stephen Curry", "GS")]
+    lines = [head]
+    for k, (name, team) in enumerate(names):
+        sal = fx["owner_example"]["williams_salary"] if name == "Brandon Williams" else 3500 + 300 * (k % 20)
+        lines.append(f"PG,{name} ({60000 + k}),{name},{60000 + k},PG/G/UTIL,{sal},UTAH@GS 12/01/2026 10:00PM ET,"
+                     f"{team},20.0,\n")
+    for k, team in enumerate(("CCC", "DDD")):          # a classic file holds two games or more: another game
+        lines.append(f"C,Other Man {k} ({69000 + k}),Other Man {k},{69000 + k},C/UTIL,4000,CCC@DDD 12/01/2026 "
+                     f"07:00PM ET,{team},20.0,\n")
+    slate = N.parse_csv("".join(lines))
+    P = {p["name"]: p for p in slate["players"]}
+    g = [{"game_id": fx["event"], "home": "GS", "away": "UTAH", "start_ts": tip, "date": "2026-12-01"}]
+    reads = fx["synthetic_pregame_reads"]
+
+    def read_at(label, ts):
+        rows = [("GS", r["name"], r["status"]) for r in reads[label]["GS"]]
+        return lambda gids: _listing(rows, fx["event"], ts)
+    empty = {"available": False, "players": {}, "statuses": {}}
+    with _Tmp():
+        L.tick(now=tip - 5400, games=g, read=read_at("T-90", tip - 5400), recalc=lambda d, p: None,
+               sleep=lambda s: None)
+        j90 = L.overlay(slate, empty, now=tip - 5300, overrides={})
+        g90 = N.gate_pool(slate, j90, now=tip - 5300)
+        L.tick(now=tip - 1800, games=g, read=read_at("T-30", tip - 1800), recalc=lambda d, p: None,
+               sleep=lambda s: None)
+        j30 = L.overlay(slate, empty, now=tip - 1700, overrides={})
+        g30 = N.gate_pool(slate, j30, now=tip - 1700)
+        v = L.view(slate, now=tip - 1700, since=tip - 5400 + 1)
+    d90 = {n: g90[P[n]["pid"]]["decision"] for n in ("Brandin Podziemski", "De'Anthony Melton", "Brandon Williams",
+                                                       "Stephen Curry")}
+    d30 = {n: g30[P[n]["pid"]]["decision"] for n in d90}
+    ch = {c["name"]: c for c in v["changes"]}
+    ok_box = (box["Brandin Podziemski"]["starter"] and box["De'Anthony Melton"]["starter"]
+              and not box["Brandon Williams"]["starter"] and box["Brandon Williams"]["minutes"] == 18
+              and "Stephen Curry" not in box and P["Brandon Williams"]["salary"] == 4100)
+    ck("NL8 the owner's 2026-12-01 example (UTAH @ GS, ESPN event 401910075; the T-90 and T-30 listings SYNTHETIC, "
+       "ESPN keeps only the current one): at T-90 Podziemski and Melton are Day-To-Day and the gate holds both for "
+       "a confirmation, Curry is out, Williams ($4,100) is in; at T-30 both are cleared -- the log says "
+       "'questionable -> active' for each with the read time and the gate lets both in unconfirmed; Curry stays "
+       "out; ESPN's box agrees (both started, Williams 18 minutes off the bench, Curry did not appear)",
+       d90 == {"Brandin Podziemski": "confirm", "De'Anthony Melton": "confirm", "Brandon Williams": "ok",
+               "Stephen Curry": "blocked"}
+       and d30 == {"Brandin Podziemski": "ok", "De'Anthony Melton": "ok", "Brandon Williams": "ok",
+                   "Stephen Curry": "blocked"}
+       and ch.get("Brandin Podziemski", {}).get("to") == "active" and ch["Brandin Podziemski"]["from"] == "questionable"
+       and ch.get("De'Anthony Melton", {}).get("ts") == tip - 1800 and "SYNTHETIC" in reads["note"] and ok_box,
+       str((d90, d30, sorted(ch)))[:500])
+
+
+def run(ck):
+    import nba_dfs_live as L
+    _guarded(ck, "the watch", _watch_checks, ck, L)
+    _guarded(ck, "the recalculation", _recalc_checks, ck, L)
+    _guarded(ck, "the stale limit", _stale_checks, ck, L)
+    _guarded(ck, "overrides", _override_checks, ck, L)
+    _guarded(ck, "placement", _placement_checks, ck, L)
+    _guarded(ck, "the card", _card_checks, ck, L)
+    _guarded(ck, "the 2026-12-01 example", _regression_checks, ck, L)
+
+
+if __name__ == "__main__":
+    PASS, FAIL = [], []
+
+    def ck(name, cond, detail=""):
+        (PASS if cond else FAIL).append((name, detail))
+        print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"   {detail}"))
+    t0 = time.time()
+    run(ck)
+    print(f"{len(PASS)} passed, {len(FAIL)} failed ({time.time() - t0:.0f} s)")
+    sys.exit(1 if FAIL else 0)
