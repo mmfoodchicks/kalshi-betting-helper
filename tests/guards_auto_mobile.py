@@ -319,8 +319,13 @@ def _browser_checks(ck, node, node_path):
         sp = os.path.join(tmp, "spec.json")
         with open(sp, "w") as fh:
             json.dump(spec, fh)
-        r = subprocess.run([node, os.path.join(ROOT, "tests", "mobile_harness.js"), sp], capture_output=True,
-                           text=True, env=dict(os.environ, NODE_PATH=node_path), timeout=900)
+        try:
+            # a hung browser fails ONE check, never the suite (the review of 7432450, S2); the guard takes ~25 s
+            r = subprocess.run([node, os.path.join(ROOT, "tests", "mobile_harness.js"), sp], capture_output=True,
+                               text=True, env=dict(os.environ, NODE_PATH=node_path), timeout=240)
+        except (subprocess.SubprocessError, OSError) as e:
+            ck("MB0 the browser harness runs", False, f"{type(e).__name__}: {e}"[:400])
+            return
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     try:
@@ -366,17 +371,21 @@ def _static_checks(ck):
     want = ["Player", "Pos", "Team", "Salary", "Mean", "Median", "p90", "Min", "Pts/$1K", "Status", "Flags"]
     ck("MB8 the NBA DFS pool table's columns, in the owner's order: name, position(s), team / opponent, salary, "
        "mean, median, p90, minutes, value (points per $1K), status with its read time in Mountain time, flags -- "
-       "each from the payload as served (no figure computed in the browser); the rest after them",
+       "each from the payload as served (no figure computed in the browser), an owner's word shown as his word with "
+       "the time he typed it; the rest after them",
        order[:len(want)] == want and "const readTs = (p.gate || {}).read_ts;" in pool
-       and '${readTs ? `read ${_ndMT(readTs)}` : "no read time"}' in pool and "p.value_per_k" in pool
+       and 'readTs ? `read ${_ndMT(readTs)}` : "no read time"}' in pool and "p.value_per_k" in pool
+       # an owner's word is shown as his word with the time he typed it, never as a fresh read (review of 7432450, N1)
+       and 'startsWith("OWNER-CONFIRMED") && p.owner && p.owner.status ? `your word, typed ${_ndMT(p.owner.status.ts)}`' in pool
        and "_ndNum(p.ceiling)" in pool and "(p.flags || [])" in pool and "value_per_k = " not in js
        and ".nd-scroll { overflow-x: auto;" in css,
        str(order))
 
 
 def run(ck):
-    """Hermetic alone and inside the main suite: the ledger, the deep store, the budget file and the crypto file
-    point at a scratch folder while the fixtures are made, and are put back after."""
+    """Hermetic alone and inside the main suite: the ledger, the deep store, the boards folder (the NBA slate route
+    registers the night's pool there -- the review of 7432450, S1), the budget file and the crypto file point at a
+    scratch folder while the fixtures are made, and are put back after."""
     _static_checks(ck)
     node, node_path = _playwright()
     if not node:
@@ -384,18 +393,22 @@ def run(ck):
            f"and its Chromium are installed); the harness and its cards are in place",
            os.path.exists(os.path.join(ROOT, "tests", "mobile_harness.js")))
         return
+    import boardshare
     import deep_cache
     import store
     tmp = tempfile.mkdtemp(prefix="vigil-mobile-")
-    keep = (store.DB_PATH, deep_cache.CACHE_DIR, {k: os.environ.get(k) for k in ("VIGIL_BUDGET_PATH", "CRYPTO_DB")})
+    keep = (store.DB_PATH, deep_cache.CACHE_DIR, {k: os.environ.get(k) for k in ("VIGIL_BUDGET_PATH", "CRYPTO_DB")},
+            boardshare._DIR)
     store.DB_PATH, deep_cache.CACHE_DIR = os.path.join(tmp, "m.db"), os.path.join(tmp, "deep")
+    boardshare._DIR = os.path.join(tmp, "boards")
+    os.makedirs(boardshare._DIR, exist_ok=True)
     os.environ["VIGIL_BUDGET_PATH"] = os.path.join(tmp, "budget.json")
     os.environ["CRYPTO_DB"] = os.path.join(tmp, "crypto.db")
     try:
         store.init_db()
         _browser_checks(ck, node, node_path)
     finally:
-        store.DB_PATH, deep_cache.CACHE_DIR = keep[0], keep[1]
+        store.DB_PATH, deep_cache.CACHE_DIR, boardshare._DIR = keep[0], keep[1], keep[3]
         for k, v in keep[2].items():
             if v is None:
                 os.environ.pop(k, None)
