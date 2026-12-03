@@ -456,6 +456,11 @@ def run(ck):
         a4 = (BR.due(want_engine=True), BR.server_due())
         aged(t_leg, 7)
         a5 = BR.server_due()
+        failed_leg = dict(t_leg, engine_tried=True)
+        aged(failed_leg, 0.5)
+        a7 = (BR.due(want_engine=True), BR.server_due())
+        aged(failed_leg, 1.5)
+        a8 = BR.due(want_engine=True)
         os.remove(p)
         a6 = (BR.due(), BR.server_due())
         ck("BR8 who rebuilds: a fresh engine table is current everywhere; past 6 h the PC rebuilds it while the server "
@@ -465,6 +470,9 @@ def run(ck):
            a1 == (None, None, None) and a2 == (("2026", 14), None) and a3 == ("2026", 14)
            and a4 == (("2026", 14), None) and a5 == ("2026", 14) and a6 == (("2026", 14), ("2026", 14))
            and "nflbr_" in boardshare._KEEP_LONG, str([a1, a2, a3, a4, a5, a6]))
+        ck("BR8b a legacy table the PC built after its ENGINE attempt failed (engine_tried) is not rebuilt for ENGINE_RETRY_S (1 h): every boards pass would otherwise start the whole-week engine child again, all day; past the hour the PC tries again; a legacy table built without trying (the server's) is still replaced at once",
+           BR.ENGINE_RETRY_S == 3600 and a7 == (None, None) and a8 == ("2026", 14) and a4[0] == ("2026", 14)
+           and t_leg.get("engine_tried") is False, str([a7, a8, a4, t_leg.get("engine_tried")]))
 
         # ---- BR7 the PC's gate -----------------------------------------------------------------------------------
         import pc_worker as PW

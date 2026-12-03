@@ -55,6 +55,10 @@ TABLE_PREFIX = "nflbr_"
 TABLE_VERSION = 1
 TABLE_MAX_AGE_S = 6 * 3600       # rebuilt at most every 6 h (the projections it reads move on that scale)
 ENGINE_KEEP_S = 36 * 3600        # the server never replaces an engine table younger than this with a legacy one
+# A PC table that fell back to the legacy source after its ENGINE attempt failed (NFLBR-engine) is not retried
+# before this: "due" on every boards pass would start a child for the whole-week engine simulation (107 s on two
+# workers, measured) every five minutes all day while the cause stood (the review of 7412e0b, 2026-12-03).
+ENGINE_RETRY_S = 3600
 
 
 def table_name(season, week):
@@ -197,6 +201,8 @@ def _source_pool(season, week, allow_simulate, workers, source):
         if allow_simulate:
             try:
                 __import__("numpy")          # the engine model needs it (the PC); absent on the server
+                # files a whole-week entry in the PC's worlds cache (24 entries / 12 GB, oldest pruned first):
+                # at most one every TABLE_MAX_AGE_S, so up to four a day count against the 24
                 pool = S.player_pool(week, n=N_ENGINE, season=season, model="engine", compact=True,
                                      workers=workers or ENGINE_WORKERS)
                 if pool:
@@ -265,6 +271,7 @@ def build_table(season=None, week=None, allow_simulate=True, workers=None, n_bro
     import dk_scoring
     return {"version": TABLE_VERSION, "season": season, "week": week, "status": "ok", "built_ts": time.time(),
             "secs": round(time.time() - t0, 1), "source": src, "source_note": note, "n_worlds_summary": n_all,
+            "engine_tried": bool(allow_simulate and source in (None, "engine") and src != "engine"),
             "n_worlds": nb, "scale": SCALE, "players": keep,
             "worlds_layout": "each player's `w`: base64 of little-endian int16, value = DraftKings points x scale, "
                              "world i the same simulated world for every player",
@@ -298,6 +305,8 @@ def due(season=None, week=None, want_engine=False, keep_engine_s=0):
     if not isinstance(have, dict) or have.get("status") != "ok" or age is None:
         return season, week
     if want_engine and have.get("source") != "engine":
+        if have.get("engine_tried") and age <= ENGINE_RETRY_S:
+            return None                 # the engine failed here within the hour: the legacy table stands till then
         return season, week
     if age <= TABLE_MAX_AGE_S or (have.get("source") == "engine" and age <= keep_engine_s):
         return None

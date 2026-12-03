@@ -412,7 +412,8 @@ def _br_gate(now=None, next_start_s=None, task=None):
     inside the Saturday-night main-slate window (_CL_WEEK_WINDOWS), never within _BR_CLEAR_S of any NFL DraftKings
     slate's start (every pre-lock rebuild window, classic and showdown) or with the lobby unreadable, never while
     the cycle's own note (pc_task.json) says it is building a board. `next_start_s` / `task` let a guard stand in
-    for the lobby and the note."""
+    for the lobby and the note. Checked once, at the start: a cycle build that begins seconds after the table's
+    child started runs beside it until the child ends (two workers at nice 10, about two minutes -- accepted)."""
     if _cfg_value("nfl_br") is False:
         return 'switched off in vigil-pc.cfg ("nfl_br": false)'
     now = time.time() if now is None else now
