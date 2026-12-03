@@ -274,7 +274,7 @@ def _review_checks(ck):
     boards = {k: NP.tourney({"kind": k, "model": "engine", "version": 7, "engine": 12, "built_ts": 1.7e9, "inputs": {}})["validation"]["text"]
               for k in ("classic", "showdown")}
     ck("NJ9 R3: the tournament label quotes each format's own finding -- classic the 2-4x selection inflation (cl_worlds.md), "
-       "showdown the DAL @ GB hold (shown/fresh 0.92-1.00) and the flatter sampled field (sd_dup.md) and NOT the classic one; "
+       "showdown the DAL @ GB hold (shown/fresh 0.92-1.00) and the flatter served field (sd_dup.md) and NOT the classic one; "
        "each quoted sentence is in its report",
        "2-4x too high" in boards["classic"] and "0.92-1.00" in boards["showdown"] and "flatter" in boards["showdown"]
        and "2-4x" not in boards["showdown"] and "0.92" not in boards["classic"]

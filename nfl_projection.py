@@ -204,7 +204,7 @@ def tourney(board):
     # 300,000-lineup SAMPLE of an 832,342-entry field; the showdown field is exhaustive, so it does not arise there
     if b.get("kind") == "showdown":
         text = ("the engine model passed its pre-registered 2025 test; on one game (DAL @ GB, research/reports/sd_worlds.md) the "
-                "board's top-20 figures held on fresh games (shown/fresh 0.92-1.00); its sampled field is flatter than the real "
+                "board's top-20 figures held on fresh games (shown/fresh 0.92-1.00); its served field is flatter than the real "
                 "one (research/reports/sd_dup.md: pair collision 2.07e-4 against 5.05e-4)")
     else:
         text = ("the engine model passed its pre-registered 2025 test; the board's own win and EV figures are 2-4x too high "
