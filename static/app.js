@@ -3416,7 +3416,7 @@ function nflSlateCard(g) {
 function renderNFLWeek() {
   const d = _nflWeekData; if (!d) return;
   if (d.engine === "drive") {
-    $("nflWeekSummary").innerHTML = `<b>${d.n_games}</b> games · Week ${d.week} · ${(d.n_sims || 0).toLocaleString()} sims/game · <i style="color:var(--muted)">${d.note}</i><div class="small" style="color:var(--muted);margin-top:2px">${nflAsofLine(d.asof)} · kickoffs in Mountain time · records are this season's (ESPN standings)${d.byes && d.byes.length ? ` · on bye: ${d.byes.join(", ")}` : ""}</div>`;
+    $("nflWeekSummary").innerHTML = nflProjLine(d) + `<b>${d.n_games}</b> games · Week ${d.week} · ${(d.n_sims || 0).toLocaleString()} sims/game · <i style="color:var(--muted)">${d.note}</i><div class="small" style="color:var(--muted);margin-top:2px">${nflAsofLine(d.asof)} · kickoffs in Mountain time · records are this season's (ESPN standings)${d.byes && d.byes.length ? ` · on bye: ${d.byes.join(", ")}` : ""}</div>`;
     $("nflWeekResults").innerHTML = d.games.map(nflSlateCard).join("");
     // The maker's game grid is built FROM this data, and the maker usually
     // renders before the first slate load lands -- without this the grid
@@ -3424,7 +3424,7 @@ function renderNFLWeek() {
     if (!document.querySelector("#nflComboMaker .gamegrid")) renderNFLComboMaker();
     return;
   }
-  $("nflWeekSummary").innerHTML = `<b>${d.n}</b> games · Week ${d.week} · ratings from the ${d.ratings_season} season, records from ${d.rec_season || d.season}. <i style="color:var(--muted)">${d.note}</i><div class="small" style="color:var(--muted);margin-top:2px">${nflAsofLine(d.asof)} · kickoffs in Mountain time${d.byes && d.byes.length ? ` · on bye: ${d.byes.join(", ")}` : ""}</div>`;
+  $("nflWeekSummary").innerHTML = nflProjLine(d) + `<b>${d.n}</b> games · Week ${d.week} · ratings from the ${d.ratings_season} season, records from ${d.rec_season || d.season}. <i style="color:var(--muted)">${d.note}</i><div class="small" style="color:var(--muted);margin-top:2px">${nflAsofLine(d.asof)} · kickoffs in Mountain time${d.byes && d.byes.length ? ` · on bye: ${d.byes.join(", ")}` : ""}</div>`;
   $("nflWeekResults").innerHTML = d.games.map(nflGameCard).join("");
 }
 
@@ -3593,7 +3593,7 @@ async function buildNFLCombo(maxBet, optimal) {
       }
       return d && d.status !== "building";
     };
-    const finish = (dd) => { _renderNflComboResult(dd, out); };
+    const finish = (dd) => { _renderNflComboResult(dd, out); if (dd && dd.parlay) out.insertAdjacentHTML("beforeend", nflProjLine(dd)); };
     if (!await attach()) {
       const resume = async () => {
         out.innerHTML = `<div class="empty">Reattaching to the build…</div>`;
@@ -4554,7 +4554,7 @@ function _nflWeekCaveat(text) {
 }
 function renderNFLSim() {
   const d = _nflSimData; if (!d) return;
-  $("nflSimSummary").innerHTML = `Week ${d.week} · <b>${d.n_games}</b> games · ${nf(d.n_sims)} sims each. <i style="color:var(--muted)">${d.note}</i>`;
+  $("nflSimSummary").innerHTML = `Week ${d.week} · <b>${d.n_games}</b> games · ${nf(d.n_sims)} sims each. <i style="color:var(--muted)">${d.note}</i>${nflProjLine(d)}`;
   if (_nflSimView === "best") return renderNFLBest(d);
   if (_nflSimView === "pick6") return renderNFLPick6(d);
   renderNFLSimCards(d);
@@ -5177,6 +5177,7 @@ async function decorateNflBestBet() {
     if (line) {
       const neg = (b.ev_pct != null && b.ev_pct < 0);
       line.innerHTML = `👑 <b>${neg ? "Least-bad this week" : "Best bet this week"}: ${b.emoji || ""} ${b.label}</b> - EV <span class="ev ${b.ev_pct >= 0 ? "pos" : "neg"}">${b.ev_pct >= 0 ? "+" : ""}${b.ev_pct}%</span> · ${b.prob_pct}% to cash · pays ${b.payout_x}×${b.record_note ? ` · ${b.record_note}` : ""}${neg ? ` · <span style="color:var(--muted)">even the best recipe is -EV right now; passing is a position too</span>` : ""}`;
+      line.insertAdjacentHTML("beforeend", nflProjLine(d));
     }
   } catch (e) { /* decoration only */ }
 }
@@ -7011,7 +7012,7 @@ function renderNflDfs(d) {
     ? `<div class="small" style="margin-top:6px;color:#e0566a">⚠️ ${escapeHtml(d.status_warning)}</div>` : "";
   const flatNote = d.flat_note
     ? `<div class="small" style="margin-top:6px;color:var(--muted)">${escapeHtml(d.flat_note)}</div>` : "";
-  const pickHtml = typeof dfsPickBanner === "function" ? dfsPickBanner(d) : "";
+  const pickHtml = (typeof dfsPickBanner === "function" ? dfsPickBanner(d) : "") + nflProjLine(d);
   return `<div class="combo hl prop">${pickHtml}
     <div class="chead"><span class="ctag">🏈 NFL ${d.mode === "showdown" ? "showdown" : "lineup"} - ${objName}</span>
       <span class="small">Week ${d.week}${d.mode === "showdown" ? " · CPT + 5 FLEX" : ` · ${d.stack ? "QB stack" : "no stack"}`}</span></div>
@@ -8801,7 +8802,7 @@ function renderDfsTourney(d) {
     ? `<div class="small" style="margin-top:4px">🎯 <a href="#" onclick="loadDfsTourney(${Number(d.draft_group_id)}, true, true);return false">Your picked build of this slate</a> <span style="color:var(--muted)">(built ${agoStr(Math.max(0, Date.now() / 1000 - d.picked_built_ts))})</span></div>` : "";
   const pickBack = d.picked
     ? `<div class="small" style="margin-top:4px"><a href="#" onclick="loadDfsTourney(${Number(d.draft_group_id)}, true, false);return false">Back to the PC's own board</a></div>` : "";
-  const pickHtml = (typeof dfsPickBanner === "function" ? dfsPickBanner(d) : "") + pickLink + pickBack;
+  const pickHtml = (typeof dfsPickBanner === "function" ? dfsPickBanner(d) : "") + pickLink + pickBack + nflProjLine(d);
   if (d.status !== "ok") {
     box.innerHTML = `<div class="small" style="color:var(--muted);margin-top:6px">🏟️ <b>Tournament${d.picked ? " (your picks)" : ""}</b> - ${escapeHtml(d.why || "not built yet")} · ${pcTxt}${_dfsTourneyQueued(d)}</div>${_dfsTourneyTried(d)}${pickHtml}${_nflInputsHtml(d.inputs)}`;
     return;

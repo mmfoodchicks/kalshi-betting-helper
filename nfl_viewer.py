@@ -1778,4 +1778,6 @@ def serve(week, home, away, k=0, now=None):
     head["age_s"] = round(age)
     head["started"] = bool(ko and now >= ko)
     head["k"] = k
+    import nfl_projection
+    head["projection_meta"] = nfl_projection.safe(nfl_projection.viewer, piece)
     return '{"head":' + json.dumps(head, separators=(",", ":")) + ',"game":' + piece["games"][k] + "}", 200

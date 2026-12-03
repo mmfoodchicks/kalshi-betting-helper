@@ -197,6 +197,7 @@ function _nvRender() {
       <button class="nv-x" type="button" data-nv="close" aria-label="Close">✕</button>
     </div>
     ${startedNote}
+    ${typeof nflProjLine === "function" ? nflProjLine(_NV.head) : ""}
     <div class="nv-pick">
       <button type="button" class="nv-btn${isTyp ? " on" : ""}" data-nv="sim" data-k="0">Typical game</button>
       <button type="button" class="nv-btn${!isTyp ? " on" : ""}" data-nv="sim" data-k="${isTyp ? 1 : (h.k % ((h.sims || []).length - 1)) + 1}">Another sim ▸</button>
