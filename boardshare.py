@@ -41,6 +41,12 @@ CLAIM_TIMEOUT = 300
 _KEEP_LONG = ("cl_tourney_", "sd_tourney_", "tourney_requests.", "tourney_attempts.", "nflview_", "pcbench_",
               "nflbr_")
 _KEEP_LONG_S = 8 * 86400
+# Never swept: the PC's report logs, each capped by its own route (app._PC_CAPTURES_KEEP 80 rows,
+# _PC_BENCH_KEEP 20). The showdown capture log was swept a day after its last post (Monday night's
+# capture, 2026-12-01 ~01:00 UTC): errors/sd-captures-latest.json read 22 captures on 12-01 and none on
+# 12-02, with nothing lost on the PC -- a slate-less week empties it, and the offseason would empty an
+# eight-day keep too.
+_KEEP_ALWAYS = ("pccapture_log.", "pcbench_log.")
 
 
 def _path(name, ext):
@@ -178,6 +184,8 @@ def put(name, payload, age=0):
         for f in os.listdir(_DIR):
             fp = os.path.join(_DIR, f)
             try:
+                if f.startswith(_KEEP_ALWAYS):
+                    continue
                 if os.stat(fp).st_mtime < (long_cutoff if f.startswith(_KEEP_LONG) else cutoff):
                     os.remove(fp)
             except OSError:

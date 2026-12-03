@@ -247,6 +247,31 @@ def run(ck):
        "validation before modifying the scoring pass\"): dfs_tourney.score_path_sig is the validated b0bf761df43c7f49",
        T.score_path_sig() == "b0bf761df43c7f49", T.score_path_sig())
 
+    # ---- SC10: the server's capture log is never swept ----
+    import shutil
+    import boardshare
+    import app as A
+    tmp = tempfile.mkdtemp(prefix="sccap_")
+    saved = boardshare._DIR
+    try:
+        boardshare._DIR = tmp
+        old = time.time() - 30 * 86400
+        for f in ("pccapture_log.json", "pcbench_log.json", "stale_board.pkl"):
+            with open(os.path.join(tmp, f), "w") as fh:
+                fh.write('{"captures": [{"dg": 1}]}' if f.startswith("pccapture") else "{}")
+            os.utime(os.path.join(tmp, f), (old, old))
+        boardshare.put("any_board", {"x": 1})          # a write runs the sweep
+        left = sorted(os.listdir(tmp))
+        served = A._tourney_json(A._PC_CAPTURES).get("captures")
+    finally:
+        boardshare._DIR = saved
+        shutil.rmtree(tmp, ignore_errors=True)
+    ck("SC10 the server's capture and bench logs (capped by their routes) are never swept: the capture log was deleted "
+       "a day after Monday night's post and errors/sd-captures-latest.json read 22 captures on 12-01, none on 12-02; "
+       "a stale board still goes",
+       "pccapture_log.json" in left and "pcbench_log.json" in left and "stale_board.pkl" not in left
+       and served == [{"dg": 1}] and A._PC_CAPTURES + "." in "".join(boardshare._KEEP_ALWAYS), str(left))
+
 
 if __name__ == "__main__":
     PASS, FAIL = [], []
