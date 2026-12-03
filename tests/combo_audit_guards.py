@@ -10582,6 +10582,10 @@ try:
         d.update(kw); d["record_w"] = 8; d["record_l"] = 2
         return d
     _bouts63 = []
+
+    def _time63_now():
+        import time as _t63
+        return _t63.time()
     for (ia, na, ka), (ib, nb, kb) in (
             (("1", "Quentin Pasley", {"ss_pm": 5.5, "kd_p15": 0.6, "finish_rate": 0.7}),
              ("2", "Arlind Berisha", {})),
@@ -10589,6 +10593,9 @@ try:
             (("5", "Alex Ortiz", {}), ("6", "Brian Parker", {"ss_pm": 3.0}))):
         r = _us63.simulate_bout(_rat63(ia, na, **ka), _rat63(ib, nb, **kb), rounds=3, n=3000, seed=7)
         r["weight"] = "Welterweight"
+        # every bout carries its start since 2026-12-03 (ufc_combo.mark_live never files a leg whose start is
+        # unknown): this card's bouts are a day ahead, so its recipes are pre-fight and file
+        r["start_ts"] = _time63_now() + 86400
         _bouts63.append(r)
     _b0 = _bouts63[0]
     _smp = _b0["samples"]
@@ -24715,7 +24722,7 @@ def _pf_presets_run(mod, state, cur, waited=0.0, force=False):
             mod.slate_sig = lambda games: "sig-new"
             mod._yield_cb = lambda: False
         else:
-            _uc_pf._board = lambda: {"bouts": [1]}
+            _uc_pf._board = lambda: {"bouts": [{}]}       # a board's bouts are dicts (ufc_sim.first_start reads them)
             mod.card_sig = lambda board: "sig-new"
             _uc_pf.markets = lambda: {}
         mod.tick(force=force)
