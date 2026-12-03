@@ -3011,8 +3011,10 @@ ck("a thin sample is flagged rather than read as a tendency",
 ck("the dawg callout only renders when there IS one",
    "const d = k && k.dawg;\n  if (!d) return \"\";" in _js4)
 for _sort in ("ks", "kshigh", "kdawg"):
-    ck(f"sort '{_sort}' is wired in the UI",
-       f"{_sort}:" in _js4 and f'value="{_sort}"' in open(
+    # the slate's sort picker left the page with the paused MLB season (2026-12-03: the MLB page is read only);
+    # the sorts stay in the slate code for the season it comes back
+    ck(f"sort '{_sort}' stays in the MLB slate code, its picker off the read-only page",
+       f"{_sort}:" in _js4 and 'id="bbSort"' not in open(
            _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..",
                          "templates", "index.html")).read())
 ck("the K sorts read BOTH starters and take the bigger",
@@ -4805,9 +4807,11 @@ ck("a transient failure does not wipe a board that is already rendered",
    "showing five-minute-old numbers beats replacing them with an error")
 ck("the slate is validated before it is indexed",
    "if (!Array.isArray(d.games)) { throw new Error" in _appjs)
-ck("background tabs stop polling, and returning refreshes once",
-   "if (document.hidden || uiBusy()) return;" in _appjs
-   and 'document.addEventListener("visibilitychange"' in _appjs,
+ck("background tabs stop polling, and returning refreshes once: the update check and the warm-up poll skip a hidden "
+   "page and coming back resets the slate's backoff (the MLB slate's own 20 s refresh left with the paused season)",
+   "if (document.hidden) return;    // a backgrounded phone needs no update pings" in _appjs
+   and "setInterval(() => { if (!document.hidden) pollWarm(); }, 5000);" in _appjs
+   and 'document.addEventListener("visibilitychange"' in _appjs and "_slateFails = 0;" in _appjs,
    "polling every 5s while the user is on Kalshi, then firing every stalled "
    "timer at once on return, is what overloaded a single-worker server")
 
@@ -9504,7 +9508,7 @@ _js45 = open(_os.path.join(_root, "static", "app.js")).read()
 ck("every 'today' default in the client is the ET day, never the UTC day",
    "new Date().toISOString().slice(0, 10)" not in _js45
    and 'timeZone: "America/New_York"' in _js45
-   and '$("bbDate").value = todayET()' in _js45
+   and 'dt.value = todayET();' in _js45 and '$("simGameDate").value = todayET();' in _js45
    and "todayET(i)" in _js45,
    "the backend is ET everywhere; a UTC picker made the page roll to "
    "tomorrow at 8pm ET / 7pm CT")
