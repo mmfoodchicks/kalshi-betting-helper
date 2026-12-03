@@ -74,7 +74,7 @@ def run(ck):
 
     fold = _between(js, "function foldLongNotes()", "function _foldCheck()")
     check = _between(js, "function _foldCheck()", "// ---- Best Bets")
-    boot = _between(js, "  // Baseball setup\n  setupTabs();", "loadBestBets();")
+    boot = _between(js, "  // Pages and views:", "showPage(_p0, _v0);")
     ck("UI: the static intro notes fold to two lines with a toggle -- run ONCE at load, right after the tabs are "
        "wired, so a note a board renders at run time (a warning, an empty state) is never folded; only p.sub; "
        "each note folded once; the toggle says its state (aria-expanded) and hides wherever the note fits",

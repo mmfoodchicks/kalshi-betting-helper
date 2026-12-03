@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Vigil</title>
   <link rel="manifest" href="/static/manifest.json" />
-  <meta name="theme-color" content="#080b12" />
+  <meta name="theme-color" content="#0b0f17" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,63 +21,80 @@
   <!-- Warm-up status. Hidden once the board is ready, so it is only ever on
        screen when it has something to tell you. -->
   <div id="warmBar" class="hidden"></div>
-  <!-- PC offload status light: green = heartbeat fresh, yellow = alive but
-       the checkout is behind the server, red = no heartbeat. Fed by the
-       /api/warm poll; hidden until the first status arrives. -->
-  <span id="pcDot" class="hidden" title="PC status"
-        style="position:fixed;top:9px;right:12px;z-index:60;font-size:14px;cursor:default">●</span>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand"><span class="brand-mark">V</span><span class="brand-name">Vigil</span></div>
+      <a class="brand" href="#home" data-page="home" aria-label="Vigil home"><span class="brand-mark">V</span><span class="brand-name">Vigil</span></a>
       <p class="sub">Model odds &amp; live edges - Kalshi &amp; DraftKings.</p>
-      <div class="settingsbar">
-        <span class="setlabel">Bankroll</span> $<input id="bankroll" type="number" min="0" step="any" placeholder="1000" style="width:84px"/>
-        <span class="setlabel">Kelly</span>
-        <select id="kellyMult">
-          <option value="0.25">¼ (safe)</option>
-          <option value="0.5" selected>½ (balanced)</option>
-          <option value="1">full (aggressive)</option>
-          <option value="0">off</option>
-        </select>
-        <span class="setlabel">Plan</span>
-        <select id="tierSel">
-          <option value="owner">Owner</option>
-          <option value="free">Free</option>
-          <option value="pro">Pro</option>
-          <option value="edge">Edge</option>
-        </select>
-        <span class="hint" id="tierHint"></span>
-      </div>
+      <!-- PC offload status light: green = heartbeat fresh, yellow = alive but the checkout is behind the server,
+           red = no heartbeat. Fed by the /api/warm poll; hidden until the first status arrives. -->
+      <span id="pcDot" class="pcdot hidden" title="PC status">●</span>
+      <details class="settings" id="settingsBox">
+        <summary title="Bankroll, Kelly sizing and plan">⚙️<span class="settings-label"> Settings</span></summary>
+        <div class="settingsbar">
+          <label class="setrow"><span class="setlabel">Bankroll $</span><input id="bankroll" type="number" min="0" step="any" placeholder="1000"/></label>
+          <label class="setrow"><span class="setlabel">Kelly</span>
+            <select id="kellyMult">
+              <option value="0.25">¼ (safe)</option>
+              <option value="0.5" selected>½ (balanced)</option>
+              <option value="1">full (aggressive)</option>
+              <option value="0">off</option>
+            </select>
+          </label>
+          <label class="setrow"><span class="setlabel">Plan</span>
+            <select id="tierSel">
+              <option value="owner">Owner</option>
+              <option value="free">Free</option>
+              <option value="pro">Pro</option>
+              <option value="edge">Edge</option>
+            </select>
+          </label>
+          <span class="hint" id="tierHint"></span>
+        </div>
+      </details>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="bestbets">🎯 Best Bets</button>
+  <nav class="tabs" aria-label="Sections">
+    <div class="navgroup"><span class="navhead">Sports</span>
+      <button class="tab active" data-tab="home">🏠 Home</button>
+      <button class="tab" data-tab="nfl">🏈 NFL</button>
+      <button class="tab" data-tab="cfb">🎓 College</button>
+      <button class="tab" data-tab="nba">🏀 NBA</button>
+      <button class="tab" data-tab="nhl">🏒 NHL</button>
+      <button class="tab" data-tab="mlb">⚾ MLB</button>
+      <button class="tab" data-tab="soccer">⚽ Soccer</button>
+      <button class="tab" data-tab="ufc">🥊 UFC</button>
+      <button class="tab" data-tab="tennis">🎾 Tennis</button>
+      <button class="tab" data-tab="racing">🏎️ Racing</button>
+      <button class="tab" data-tab="lol">🎮 LoL</button>
+    </div>
     <span class="navsep"></span>
-    <button class="tab" data-tab="baseball">⚾ Baseball</button>
-    <button class="tab" data-tab="sim">🎲 Sim &amp; DFS</button>
-    <button class="tab" data-tab="sports">🔴 Live &amp; Futures</button>
-    <button class="tab" data-tab="nfl">🏈 Football</button>
-    <button class="tab" data-tab="nba">🏀 NBA</button>
-    <button class="tab" data-tab="matchups">🔬 Matchups</button>
-    <button class="tab" data-tab="nhl">🏒 NHL</button>
-    <button class="tab" data-tab="soccer">⚽ Soccer</button>
-    <button class="tab" data-tab="ufc">🥊 UFC</button>
-    <button class="tab" data-tab="tennis">🎾 Tennis</button>
-    <button class="tab" data-tab="lol">🎮 LoL</button>
+    <div class="navgroup"><span class="navhead">Markets</span>
+      <button class="tab" data-tab="crypto">🪙 Crypto</button>
+      <button class="tab" data-tab="weather">🌤️ Weather</button>
+      <button class="tab" data-tab="commodities">🛢️ Commodities</button>
+    </div>
     <span class="navsep"></span>
-    <button class="tab" data-tab="weather">🌤️ Weather</button>
-    <button class="tab" data-tab="crypto">🪙 Crypto</button>
-    <span class="navsep"></span>
-    <button class="tab" data-tab="combine">🎰 Combos</button>
-    <button class="tab" data-tab="futures">🏦 Futures</button>
-    <button class="tab" data-tab="ledger">📒 Ledger</button>
-    <button class="tab" data-tab="research">🧪 Research</button>
+    <div class="navgroup"><span class="navhead">Tools</span>
+      <button class="tab" data-tab="combine">🎰 Combos</button>
+      <button class="tab" data-tab="futures">🏦 Futures</button>
+      <button class="tab" data-tab="ledger">📒 Ledger</button>
+      <button class="tab" data-tab="research">🧪 Research</button>
+    </div>
   </nav>
 
   <main>
-   <div id="tab-bestbets">
-    <section class="card">
+   <div id="tab-home" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🏠 Home</h1><p class="pagesub">Every edge across our models, what is being played now, and every Kalshi sports market.</p></div>
+      <nav class="viewnav" aria-label="🏠 Home views">
+        <button class="vtab active" data-view="best">🎯 Best bets</button>
+        <button class="vtab" data-view="live">🔴 Live now</button>
+        <button class="vtab" data-view="markets">📋 All markets</button>
+      </nav>
+    </header>
+    <div class="view" data-view="best">
+    <section class="card" id="bbetsCard">
       <div class="row-between">
         <h2>🎯 Best Bets - every edge, one screen</h2>
         <div class="scan-controls">
@@ -88,150 +105,17 @@
       <div id="bbetsSources" class="small" style="margin-bottom:8px"></div>
       <div id="bbetsResults" class="markets"><div class="empty">Open the tab or hit Rescan to hunt edges across every model.</div></div>
     </section>
-   </div>
-
-   <div id="tab-baseball" class="hidden">
-    <div class="subnav">
-      <button class="subtab active" data-bbsub="slate">⚾ Slate &amp; combos</button>
-      <button class="subtab" data-bbsub="edges">🎯 Edges</button>
-      <button class="subtab" data-bbsub="hits">📈 Hits</button>
     </div>
-    <div class="bb-slate">
-    <section class="card">
-      <div class="row-between">
-        <h2>⚾ Today's MLB insights</h2>
-        <div class="scan-controls">
-          <input id="bbDate" type="date" />
-          <select id="bbSort" title="Sort the slate" onchange="setSlateSort(this.value)" style="width:auto;padding:2px 4px">
-            <option value="confidence">Sort: confidence</option>
-            <option value="start">Sort: start time</option>
-            <option value="total">Sort: total (high→low)</option>
-            <option value="edge">Sort: Kalshi edge</option>
-            <option value="ks" title="Best simulated strikeout projection on the card (either starter)">Sort: SP strikeouts tonight</option>
-            <option value="kshigh" title="Biggest single-start strikeout total either starter has posted this season">Sort: SP season K high</option>
-            <option value="kdawg" title="Starters whose best night sits furthest above their own season average - a real ceiling, not just a high number">Sort: 🐕 dawg games</option>
-          </select>
-          <button id="bbBtn" class="primary">Load slate</button>
-          <button id="bbRefresh">↻ Refresh</button>
-        </div>
-      </div>
-      <p class="sub" style="margin:4px 0 8px">Win probabilities from a deep expected-runs model, matched to live Kalshi prices for edge. Picks ranked most-confident first.</p>
-      <div id="bbRecord" class="stats owner-only" style="margin-bottom:10px"></div>
-      <div id="bbGames" class="markets"><div class="empty">Pick a date and load the slate.</div></div>
-    </section>
-
-    <section class="card">
-      <div class="row-between">
-        <h2>💰 Prop value finder</h2>
-        <div class="scan-controls">
-          last <select id="valGames"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> games;
-          edge ≥ <input id="valEdge" type="number" min="3" max="40" value="10" style="width:54px"/>¢
-          <button id="valBtn">Scan</button>
-        </div>
-      </div>
-      <p class="sub" style="margin:4px 0 12px">Kalshi's prop price vs how often the batter has <b>actually</b> done it lately. Recent form is a small, pitcher-blind sample - the season rate is shown so you can spot a streak (⚠️) likely to regress.</p>
-      <div id="bbValue" class="markets"><div class="empty">Scan to compare Kalshi prices vs recent form.</div></div>
-    </section>
-
-    <section class="card owner-only">
-      <div class="row-between">
-        <h2>📓 Prop recorder (track record)</h2>
-        <button id="propLogBtn">Refresh</button>
-      </div>
-      <p class="sub" style="margin:4px 0 12px">Logs every Kalshi batter prop with the model's %, then grades it against the real box score. One night is noise - <b>Brier</b> (lower is better; 0.25 = coin flip) and realized ROI are the honest scoreboard.</p>
-      <div id="bbPropLog" class="stats"><div class="empty">Logs build automatically as games are played. Refresh to see the running record.</div></div>
-      <div id="bbSlipLog" class="stats owner-only" style="margin-top:8px"></div>
-    </section>
-
-    <section class="card">
-      <div class="row-between">
-        <h2>🎲 Suggested combos (parlays)</h2>
-        <div class="subtabs" id="comboMode">
-          <button class="subtab active" data-cmode="kalshi">Kalshi</button>
-          <button class="subtab" data-cmode="pick6">🎯 DK Pick 6</button>
-        </div>
-      </div>
-      <p class="sub" id="comboKalshiSub" style="margin:4px 0 12px">All legs must win; combined odds = each leg's probability multiplied. <b>% is our model's number</b>; a <b>¢ price</b> means it's a live Kalshi market.</p>
-      <p class="sub hidden" id="comboPick6Sub" style="margin:4px 0 12px">Pick a game and see <b>what the sim expects every player to get</b> - hits, total bases, H+R+RBI, HR, stolen bases, pitcher Ks - with the chance at <b>every line</b> (0.5 / 1.5 / 2.5…). Click a line to drop it into <b>your slip</b> (2–6 picks, all must hit); the slip's joint odds are read off the same simulation, so same-game correlation is real, not an independence guess. <b>DK's posted line governs</b> - match ours to their board.</p>
-      <div id="bbCombos" class="markets"><div class="empty">Load a slate to use the combo maker.</div></div>
-      <div id="bbPick6" class="hidden"></div>
-    </section>
-    </div><!-- /bb-slate -->
-
-    <div class="bb-edges hidden">
-    <section class="card">
-      <h2>🎯 Edge Finder</h2>
-      <p class="sub">Every MLB leg we can price, ranked by our simulated chance − Kalshi's implied chance. A <b>disagreement finder, not a guarantee</b> - a whole market leaning one way (flagged) usually means model bias, not free money.</p>
-      <div class="row" style="gap:8px;align-items:center">
-        <label class="small">Slate
-          <select id="edgeDate" style="width:auto;margin-left:4px"></select>
-        </label>
-        <label class="small">Min edge
-          <select id="edgeMin" style="width:auto;margin-left:4px">
-            <option value="4">4¢</option>
-            <option value="7" selected>7¢</option>
-            <option value="10">10¢</option>
-            <option value="15">15¢</option>
-          </select>
-        </label>
-        <label class="small">Side
-          <select id="edgeSide" style="width:auto;margin-left:4px">
-            <option value="all" selected>All</option>
-            <option value="pos">We're higher (YES value)</option>
-            <option value="neg">We're lower</option>
-          </select>
-        </label>
-        <button class="track-mini primary-mini" onclick="loadEdges()">Scan slate</button>
-      </div>
-      <div id="edgeTypeChips" class="small" style="margin:6px 0"></div>
-      <div id="edgeSummary"></div>
-      <div id="edgeResults" class="markets"><div class="empty">Pick a slate and scan.</div></div>
-    </section>
-    </div><!-- /bb-edges -->
-
-    <div class="bb-hits hidden">
-    <section class="card">
-      <h2>🏆 Preset wall of wins</h2>
-      <p class="sub">One column per locked recipe from the combo maker. Each shows that recipe's <b>biggest graded WIN</b> ever - the whole slip, every leg settled the bought way, at the payout it actually paid. A column stays empty until its recipe cashes (the 3 HR slip is a ~1.5% shot; empty is honest, not broken).</p>
-      <div class="row" style="gap:8px;align-items:center">
-        <button class="track-mini primary-mini" onclick="loadHits()">Refresh</button>
-      </div>
-      <div id="hitsResults" class="markets"><div class="empty">Loading…</div></div>
-    </section>
-    </div><!-- /bb-hits -->
-   </div><!-- /tab-baseball -->
-
-   <div id="tab-sports" class="hidden">
-    <div class="subnav">
-      <button class="subtab active" data-sub="live">🔴 Live Now</button>
-      <button class="subtab" data-sub="featured">⭐ Featured</button>
-      <button class="subtab" data-sub="all">📋 All Sports</button>
-    </div>
-
-    <section class="card sub-sports sub-live">
+    <div class="view hidden" data-view="live">
+    <section class="card" id="liveCard">
       <h2>🔴 Live Now</h2>
       <p class="sub" style="margin:4px 0 12px">Everything being played right now. Baseball is <b>confirmed live</b> from the MLB feed (with our in-game win probability); other sports are <b>inferred in-play</b> from Kalshi market timing, so treat those as approximate.</p>
       <div class="row" style="gap:8px"><button class="track-mini primary-mini" onclick="loadLive()">Refresh</button></div>
       <div id="liveResults" class="markets"><div class="empty">Loading live games…</div></div>
     </section>
-
-    <section class="card sub-sports sub-featured hidden">
-      <h2>⭐ Featured - season championship sims</h2>
-      <div class="sporttoggle">
-        <button class="sportbtn active" data-fsport="mlb" onclick="setFeatSport('mlb')">⚾ MLB</button>
-        <button class="sportbtn" data-fsport="f1" onclick="setFeatSport('f1')">🏎️ F1</button>
-        <button class="sportbtn" data-fsport="nascar" onclick="setFeatSport('nascar')">🏁 NASCAR</button>
-        <button class="sportbtn" data-fsport="nfl" onclick="setFeatSport('nfl')">🏈 NFL</button>
-        <button class="sportbtn" data-fsport="nba" onclick="setFeatSport('nba')">🏀 NBA</button>
-        <button class="sportbtn" data-fsport="nhl" onclick="setFeatSport('nhl')">🏒 NHL</button>
-        <button class="sportbtn refreshall" onclick="loadFeatured(true)" title="Reload this sport's board from the server">↻ Refresh</button>
-      </div>
-      <p class="sub" id="featuredIntro" style="margin:4px 0 12px">Our season Monte Carlo vs the market - the rest of the schedule simulated for <b>division / playoff / pennant / title</b> odds and win totals, compared to Kalshi's futures. Edge = our % − price.</p>
-      <div id="featuredSummary"></div>
-      <div id="featuredResults" class="markets"><div class="empty">Simulating the season…</div></div>
-    </section>
-
-    <section class="card sub-sports sub-all hidden">
+    </div>
+    <div class="view hidden" data-view="markets">
+    <section class="card" id="allMktCard">
       <div class="row-between">
         <h2>📋 All Sports markets</h2>
         <div class="scan-controls">
@@ -244,45 +128,24 @@
       <div id="sportSummary"></div>
       <div id="sportResults" class="markets"><div class="empty">Pick a sport, then Load.</div></div>
     </section>
-   </div><!-- /tab-sports -->
-
-
-   <div id="tab-nfl" class="hidden">
-    <div class="subnav" id="fbLeague">
-      <button class="subtab active" data-league="nfl">🏈 NFL</button>
-      <button class="subtab" data-league="cfb">🎓 FBS</button>
-      <button class="subtab" data-league="fcs">🎓 FCS</button>
     </div>
-    <div id="fbNfl">
-    <section class="card">
-      <div class="row-between">
-        <h2>🏈 NFL 2026</h2>
-        <div class="subtabs" id="nflSubtabs">
-          <button class="subtab active" data-nflsub="week">🗓️ Week board</button>
-          <button class="subtab" data-nflsub="sim">🎲 Sim</button>
-          <button class="subtab" data-nflsub="best">🥇 Best ball</button>
-          <button class="subtab" data-nflsub="pick6">🎯 Pick 6</button>
-          <button class="subtab" data-nflsub="futures">🏆 Futures</button>
-          <button class="subtab" data-nflsub="wins">📊 Win totals</button>
-        </div>
-      </div>
-      <div id="nflSimBox" class="hidden">
-        <div class="row-between" style="margin:2px 0 8px">
-          <p class="sub" style="margin:0;max-width:74%">A <b>correlated per-game Monte Carlo</b> seeded by <b>Sleeper's weekly projections</b>. Player means are pinned to Sleeper; the sim adds <b>floor / median / ceiling / boom%</b> and same-game correlation (a QB and his WRs boom together). <b>Sim</b> = per-game cards · <b>Best ball</b> = ceilings + top QB→WR stacks (with your Sleeper ADP) · <b>Pick 6</b> = correlation-aware prop More/Less.<br/><b>Preseason</b> switches the source: Sleeper projects nothing for exhibitions, so the means are measured off 96 team-games of last August and the usage model runs <b>inverted</b> - backups and camp bodies take the snaps, so DraftKings chalk is upside down.</p>
-          <div class="row" style="gap:8px;align-items:center">
-            <label class="small" style="white-space:nowrap"><input type="checkbox" id="nflSimPre" style="width:auto"/> 🏟️ preseason</label>
-            <select id="nflSimWeek"></select>
-          </div>
-        </div>
-        <div id="p6QuickNFL" class="card p6q hidden" data-sport="nfl" data-switch="1"></div>
-        <div id="nflSimSummary" class="small"></div>
-        <div id="nflSimResults" class="markets"><div class="empty">Simulating the week in the background (~10s)…</div></div>
-        <div id="p6LedgerBox" class="card p6l hidden">
-          <h2>Pick6 paper ledger</h2>
-          <p class="sub">Every sport's DraftKings Pick6 entries, typed in by hand (DraftKings publishes no Pick6 line feed): the picks, the entry type and the payout schedule <b>as DraftKings states it on the entry</b>, and a paper stake. Each pick keeps <b>Vigil's own probability</b> at the moment you save it where a Pick 6 board prices that exact line, and says "no model figure" where none does. After the game, NFL, NBA and MLB picks grade themselves off the box score (other sports: type the final stat), under DraftKings' rules (a tie or a player short of the minimum participation is void; a More pick that loses waits for you to check the Pardon) - anything the box cannot establish goes to your review with its evidence, and the rules box gives each rule's source. The record: hit rate by sport, stat and side, Vigil's calibration on the picks it priced, and the paper ROI, small samples flagged.</p>
-          <div id="p6LedgerBody"><div class="empty">Loading the ledger…</div></div>
-        </div>
-      </div>
+   </div><!-- /tab-home -->
+   <div id="tab-nfl" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🏈 NFL</h1><p class="pagesub">The 2026 season: every game simulated, player props, Pick 6, DFS and the season odds.</p></div>
+      <nav class="viewnav" aria-label="🏈 NFL views">
+        <button class="vtab active" data-view="games">🗓️ Games</button>
+        <button class="vtab" data-view="players">🎲 Players</button>
+        <button class="vtab" data-view="props">🔬 Props</button>
+        <button class="vtab" data-view="pick6">🎯 Pick 6</button>
+        <button class="vtab" data-view="dfs">💰 DFS</button>
+        <button class="vtab" data-view="combos">🎰 Combos</button>
+        <button class="vtab" data-view="season">🏆 Season</button>
+      </nav>
+    </header>
+    <div class="view" data-view="games">
+    <section class="card" id="nflWeekCard">
+      <div class="row-between"><h2>🗓️ This week's games</h2></div>
       <div id="nflWeekBox">
         <div class="row-between" style="margin:2px 0 8px">
           <p class="sub" style="margin:0;max-width:78%">The week's slate with a <b>modeled score</b> (expected points), a <b>win-probability bar</b>, matchup-adjusted <b>pass / rush yards + TDs</b>, and each team's <b>key players</b> (QB/RB/WR) with projected yards. <b>Match ours to the book's line.</b></p>
@@ -296,12 +159,22 @@
         <div id="nflSlipLog" class="stats owner-only" style="margin-bottom:10px"></div>
         <div id="nflWeekResults" class="markets"><div class="empty">Building the week board in the background (~15s)…</div></div>
       </div>
-      <div id="nflFutBox" class="hidden">
-        <div id="nflSummary" class="small"></div>
-        <div id="nflResults" class="markets"><div class="empty">Loading the projection…</div></div>
-      </div>
     </section>
-
+    </div>
+    <div class="view hidden" data-view="players">
+      <div class="mount" data-mount="nflSim"></div>
+    </div>
+    <div class="view hidden" data-view="props">
+      <div class="mount" data-mount="mx"></div>
+    </div>
+    <div class="view hidden" data-view="pick6">
+      <div class="mount" data-mount="nflSim"></div>
+      <div class="mount" data-mount="p6ledger"></div>
+    </div>
+    <div class="view hidden" data-view="dfs">
+      <div class="mount" data-mount="sim"></div>
+    </div>
+    <div class="view hidden" data-view="combos">
     <section class="card" id="nflComboBox">
       <h2>🎲 NFL combo maker</h2>
       <p class="sub" style="margin:4px 0 12px">All legs must win; the joint chance comes off the <b>same simulation</b> that produced them, so legs from one game carry real correlation instead of an independence guess. <b>% is our model's number</b>; a <b>¢ price</b> means it's a live Kalshi market. Moneylines, spread and total ladders and - in the preseason, where Kalshi actually books them - <b>player props</b> are all in the pool.</p>
@@ -315,9 +188,34 @@
       </div>
       <div id="nflWall" class="markets"><div class="empty">Loading…</div></div>
     </section>
-    </div><!-- /fbNfl -->
-
-    <div id="fbCfb" class="hidden">
+    </div>
+    <div class="view hidden" data-view="season">
+      <div class="mount" data-mount="feat"></div>
+    <section class="card" id="nflFutCard">
+      <div class="row-between">
+        <h2>📈 Futures &amp; win totals</h2>
+        <div class="subtabs" id="nflFutModes">
+          <button class="subtab active" data-nflfut="futures">🏆 Futures</button>
+          <button class="subtab" data-nflfut="wins">📊 Win totals</button>
+        </div>
+      </div>
+      <div id="nflFutBox">
+        <div id="nflSummary" class="small"></div>
+        <div id="nflResults" class="markets"><div class="empty">Loading the projection…</div></div>
+      </div>
+    </section>
+    </div>
+   </div><!-- /tab-nfl -->
+   <div id="tab-cfb" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🎓 College football</h1><p class="pagesub">FBS and FCS: every game played drive by drive, the pick'em and the combo makers.</p></div>
+      <nav class="viewnav" aria-label="🎓 College football views">
+        <button class="vtab active" data-view="fbs">🎓 FBS</button>
+        <button class="vtab" data-view="fcs">🎓 FCS</button>
+      </nav>
+    </header>
+    <div class="view" data-view="fbs">
+      <div id="fbCfb">
     <section class="card">
       <div class="row-between">
         <h2>🎓 College football FBS 2026</h2>
@@ -338,9 +236,10 @@
       <p class="sub" style="margin:4px 0 12px">All legs must win; the joint chance comes off the <b>same simulation</b> that produced them, so legs from one game carry real correlation instead of an independence guess. <b>% is the fair number</b> (the sim, market-anchored where Kalshi books a line); a <b>¢ price</b> means it's a live Kalshi market. Moneylines and every booked spread and total are in the pool.</p>
       <div id="cfbComboMaker"></div>
     </section>
-    </div><!-- /fbCfb -->
-
-    <div id="fbFcs" class="hidden">
+      </div>
+    </div>
+    <div class="view hidden" data-view="fcs">
+      <div id="fbFcs">
     <section class="card">
       <div class="row-between">
         <h2>🎓 College football FCS 2026</h2>
@@ -361,12 +260,22 @@
       <p class="sub" style="margin:4px 0 12px">All legs must win; the joint chance comes off the <b>same simulation</b> that produced them, so legs from one game carry real correlation instead of an independence guess. <b>% is the fair number</b> (the sim, market-anchored where Kalshi books a line); a <b>¢ price</b> means it's a live Kalshi market. Moneylines and every booked spread and total are in the pool.</p>
       <div id="fcsComboMaker"></div>
     </section>
-    </div><!-- /fbFcs -->
-   </div><!-- /tab-nfl -->
-
-
-   <div id="tab-nba" class="hidden">
-    <section class="card">
+      </div>
+    </div>
+   </div><!-- /tab-cfb -->
+   <div id="tab-nba" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🏀 NBA</h1><p class="pagesub">Tonight's games, player props, Pick 6, DraftKings DFS and the season odds.</p></div>
+      <nav class="viewnav" aria-label="🏀 NBA views">
+        <button class="vtab active" data-view="games">🗓️ Games</button>
+        <button class="vtab" data-view="props">🔬 Props</button>
+        <button class="vtab" data-view="pick6">🎯 Pick 6</button>
+        <button class="vtab" data-view="dfs">💰 DFS</button>
+        <button class="vtab" data-view="season">🏆 Season</button>
+      </nav>
+    </header>
+    <div class="view" data-view="games">
+    <section class="card" id="nbaCard">
       <div class="row-between">
         <h2>🏀 NBA</h2>
         <input id="nbaDate" type="date" style="width:auto"/>
@@ -375,24 +284,35 @@
       <div id="nbaSummary" class="small"></div>
       <div id="nbaResults" class="markets"><div class="empty">Loading…</div></div>
     </section>
+    </div>
+    <div class="view hidden" data-view="props">
+      <div class="mount" data-mount="mx"></div>
+    </div>
+    <div class="view hidden" data-view="pick6">
+    <section id="p6QuickNBA" class="card p6q" data-sport="nba"></section>
+      <div class="mount" data-mount="p6ledger"></div>
+    </div>
+    <div class="view hidden" data-view="dfs">
     <section id="nbaDfs" class="card nd">
       <h2>💰 NBA DFS (DraftKings)</h2>
       <p class="sub">Pick a DraftKings slate or load the contest's <b>salary file</b> (DraftKings' Export to CSV): that file <b>is</b> the player pool - nobody outside it, DraftKings' own slots, salaries and ids. Lineups come from an <b>exact optimizer</b> (proven best for the objective you pick, or it says it is not) under DraftKings' rules: Classic PG SG SF PF C G F UTIL, $50,000, players from 2+ teams and 2+ games; Showdown a 1.5x captain and five UTIL from both teams. Questionable players stay out unless you allow them. <b>Export</b> writes DraftKings' upload file after re-checking every lineup against the salary file; <b>Late swap</b> keeps players whose games have started in their slots. DraftKings' season average is shown as history, never used as tonight's projection; ownership is not modelled yet.</p>
       <div class="nd-body"></div>
     </section>
-    <section id="p6QuickNBA" class="card p6q" data-sport="nba"></section>
+    </div>
+    <div class="view hidden" data-view="season">
+      <div class="mount" data-mount="feat"></div>
+    </div>
    </div><!-- /tab-nba -->
-
-   <div id="tab-matchups" class="hidden">
-    <section class="card">
-      <h2>🔬 Matchups: offense vs defense</h2>
-      <p class="sub" style="margin:2px 0 8px">How each player produces, what his opponent measurably concedes, how much that changes each line, and whether Kalshi's price is off. Every fact says whether it is observed, modelled or a proxy.</p>
-      <div id="mxRoot"></div>
-    </section>
-   </div><!-- /tab-matchups -->
-
-   <div id="tab-nhl" class="hidden">
-    <section class="card">
+   <div id="tab-nhl" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🏒 NHL</h1><p class="pagesub">Tonight's games and the season odds.</p></div>
+      <nav class="viewnav" aria-label="🏒 NHL views">
+        <button class="vtab active" data-view="games">🗓️ Games</button>
+        <button class="vtab" data-view="season">🏆 Season</button>
+      </nav>
+    </header>
+    <div class="view" data-view="games">
+    <section class="card" id="nhlCard">
       <div class="row-between">
         <h2>🏒 NHL</h2>
         <input id="nhlDate" type="date" style="width:auto"/>
@@ -401,9 +321,45 @@
       <div id="nhlSummary" class="small"></div>
       <div id="nhlResults" class="markets"><div class="empty">Loading…</div></div>
     </section>
+    </div>
+    <div class="view hidden" data-view="season">
+      <div class="mount" data-mount="feat"></div>
+    </div>
    </div><!-- /tab-nhl -->
+   <div id="tab-mlb" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>⚾ MLB</h1><p class="pagesub">The 2026 season in review. Data only: no simulations run here.</p></div>
+      <nav class="viewnav" aria-label="⚾ MLB views">
+        <button class="vtab active" data-view="review">📊 Season review</button>
+        <button class="vtab" data-view="records">📒 Records</button>
+      </nav>
+    </header>
+    <div class="view" data-view="review">
+    <div id="mlbReview"><div class="empty">Loading the season review…</div></div>
+    </div>
+    <div class="view hidden" data-view="records">
+    <section class="card owner-only" id="mlbRecordCard">
+      <div class="row-between"><h2>📒 Model game record</h2></div>
+      <p class="sub" style="margin:2px 0 8px">Every pre-game MLB pick the model logged this season, graded off the finals.</p>
+      <div id="bbRecord" class="stats"><div class="empty">Loading the record…</div></div>
+    </section>
 
-   <div id="tab-soccer" class="hidden">
+    <section class="card owner-only">
+      <div class="row-between">
+        <h2>📓 Prop recorder (track record)</h2>
+        <button id="propLogBtn">Refresh</button>
+      </div>
+      <p class="sub" style="margin:4px 0 12px">Logs every Kalshi batter prop with the model's %, then grades it against the real box score. One night is noise - <b>Brier</b> (lower is better; 0.25 = coin flip) and realized ROI are the honest scoreboard.</p>
+      <div id="bbPropLog" class="stats"><div class="empty">Logs build automatically as games are played. Refresh to see the running record.</div></div>
+      <div id="bbSlipLog" class="stats owner-only" style="margin-top:8px"></div>
+    </section>
+    </div>
+   </div><!-- /tab-mlb -->
+   <div id="tab-soccer" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>⚽ Soccer</h1><p class="pagesub">Every Kalshi soccer match, priced by the goals model.</p></div>
+    </header>
+    <div class="view" data-view="main">
     <section class="card">
       <div class="row-between">
         <h2>⚽ Soccer</h2>
@@ -442,14 +398,28 @@
       <div id="soccerSummary" class="small"></div>
       <div id="soccerResults" class="markets"><div class="empty">Loading…</div></div>
     </section>
+    </div>
    </div><!-- /tab-soccer -->
-
-   <div id="tab-ufc" class="hidden">
+   <div id="tab-ufc" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🥊 UFC</h1><p class="pagesub">The fight card, combos and DraftKings DFS.</p></div>
+      <nav class="viewnav" aria-label="🥊 UFC views">
+        <button class="vtab active" data-view="fights">🥊 Fights</button>
+        <button class="vtab" data-view="dfs">💰 DFS</button>
+        <button class="vtab" data-view="combos">🎰 Combos</button>
+      </nav>
+    </header>
+    <div class="view" data-view="fights">
     <section class="card">
       <div class="row-between"><h2>🥊 UFC - fight simulator</h2></div>
       <div id="ufcSummary" class="small"></div>
       <div id="ufcResults" class="markets"><div class="empty">Loading the card…</div></div>
     </section>
+    </div>
+    <div class="view hidden" data-view="dfs">
+      <div class="mount" data-mount="sim"></div>
+    </div>
+    <div class="view hidden" data-view="combos">
     <section class="card">
       <h2>🎲 UFC combos (parlays)</h2>
       <p class="sub" style="margin:4px 0 12px">The baseball combo maker on the fight card. <b>YES legs only</b> - Kalshi takes NO on these markets as a single bet, not inside a combo: a fighter to win (one market per fighter) and <b>fight ends before round N</b> (Kalshi's round ladder). Same-fight stacks - a winner and the round it ends in - are priced off the <b>same simulated fights</b>, never assumed independent. <b>% is the fair number</b> (our model blended with the book by the share it has earned); a <b>¢ price</b> is the live Kalshi ask.</p>
@@ -463,9 +433,13 @@
       </div>
       <div id="ufcWall" class="markets"><div class="empty">Loading…</div></div>
     </section>
+    </div>
    </div><!-- /tab-ufc -->
-
-   <div id="tab-tennis" class="hidden">
+   <div id="tab-tennis" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🎾 Tennis</h1><p class="pagesub">Every match Kalshi lists, simulated point by point.</p></div>
+    </header>
+    <div class="view" data-view="main">
     <section class="card">
       <div class="row-between">
         <h2>🎾 Tennis - match simulator</h2>
@@ -494,10 +468,34 @@
         <div id="tnMaker"></div>
       </div>
     </section>
+    </div>
    </div><!-- /tab-tennis -->
-
-
-   <div id="tab-lol" class="hidden">
+   <div id="tab-racing" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🏎️ Racing</h1><p class="pagesub">F1 and NASCAR: the season simulated and DraftKings DFS.</p></div>
+      <nav class="viewnav" aria-label="🏎️ Racing views">
+        <button class="vtab active" data-view="dfs">💰 DFS</button>
+        <button class="vtab" data-view="season">🏆 Season</button>
+      </nav>
+    </header>
+    <div class="view" data-view="dfs">
+      <div class="mount" data-mount="sim"></div>
+    </div>
+    <div class="view hidden" data-view="season">
+      <div class="mount" data-mount="feat"></div>
+    </div>
+   </div><!-- /tab-racing -->
+   <div id="tab-lol" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🎮 League of Legends</h1><p class="pagesub">Pro matches, Pick 6, title odds and DraftKings DFS.</p></div>
+      <nav class="viewnav" aria-label="🎮 League of Legends views">
+        <button class="vtab active" data-view="matches">🧩 Matches</button>
+        <button class="vtab" data-view="pick6">🎯 Pick 6</button>
+        <button class="vtab" data-view="futures">🏆 Futures</button>
+        <button class="vtab" data-view="dfs">💰 DFS</button>
+      </nav>
+    </header>
+    <div class="view" data-view="matches">
     <section class="card">
       <div class="row-between">
         <h2>🎮 League of Legends</h2>
@@ -519,25 +517,16 @@
         <div id="lolFutResults" class="markets"><div class="empty">Pick a tournament and simulate.</div></div>
       </div>
     </section>
+    </div>
+    <div class="view hidden" data-view="dfs">
+      <div class="mount" data-mount="sim"></div>
+    </div>
    </div><!-- /tab-lol -->
-
-
-   <div id="tab-weather" class="hidden">
-    <section class="card">
-      <div class="row-between">
-        <h2>🌡️ Weather edge</h2>
-        <div class="scan-controls">
-          <select id="wxCity"></select>
-          <select id="wxDate"></select>
-          <button id="wxBtn">Load</button>
-        </div>
-      </div>
-      <p class="sub" style="margin:4px 0 12px">Kalshi daily high-temp strikes priced off the <b>NOAA forecast</b>. Trust moderate edges - <b>a huge one usually means our weather station differs from Kalshi's</b>, not free money.</p>
-      <div id="wxResults" class="markets"><div class="empty">Pick a city, then Load.</div></div>
-    </section>
-   </div><!-- /tab-weather -->
-
-   <div id="tab-crypto" class="hidden">
+   <div id="tab-crypto" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🪙 Crypto</h1><p class="pagesub">Kalshi's crypto contracts on a paper terminal. Nothing here places an order.</p></div>
+    </header>
+    <div class="view" data-view="main">
     <section class="card">
       <div class="row-between">
         <h2>🪙 Crypto terminal <span class="chip">paper only</span></h2>
@@ -568,114 +557,47 @@
       <div id="cxRecord"></div>
       <p class="sub" style="margin:8px 0 0;font-size:0.72rem">Charts: TradingView Lightweight Charts&trade;, Copyright (c) 2023 TradingView, Inc., <a href="https://www.tradingview.com/" target="_blank" rel="noopener">tradingview.com</a> (Apache 2.0). Live prices in this tab come from Coinbase's public feed, straight to this browser.</p>
     </section>
+    </div>
    </div><!-- /tab-crypto -->
-
-   <div id="tab-sim" class="hidden">
+   <div id="tab-weather" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🌤️ Weather</h1><p class="pagesub">Kalshi's daily high-temperature markets against the NOAA forecast.</p></div>
+      <nav class="viewnav" aria-label="🌤️ Weather views">
+        <button class="vtab active" data-view="edges">🌡️ Edges</button>
+        <button class="vtab" data-view="sim">🎲 Simulate</button>
+      </nav>
+    </header>
+    <div class="view" data-view="edges">
     <section class="card">
-      <h2>🎲 Simulator</h2>
-      <p class="sub" style="margin:4px 0 12px">Monte Carlo - thousands of random runs to see the full range of outcomes.</p>
-      <div class="scan-controls" style="flex-wrap:wrap;gap:8px">
-        <select id="simMode">
-          <option value="price">Commodity price</option>
-          <option value="game">⚾ Baseball game</option>
-          <option value="weather">🌡️ Weather high</option>
-          <option value="dfs">🏁 DFS lineup (DraftKings)</option>
-        </select>
-        <span id="g_price" class="simg">
-          <select id="simKey"></select>
-          <select id="simHorizon"></select>
-          <input id="simThreshold" type="number" step="any" placeholder="target $ (opt)" style="width:120px"/>
-          <select id="simDir"><option value="above">above</option><option value="below">below</option></select>
-        </span>
-        <span id="g_game" class="simg hidden">
-          <input id="simGameDate" type="date"/>
-          <select id="simGameSel"></select>
-        </span>
-        <span id="g_weather" class="simg hidden">
-          <select id="simWxCity"></select>
-          <select id="simWxDate"></select>
-          <input id="simWxTh" type="number" step="any" placeholder="target °F (opt)" style="width:120px"/>
-          <select id="simWxDir"><option value="above">above</option><option value="below">below</option></select>
-        </span>
-        <label class="small">runs
-          <select id="simRuns">
-            <option value="100">100</option>
-            <option value="500">500</option>
-            <option value="1000" selected>1,000</option>
-            <option value="5000">5,000</option>
-            <option value="10000">10,000</option>
-            <option value="15000">15,000</option>
-          </select>
-        </label>
-        <button id="simBtn" class="primary">Run</button>
-      </div>
-      <div id="g_dfs" class="hidden" style="margin-top:10px">
-        <div class="scan-controls ctl-row">
-          <select id="dfsSport" title="Which sport's DFS slate this CSV is for"><option value="nascar">NASCAR</option><option value="f1">Formula 1</option><option value="ufc">UFC</option><option value="mlb">⚾ MLB (sim-driven)</option><option value="nfl">🏈 NFL (sim-driven)</option><option value="lol">🎮 LoL (Captain)</option></select>
-          <select id="dfsNflWeek" class="hidden" title="Which NFL week this slate is for"></select>
-          <select id="dfsNflMode" class="hidden" title="Showdown (one game) is 1 CPT at 1.5x points and 1.5x salary plus 5 FLEX from any position; Classic is 1 QB / 2 RB / 3 WR / 1 TE / 1 FLEX / 1 DST. Auto reads it off the CSV - a showdown export lists every player twice, once as CPT."><option value="auto">auto (from CSV)</option><option value="showdown">Showdown (CPT + 5)</option><option value="classic">Classic (9 slots)</option></select>
-          <label class="small hidden" id="dfsNflPreLbl" style="white-space:nowrap" title="AUTO-DETECTED from your CSV's game dates - a September slate runs as regular season, an August one as an exhibition, whatever this box says. The box only decides when the file carries no dates. Preseason usage is inverted: backups take the snaps, so DraftKings chalk is upside down."><input type="checkbox" id="dfsNflPre" style="width:auto"/> 🏟️ preseason (auto)</label>
-          <select id="dfsMode" title="Classic = a full roster from the whole slate. Showdown = one game, a 1.5× captain plus flex."><option value="classic">Classic</option><option value="showdown">Showdown (Captain)</option></select>
-          <select id="dfsObjective" title="Cash = maximize the average score (safe, for double-ups). GPP = maximize the ceiling/boom score (for top-heavy tournaments). Leverage = ceiling discounted by projected ownership - being different AND right, the way huge fields are actually won. Most confident (UFC) = the slate we're surest of, favouring fights where our rating and the Kalshi price agree."><option value="projection">Cash (max projection)</option><option value="ceiling">GPP (max ceiling)</option><option value="leverage">GPP leverage (ceiling + low own)</option><option value="confidence">🥊 Most confident (UFC)</option></select>
-          <label class="small" title="How many players make up one lineup (DraftKings sets this per contest).">roster <input id="dfsRoster" type="number" value="6" style="width:48px"/></label>
-          <span id="dfsRosterAuto" class="small hidden" style="color:var(--muted)"></span>
-          <label class="small" title="The salary cap a lineup must fit under.">cap $<input id="dfsCap" type="number" value="50000" style="width:80px"/></label>
-        </div>
-        <div id="dfsMlbOpts" class="scan-controls ctl-row hidden" style="margin-top:8px">
-          <label class="small" title="How many different lineups to build as a portfolio. Set above 1 to use the exposure/unique rules below.">lineups <input id="dfsLineups" type="number" value="1" min="1" max="150" style="width:54px"/></label>
-          <label class="small" title="Exposure cap: the most lineups (as a %) any single player is allowed to appear in across your portfolio. Lower = more spread out.">max exp% <input id="dfsMaxExp" type="number" value="60" min="5" max="100" style="width:54px"/></label>
-          <label class="small" title="Minimum hitters from the SAME team in each lineup. Stacking correlates upside - when a team has a big inning, your stacked bats boom together.">stack <select id="dfsStack"><option value="0">none</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label>
-          <label class="small" title="Uniqueness: each lineup must differ from every other lineup you build by at least this many players, so your portfolio isn't near-duplicates. Only matters when lineups is above 1.">unique <input id="dfsUniq" type="number" value="2" min="1" max="6" style="width:44px"/></label>
-          <label class="small" title="Simulate your lineup(s) against the field to estimate win% and ROI. GPP = top-heavy payouts (only the top finishers win big). Double-up = ~half the field doubles their money.">contest <select id="dfsContest"><option value="">- off -</option><option value="gpp">GPP (top-heavy)</option><option value="double_up">Double-up</option></select></label>
-          <label class="small" title="The REAL number of entries in your contest (e.g. 11437, or 100000+ for a milly-maker). This is what win% and ROI are scaled to - leave 0 to use the sample size. The bigger the field, the harder it is to win.">entries <input id="dfsEntries" type="number" value="0" min="0" max="5000000" style="width:74px" placeholder="auto"/></label>
-          <label class="small" title="Your entry fee (buy-in) for this contest. ROI is measured against this.">entry $<input id="dfsEntry" type="number" value="1" min="0.01" style="width:58px"/></label>
-          <label class="small" title="First-place prize (optional). Leave 0 and we estimate it from the pool.">1st $<input id="dfsFirst" type="number" value="0" min="0" style="width:74px" placeholder="auto"/></label>
-          <label class="small" title="Total prize pool (optional). Leave 0 and we estimate it from entries × entry fee minus typical rake.">pool $<input id="dfsPool" type="number" value="0" min="0" style="width:84px" placeholder="auto"/></label>
-          <label class="small" title="How many opponent lineups to simulate as a SAMPLE to gauge your lineup's strength. This is then scaled to your real entry count above - it is NOT the contest size. Bigger sample = steadier estimate, slower.">sample <input id="dfsField" type="number" value="600" min="100" max="3000" style="width:64px"/></label>
-        </div>
-        <div id="dfsBudgetBox"></div>
-        <div id="dfsRecoBox"></div>
-        <div id="dfsTourney"></div>
-        <div id="dfsWeather"></div>
-        <div id="dfsFields"></div>
-        <div id="dfsLearnBox"></div>
-        <div id="nflBrBox"></div>
-        <div class="small" style="margin-top:6px">
-          <a href="#" id="dfsScoreToggle" title="The exact DraftKings scoring this sport's simulator converts its simulated results with. These are the same constants the projections are built from, not a separate copy.">📋 Show DraftKings scoring</a>
-        </div>
-        <div id="dfsScoreBox" class="hidden" style="margin-top:6px"></div>
-        <p id="dfsMlbHint" class="sub hidden" style="margin:6px 0 0;font-size:0.78rem">💡 <b>entries</b> = your contest's real size (11,437, or 100k+ for a milly-maker) - win% &amp; ROI scale to this · <b>sample</b> = opponents simulated to gauge lineup strength (not the contest size) · <b>1st $ / pool $</b> = leave 0 to auto-estimate · <b>unique</b> = how many players each lineup must differ by (only with 2+ lineups).</p>
-        <div id="dfsDkPick" class="scan-controls ctl-row" style="margin-top:8px">
-          <label class="small dkwide" title="DraftKings slates posted for this sport, soonest first (times are Eastern). Pick the one your contest is on.">🎟️ DK slate <select id="dfsDkSlate"><option value="">loading DraftKings…</option></select></label>
-          <label class="small dkwide" title="Every contest on that slate, richest first. Picking one fills entries, entry $, 1st $, pool $ and GPP/double-up from DraftKings' own payout table, sets Classic or Showdown from the slate, and loads the slate's player pool below.">contest <select id="dfsDkContest"><option value="">- pick a contest -</option></select></label>
-          <label class="small" title="Hide contests above this entry fee (0 = show all).">fee ≤ $<input id="dfsDkFee" type="number" value="0" min="0" style="width:60px" placeholder="any"/></label>
-          <button class="track-mini" id="dfsDkReload" type="button" title="Re-read DraftKings' lobby (it is cached for a few minutes).">↻</button>
-        </div>
-        <div id="dfsDkInfo" class="small" style="color:var(--muted);margin:2px 0 4px"></div>
-        <div style="margin:6px 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <label class="track-mini" style="cursor:pointer;display:inline-block">📁 Load CSV file
-            <input id="dfsFile" type="file" accept=".csv,text/csv,text/plain" style="display:none"/>
-          </label>
-          <span id="dfsFileName" class="small" style="color:var(--muted)"></span>
-        </div>
-        <p class="sub" style="margin:2px 0 4px">Tap <b>Load CSV file</b> (or drag the file onto the box below) - or paste the <b>DKSalaries.csv</b> from your contest. Lineups are built under the cap with projected <b>ownership + leverage</b>, and can be <b>simulated against a field</b> for win% &amp; ROI. <span id="dfsLock"></span></p>
-        <textarea id="dfsCsv" rows="6" placeholder="Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame&#10;..." style="width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem"></textarea>
-        <div id="dfsPickSheet"></div>
-        <div id="dfsLookback" class="matchup-card" style="margin-top:14px">
-          <div class="matchup">🔁 Look-back: how the builder's lineups actually scored</div>
-          <p class="sub" style="margin:2px 0 6px;font-size:0.78rem">Every lineup built for a <b>big event</b> (a race, an NFL or MLB main slate, a full UFC card, a 1,000-entry contest) is logged under its objective and graded off DraftKings' real scoring once the event is over. Five graded events per sport turn on a <b>correction</b> the builder applies before it optimizes, only when it beats "no correction" out of sample. <button class="track-mini" id="dfsLookbackGrade" type="button">Grade now</button> <span id="dfsLookbackNote" class="small" style="color:var(--muted)"></span></p>
-          <div id="dfsLookbackBody" class="small" style="color:var(--muted)">loading…</div>
-        </div>
-        <div id="dfsGridBox" class="hidden" style="margin-top:8px">
-          <p class="sub" style="margin:0 0 4px;font-size:0.78rem">🏁 <b>Starting grid</b> (optional) - the results feed lags a round and shows <i>qualifying</i> order, not the penalty-adjusted <i>starting</i> grid. Paste the real grid here to override it (one driver per line; "1st Antonelli", "P4 Russell", or just names in order). This is what place-differential + the grid-conditioned sim run on.</p>
-          <textarea id="dfsGrid" rows="4" placeholder="1st Kimi Antonelli&#10;2nd Charles Leclerc&#10;3rd Lewis Hamilton&#10;4th George Russell&#10;..." style="width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem"></textarea>
+      <div class="row-between">
+        <h2>🌡️ Weather edge</h2>
+        <div class="scan-controls">
+          <select id="wxCity"></select>
+          <select id="wxDate"></select>
+          <button id="wxBtn">Load</button>
         </div>
       </div>
-      <div id="simResults" class="markets" style="margin-top:12px"><div class="empty">Pick a mode and run.</div></div>
+      <p class="sub" style="margin:4px 0 12px">Kalshi daily high-temp strikes priced off the <b>NOAA forecast</b>. Trust moderate edges - <b>a huge one usually means our weather station differs from Kalshi's</b>, not free money.</p>
+      <div id="wxResults" class="markets"><div class="empty">Pick a city, then Load.</div></div>
     </section>
-   </div><!-- /tab-sim -->
-
-   <div id="tab-combine" class="hidden">
+    </div>
+    <div class="view hidden" data-view="sim">
+      <div class="mount" data-mount="sim"></div>
+    </div>
+   </div><!-- /tab-weather -->
+   <div id="tab-commodities" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🛢️ Commodities</h1><p class="pagesub">A Monte Carlo of a commodity's price over the days ahead.</p></div>
+    </header>
+    <div class="view" data-view="main">
+      <div class="mount" data-mount="sim"></div>
+    </div>
+   </div><!-- /tab-commodities -->
+   <div id="tab-combine" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🎰 Combos</h1><p class="pagesub">One parlay across every sport at once.</p></div>
+    </header>
+    <div class="view" data-view="main">
     <section class="card">
       <div class="row-between">
         <h2>🎰 Mega combo maker</h2>
@@ -721,9 +643,13 @@
       </div>
       <div id="combineOut" class="markets"><div class="empty">Pick categories and build.</div></div>
     </section>
+    </div>
    </div><!-- /tab-combine -->
-
-   <div id="tab-futures" class="hidden">
+   <div id="tab-futures" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🏦 Futures</h1><p class="pagesub">Long-dated markets: the ones we model, and every Kalshi future ranked by yield.</p></div>
+    </header>
+    <div class="view" data-view="main">
     <section class="card">
       <div class="row-between">
         <h2>🏦 Futures - parking money</h2>
@@ -838,20 +764,13 @@
       <div id="futOut" class="markets"><div class="empty">Loading futures…</div></div>
       </div><!-- /futAllView -->
     </section>
+    </div>
    </div><!-- /tab-futures -->
-
-   <div id="tab-research" class="hidden">
-    <section class="card">
-      <div class="row-between">
-        <h2>🧪 Registered tests</h2>
-        <div id="rsCounts" class="stats"></div>
-      </div>
-      <p class="sub" style="margin:4px 0 12px">Every change that waits on a pre-registered read: what it decides, the earliest moment it may be read (Mountain time), and what else it waits for. A rule is written and hashed before its data is seen and read once; a sealed test cannot be opened early.</p>
-      <div id="rsList"></div>
-    </section>
-   </div>
-
-   <div id="tab-ledger" class="hidden">
+   <div id="tab-ledger" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>📒 Bet ledger</h1><p class="pagesub">Your real bets, settled: the only scoreboard that matters.</p></div>
+    </header>
+    <div class="view" data-view="main">
     <section class="card">
       <div class="row-between">
         <h2>📒 Bet ledger</h2>
@@ -902,7 +821,172 @@
       <h2>Settled history</h2>
       <div id="settledBets" class="markets"></div>
     </section>
+    </div>
    </div><!-- /tab-ledger -->
+   <div id="tab-research" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🧪 Research</h1><p class="pagesub">Every registered test: what it decides and when it may be read.</p></div>
+    </header>
+    <div class="view" data-view="main">
+    <section class="card">
+      <div class="row-between">
+        <h2>🧪 Registered tests</h2>
+        <div id="rsCounts" class="stats"></div>
+      </div>
+      <p class="sub" style="margin:4px 0 12px">Every change that waits on a pre-registered read: what it decides, the earliest moment it may be read (Mountain time), and what else it waits for. A rule is written and hashed before its data is seen and read once; a sealed test cannot be opened early.</p>
+      <div id="rsList"></div>
+    </section>
+    </div>
+   </div><!-- /tab-research -->
+
+   <div id="parking" class="hidden" aria-hidden="true">
+    <section class="card" id="nflSimCard">
+      <div class="row-between">
+        <h2 id="nflSimTitle">🎲 Player projections</h2>
+        <div class="subtabs" id="nflSimModes">
+          <button class="subtab active" data-nflsim="sim">🎲 Projections</button>
+          <button class="subtab" data-nflsim="best">🥇 Best ball</button>
+        </div>
+      </div>
+      <div id="nflSimBox">
+        <div class="row-between" style="margin:2px 0 8px">
+          <p class="sub" style="margin:0;max-width:74%">A <b>correlated per-game Monte Carlo</b> seeded by <b>Sleeper's weekly projections</b>. Player means are pinned to Sleeper; the sim adds <b>floor / median / ceiling / boom%</b> and same-game correlation (a QB and his WRs boom together). <b>Sim</b> = per-game cards · <b>Best ball</b> = ceilings + top QB→WR stacks (with your Sleeper ADP) · <b>Pick 6</b> = correlation-aware prop More/Less.<br/><b>Preseason</b> switches the source: Sleeper projects nothing for exhibitions, so the means are measured off 96 team-games of last August and the usage model runs <b>inverted</b> - backups and camp bodies take the snaps, so DraftKings chalk is upside down.</p>
+          <div class="row" style="gap:8px;align-items:center">
+            <label class="small" style="white-space:nowrap"><input type="checkbox" id="nflSimPre" style="width:auto"/> 🏟️ preseason</label>
+            <select id="nflSimWeek"></select>
+          </div>
+        </div>
+        <div id="p6QuickNFL" class="card p6q hidden" data-sport="nfl"></div>
+        <div id="nflSimSummary" class="small"></div>
+        <div id="nflSimResults" class="markets"><div class="empty">Simulating the week in the background (~10s)…</div></div>
+      </div>
+    </section>
+        <section id="p6LedgerBox" class="card p6l">
+          <h2>Pick6 paper ledger</h2>
+          <p class="sub">Every sport's DraftKings Pick6 entries, typed in by hand (DraftKings publishes no Pick6 line feed): the picks, the entry type and the payout schedule <b>as DraftKings states it on the entry</b>, and a paper stake. Each pick keeps <b>Vigil's own probability</b> at the moment you save it where a Pick 6 board prices that exact line, and says "no model figure" where none does. After the game, NFL, NBA and MLB picks grade themselves off the box score (other sports: type the final stat), under DraftKings' rules (a tie or a player short of the minimum participation is void; a More pick that loses waits for you to check the Pardon) - anything the box cannot establish goes to your review with its evidence, and the rules box gives each rule's source. The record: hit rate by sport, stat and side, Vigil's calibration on the picks it priced, and the paper ROI, small samples flagged.</p>
+          <div id="p6LedgerBody"><div class="empty">Loading the ledger…</div></div>
+        </section>
+    <section class="card" id="mxCard">
+      <h2>🔬 Player props: offense vs defense</h2>
+      <p class="sub" style="margin:2px 0 8px">How each player produces, what his opponent measurably concedes, how much that changes each line, and whether Kalshi's price is off. Every fact says whether it is observed, modelled or a proxy.</p>
+      <div id="mxRoot"></div>
+    </section>
+    <section class="card" id="featCard">
+      <h2 id="featTitle">🏆 Season simulator</h2>
+      <div class="sporttoggle" id="featToggle">
+        <button class="sportbtn" data-fsport="f1" onclick="setFeatSport('f1')">🏎️ F1</button>
+        <button class="sportbtn" data-fsport="nascar" onclick="setFeatSport('nascar')">🏁 NASCAR</button>
+        <button class="sportbtn" data-fsport="nfl" onclick="setFeatSport('nfl')">🏈 NFL</button>
+        <button class="sportbtn" data-fsport="nba" onclick="setFeatSport('nba')">🏀 NBA</button>
+        <button class="sportbtn" data-fsport="nhl" onclick="setFeatSport('nhl')">🏒 NHL</button>
+        <button class="sportbtn refreshall" onclick="loadFeatured(true)" title="Reload this sport's board from the server">↻ Refresh</button>
+      </div>
+      <p class="sub" id="featuredIntro" style="margin:4px 0 12px">Our season Monte Carlo vs the market - the rest of the schedule simulated for <b>division / playoff / pennant / title</b> odds and win totals, compared to Kalshi's futures. Edge = our % − price.</p>
+      <div id="featuredSummary"></div>
+      <div id="featuredResults" class="markets"><div class="empty">Simulating the season…</div></div>
+    </section>
+    <section class="card" id="simCard">
+      <h2 id="simTitle">🎲 Simulator</h2>
+      <p class="sub" id="simIntro" style="margin:4px 0 12px">Monte Carlo - thousands of random runs to see the full range of outcomes.</p>
+      <div class="scan-controls" style="flex-wrap:wrap;gap:8px">
+        <select id="simMode">
+          <option value="price">Commodity price</option>
+          <option value="weather">🌡️ Weather high</option>
+          <option value="dfs">🏁 DFS lineup (DraftKings)</option>
+        </select>
+        <span id="g_price" class="simg">
+          <select id="simKey"></select>
+          <select id="simHorizon"></select>
+          <input id="simThreshold" type="number" step="any" placeholder="target $ (opt)" style="width:120px"/>
+          <select id="simDir"><option value="above">above</option><option value="below">below</option></select>
+        </span>
+        <span id="g_game" class="simg hidden">
+          <input id="simGameDate" type="date"/>
+          <select id="simGameSel"></select>
+        </span>
+        <span id="g_weather" class="simg hidden">
+          <select id="simWxCity"></select>
+          <select id="simWxDate"></select>
+          <input id="simWxTh" type="number" step="any" placeholder="target °F (opt)" style="width:120px"/>
+          <select id="simWxDir"><option value="above">above</option><option value="below">below</option></select>
+        </span>
+        <label class="small">runs
+          <select id="simRuns">
+            <option value="100">100</option>
+            <option value="500">500</option>
+            <option value="1000" selected>1,000</option>
+            <option value="5000">5,000</option>
+            <option value="10000">10,000</option>
+            <option value="15000">15,000</option>
+          </select>
+        </label>
+        <button id="simBtn" class="primary">Run</button>
+      </div>
+      <div id="g_dfs" class="hidden" style="margin-top:10px">
+        <div class="scan-controls ctl-row">
+          <select id="dfsSport" title="Which sport's DFS slate this CSV is for"><option value="nascar">NASCAR</option><option value="f1">Formula 1</option><option value="ufc">UFC</option><option value="nfl">🏈 NFL (sim-driven)</option><option value="lol">🎮 LoL (Captain)</option></select>
+          <select id="dfsNflWeek" class="hidden" title="Which NFL week this slate is for"></select>
+          <select id="dfsNflMode" class="hidden" title="Showdown (one game) is 1 CPT at 1.5x points and 1.5x salary plus 5 FLEX from any position; Classic is 1 QB / 2 RB / 3 WR / 1 TE / 1 FLEX / 1 DST. Auto reads it off the CSV - a showdown export lists every player twice, once as CPT."><option value="auto">auto (from CSV)</option><option value="showdown">Showdown (CPT + 5)</option><option value="classic">Classic (9 slots)</option></select>
+          <label class="small hidden" id="dfsNflPreLbl" style="white-space:nowrap" title="AUTO-DETECTED from your CSV's game dates - a September slate runs as regular season, an August one as an exhibition, whatever this box says. The box only decides when the file carries no dates. Preseason usage is inverted: backups take the snaps, so DraftKings chalk is upside down."><input type="checkbox" id="dfsNflPre" style="width:auto"/> 🏟️ preseason (auto)</label>
+          <select id="dfsMode" title="Classic = a full roster from the whole slate. Showdown = one game, a 1.5× captain plus flex."><option value="classic">Classic</option><option value="showdown">Showdown (Captain)</option></select>
+          <select id="dfsObjective" title="Cash = maximize the average score (safe, for double-ups). GPP = maximize the ceiling/boom score (for top-heavy tournaments). Leverage = ceiling discounted by projected ownership - being different AND right, the way huge fields are actually won. Most confident (UFC) = the slate we're surest of, favouring fights where our rating and the Kalshi price agree."><option value="projection">Cash (max projection)</option><option value="ceiling">GPP (max ceiling)</option><option value="leverage">GPP leverage (ceiling + low own)</option><option value="confidence">🥊 Most confident (UFC)</option></select>
+          <label class="small" title="How many players make up one lineup (DraftKings sets this per contest).">roster <input id="dfsRoster" type="number" value="6" style="width:48px"/></label>
+          <span id="dfsRosterAuto" class="small hidden" style="color:var(--muted)"></span>
+          <label class="small" title="The salary cap a lineup must fit under.">cap $<input id="dfsCap" type="number" value="50000" style="width:80px"/></label>
+        </div>
+        <div id="dfsMlbOpts" class="scan-controls ctl-row hidden" style="margin-top:8px">
+          <label class="small" title="How many different lineups to build as a portfolio. Set above 1 to use the exposure/unique rules below.">lineups <input id="dfsLineups" type="number" value="1" min="1" max="150" style="width:54px"/></label>
+          <label class="small" title="Exposure cap: the most lineups (as a %) any single player is allowed to appear in across your portfolio. Lower = more spread out.">max exp% <input id="dfsMaxExp" type="number" value="60" min="5" max="100" style="width:54px"/></label>
+          <label class="small" title="Minimum hitters from the SAME team in each lineup. Stacking correlates upside - when a team has a big inning, your stacked bats boom together.">stack <select id="dfsStack"><option value="0">none</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select></label>
+          <label class="small" title="Uniqueness: each lineup must differ from every other lineup you build by at least this many players, so your portfolio isn't near-duplicates. Only matters when lineups is above 1.">unique <input id="dfsUniq" type="number" value="2" min="1" max="6" style="width:44px"/></label>
+          <label class="small" title="Simulate your lineup(s) against the field to estimate win% and ROI. GPP = top-heavy payouts (only the top finishers win big). Double-up = ~half the field doubles their money.">contest <select id="dfsContest"><option value="">- off -</option><option value="gpp">GPP (top-heavy)</option><option value="double_up">Double-up</option></select></label>
+          <label class="small" title="The REAL number of entries in your contest (e.g. 11437, or 100000+ for a milly-maker). This is what win% and ROI are scaled to - leave 0 to use the sample size. The bigger the field, the harder it is to win.">entries <input id="dfsEntries" type="number" value="0" min="0" max="5000000" style="width:74px" placeholder="auto"/></label>
+          <label class="small" title="Your entry fee (buy-in) for this contest. ROI is measured against this.">entry $<input id="dfsEntry" type="number" value="1" min="0.01" style="width:58px"/></label>
+          <label class="small" title="First-place prize (optional). Leave 0 and we estimate it from the pool.">1st $<input id="dfsFirst" type="number" value="0" min="0" style="width:74px" placeholder="auto"/></label>
+          <label class="small" title="Total prize pool (optional). Leave 0 and we estimate it from entries × entry fee minus typical rake.">pool $<input id="dfsPool" type="number" value="0" min="0" style="width:84px" placeholder="auto"/></label>
+          <label class="small" title="How many opponent lineups to simulate as a SAMPLE to gauge your lineup's strength. This is then scaled to your real entry count above - it is NOT the contest size. Bigger sample = steadier estimate, slower.">sample <input id="dfsField" type="number" value="600" min="100" max="3000" style="width:64px"/></label>
+        </div>
+        <div id="dfsBudgetBox"></div>
+        <div id="dfsRecoBox"></div>
+        <div id="dfsTourney"></div>
+        <div id="dfsWeather"></div>
+        <div id="dfsFields"></div>
+        <div id="dfsLearnBox"></div>
+        <div id="nflBrBox"></div>
+        <div class="small" style="margin-top:6px">
+          <a href="#" id="dfsScoreToggle" title="The exact DraftKings scoring this sport's simulator converts its simulated results with. These are the same constants the projections are built from, not a separate copy.">📋 Show DraftKings scoring</a>
+        </div>
+        <div id="dfsScoreBox" class="hidden" style="margin-top:6px"></div>
+        <p id="dfsMlbHint" class="sub hidden" style="margin:6px 0 0;font-size:0.78rem">💡 <b>entries</b> = your contest's real size (11,437, or 100k+ for a milly-maker) - win% &amp; ROI scale to this · <b>sample</b> = opponents simulated to gauge lineup strength (not the contest size) · <b>1st $ / pool $</b> = leave 0 to auto-estimate · <b>unique</b> = how many players each lineup must differ by (only with 2+ lineups).</p>
+        <div id="dfsDkPick" class="scan-controls ctl-row" style="margin-top:8px">
+          <label class="small dkwide" title="DraftKings slates posted for this sport, soonest first (times are Eastern). Pick the one your contest is on.">🎟️ DK slate <select id="dfsDkSlate"><option value="">loading DraftKings…</option></select></label>
+          <label class="small dkwide" title="Every contest on that slate, richest first. Picking one fills entries, entry $, 1st $, pool $ and GPP/double-up from DraftKings' own payout table, sets Classic or Showdown from the slate, and loads the slate's player pool below.">contest <select id="dfsDkContest"><option value="">- pick a contest -</option></select></label>
+          <label class="small" title="Hide contests above this entry fee (0 = show all).">fee ≤ $<input id="dfsDkFee" type="number" value="0" min="0" style="width:60px" placeholder="any"/></label>
+          <button class="track-mini" id="dfsDkReload" type="button" title="Re-read DraftKings' lobby (it is cached for a few minutes).">↻</button>
+        </div>
+        <div id="dfsDkInfo" class="small" style="color:var(--muted);margin:2px 0 4px"></div>
+        <div style="margin:6px 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label class="track-mini" style="cursor:pointer;display:inline-block">📁 Load CSV file
+            <input id="dfsFile" type="file" accept=".csv,text/csv,text/plain" style="display:none"/>
+          </label>
+          <span id="dfsFileName" class="small" style="color:var(--muted)"></span>
+        </div>
+        <p class="sub" style="margin:2px 0 4px">Tap <b>Load CSV file</b> (or drag the file onto the box below) - or paste the <b>DKSalaries.csv</b> from your contest. Lineups are built under the cap with projected <b>ownership + leverage</b>, and can be <b>simulated against a field</b> for win% &amp; ROI. <span id="dfsLock"></span></p>
+        <textarea id="dfsCsv" rows="6" placeholder="Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame&#10;..." style="width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem"></textarea>
+        <div id="dfsPickSheet"></div>
+        <div id="dfsLookback" class="matchup-card" style="margin-top:14px">
+          <div class="matchup">🔁 Look-back: how the builder's lineups actually scored</div>
+          <p class="sub" style="margin:2px 0 6px;font-size:0.78rem">Every lineup built for a <b>big event</b> (a race, an NFL or MLB main slate, a full UFC card, a 1,000-entry contest) is logged under its objective and graded off DraftKings' real scoring once the event is over. Five graded events per sport turn on a <b>correction</b> the builder applies before it optimizes, only when it beats "no correction" out of sample. <button class="track-mini" id="dfsLookbackGrade" type="button">Grade now</button> <span id="dfsLookbackNote" class="small" style="color:var(--muted)"></span></p>
+          <div id="dfsLookbackBody" class="small" style="color:var(--muted)">loading…</div>
+        </div>
+        <div id="dfsGridBox" class="hidden" style="margin-top:8px">
+          <p class="sub" style="margin:0 0 4px;font-size:0.78rem">🏁 <b>Starting grid</b> (optional) - the results feed lags a round and shows <i>qualifying</i> order, not the penalty-adjusted <i>starting</i> grid. Paste the real grid here to override it (one driver per line; "1st Antonelli", "P4 Russell", or just names in order). This is what place-differential + the grid-conditioned sim run on.</p>
+          <textarea id="dfsGrid" rows="4" placeholder="1st Kimi Antonelli&#10;2nd Charles Leclerc&#10;3rd Lewis Hamilton&#10;4th George Russell&#10;..." style="width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-family:monospace;font-size:0.8rem"></textarea>
+        </div>
+      </div>
+      <div id="simResults" class="markets" style="margin-top:12px"><div class="empty">Pick a mode and run.</div></div>
+    </section>
+   </div><!-- /parking -->
   </main>
 
   <button id="comboFab" onclick="jumpToComboMaker()"
@@ -927,6 +1011,7 @@
   <script src="/static/pick6quick.js?v={{ v }}"></script>
   <script src="/static/nbadfs.js?v={{ v }}"></script>
   <script src="/static/research.js?v={{ v }}"></script>
+  <script src="/static/mlbreview.js?v={{ v }}"></script>
   <script src="/static/crypto.js?v={{ v }}"></script>
 </body>
 </html>

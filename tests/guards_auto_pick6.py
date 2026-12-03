@@ -686,18 +686,23 @@ def run(ck):
     inline = [h_ for h_ in ("onclick=", "onchange=", "oninput=", "onsubmit=") if h_ in js]
     raw = re.findall(r"\$\{(?!_p6lEsc\()[^}]*\.(?:player|stat_label|note|model_src|entry_type|why|text|source|label|"
                      r"stat|bin|evidence|basis|review)\}", js)
-    box_ = html[html.index('<div id="nflSimBox"'):html.index('<div id="nflWeekBox"')]
+    box_ = html[html.index('<section id="p6LedgerBox"'):]
+    box_ = box_[:box_.index("</section>")]
+    p6views = [html[html.index(f'<div id="tab-{pg}"'):html.index(f"<!-- /tab-{pg} -->")] for pg in ("nfl", "nba")]
+    p6views = [v[v.index('<div class="view hidden" data-view="pick6">'):] for v in p6views]
     ck("P12 the card has no inline handlers, escapes every name and server string it draws (no raw ${x.player}, "
        "${p.evidence} and the like), offers the review answers and a market kind for a hand-typed stat, prints a tie "
-       "as void, lives inside the NFL sim box under the Pick 6 view, loads after the page script, opens its intro "
+       "as void, is mounted in the Pick 6 view of both the NFL and the NBA page, loads after the page script, opens its intro "
        "as a p.sub, and times are Mountain",
-       not inline and not raw and js.count("_p6lEsc(") >= 40 and 'id="p6LedgerBox"' in box_
+       not inline and not raw and js.count("_p6lEsc(") >= 40 and 'id="p6LedgerBox" class="card p6l"' in box_
        and 'data-p6l-decide="${p.id}"' in js and '{ decision: ds.p6lD }' in js and 'data-p6l-f="kind"' in js
        and '"tie (void)"' in js and "Outright counts every decided pick and a void as NOT a hit" in js
-       and '<p class="sub">' in box_[box_.index('id="p6LedgerBox"'):]
+       and '<p class="sub">' in box_
+       and all('<div class="mount" data-mount="p6ledger"></div>' in v[:v.index("</div>\n    </div>") + 6] for v in p6views)
        and '<script src="/static/pick6log.js?v={{ v }}"></script>' in html
        and html.index("/static/app.js?v=") < html.index("/static/pick6log.js?v=")
-       and '$("p6LedgerBox").classList.toggle("hidden", s !== "pick6");' in appjs
+       and '_mountShared("p6LedgerBox", page, "pick6", "p6ledger");' in appjs
+       and appjs.count('_mountP6Ledger("nfl")') == 1 and appjs.count('_mountP6Ledger("nba")') == 1
        and js.count('"America/Denver"') == 2 and "addEventListener(\"click\", _p6lOnClick)" in js,
        f"inline={inline} raw={raw[:5]}")
     css = open(os.path.join(_ROOT, "static", "style.css"), encoding="utf-8").read()

@@ -972,9 +972,14 @@ def run(ck):
     ck("Matchups tab: EV off a book prop_value does not believe is muted and ranks below every believable line; a "
        "building board is retried a bounded number of times",
        "ok: v.believable !== false" in js and "(thin book)" in js and "_mx.tries < 8" in js)
-    ck("Matchups tab is wired: the tab button, its root, the script (cache-busted), the service worker's precache and "
-       "the asset version",
-       'data-tab="matchups"' in html and 'id="mxRoot"' in html and "/static/matchups.js?v={{ v }}" in html
+    ck("Matchups is wired: one card mounted on the Props view of the NFL page and of the NBA page (the page decides the "
+       "sport: mxSetSport), its root, the script (cache-busted), the service worker's precache and the asset version",
+       'id="mxCard"' in html and 'id="mxRoot"' in html
+       and all(f'<button class="vtab" data-view="props">' in html[html.index(f'<div id="tab-{pg}"'):html.index(f"<!-- /tab-{pg} -->")]
+               for pg in ("nfl", "nba"))
+       and 'mountMx("nfl", "props", "nfl")' in open(os.path.join(_ROOT, "static", "app.js"), encoding="utf-8").read()
+       and 'mountMx("nba", "props", "nba")' in open(os.path.join(_ROOT, "static", "app.js"), encoding="utf-8").read()
+       and "function mxSetSport(sport)" in js and "/static/matchups.js?v={{ v }}" in html
        and '"/static/matchups.js"' in sw and '"matchups.js"' in inspect.getsource(A._asset_version))
     import artifacts
     import pc_worker

@@ -264,10 +264,12 @@ function initMatchups() {
   if (!root) return;
   if (root.dataset.ready) { mxLoad(); return; }
   root.dataset.ready = "1";
-  try { const s = localStorage.getItem("mxSport"); if (s === "nba" || s === "nfl") _mx.sport = s; } catch (e) { /* private mode */ }
+  if (!_mx.fixed) {
+    try { const s = localStorage.getItem("mxSport"); if (s === "nba" || s === "nfl") _mx.sport = s; } catch (e) { /* private mode */ }
+  }
   _mxRestore();
   root.innerHTML = `<div class="row-between" style="gap:8px;flex-wrap:wrap">
-      <div class="subtabs">
+      <div class="subtabs${_mx.fixed ? " hidden" : ""}">
         <button class="subtab" data-mx="sport" data-val="nfl">🏈 NFL</button><button class="subtab" data-mx="sport" data-val="nba">🏀 NBA</button>
       </div>
       <div class="subtabs">
@@ -286,6 +288,18 @@ function initMatchups() {
     // back after more than two minutes: look again (quotes, and games that started meanwhile)
     if (Date.now() - (_mx.loadedAt || 0) > 120000) { _mx.tries = 0; mxLoad(true); } else { mxRender(); _mxLiveTimer(); }
   });
+  mxLoad();
+}
+
+// The NFL and NBA pages each mount this card on their Props view (app.js mountMx), and the page decides the
+// sport: the card's own NFL / NBA switch hides, and the owner's last choice in it no longer overrides the page.
+function mxSetSport(sport) {
+  sport = sport === "nba" ? "nba" : "nfl";
+  _mx.fixed = sport;
+  const root = $("mxRoot");
+  if (!root) return;
+  if (!root.dataset.ready) { _mx.sport = sport; initMatchups(); return; }
+  if (_mx.sport !== sport) { _mx.sport = sport; _mx.player = ""; _mx.cmp = ["", ""]; _mx.tries = 0; }
   mxLoad();
 }
 

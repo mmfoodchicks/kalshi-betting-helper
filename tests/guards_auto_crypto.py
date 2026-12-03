@@ -500,8 +500,9 @@ def run(ck):
     sec = html[html.index('<div id="tab-crypto"'):html.index("<!-- /tab-crypto -->")]
     ck("CX-UI the tab: wired in setupTabs, its script loaded, no inline handlers, every server string through h(), "
        "paper-only said on the page, no coin name hard-coded in the markup (the list comes from the server)",
-       'data-tab="crypto"' in html and "/static/crypto.js" in html and '$("tab-crypto").classList.toggle("hidden", tab !== "crypto")'
-       in appjs and "initCrypto()" in appjs and not inline and "function h(x)" in js and "paper only" in sec
+       'data-tab="crypto"' in html and "/static/crypto.js" in html and '<div id="tab-crypto" class="page hidden">' in html
+       and 'document.querySelectorAll("main > .page").forEach((p) => p.classList.toggle("hidden", p.id !== "tab-" + page));'
+       in appjs and 'crypto: () => { if (typeof initCrypto === "function") initCrypto(); },' in appjs and not inline and "function h(x)" in js and "paper only" in sec
        and "Nothing here places an order" in sec and "BTC" not in html and 'h(rule.says)' in js and 'h(d.note)' in js and 'h(err && err.message)' in js, str(inline))
     arm = js[js.index("function arm()"):js.index("function getJSON")]
     ck("CX-UI one refresh timer: cleared before it is armed, armed only while the tab is on screen and the page visible "

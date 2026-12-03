@@ -66,9 +66,8 @@ def _playwright():
 # ---- fixtures, each from the app's own code where it has one ------------------------------------------------------
 _DFS_OPEN = """
   const $ = (id) => document.getElementById(id);
-  document.querySelector('[data-tab="sim"]').click();
-  $("simMode").value = "dfs"; simModeChange();
-  $("dfsSport").value = "nfl"; $("dfsSport").dispatchEvent(new Event("change"));
+  showPage("nfl", "dfs");                  // the NFL page's DFS view mounts the DraftKings builder
+  for (let i = 0; i < 40 && $("simCard").dataset.mode !== "dfs"; i++) await __sleep(100);
   await __sleep(500);
 """
 
@@ -243,7 +242,7 @@ def _cards(A, now):
     api["/api/nba/dfs/build"] = nba["build"]
     api["/api/nba/dfs/live"] = nba["live"]
     cards.append(("nba_dfs", "#nbaDfs", """
-  document.querySelector('[data-tab="nba"]').click();
+  showPage("nba", "dfs");
   await __sleep(500);
   const el = document.getElementById("nbaDfs");
   nbaDfsShow(el);
@@ -286,14 +285,14 @@ def _cards(A, now):
     api["/api/nfl/viewer"] = body
     wb = nfl_projection.safe(nfl_projection.week_board, {"n_games": 16, "week": 14}, 14)
     cards.append(("projection_label", "#nflWeekSummary", """
-  document.querySelector('[data-tab="nfl"]').click();
+  showPage("nfl", "games");
   await __sleep(400);
   document.getElementById("nflWeekSummary").innerHTML = nflProjLine({projection_meta: __F.meta})
     + "<b>16</b> games · Week 14 · 5,000 sims/game · <i>the week board</i>";
 """, {"meta": wb or vmeta}))
 
     cards.append(("viewer_players", "#nvOverlay", """
-  document.querySelector('[data-tab="nfl"]').click();
+  showPage("nfl", "games");
   await __sleep(400);
   _nflWeekData = __F.week;
   nvOpen("GB", "CAR");

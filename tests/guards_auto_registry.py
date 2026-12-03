@@ -63,7 +63,7 @@ def run(ck):
        "time, escapes every string it prints, and cannot run a read",
        len(got.get("entries") or []) == len(R.REGISTRY) and sum((got.get("counts") or {}).values()) == len(R.REGISTRY)
        and 'data-tab="research"' in html and 'id="tab-research"' in html and "/static/research.js" in html
-       and 'if (tab === "research" && typeof initResearch === "function") initResearch();' in appjs
+       and 'research: () => { if (typeof initResearch === "function") initResearch(); },' in appjs
        and "America/Denver" in js and "function h(x)" in js and "innerHTML" in js and "POST" not in js
        and "onclick" not in js, str(got.get("counts")))
 

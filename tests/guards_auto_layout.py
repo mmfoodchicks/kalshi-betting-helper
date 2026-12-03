@@ -1,0 +1,183 @@
+"""Guards for the site's layout (2026-12-03; the owner: "look through the website and put everything where it needs to
+go. Some NBA stuff is in nfl, mlb stuff is in featured, stuff is everywhere ... pick6 should be in both nfl, NBA. Dfs
+should be in both NFL and NBA. I also want you to reopen the MLB tab BUT ONLY for data ... don't let the simulations
+continue for mlb").
+
+    LY1  one page per nav button and one opener per page (static/app.js _PAGE_OPEN); the nav's groups are Sports,
+         Markets and Tools; every page id is unique
+    LY2  the sport pages offer their views in ONE order (Games, Players, Props, Pick 6, DFS, Combos, Season, plus the
+         few a sport has of its own); NFL and NBA each have Props, Pick 6 and DFS; the NFL Pick 6 picker is NFL only
+         (no switch to NBA) and the NBA one lives on the NBA page
+    LY3  MLB is data only: the MLB page reads the season review and the graded records (mlb_review.READABLE) and
+         nothing else -- no slate, edge finder or combo maker in the markup, no baseball game sim or MLB DFS in the
+         simulator, no MLB board in the season simulator, and the wall of wins (whose presets call can start MLB
+         recipe work) is not loaded
+    LY4  a card two pages share (the DFS builder, the props scanner, the season simulator, the Pick 6 ledger, the NFL
+         player board) is ONE node, parked once and moved into the view that shows it; every mount it uses exists
+    LY5  the place is in the address (#page/view, the back button, a remembered last place), and the old tab names a
+         bookmark may carry (bestbets, sports, baseball, matchups, sim) land on their new pages
+    LY6  in Chromium at 412 px (tests/mobile_harness.js, the real page and scripts): every page and every view opens
+         with exactly one page and one view on screen, the shared card inside it, the address written, no page error
+         and no sideways scroll
+
+    VIGIL_NO_BG=1 python3 tests/guards_auto_layout.py      # exits 1 on any failed check
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+os.environ.setdefault("VIGIL_NO_BG", "1")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+
+ORDER = ["games", "fights", "matches", "fbs", "fcs", "review", "records", "best", "live", "markets", "edges",
+         "players", "props", "pick6", "futures", "dfs", "combos", "season", "sim"]
+SHARED = {"simCard": "sim", "mxCard": "mx", "featCard": "feat", "p6LedgerBox": "p6ledger", "nflSimCard": "nflSim"}
+
+
+def _read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def _pages(html):
+    out = {}
+    for m in re.finditer(r'<div id="tab-([a-z]+)" class="page hidden">', html):
+        pid = m.group(1)
+        body = html[m.start():html.index(f"<!-- /tab-{pid} -->", m.start())]
+        nav = body[body.index("<header"):body.index("</header>")]
+        out[pid] = {"body": body, "views": re.findall(r'<button class="vtab[^"]*" data-view="([a-z0-9]+)">', nav)}
+    return out
+
+
+def run(ck):
+    html, js = _read("templates", "index.html"), _read("static", "app.js")
+    css = _read("static", "style.css")
+    pages = _pages(html)
+    tabs = re.findall(r'<button class="tab[^"]*" data-tab="([a-z]+)">', html)
+    opener = js[js.index("const _PAGE_OPEN = {"):js.index("function setupTabs()")]
+    opened = set(re.findall(r"^  ([a-z]+): ", opener, re.M))
+    groups = re.findall(r'<span class="navhead">([A-Za-z]+)</span>', html)
+    ck("LY1 one page per nav button, one opener per page, the nav grouped Sports / Markets / Tools, page ids unique",
+       sorted(tabs) == sorted(pages) and set(tabs) == opened and groups == ["Sports", "Markets", "Tools"]
+       and len(tabs) == len(set(tabs)) and html.count('id="tab-') == len(pages),
+       str((sorted(set(tabs) ^ set(pages)), sorted(set(tabs) ^ opened), groups)))
+
+    orders = {p: [ORDER.index(v) for v in d["views"]] for p, d in pages.items()}
+    nfl_q = re.search(r'<div id="p6QuickNFL"[^>]*>', html).group(0)
+    ck("LY2 every page lists its views in the one order; NFL and NBA each have Props, Pick 6 and DFS; the NFL Pick 6 "
+       "picker is NFL only and the NBA one sits on the NBA page",
+       all(o == sorted(o) for o in orders.values())
+       and all({"props", "pick6", "dfs", "season"} <= set(pages[p]["views"]) for p in ("nfl", "nba"))
+       and 'data-sport="nfl"' in nfl_q and "data-switch" not in nfl_q
+       and 'id="p6QuickNBA"' in pages["nba"]["body"] and 'id="nbaDfs"' in pages["nba"]["body"]
+       and "p6QuickNBA" not in pages["nfl"]["body"],
+       str({p: d["views"] for p, d in pages.items() if orders[p] != sorted(orders[p])}))
+
+    mlb = pages["mlb"]["body"]
+    mlbview = js[js.index("function mlbView(v) {"):js.index("function lolView(v) {")]
+    sim = html[html.index('<section class="card" id="simCard">'):]
+    sim = sim[:sim.index("</section>")]
+    feat = html[html.index('<section class="card" id="featCard">'):]
+    feat = feat[:feat.index("</section>")]
+    import mlb_review
+    ck("LY3 MLB is data only: the review and the graded records (the game record, the prop and slip logs), no slate / "
+       "edge / combo markup, no baseball game sim or MLB DFS in the simulator, no MLB season board, no wall of wins",
+       pages["mlb"]["views"] == ["review", "records"]
+       and all(f'id="{i}"' not in html for i in ("bbGames", "bbDate", "edgeResults", "bbCombos", "bbPick6", "bbValue",
+                                                    "hitsResults"))
+       and 'id="mlbReview"' in mlb and 'id="bbRecord"' in mlb and 'id="bbPropLog"' in mlb and 'id="bbSlipLog"' in mlb
+       and set(re.findall(r"\b(load\w+|render\w+|init\w+)\(", mlbview)) == {"loadBaseballRecord", "loadPropLog",
+                                                                             "loadSlipLog", "renderMlbReview"}
+       and '<option value="game">' not in sim and '<option value="mlb">' not in sim
+       and 'data-fsport="mlb"' not in feat and '_featSport = "nfl";' in js
+       and {"/api/baseball/record", "/api/baseball/proplog", "/api/baseball/sliplog?sport=mlb"}
+       <= {r[0] for r in mlb_review.READABLE} and not any("presets" in r[0] for r in mlb_review.READABLE)
+       and 'loadSlipLog("bbSlipLog", "mlb");' in mlbview,
+       mlbview[:300])
+
+    park = html[html.index('<div id="parking"'):html.index("<!-- /parking -->")]
+    mounts = set(re.findall(r'data-mount="([a-zA-Z0-9]+)"', html))
+    ck("LY4 each shared card is one node, parked once and moved into the view that shows it (_mountShared); every "
+       "mount name a view carries has its card",
+       all(html.count(f'id="{c}"') == 1 and f'id="{c}"' in park for c in SHARED)
+       and mounts == set(SHARED.values())
+       and all(f'_mountShared("{c}"' in js for c in SHARED)
+       and "if (el && m && el.parentElement !== m) m.appendChild(el);" in js,
+       str((sorted(mounts), [c for c in SHARED if f'id="{c}"' not in park])))
+
+    show = js[js.index("function showPage(page, view, opts) {"):js.index("function _placeFromAddress()")]
+    place = js[js.index("function _placeFromAddress()"):js.index("const _PAGE_OPEN = {")]
+    alias = re.search(r"const _PAGE_ALIAS = \{([^}]*)\}", js).group(1)
+    ck("LY5 the place is in the address and remembered; the back button walks it; an old bookmark's tab name lands on "
+       "its new page",
+       'history.pushState(null, "", hash)' in show and 'history.replaceState(null, "", hash)' in show
+       and 'localStorage.setItem("vigilPlace"' in show and 'localStorage.getItem("vigilPlace")' in place
+       and 'window.addEventListener("popstate"' in js
+       and all(f"{k}: " in alias for k in ("bestbets", "sports", "baseball", "matchups", "sim"))
+       and ".viewnav {" in css and "position: sticky" in css[css.index(".viewnav {"):css.index("}", css.index(".viewnav {"))])
+
+    from guards_auto_mobile import _playwright
+    node, node_path = _playwright()
+    if not node:
+        ck(f"LY6 browser checks skipped here: {node_path} (they run where node, Playwright and Chromium are)", True)
+        return
+    import app as A
+    c = A.app.test_client()
+    page_html = c.get("/").get_data(as_text=True)
+    api = {"/api/tiers": c.get("/api/tiers").get_json(), "/api/mlb/review": c.get("/api/mlb/review").get_json()}
+    expect = {("nfl", "players"): "nflSimCard", ("nfl", "pick6"): "p6LedgerBox", ("nfl", "props"): "mxCard",
+              ("nfl", "dfs"): "simCard", ("nfl", "season"): "featCard", ("nba", "props"): "mxCard",
+              ("nba", "pick6"): "p6LedgerBox", ("nba", "season"): "featCard", ("nhl", "season"): "featCard",
+              ("ufc", "dfs"): "simCard", ("racing", "season"): "featCard", ("racing", "dfs"): "simCard",
+              ("lol", "dfs"): "simCard", ("weather", "sim"): "simCard", ("commodities", None): "simCard"}
+    cards = []
+    for pid, d in pages.items():
+        for v in (d["views"] or [None]):
+            hashv = f"#{pid}" + (f"/{v}" if len(d["views"]) > 1 else "")
+            cards.append({"name": f"{pid}-{v or 'main'}", "root": "main", "wait": 300,
+                          "fixture": {"p": pid, "v": v, "want": expect.get((pid, v)), "hash": hashv},
+                          "js": """
+  showPage(__F.p, __F.v);
+  await __sleep(350);
+  const on = [...document.querySelectorAll("main > .page")].filter((p) => !p.classList.contains("hidden"));
+  if (on.length !== 1 || on[0].id !== "tab-" + __F.p) throw new Error("pages on screen: " + on.map((p) => p.id));
+  const views = [...on[0].querySelectorAll(":scope > .view")].filter((x) => !x.classList.contains("hidden"));
+  if (views.length !== 1) throw new Error("views on screen: " + views.length);
+  if (__F.want && !views[0].contains(document.getElementById(__F.want))) throw new Error(__F.want + " is not in the view");
+  if (location.hash !== __F.hash) throw new Error("address " + location.hash);
+"""})
+    tmp = tempfile.mkdtemp(prefix="vigil-layout-")
+    try:
+        sp = os.path.join(tmp, "spec.json")
+        with open(sp, "w", encoding="utf-8") as fh:
+            json.dump({"html": page_html, "static_dir": os.path.join(ROOT, "static"), "api": api, "width": 412,
+                       "cards": cards, "shots_dir": os.environ.get("VIGIL_LAYOUT_SHOTS") or None}, fh)
+        r = subprocess.run([node, os.path.join(ROOT, "tests", "mobile_harness.js"), sp], capture_output=True, text=True,
+                           env=dict(os.environ, NODE_PATH=node_path), timeout=900)
+        res = json.loads(r.stdout) if r.returncode == 0 else []
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        res, r = [], type("R", (), {"stderr": str(e)})()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    bad = [(m["name"], m.get("snippet_error"), m.get("errors"), m.get("sw")) for m in res
+           if m.get("snippet_error") or m.get("errors") or (m.get("sw") or 0) > 412]
+    ck(f"LY6 at 412 px every page and view opens alone, its shared card inside it, the address written, no page error "
+       f"and no sideways scroll ({len(res)} of {len(cards)} views measured)",
+       len(res) == len(cards) and not bad, str(bad[:6]) or (r.stderr or "")[-400:])
+
+
+if __name__ == "__main__":
+    PASS, FAIL = [], []
+
+    def ck(name, cond, detail=""):
+        (PASS if cond else FAIL).append((name, detail))
+        print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"   {detail}"))
+    run(ck)
+    print(f"{len(PASS)} passed, {len(FAIL)} failed")
+    sys.exit(1 if FAIL else 0)

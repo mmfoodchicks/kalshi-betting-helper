@@ -1426,6 +1426,20 @@ data-only `sim-history` branch (which never deploys):
   for the five 15-minute markets; `CRYPTO-429` once per ten minutes. Replay (`research/crypto_kalshi_rate.py`):
   recorder 108 -> 34 reads an hour, a fully throttled look 15 -> 3 requests, an open tab 16.2 -> 6.7 reads a minute.
   `KAL-candles` is `kalshi.price_move`, not crypto.
+- **The site's layout** (2026-12-03; the owner: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs
+  should be in both NFL and NBA ... reopen the MLB tab BUT ONLY for data"). One page per sport, grouped Sports /
+  Markets / Tools (a sidebar on a desktop, a swipeable bar on a phone), each with the same views in one order (Games,
+  Players, Props, Pick 6, DFS, Combos, Season). `templates/index.html` is assembled from the old page's cards byte for
+  byte; `static/app.js` `showPage(page, view)` is the router (`_PAGE_OPEN` per page, the place kept in the address
+  `#page/view` and in localStorage, old tab names aliased). A card two pages share -- the simulator/DFS builder
+  (`simCard`, its job set per page by `mountSim`), the props scanner (`mxCard`, sport set by `mxSetSport`), the season
+  simulator (`featCard`), the Pick 6 ledger, the NFL player board -- is ONE node parked in `#parking` and moved into
+  the view that shows it (`_mountShared`), so its listeners and loaded boards follow it. **MLB is read only**: the
+  season review (`mlb_review.py`, `/api/mlb/review`, `static/mlbreview.js`; `research/mlb_season_review.py` built
+  `research/data/mlb_2026_review.json` from the sim-history snapshots and statsapi's finals) and the graded records
+  (`mlb_review.READABLE`); no slate, edge finder, combo maker, game sim, MLB DFS or MLB season board is reachable, and
+  the wall of wins is left out (its presets call can start recipe work). Guards `tests/guards_auto_layout.py` (LY1-LY6,
+  every page and view opened in Chromium at 412 px) and `tests/guards_auto_mlb_review.py` (MR).
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

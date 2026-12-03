@@ -2223,57 +2223,232 @@ async function loadFutures() {
   }
 }
 
+// ---- Navigation: pages and their views ----------------------------------------------------------------------------
+// The owner, 2026-12-03: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs should be in both NFL
+// and NBA ... reopen the MLB tab BUT ONLY for data". Every sport is one page, and every page offers the same kinds of
+// view in the same order (Games, Players, Props, Pick 6, DFS, Combos, Season); the markets and the tools sit in groups
+// of their own. A card two pages share -- the DFS builder, the props scanner, the season simulator, the Pick 6 ledger,
+// the NFL player board -- is ONE node parked in #parking and moved into the view that shows it (_mountShared), so its
+// listeners, its loaded board and anything typed into it follow it from the NFL page to the NBA page and back. The
+// place is kept in the address (#nfl/dfs): a refresh, the back button and a bookmark land where the owner was.
+const _PAGE_ALIAS = { bestbets: "home", sports: "home", baseball: "mlb", matchups: "nfl", sim: "nfl" };
+const _VIEW_ALIAS = { lol: { pick6: "matches", futures: "matches" } };   // LoL's three views live in one card
+const _lastView = {};
+let _page = null;
+function _pageViews(page) {
+  return [...document.querySelectorAll(`#tab-${page} .viewnav .vtab`)].map((b) => b.dataset.view);
+}
+function _mountShared(id, page, view, name) {
+  const el = $(id);
+  const m = document.querySelector(`#tab-${page} .view[data-view="${view}"] .mount[data-mount="${name}"]`);
+  if (el && m && el.parentElement !== m) m.appendChild(el);
+  return el;
+}
+function showPage(page, view, opts) {
+  opts = opts || {};
+  page = _PAGE_ALIAS[page] || page;
+  if (!$("tab-" + page)) page = "home";
+  const views = _pageViews(page);
+  if (!view || !views.includes(view)) view = _lastView[page] || views[0] || "main";
+  const changed = page !== _page;
+  _page = page; _lastView[page] = view;
+  document.querySelectorAll(".tab").forEach((b) => {
+    const on = b.dataset.tab === page;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("main > .page").forEach((p) => p.classList.toggle("hidden", p.id !== "tab-" + page));
+  const root = $("tab-" + page);
+  root.querySelectorAll(".viewnav .vtab").forEach((b) => {
+    const on = b.dataset.view === view;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", String(on));
+  });
+  const shown = (_VIEW_ALIAS[page] || {})[view] || view;
+  root.querySelectorAll(":scope > .view").forEach((v) => v.classList.toggle("hidden", !!views.length && v.dataset.view !== shown));
+  try { localStorage.setItem("vigilPlace", page + "/" + view); } catch (e) { /* a private window: not remembered */ }
+  const hash = "#" + page + (views.length > 1 ? "/" + view : "");
+  if (!opts.fromHistory && location.hash !== hash) {
+    if (opts.push) history.pushState(null, "", hash); else history.replaceState(null, "", hash);
+  }
+  const t = document.querySelector(`.tab[data-tab="${page}"]`);
+  if (changed && t && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (opts.push) window.scrollTo({ top: 0 });
+  const open = _PAGE_OPEN[page];
+  if (open) open(view);
+  setTimeout(_foldCheck, 0);
+}
+function _placeFromAddress() {
+  const h = (location.hash || "").replace(/^#/, "");
+  if (h) { const [p, v] = h.split("/"); return [p, v || null]; }
+  try {
+    const s = localStorage.getItem("vigilPlace");
+    if (s) { const [p, v] = s.split("/"); return [p, v || null]; }
+  } catch (e) { /* a private window: the landing page */ }
+  return ["home", "best"];
+}
+// What each page does when one of its views opens. Every loader below loads once and re-renders after (each keeps
+// its own dataset.loaded / *_Loaded flag), so moving between views never refetches a board already on screen.
+const _PAGE_OPEN = {
+  home: (v) => {
+    if (v === "best" && !$("bbetsResults").dataset.loaded) { $("bbetsResults").dataset.loaded = "1"; loadBestBets(); }
+    if (v === "live" && !_liveLoaded) { _liveLoaded = true; loadLive(); }
+    if (v === "markets" && !$("sportResults").dataset.loaded) { $("sportResults").dataset.loaded = "1"; loadSports(); }
+  },
+  nfl: (v) => nflView(v),
+  cfb: (v) => setFbLeague(v === "fcs" ? "fcs" : "cfb"),
+  nba: (v) => nbaView(v),
+  nhl: (v) => { if (v === "season") mountFeat("nhl", "season", ["nhl"]); else initNHL(); },
+  mlb: (v) => mlbView(v),
+  soccer: () => initSoccer(),
+  ufc: (v) => { if (v === "dfs") mountSim("ufc", "dfs", "ufc-dfs"); else initUFC(); },
+  tennis: () => initTennis(),
+  racing: (v) => { if (v === "dfs") mountSim("racing", "dfs", "racing-dfs"); else mountFeat("racing", "season", ["f1", "nascar"]); },
+  lol: (v) => lolView(v),
+  crypto: () => { if (typeof initCrypto === "function") initCrypto(); },
+  weather: (v) => {
+    if (v === "sim") { mountSim("weather", "sim", "weather"); return; }
+    if (!$("wxResults").dataset.loaded) { $("wxResults").dataset.loaded = "1"; loadWeather(); }
+  },
+  commodities: () => mountSim("commodities", "main", "price"),
+  combine: () => loadCombineCats(),
+  futures: () => initFutures(),
+  ledger: () => loadLedger(),
+  research: () => { if (typeof initResearch === "function") initResearch(); },
+};
 function setupTabs() {
   $("bbetsBtn")?.addEventListener("click", loadBestBets);
-  document.querySelectorAll(".tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const tab = btn.dataset.tab;
-      $("tab-bestbets").classList.toggle("hidden", tab !== "bestbets");
-      $("tab-baseball").classList.toggle("hidden", tab !== "baseball");
-      $("tab-sports").classList.toggle("hidden", tab !== "sports");
-      $("tab-nfl").classList.toggle("hidden", tab !== "nfl");
-      $("tab-nba").classList.toggle("hidden", tab !== "nba");
-      $("tab-matchups").classList.toggle("hidden", tab !== "matchups");
-      $("tab-nhl").classList.toggle("hidden", tab !== "nhl");
-      $("tab-ufc").classList.toggle("hidden", tab !== "ufc");
-      $("tab-tennis").classList.toggle("hidden", tab !== "tennis");
-      $("tab-lol").classList.toggle("hidden", tab !== "lol");
-      $("tab-weather").classList.toggle("hidden", tab !== "weather");
-      $("tab-crypto").classList.toggle("hidden", tab !== "crypto");
-      $("tab-sim").classList.toggle("hidden", tab !== "sim");
-      $("tab-combine").classList.toggle("hidden", tab !== "combine");
-      $("tab-futures").classList.toggle("hidden", tab !== "futures");
-      $("tab-ledger").classList.toggle("hidden", tab !== "ledger");
-      $("tab-soccer").classList.toggle("hidden", tab !== "soccer");
-      if (tab === "bestbets" && !$("bbetsResults").dataset.loaded) {
-        $("bbetsResults").dataset.loaded = "1";
-        loadBestBets();
-      }
-      if (tab === "combine") loadCombineCats();
-      if (tab === "futures") initFutures();
-      if (tab === "sim") initSim();
-      if (tab === "baseball") initBaseballTab();
-      if (tab === "sports") initSportsTab();
-      if (tab === "nfl") initNFL();
-      if (tab === "nba") initNBA();
-      if (tab === "matchups" && typeof initMatchups === "function") initMatchups();
-      if (tab === "nhl") initNHL();
-      if (tab === "soccer") initSoccer();
-      if (tab === "ufc") initUFC();
-      if (tab === "tennis") initTennis();
-      if (tab === "lol") initLoL();
-      if (tab === "weather" && !$("wxResults").dataset.loaded) {
-        $("wxResults").dataset.loaded = "1";
-        loadWeather();
-      }
-      if (tab === "ledger") loadLedger();
-      if (tab === "research" && typeof initResearch === "function") initResearch();
-      if (tab === "crypto" && typeof initCrypto === "function") initCrypto();
-    });
+  document.querySelectorAll(".tab").forEach((btn) =>
+    btn.addEventListener("click", () => showPage(btn.dataset.tab, null, { push: true })));
+  document.querySelectorAll(".viewnav .vtab").forEach((btn) =>
+    btn.addEventListener("click", () => showPage(btn.closest(".page").id.slice(4), btn.dataset.view, { push: true })));
+  document.querySelectorAll(".brand[data-page]").forEach((a) =>
+    a.addEventListener("click", (e) => { e.preventDefault(); showPage("home", "best", { push: true }); }));
+  window.addEventListener("popstate", () => { const [p, v] = _placeFromAddress(); showPage(p, v, { fromHistory: true }); });
+  // the settings fold closes when the owner taps anywhere else
+  document.addEventListener("click", (e) => {
+    const box = $("settingsBox");
+    if (box && box.open && !box.contains(e.target)) box.open = false;
   });
-  setupBaseballSubtabs();
+}
+
+// ---- The shared cards ------------------------------------------------------------------------------------------------
+// The simulator card serves every DFS page (one DraftKings builder: NFL, UFC, F1/NASCAR, LoL), the weather page's
+// "simulate a high" and the commodities page. Each page has one job for it, so its mode picker hides and the sport
+// picker offers that page's sports only. MLB's sim-driven DFS and the baseball game sim are gone with the paused season.
+const _SIM_CTX = {
+  "nfl-dfs": { mode: "dfs", sports: ["nfl"], title: "💰 NFL DFS (DraftKings)",
+    intro: "Pick a DraftKings slate and contest, or load the contest's salary file. The tournament board, the lineup sheet, the player picker, your own lineup's evaluation, real fields and the postgame are all here." },
+  "ufc-dfs": { mode: "dfs", sports: ["ufc"], title: "💰 UFC DFS (DraftKings)",
+    intro: "Pick a DraftKings slate and contest, or load the contest's salary file; lineups are built under the cap off the fight simulator." },
+  "racing-dfs": { mode: "dfs", sports: ["f1", "nascar"], title: "💰 Racing DFS (DraftKings)",
+    intro: "F1 or NASCAR: pick a DraftKings slate and contest, or load the salary file; lineups come off the race simulator, with the starting grid you can paste in." },
+  "lol-dfs": { mode: "dfs", sports: ["lol"], title: "💰 LoL DFS (DraftKings)",
+    intro: "Captain mode: pick a DraftKings slate or load the salary file; lineups come off each player's recent per-map history." },
+  weather: { mode: "weather", sports: null, title: "🎲 Simulate a daily high",
+    intro: "Thousands of runs of a city's high temperature off the NOAA forecast and its measured error: the chance of clearing any target." },
+  price: { mode: "price", sports: null, title: "🛢️ Commodity price simulator",
+    intro: "Thousands of runs of a commodity's price over the days ahead at its recent volatility: the range of outcomes and the chance of clearing a target." },
+};
+let _simReady = null;
+async function mountSim(page, view, key) {
+  const c = _SIM_CTX[key];
+  _mountShared("simCard", page, view, "sim");
+  $("simTitle").textContent = c.title;
+  $("simIntro").textContent = c.intro;
+  if (!_simReady) _simReady = initSim();
+  await _simReady;
+  $("simMode").value = c.mode;
+  $("simMode").classList.add("hidden");
+  $("simCard").dataset.mode = c.mode;                 // the DFS layout puts the build row under the slate controls
+  $("simBtn").textContent = c.mode === "dfs" ? "Build lineups" : "Run";
+  simModeChange();
+  const sel = $("dfsSport");
+  if (sel && c.sports) {
+    for (const o of sel.options) o.hidden = !c.sports.includes(o.value);
+    sel.classList.toggle("hidden", c.sports.length < 2);
+    if (!c.sports.includes(sel.value)) { sel.value = c.sports[0]; sel.dispatchEvent(new Event("change")); }
+  }
+}
+// The season simulator (NFL, NBA, NHL, F1, NASCAR): each sport's Season view shows its own board only.
+function mountFeat(page, view, sports) {
+  _mountShared("featCard", page, view, "feat");
+  document.querySelectorAll("#featCard .sportbtn[data-fsport]").forEach((b) =>
+    b.classList.toggle("hidden", !sports.includes(b.dataset.fsport)));
+  if (!sports.includes(_featSport) || !_featLoaded) {
+    _featLoaded = true;
+    setFeatSport(sports.includes(_featSport) ? _featSport : sports[0]);
+  }
+}
+// The props scanner (static/matchups.js) on the NFL and NBA Props views: the page decides the sport.
+function mountMx(page, view, sport) {
+  _mountShared("mxCard", page, view, "mx");
+  if (typeof mxSetSport === "function") mxSetSport(sport);
+  else if (typeof initMatchups === "function") initMatchups();
+}
+function _mountP6Ledger(page) {
+  _mountShared("p6LedgerBox", page, "pick6", "p6ledger");
+  if (typeof p6LedgerShow === "function") p6LedgerShow();
+}
+
+// ---- Each sport's views ------------------------------------------------------------------------------------------------
+let _nflPlayersMode = "sim";
+function nflView(v) {
+  initNFL();
+  if (v === "games") { initNFLWeek(); return; }
+  if (v === "players" || v === "pick6") {
+    _mountShared("nflSimCard", "nfl", v, "nflSim");
+    const p6 = v === "pick6";
+    $("p6QuickNFL").classList.toggle("hidden", !p6);
+    $("nflSimModes").classList.toggle("hidden", p6);
+    $("nflSimTitle").textContent = p6 ? "🎯 Pick 6: the week's prop leans" : "🎲 Player projections";
+    _nflSimView = p6 ? "pick6" : _nflPlayersMode;
+    if (p6) {
+      if (typeof p6qShow === "function") p6qShow($("p6QuickNFL"));
+      _mountP6Ledger("nfl");
+    }
+    initNFLSim();
+    return;
+  }
+  if (v === "props") { mountMx("nfl", "props", "nfl"); return; }
+  if (v === "dfs") { mountSim("nfl", "dfs", "nfl-dfs"); return; }
+  if (v === "combos") { initNFLWeek(); return; }     // the maker builds its slips off the week board's slate
+  if (v === "season") {
+    mountFeat("nfl", "season", ["nfl"]);
+    if (!$("nflResults").dataset.loaded) { $("nflResults").dataset.loaded = "1"; loadNFL(); } else renderNFL();
+  }
+}
+function nbaView(v) {
+  if (v === "games") { initNBA(); return; }
+  if (v === "props") { mountMx("nba", "props", "nba"); return; }
+  if (v === "pick6") {
+    if (typeof p6qShow === "function") p6qShow($("p6QuickNBA"));      // the NBA Pick 6 quick picker and its list
+    _mountP6Ledger("nba");
+    return;
+  }
+  if (v === "dfs") { if (typeof nbaDfsShow === "function") nbaDfsShow($("nbaDfs")); return; }
+  if (v === "season") mountFeat("nba", "season", ["nba"]);
+}
+// MLB is a finished season, read only: the review (static/mlbreview.js) and the graded records. Nothing here calls a
+// path that simulates (mlb_review.READABLE: the game record, the prop and slip logs; the wall of wins is left out).
+function mlbView(v) {
+  if (v === "review") {
+    const el = $("mlbReview");
+    if (el && !el.dataset.loaded && typeof renderMlbReview === "function") { el.dataset.loaded = "1"; renderMlbReview(el); }
+    return;
+  }
+  if (v === "records" && !$("bbPropLog").dataset.loaded) {
+    $("bbPropLog").dataset.loaded = "1";
+    loadBaseballRecord();
+    loadPropLog();
+    loadSlipLog("bbSlipLog", "mlb");
+  }
+}
+function lolView(v) {
+  if (v === "dfs") { mountSim("lol", "dfs", "lol-dfs"); return; }
+  initLoL();
+  const b = document.querySelector(`#lolSubtabs .subtab[data-lolsub="${v}"]`);
+  if (b && !b.classList.contains("active")) b.click();
 }
 
 // ---- Long intro notes fold to two lines ------------------------------------
@@ -3018,17 +3193,11 @@ async function checkFanfare() {
 // to that one; otherwise switch to the baseball board and wait for its maker
 // to render (it may still be loading) before scrolling.
 function jumpToComboMaker() {
-  const visible = document.querySelector('[id^="tab-"]:not(.hidden) .combomaker');
+  const visible = document.querySelector("main > .page:not(.hidden) .view:not(.hidden) .combomaker");
   if (visible) { visible.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-  const btn = document.querySelector('.tab[data-tab="baseball"]');
-  if (btn) btn.click();
-  const t0 = Date.now();
-  const find = () => {
-    const mk = document.querySelector("#tab-baseball .combomaker");
-    if (mk) mk.scrollIntoView({ behavior: "smooth", block: "start" });
-    else if (Date.now() - t0 < 15000) setTimeout(find, 400);
-  };
-  setTimeout(find, 250);
+  // the page's own maker when it has a Combos view (NFL, UFC), else the cross-sport one
+  if (_page && _pageViews(_page).includes("combos")) showPage(_page, "combos", { push: true });
+  else showPage("combine", null, { push: true });
 }
 
 let _liveNavs = [];
@@ -3036,9 +3205,9 @@ let _liveNavs = [];
 // board to render, then scroll the matching card into view and flash it.
 function liveNavGo(nav) {
   if (!nav) return;
-  const btn = document.querySelector(`.tab[data-tab="${nav.tab}"]`);
-  if (!btn) return;
-  btn.click();
+  const page = _PAGE_ALIAS[nav.tab] || nav.tab;
+  if (!$("tab-" + page)) return;
+  showPage(page, _pageViews(page)[0] || null, { push: true });
   if (nav.tab === "tennis") {
     const s = $("tnSearch");
     if (s) { s.value = nav.q || ""; }
@@ -3051,7 +3220,7 @@ function liveNavGo(nav) {
       if (_tnData) renderTennis();
       el = document.querySelector("#tnResults .tn-match");
     } else if (nav.q) {
-      const root = $("tab-" + nav.tab);
+      const root = $("tab-" + page);
       const words = nav.q.toLowerCase().split("|");
       el = Array.from(root ? root.querySelectorAll("div") : []).find((x) =>
         x.offsetHeight > 0 && x.offsetHeight < 500 && x.children.length &&
@@ -3068,7 +3237,7 @@ function liveNavGo(nav) {
   setTimeout(find, 450);
 }
 
-let _boardData = null, _featMarket = null, _featSport = "mlb";
+let _boardData = null, _featMarket = null, _featSport = "nfl";
 let _deepTimer = null, _featGenTime = 0;   // generation time of the board on screen
 const _featIntro = {
   mlb: `Our season Monte Carlo vs the market - division / playoff / pennant / World Series odds and win totals, vs Kalshi & Polymarket. Click "Run deep sim" for the pitch-by-pitch engine.`,
@@ -3080,7 +3249,7 @@ const _featIntro = {
 };
 function setFeatSport(s) {
   _featSport = s;
-  document.querySelectorAll("#tab-sports .sportbtn").forEach((b) =>
+  document.querySelectorAll("#featCard .sportbtn").forEach((b) =>
     b.classList.toggle("active", b.dataset.fsport === s));
   const intro = $("featuredIntro"); if (intro) intro.innerHTML = _featIntro[s];
   loadFeatured();
@@ -3179,14 +3348,7 @@ let _nflData = null, _nflSub = "futures", _nflPoll = null;
 // same board shape on the college slate (cfb_board), with a pick'em rank.
 let _fbLeague = "nfl";
 function setFbLeague(lg) {
-  _fbLeague = lg;
-  document.querySelectorAll("#fbLeague .subtab").forEach((b) =>
-    b.classList.toggle("active", b.dataset.league === lg));
-  const college = lg === "cfb" || lg === "fcs";
-  $("fbNfl").classList.toggle("hidden", lg !== "nfl");
-  $("fbCfb").classList.toggle("hidden", lg !== "cfb");
-  $("fbFcs").classList.toggle("hidden", lg !== "fcs");
-  if (!college) return;
+  _fbLeague = lg;            // the College page's FBS / FCS views (showPage shows the one opened)
   // Each division owns its section; the filter is set BEFORE anything renders
   // so every _cx lookup lands in the tab being opened.
   cfbDivFilter = lg === "fcs" ? "fcs" : "fbs";
@@ -3195,43 +3357,22 @@ function setFbLeague(lg) {
   if (_cfbWeekData) renderCFBWeek();
   loadCfbRecord();
 }
+let _nflWired = false;
 function initNFL() {
-  document.querySelectorAll("#fbLeague .subtab").forEach((b) => {
-    if (b.dataset.wired) return;
-    b.dataset.wired = "1";
-    b.addEventListener("click", () => setFbLeague(b.dataset.league));
-  });
-  if (_fbLeague === "cfb" || _fbLeague === "fcs") { initCFB(); return; }
-  initNFLWeek();                          // week board is the default view
-  document.querySelectorAll("#nflSubtabs .subtab").forEach((b) => {
-    if (b.dataset.wired) return;
-    b.dataset.wired = "1";
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#nflSubtabs .subtab").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      const s = b.dataset.nflsub;
-      const simViews = ["sim", "best", "pick6"];
-      $("nflWeekBox").classList.toggle("hidden", s !== "week");
-      $("nflSimBox").classList.toggle("hidden", !simViews.includes(s));
-      $("nflFutBox").classList.toggle("hidden", s === "week" || simViews.includes(s));
-      // The combo maker belongs to the week board -- it builds slips out of the
-      // markets on THAT slate, so it has no meaning under futures or win totals.
-      $("nflComboBox").classList.toggle("hidden", s !== "week");
-      // The Pick6 paper ledger (static/pick6log.js) sits under the Pick 6 view, for every sport.
-      $("p6LedgerBox").classList.toggle("hidden", s !== "pick6");
-      // The quick picker (static/pick6quick.js) sits at the top of the Pick 6 view.
-      $("p6QuickNFL").classList.toggle("hidden", s !== "pick6");
-      // the picker switched to NBA shows the NBA list in its card and hides the NFL one -- in the Pick 6 view only
-      $("nflSimBox").classList.toggle("p6q-nba", s === "pick6" && typeof p6qSportOf === "function" && p6qSportOf("p6QuickNFL") === "nba");
-      if (s === "pick6" && typeof p6qShow === "function") p6qShow($("p6QuickNFL"));
-      if (s === "pick6" && typeof p6LedgerShow === "function") p6LedgerShow();
-      if (s === "week") { initNFLWeek(); return; }
-      if (simViews.includes(s)) { _nflSimView = s; initNFLSim(); return; }
-      _nflSub = s;                         // "futures" | "wins" share the projection load
-      if (!$("nflResults").dataset.loaded) { $("nflResults").dataset.loaded = "1"; loadNFL(); }
-      else renderNFL();
-    });
-  });
+  if (_nflWired) return;
+  _nflWired = true;
+  document.querySelectorAll("#nflSimModes .subtab").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("#nflSimModes .subtab").forEach((x) => x.classList.toggle("active", x === b));
+    _nflPlayersMode = b.dataset.nflsim === "best" ? "best" : "sim";
+    _nflSimView = _nflPlayersMode;
+    initNFLSim();
+  }));
+  document.querySelectorAll("#nflFutModes .subtab").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("#nflFutModes .subtab").forEach((x) => x.classList.toggle("active", x === b));
+    _nflSub = b.dataset.nflfut === "wins" ? "wins" : "futures";     // "futures" | "wins" share the projection load
+    if (!$("nflResults").dataset.loaded) { $("nflResults").dataset.loaded = "1"; loadNFL(); }
+    else renderNFL();
+  }));
 }
 
 // ---- NFL week board (modeled scores / yards / TDs) -------------------------
@@ -3701,8 +3842,6 @@ function initNBA() {
     dt.addEventListener("change", () => { _nbaData = null; $("nbaResults").dataset.loaded = ""; loadNBA(0); });
   }
   if (!$("nbaResults").dataset.loaded) { $("nbaResults").dataset.loaded = "1"; loadNBA(0); }
-  if (typeof p6qShow === "function") p6qShow($("p6QuickNBA"));      // the NBA Pick 6 quick picker
-  if (typeof nbaDfsShow === "function") nbaDfsShow($("nbaDfs"));      // NBA DFS (static/nbadfs.js)
 }
 async function loadNBA(attempt) {
   attempt = attempt || 0;
@@ -5999,10 +6138,8 @@ const _genTime = (age) => (Date.now() / 1000) - (age || 0);
 // True while the Featured sub-view is the one on screen (so we don't reload a
 // board the user isn't looking at).
 function _featuredVisible() {
-  const tab = $("tab-sports");
-  if (!tab || tab.classList.contains("hidden")) return false;
-  const sub = document.querySelector("#tab-sports .sub-featured");
-  return !!sub && !sub.classList.contains("hidden");
+  const card = $("featCard");                     // on screen only inside a Season view (never in #parking)
+  return !!card && !!card.offsetParent;
 }
 
 // Watch the current sport's sim: drive the MLB deep progress bar while a run is in
@@ -7768,18 +7905,11 @@ async function init() {
   // Bet ledger
   $("betAddBtn").addEventListener("click", addBet);
 
-  // Baseball setup
+  // Pages and views: wired, the static notes folded, then the place the address (or the last visit) names
   setupTabs();
   foldLongNotes();
-  // Best Bets is the landing tab - kick off its scan without waiting for a click.
-  if ($("tab-bestbets") && !$("tab-bestbets").classList.contains("hidden")) {
-    $("bbetsResults").dataset.loaded = "1";
-    loadBestBets();
-  }
-  $("bbDate").value = todayET();
-  $("bbBtn").addEventListener("click", () => loadBaseball());
-  $("bbRefresh").addEventListener("click", () => loadBaseball(true));
-  if ($("valBtn")) $("valBtn").addEventListener("click", loadValue);
+  const [_p0, _v0] = _placeFromAddress();
+  showPage(_p0, _v0);
   if ($("propLogBtn")) $("propLogBtn").addEventListener("click", loadPropLog);
 
   // Sports setup
@@ -7817,33 +7947,13 @@ async function init() {
     });
   });
 
-  // Auto-refresh ticks skip while the user is typing / has a form open, and
-  // while the app is in the BACKGROUND. Backgrounded ticks are pure damage: a
-  // phone freezes and un-freezes them at will, so the server was being polled
-  // every 5s the whole time the user was over on Kalshi, and the moment they
-  // came back every stalled timer fired at once -- a burst of requests at a
-  // single-worker server, on connections the OS had already torn down. Those
-  // are the failures that painted "Failed to load slate".
-  const tick = (fn, ms) => setInterval(() => {
-    if (document.hidden || uiBusy()) return;
-    fn();
-  }, ms);
-  tick(() => {
-    if (!$("tab-baseball").classList.contains("hidden") && $("bbGames").dataset.loaded) {
-      loadBaseball(true);
-    }
-  }, 20000);
+  // The MLB slate's 20 s auto-refresh left with the paused season (2026-12-03). It ran only while the owner was
+  // in the foreground and not typing: a backgrounded phone freezes timers and fires them all at once on return.
 
-  // Coming back to the app is the one moment everything on screen is stale, so
-  // do a single deliberate refresh of what's actually visible rather than
-  // letting a pile of resumed timers do it eight times over.
+  // Coming back to the app is a fresh start for the slate's failure backoff, not a continued one.
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    _slateFails = 0;                       // a fresh start, not a continued backoff
-    if (uiBusy()) return;
-    if (!$("tab-baseball").classList.contains("hidden") && $("bbGames").dataset.loaded) {
-      loadBaseball(true);
-    }
+    _slateFails = 0;
   });
 }
 

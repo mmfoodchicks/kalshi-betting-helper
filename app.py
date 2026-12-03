@@ -58,7 +58,7 @@ def _asset_version():
     try:
         latest = max(os.path.getmtime(os.path.join(_STATIC_DIR, f))
                      for f in ("app.js", "matchups.js", "nflview.js", "nflproj.js", "dfspick.js", "pick6log.js", "pick6quick.js",
-                               "moneylabel.js", "budget.js", "style.css",
+                               "moneylabel.js", "budget.js", "mlbreview.js", "style.css",
                                "sw.js"))
         return str(int(latest))
     except OSError:

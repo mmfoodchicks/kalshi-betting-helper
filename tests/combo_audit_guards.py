@@ -11479,13 +11479,13 @@ ck("the college routes exist and mirror the NFL ones: slate, record, parlay with
    and "cfb_track.record(" in _insp.getsource(_app64.api_cfb_record))
 _html64 = open(_os.path.join(_root, "templates", "index.html")).read()
 _js64 = open(_os.path.join(_root, "static", "app.js")).read()
-ck("the tab is Football with NFL and College underneath; the college page carries "
-   "the week board, the pick'em table, the record and its own combo maker",
-   'data-tab="nfl">🏈 Football' in _html64 and 'id="fbLeague"' in _html64
-   and 'data-league="cfb"' in _html64 and 'data-league="fcs"' in _html64
-   and 'id="fbCfb"' in _html64
+ck("NFL and College are pages of their own (2026-12-03); the college page's FBS and FCS views carry "
+   "the week board, the pick'em table, the record and their own combo maker",
+   'data-tab="nfl">🏈 NFL' in _html64 and 'data-tab="cfb">🎓 College' in _html64
+   and 'data-view="fbs"' in _html64 and 'data-view="fcs"' in _html64
+   and 'id="fbCfb"' in _html64 and 'id="fbFcs"' in _html64
    and 'id="cfbPickem"' in _html64 and 'id="cfbComboMaker"' in _html64
-   and 'id="cfbRecord"' in _html64 and 'id="fbNfl"' in _html64
+   and 'id="cfbRecord"' in _html64 and 'id="tab-cfb"' in _html64
    and "function setFbLeague" in _js64 and "async function loadCFBWeek" in _js64
    and "function renderCFBPickem" in _js64 and "async function buildCFBCombo" in _js64
    and "/api/cfb/slate?week=" in _js64 and "/api/cfb/parlay?" in _js64
@@ -24055,7 +24055,7 @@ _cr_term = open(_os.path.join(_cr_root, "static", "crypto.js"), encoding="utf-8"
 _cr_old = ("/api/recorder", "/api/coins", "/api/kalshi/", "/api/markets", "/api/quote", "/api/backtest", "/api/stats")
 ck("the page asks for none of them; its one crypto tab is the paper terminal, which reads /api/crypto/* alone",
    not any(u in _cr_js or u in _cr_term for u in _cr_old)
-   and _cr_js.count("tab-crypto") == 1 and 'data-tab="crypto"' in _cr_html and "/static/crypto.js" in _cr_html
+   and 'p.classList.toggle("hidden", p.id !== "tab-" + page)' in _cr_js and 'data-tab="crypto"' in _cr_html and "/static/crypto.js" in _cr_html
    and all(u.startswith("/api/crypto/") for u in _re_cr.findall(r'getJSON\("([^"?]+)', _cr_term)))
 import calibrate as _cal_cr, bestbets as _bb_cr, combine as _cmb_cr, mfutures as _mf_cr, tiers as _ti_cr
 import kalshi as _kal_cr, simulate as _sim_cr
