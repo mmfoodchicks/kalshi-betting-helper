@@ -238,9 +238,50 @@ def _compute_board(n):
             errlog.note("UFC-compute_board", _e)
         res = simulate_bout(ra, rb, rounds=bt.get("rounds", 3), n=n)
         res["weight"] = bt.get("weight")
+        res["start"] = bt.get("start")
+        res["start_ts"] = start_ts(bt.get("start"))
+        for f in (res["a"], res["b"]):
+            f["degraded"] = (ra if f["id"] == ra["id"] else rb).get("degraded")
         bouts.append(res)
     return {"sport": "ufc", "event": c.get("event"), "date": c.get("date"),
-            "n_sims": n, "bouts": bouts}
+            "start": c.get("start"), "n_sims": n, "bouts": bouts}
+
+
+def start_ts(iso):
+    """ESPN's start stamp ('2026-12-05T18:00Z') as an epoch, or None."""
+    if not iso:
+        return None
+    try:
+        import kalshi
+        return kalshi._parse_time(iso)
+    except (ValueError, TypeError):
+        return None
+
+
+def started(bt, now=None):
+    """Has this bout's card segment begun? The board is cached six hours, so
+    this is asked at READ time, never baked in. A bout whose start the board
+    does not carry (a board built before 2026-12-03, at most one TTL old) reads
+    False here -- its legs are offered as before -- and card_unknown() is what
+    stops such a card from filing a slip."""
+    import time as _t
+    ts = (bt or {}).get("start_ts")
+    return bool(ts) and (now if now is not None else _t.time()) >= ts
+
+
+def first_start(board):
+    """The card's first bell (epoch), or None when no bout carries a start."""
+    ts = [bt.get("start_ts") for bt in (board or {}).get("bouts") or [] if bt.get("start_ts")]
+    return min(ts) if ts else None
+
+
+def card_started(board, now=None):
+    """True from the card's first bell. From here every Kalshi price on the
+    card may know a result (a later bout's line moves on the night), so the
+    locked recipes stop rebuilding and nothing new is filed."""
+    import time as _t
+    fs = first_start(board)
+    return bool(fs) and (now if now is not None else _t.time()) >= fs
 
 
 _board_inflight = [False]

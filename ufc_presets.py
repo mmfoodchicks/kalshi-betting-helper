@@ -27,7 +27,10 @@ import errlog
 
 NAME = "ufc_presets"          # boardshare key: one build, every worker serves it
 TAG = "ufc_"                  # ledger tag prefix: "ufc_fav5" etc.
-REV = 3
+# 4 (2026-12-03): a recipe leg needs a believable Kalshi book, and nothing is
+# built or filed once the card's first bout has started
+# (research/reports/ufc_deep_dive.md C.1, C.2).
+REV = 4
 _STALE_S = 1800
 
 PRESETS = (
@@ -100,7 +103,7 @@ def _build_top(board, mk, spec, abort_cb=None):
         n_legs=n, target_pct=2, cap_pct=None, target_payout=0,
         max_legs_per_bout=1, max_total_legs=n, legs_mode="require",
         payout_mode="off", objective="safe", types=set(spec["types"]),
-        board=board, mk=mk, abort_cb=abort_cb)
+        board=board, mk=mk, abort_cb=abort_cb, believable_only=True)
 
 
 def _build_target(board, mk, spec, abort_cb=None):
@@ -125,7 +128,8 @@ def _build_target(board, mk, spec, abort_cb=None):
             n_legs=4, target_pct=floor, cap_pct=None, target_payout=bar,
             max_legs_per_bout=1, max_total_legs=30, legs_mode="off",
             payout_mode="require", objective="safe", types=None,
-            payout_basis="market", board=board, mk=mk, abort_cb=abort_cb)
+            payout_basis="market", board=board, mk=mk, abort_cb=abort_cb,
+            believable_only=True)
     try:
         item = combo_engine.best_target(_b)
     except _Yield:
@@ -155,7 +159,8 @@ def _build_all(board, mk, spec, abort_cb=None):
         if abort_cb is not None and abort_cb():
             raise RuntimeError("superseded by a newer build")
         cands, _n = ufc_combo.bout_cands(bt, mk)
-        cands = [c for c in cands if c["type"] in spec["types"] and c.get("price_cents")]
+        cands = [c for c in cands if c["type"] in spec["types"] and c.get("price_cents")
+                 and c.get("believable")]
         if not cands:
             continue
         n_pool += 1
@@ -200,6 +205,27 @@ def _build_all(board, mk, spec, abort_cb=None):
             "ev_pct": round((prob * net_x - 1) * 100, 1) if net_x else None}
 
 
+def _book_wait(board, mk, spec):
+    """Why a recipe with nothing to show may simply be EARLY: how many of its
+    priced legs sit on a book that is not yet an opinion (ufc_combo.believable).
+    None when every priced leg of its type has a real book -- then "nothing
+    qualifies" is the recipe's own answer, not Kalshi's empty ladder."""
+    import ufc_combo
+    types = spec.get("types")
+    priced = thin = 0
+    for bt in board.get("bouts") or []:
+        for c in ufc_combo.bout_cands(bt, mk)[0]:
+            if c.get("price_cents") and (not types or c["type"] in types):
+                priced += 1
+                thin += 0 if c.get("believable") else 1
+    if not thin:
+        return None
+    return (f"Waiting for Kalshi's books: {thin} of this recipe's {priced} priced legs sit on a "
+            "book that is not a real price yet (no bid and ask within 20c, or nothing traded). "
+            "Kalshi lists a card days ahead and the books fill toward fight night; the recipe "
+            "builds, and is filed, once they do.")
+
+
 def build_all(board, mk, abort_cb=None):
     """Every recipe against one board and one market read. Pure compute; the
     ledger write lives in ensure_logged."""
@@ -223,12 +249,20 @@ def build_all(board, mk, abort_cb=None):
             item = None
         if isinstance(item, dict) and item.get("error_hint"):
             item = None
+        wait = None
         if item:
             item["objective"] = f"preset:{TAG}{pid}"
+        else:
+            try:
+                wait = _book_wait(board, mk, spec)
+            except Exception as e:
+                errlog.note("UFCP-wait", e, path=pid)
         out[pid] = {"label": spec["label"], "emoji": spec["emoji"],
-                    "desc": spec["desc"], "item": item,
+                    "desc": spec["desc"], "item": item, "wait": wait,
                     "logged": False, "log_note": None}
+    import ufc_sim
     return {"event": board.get("event"), "date": board.get("date"),
+            "start": board.get("start"), "first_start": ufc_sim.first_start(board),
             "sig": card_sig(board), "rev": REV, "built_ts": int(time.time()),
             "presets": out}
 
@@ -237,19 +271,26 @@ def ensure_logged(payload):
     """File every slip into the ledger under its ufc_ tag. Idempotent (the
     ledger dedups by leg set). Returns True when any badge changed."""
     import sliplog
+    import ufc_combo
     changed = False
     for pid, p in (payload.get("presets") or {}).items():
         item = p.get("item")
         if not item:
             continue
         key = None
+        # The last gate: a slip is filed only while every bout on it is still
+        # ahead. mark_live stamps the started legs `live`, which sliplog
+        # refuses on its own; skipping here keeps the reason on the card.
+        started = ufc_combo.mark_live(item)
         try:
-            key = sliplog.log_from_item(item, sport="ufc",
-                                        date=payload.get("date"), tag=TAG + pid)
+            if not started:
+                key = sliplog.log_from_item(item, sport="ufc",
+                                            date=payload.get("date"), tag=TAG + pid)
         except Exception as e:
             errlog.note("UFCP-log", e, path=pid)
         logged = bool(key) or bool(p.get("logged"))
         note = (None if logged else
+                "not filed: a bout on this slip has already started" if started else
                 "not in the ledger: needs 2+ legs, all with Kalshi tickets")
         if logged != p.get("logged") or note != p.get("log_note"):
             p["logged"], p["log_note"] = logged, note
@@ -329,6 +370,8 @@ def pc_build():
     if not board:
         raw = ufc_sim.board()
         return None if raw is None else {"skipped": "no UFC card on the board"}
+    if ufc_sim.card_started(board):
+        return {"skipped": "the card has started: the recipes are frozen"}
     sig = card_sig(board)
     cur, _age = boardshare.get(NAME, None)
     if (cur and cur.get("sig") == sig and cur.get("rev") == REV
@@ -344,9 +387,18 @@ def tick(force=False):
     and the build is under _STALE_S old (one cached-board read and a hash)."""
     import boardshare
     import ufc_combo
+    import ufc_sim
     board = ufc_combo._board()
     if not board:
         return 0                    # no card, or the board is still building
+    # From the first bell the recipes are FROZEN: no rebuild, nothing filed,
+    # `force` included. Every Kalshi price on the card can know a result from
+    # here (a fighter two rounds up trades 93c and would lead "5 Favorites"),
+    # and a slip filed now is graded as if it had been a pre-fight pick
+    # (research/reports/ufc_deep_dive.md C.1). The last pre-fight payload
+    # stays on the tab; the route says it is frozen.
+    if ufc_sim.card_started(board):
+        return 0
     sig = card_sig(board)
     cur, _age = boardshare.get(NAME, None)
     fresh = (cur and cur.get("sig") == sig and cur.get("rev") == REV

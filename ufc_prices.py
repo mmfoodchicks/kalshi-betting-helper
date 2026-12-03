@@ -11,15 +11,32 @@ import kalshi
 import errlog
 
 
+# Generational suffixes are dropped before any comparison: DraftKings lists
+# "Michael Aswell Jr.", ESPN and Kalshi "Michael Aswell", and the exact match
+# failed while the last-name fallback read "jr" (ufc_331_receipt.md section 1).
+_SUFFIX = {"jr", "sr", "ii", "iii", "iv"}
+
+
 def _norm(s):
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode()
-    return " ".join("".join(c for c in s.lower() if c.isalnum() or c == " ").split())
+    toks = "".join(c for c in s.lower() if c.isalnum() or c == " ").split()
+    while len(toks) > 1 and toks[-1] in _SUFFIX:
+        toks.pop()
+    return " ".join(toks)
+
+
+def _last(nm):
+    return nm.split()[-1] if nm else ""
 
 
 def _market_map():
-    """{normalized fighter name: {cents, ticker, close_time}} across all open
+    """{normalized fighter name: {cents, ticker, close_time, name}} across all open
     KXUFCFIGHT markets. Ticker + close_time ride along so the prediction logger
-    can grade the pick when the fight settles."""
+    can grade the pick when the fight settles. Keyed by the FULL name only: the
+    join to a bout is match_bout's, one Kalshi event at a time. (A last-name
+    key over every open card lived here; on 2026-12-05's card it would have
+    handed Gabriel Santos the price of Mairon Santos, another bout, on one
+    spelling difference -- research/reports/ufc_deep_dive.md C.3.)"""
     out, cursor = {}, ""
     for _ in range(6):
         url = f"{kalshi.BASE}/markets?series_ticker=KXUFCFIGHT&status=open&limit=1000"
@@ -27,20 +44,78 @@ def _market_map():
             url += f"&cursor={cursor}"
         try:
             d = kalshi._get_json(url)
-        except Exception:
+        except Exception as e:
+            # the combo path ledgered this same refusal as UFCC-fights while
+            # the board's own read broke out of the loop in silence
+            errlog.note("UFCP-market-map", e)
             break
         for m in d.get("markets", []):
             nm = _norm(m.get("yes_sub_title"))
             cents = kalshi._cents(m.get("yes_ask_dollars"))
             if nm and cents is not None:
-                rec = {"cents": cents, "ticker": m.get("ticker"),
-                       "close_time": kalshi._parse_time(m.get("close_time"))}
-                out[nm] = rec
-                out.setdefault(nm.split()[-1], rec)   # last-name fallback
+                out[nm] = {"cents": cents, "ticker": m.get("ticker"), "name": nm,
+                           "close_time": kalshi._parse_time(m.get("close_time"))}
         cursor = d.get("cursor") or ""
         if not cursor:
             break
     return out
+
+
+def events_of(mmap):
+    """{event key: [(name, rec), (name, rec)]} from a name-keyed market map:
+    the two fighter markets of one Kalshi event (KXUFCFIGHT-26DEC05RILSAN-RIL
+    and -SAN share "26DEC05RILSAN"). A map that still carries last-name keys
+    (ufc_combo.markets keeps them for older callers) is read by ticker, each
+    market once, under its fullest name."""
+    by_tk = {}
+    for key, rec in (mmap or {}).items():
+        tk = (rec or {}).get("ticker")
+        if not tk:
+            continue
+        nm = rec.get("name") or key
+        if tk not in by_tk or len(nm) > len(by_tk[tk][0]):
+            by_tk[tk] = (nm, rec)
+    out = {}
+    for tk, (nm, rec) in by_tk.items():
+        parts = tk.split("-")
+        if len(parts) >= 3:
+            out.setdefault(parts[1], []).append((nm, rec))
+    return out
+
+
+def match_bout(name_a, name_b, events):
+    """(rec_a, rec_b, how) for one bout: the Kalshi EVENT whose two fighter
+    markets are these two fighters. `how` is "exact" (both full names), "last"
+    (at least one side matched by last name, inside that one event) or None.
+
+    Both sides must match the same event, so the two prices de-vigged together
+    are always one fight's. A last name is only ever compared inside an event,
+    never across the open cards; an event whose two markets share a last name
+    is matched by full name or not at all; and a bout that two events fit by
+    last name is ambiguous and stays unpriced -- no price beats a wrong one,
+    because the record is keyed on the ticker."""
+    na, nb = _norm(name_a), _norm(name_b)
+    if not na or not nb:
+        return None, None, None
+    exact, loose = [], []
+    for ek, sides in (events or {}).items():
+        if len(sides) != 2:
+            continue
+        hits = []
+        for (x, rx), (y, ry) in ((sides[0], sides[1]), (sides[1], sides[0])):
+            ea, eb = na == x, nb == y
+            if (ea or _last(na) == _last(x)) and (eb or _last(nb) == _last(y)):
+                hits.append((ea and eb, rx, ry))
+        full = [h for h in hits if h[0]]
+        if full:
+            exact.append((full[0][1], full[0][2]))
+        elif len(hits) == 1:
+            loose.append((hits[0][1], hits[0][2]))
+    if len(exact) == 1:
+        return exact[0][0], exact[0][1], "exact"
+    if not exact and len(loose) == 1:
+        return loose[0][0], loose[0][1], "last"
+    return None, None, None
 
 
 def _model_weight_cap():
@@ -100,12 +175,24 @@ def attach(board):
     need the most evidence, so they're surfaced rather than buried."""
     if not board or not board.get("bouts"):
         return board
-    mkt = _market_map()
+    import ufc_sim
+    events = events_of(_market_map())
+    cap = _model_weight_cap()
+    # The weight the page prints: what was actually served, not a figure typed
+    # into the page (it said "~16%" while the board blended at 0.10).
+    board["model_weight"] = round(cap, 3)
     priced = False
     for bt in board["bouts"]:
         fa, fb = bt["a"], bt["b"]
-        ra = mkt.get(_norm(fa["name"])) or mkt.get(_norm(fa["name"]).split()[-1])
-        rb = mkt.get(_norm(fb["name"])) or mkt.get(_norm(fb["name"]).split()[-1])
+        # A bout that has started has no pre-fight price. Kalshi trades through
+        # the fight, so its ask now knows rounds of it; blending that into a
+        # "fair win" and printing an "edge" against it filed in-fight numbers as
+        # pre-fight ones (research/reports/ufc_deep_dive.md C.1). The bout keeps
+        # the model's own figure and says it has started.
+        live = ufc_sim.started(bt)
+        bt["started"] = live
+        ra, rb, how = (None, None, None) if live else match_bout(fa["name"], fb["name"], events)
+        bt["kalshi_match"] = how
         ca = ra["cents"] if ra else None
         cb = rb["cents"] if rb else None
         # de-vig market win % per fighter (the two asks sum to >100 — the vig)
@@ -115,7 +202,7 @@ def attach(board):
             mkt_b = 100.0 * cb / (ca + cb)
         conf = min(fa.get("fights", 0), fb.get("fights", 0))
         w = conf / (conf + 4.0)                     # 0 fights -> all market, lots -> all model
-        w = min(w, _model_weight_cap())             # ...but only as far as we've earned
+        w = min(w, cap)                             # ...but only as far as we've earned
         # Does our read disagree with the book on WHO WINS? Those picks are the
         # ones actually at risk, so mark them explicitly.
         fade_a = fade_b = False
@@ -126,6 +213,11 @@ def attach(board):
                 fade_a, fade_b = model_a_fav, not model_a_fav
         for f, c, mk, rec, fade in ((fa, ca, mkt_a, ra, fade_a), (fb, cb, mkt_b, rb, fade_b)):
             f["kalshi_cents"] = c
+            f["started"] = live
+            if not rec:                 # an earlier attach's ticket must not outlive its price
+                f.pop("ticker", None)
+                f.pop("close_time", None)
+                f.pop("fair_win_raw", None)
             # the de-vigged market beside the fair figure: predlog's UFC rows read it
             # (`mkt_win`), and without it 411 graded fights could never be judged
             # against Kalshi (research/reports/accuracy_gaps.md C2)

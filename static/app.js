@@ -857,7 +857,11 @@ function _presetSectionHtml(p, rec, builtTs, firstStart, quoting) {
   let bodyHtml;
   const it = p.item;
   if (!it) {
-    bodyHtml = `<div class="small" style="margin-top:6px">Nothing qualifies today - that's the recipe being honest, not broken. (Thin slate, no priced legs above the bar, or lineups not in yet.)</div>`;
+    // `wait` (UFC today): the recipe is early, not empty -- its legs sit on
+    // books Kalshi has listed but nobody has priced yet.
+    bodyHtml = p.wait
+      ? `<div class="small" style="margin-top:6px">⏳ ${escapeHtml(p.wait)}</div>`
+      : `<div class="small" style="margin-top:6px">Nothing qualifies today - that's the recipe being honest, not broken. (Thin slate, no priced legs above the bar, or lineups not in yet.)</div>`;
   } else {
     const legs = (it.groups || []).map((grp) => (grp.legs || []).map((l) => `
       <li><span class="legtag">${l.type}</span> <span class="legtag" style="${l.side === "no" ? "color:var(--no);border-color:var(--no)" : "color:var(--yes);border-color:var(--yes)"}">${(l.side || "yes").toUpperCase()}</span>
@@ -4909,6 +4913,13 @@ function _ratingChip(f) {
   else if (f.thin) flag = ` <span class="ufc-debut" title="Few UFC fights - rating shrunk hard toward league average, treat with caution${f.career_record ? "; pro record " + f.career_record : ""}">⚠️ thin${f.career_record ? " · pro " + f.career_record : ""}</span>`;
   return ` <span class="ufc-rating" style="border-color:${rc};color:${rc}" title="${tip}">⚡${f.rating}</span>${flag}`;
 }
+// The model's share of the fair win as the board SERVED it (ufc_prices.attach
+// stamps `model_weight` from model_trust), never a figure typed into the page:
+// this text named a fixed share for months while the board blended at another.
+function _ufcWeightTxt() {
+  const w = _ufcData && _ufcData.model_weight;
+  return w != null ? `${Math.round(w * 100)}%` : "a small share";
+}
 function _fighterRow(f) {
   const px = f.kalshi_cents != null ? `${f.kalshi_cents}¢` : "-";
   // The BIG number is the one the evidence backs. The raw fight-history model
@@ -4919,8 +4930,12 @@ function _fighterRow(f) {
   // way round, which is exactly how "the fighters we pick keep losing": the
   // least trustworthy number on the row was the loudest.
   const headline = f.fair_win != null ? f.fair_win : f.win_pct;
-  const fair = f.fair_win != null && f.fair_win !== f.win_pct
-    ? ` <span class="small" style="color:var(--muted)" title="our raw fight-history model alone. Backtested against closing lines it underperforms them, so the blend gives it only the small share it has earned (~16%) - treat a big gap between this and the headline as a warning about the model, not a secret edge.">model ${f.win_pct}%</span>` : "";
+  // No Kalshi price behind the big number (the bout has started, Kalshi did
+  // not answer, or it lists no market): it is the raw model, and it says so.
+  const unpriced = f.kalshi_cents == null
+    ? ` <span class="small" style="color:var(--muted)" title="No pre-fight Kalshi price for this fighter, so this is our fight-history model alone - the number that loses to the closing line.">model only</span>` : "";
+  const fair = unpriced ? unpriced : f.fair_win != null && f.fair_win !== f.win_pct
+    ? ` <span class="small" style="color:var(--muted)" title="our raw fight-history model alone. Backtested against closing lines it underperforms them, so the blend gives it only the small share it has earned (${_ufcWeightTxt()} at most on this card) - treat a big gap between this and the headline as a warning about the model, not a secret edge.">model ${f.win_pct}%</span>` : "";
   const recTxt = f.fights > 0
     ? `${f.record} · ${f.fights}f`
     : (f.career_record ? `pro ${f.career_record}` : `${f.record} · ${f.fights}f`);
@@ -4929,7 +4944,7 @@ function _fighterRow(f) {
   const fade = f.fades_market
     ? ` <span class="ufc-debut" title="Our model favours this fighter but the market has him as the underdog. Disagreeing with a liquid market is where model error shows up first - treat as a flag, not an edge, until the model has graded results behind it.">⚠️ fades the book</span>` : "";
   return `<div class="ufc-fighter">
-      <div class="ufc-fname"><b>${f.name}</b>${_ratingChip(f)}${fade} <span class="small" style="color:var(--muted)">${recTxt}</span></div>
+      <div class="ufc-fname"><b>${escapeHtml(f.name || "")}</b>${_ratingChip(f)}${fade} <span class="small" style="color:var(--muted)">${recTxt}</span></div>
       <div class="ufc-fnums"><span class="ufc-win">${headline}%${fair}</span>
         <span class="fr-num">${px}</span><span class="fr-num">${_ufcEdge(f.edge)}</span>
         <span class="fr-num" title="DraftKings projection / ceiling">DK ${f.proj}<span style="color:var(--muted)">/${f.ceil}</span></span></div>
@@ -4937,14 +4952,21 @@ function _fighterRow(f) {
 }
 function renderUFC() {
   const d = _ufcData; if (!d) return;
-  $("ufcSummary").innerHTML = `<b>${d.event || "Upcoming card"}</b>${d.date ? " · " + d.date : ""} · ${d.bouts.length} bouts · the BIG % is the <b>fair win</b> - our model blended with the market by the share the model has <b>earned on graded results</b> (backtested vs closing lines it keeps ~16%; the raw model number sits small beside it). <span class="ufc-rating" style="border-color:var(--muted);color:var(--muted)">⚡</span> = 0-100 power rating (league avg 50; hover for the breakdown). ⚠️ flags no/thin history. Edge = fair win% − Kalshi ask; in MMA these are small on purpose - the closing line is very hard to beat.`;
+  // The card's first bell in MOUNTAIN time off ESPN's stamp; `d.date` is the UTC
+  // day (a Saturday-evening card reads Sunday) and is only the fallback for a
+  // board built before the start rode along.
+  const when = d.start ? mtWhen(d.start) : (d.date || "");
+  $("ufcSummary").innerHTML = `<b>${escapeHtml(d.event || "Upcoming card")}</b>${when ? " · " + when : ""} · ${d.bouts.length} bouts · the BIG % is the <b>fair win</b> - our model blended with the market by the share the model has <b>earned on graded results</b> (this card: ${_ufcWeightTxt()} at most; the raw model number sits small beside it). <span class="ufc-rating" style="border-color:var(--muted);color:var(--muted)">⚡</span> = 0-100 power rating (league avg 50; hover for the breakdown). ⚠️ flags no/thin history. Edge = fair win% − Kalshi ask; in MMA these are small on purpose - the closing line is very hard to beat. A bout that has <b>started</b> shows no Kalshi price and no edge: its price is an in-fight price.`;
   appendCalNote("ufcSummary", "ufc", "UFC");
   const bouts = d.bouts.map((bt) => {
     const m = bt.method || {};
     const methodBar = `<div class="ufc-method">
         <span title="KO/TKO">KO ${m.ko ?? 0}%</span><span title="Submission">SUB ${m.sub ?? 0}%</span><span title="Decision">DEC ${m.dec ?? 0}%</span></div>`;
+    const t = bt.start ? fmtStartTime(bt.start) : "";
+    const live = bt.started
+      ? ` · <span class="ufc-debut" title="This bout's part of the card has begun. Kalshi trades through the fight, so any price now is an in-fight price: none is shown, no edge is printed, and no combo or recipe can take a leg from it.">🔴 started - no pre-fight price</span>` : "";
     return `<div class="ufc-bout">
-        <div class="ufc-bweight">${bt.weight || ""} · ${bt.rounds || 3} rounds</div>
+        <div class="ufc-bweight">${escapeHtml(bt.weight || "")} · ${bt.rounds || 3} rounds${t ? " · " + t : ""}${live}</div>
         ${_fighterRow(bt.a)}${_fighterRow(bt.b)}
         ${methodBar}
       </div>`;
@@ -5179,6 +5201,8 @@ function _renderUfcComboResult(d, out) {
   if (!d.parlay) {
     out.innerHTML = (d.hint === "no_card")
       ? `<div class="empty">No card on the board yet - the simulator is still rating the fighters. Try again in a minute.</div>`
+      : (d.hint === "card_started")
+      ? `<div class="empty">Every bout on this card has <b>started</b>. A price taken now is an in-fight price, so the maker offers no leg from it.</div>`
       : (d.hint === "single_bout_no_stack")
       ? `<div class="empty">Only <b>${d.n_bouts_available || 1}</b> bout fits your selection, and <b>same-fight stacks are off</b> - one leg per bout can't make a multi-leg slip. Tick <b>allow same-fight stacks</b>, or pick more fights.</div>`
       : (d.hint === "max_bet_unreachable")
@@ -5264,7 +5288,7 @@ async function renderUfcPresetBox() {
   if (!sections.length) { box.innerHTML = `<div class="small">No such recipe.</div>`; return; }
   box.innerHTML = `<div class="combomaker">
     ${sections.join(`<hr style="border:none;border-top:1px solid var(--line,#333);margin:10px 0">`)}
-    <div class="small" style="margin-top:6px;color:var(--muted)">Rebuilds every half hour as Kalshi's prices move, and whenever the card changes · built ${d.age_s != null ? Math.round(d.age_s / 60) + "m ago" : ""} for ${escapeHtml(d.event || "the card")}${d.date ? ` (${d.date})` : ""}</div>
+    <div class="small" style="margin-top:6px;color:var(--muted)">${d.card_started ? "🔴 The card has started: the recipes are <b>frozen</b> at their last pre-fight build - nothing is rebuilt or filed off an in-fight price" : "Rebuilds every half hour as Kalshi's prices move, and whenever the card changes, until the first bout starts"} · built ${d.age_s != null ? Math.round(d.age_s / 60) + "m ago" : ""} for ${escapeHtml(d.event || "the card")}${d.start ? ` (${mtWhen(d.start)})` : d.date ? ` (${d.date})` : ""}</div>
   </div>`;
 }
 async function loadUfcWall() {

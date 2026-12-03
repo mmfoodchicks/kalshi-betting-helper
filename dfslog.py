@@ -47,7 +47,11 @@ _NASCAR_LIST = "https://cf.nascar.com/cacher/{year}/{series}/race_list_basic.jso
 _SLEEPER_STATS = "https://api.sleeper.com/stats/nfl/{season}/{week}?season_type=regular"
 
 GRADED_SPORTS = ("f1", "nascar", "mlb", "nfl")
-NOT_GRADED = {"ufc": "DraftKings scores MMA on significant strikes and control time; no feed we read carries them",
+# UFC: the old text said no feed we read carries strikes and control time. ESPN's
+# per-bout box score does (SSL, TDL, KD, TIC, RV on all 1,686 bouts of 2024-26
+# read in research/reports/ufc_deep_dive.md); what is missing is the grader.
+NOT_GRADED = {"ufc": "not graded yet: ESPN's box score carries the strikes, takedowns, knockdowns and control time "
+                     "DraftKings scores, but no UFC grader reads it yet",
               "lol": "DraftKings scores LoL on per-map kills, assists, CS and objectives; the match feed is not wired yet"}
 OBJECTIVES = ("projection", "ceiling", "leverage", "confidence", "median")
 

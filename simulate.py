@@ -394,10 +394,23 @@ def apply_grid(players, sport, date=None, grid_text=None):
             "grid_conditioned": bool(cond_meta.get("grid_conditioned"))}
 
 
+# Generational suffixes are not part of a name for matching: DraftKings lists
+# "Michael Aswell Jr." where ESPN's card says "Michael Aswell", so the exact
+# match failed and the last-name fallback read "jr" -- he was projected off the
+# CSV with no simulated array (research/reports/ufc_331_receipt.md section 1).
+# Every key and every lookup in this module goes through this one function, so
+# both sides of each comparison lose the suffix together (NASCAR's "Dale
+# Earnhardt Jr." now falls back on "earnhardt", not "jr").
+_NAME_SUFFIX = {"jr", "sr", "ii", "iii", "iv"}
+
+
 def _norm_name(s):
     import unicodedata
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode()
-    return "".join(c for c in s.lower() if c.isalnum() or c == " ").strip()
+    toks = "".join(c for c in s.lower() if c.isalnum() or c == " ").split()
+    while len(toks) > 1 and toks[-1] in _NAME_SUFFIX:
+        toks.pop()
+    return " ".join(toks)
 
 
 def _sim_raw_profile(sport, wait=False):
@@ -1065,16 +1078,23 @@ def apply_ufc(players):
                 blended += 1
     except Exception as _e:
         errlog.note("SIM-apply_ufc", _e)
-    idx = {}
+    # Full name first; a last name only when ONE fighter on the card carries it.
+    # 2026-12-05's card held Mairon Santos and Gabriel Santos in different
+    # bouts: with a first-come last-name key, one DraftKings spelling
+    # difference gave a fighter the other man's projection and samples.
+    idx, by_last = {}, {}
     for bt in board.get("bouts", []):
         for side in ("a", "b"):
             f = bt[side]
             nm = _norm_name(f["name"])
             idx[nm] = f
-            idx.setdefault(nm.split()[-1], f)
+            if nm:
+                by_last.setdefault(nm.split()[-1], []).append(f)
+    by_last = {k: v[0] for k, v in by_last.items() if len(v) == 1}
     matched = 0
     for p in players:
-        f = idx.get(_norm_name(p["name"])) or idx.get(_norm_name(p["name"]).split()[-1])
+        pn = _norm_name(p["name"])
+        f = idx.get(pn) or (by_last.get(pn.split()[-1]) if pn else None)
         if f:
             p["base_proj"] = p["proj"]
             # The Kalshi-blended board when the fight is priced, the raw sim

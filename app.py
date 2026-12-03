@@ -5402,6 +5402,13 @@ def api_ufc_parlay():
                 return
             try:
                 import sliplog
+                # a slip is filed only while every bout on it is still ahead:
+                # mark_live stamps a started bout's legs `live`, and sliplog
+                # refuses a slip that holds one (bout_cands already offers
+                # none, so this is the gate for a build that straddled a bell)
+                if ufc_combo.mark_live(item):
+                    item["not_logged"] = "a bout on this slip has already started"
+                    return
                 sliplog.log_from_item(item, sport="ufc")
             except Exception as _e:
                 errlog.note("UFC-SLIP-log", _e)
@@ -5510,8 +5517,13 @@ def api_ufc_presets():
             threading.Thread(target=_bg, daemon=True).start()
         return jsonify({"status": "building", "records": records,
                         "best_wins": best_wins}), 202
+    # frozen from the card's first bell (ufc_presets.tick): what shows is the
+    # last PRE-FIGHT build, and the tab says so instead of "rebuilds every
+    # half hour"
+    fs = payload.get("first_start")
     return jsonify({**payload, "age_s": round(age), "records": records,
                     "best_wins": best_wins, "quoting": _preset_quoting(payload),
+                    "card_started": bool(fs) and time.time() >= fs,
                     "best": ufc_presets.best_today(payload, records)})
 
 

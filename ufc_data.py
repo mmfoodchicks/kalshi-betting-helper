@@ -15,7 +15,9 @@ two weeks -- a fighter's history only changes when they next compete.
 import concurrent.futures as _cf
 import clock
 import re
+import time
 
+import errlog
 import racing
 
 CORE = "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc"
@@ -32,6 +34,43 @@ _SOS_K = 0.7
 
 def _get(u):
     return racing._get_json(u)
+
+
+# A FAILED read is not an answer. racing._cached stores a None like any value,
+# so one ESPN timeout on a fighter's event log made him a league-average
+# placeholder ("no data") for the full two-week rating TTL in that process, a
+# failed card read was "no card" for six hours, and none of it reached the
+# ledger (research/reports/ufc_deep_dive.md C.7). A build that raised is
+# ledgered under a stable id and held _FAIL_TTL, the hold dk._lobby_cached uses
+# for a refused read; a rating that lost individual bouts to a failed read is
+# served (marked `degraded`) and rebuilt on the same short clock.
+_FAIL_TTL = 60
+
+
+def _cached(key, ttl, build, what):
+    """racing._cached, with failures ledgered (UFCD-<what>) and short-lived.
+    `build` may raise (a failed read) or return (value, n_soft_failures)."""
+    state = {}
+
+    def run():
+        try:
+            out = build()
+        except Exception as e:
+            state["err"] = e
+            return None
+        if isinstance(out, tuple):
+            out, state["soft"] = out
+        return out
+    val = racing._cached(key, ttl, run)
+    if "err" in state or state.get("soft"):
+        path = "/".join(str(k) for k in key[1:]) or None
+        if "err" in state:
+            errlog.note("UFCD-" + what, state["err"], path=path)
+        else:
+            errlog.note("UFCD-" + what + "-partial",
+                        msg=f"{state['soft']} bout read(s) failed; rating built without them", path=path)
+        racing._form_cache[key] = (time.time(), val, _FAIL_TTL)
+    return val
 
 
 def _stat_map(stat_obj):
@@ -81,10 +120,8 @@ def fighter_rating(fid, name=None, as_of=None):
     itself, or anything after it, or a backtest just measures hindsight. Default
     (None) = today, i.e. the normal live rating."""
     def build():
-        try:
-            el = _get(f"{ATH}/{fid}/eventlog?lang=en")
-        except Exception:
-            return None
+        el = _get(f"{ATH}/{fid}/eventlog?lang=en")       # a failure raises: _cached ledgers it
+        soft = [0]
         # ESPN's eventlog is NOT reliably chronological — the newest bout can sit
         # at index 0 with the rest descending, so slicing the tail (the old
         # items[-14:]) silently rated fighters on their OLDEST fights and ignored
@@ -99,6 +136,7 @@ def fighter_rating(fid, name=None, as_of=None):
             try:
                 return _get(ref)
             except Exception:
+                soft[0] += 1
                 return None
         with _cf.ThreadPoolExecutor(max_workers=6) as ex:
             comps = [c for c in ex.map(fetch_comp, items) if c]
@@ -115,11 +153,16 @@ def fighter_rating(fid, name=None, as_of=None):
             if not me or not opp:
                 return None
             fmt = ((comp.get("format") or {}).get("regulation") or {}).get("periods", 3)
+            # A regional bout carries no box score at all: that is "no data",
+            # not a failed read, and it has always been dropped here.
+            if not (me.get("statistics") and opp.get("statistics") and comp.get("status")):
+                return None
             try:
                 ms = _stat_map(_get(me["statistics"]["$ref"]))
                 os_ = _stat_map(_get(opp["statistics"]["$ref"]))
                 stt = _get(comp["status"]["$ref"])
             except Exception:
+                soft[0] += 1
                 return None
             mins = _minutes(stt.get("period"), stt.get("displayClock"), fmt)
             om = re.search(r"/athletes/(\d+)", (opp.get("athlete") or {}).get("$ref") or "")
@@ -133,7 +176,10 @@ def fighter_rating(fid, name=None, as_of=None):
         with _cf.ThreadPoolExecutor(max_workers=6) as ex:
             fights = [f for f in ex.map(detail, done) if f]
         if not fights:
-            return _default(fid, name, 0)
+            d0 = _default(fid, name, 0)
+            if soft[0]:
+                d0["degraded"] = soft[0]
+            return d0, soft[0]
 
         tot_min = sum(f["mins"] for f in fights) or 1.0
         ssl = sum(f["ssl"] for f in fights)
@@ -174,7 +220,7 @@ def fighter_rating(fid, name=None, as_of=None):
         else:
             fr_obs, fr_n = (fin_for / nf), nf
             du_obs, du_n = (1 - fin_against / nf), nf
-        return {
+        out = {
             "id": fid, "name": name, "fights": nf, "record_w": wins, "record_l": nf - wins,
             # Output rates get the strength-of-schedule multiplier; defense and the
             # career-based finish/durability are left on their own (cleaner signal).
@@ -189,10 +235,17 @@ def fighter_rating(fid, name=None, as_of=None):
             "sos": round(sos, 3),
             "career": prof,
         }
+        if soft[0]:
+            out["degraded"] = soft[0]        # bouts lost to a failed read, not to "no box score"
+        return out, soft[0]
     # as_of is part of the key: a point-in-time rating must never be served from
     # (or overwrite) the live one.
-    return racing._cached(("ufc_fighter", fid, as_of or ""), 14 * 86400, build) \
-        or _default(fid, name, 0)
+    got = _cached(("ufc_fighter", fid, as_of or ""), 14 * 86400, build, "rating")
+    if got:
+        return got
+    d = _default(fid, name, 0)
+    d["degraded"] = True                     # the event log itself could not be read
+    return d
 
 
 _K = 4.5   # pseudo-fights of shrinkage toward the prior (a thin sample regresses hard)
@@ -213,10 +266,7 @@ def career_profile(fid):
     the UFC, so a glossy pre-UFC record is a weaker signal than the same line in the
     UFC -- like reading college stats for an NFL rookie. We use it, but shrink it."""
     def build():
-        try:
-            rec = _get(f"{ATH}/{fid}/records?lang=en&region=us")
-        except Exception:
-            return None
+        rec = _get(f"{ATH}/{fid}/records?lang=en&region=us")
         it = next((x for x in (rec.get("items") or [])
                    if x and x.get("type") == "total"), None)
         if not it:
@@ -238,7 +288,7 @@ def career_profile(fid):
             "win_rate": round(w / n, 3),
             "title_fights": int(st.get("titlewins", 0)) + int(st.get("titlelosses", 0)) + int(st.get("titledraws", 0)),
         }
-    return racing._cached(("ufc_career", fid), 14 * 86400, build)
+    return _cached(("ufc_career", fid), 14 * 86400, build, "career")
 
 
 def _default(fid, name, n):
@@ -329,11 +379,21 @@ def card():
             if not all(ids):
                 continue
             rounds = ((comp.get("format") or {}).get("regulation") or {}).get("periods", 3)
+            # The bout's START as ESPN carries it, per competition (the card
+            # segment's start: every prelim shares one, every main-card bout
+            # the next -- so a bout reads "started" at its segment's bell, never
+            # later than its own). The board carries it so nothing built off a
+            # Kalshi price can claim to be pre-fight once the bout is under way
+            # (research/reports/ufc_deep_dive.md C.1).
             bouts.append({"a_id": ids[0], "a_name": names[0], "b_id": ids[1],
                           "b_name": names[1], "weight": (comp.get("type") or {}).get("text"),
-                          "rounds": rounds})
-        return {"event": ev.get("name"), "date": (ev.get("date") or "")[:10], "bouts": bouts}
-    return racing._cached(("ufc_card",), 6 * 3600, build)
+                          "rounds": rounds, "start": comp.get("date") or ev.get("date")})
+        # `date` stays ESPN's UTC day (the slip ledger and the card fingerprint
+        # key on it); `start` is the first bell, for the page to show in
+        # Mountain time -- a Saturday-evening card's UTC day is Sunday.
+        return {"event": ev.get("name"), "date": (ev.get("date") or "")[:10],
+                "start": ev.get("date"), "bouts": bouts}
+    return _cached(("ufc_card",), 6 * 3600, build, "card")
 
 
 def fighter_bio(fid):
@@ -341,11 +401,8 @@ def fighter_bio(fid):
     the most reliable decline signal in MMA (the chin goes first, then output);
     reach shapes the striking exchanges."""
     def build():
-        try:
-            d = _get(f"{ATH}/{fid}?lang=en")
-        except Exception:
-            return None
+        d = _get(f"{ATH}/{fid}?lang=en")
         return {"age": d.get("age"), "reach": d.get("reach"),
                 "height": d.get("height"),
                 "stance": ((d.get("stance") or {}).get("text") or "").lower()}
-    return racing._cached(("ufc_bio", fid), 7 * 86400, build)
+    return _cached(("ufc_bio", fid), 7 * 86400, build, "bio")
