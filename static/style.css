@@ -1029,7 +1029,7 @@ body.tier-locked .owner-only { display: none !important; }
      and say nothing the owner does not know. */
   .topbar .sub, .settingsbar .hint { display: none; }
   .settingsbar { margin-top: 8px; }
-  .foldbtn { font-size: 0.82rem; min-height: 28px; }
+  .foldbtn { font-size: 0.82rem; min-height: 32px; }
 
   .card { padding: 16px 14px; border-radius: 16px; }
   .card h2 { font-size: 1.08rem; }
@@ -1317,7 +1317,7 @@ body.nv-lock { overflow: hidden; }
 .nv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .nv-title { font-weight: 800; font-size: 1.05rem; }
 .nv-tag {
-  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
   color: var(--hold); border: 1px solid var(--hold); border-radius: 6px; padding: 1px 6px; margin-left: 6px;
   vertical-align: middle;
 }
@@ -1385,7 +1385,7 @@ body.nv-lock { overflow: hidden; }
 .nv-play { min-width: 46px; }
 .nv-scrub { flex: 1 1 180px; accent-color: var(--accent); min-height: 34px; }
 .nv-qs { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-.nv-q { padding: 4px 8px; min-height: 30px; font-size: 0.78rem; }
+.nv-q { padding: 4px 8px; min-height: 32px; font-size: 0.78rem; }      /* a thumb's target (the phone pass, 2026-12-03) */
 .nv-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border2); margin-top: 6px; flex-wrap: wrap; }
 .nv-tab {
   background: none; border: none; color: var(--muted); padding: 7px 10px; cursor: pointer; font-size: 0.85rem;
@@ -1408,7 +1408,7 @@ body.nv-lock { overflow: hidden; }
 .nv-boxhdr { font-weight: 800; margin-top: 6px; }
 .nv-pos { color: var(--faint); font-size: 0.72rem; }
 .nv-share {
-  font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--hold);
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--hold);
   border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 5px; padding: 0 5px; margin: 0 4px;
 }
 .nv-small { color: var(--muted); font-size: 0.78rem; margin: 4px 0 6px; }
@@ -1593,7 +1593,7 @@ body.nv-lock { overflow: hidden; }
   background: var(--card2); color: var(--text); cursor: pointer; font-size: 0.8rem; }
 /* one label for every money figure (static/moneylabel.js): a chip a section carries -- a phone has no hover -- and
    a quiet underline on each amount, solid only for the owner's REAL money */
-.money-tag { display: inline-block; white-space: nowrap; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em;
+.money-tag { display: inline-block; white-space: nowrap; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
   padding: 0 5px; border-radius: 4px; border: 1px solid currentColor; line-height: 1.45; vertical-align: 1px; cursor: help; }
 .money-tag-real { color: #e0a656; }
 .money-tag-paper { color: var(--muted); }
@@ -1610,3 +1610,27 @@ body.nv-lock { overflow: hidden; }
 .vb-ok, .vb-faint { color: var(--muted); }
 .vb-card .vb-sec { margin-top: 8px; line-height: 1.45; }
 .vb-form { margin-top: 6px; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* The phone pass (2026-12-03; tests/guards_auto_mobile.py measures every card below at 412 px in Chromium): a tap
+   target is 32 px or more in both directions, the NBA DFS pool table carries the owner's columns in his order
+   (flags as small chips, the status's read time under it), and a fold's summary is a thumb's height. */
+.nd-flag { display: inline-block; white-space: nowrap; padding: 0 4px; margin: 1px 0; border: 1px solid var(--border2);
+  border-radius: 4px; font-size: 0.72rem; color: var(--muted); }
+.nd-pool .nd-table td.nd-l { text-align: left; }
+.nd-flags { white-space: normal; min-width: 110px; }
+.nd-th { min-height: 32px; min-width: 32px; padding: 8px 2px; }
+.nd-name { min-height: 32px; padding: 6px 0; }
+.nd-acts .pk-btn, .nd .pk-btn { min-height: 32px; min-width: 32px; }
+.nd .ptchip { min-height: 32px; padding: 6px 12px; }
+.nd .track-mini { min-height: 32px; }
+:is(#nbaDfs, #nflBrBox, #dfsBudgetBox, #dfsLearnBox, #dfsFields) summary { min-height: 32px; padding: 6px 0;
+  box-sizing: border-box; }
+.fld-tbl th, .fld-tbl td { padding: 3px 0 3px 10px; }
+.fld-tbl th:first-child, .fld-tbl td:first-child { padding-left: 0; }
+/* the sticky name column wraps a long name onto two lines, so a phone shows position, team, salary and the mean
+   beside it rather than one 200 px name (the breakdown row is not narrowed) */
+.nd-pool .nd-table tr:not(.nd-detail) td:first-child { white-space: normal; min-width: 7em; max-width: 10.5em; }
+.nd-pool .nd-name { text-align: left; line-height: 1.2; overflow-wrap: anywhere; }
+/* the viewer's player breakdown sits inside the Players table, which is 560 px wide and scrolls sideways on a phone:
+   held at the panel's left edge and the screen's width, as the NBA breakdown is, its lines and its stat table are
+   read without scrolling (the phone pass) */
+.nv-panel .nv-pbrk { position: sticky; left: 0; max-width: min(calc(100vw - 40px), 640px); }

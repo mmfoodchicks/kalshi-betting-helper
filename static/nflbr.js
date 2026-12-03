@@ -345,17 +345,17 @@ function _brDraw() {
   const on = new Set(st.games || games);
   const gameBox = games.map((g) => `<label class="small" style="margin-right:8px"><input type="checkbox" data-brgame="${brEsc(g)}" ${on.has(g) ? "checked" : ""}/> ${brEsc(g)}</label>`).join("");
   const setup = `<div class="ctl-row small" style="margin:6px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-    <label>pod size <input id="nflBrPod" type="number" min="2" max="12" value="${st.pod}" style="width:48px"/></label>
-    <label>your seat <input id="nflBrSeat" type="number" min="1" max="${st.pod}" value="${st.seat}" style="width:48px"/></label>
+    <label>pod size <input id="nflBrPod" type="number" min="2" max="12" value="${st.pod}" style="width:64px"/></label>
+    <label>your seat <input id="nflBrSeat" type="number" min="1" max="${st.pod}" value="${st.seat}" style="width:64px"/></label>
     <label>rank by <select id="nflBrObj"><option value="p90" ${st.obj === "p90" ? "selected" : ""}>upside (90th pct of your best six)</option><option value="mean" ${st.obj === "mean" ? "selected" : ""}>mean of your best six</option></select></label>
-    <label>week <input id="nflBrWeek" type="number" min="1" max="22" value="${t.week}" style="width:48px"/></label> <button data-br="reload">load</button></div>
+    <label>week <input id="nflBrWeek" type="number" min="1" max="22" value="${t.week}" style="width:64px"/></label> <button data-br="reload">load</button></div>
     <details class="small"><summary>contest games (${on.size} of ${games.length} ticked) -- tick the slate DraftKings lists</summary><div style="margin:4px 0">${gameBox}</div></details>`;
   const onClock = k < total ? brSeat(k, st.pod) : null;
   const status = k >= total ? `<b>Draft complete</b> (${total} picks).`
     : `Pick <b>${k + 1}</b> of ${total} · round ${Math.floor(k / st.pod) + 1} · seat <b>${onClock}</b> on the clock${onClock === st.seat ? " -- <b>your pick</b>" : ""}`;
   const remaining = _brContestPool().filter((p) => !st.picks.some((x) => x.name === p.name));
   const opts = remaining.slice(0, 400).map((p) => `<option value="${brEsc(p.name)} (${brEsc(p.pos)} ${brEsc(p.team || "")})"></option>`).join("");
-  const ul = _br.unlisted != null ? `<div class="small" style="margin:4px 0">"${brEsc(_br.unlisted)}" is not in the table (a player outside it, or a spelling it does not use). Record it anyway as <select id="nflBrUlPos">${BR_POS.map((p) => `<option>${p}</option>`).join("")}</select> team <input id="nflBrUlTeam" style="width:44px" placeholder="KC"/> <button data-br="unlisted">record unlisted</button> -- it scores 0 in every world.</div>` : "";
+  const ul = _br.unlisted != null ? `<div class="small" style="margin:4px 0">"${brEsc(_br.unlisted)}" is not in the table (a player outside it, or a spelling it does not use). Record it anyway as <select id="nflBrUlPos">${BR_POS.map((p) => `<option>${p}</option>`).join("")}</select> team <input id="nflBrUlTeam" style="width:64px" placeholder="KC"/> <button data-br="unlisted">record unlisted</button> -- it scores 0 in every world.</div>` : "";
   const entry = `<div class="small" style="margin:6px 0">${status}</div>
     <div class="small" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><input id="nflBrPick" list="nflBrList" placeholder="type the player just drafted" style="min-width:220px"/><datalist id="nflBrList">${opts}</datalist>
     <button data-br="record">record pick</button> <button data-br="undo">undo</button> <button data-br="reset">clear draft</button></div>

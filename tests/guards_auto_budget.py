@@ -436,8 +436,11 @@ def _run(ck, B, store):
     files = [f for f in files if not f.startswith(("tests/", "static/vendor/")) and os.path.exists(os.path.join(ROOT, f))]
     order_pat = re.compile(r"portfolio/orders|/portfolio/order|KALSHI-ACCESS-(?:SIGNATURE|KEY)|create_order|place_order|"
                            r"submit_?order|batch_?orders|amend_?order", re.I)
-    entry_pat = re.compile(r"lineups/v\d|/entries/v\d|enter_?contest|submit_?lineup|contests/v1/contests/\{?[\w]*\}?/enter|"
-                           r"api\.draftkings\.com/(?:lineups|entries|contests/v1/entry)|draftkings\.com/[\w/]*upload", re.I)
+    # DraftKings' public RULES read (lineups/v1/gametypes/<id>/rules, nba_dfs) is a GET of the contest's rules, not
+    # an entry: every other lineups/ or entries/ path is
+    entry_pat = re.compile(r"lineups/v\d+/(?!gametypes/)|/entries/v\d|enter_?contest|submit_?lineup|"
+                           r"contests/v1/contests/\{?[\w]*\}?/enter|api\.draftkings\.com/(?:lineups/(?!v\d+/gametypes/)|"
+                           r"entries|contests/v1/entry)|draftkings\.com/[\w/]*upload", re.I)
     bad10 = []
     post_py = []
     for f in files:
