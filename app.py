@@ -4573,7 +4573,9 @@ def api_nba_dfs_slate():
     except nba_dfs.SlateError as e:
         return jsonify({"error": str(e)}), 400
     pj = _nba_dfs_proj(slate)
-    try:                                       # the night's recalculation projects every file the owner loads
+    # the night's recalculation projects every file the owner loads; on every request, but cheap: a lock and a small
+    # JSON read, a write only when the pool grew (nba_dfs_live.register_pool)
+    try:
         import nba_dfs_live
         nba_dfs_live.register_pool(nba_dfs.slate_date(slate), slate["players"])
     except Exception as e:

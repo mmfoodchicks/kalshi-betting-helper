@@ -783,7 +783,12 @@ def status_record(player, proj_joined=None):
     dk = "active" if word in _HEALTHY else _DK_LEVEL.get(word, "unknown")
     lv = AV.level_of(rec)
     if rec.get("owner") and lv == "active":
-        # the owner's OWNER-CONFIRMED "starting" (nba_dfs_live.merge_status) is newer than the file he downloaded
+        # the owner's OWNER-CONFIRMED "starting" (nba_dfs_live.merge_status) is newer than the file he downloaded: it
+        # may lift DraftKings' doubtful or questionable, NEVER its OUT (an OUT is never overridden; review of 83481c2)
+        if dk == "out":
+            rec.update(level="out", value="out", owner_conflict=True, owner_pending="starting",
+                       source=f"{rec.get('source')}; DraftKings' file lists {word} -- an OUT is never overridden")
+            return rec
         if dk != "active":
             rec["source"] = f"{rec.get('source')}; DraftKings' file (older) lists {word}"
         return rec
@@ -796,8 +801,12 @@ def status_record(player, proj_joined=None):
 
 def _stale_of(now):
     """Each player's stale limit: an hour, or 10 minutes from 30 minutes before his game's tip
-    (nba_availability.stale_limit; the league's starters are submitted then, research/reports/nba_lineup_sources.md)."""
-    return lambda p: AV.stale_limit(p.get("start_ts"), now)
+    (nba_availability.stale_limit; the league's starters are submitted then, research/reports/nba_lineup_sources.md)
+    -- the 10 minutes only where the injury watch is READING his game (its record carries `watched`,
+    nba_dfs_live.watching): nothing else refreshes a read that often, so with the watch off or refused every player
+    near the tip would wait for a one-by-one confirmation (the review of 83481c2, S1)."""
+    return lambda p: (AV.stale_limit(p.get("start_ts"), now) if (p.get("status") or {}).get("watched")
+                      else AV.STATUS_STALE_S)
 
 
 def confirmed_ids(slate, idents):

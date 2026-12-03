@@ -224,9 +224,12 @@ def merge_status(rec, ov, now=None):
     record or None) and the owner's override `ov` (None, or his entry from active_overrides):
 
       owner "out"       OUT, whatever any read says (the owner saw him ruled out)
-      owner "starting"  active -- the owner's confirmation that he plays -- unless a read NEWER than it lists him
-                        OUT (that later, stricter word wins and the record says so); in force until the tip, so it
-                        is stamped as read now (an owner's confirmation is not an automatic read that ages)
+      owner "starting"  active -- the owner's confirmation that he plays -- unless a read lists him OUT, of ANY age:
+                        an OUT is never lifted by an override (nba_availability: out is "blocked -- never, no
+                        override"; a mis-tap or a stale belief would otherwise put a ruled-out man into exported
+                        lineups -- the review of 83481c2, 2026-12-03). The record keeps the OUT and says the owner's
+                        word waits for a read that no longer lists him. Otherwise in force until the tip, stamped as
+                        read now (an owner's confirmation is not an automatic read that ages)
       no status word    the read, untouched"""
     now = time.time() if now is None else now
     st = (ov or {}).get("status") or None
@@ -238,9 +241,11 @@ def merge_status(rec, ov, now=None):
                 "source": f"{OWNER} out (you, typed {typed}; until the tip)"}
     lv = str((rec or {}).get("level") or (rec or {}).get("value") or "").lower()
     rts = (rec or {}).get("read_ts")
-    if lv == "out" and isinstance(rts, (int, float)) and rts > st["ts"]:
-        return dict(rec, source=f"{rec.get('source') or 'ESPN'} -- read AFTER your {OWNER} starting ({typed}); "
-                                "the later OUT stands", owner_conflict=True)
+    if lv == "out":
+        when = mt_clock(rts) if isinstance(rts, (int, float)) else "time not recorded"
+        return dict(rec, source=f"{rec.get('source') or 'ESPN'} lists him OUT (read {when}); your {OWNER} starting "
+                                f"({typed}) takes effect when a read no longer does -- an OUT is never overridden",
+                    owner_conflict=True, owner_pending="starting")
     return {"value": "active", "level": "active", "espn": (rec or {}).get("espn"), "read_ts": now, "owner": True,
             "source": f"{OWNER} starting (you, typed {typed}; until the tip)",
             "replaced": {k: (rec or {}).get(k) for k in ("level", "source", "read_ts")} if rec else None}
@@ -361,6 +366,9 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
     now = time.time() if now is None else now
     gl = games(now) if callable(games) else (games if games is not None else _schedule(now))
     if read is None:
+        # +13.8 MB resident in the background owner's worker, once (measured 2026-12-03: 12.0 -> 25.8 MB on import);
+        # one worker, never a request path -- pick6_nba copies its two functions instead because IT runs in every
+        # web worker
         import nba_matchup as NM
         read = NM.fetch_statuses_read
     live = _load(LIVE_FILE)
@@ -656,6 +664,17 @@ def _game_entry(live, team, tip):
     return None
 
 
+def watching(entry, tip_ts):
+    """True when the watch is READING this game: its last read succeeded and fell inside this game's window. Only then
+    does the 10-minute near-tip stale rule apply to the game's players (nba_dfs._stale_of): with the watch off
+    (VIGIL_NBA_LIVE=off) or ESPN refusing it, nothing refreshes a read that often, and a two-game slate at T-20 would
+    answer "no player can be used" until the owner confirmed some forty men one by one (the review of 83481c2, S1);
+    those games keep the hour, and the card says the watch is not reading them."""
+    if not entry or entry.get("ok") is False or not isinstance(entry.get("read_ts"), (int, float)):
+        return False
+    return not isinstance(tip_ts, (int, float)) or entry["read_ts"] >= tip_ts - WINDOW_S
+
+
 def overlay(slate, joined, now=None, live=None, overrides=None, caps_applied=False):
     """The card's projections with the watch laid on: a copy of `joined` (nba_dfs.join_projections' shape) whose
     status records are the newest of the projection's own and the watch's latest read of each game (a read that
@@ -677,6 +696,8 @@ def overlay(slate, joined, now=None, live=None, overrides=None, caps_applied=Fal
             if st is not statuses.get(pid):
                 statuses[pid] = st
                 refreshed += 1
+            if watching(e, p.get("start_ts")) and isinstance(statuses.get(pid), dict):
+                statuses[pid] = dict(statuses[pid], watched=True)
         ov = ovs.get(key_of(p["name"], p["team"]))
         if ov:
             if ov.get("status"):
@@ -714,7 +735,10 @@ def view(slate, now=None, since=None, live=None, overrides=None):
                       "in_window": bool(tip and tip - WINDOW_S <= now < tip), "tipped": bool(tip and now >= tip),
                       "read_ts": (e or {}).get("read_ts"), "ok": (e or {}).get("ok"),
                       "age_s": round(now - e["read_ts"]) if e and e.get("read_ts") else None,
-                      "listed": len((e or {}).get("listed") or {}), "every_s": READ_EVERY_S})
+                      "listed": len((e or {}).get("listed") or {}), "every_s": READ_EVERY_S,
+                      "watching": watching(e, tip),
+                      "near_tip_rule": ("10-minute reads (the watch is reading this game)" if watching(e, tip) else
+                                        "the hour rule: the injury watch is not reading this game")})
     ch = [c for c in live.get("changes") or [] if (c.get("key") in keys or (c.get("team") in teams and
                                                                               c.get("kind") == "status"))
           and (since is None or (c.get("ts") or 0) > since)]

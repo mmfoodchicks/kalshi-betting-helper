@@ -24,6 +24,8 @@ Section NL.
        gate and says "busy" rather than wait for it
   NL7  the card: the override buttons, the OWNER-CONFIRMED chip, the changes since the last build with a one-tap
        Rebuild, a 60-second poll that reads the watch and never builds; every server string escaped
+  NL9  an OUT is never overridden: an owner's 'starting' never lifts ESPN's OUT (any age, reads failing or
+       not) or DraftKings' own; it lifts Day-To-Day and DraftKings' Q
   NL8  the owner's 2026-12-01 example (UTAH @ GS, ESPN event 401910075; trimmed box committed): Podziemski and Melton
        questionable at T-90 (SYNTHETIC reads -- ESPN keeps only the current listing), cleared at T-30: the log says
        so with the read time, the gate held both before and lets both in after, Brandon Williams ($4,100) was never
@@ -255,10 +257,11 @@ def _stale_checks(ck, L):
     tip1 = slate["players"][0]["start_ts"]
     ids = [p["id"] for p in slate["players"]]
 
-    def joined(read_ts):
+    def joined(read_ts, watched=True):
+        # `watched`: the injury watch is reading these games (nba_dfs_live.watching) -- only then the 10 minutes
         return {"available": False, "players": {}, "statuses": {
-            p["pid"]: {"value": "active", "level": "active", "source": "ESPN injury report (not listed)",
-                       "read_ts": read_ts} for p in slate["players"]}}
+            p["pid"]: dict({"value": "active", "level": "active", "source": "ESPN injury report (not listed)",
+                            "read_ts": read_ts}, **({"watched": True} if watched else {})) for p in slate["players"]}}
     # 20 minutes before the 7 PM tip, a read 11 minutes old: stale for the 7 PM game, fine for the 9 PM game
     now = tip1 - 1200
     g = N.gate_pool(slate, joined(now - 660), now=now)
@@ -273,8 +276,29 @@ def _stale_checks(ck, L):
     # a watch read that changed nothing refreshes the read time the gate ages
     live = {"games": {"g1": {"home": "AAA", "away": "BBB", "tip_ts": tip1, "listed": {}, "read_ts": now - 60,
                              "ok": True}}}
-    j2 = L.overlay(slate, joined(now - 660), now=now, live=live, overrides={})
+    j2 = L.overlay(slate, joined(now - 660, watched=False), now=now, live=live, overrides={})
     g2 = N.gate_pool(slate, j2, now=now)
+    # S1 (the review of 83481c2): with the watch NOT reading a game -- switched off, or its reads refused -- nothing
+    # refreshes a read every few minutes, so the game keeps the hour (and the card says so) instead of holding every
+    # player for a one-by-one confirmation
+    g_off = N.gate_pool(slate, joined(now - 660, watched=False), now=now)
+    dead = {"games": {"g1": {"home": "AAA", "away": "BBB", "tip_ts": tip1, "listed": {}, "read_ts": now - 60,
+                             "ok": False}}}
+    j_dead = L.overlay(slate, joined(now - 660, watched=False), now=now, live=dead, overrides={})
+    g_dead = N.gate_pool(slate, j_dead, now=now)
+    g_stale_hr = N.gate_pool(slate, joined(now - 3700, watched=False), now=now)
+    v_off = L.view(slate, now=now, live=dead, overrides={})
+    v_on = L.view(slate, now=now, live=live, overrides={})
+    ck("NL4b the 10 minutes apply only to a game the injury watch is READING: unwatched (the watch off) or with its "
+       "last read failed, an 11-minute-old read 20 minutes before the tip passes on the hour rule, an hour-old one is "
+       "still held; the card names the rule per game ('the injury watch is not reading this game')",
+       all(x["decision"] == "ok" for x in g_off.values()) and all(x["decision"] == "ok" for x in g_dead.values())
+       and all(x["decision"] == "confirm" for x in g_stale_hr.values())
+       and not any(L.watching(e, tip1) for e in dead["games"].values())
+       and L.watching(live["games"]["g1"], tip1)
+       and "not reading" in v_off["games"][0]["near_tip_rule"] and v_on["games"][0]["watching"] is True,
+       str(([x["decision"] for x in g_off.values()][:3], [x["decision"] for x in g_dead.values()][:3],
+            v_off["games"][0].get("near_tip_rule"))))
     ck("NL4 the stale limit near the tip (nba_availability.stale_limit): from 30 minutes before a game's tip a read "
        "older than 10 minutes is stale -- 20 minutes out, an 11-minute-old read holds the 7 PM game's players for a "
        "confirmation (the pool and validate alike) while the 9 PM game's pass; a 9-minute-old read passes; 40 minutes "
@@ -488,6 +512,57 @@ def _regression_checks(ck, L):
        str((d90, d30, sorted(ch)))[:500])
 
 
+# ---- NL9: an OUT is never overridden (the review of 83481c2, B1) -----------------------------------------------------
+def _out_never_checks(ck, L):
+    import nba_dfs as N
+    base = _gen()
+
+    def slate_with(dk_word):
+        return N.parse_csv(base.replace("Alpha One,50001,PG/G/UTIL,7000,BBB@AAA 05/18/2099 07:00PM ET,AAA,20.0,",
+                                        f"Alpha One,50001,PG/G/UTIL,7000,BBB@AAA 05/18/2099 07:00PM ET,AAA,20.0,{dk_word}"))
+    results = {}
+    with _Tmp():
+        for dk_word in ("", "Q", "O"):
+            slate = slate_with(dk_word)
+            P = {p["name"]: p for p in slate["players"]}
+            a1 = P["Alpha One"]
+            tip = a1["start_ts"]
+            now = tip - 2400
+            L.set_override(a1, "starting", now=now)          # typed 40 minutes before the tip
+
+            def joined(rec):
+                st = {p["pid"]: {"value": "active", "level": "active", "read_ts": now + 50, "source": "x"}
+                      for p in slate["players"]}
+                st[a1["pid"]] = rec
+                return {"available": False, "players": {}, "statuses": st}
+            out_old = {"value": "out", "level": "out", "espn": "Out", "read_ts": now - 600, "source": "ESPN"}
+            out_new = dict(out_old, read_ts=now + 30)
+            active = {"value": "active", "level": "active", "espn": None, "read_ts": now + 30, "source": "ESPN"}
+            dtd = {"value": "questionable", "level": "questionable", "espn": "Day-To-Day", "read_ts": now + 30,
+                   "source": "ESPN"}
+            # a watch whose last read FAILED keeps the last good listing (OUT) and never lifts it
+            failing = {"games": {"g1": {"home": "AAA", "away": "BBB", "tip_ts": tip, "read_ts": now - 600,
+                                        "ok": False, "listed": {"x": {"name": "Alpha One", "team": "AAA",
+                                                                       "value": "out", "level": "out"}}}}}
+            for label, rec, live in (("espn out older", out_old, {}), ("espn out newer", out_new, {}),
+                                     ("espn out, watch failing", out_old, failing),
+                                     ("espn active", active, {}), ("espn day-to-day", dtd, {})):
+                j = L.overlay(slate, joined(rec), now=now + 60, live=live, overrides=None)
+                g = N.gate_pool(slate, j, now=now + 60)[a1["pid"]]
+                built = N.build(slate, j, {"n": 3}, now=now + 60)
+                in_lu = any(a1["id"] in N.lineup_ids(lu) for lu in built.get("lineups") or [])
+                results[(dk_word or "-", label)] = (g["decision"], in_lu, bool(N.status_record(a1, j).get("owner_conflict")))
+    outs = {k: v for k, v in results.items() if k[0] == "O" or k[1].startswith("espn out")}
+    lifts = {k: v for k, v in results.items() if k not in outs}
+    ck("NL9 an OUT is never overridden: with the owner's OWNER-CONFIRMED 'starting' typed, ESPN's OUT -- read before "
+       "the word or after it, or kept while the watch's reads fail -- and DraftKings' own file 'O' each keep him "
+       "BLOCKED and out of every built lineup, the record saying the word waits (owner_conflict); the word still lets "
+       "in a man ESPN calls active or Day-To-Day and DraftKings' Q",
+       len(results) == 15 and all(v[0] == "blocked" and not v[1] and v[2] for v in outs.values())
+       and all(v[0] == "ok" for v in lifts.values()) and len(outs) == 11 and len(lifts) == 4,
+       str(results))
+
+
 def run(ck):
     import nba_dfs_live as L
     _guarded(ck, "the watch", _watch_checks, ck, L)
@@ -497,6 +572,7 @@ def run(ck):
     _guarded(ck, "placement", _placement_checks, ck, L)
     _guarded(ck, "the card", _card_checks, ck, L)
     _guarded(ck, "the 2026-12-01 example", _regression_checks, ck, L)
+    _guarded(ck, "an OUT is never overridden", _out_never_checks, ck, L)
 
 
 if __name__ == "__main__":
