@@ -3092,7 +3092,8 @@ def api_nfl_br_table():
 
 def _budget_owner_only():
     """The budget is the owner's page alone: a caller on the automation token (the workflows, the PC) is refused,
-    so no workflow can pull the real-money summary and nothing automated can set the owner's limit."""
+    so no workflow can pull the real-money summary and nothing automated can set the owner's limit. Refused on the
+    header's PRESENCE, valid or not (the owner's browser never sends one)."""
     if request.headers.get("X-Sim-Token"):
         return jsonify({"error": "the budget is the owner's page only"}), 403
     return None

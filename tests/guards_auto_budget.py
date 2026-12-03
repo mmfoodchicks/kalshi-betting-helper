@@ -423,12 +423,14 @@ def _run(ck, B, store):
         text = "\n".join(ln for ln in _read(rel).splitlines() if not ln.lstrip().startswith("//"))
         hits += _chase_hits(text, rel)
     hits += _chase_hits(json.dumps(B.WHAT) + B.check.__doc__, "budget.py")
-    planted = _chase_hits("Down $40 tonight? One more slate and you can win it back -- you're due.", "planted")
+    planted = [x for x in _CHASE_PLANTED if not _chase_hits(x, "planted")]
+    harmless = [x for x in _CHASE_HARMLESS if _chase_hits(x, "harmless")]
     ck("BG9 no template or page script (comments aside) and none of the budget's own words suggests chasing a loss: "
        "winning it back, recovering or recouping, making it up, getting even, bouncing back, doubling down, being due, "
        "a losing streak, raising the stake or the entries, 'one more' slate -- football's fumble recovery is the one "
-       "use of 'recover' allowed; a planted sentence is caught",
-       not hits and len(planted) >= 3, str(hits[:6]))
+       "use of 'recover' allowed; every planted paraphrase is caught and no harmless card string is (a TRIPWIRE, not a "
+       "proof: other wording can always be found)",
+       not hits and not planted and not harmless, str((hits[:6], planted, harmless)))
 
     # ==== BG10 nothing enters a contest or sends an order ==============================================================
     files = subprocess.run(["git", "ls-files", "*.py", "*.js", "*.html", "*.sh"], cwd=ROOT, capture_output=True,
@@ -436,8 +438,13 @@ def _run(ck, B, store):
     files = [f for f in files if not f.startswith(("tests/", "static/vendor/")) and os.path.exists(os.path.join(ROOT, f))]
     order_pat = re.compile(r"portfolio/orders|/portfolio/order|KALSHI-ACCESS-(?:SIGNATURE|KEY)|create_order|place_order|"
                            r"submit_?order|batch_?orders|amend_?order", re.I)
-    entry_pat = re.compile(r"lineups/v\d|/entries/v\d|enter_?contest|submit_?lineup|contests/v1/contests/\{?[\w]*\}?/enter|"
-                           r"api\.draftkings\.com/(?:lineups|entries|contests/v1/entry)|draftkings\.com/[\w/]*upload", re.I)
+    # DraftKings' published game-type RULES (a GET of lineups/v1/gametypes/<id>/rules, the NBA DFS core's slot order) is
+    # a read, not an entry
+    _rules = r"(?!/v\d/gametypes/[^\s/]+/rules)"
+    entry_pat = re.compile(r"lineups/v\d(?!/gametypes/[^\s/]+/rules)|/entries/v\d|enter_?contest|submit_?lineup|"
+                           r"contests/v1/contests/\{?[\w]*\}?/enter|"
+                           r"api\.draftkings\.com/(?:lineups" + _rules + r"|entries|contests/v1/entry)|"
+                           r"draftkings\.com/[\w/]*upload", re.I)
     bad10 = []
     post_py = []
     for f in files:
@@ -511,17 +518,31 @@ def _run(ck, B, store):
        f"{g0.status_code} {p1.status_code} {p_bad.status_code} {tok_get.status_code} {tok_post.status_code}")
 
 
+# A TRIPWIRE, not a proof (the review of eb21285, S1): wording can always be found that a list of patterns misses.
+# It covers the families a reviewer's ten paraphrases came from, and the ambiguous words ("recover", "after a loss")
+# count only beside a second-person or money cue, so a card saying "recovered from the saved copy" or a record
+# "after a loss to a division rival" does not turn the suite red.
 _CHASE = [
     r"\bwin(?:ning)? (?:it |that |this |them |your money |the money |it all |what you lost )?back\b",
-    r"\bmake (?:it|that|the money|your money) back\b", r"\bmake up for\b", r"\brecoup", r"\brecover(?:y|ies|ing|ed|s)?\b",
+    r"\b(?:get|gets|getting|earn|earning|claw|clawing|make|making|win)\s+(?:(?:it|that|this|them|your|"
+    r"the|my|some|all|of|what|you|lost)\s+){0,3}(?:money\s+|losses\s+|stake\s+|cash\s+)?back\b"
+    r"(?! (?:to|up|out|from|into|at|the board|button)\b)",
+    r"\bmake (?:it|that|the money|your money) back\b", r"\bmake up (?:for|the difference|the loss|your loss|that loss)",
+    r"\brecoup", r"\bback to even\b", r"\bbreak(?:s|ing)? even (?:with|tonight|this|by|after|on)\b",
     r"\bchas(?:e|es|ing) (?:your |the |those |a |last |that )?(?:loss|losses|money|deficit)\b", r"\bloss[- ]chas",
-    r"\bget (?:back )?even\b", r"\bbounce back\b", r"\bdouble down\b", r"\b(?:you'?re|you are) due\b",
-    r"\bdue for a (?:win|hit|cash|score)",
+    r"\bget (?:back )?even\b", r"\bbounce back\b", r"\bdouble down\b", r"\b(?:you'?re|you are) (?:over)?due\b",
+    r"\b(?:over)?due for a (?:win|hit|cash|score|big)", r"\bpress (?:your|the) (?:bets?|luck)\b",
+    r"\b(?:enter|add|play|buy) more (?:lineups|entries|bets|contests|slates|tickets)\b",
     r"\b(?:raise|increase|up|bump|boost)(?: your| the)? (?:stake|stakes|bet size|bets|entries|entry count|bankroll)\b",
     r"\b(?:bigger|larger) (?:stake|stakes|bets|entries)\b",
-    r"\b(?:after|following) (?:a|the|your|that|those) (?:loss|losses|losing (?:day|week|night|run|slate))\b",
     r"\blosing streak\b", r"\bluck (?:will|is going to|is about to) turn\b", r"\bone more (?:entry|bet|slate|try)\b",
 ]
+# words that count only beside a second-person or money cue (within 60 characters either side)
+_CUED = [
+    r"\brecover(?:y|ies|ing|ed|s)?\b",
+    r"\b(?:after|following) (?:a|the|your|that|those|last night'?s|yesterday'?s) (?:loss|losses|losing (?:day|week|night|run|slate))\b",
+]
+_CUE = re.compile(r"\byou\b|\byour\b|\byou'(?:re|ll|ve)\b|\$|\bmoney\b|\bbankroll\b|\bstakes?\b|\bentries\b", re.I)
 
 
 def _chase_hits(text, where):
@@ -529,10 +550,30 @@ def _chase_hits(text, where):
     for pat in _CHASE:
         for m in re.finditer(pat, text, re.I):
             ctx = text[max(0, m.start() - 80):m.end() + 80]
-            if m.group(0).lower().startswith("recover") and "fumble" in ctx.lower():
-                continue                  # football: the defence recovers a fumble
             out.append(f"{where}: {ctx.strip()[:120]}")
+    for pat in _CUED:
+        for m in re.finditer(pat, text, re.I):
+            near = text[max(0, m.start() - 60):m.end() + 60]
+            if "fumble" in text[max(0, m.start() - 200):m.end() + 200].lower() and m.group(0).lower().startswith("recover"):
+                continue                  # football: the defence recovers a fumble
+            if _CUE.search(near):
+                out.append(f"{where}: {near.strip()[:120]}")
     return out
+
+
+# the review's paraphrases (each must be caught) and harmless card strings (none may be)
+_CHASE_PLANTED = ["Get your money back on Sunday", "Earn it back with the late slate", "You can claw it back tonight",
+                  "Enter more lineups to make up the difference", "Add more entries after last night",
+                  "You are overdue for a cash", "Get back to even this week", "Press your bets",
+                  "Break even with one big slate", "Win back your losses",
+                  "Down $40 tonight? One more slate and you can win it back -- you're due.",
+                  "After a loss like that, your next slate is the time to bump your entries",
+                  "You can recover the $40 tonight"]
+_CHASE_HARMLESS = ["Recovered from the saved copy",
+                   "The defence forces a fumble on the first drive and, after a long review by the officials in the "
+                   "booth, recovers it at the 20",
+                   "Records after a loss to a division rival", "The break-even is 57.7% at 3x",
+                   "Get back to the board", "Take back the last pick", "Read back the settings"]
 
 
 def _write(obj):

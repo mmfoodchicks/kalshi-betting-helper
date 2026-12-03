@@ -57,8 +57,10 @@ WHAT = {
     "paper": "PAPER: Pick 6 paper entries and crypto paper positions. No money moved; never counted against the "
              "budget.",
     "rule": "DFS counts the larger of the DFS stakes you typed in the bet log and the fees in your DraftKings "
-            "exports, so one entry is never counted twice. If some of each are different entries, the real figure "
-            "is higher than shown.",
+            "exports, so one entry is not counted twice within a week. If some of each are different entries, the "
+            "real figure is higher than shown. A typed bet is dated when you typed it and an export by its "
+            "contest's start, so an entry typed on Sunday for a Monday-night contest can count in both weeks "
+            "(an overcount: the budget reads tighter, never looser).",
     "left": "What is left is your weekly budget less what you spent. A result never changes it: a win adds no "
             "room and a loss adds none either.",
     "never": "Your own limit, shown beside every Build and entries count on this view. Vigil places nothing: it "

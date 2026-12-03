@@ -176,8 +176,8 @@ gap between them is claimed (an earlier draft called it "9% steeper" -- the revi
 ## 6. What is calibrated, what is not, and the registered tests each hypothesis needs
 
 Calibrated, as far as 2,041 player-games can say: the pooled 80% interval (78.2%, 1.5 SE low) -- the tails read
-p10 .120 (2.4 SE) and p95 .961 (2.3 SE), both what real scores sitting ~0.3 points low against the simulation would
-give (a level, not a spread; section 2); QB, RB and WR means; QB-receiver, receiver-receiver and the opposing-pair
+p10 .120 (2.4 SE) and p95 .961 (2.3 SE), both consistent in direction with real scores sitting ~0.3 points low against the
+simulation (a level, not a spread; section 2 -- a direction, not a recomputed magnitude); QB, RB and WR means; QB-receiver, receiver-receiver and the opposing-pair
 structure; team points level; conservation of passing and TD totals; ceiling anticipation (nothing in the engine's
 upper tail is shown to be too narrow -- though its top-5% probabilities read high, section 4).
 

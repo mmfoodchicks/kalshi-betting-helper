@@ -77,7 +77,7 @@ dates, so a week across a clock change runs 169 hours (November) or 167 hours (M
   is not counted.
 - **His DraftKings exports**: dfs_learn's private view (deep store `dfs_mine_view`), dated by each contest's start.
   Fees and winnings come from DraftKings' payout table. A contest without a payout table leaves the week's settled
-  net unknown (shown as unknown, never as zero). An undated contest is counted nowhere, and the card says so.
+  net unknown (shown as unknown, never as zero). An undated contest is counted nowhere, and the card says so (its count beside the exports line, since the review of eb21285).
 - **No double count.** The same DFS entry can be in both sources: typed, and later read off its export. DFS spend
   is therefore the LARGER of the typed DFS stakes and the export fees, never their sum. This is exact when either
   source holds every entry. It undercounts when some typed entries and some exported ones are different entries.
@@ -118,7 +118,9 @@ drawn.
 - **New: the pre-commit scan refuses the username.** Where the checkout's `vigil-pc.cfg` names a username,
   `scripts/secret-scan.sh` refuses any staged added line carrying it as a word. It does not print the lines, so
   the name is not repeated in the terminal. BG11 checks this in a scratch repository with a made-up name. The scan's
-  old patterns are unchanged (NF8 pins its pattern line by sha256).
+  old patterns are unchanged (NF8 pins its pattern line by sha256). It runs only where `vigil-pc.cfg` exists -- the
+  owner's PC: commits made in a cloud session never have the file, so this check does not cover them (the review
+  of eb21285, N1), and it reads added lines, not staged file names (N2).
 - **On the owner's PC**, where `vigil-pc.cfg` exists, BG11 also checks that his name is in no tracked file. On CI
   there is no such file, so that check is skipped there.
 
@@ -179,3 +181,9 @@ tests).
 - **Checked by guards and node renders only.** The page layout at phone width was not looked at on a screenshot.
   The new rules are short, wrapping blocks (`.vb-spot`, `.vb-form` flex-wrap), and the chips never wrap inside
   themselves.
+
+## Review corrections (eb21285)
+
+- The loss-chasing scan (BG9) is a TRIPWIRE, not a proof: it now covers the get/earn/claw/make-it-back family, 'back to even', 'break even with', 'overdue', 'enter/add more lineups', 'press your bets', and counts the ambiguous words ('recover', 'after a loss') only beside a second-person or money cue; the reviewer's ten paraphrases are planted and caught, and seven harmless card strings (Pick 6's 'break-even', 'recovered from the saved copy', a record 'after a loss to a division rival') are planted and pass.
+- A typed bet is dated when typed and an export by its contest's start, so an entry typed on Sunday for a Monday-night contest can count in both weeks: an overcount (the budget reads tighter), stated on the card.
+- BG10 reads DraftKings' published game-type RULES (lineups/v1/gametypes/<id>/rules, a GET the NBA DFS core documents) as a read, not an entry endpoint.
