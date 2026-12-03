@@ -26,6 +26,8 @@ Section NL.
        Rebuild, a 60-second poll that reads the watch and never builds; every server string escaped
   NL10 a recalculation the watch owes (busy, failed, or not saved) is asked again every pass until it lands
        or the games tip; the card says it is pending
+  NL11 a minutes limit typed for a man goes through the recalculation (nba_dfs_proj's fork of the minutes pass) to the
+       served projection: his minutes at or under it, his teammates' up, caps_applied true only for that exact limit
   NL9  an OUT is never overridden: an owner's 'starting' never lifts ESPN's OUT (any age, reads failing or
        not) or DraftKings' own; it lifts Day-To-Day and DraftKings' Q
   NL8  the owner's 2026-12-01 example (UTAH @ GS, ESPN event 401910075; trimmed box committed): Podziemski and Melton
@@ -210,6 +212,39 @@ def _recalc_checks(ck, L):
                                                                  name="Late Addition", id="79998")])
             N._PROJ_CACHE.clear()
             Je = N.load_projections(extra)
+            # ---- NL11: a minutes limit typed for a man, end to end (the same night, after NL3's recalculation) -------
+            capped = next(p for p in slate["players"] if p["name"] == G._nm(1001))
+            mates = [p for p in slate["players"] if p["team"] == capped["team"] and p["pid"] != capped["pid"]]
+            # the watch's next read: baac is no longer listed (a team with men short of 48 minutes, so a limited
+            # man's minutes have somewhere to go inside the file) -- the uncapped baseline J1
+            def read_b(t):
+                return lambda gids: (_listing([("AAA", G._nm(1000), "Out"), ("AAA", G._nm(1003), "Doubtful")], "900", t)
+                                     if gids == ["900"] else ({}, {}))
+
+            def tick_at(t):
+                return L.tick(now=t, games=gl, read=read_b(t), sleep=lambda s: None,
+                              recalc=lambda d, p: L.recalc(d, p, state=state, entries=entries))
+            t1 = t_read + L.RECALC_MIN_S + 60
+            res1 = tick_at(t1)
+            N._PROJ_CACHE.clear()
+            J1 = N.load_projections(slate)
+            sig0 = L._ov_sig(L.active_overrides(t1 + 5), {"AAA", "DDD"})
+            cap_p = dict(capped, start_ts=now + 7200)        # game 900 tips then (the fixture file's own date is not tonight)
+            L.set_override(cap_p, "minutes", minutes=14, now=t1 + 10)
+            sig1 = L._ov_sig(L.active_overrides(t1 + 15), {"AAA", "DDD"})
+            j_wait = N.live_overlay(slate, J1, now=t1 + 20)
+            t2 = t1 + L.RECALC_MIN_S + 60
+            res2 = tick_at(t2)
+            N._PROJ_CACHE.clear()
+            J2 = N.load_projections(slate)
+            j_on = N.live_overlay(slate, J2, now=t2 + 5)
+            ch2 = [c for c in L._load(L.LIVE_FILE)["changes"] if c.get("ts") == t2 and c["kind"] == "projection"]
+            # the limit changed after that recalculation: the projection served still holds the old one
+            L.set_override(cap_p, "minutes", minutes=16, now=t2 + 10)
+            j_changed = N.live_overlay(slate, J2, now=t2 + 20)
+            # a projection that is NOT the recalculation (the store's) applied nothing, whatever the file on disk says
+            j_store = L.overlay(slate, dict(J2, meta={k: v for k, v in J2["meta"].items() if k != "live_recalc_ts"}),
+                                now=t2 + 5, overrides=L.active_overrides(t2 + 5))
         finally:
             NM._PARAMS = saved[0]
             if saved[1] is not None:
@@ -236,6 +271,38 @@ def _recalc_checks(ck, L):
        and all(isinstance(w, array.array) and w.typecode == "f" for w in ws.values())
        and "recalculation" not in (Je["meta"].get("path") or "") and Je["available"],
        str((res, moved_teams, same, J["meta"].get("path"), Je["meta"].get("path")))[:600])
+
+
+    r0, r1 = J1["players"][capped["pid"]], J2["players"][capped["pid"]]
+    up = [(J1["players"][m["pid"]], J2["players"][m["pid"]]) for m in mates
+          if J1["players"].get(m["pid"]) and J2["players"].get(m["pid"])]
+    cap_on = (j_on["live"]["minutes_caps"] or [{}])[0]
+    ck("NL11 a minutes limit, end to end: typing one changes the game's override signature (so a recalculation is "
+       "scheduled) and reads NOT YET APPLIED on the projection made without it; the next pass recalculates through "
+       "the model's fork and the SERVED projection shows him at or under the limit with fewer points and his "
+       "teammates with more minutes, the change log naming the moves, caps_applied true and the card's words "
+       "'your minutes limit applied; how the minutes are redistributed is not validated'; a limit changed after "
+       "that reads NOT YET APPLIED again with the old one named as still held; a projection that is not that "
+       "recalculation applied none",
+       sig0 != sig1 and "min14" in sig1
+       and j_wait["live"]["minutes_caps"][0]["applied"] is False and "NOT YET APPLIED" in j_wait["live"]["caps_note"]
+       and j_wait["live"]["caps_applied"] is False
+       and res1["recalc"] == [G.DATE] and res2["recalc"] == [G.DATE]
+       and r0["minutes"]["mean"] > 14.5 and r1["minutes"]["mean"] <= 14.0 + 1e-9 and r1["minutes"]["p90"] <= 14.0 + 1e-9
+       and r1["fp"]["mean"] < r0["fp"]["mean"]
+       and up and all(b_["minutes"]["mean"] >= a_["minutes"]["mean"] - 1e-9 for a_, b_ in up)
+       and sum(b_["minutes"]["mean"] - a_["minutes"]["mean"] for a_, b_ in up) > 0.5
+       and any(c["name"] == capped["name"] and c["minutes_to"] <= 14.0 for c in ch2)
+       and cap_on.get("applied") is True and j_on["live"]["caps_applied"] is True and not j_on["live"]["caps_stale"]
+       and j_on["live"]["caps_note"] == L.CAPS_APPLIED_NOTE
+       and L.CAPS_APPLIED_NOTE == "your minutes limit applied; how the minutes are redistributed is not validated"
+       and j_changed["live"]["minutes_caps"][0]["applied"] is False and j_changed["live"]["caps_applied"] is False
+       and [x["limit"] for x in j_changed["live"]["caps_stale"]] == [14.0]
+       and "NOT YET APPLIED" in j_changed["live"]["caps_note"]
+       and j_store["live"]["minutes_caps"][0]["applied"] is False,
+       str((sig1, res2, r0.get("minutes"), r1.get("minutes"), r0["fp"].get("mean"), r1["fp"].get("mean"),
+            [(a_["minutes"]["mean"], b_["minutes"]["mean"]) for a_, b_ in up], j_on["live"].get("caps_note"),
+            j_changed["live"].get("caps_stale"), ch2[:2]))[:1400])
 
 
 # ---- NL4: the stale limit near the tip ------------------------------------------------------------------------------
@@ -404,7 +471,7 @@ def _override_checks(ck, L):
     ck("NL5 the owner's overrides: each is OWNER-CONFIRMED and time-stamped, expires at the tip and is refused after "
        "it; 'starting' lets a Day-To-Day man in without a confirmation and beats DraftKings' older Q -- unless ESPN "
        "lists him OUT in a read NEWER than the word; 'out' blocks a man every read calls active; a minutes limit is "
-       "kept and shown NOT YET APPLIED (the model takes no cap), 60 minutes refused; the override and live routes "
+       "kept and shown NOT YET APPLIED until a recalculation applies it (NL11), 60 minutes refused; the override and live routes "
        "answer (400 for a bad kind or an id not in the file), the pool row carries the owner's chip, both routes sit "
        "behind the dfs tier",
        ov["label"] == "OWNER-CONFIRMED" and ov["status"]["ts"] == now and ov["tip_ts"] == tip

@@ -26,8 +26,10 @@ starters 30 minutes before the tip; nba.com's terms bar gambling and fantasy use
              teammates-out. "starting" is the owner's confirmation that he plays: it lifts a doubtful /
              questionable / unknown / stale listing to active -- unless ESPN lists him OUT in a read NEWER than the
              confirmation (the later, stricter word wins and the card says so). A minutes limit goes to the
-             projection model as a cap when its build() takes one (`minutes_caps`); the engine here takes none, so
-             otherwise it is recorded and shown as NOT YET APPLIED.
+             projection model as a cap at the next recalculation (nba_dfs_proj.build(minutes_caps=), a FORK of the
+             minutes pass -- the registered engine is untouched): he never plays past it in any simulated game and
+             his teammates take the minutes through the model's own fill, a redistribution that is NOT validated.
+             Until the projection served carries that exact limit the card says NOT YET APPLIED.
   THE CARD   nba_dfs.load_projections serves the recalculation in place of the store's projection when it is
              newer and covers every player of the file; overlay() then lays each game's latest watch read on the
              statuses (a read that changed nothing still refreshes the read time the gate ages -- inside 30 minutes
@@ -471,9 +473,13 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
 
 
 def _ov_sig(ovs, teams):
-    """The owner's status words for one game's teams (what the engine's teammates-out reads), as a string."""
-    return ";".join(f"{k}={v['status']['kind']}@{int(v['status']['ts'])}" for k, v in sorted(ovs.items())
-                    if v.get("status") and k.split("|")[-1] in teams)
+    """The owner's words for one game's teams that the recalculation reads -- his status words (the engine's
+    teammates-out) and his minutes limits (the model's caps) -- as a string: typing, changing or clearing either
+    schedules a recalculation."""
+    return ";".join((f"{k}={v['status']['kind']}@{int(v['status']['ts'])}" if v.get("status") else f"{k}=")
+                    + (f"/min{float(v['minutes']['limit']):g}@{int(v['minutes']['ts'])}" if v.get("minutes") else "")
+                    for k, v in sorted(ovs.items())
+                    if (v.get("status") or v.get("minutes")) and k.split("|")[-1] in teams)
 
 
 def _payload(date, live, games, ovs, now, pool):
@@ -563,6 +569,7 @@ def recalc(date, payload, state=None, boards=None, entries=None):
     import nba_availability as AV
     base = NP.for_pool(date, players, now=now, engine_fill=True, boards=boards, state=state)
     recs, rts, st_changes = [], [], []
+    caps = {}                                        # {pool row: the owner's minutes limit}, for the model's fork
     first = not payload.get("prev")
     for j, p in enumerate(players):
         rec = base[j] if j < len(base) else None
@@ -570,6 +577,9 @@ def recalc(date, payload, state=None, boards=None, entries=None):
         st = _watch_status((rec or {}).get("status"), team_gid.get(espn_team(p["team"])), p["name"], p["team"],
                            live_reads)
         st = merge_status(st, ovs.get(k), now)
+        lim = ((ovs.get(k) or {}).get("minutes") or {}).get("limit")
+        if isinstance(lim, (int, float)) and not isinstance(lim, bool):
+            caps[j] = float(lim)
         if (st or {}).get("owner") and st.get("level") == "active":
             p["status"] = None                       # the owner's word is newer than DraftKings' file
         if isinstance((st or {}).get("read_ts"), (int, float)):
@@ -585,9 +595,12 @@ def recalc(date, payload, state=None, boards=None, entries=None):
         recs.append(dict(rec, status=st) if rec is not None and st else rec)
     seed = zlib.crc32(("nba_dfs_live|" + date).encode()) & 0x7FFFFFFF
     kw = dict(now=now, n_worlds=N_WORLDS, seed=seed, simulate=True, state=state, boards=boards, entries=entries)
-    after = X.build(players, date, records=recs, **kw)
+    after = X.build(players, date, records=recs, minutes_caps=caps or None, **kw)
     if (after.get("meta") or {}).get("error"):
         return {"players": None, "why": after["meta"]["error"]}
+    # the limits the model APPLIED, by player key: what overlay() holds the owner's limits against
+    served_caps = {key_of(players[int(j)]["name"], players[int(j)]["team"]): float(v)
+                   for j, v in (((after.get("meta") or {}).get("minutes_caps") or {}).get("applied") or {}).items()}
     prev = payload.get("prev") or {}
     if not prev:                                     # the paired baseline: the board's own statuses, the same seed
         fresh = NP.for_pool(date, [dict(p) for p in payload.get("pool") or []], now=now, engine_fill=True,
@@ -618,7 +631,7 @@ def recalc(date, payload, state=None, boards=None, entries=None):
         after["worlds"] = [array.array("f", w) if w is not None else None for w in W]
     after["meta"] = dict(after.get("meta") or {}, live_recalc=True)
     rec = {"ts": now, "date": date, "seed": seed, "status_read_ts": max(rts) if rts else None, "out": after,
-           "keys": sorted(new)}
+           "keys": sorted(new), "minutes_caps": served_caps}
     if not _save_pickle(RECALC_FILE + date, rec):
         # the card reads only what was saved: reporting success here recorded the new signatures, so nothing asked
         # again and the old projection stood (the review of 698dd0a)
@@ -704,18 +717,46 @@ def watching(entry, tip_ts):
     return not isinstance(tip_ts, (int, float)) or entry["read_ts"] >= tip_ts - WINDOW_S
 
 
-def overlay(slate, joined, now=None, live=None, overrides=None, caps_applied=False):
+def _served_caps(slate, meta):
+    """{player key: limit} the projection being served applied -- only when it IS a recalculation (its meta carries
+    live_recalc_ts, nba_dfs.with_recalc) and the published file is that very one (the same ts): the limits its
+    model applied, as recalc wrote them. Anything else (the store's projection, a newer file) applied none."""
+    ts = meta.get("live_recalc_ts")
+    if not isinstance(ts, (int, float)):
+        return {}
+    try:
+        first = slate.get("first_start_ts")
+        rc = published(board_date(first)) if first else None
+    except Exception as e:
+        errlog.note("NBALIVE-caps", e)
+        return {}
+    if not rc or rc.get("ts") != ts or not isinstance(rc.get("minutes_caps"), dict):
+        return {}
+    return {str(k): float(v) for k, v in rc["minutes_caps"].items() if isinstance(v, (int, float))}
+
+
+CAPS_APPLIED_NOTE = "your minutes limit applied; how the minutes are redistributed is not validated"
+CAPS_WAIT_NOTE = ("minutes limits are recorded but NOT YET APPLIED: the projection shown was made without them -- the "
+                  "injury watch's next recalculation applies them (it recalculates from 90 minutes before the tip, "
+                  "on a night you loaded a file)")
+
+
+def overlay(slate, joined, now=None, live=None, overrides=None):
     """The card's projections with the watch laid on: a copy of `joined` (nba_dfs.join_projections' shape) whose
     status records are the newest of the projection's own and the watch's latest read of each game (a read that
     changed nothing still refreshes the read time the gate ages -- near the tip its limit is 10 minutes), with the
     owner's overrides merged (merge_status), and a `live` block: the recalculation used, the overrides in force, the
-    minutes limits and whether the projection model applied them (`caps_applied`; nba_dfs_proj takes none yet)."""
+    minutes limits and, for each, whether the projection SERVED applied it -- true only when `joined` is a
+    recalculation whose model applied that exact limit to him (_served_caps: the published file's own list);
+    a limit typed, changed or cleared since reads NOT YET APPLIED / still held until the next recalculation."""
     now = time.time() if now is None else now
     live = _load(LIVE_FILE) if live is None else live
     ovs = active_overrides(now) if overrides is None else overrides
     j = dict(joined or {})
     statuses = dict(j.get("statuses") or {})
     applied_ov, caps, refreshed = [], [], 0
+    served = _served_caps(slate, j.get("meta") or {})
+    seen = set()
     for p in slate["players"]:
         pid = p["pid"]
         e = _game_entry(live, p["team"], p.get("start_ts"))
@@ -735,16 +776,33 @@ def overlay(slate, joined, now=None, live=None, overrides=None, caps_applied=Fal
             if ov.get("status"):
                 statuses[pid] = merge_status(statuses.get(pid), ov, now)
             if ov.get("minutes"):
+                k = key_of(p["name"], p["team"])
+                seen.add(k)
+                got = served.get(k)
+                ok = isinstance(got, (int, float)) and abs(float(got) - float(ov["minutes"]["limit"])) < 1e-9
                 caps.append({"name": p["name"], "id": p["id"], "limit": ov["minutes"]["limit"],
-                             "ts": ov["minutes"]["ts"], "applied": bool(caps_applied)})
+                             "ts": ov["minutes"]["ts"], "applied": bool(ok),
+                             "note": CAPS_APPLIED_NOTE if ok else CAPS_WAIT_NOTE})
             applied_ov.append({"pid": pid, "id": p["id"], "name": p["name"], "label": OWNER,
                                "status": ov.get("status"), "minutes": ov.get("minutes"), "tip_ts": ov.get("tip_ts")})
     j["statuses"] = statuses
     m = j.get("meta") or {}
+    # a limit the projection served still holds though the owner cleared or changed it (or it expired)
+    names = {key_of(p["name"], p["team"]): p["name"] for p in slate["players"]}
+    stale = [{"name": names[k], "limit": v} for k, v in sorted(served.items()) if k in names
+             and (k not in seen or not next(c for c in caps if c["name"] == names[k])["applied"])]
+    notes = []
+    if any(c["applied"] for c in caps):
+        notes.append(CAPS_APPLIED_NOTE)
+    if any(not c["applied"] for c in caps):
+        notes.append(CAPS_WAIT_NOTE)
+    if stale:
+        notes.append("the projection shown still holds " + ", ".join(f"{x['name']} at {x['limit']:g} minutes"
+                                                                    for x in stale)
+                     + " (a limit since cleared or changed): the next recalculation drops it")
     j["live"] = {"recalc_ts": m.get("live_recalc_ts"), "refreshed": refreshed, "overrides": applied_ov,
-                 "minutes_caps": caps,
-                 "caps_note": None if not caps or caps_applied else
-                 "minutes limits are recorded but NOT YET APPLIED: the projection model takes no minutes cap"}
+                 "minutes_caps": caps, "caps_applied": bool(caps) and all(c["applied"] for c in caps),
+                 "caps_stale": stale, "caps_note": " · ".join(notes) or None}
     return j
 
 

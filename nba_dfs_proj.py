@@ -691,6 +691,250 @@ def simulate(game, X, n, rng):
     return res
 
 
+# ---- the owner's minutes limits: a FORK of the minutes pass (2026-12-03) ----------------------------------------
+# simulate, _team_minutes, water_fill and headroom_fill are frozen by two registrations (research/reports/
+# nba_dfs_proj.md, PREREG and PREREG2: "simulate, headroom_fill and their helpers as committed"), and the registered
+# reads simulate at read time with whatever source is on disk -- so a per-man cap is NOT an edit to them. It is this
+# fork: the same draws in the same order, the fill replaced only for a team whose playing men include a capped
+# one, and the stat pass (everything from "each team's expected volume" down) copied line for line from simulate
+# (tests/guards_auto_nba_dfs_proj.py holds the two texts equal and holds caps={} to simulate draw for draw).
+# How a capped man's minutes are dealt to his teammates is the registered fill's own arithmetic, NOT validated for
+# this use: every figure built through here says so (build's meta["minutes_caps"]).
+def water_fill_caps(raw, total, caps):
+    """water_fill with one cap a man: scale `raw` (>= 0) to sum `total`, entry i never above caps[i]; the entries
+    the common scale would push past their caps are set to them and the rest rescaled. Exact when sum(caps) >=
+    total; otherwise every entry is its cap (the total falls short, and the caller must know). With every cap
+    equal it is water_fill's own arithmetic, operation for operation."""
+    n = len(raw)
+    out = [0.0] * n
+    free = [i for i in range(n)]
+    rem = float(total)
+    while free:
+        s = sum(raw[i] for i in free)
+        if s <= 0.0:
+            # nothing to scale: deal the rest evenly, the men whose cap is under the even share held to it
+            while free:
+                share = rem / len(free)
+                over = [i for i in free if caps[i] < share]
+                if not over:
+                    for i in free:
+                        out[i] = share
+                    return out
+                for i in over:
+                    out[i] = caps[i]
+                    rem -= caps[i]
+                free = [i for i in free if i not in over]
+            return out
+        c = rem / s
+        over = [i for i in free if raw[i] * c > caps[i]]
+        if not over:
+            for i in free:
+                out[i] = raw[i] * c
+            return out
+        for i in over:
+            out[i] = caps[i]
+            rem -= caps[i]
+        free = [i for i in free if i not in over]
+        if rem <= 0.0:
+            return out
+    return out
+
+
+def _fill_capped(raw, caps, X):
+    """One team's regulation minutes under per-man caps, through the fill the engine is set to: the proportional
+    fill with a cap a man (water_fill_caps), or -- X["fill"]["mode"] == "headroom" -- the headroom fill over the
+    men not held at their cap (a man it would put past his cap is set to it and the rest dealt again)."""
+    fill = X.get("fill") or {}
+    if fill.get("mode") != "headroom":
+        return water_fill_caps(raw, REG_MINUTES, caps)
+    n = len(raw)
+    out = [0.0] * n
+    held = {i for i in range(n) if caps[i] <= 0.0}
+    for _ in range(n + 1):
+        free = [i for i in range(n) if i not in held]
+        if not free:
+            break
+        rem = REG_MINUTES - sum(caps[i] for i in held)
+        got = headroom_fill([min(raw[i], caps[i]) for i in free], max(0.0, rem), MAX_REG, fill["H"], fill["gamma"])
+        over = [i for i, g in zip(free, got) if g > caps[i] + 1e-9]
+        if not over:
+            for i, g in zip(free, got):
+                out[i] = g
+            break
+        held.update(over)
+    for i in held:
+        out[i] = caps[i]
+    return out
+
+
+def _team_minutes_capped(parts, rng, X, B=0.0, a=0.0, Bt=0.0, at=0.0, caps=None):
+    """_team_minutes with the owner's minutes limits: `caps` {index in parts: the most minutes he may play}. The
+    draws are _team_minutes' own, in its order (who plays, then each man's node draw), so a team none of whose
+    playing men is capped gets _team_minutes' answer exactly. One addition: when the men playing cannot reach 240
+    under their caps (five play and one is limited), the likeliest men left (P(play) > 0) join until they can --
+    a coach plays someone. Returns ({index: regulation minutes}, {index: cap}
+    for the capped men who play)."""
+    caps = caps or {}
+    playing = [i for i, p in enumerate(parts) if rng.random() < p.pp]
+    if len(playing) < 5:
+        rest = sorted((i for i in range(len(parts)) if i not in playing), key=lambda i: (-parts[i].pp, i))
+        playing += rest[:5 - len(playing)]
+        playing.sort()
+    live = {i: max(0.0, float(caps[i])) for i in playing if i in caps}     # his limit for the whole game
+
+    def draw(i):
+        e = rng.gauss(0.0, 1.0)
+        lg = script_loading(a, parts[i].st_e) if a else 0.0
+        lt = script_loading(at, parts[i].st_e) if at else 0.0
+        u = _phi(lg * B + lt * Bt + math.sqrt(max(0.0, 1.0 - lg * lg - lt * lt)) * e)
+        return parts[i].m_hat * node_draw(parts[i].nodes, u)
+    raw = [draw(i) for i in playing]
+    if not live:
+        fill = X.get("fill") or {}
+        if fill.get("mode") == "headroom":
+            mins = headroom_fill(raw, REG_MINUTES, MAX_REG, fill["H"], fill["gamma"])
+        else:
+            mins = water_fill(raw, REG_MINUTES, MAX_REG)
+        return dict(zip(playing, mins)), live
+    mins = _fill_capped(raw, [min(MAX_REG, live.get(i, MAX_REG)) for i in playing], X)
+    if sum(mins) < REG_MINUTES - 1e-9:
+        # every man playing is at his cap and the team is short of 240: the likeliest men left come in, one at a
+        # time (their draws come AFTER the others', so a world the caps do not bind takes no extra draw)
+        got = dict(zip(playing, raw))
+        for i in sorted((i for i in range(len(parts)) if i not in got and parts[i].pp > 0.0),
+                        key=lambda i: (-parts[i].pp, i)):
+            got[i] = draw(i)
+            if i in caps:
+                live[i] = max(0.0, float(caps[i]))
+            playing = sorted(got)
+            mins = _fill_capped([got[k] for k in playing], [min(MAX_REG, live.get(k, MAX_REG)) for k in playing], X)
+            if sum(mins) >= REG_MINUTES - 1e-9:
+                break
+    return dict(zip(playing, mins)), live
+
+
+def simulate_capped(game, X, n, rng, caps):
+    """simulate with the owner's minutes limits: `caps` {(side, index): the most minutes he may play in a game,
+    overtime included}. With no caps it IS simulate, draw for draw. A capped man never passes his limit in any
+    world; the minutes he does not play go to his teammates through the fill (the team still plays 240, and 25 a
+    man-capped overtime period, whenever the men playing can hold them); his stat line is drawn at his capped
+    minutes and his teammates' at theirs, by simulate's own stat pass. NOT validated: the registered tests never
+    saw a limit (see the note above water_fill_caps)."""
+    caps = caps or {}
+    side_caps = [{i: c for (s2, i), c in caps.items() if s2 == s} for s in (0, 1)]
+    LT, LP, sigU = X["_LT"], X["_LP"], X["_sigU"]
+    cop = X["copula"]
+    r_to = cop.get("r_tpm_oth", 0.0)
+    ot = X.get("overtime") or {}
+    p_ot, p_more = ot.get("p_ot", 0.0), ot.get("p_more", 0.0)
+    K = len(SIM)
+    nU = [k for k in range(K) if sigU[k] > 0.0]
+    sa = (X.get("script") or {}).get("a", 0.0)
+    st_a = (X.get("script") or {}).get("a_team", 0.0)
+    eta = (X.get("conserve") or {}).get("eta", 0.0)
+    res = {}
+    for s in (0, 1):
+        for i, p in enumerate(game["parts"][s]):
+            res[(s, i)] = {"fp": [0.0] * n if p.out else None, "min": [0.0] * n,
+                           "sums": {"pts": 0.0, "reb": 0.0, "ast": 0.0, "tpm": 0.0, "stl": 0.0, "blk": 0.0, "tov": 0.0,
+                                    "dd": 0, "td": 0, "played": 0, "fp_played": 0.0, "min_played": 0.0}}
+    gauss = rng.gauss
+    # pass 1: minutes
+    worlds = []
+    for w in range(n):
+        k_ot = 0
+        if rng.random() < p_ot:
+            k_ot = 1
+            while k_ot < 4 and rng.random() < p_more:
+                k_ot += 1
+        B = gauss(0.0, 1.0)
+        ms = []
+        for s in (0, 1):
+            parts = game["parts"][s]
+            if not parts:
+                ms.append({})
+                continue
+            mins, live = _team_minutes_capped(parts, rng, X, B, sa, gauss(0.0, 1.0), st_a, side_caps[s])
+            if k_ot:
+                idx = list(mins)
+                if not live:
+                    extra = water_fill([mins[i] * mins[i] for i in idx], OT_TEAM_MINUTES * k_ot, OT_MAN_MAX * k_ot)
+                else:
+                    # a capped man's overtime is what his limit leaves him
+                    extra = water_fill_caps([mins[i] * mins[i] for i in idx], OT_TEAM_MINUTES * k_ot,
+                                            [min(OT_MAN_MAX * k_ot, max(0.0, live[i] - mins[i])) if i in live
+                                             else OT_MAN_MAX * k_ot for i in idx])
+                for i, e in zip(idx, extra):
+                    mins[i] += e
+            ms.append(mins)
+        worlds.append(ms)
+    # each team's expected volume per stat: the worlds' mean of sum(rate x minutes)
+    vr = [[_volume_rates(p) for p in game["parts"][s]] for s in (0, 1)]
+    ref = [[0.0] * K for _ in (0, 1)]
+    if eta:
+        for ms in worlds:
+            for s in (0, 1):
+                for i, m in ms[s].items():
+                    v = vr[s][i]
+                    for k in range(K):
+                        ref[s][k] += v[k] * m
+        ref = [[x / n for x in ref[s]] for s in (0, 1)]
+    # pass 2: stat lines
+    for w in range(n):
+        g = [gauss(0.0, 1.0) for _ in range(2 * K)]
+        T = [sum(LT[a][b] * g[b] for b in range(a + 1)) for a in range(2 * K)]
+        for s in (0, 1):
+            parts = game["parts"][s]
+            mins = worlds[w][s]
+            if not mins:
+                continue
+            f = [1.0] * K
+            if eta:
+                for k in range(K):
+                    vol = sum(vr[s][i][k] * m for i, m in mins.items())
+                    if vol > 0 and ref[s][k] > 0:
+                        f[k] = (ref[s][k] / vol) ** eta
+            projp = [i for i in mins if parts[i].proj]
+            U = {}
+            if nU and len(projp) > 1:
+                c = math.sqrt(len(projp) / (len(projp) - 1.0))
+                for k in nU:
+                    v = [gauss(0.0, 1.0) for _ in projp]
+                    mv = sum(v) / len(v)
+                    for i, x in zip(projp, v):
+                        U[(i, k)] = (x - mv) * c * sigU[k]
+            Ts = T[s * K:(s + 1) * K]
+            for i, m in mins.items():
+                r = res[(s, i)]
+                r["min"][w] = m
+                p = parts[i]
+                if not p.proj:
+                    continue
+                e = [gauss(0.0, 1.0) for _ in range(K)]
+                if not p.out:
+                    continue
+                y = [0] * K
+                for k in range(K):
+                    z = Ts[k] + sum(LP[k][j] * e[j] for j in range(k + 1)) + U.get((i, k), 0.0)
+                    y[k] = bisect.bisect_left(p.table(k, int(m * f[k] / MIN_BIN + 0.5), r_to), _phi(z))
+                fp, dd, td = _score7(*y)
+                r["fp"][w] = fp
+                sm = r["sums"]
+                sm["pts"] += 3 * y[0] + y[1]
+                sm["tpm"] += y[0]
+                sm["reb"] += y[2]
+                sm["ast"] += y[3]
+                sm["stl"] += y[4]
+                sm["blk"] += y[5]
+                sm["tov"] += y[6]
+                sm["dd"] += dd
+                sm["td"] += td
+                sm["played"] += 1
+                sm["fp_played"] += fp
+                sm["min_played"] += m
+    return res
+
+
 def summarize(r, n, salary=None):
     """The row's numbers from one man's simulated worlds."""
     fp = r["fp"]
@@ -863,7 +1107,7 @@ def board_date(game_date=None, players=(), tip_ts=None, date_basis="mt"):
 
 def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *, simulate=False, state=None,
           questionable="play", keep_worlds=True, entries=None, boards=None, records=None, fill="proportional",
-          date_basis="mt", tip_ts=None):
+          date_basis="mt", tip_ts=None, minutes_caps=None):
     """The projections for one DraftKings NBA pool on the Matchups board's date.
     `game_date` is the owner's Mountain-time date of the slate (date_basis="mt",
     the default) or the Eastern date of its first tip (date_basis="et", what the
@@ -900,6 +1144,15 @@ def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=Non
     in research/reports/nba_dfs_proj.md). Rows on a team the default fill must
     stretch or squeeze far carry `minutes_fill_far` with the measured bias.
 
+    minutes_caps: {index of a row in `players`: the most minutes he may play
+    tonight} -- the owner's typed limits (nba_dfs_live). simulate=True only:
+    his team's game is then played by simulate_capped (the fork of the minutes
+    pass; simulate itself is frozen by the registrations) -- he never passes
+    the limit in any world and the minutes he does not play go to his
+    teammates through the fill. meta["minutes_caps"] says which limits were
+    applied and that the redistribution is NOT validated; his row carries
+    `minutes_cap`. With no caps nothing here differs from before.
+
     simulate=False (THE DEFAULT, safe in a gunicorn web worker): nothing is
     simulated here. The rows and worlds are READ from the date's precomputed
     store (`precompute`, built by the PC's boards pass or a niced child under
@@ -917,9 +1170,12 @@ def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=Non
         game_date, date_note = board_date(game_date, players or [], tip_ts, date_basis)
         if not simulate:
             out = _web_build(players or [], game_date, now, boards, records, keep_worlds, fill, t0)
+            if minutes_caps:
+                out["meta"]["minutes_caps"] = {"applied": {}, "note": "minutes limits are applied only by a simulated "
+                                               "build (simulate=True); this read of the store applied none"}
         else:
             out = _build(players or [], game_date, now, int(n_worlds), seed, state, questionable, keep_worlds,
-                         entries, boards, records, t0, fill)
+                         entries, boards, records, t0, fill, minutes_caps=_clean_caps(minutes_caps, len(players or [])))
         out["meta"]["date"] = date_note
         return out
     except Exception as e:
@@ -1006,8 +1262,24 @@ def _dk_fppg(p):
     return {"value": v, "source": "DraftKings' AvgPointsPerGame as the pool supplied it (a lagging season average)"}
 
 
+CAPS_NOTE = ("your minutes limit applied: he never plays past it in any simulated game and the minutes he does not "
+             "play go to his teammates by the model's own 240 fill; how the minutes are redistributed is not validated")
+
+
+def _clean_caps(minutes_caps, n_rows):
+    """{row index: limit} with the limits as floats in [0, 48]; anything else raises ValueError (build's own
+    failure path answers it)."""
+    out = {}
+    for j, lim in (minutes_caps or {}).items():
+        j, lim = int(j), float(lim)
+        if not (0 <= j < n_rows) or not (0.0 <= lim <= MAX_REG):
+            raise ValueError(f"minutes_caps: row {j} limit {lim} (rows 0-{n_rows - 1}, limits 0-{MAX_REG:g})")
+        out[j] = lim
+    return out
+
+
 def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, entries, boards, records, t0,
-           fill="proportional"):
+           fill="proportional", minutes_caps=None):
     import nba_availability as AV
     import nba_matchup as NM
     import nba_matchup_data as D
@@ -1100,6 +1372,7 @@ def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, e
                  "read_ts": None})
     board_out = (lambda pid: (listed.get(pid) or {}).get("value") == "out")
     worlds = [None] * len(players)
+    caps_applied = {}
     seed_used = seed if seed is not None else random.SystemRandom().randrange(2 ** 31)
     meta["seed"] = seed_used
     for g in sorted({str(g["game_id"]): g for g in games}.values(), key=lambda g: str(g["game_id"])):
@@ -1116,7 +1389,17 @@ def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, e
             game_parts[s] = ti["parts"]
             inputs.update(ti["inputs"])
         gseed = _game_seed(seed_used, f"{sides[1]}@{sides[0]}")
-        res = simulate({"parts": game_parts}, X, n, random.Random(gseed))
+        g_caps = {}
+        if minutes_caps:
+            for s, team in enumerate(sides):
+                for j, pid, _rec in team_info[team]["pool"]:
+                    if j in minutes_caps and pid is not None and not team_info[team]["is_out"](pid) \
+                            and inputs.get(pid) is not None:
+                        g_caps[(s, inputs[pid]["index"])] = minutes_caps[j]
+                        caps_applied[j] = minutes_caps[j]
+        # the registered engine untouched: only a game holding a limited man is played by the fork
+        res = (simulate_capped({"parts": game_parts}, X, n, random.Random(gseed), g_caps) if g_caps
+               else simulate({"parts": game_parts}, X, n, random.Random(gseed)))
         scen_res = {}
         if questionable != "out":
             for s, team in enumerate(sides):
@@ -1150,9 +1433,17 @@ def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, e
                 sm = summarize(rr, n, pl.get("salary"))
                 rows[j] = _row(pl, pid, st_, inp, sm, ti, logs.get(pid) or [], season_dn, started, scen_res.get(pid),
                                players, now, rec)
+                if j in caps_applied:
+                    rows[j]["minutes_cap"] = {"limit": caps_applied[j], "applied": True, "note": CAPS_NOTE}
                 if keep_worlds:
                     worlds[j] = rr["fp"]
     meta["timing_s"] = round(time.time() - t0, 2)
+    if minutes_caps:
+        meta["minutes_caps"] = {
+            "applied": {str(j): lim for j, lim in sorted(caps_applied.items())},
+            "not_applied": {str(j): "he is not in tonight's simulation (ruled out, no game on the board, or no "
+                                    "snapshot in the book)" for j in sorted(minutes_caps) if j not in caps_applied},
+            "note": CAPS_NOTE + "; his if-out scenario figures are played without the limit"}
     meta["worlds_index"] = [j for j in range(len(players)) if worlds[j] is not None]
     meta["sim_se_note"] = ("each row's sim_se.mean is its SD / sqrt(n_worlds); quantiles move by about "
                            "sd x sqrt(q (1 - q) / n) / density")
