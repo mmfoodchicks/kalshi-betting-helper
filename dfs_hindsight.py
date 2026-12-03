@@ -435,6 +435,14 @@ def tick(limit=1):
         capture_tourney()
     except Exception as e:
         errlog.note("HIND-capture", e)
+    # the learning record (dfs_learn): every list, portfolio and sheet build frozen write-once at lock, graded when
+    # the contest's kit arrives from the PC, pooled into the calibration record. Its own code: a failure there
+    # never costs the hindsight below.
+    try:
+        import dfs_learn
+        dfs_learn.tick()
+    except Exception as e:
+        errlog.note("HIND-learn", e)
     import clock
     done = 0
     today = clock.today_et()

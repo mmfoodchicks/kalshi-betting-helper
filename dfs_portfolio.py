@@ -50,9 +50,14 @@ SALARY_CAP = 50000
 CLASSIC_SIZE = 9
 SHOWDOWN_SIZE = 6
 
-Rules = collections.namedtuple("Rules", "stack bring team_max min_salary")
-# players: {raw DraftKings name: pct} once resolved (parsed: [(name, team, id, pct)])
-Port = collections.namedtuple("Port", "player_pct players team_pct max_overlap")
+# max_salary (2026-12-02): the other end of the owner's salary range -- "a lineup spending $49,500 is not
+# inherently worse than one spending $50,000". The searches read it as their cap (the sheet's optimizer takes
+# min(cap, max_salary)); the tournament boards filter their candidates by it, as for min_salary.
+Rules = collections.namedtuple("Rules", "stack bring team_max min_salary max_salary", defaults=(None,))
+# players: {raw DraftKings name: pct} once resolved (parsed: [(name, team, id, pct)]); class_pct {"DST": pct, "K": pct}
+# is the owner's per-position-class exposure (the share of the entries that may hold ANY defense / kicker),
+# resolved from his `prefs` by nfl_dfs.pick_resolve -- never parsed from `portfolio`
+Port = collections.namedtuple("Port", "player_pct players team_pct max_overlap class_pct", defaults=(None,))
 
 
 def _int_in(v, lo, hi, what):
@@ -85,11 +90,12 @@ def parse_rules(raw):
                   definition of a bring-back (nfl_dfs._build_one)
       team_max    at most N players from one team, 1-8 (a showdown's six over
                   two teams puts three on one, so 3-5 there; resolve checks)
-      min_salary  at least $N of the $50,000 cap used"""
+      min_salary  at least $N of the $50,000 cap used
+      max_salary  at most $N used (2026-12-02); with min_salary the range must not be empty"""
     if not raw:
         return None
     if not isinstance(raw, dict):
-        raise ValueError("rules must be an object: {stack, bring, team_max, min_salary}")
+        raise ValueError("rules must be an object: {stack, bring, team_max, min_salary, max_salary}")
     out = {}
     s = _int_in(raw.get("stack"), 1, STACK_MAX, "rules.stack (receivers stacked with the quarterback)")
     if s is not None:
@@ -105,6 +111,12 @@ def parse_rules(raw):
     m = _int_in(raw.get("min_salary"), 0, SALARY_CAP, "rules.min_salary")
     if m:
         out["min_salary"] = m
+    x = _int_in(raw.get("max_salary"), 1, SALARY_CAP, "rules.max_salary")
+    if x:
+        out["max_salary"] = x
+        if m and m > x:
+            raise ValueError(f"rules.min_salary (${m:,}) is above rules.max_salary (${x:,}): no lineup can spend "
+                             f"between them")
     return out or None
 
 
@@ -158,6 +170,151 @@ def parse_port(raw):
     return out or None
 
 
+# ---- defense and kicker preferences (2026-12-02) --------------------------------------------------------------
+# The owner prefers offense-heavy builds and dislikes defenses. `prefs` rides the pick beside `rules` and binds OUR
+# lineups only, never the field and never an automatic board. Per class (DST, K):
+#   allow    the house default
+#   exclude  none of the class in any lineup (a classic lineup holds exactly one defense and no kicker, so the
+#            class is refused there with the rule named)
+#   model    only members the model strongly supports: the share of the simulated worlds whose exact best lineup
+#            (every player, the automatic board's own first solve, `opt_pct`; a showdown's captain + flex shares)
+#            holds him is at least `model_min_pct` -- the other members are left out. The shares are the plain
+#            board's, attached by the PC when it builds (pc_worker._attach_pref_shares); the lineup sheet has no
+#            worlds, so there "model" keeps only the defense / kicker the UNRESTRICTED best lineup holds.
+# dst_max_pct / k_max_pct: the most entries of a portfolio that may hold ANY member of the class (a showdown
+# portfolio; 0 is exclude). dst_max_salary: no defense dearer than $N (the one lever a classic build has).
+# The default threshold is a plain reading, not a fitted number: a defense is in the exact best lineup of about
+# 1 world in 32 on a 32-team slate (every world's best lineup holds exactly one), so 10% is about three times
+# the average share. The owner moves it.
+PREF_MODES = ("allow", "exclude", "model")
+PREF_CLASSES = ("DST", "K")
+MODEL_MIN_DEFAULT = 10
+_CLASS_WORD = {"DST": "defense", "K": "kicker"}
+
+
+def parse_prefs(raw):
+    """The pick's `prefs` -- {dst, k, dst_max_pct, k_max_pct, dst_max_salary, model_min_pct, shares} -- as a plain
+    dict of what is set, or None. ValueError on a malformed one. `shares` ({name: percent}) is the PC's reading of
+    the automatic board, kept so a stamped pick can be replayed."""
+    if not raw:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("prefs must be an object: {dst, k, dst_max_pct, k_max_pct, dst_max_salary, model_min_pct}")
+    out = {}
+    for key in ("dst", "k"):
+        m = raw.get(key)
+        if m in (None, "", "allow"):
+            continue
+        if m not in PREF_MODES:
+            raise ValueError(f"prefs.{key} must be allow, exclude or model")
+        out[key] = m
+    for key in ("dst_max_pct", "k_max_pct"):
+        v = _int_in(raw.get(key), 0, 100, f"prefs.{key}")
+        if v is not None and v < 100:
+            out[key] = v
+    v = _int_in(raw.get("dst_max_salary"), 1, SALARY_CAP, "prefs.dst_max_salary")
+    if v:
+        out["dst_max_salary"] = v
+    v = _int_in(raw.get("model_min_pct"), 1, 100, "prefs.model_min_pct")
+    if v is not None:
+        out["model_min_pct"] = v
+    sh = raw.get("shares")
+    if sh:
+        if not isinstance(sh, dict) or len(sh) > 80:
+            raise ValueError("prefs.shares must be an object of at most 80 names")
+        try:
+            out["shares"] = {str(k)[:80]: round(float(x), 4) for k, x in sh.items()}
+        except (TypeError, ValueError):
+            raise ValueError("prefs.shares must map names to percentages")
+    if "model_min_pct" in out and "dst" not in out and "k" not in out:
+        del out["model_min_pct"]                      # a threshold with no mode that reads it sets nothing
+    if not any(k in out for k in ("dst", "k", "dst_max_pct", "k_max_pct", "dst_max_salary")):
+        return None
+    return out
+
+
+def prefs_resolve(prefs, pool, mode, board=False, queued=False):
+    """(result, None) or (None, why). `pool` is [(name, pos, salary)] for the slate. `mode` classic | showdown;
+    `board` the tournament board's path (model needs the automatic board's shares), `queued` the check made when
+    the Build is queued (the shares do not exist yet: model is accepted and read when the PC builds). The result:
+    {drop: set of names left out of OUR lineups, class_pct: {class: percent} (a showdown portfolio's exposure
+    caps), sheet_model: [classes the sheet must settle against its unrestricted lineup], text, x, shares}.
+    Every refusal names the rule."""
+    res = {"drop": set(), "class_pct": {}, "sheet_model": [], "text": [], "x": None, "shares": {}}
+    if not prefs:
+        return res, None
+    x = prefs.get("model_min_pct", MODEL_MIN_DEFAULT)
+    shares = prefs.get("shares") or {}
+    for cls in PREF_CLASSES:
+        word = _CLASS_WORD[cls]
+        m = prefs.get(cls.lower(), "allow")
+        pct = prefs.get(f"{cls.lower()}_max_pct")
+        sal_max = prefs.get("dst_max_salary") if cls == "DST" else None
+        if m == "allow" and pct is None and not sal_max:
+            continue
+        members = [(nm, sal) for nm, pos, sal in pool if pos == cls]
+        if mode == "classic":
+            if cls == "K":
+                return None, "your kicker preference cannot apply: a classic lineup has no kicker slot"
+            if m == "exclude" or pct == 0:
+                return None, ("your rule of no defense cannot hold: a classic lineup holds exactly one defense; "
+                              "use the model-support option or a defense salary ceiling")
+            if pct is not None:
+                return None, (f"your rule of a defense in at most {pct}% of the entries cannot hold: every classic "
+                              f"lineup holds one defense")
+        drop = set()
+        if m == "exclude" or pct == 0:
+            drop |= {nm for nm, _s in members}
+            res["text"].append(f"no {word} in any lineup")
+        elif m == "model":
+            if queued or (not board):
+                if board:
+                    res["text"].append(f"{word}s only where the automatic board's best lineup holds one in at least "
+                                       f"{x}% of worlds (read when the PC builds)")
+                else:
+                    res["sheet_model"].append(cls)
+                    res["text"].append(f"{word}s only the unrestricted best lineup holds (the sheet has no worlds)")
+            else:
+                if not shares:
+                    return None, (f"your rule of {word}s only where the model strongly supports them needs the "
+                                  f"automatic board's best-lineup shares, and none were read: build the slate's "
+                                  f"automatic board first")
+                # a member DraftKings lists that the board does not carry (its players are the men it considered)
+                # was in no simulated best lineup: share 0, left out and listed -- not a reason to refuse
+                drop |= {nm for nm, _s in members if shares.get(nm, 0.0) < x}
+                res["text"].append(f"{word}s only where the best lineup holds one in at least {x}% of worlds")
+                res["x"] = x
+        if m == "model":
+            res["x"] = x
+        if pct is not None and pct > 0:
+            res["class_pct"][cls] = pct
+            res["text"].append(f"a {word} in at most {pct}% of the entries")
+        if sal_max:
+            dear = {nm for nm, sal in members if sal > sal_max}
+            drop |= dear
+            res["text"].append(f"no {word} dearer than ${sal_max:,}")
+        if mode == "classic" and cls == "DST" and members and not (
+                {nm for nm, _s in members} - drop) and not res["sheet_model"]:
+            why = f"under {x}% of worlds" if m == "model" else "dearer than your ceiling"
+            return None, (f"your {word} preference leaves no defense on this slate: every one is {why}")
+        res["drop"] |= drop
+    if shares and res["drop"]:
+        res["shares"] = {nm: shares[nm] for nm in sorted(shares)}
+        for cls in PREF_CLASSES:
+            for nm, pos, _s in pool:
+                if pos == cls and nm in res["drop"] and nm not in shares and prefs.get(cls.lower()) == "model":
+                    res["shares"][nm] = 0.0             # read as absent from the board: said, not invented
+    return res, None
+
+
+def prefs_stamp(res):
+    """What a build says its defense / kicker preferences did (plain JSON)."""
+    if not res or not (res["text"] or res["drop"]):
+        return None
+    return {"text": list(res["text"]), "left_out": sorted(res["drop"]), "class_pct": dict(res["class_pct"]),
+            "model_min_pct": res["x"], "sheet_model": list(res["sheet_model"]), "shares": dict(res["shares"])}
+
+
 def rules_text(rules):
     """The owner's roster rules, each in words (a refusal names one; the stamp lists them)."""
     if not rules:
@@ -173,6 +330,8 @@ def rules_text(rules):
         out.append(f"at most {rules.team_max} players from one team")
     if rules.min_salary:
         out.append(f"at least ${rules.min_salary:,} of salary used")
+    if rules.max_salary:
+        out.append(f"at most ${rules.max_salary:,} of salary used")
     return out
 
 
@@ -194,6 +353,8 @@ def stamp(rules=None, port=None):
     if port:
         out["portfolio"] = {"player_pct": port.player_pct, "players": dict(sorted((port.players or {}).items())),
                             "team_pct": port.team_pct, "max_overlap": port.max_overlap}
+        if port.class_pct:
+            out["portfolio"]["class_pct"] = dict(sorted(port.class_pct.items()))
     return out
 
 
@@ -215,8 +376,12 @@ class Limits:
     the tab can show. greedy_cover calls reset(k) first and appends one
     report per cover to `reports` (one per contest on a classic board)."""
 
-    def __init__(self, members, lead, pcap, tcap, max_overlap=None, sizes=()):
+    def __init__(self, members, lead, pcap, tcap, max_overlap=None, sizes=(), ccap=(), chas=None):
         self.np = np
+        # per position class (DST, K): the most entries that may hold ANY member (percent, -1 none), and which
+        # candidates hold one (K, C) -- the owner's defense / kicker exposure (2026-12-02)
+        self.ccap = np.asarray(list(ccap), dtype=np.int64)
+        self.chas = np.zeros((len(members), len(self.ccap)), dtype=bool) if chas is None else np.asarray(chas, dtype=bool)
         self.members = np.asarray(members, dtype=np.int64)
         self.lead = np.asarray(lead, dtype=np.int64)
         self.pcap = np.asarray(pcap, dtype=np.int64)
@@ -232,6 +397,7 @@ class Limits:
         self.sizes = sorted({s for s in self.sizes_in if 0 < s <= self.k} | {self.k})
         self.cnt = np.zeros(len(self.pcap), dtype=np.int64)
         self.tcnt = np.zeros(len(self.tcap), dtype=np.int64)
+        self.ccnt = np.zeros(len(self.ccap), dtype=np.int64)
         self.maxov = np.zeros(len(self.members), dtype=np.int64)
         self.changed = []               # per pick: did a cap turn the cover away from its uncapped best?
         self.taken = []
@@ -252,6 +418,9 @@ class Limits:
             out["player"] = (self.cnt[self.members] + 1 > self._caps(self.pcap, s)[self.members]).any(axis=1)
         if (self.tcap >= 0).any():
             out["team"] = self.tcnt[self.lead] + 1 > self._caps(self.tcap, s)[self.lead]
+        if (self.ccap >= 0).any():
+            full = (self.ccnt + 1 > self._caps(self.ccap, s)) & (self.ccap >= 0)
+            out["class"] = (self.chas & full[None, :]).any(axis=1)
         if self.max_overlap is not None and self.taken:
             out["overlap"] = self.maxov > self.max_overlap
         return out
@@ -269,6 +438,7 @@ class Limits:
         row = self.members[j]
         np.add.at(self.cnt, row, 1)
         self.tcnt[self.lead[j]] += 1
+        self.ccnt += self.chas[j].astype(np.int64)
         ov = np.isin(self.members, row).sum(axis=1)
         self.maxov = np.maximum(self.maxov, ov)
         self.taken.append(int(j))
@@ -301,6 +471,7 @@ def limits_for(rows, players, port, forced=(), sizes=(), lead_col=0, lead_forced
     notes = []
     if not port:
         return None, notes
+    classes = sorted((getattr(port, "class_pct", None) or {}).items())
     forced = set(forced or ())
     names = [p["name"] for p in players]
     teams = sorted({p.get("team") or "" for p in players})
@@ -337,10 +508,17 @@ def limits_for(rows, players, port, forced=(), sizes=(), lead_col=0, lead_forced
         if ov < n_forced:
             notes.append(f"entries share up to {n_forced} players, not {ov}: your {n_forced} forced players are in all of them")
             ov = n_forced
+    if classes:
+        any_cap = True
     if not any_cap:
         return None, notes
     lead = [tcode[players[int(r[lead_col])].get("team") or ""] for r in rows]
-    return Limits(rows, lead, pcap, tcap, ov, sizes), notes
+    chas = None
+    if classes:
+        rows_a = np.asarray(rows, dtype=np.int64)
+        pos = np.asarray([p.get("pos") or "" for p in players])
+        chas = np.stack([(pos[rows_a] == c).any(axis=1) for c, _p in classes], axis=1)
+    return Limits(rows, lead, pcap, tcap, ov, sizes, ccap=[v for _c, v in classes], chas=chas), notes
 
 
 class SheetCaps:
@@ -354,8 +532,10 @@ class SheetCaps:
     forced lead's team are exempt, as on the boards. Pure Python: the sheet
     runs in a web worker."""
 
-    def __init__(self, port, n, forced=(), lead_forced_teams=()):
+    def __init__(self, port, n, forced=(), lead_forced_teams=(), pos_of=None):
         self.port, self.n = port, int(n)
+        self.pos_of = dict(pos_of or {})          # name -> position, for the defense / kicker class caps
+        self.ccnt = collections.Counter()
         self.forced = set(forced or ())
         self.free_teams = set(lead_forced_teams or ())
         self.cnt, self.tcnt = collections.Counter(), collections.Counter()
@@ -379,19 +559,35 @@ class SheetCaps:
         c = self.team_cap(team)
         return c is not None and self.tcnt[team] + 1 > c
 
+    def _class_cap(self, cls):
+        pct = (getattr(self.port, "class_pct", None) or {}).get(cls)
+        return None if pct is None else cap_count(pct, self.n)
+
+    def _class_full(self, cls):
+        c = self._class_cap(cls)
+        return c is not None and self.ccnt[cls] + 1 > c
+
+    def _classes(self, names):
+        return {self.pos_of.get(nm) for nm in names} & set((getattr(self.port, "class_pct", None) or {}))
+
     def out(self, pool, lead_pos="QB"):
         """Names that may not be in the next entry (as a lead only, for a team at its cap)."""
         return {p["name"] for p in pool if self._full(p["name"])
-                or (p.get("pos") == lead_pos and self._team_full(p.get("team") or ""))}
+                or (p.get("pos") == lead_pos and self._team_full(p.get("team") or ""))
+                or self._class_full(p.get("pos"))}
 
     def fits(self, names, lead_team, chosen=(), max_overlap=None):
         if any(self._full(nm) for nm in names) or self._team_full(lead_team or ""):
+            return False
+        if any(self._class_full(c) for c in self._classes(names)):
             return False
         return max_overlap is None or all(len(set(names) & set(c)) <= max_overlap for c in chosen)
 
     def take(self, names, lead_team):
         self.cnt.update(set(names))
         self.tcnt[lead_team or ""] += 1
+        for c in self._classes(names):
+            self.ccnt[c] += 1
 
 
 # ---- reading a portfolio -------------------------------------------------------
@@ -492,6 +688,8 @@ def classic_rules_mask(idx, players, rules):
         out.append((next(w), per <= rules.team_max))
     if rules.min_salary:
         out.append((next(w), sal[idx].sum(axis=1) >= rules.min_salary))
+    if rules.max_salary:
+        out.append((next(w), sal[idx].sum(axis=1) <= rules.max_salary))
     return out
 
 
@@ -514,6 +712,11 @@ def showdown_rules_mask(idx, players, rules):
         sal = np.asarray([int(p["salary"]) for p in players])
         tot = csal[idx[:, 0]] + sal[idx[:, 1:]].sum(axis=1)
         out.append((f"at least ${rules.min_salary:,} of salary used", tot >= rules.min_salary))
+    if rules.max_salary:
+        csal = np.asarray([int(p.get("cpt_salary") or round(1.5 * int(p["salary"]))) for p in players])
+        sal = np.asarray([int(p["salary"]) for p in players])
+        tot = csal[idx[:, 0]] + sal[idx[:, 1:]].sum(axis=1)
+        out.append((f"at most ${rules.max_salary:,} of salary used", tot <= rules.max_salary))
     return out
 
 

@@ -498,7 +498,7 @@ def rosters(rows, teams, doubt=None, gains=True):
 # team's -- a scale family. Each man's two parameters, a multiplier a_p on his
 # share and his scale s_p, are FITTED (fit_scales) so that with the team's gains
 # distributed as g the draw hands him exactly his share of the catches (carries)
-# and his own yards a catch (a carry) relative to the team's, to within 1%:
+# and his own yards a catch (a carry) relative to the team's, to within 1.5% (the guard's tolerance, VP7):
 #
 #     P(player | gain) ~ a_p x share_p x g(gain / s_p) / s_p.
 #
@@ -595,7 +595,7 @@ def fit_scales(shares, targets, kind):
     target gain ratios (gain_scales): moved until the draw
     P(p | y) ~ a_p share_p g(y / s_p) / s_p, applied to gains distributed as g
     itself, hands each man his share of the plays exactly and a mean gain as near
-    target_p x g's mean as the family reaches -- within 1% on the development
+    target_p x g's mean as the family reaches -- within 1.5% on the development
     check's offence -- with the team's share-weighted mean scale held at 1.
 
     WHY THE HOLD. Stretching every man by a common factor weakens what a gain says
@@ -1137,8 +1137,11 @@ def dst_points(me, opp):
     """(DraftKings D/ST points, points allowed) for the side whose engine box is
     `me` in one game: nfl_dfs_engine.dk_dst / off_points without numpy. Points
     allowed are every point the other side scored less the six of each of ITS
-    defence's return touchdowns (a pick-six) and the safeties this defence
-    scored; a kickoff or punt return touchdown counts (the owner, 2026-11-26)."""
+    defence's return touchdowns (a pick-six) and the safeties ITS defence
+    scored off this side's offence (me["ends"]["safety"]) -- points this defence
+    never allowed; a kickoff or punt return touchdown counts (the owner,
+    2026-11-26). (Review 2026-12-02: the sentence said "this defence"; the
+    arithmetic was always the engine's, VP1.)"""
     D = dk_scoring.NFL_DST
     pa = opp["pts"] - 6 * opp["td_def"] - 2 * me["ends"]["safety"]
     pts = (dk_scoring.nfl_dst_pa_points(pa) + D["sack"] * opp["sacks"] + D["int"] * opp["int"]

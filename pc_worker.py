@@ -1133,9 +1133,35 @@ def _pick_mode(pick):
     if not pick or not pick.get("mode"):
         return None, pick
     rest = {k: v for k, v in pick.items() if k != "mode"}
-    if not any(rest.get(k) for k in ("exclude", "force", "captain", "rules", "portfolio")):
+    if not any(rest.get(k) for k in ("exclude", "force", "captain", "rules", "portfolio", "prefs")):
         rest = None
     return pick["mode"], rest
+
+
+def _attach_pref_shares(pick, plain):
+    """The pick with the AUTOMATIC board's defense / kicker best-lineup shares attached to its preferences, for
+    the "only where the model strongly supports it" mode (nfl_dfs.pref_shares); the pick unchanged when it
+    reads none, or when there is no automatic board (the build then refuses, naming the rule). Always the
+    board's own figures: whatever `shares` a request carried is replaced, never trusted."""
+    pf = (pick or {}).get("prefs")
+    if not pf or "model" not in (pf.get("dst"), pf.get("k")):
+        return pick
+    import nfl_dfs
+    shares = nfl_dfs.pref_shares(plain)
+    return dict(pick, prefs=dict({k: v for k, v in pf.items() if k != "shares"}, **({"shares": shares} if shares else {})))
+
+
+def _stamp_prefs_compare(art, pick, plain):
+    """The cost of a picked tournament board's defense / kicker preferences against the automatic board
+    (nfl_dfs.prefs_compare), on the board as `prefs_compare`. Display only; never raises."""
+    if not (pick or {}).get("prefs") or not isinstance(art, dict):
+        return
+    try:
+        import nfl_dfs
+        art["prefs_compare"] = nfl_dfs.prefs_compare(art, plain)
+    except Exception as e:
+        import errlog
+        errlog.note("PREFS-compare", e)
 
 
 _PICK_RETRY_S = 6 * 3600     # a refused picked Build is tried again this often, or at once on a new press
@@ -1207,6 +1233,8 @@ def _picked_builds(url, tok, kind, picked, listed):
         # the eligibility mode the tab's selector set (experimental; only ever on this picked path -- every
         # scheduled build stays conservative); a pick that set nothing else builds with no player pick
         elig, pick = _pick_mode(pick)
+        plain_pref, _a = boardshare.get(f"{pre}_tourney_nfl_{dg}", None)
+        pick = _attach_pref_shares(pick, plain_pref)
         why = "queued from the tab with the player picker" + (f" (eligibility: {elig}, experimental)" if elig else "")
         _yield_point(f"{kind} board {dg} (your picks) - requested by PC request: {why}")
         print(f"[vigil-pc] tourney {dg}: building the picked {kind} board - {why}...")
@@ -1247,6 +1275,7 @@ def _picked_builds(url, tok, kind, picked, listed):
                 _tourney_state_save(state)
             continue
         art["requested_by"] = {"by": "PC request (picked)", "why": why}
+        _stamp_prefs_compare(art, pick, plain_pref)
         _stamp_profile(art, prof)
         _mem_report(url, tok, art, prof, mem, dg, f"{kind} picked")
         boardshare.put(name, art)
@@ -1511,6 +1540,15 @@ def _task_standings():
     # entered); a failure there is ledgered per file and never costs the summaries above
     import dk_postgame
     dk_postgame.tick()
+    # the learning record's grading kit (dfs_learn: exact ranks, ties, payouts and the served boards' lineups'
+    # copies -- no entrant) and, when vigil-pc.cfg names the owner's DraftKings username ("dk_username"), his own
+    # REAL entries into the private deep store; the username is never stored. Its own code: never costs the above.
+    try:
+        import dfs_learn
+        dfs_learn.tick_pc(username=_cfg_value("dk_username"))
+    except Exception as e:
+        import errlog
+        errlog.note("LEARN-pc", e)
     # NBA (2026-12-02): the owner's NBA exports in pc-standings-nba/ (gitignored), summarized the same way
     # (dk_standings_nba: names and counts, never an entrant) and their postgames (dk_postgame_nba). After
     # football's and apart from it: an NBA failure is ledgered and never costs the football summaries.

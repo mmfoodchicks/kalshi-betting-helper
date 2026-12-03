@@ -79,7 +79,11 @@ function dfsPostgameHtml(pg) {
   if (!pg) return `<div class="small" style="color:var(--muted);margin-top:8px">No postgame yet for this contest: the PC makes one right after it reads the standings export.</div>`;
   const r = pg.result || {}, b = pg.board;
   const win = r.winner ? `<br>Winner: ${(r.winner.lineup || []).map(_dpgEsc).join(" · ")}` : "";
-  const built = b ? `The board scored here was built ${b.mins_before_lock == null ? "" : _dpgNum(b.mins_before_lock, 0) + " minutes "}before lock${b.requested_by ? " (" + _dpgEsc(b.requested_by) + ")" : ""}.` : "";
+  // A board built AFTER lock (the week-7 Millionaire's, 115 s after) is hindsight on lineups nobody could enter.
+  const late = b && b.mins_before_lock != null && b.mins_before_lock < 0;
+  const built = !b ? "" : late
+    ? `The board scored here was built AFTER lock (${_dpgNum(-b.mins_before_lock, 0)} minute${-b.mins_before_lock === 1 ? "" : "s"} after)${b.requested_by ? " (" + _dpgEsc(b.requested_by) + ")" : ""}: nobody could have entered from it, and the learning record leaves it out.`
+    : `The board scored here was built ${b.mins_before_lock == null ? "" : _dpgNum(b.mins_before_lock, 0) + " minutes "}before lock${b.requested_by ? " (" + _dpgEsc(b.requested_by) + ")" : ""}.`;
   const own = pg.ownership || {};
   const ownHtml = own.any ? _dpgOwnTable(own.any, "Ownership") : _dpgOwnTable(own.captain, "Captain ownership") + _dpgOwnTable(own.flex, "Flex ownership");
   return `<details class="matchup-card" style="margin-top:10px" id="dfsPostgame"><summary class="small">📋 Postgame · ${_dpgEsc(_dpgWhen(pg))}</summary>

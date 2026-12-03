@@ -1,0 +1,170 @@
+{
+ "contest_id": 197912905,
+ "copies": {},
+ "copies_scope": "the summary's 20 most-copied builds only (any other lineup: not counted)",
+ "entries": 65359,
+ "entry_fee": 20.0,
+ "exact": false,
+ "kind": "showdown",
+ "max_entries": 65359,
+ "payouts": [
+  {
+   "from": 1,
+   "prize": 250000.0,
+   "to": 1
+  },
+  {
+   "from": 2,
+   "prize": 100000.0,
+   "to": 2
+  },
+  {
+   "from": 3,
+   "prize": 50000.0,
+   "to": 3
+  },
+  {
+   "from": 4,
+   "prize": 30000.0,
+   "to": 4
+  },
+  {
+   "from": 5,
+   "prize": 20001.0,
+   "to": 5
+  },
+  {
+   "from": 6,
+   "prize": 15000.0,
+   "to": 6
+  },
+  {
+   "from": 7,
+   "prize": 10000.0,
+   "to": 8
+  },
+  {
+   "from": 9,
+   "prize": 5000.0,
+   "to": 10
+  },
+  {
+   "from": 11,
+   "prize": 3000.0,
+   "to": 15
+  },
+  {
+   "from": 16,
+   "prize": 2000.0,
+   "to": 20
+  },
+  {
+   "from": 21,
+   "prize": 1000.0,
+   "to": 30
+  },
+  {
+   "from": 31,
+   "prize": 500.0,
+   "to": 50
+  },
+  {
+   "from": 51,
+   "prize": 400.0,
+   "to": 75
+  },
+  {
+   "from": 76,
+   "prize": 300.0,
+   "to": 100
+  },
+  {
+   "from": 101,
+   "prize": 200.0,
+   "to": 150
+  },
+  {
+   "from": 151,
+   "prize": 150.0,
+   "to": 250
+  },
+  {
+   "from": 251,
+   "prize": 125.0,
+   "to": 450
+  },
+  {
+   "from": 451,
+   "prize": 100.0,
+   "to": 700
+  },
+  {
+   "from": 701,
+   "prize": 75.0,
+   "to": 1100
+  },
+  {
+   "from": 1101,
+   "prize": 50.0,
+   "to": 2150
+  },
+  {
+   "from": 2151,
+   "prize": 40.0,
+   "to": 5776
+  },
+  {
+   "from": 5777,
+   "prize": 30.0,
+   "to": 14145
+  }
+ ],
+ "places_paid": 14145,
+ "points": {
+  "anthony gould": 6.8,
+  "anthony richardson sr.": 0.2,
+  "ashton dulin": 5.0,
+  "bryce oliver": 0.0,
+  "c.j. stroud": 21.46,
+  "cade stover": 0.0,
+  "colts": 3.0,
+  "dalton schultz": 2.1,
+  "daniel jones": 5.06,
+  "dare ogunbowale": 0.0,
+  "david montgomery": 18.4,
+  "davis mills": 0.0,
+  "davon booth": 0.0,
+  "deion burks": 0.0,
+  "dj giddens": 2.6,
+  "drew ogletree": 0.0,
+  "emari demercado": 4.9,
+  "foster moreau": 1.8,
+  "jonathan taylor": 6.7,
+  "joshua pitsenberger": 0.0,
+  "ka'imi fairbairn": 6.0,
+  "kayshon boutte": 12.0,
+  "laquon treadwell": 0.0,
+  "marlin klein": 12.4,
+  "marvin harrison jr.": 0.0,
+  "mecole hardman jr.": 0.0,
+  "nick westbrook-ikhine": 0.0,
+  "nico collins": 14.8,
+  "nikko remigio": 0.0,
+  "pharaoh brown": 0.0,
+  "quez watkins": 3.6,
+  "riley leonard": 0.0,
+  "samori toure": 0.0,
+  "seth mcgowan": 1.8,
+  "spencer shrader": 3.0,
+  "tank dell": 5.7,
+  "texans": 15.0,
+  "tyler warren": 3.2,
+  "woody marks": 0.0,
+  "xavier hutchinson": 3.3
+ },
+ "points_source": "the summary's listed players (its 40 most owned)",
+ "score_hist": null,
+ "sha256": "582a902f9e508b825e840191badef5c9cc7f162d9ba0197753ccf6ccc683e44e",
+ "summary_sha256": "32b8fa05d4fd6e326484ec1537dffb053d623231651c0fccecbe1133f0236c08",
+ "version": 1
+}

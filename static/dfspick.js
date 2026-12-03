@@ -8,13 +8,17 @@
 // up the salary. No inline handlers: one delegated listener, every name escaped, buttons carry pool indices.
 
 const _PK = {
-  sheet: { pool: [], key: "", showdown: false, exclude: [], force: [], captain: null, q: "", rules: {}, port: {}, more: false },
-  pc: { pool: [], key: "", showdown: false, exclude: [], force: [], captain: null, q: "", dg: "", rules: {}, port: {}, more: false },
+  sheet: { pool: [], key: "", showdown: false, exclude: [], force: [], captain: null, q: "", rules: {}, port: {}, prefs: {}, more: false },
+  pc: { pool: [], key: "", showdown: false, exclude: [], force: [], captain: null, q: "", dg: "", rules: {}, port: {}, prefs: {}, more: false },
 };
 const _PK_CAP = 50000;
 // The owner's roster rules and portfolio caps (2026-11-26; dfs_portfolio.py): values as the inputs hold them, ""
 // for unset. They ride the same `pick` as the names and bind OUR lineups only -- the server says so on the result.
-const _PK_RULE_KEYS = ["stack", "bring", "team_max", "min_salary"];
+const _PK_RULE_KEYS = ["stack", "bring", "team_max", "min_salary", "max_salary"];
+// The defense and kicker preferences (2026-12-02; dfs_portfolio.parse_prefs): the owner prefers offense-heavy builds.
+// Per class a mode (exclude / only where the model strongly supports it), a share-of-entries cap on a showdown
+// portfolio, a defense salary ceiling, and the threshold X of "strongly supports". Our lineups only.
+const _PK_PREF_KEYS = ["dst", "k", "dst_max_pct", "k_max_pct", "dst_max_salary", "model_min_pct"];
 const _PK_PORT_KEYS = ["player_pct", "team_pct", "max_overlap"];
 // The eligibility modes (dfs_eligibility; the owner approved the selector 2026-11-27). Conservative is the
 // production default and the absence of the key; the other two are experimental and always say so.
@@ -79,12 +83,12 @@ function _pkSave(ctx) {
   const s = _PK[ctx];
   try {
     localStorage.setItem(_pkStoreKey(ctx), JSON.stringify({ exclude: s.exclude, force: s.force, captain: s.captain,
-      rules: s.rules, port: s.port, mode: s.mode || "" }));
+      rules: s.rules, port: s.port, prefs: s.prefs, mode: s.mode || "" }));
   } catch (e) { /* a private window: the picks live for this page only */ }
 }
 function _pkRestore(ctx) {
   const s = _PK[ctx];
-  s.exclude = []; s.force = []; s.captain = null; s.rules = {}; s.port = {}; s.mode = "";
+  s.exclude = []; s.force = []; s.captain = null; s.rules = {}; s.port = {}; s.prefs = {}; s.mode = "";
   try {
     const v = JSON.parse(localStorage.getItem(_pkStoreKey(ctx)) || "null");
     if (!v) return;
@@ -96,6 +100,7 @@ function _pkRestore(ctx) {
     s.mode = ctx === "pc" && _PK_MODES.some((m) => m[0] === v.mode) ? v.mode : "";
     s.rules = pick(v.rules, _PK_RULE_KEYS);
     s.port = pick(v.port, _PK_PORT_KEYS);
+    s.prefs = pick(v.prefs, _PK_PREF_KEYS);
     s.port.players = ((v.port || {}).players || []).filter(on).map((p) => ({ name: p.name, team: p.team, id: p.id || "", max_pct: String(p.max_pct) }));
   } catch (e) { /* nothing saved, or storage blocked */ }
 }
@@ -129,7 +134,7 @@ function dfsPickLoad(ctx, dg) {
   if (next !== s.dg) {
     // another slate: its picks are its own (restored from storage when its pool lands); until then nothing is
     // picked, so a Build pressed while the pool loads never carries the last slate's picks under this one
-    s.exclude = []; s.force = []; s.captain = null; s.pool = []; s.key = ""; s.rules = {}; s.port = {};
+    s.exclude = []; s.force = []; s.captain = null; s.pool = []; s.key = ""; s.rules = {}; s.port = {}; s.prefs = {};
   }
   s.dg = next;
   const box = _pkBox("pc");
@@ -225,12 +230,22 @@ function _pkRender(ctx) {
     + `<div class="small pk-check">${_pkCheck(ctx)}</div></div>`;
 }
 
+// Which defense / kicker controls a format shows: a classic lineup holds exactly one defense and no kicker, so
+// only the model-support mode and a salary ceiling apply to the defense there.
+function _pkPrefShown(s, k) {
+  if (k === "model_min_pct") return !!((s.prefs || {}).dst === "model" || (s.prefs || {}).k === "model");
+  if (s.showdown) return true;
+  return k === "dst" || k === "dst_max_salary";
+}
+
 // How many roster rules and portfolio caps are set (per-player caps count one each).
 function _pkSetCount(ctx) {
   const s = _PK[ctx];
   const r = s.rules || {}, po = s.port || {};
+  const pf = s.prefs || {};
   return _PK_RULE_KEYS.filter((k) => r[k] && !(s.showdown && (k === "stack" || k === "bring"))).length
-    + _PK_PORT_KEYS.filter((k) => po[k] != null && po[k] !== "").length + (po.players || []).length;
+    + _PK_PORT_KEYS.filter((k) => po[k] != null && po[k] !== "").length + (po.players || []).length
+    + _PK_PREF_KEYS.filter((k) => pf[k] != null && pf[k] !== "" && _pkPrefShown(s, k)).length;
 }
 
 // The rules and caps, folded under one line: every control is a labelled select or number box in a wrapping row,
@@ -252,6 +267,21 @@ function _pkControls(ctx) {
   const teamMax = s.showdown ? [3, 4, 5] : [1, 2, 3, 4, 5, 6, 7, 8];
   roster.push(lab("Max per team", sel("rules", "team_max", [["", "any"]].concat(teamMax.map((n) => [String(n), String(n)])), r.team_max)));
   roster.push(lab("Min salary $", num("rules", "min_salary", r.min_salary, 0, _PK_CAP, 100)));
+  roster.push(lab("Max salary $", num("rules", "max_salary", r.max_salary, 0, _PK_CAP, 100)));
+  // Defense and kicker: offense-heavy builds. The unrestricted best lineup is shown beside the built one.
+  const pf = s.prefs || {};
+  const dstModes = s.showdown ? [["", "any"], ["exclude", "none"], ["model", "only where the model strongly supports"]]
+    : [["", "any"], ["model", "only where the model strongly supports"]];
+  const pref = [lab("Defense", sel("prefs", "dst", dstModes, pf.dst)),
+    lab("Defense no dearer than $", num("prefs", "dst_max_salary", pf.dst_max_salary, 1000, _PK_CAP, 100))];
+  if (s.showdown) {
+    pref.push(lab("Kicker", sel("prefs", "k", dstModes, pf.k)));
+    pref.push(lab("Defense in at most % of entries", num("prefs", "dst_max_pct", pf.dst_max_pct, 0, 99, 1)));
+    pref.push(lab("Kicker in at most % of entries", num("prefs", "k_max_pct", pf.k_max_pct, 0, 99, 1)));
+  }
+  if (pf.dst === "model" || pf.k === "model") {
+    pref.push(lab("Strongly supports: in the best lineup of at least % of worlds", num("prefs", "model_min_pct", pf.model_min_pct, 1, 100, 1)));
+  }
   const ov = [["", "any"]];
   for (let n = 0; n < size; n++) ov.push([String(n), `${n} of ${size}`]);
   const port = [
@@ -271,6 +301,7 @@ function _pkControls(ctx) {
   return mode + `<details class="pk-more"${s.more ? " open" : ""}><summary class="small" data-pk-more="${ctx}" style="cursor:pointer;margin:4px 0">Roster rules and portfolio caps${n ? ` <b>(${n} set)</b>` : ""}</summary>`
     + `<div class="small pk-note">Your lineups only: the field you are scored against is never restricted. DraftKings' rules always hold, and the house rules bend only for players you force.${s.showdown ? " The stack and bring-back rules are classic rules." : ""}</div>`
     + `<div class="small"><b>Every lineup</b></div>${row(roster)}`
+    + `<div class="small"><b>Defense and kicker</b> <span class="pk-faint">${ctx === "pc" ? "\"Strongly supports\" reads the slate's automatic board (10% unless you change it); it must be built first" : "the sheet has no worlds: \"only where the model strongly supports\" keeps only the defense or kicker the unrestricted best lineup holds"}. The unrestricted result is shown beside yours.</span></div>${row(pref)}`
     + `<div class="small"><b>Portfolio caps</b> <span class="pk-faint">${_pkEsc(where)}; a share of the entries, at least one entry for any cap above 0</span></div>${row(port)}`
     + (caps ? `<div class="pk-chips">${caps}</div>` : `<div class="small pk-faint">A cap for one player: press Cap beside him above.</div>`)
     + `</details>`;
@@ -283,27 +314,32 @@ function dfsPickPayload(ctx, dg) {
   const s = _PK[ctx];
   if (ctx === "sheet") dfsPickLoadSheet();
   if (ctx === "pc" && (!s.dg || s.key !== `dg:${s.dg}` || (dg != null && String(dg) !== s.dg))) return null;
-  const r = s.rules || {}, po = s.port || {};
-  const rules = {}, port = {};
+  const r = s.rules || {}, po = s.port || {}, pf = s.prefs || {};
+  const rules = {}, port = {}, prefs = {};
   for (const k of _PK_RULE_KEYS) {
     if (!r[k] || (s.showdown && (k === "stack" || k === "bring"))) continue;
     rules[k] = k === "bring" ? r[k] : Number(r[k]);
   }
   for (const k of _PK_PORT_KEYS) if (po[k] != null && po[k] !== "") port[k] = Number(po[k]);
   if ((po.players || []).length) port.players = po.players.map((p) => Object.assign(_pkEntry(p), { max_pct: Number(p.max_pct) }));
-  const hasR = Object.keys(rules).length > 0, hasP = Object.keys(port).length > 0;
+  for (const k of _PK_PREF_KEYS) {
+    if (pf[k] == null || pf[k] === "" || !_pkPrefShown(s, k)) continue;
+    prefs[k] = k === "dst" || k === "k" ? pf[k] : Number(pf[k]);
+  }
+  const hasR = Object.keys(rules).length > 0, hasP = Object.keys(port).length > 0, hasF = Object.keys(prefs).length > 0;
   const mode = ctx === "pc" && s.mode ? s.mode : "";
-  if (!s.exclude.length && !s.force.length && !s.captain && !hasR && !hasP && !mode) return null;
+  if (!s.exclude.length && !s.force.length && !s.captain && !hasR && !hasP && !hasF && !mode) return null;
   const out = { exclude: s.exclude.map(_pkEntry), force: s.force.map(_pkEntry), captain: s.captain ? _pkEntry(s.captain) : null };
   if (mode) out.mode = mode;
   if (hasR) out.rules = rules;
   if (hasP) out.portfolio = port;
+  if (hasF) out.prefs = prefs;
   return out;
 }
 
 function _pkAct(ctx, act, i) {
   const s = _PK[ctx];
-  if (act === "clear") { s.exclude = []; s.force = []; s.captain = null; s.rules = {}; s.port = {}; _pkSave(ctx); _pkRender(ctx); return; }
+  if (act === "clear") { s.exclude = []; s.force = []; s.captain = null; s.rules = {}; s.port = {}; s.prefs = {}; _pkSave(ctx); _pkRender(ctx); return; }
   const r = s.pool[i];
   if (!r) return;
   const same = (p) => p.name === r.name && p.team === r.team;
@@ -361,12 +397,42 @@ function dfsPickBanner(d) {
     if (po.max_overlap != null) caps.push(`at most ${_pkEsc(po.max_overlap)} players shared by two entries`);
     if (caps.length) parts.push(`portfolio caps: ${caps.join("; ")}`);
   }
+  if (pk.prefs && (pk.prefs.text || []).length) parts.push(`defense and kicker: ${pk.prefs.text.map(_pkEsc).join("; ")}`);
   const waived = (pk.waived || []).map((w) => `<li>${_pkEsc(w)}</li>`).join("");
   const notes = (pk.notes || []).map((w) => `<li>${_pkEsc(w)}</li>`).join("");
   const best = d.unpicked_best != null ? ` The best lineup without your picks projects ${_pkEsc(d.unpicked_best)}.` : "";
   return `<div class="pk-banner">🎯 Built with your picks: ${parts.join(" · ")}.${best}`
     + `${waived ? `<div class="small">House rules your picks override:<ul>${waived}</ul></div>` : ""}`
-    + `${notes ? `<div class="small"><ul>${notes}</ul></div>` : ""}</div>`;
+    + `${notes ? `<div class="small"><ul>${notes}</ul></div>` : ""}${dfsPrefsCostHtml(d)}</div>`;
+}
+
+// The cost of the defense / kicker preferences: the sheet's unrestricted lineup beside the built one
+// (`prefs_report`), or a tournament board's top rows beside the automatic board's (`prefs_compare`).
+function dfsPrefsCostHtml(d) {
+  if (!d) return "";
+  const rp = d.prefs_report, cp = d.prefs_compare;
+  let out = "";
+  if (rp && rp.unrestricted && rp.preferred) {
+    const f = (x) => `${_pkEsc(x.proj)} points · $${Number(x.salary).toLocaleString()}${(x.defense_kicker || []).length ? ` · ${(x.defense_kicker || []).map(_pkEsc).join(", ")}` : " · no defense or kicker"}`;
+    out += `<div class="small" style="margin-top:4px"><b>What the preference costs</b> (${_pkEsc(rp.text.join("; "))}): unrestricted ${f(rp.unrestricted)}; yours ${f(rp.preferred)}; `
+      + `<b>${rp.cost_proj > 0 ? "-" : rp.cost_proj < 0 ? "+" : ""}${_pkEsc(Math.abs(rp.cost_proj))} projected points</b>.</div>`;
+  } else if (rp) {
+    out += `<div class="small" style="margin-top:4px">The unrestricted lineup could not be read for the comparison.</div>`;
+  }
+  if (cp) {
+    if (!cp.available) out += `<div class="small" style="margin-top:4px">${_pkEsc(cp.why)}</div>`;
+    else {
+      const rows = [];
+      for (const [cid, lists] of Object.entries(cp.contests || {})) {
+        const t = lists.top_top1 || lists.top_ev;
+        if (!t) continue;
+        const g = (x) => `${_pkEsc(x.proj)} pts · top 1% ${_pkEsc(x.top1_pct)} · EV ${_pkEsc(x.ev)}${(x.defense_kicker || []).length ? ` · ${(x.defense_kicker || []).map(_pkEsc).join(", ")}` : ""}`;
+        rows.push(`<li>contest ${_pkEsc(cid)}: automatic board's best ${g(t.unrestricted)}; yours ${g(t.preferred)}</li>`);
+      }
+      out += `<div class="small" style="margin-top:4px"><b>Unrestricted beside yours</b> <span class="pk-faint">${_pkEsc(cp.basis)}</span><ul>${rows.join("")}</ul></div>`;
+    }
+  }
+  return out;
 }
 
 document.addEventListener("click", (e) => {
@@ -414,7 +480,7 @@ document.addEventListener("change", (e) => {
       const [grp, key] = set.split(".");
       if (grp === "opt") s.mode = _PK_MODES.some((m) => m[0] === t.value) ? t.value : "";
       else {
-        const bag = grp === "rules" ? s.rules : s.port;
+        const bag = grp === "rules" ? s.rules : grp === "prefs" ? s.prefs : s.port;
         if (t.value === "" || t.value == null) delete bag[key]; else bag[key] = String(t.value);
       }
     } else {
