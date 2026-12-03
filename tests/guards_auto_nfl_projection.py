@@ -297,7 +297,11 @@ def _review_checks(ck):
        "were skipped; its applied stays None (unknown)", "not recorded on this board" in wb["usage_resplit"]["note"]
        and "another process" in wb["usage_resplit"]["note"] and wb["usage_resplit"]["applied"] is None, "")
     sw = open(os.path.join(_ROOT, "static", "sw.js"), encoding="utf-8").read()
-    ck("NJ13 R5: the service worker's shell was bumped for the new script", 'vigil-shell-v141' in sw, "")
+    import re as _re
+    _v = _re.search(r'SHELL = "vigil-shell-v(\d+)"', sw)
+    # at least the bump made for nflproj.js (v141): a later script's bump moves it on, never back
+    ck("NJ13 R5: the service worker's shell was bumped for the new script (v141 or later) and precaches nflproj.js",
+       bool(_v) and int(_v.group(1)) >= 141 and "/static/nflproj.js" in sw, _v.group(0) if _v else "no SHELL")
 
 
 def run(ck):
