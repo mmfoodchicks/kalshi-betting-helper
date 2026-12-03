@@ -5,7 +5,7 @@ We model the striking battle (volume scaled by the opponent's defence), the
 takedown game, and finish threat (knockdown power vs the opponent's durability)
 into a single dominance score -> win probability. Then we Monte-Carlo the bout:
 who wins, whether it's a finish (and the round + method), and each fighter's
-significant strikes / takedowns / knockdowns, which become DK points. Out of that
+strikes (significant and the rest) / takedowns / knockdowns, which become DK points. Out of that
 fall both the futures/props numbers (win %, KO/sub/dec, round) and the DFS
 projections (proj / floor / median / ceiling per fighter).
 """
@@ -23,7 +23,10 @@ _SCALE = 3.6               # dominance -> win-prob logistic scale
 import dk_scoring as _dks
 import errlog
 
-_SS_PTS = _dks.UFC["strike"]
+# A significant strike is a strike that also pays the significant bonus (0.2 +
+# 0.2); every other strike landed pays 0.2 (dk_scoring.UFC, 2026-12-03).
+_SS_PTS = _dks.UFC["strike"] + _dks.UFC["sig_strike"]
+_NS_PTS = _dks.UFC["strike"]
 _CTRL_PTS = _dks.UFC["control_sec"]        # per second of control
 _TD_PTS = _dks.UFC["takedown"]
 _KD_PTS = _dks.UFC["knockdown"]
@@ -36,6 +39,14 @@ _QUICK_PTS = _dks.UFC["quick_win"]
 def _landed_pm(att, opp):
     """Sig strikes `att` lands per minute, scaled by `opp`'s striking defence."""
     return att["ss_pm"] * (1 - opp["str_def"]) / max(0.2, 1 - _LG_DEF)
+
+
+def _ns_pm(f):
+    """NON-significant strikes `f` lands per minute: his own rate (ufc_data's
+    ns_pm, shrunk toward the measured league 1.59), not scaled by the
+    opponent -- the held-out check that chose it read the fighter alone."""
+    v = f.get("ns_pm")
+    return ufc_data._LG["ns_pm"] if v is None else v
 
 
 def _td_pm(att, opp):
@@ -80,6 +91,11 @@ def simulate_bout(a, b, rounds=3, n=20000, seed=None):
     """Monte-Carlo a bout between rated fighters a and b. Returns per-fighter win%,
     method/round odds and DK point distribution."""
     rng = random.Random(seed)
+    # The non-significant strikes (DraftKings' 0.2 a strike, 2026-12-03) draw
+    # from their OWN stream, so every draw the board made before -- who wins,
+    # the method, the round, every significant strike, takedown and knockdown
+    # -- is the old one draw for draw on any seed; only the points gain the term.
+    rng_ns = random.Random(None if seed is None else f"{seed}:ns")
     pa = win_prob(a, b)
     # Fight-level finish propensity: each fighter's finish threat vs the other's
     # durability, capped to a realistic ~UFC finish rate.
@@ -147,7 +163,8 @@ def simulate_bout(a, b, rounds=3, n=20000, seed=None):
             ctrl = sum(rng.uniform(30, 110) for _ in range(td))
             ctrl = min(ctrl, end_min * 60 * 0.7)
             adv = _pois(0.6 * td, rng)
-            pts = (_SS_PTS * ss + _TD_PTS * td + _KD_PTS * kd
+            ns = _pois(_ns_pm(f) * end_min, rng_ns)
+            pts = (_SS_PTS * ss + _NS_PTS * ns + _TD_PTS * td + _KD_PTS * kd
                    + _CTRL_PTS * ctrl + _ADV_PTS * adv)
             if f is win:
                 pts += _WIN_PTS[rd] if (finish and method != "dec") else _DEC_PTS
@@ -243,8 +260,11 @@ def _compute_board(n):
         for f in (res["a"], res["b"]):
             f["degraded"] = (ra if f["id"] == ra["id"] else rb).get("degraded")
         bouts.append(res)
+    # How many fighters were rated off a failed ESPN read: board() gives such a
+    # board DEGRADED_TTL_S, not six hours (see there).
+    n_deg = sum(1 for bt in bouts for f in (bt["a"], bt["b"]) if f.get("degraded"))
     return {"sport": "ufc", "event": c.get("event"), "date": c.get("date"),
-            "start": c.get("start"), "n_sims": n, "bouts": bouts}
+            "start": c.get("start"), "n_sims": n, "bouts": bouts, "degraded": n_deg}
 
 
 def start_ts(iso):
@@ -259,14 +279,24 @@ def start_ts(iso):
 
 
 def started(bt, now=None):
-    """Has this bout's card segment begun? The board is cached six hours, so
-    this is asked at READ time, never baked in. A bout whose start the board
-    does not carry (a board built before 2026-12-03, at most one TTL old) reads
-    False here -- its legs are offered as before -- and ufc_combo.mark_live is what
-    stops such a card from filing a slip (a leg with no start is never filed)."""
+    """Has this bout's card segment begun (its start KNOWN and passed)? For the
+    page's marker; what may be priced or offered asks pre_fight, which an
+    unknown start fails. Asked at READ time, never baked in: the board is cached."""
     import time as _t
     ts = (bt or {}).get("start_ts")
     return bool(ts) and (now if now is not None else _t.time()) >= ts
+
+
+def pre_fight(bt, now=None):
+    """Is this bout PROVABLY still ahead: its start known and not reached?
+    Everything that prices, offers or files reads this, never `not started`. A
+    bout whose start the board does not carry (a board built before 2026-12-03,
+    or ESPN serving no date) cannot be shown to be pre-fight, so it gets no
+    Kalshi price, no edge and no leg -- the review of 98d5501 reproduced a
+    start-less board printing a 64c ask, a ticker and a positive edge."""
+    import time as _t
+    ts = (bt or {}).get("start_ts")
+    return bool(ts) and (now if now is not None else _t.time()) < ts
 
 
 def first_start(board):
@@ -286,6 +316,12 @@ def card_started(board, now=None):
 
 _board_inflight = [False]
 BOARD_NAME = "ufc_board2"
+# A board holding a fighter rated off a failed ESPN read is rebuilt after ten
+# minutes, not six hours: ufc_data holds the failed read only a minute, but the
+# finished board was cached the full TTL with the placeholder inside it (the
+# review of 98d5501). While the PC is on, its copy may be served up to
+# boardshare.pc_grace of this (30 min) -- the PC rebuilds on the same rule.
+DEGRADED_TTL_S = 600
 
 
 def board(n=15000):
@@ -298,7 +334,16 @@ def board(n=15000):
     # the combo maker, and a cached pre-change board would have left it
     # without round legs for the rest of the TTL. A new name is a cold start
     # once, on deploy, for every reader at the same time.
-    return boardshare.nonblocking(BOARD_NAME, 6 * 3600, racing._form_cache,
-                                  (BOARD_NAME,),
-                                  lambda: _compute_board(n),
-                                  "UFC-board-build")
+    got = boardshare.nonblocking(BOARD_NAME, 6 * 3600, racing._form_cache,
+                                 (BOARD_NAME,),
+                                 lambda: _compute_board(n),
+                                 "UFC-board-build")
+    if got is not None and got.get("degraded"):
+        # the same call on the short clock: served while younger than it, else
+        # a background rebuild while the degraded board stays up meanwhile
+        again = boardshare.nonblocking(BOARD_NAME, DEGRADED_TTL_S, racing._form_cache,
+                                       (BOARD_NAME,),
+                                       lambda: _compute_board(n),
+                                       "UFC-board-build")
+        return again if again is not None else got
+    return got

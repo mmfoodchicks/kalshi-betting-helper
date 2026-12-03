@@ -4913,29 +4913,34 @@ function _ratingChip(f) {
   else if (f.thin) flag = ` <span class="ufc-debut" title="Few UFC fights - rating shrunk hard toward league average, treat with caution${f.career_record ? "; pro record " + f.career_record : ""}">⚠️ thin${f.career_record ? " · pro " + f.career_record : ""}</span>`;
   return ` <span class="ufc-rating" style="border-color:${rc};color:${rc}" title="${tip}">⚡${f.rating}</span>${flag}`;
 }
-// The model's share of the fair win as the board SERVED it (ufc_prices.attach
-// stamps `model_weight` from model_trust), never a figure typed into the page:
-// this text named a fixed share for months while the board blended at another.
+// The model's share of the HEADLINE as the board SERVED it (ufc_prices.MODEL_WEIGHT,
+// 0 since 2026-12-03), never a figure typed into the page: this text named a
+// fixed share for months while the board blended at another.
 function _ufcWeightTxt() {
   const w = _ufcData && _ufcData.model_weight;
-  return w != null ? `${Math.round(w * 100)}%` : "a small share";
+  return w != null ? `${Math.round(w * 100)}%` : "0%";
 }
+// Where the big number came from (ufc_prices.attach's `headline_src`).
+const _UFC_SRC = {
+  kalshi: ["Kalshi", "Kalshi's own price: the de-vigged MID of both fighters' two-sided books. The model's weight in this number is 0 until it beats Kalshi in its registered test (300 graded fights, both figures frozen at the same pre-fight moment). No calibration is applied over it."],
+  kalshi_wide: ["Kalshi · wide book", "Kalshi's price off the two ASKS, de-vigged: at least one fighter's book is not a usable price yet (no bid and ask within 20c, or nothing traded), so no edge is printed."],
+  model: ["model only", "No pre-fight Kalshi price for this fighter (the bout has started, its start time is unknown, Kalshi did not answer, or it lists no market), so this is our fight-history model alone - the number that loses to the closing line."],
+};
 function _fighterRow(f) {
-  const px = f.kalshi_cents != null ? `${f.kalshi_cents}¢` : "-";
-  // The BIG number is the one the evidence backs. The raw fight-history model
-  // was measured point-in-time against 2025 closing lines (ufc_backtest) and
-  // LOSES to them - logloss 0.685 vs the market's 0.615, fitted blend weight
-  // ~0.05 - so the headline is the market-blended fair win%, and the raw model
-  // rides small beside it, labelled for what it is. It used to be the other
-  // way round, which is exactly how "the fighters we pick keep losing": the
-  // least trustworthy number on the row was the loudest.
+  // `buy` is Kalshi's YES ask: what a contract costs, a different number from the price's opinion (the mid)
+  const px = f.kalshi_cents != null ? `buy ${f.kalshi_cents}¢` : "-";
+  // The BIG number is the one the evidence backs: Kalshi's (see _UFC_SRC). The
+  // fight-history model lost to the closing line on 1,107 bouts and its
+  // held-out blend weight was 0.00, so it rides small beside the headline,
+  // labelled for what it is. It used to be the headline itself, which is how
+  // "the fighters we pick keep losing": the least trustworthy number on the
+  // row was the loudest.
   const headline = f.fair_win != null ? f.fair_win : f.win_pct;
-  // No Kalshi price behind the big number (the bout has started, Kalshi did
-  // not answer, or it lists no market): it is the raw model, and it says so.
-  const unpriced = f.kalshi_cents == null
-    ? ` <span class="small" style="color:var(--muted)" title="No pre-fight Kalshi price for this fighter, so this is our fight-history model alone - the number that loses to the closing line.">model only</span>` : "";
-  const fair = unpriced ? unpriced : f.fair_win != null && f.fair_win !== f.win_pct
-    ? ` <span class="small" style="color:var(--muted)" title="our raw fight-history model alone. Backtested against closing lines it underperforms them, so the blend gives it only the small share it has earned (${_ufcWeightTxt()} at most on this card) - treat a big gap between this and the headline as a warning about the model, not a secret edge.">model ${f.win_pct}%</span>` : "";
+  const src = _UFC_SRC[f.headline_src] || _UFC_SRC.model;
+  const tag = ` <span class="small" style="color:var(--muted)" title="${src[1]}">${src[0]}</span>`;
+  const fair = f.headline_src === "kalshi" || f.headline_src === "kalshi_wide"
+    ? `${tag} <span class="small" style="color:var(--muted)" title="Our fight-history model alone. Against the closing line it loses (log loss 0.68 vs 0.59 on 1,107 bouts), so its weight in the big number is ${_ufcWeightTxt()}. A big gap between this and Kalshi's price is a warning about the model, not a secret edge.">· Vigil model ${f.win_pct}%</span>`
+    : tag;
   const recTxt = f.fights > 0
     ? `${f.record} · ${f.fights}f`
     : (f.career_record ? `pro ${f.career_record}` : `${f.record} · ${f.fights}f`);
@@ -4946,7 +4951,7 @@ function _fighterRow(f) {
   return `<div class="ufc-fighter">
       <div class="ufc-fname"><b>${escapeHtml(f.name || "")}</b>${_ratingChip(f)}${fade} <span class="small" style="color:var(--muted)">${recTxt}</span></div>
       <div class="ufc-fnums"><span class="ufc-win">${headline}%${fair}</span>
-        <span class="fr-num">${px}</span><span class="fr-num">${_ufcEdge(f.edge)}</span>
+        <span class="fr-num" title="Kalshi's YES ask: what one contract costs">${px}</span><span class="fr-num" title="Kalshi's mid minus the ask: the cost of crossing the spread, so it sits at or under 0. Printed only off a usable two-sided book.">${_ufcEdge(f.edge)}</span>
         <span class="fr-num" title="DraftKings projection / ceiling">DK ${f.proj}<span style="color:var(--muted)">/${f.ceil}</span></span></div>
     </div>`;
 }
@@ -4956,15 +4961,18 @@ function renderUFC() {
   // day (a Saturday-evening card reads Sunday) and is only the fallback for a
   // board built before the start rode along.
   const when = d.start ? mtWhen(d.start) : (d.date || "");
-  $("ufcSummary").innerHTML = `<b>${escapeHtml(d.event || "Upcoming card")}</b>${when ? " · " + when : ""} · ${d.bouts.length} bouts · the BIG % is the <b>fair win</b> - our model blended with the market by the share the model has <b>earned on graded results</b> (this card: ${_ufcWeightTxt()} at most; the raw model number sits small beside it). <span class="ufc-rating" style="border-color:var(--muted);color:var(--muted)">⚡</span> = 0-100 power rating (league avg 50; hover for the breakdown). ⚠️ flags no/thin history. Edge = fair win% − Kalshi ask; in MMA these are small on purpose - the closing line is very hard to beat. A bout that has <b>started</b> shows no Kalshi price and no edge: its price is an in-fight price.`;
-  appendCalNote("ufcSummary", "ufc", "UFC");
+  $("ufcSummary").innerHTML = `<b>${escapeHtml(d.event || "Upcoming card")}</b>${when ? " · " + when : ""} · ${d.bouts.length} bouts · the BIG % is <b>Kalshi's price</b>: the de-vigged mid of both fighters' books, with the model's weight at <b>${_ufcWeightTxt()}</b> until it beats Kalshi in its registered test (it lost to the closing line on 1,107 bouts). <b>Vigil model</b> beside it is our fight-history model alone. <b>buy</b> = Kalshi's YES ask. Edge = Kalshi's mid − the ask: the cost of crossing the spread, so it sits at or under 0 - this page no longer prints the model's disagreements with the market as edges. <span class="ufc-rating" style="border-color:var(--muted);color:var(--muted)">⚡</span> = 0-100 power rating (league avg 50; hover for the breakdown). ⚠️ flags no/thin history. A bout that has <b>started</b>, or whose start time is <b>unknown</b>, shows no Kalshi price and no edge.`;
+  // No calibration note: the headline is Kalshi's own price and nothing is
+  // calibrated over it (the "ufc" calibrator fits the record's model rows).
   const bouts = d.bouts.map((bt) => {
     const m = bt.method || {};
     const methodBar = `<div class="ufc-method">
         <span title="KO/TKO">KO ${m.ko ?? 0}%</span><span title="Submission">SUB ${m.sub ?? 0}%</span><span title="Decision">DEC ${m.dec ?? 0}%</span></div>`;
     const t = bt.start ? fmtStartTime(bt.start) : "";
     const live = bt.started
-      ? ` · <span class="ufc-debut" title="This bout's part of the card has begun. Kalshi trades through the fight, so any price now is an in-fight price: none is shown, no edge is printed, and no combo or recipe can take a leg from it.">🔴 started - no pre-fight price</span>` : "";
+      ? ` · <span class="ufc-debut" title="This bout's part of the card has begun. Kalshi trades through the fight, so any price now is an in-fight price: none is shown, no edge is printed, and no combo or recipe can take a leg from it.">🔴 started - no pre-fight price</span>`
+      : bt.start_unknown
+      ? ` · <span class="ufc-debut" title="This board does not carry the bout's start time, so nothing can show the price is still pre-fight: none is shown, no edge is printed, and no combo or recipe takes a leg from it until the time is known.">🕓 start time unknown - no price shown</span>` : "";
     return `<div class="ufc-bout">
         <div class="ufc-bweight">${escapeHtml(bt.weight || "")} · ${bt.rounds || 3} rounds${t ? " · " + t : ""}${live}</div>
         ${_fighterRow(bt.a)}${_fighterRow(bt.b)}
@@ -5203,6 +5211,8 @@ function _renderUfcComboResult(d, out) {
       ? `<div class="empty">No card on the board yet - the simulator is still rating the fighters. Try again in a minute.</div>`
       : (d.hint === "card_started")
       ? `<div class="empty">Every bout on this card has <b>started</b>. A price taken now is an in-fight price, so the maker offers no leg from it.</div>`
+      : (d.hint === "start_unknown")
+      ? `<div class="empty">No bout left on this card has a <b>known start time</b>, so none can be shown to be pre-fight: the maker offers no leg until the card carries the times.</div>`
       : (d.hint === "single_bout_no_stack")
       ? `<div class="empty">Only <b>${d.n_bouts_available || 1}</b> bout fits your selection, and <b>same-fight stacks are off</b> - one leg per bout can't make a multi-leg slip. Tick <b>allow same-fight stacks</b>, or pick more fights.</div>`
       : (d.hint === "max_bet_unreachable")
@@ -7329,8 +7339,9 @@ async function runDfsSim() {
         // Show the blend, not just its output: our rating, the exchange's
         // price, and where the projection landed between the two.
         if (p.fair_win != null && p.kalshi_cents != null) {
-          parts.push(`win <b>${p.fair_win}%</b> <span title="our power rating alone">(model ${p.win_pct}%</span>`
-                   + ` <span title="Kalshi ask">· Kalshi ${p.kalshi_cents}¢)</span>`);
+          // the UFC headline is Kalshi's own price since 2026-12-03 (model weight 0)
+          parts.push(`win <b>${p.fair_win}%</b> <span title="Kalshi's price: the UFC headline, model weight 0">Kalshi</span> <span title="our power rating alone">(model ${p.win_pct}%</span>`
+                   + ` <span title="Kalshi's YES ask: what one contract costs">· buy ${p.kalshi_cents}¢)</span>`);
         } else if (p.win_pct != null) {
           parts.push(`win ${p.win_pct}%`);
         }

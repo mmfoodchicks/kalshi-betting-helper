@@ -21,11 +21,21 @@ DEFINITIONS
                    rate for the same scheduled length (3 or 5 rounds). The
                    "skill" column is base log loss minus sim log loss (positive
                    = the sim beats a constant), SE clustered by card.
-  DK points        dk_scoring.UFC as the sim scores it: 0.2 x significant strikes
-                   + 5 x takedowns + 10 x knockdowns + 0.03 x control seconds
-                   + 5 x reversals + the win bonus (round of the finish, or 30
-                   for a decision) + 25 for a win inside 60 s of round 1.
-                   Realised from ESPN's box (SSL, TDL, KD, TIC, RV).
+  DK points        dk_scoring.UFC as the sim scores it: 0.2 x every strike
+                   landed + 0.2 more x significant strikes + 5 x takedowns
+                   + 10 x knockdowns + 0.03 x control seconds + 5 x reversals
+                   + the win bonus (round of the finish, or 30 for a decision)
+                   + 25 for a win inside 60 s of round 1. Realised from ESPN's
+                   box (TSL, SSL, TDL, KD, TIC, RV). Until 2026-12-03 both
+                   sides scored significant strikes alone (0.2 each) -- the
+                   total-strike term was missing from DraftKings' table as the
+                   repo held it (section H of the report).
+  non-sig rate     a fighter's non-significant strikes a minute (TSL - SSL),
+                   POINT-IN-TIME: his last 8 bouts in this table strictly
+                   before the bout, shrunk by ufc_data._K toward ufc_data's
+                   measured league 1.59 (production reads his last 8 ESPN
+                   bouts, pre-2024 included; this table starts in 2024, so an
+                   early-2024 fighter here is shrunk harder than live).
   coverage         share of realised DK points under the sim's 10th percentile
                    (`floor`), inside 10-90, and over the 90th (`ceil`); a
                    calibrated simulator gives 10 / 80 / 10.
@@ -50,12 +60,13 @@ def components(a, b, rounds, n, seed):
     Pinned to production by `check_copy` (identical DK samples on one seed)."""
     S = ufc_sim
     rng = random.Random(seed)
+    rng_ns = random.Random(None if seed is None else f"{seed}:ns")
     pa = S.win_prob(a, b)
     ft_a = (a["finish_rate"] + a["kd_p15"] * 0.4) * (1.3 - b["durability"])
     ft_b = (b["finish_rate"] + b["kd_p15"] * 0.4) * (1.3 - a["durability"])
     p_finish = max(0.15, min(0.8, (ft_a + ft_b) * 0.7))
     dk = {a["id"]: [], b["id"]: []}
-    comp = {a["id"]: [0.0] * 6, b["id"]: [0.0] * 6}      # ss td kd ctrl adv bonus
+    comp = {a["id"]: [0.0] * 7, b["id"]: [0.0] * 7}      # ss td kd ctrl adv bonus ns
     mins = 0.0
     for _ in range(n):
         win = a if rng.random() < pa else b
@@ -88,7 +99,9 @@ def components(a, b, rounds, n, seed):
             ctrl = sum(rng.uniform(30, 110) for _ in range(td))
             ctrl = min(ctrl, end_min * 60 * 0.7)
             adv = S._pois(0.6 * td, rng)
-            pts = (S._SS_PTS * ss + S._TD_PTS * td + S._KD_PTS * kd + S._CTRL_PTS * ctrl + S._ADV_PTS * adv)
+            ns = S._pois(S._ns_pm(f) * end_min, rng_ns)
+            pts = (S._SS_PTS * ss + S._NS_PTS * ns + S._TD_PTS * td + S._KD_PTS * kd + S._CTRL_PTS * ctrl
+                   + S._ADV_PTS * adv)
             bonus = 0.0
             if f is win:
                 bonus = S._WIN_PTS[rd] if (finish and method != "dec") else S._DEC_PTS
@@ -97,7 +110,7 @@ def components(a, b, rounds, n, seed):
             pts += bonus
             dk[f["id"]].append(pts)
             c = comp[f["id"]]
-            for i, v in enumerate((ss, td, kd, ctrl, adv, bonus)):
+            for i, v in enumerate((ss, td, kd, ctrl, adv, bonus, ns)):
                 c[i] += v
     return dk, {k: [x / n for x in v] for k, v in comp.items()}, mins / n
 
@@ -121,7 +134,8 @@ def check_copy():
 
 def real_dk(box, cols, won, method, period, clock, rounds):
     v = dict(zip(cols, box))
-    pts = 0.2 * v["SSL"] + 5 * v["TDL"] + 10 * v["KD"] + 0.03 * v["TIC"] + 5 * v["RV"]
+    # DraftKings: 0.2 every strike landed (TSL counts the significant ones too) + 0.2 more a significant one
+    pts = 0.2 * v["TSL"] + 0.2 * v["SSL"] + 5 * v["TDL"] + 10 * v["KD"] + 0.03 * v["TIC"] + 5 * v["RV"]
     bonus = 0.0
     if won:
         if method in ("ko", "sub"):
@@ -148,6 +162,23 @@ def main():
     cols = d["box_cols"]
     table, bios = d["bouts"], d["bios"]
     at = BT.career_asof(table)
+    # each fighter's non-significant strikes a minute from his bouts BEFORE this one (see `non-sig rate`)
+    ns_hist, ns_asof = {}, {}
+    for r in sorted(table, key=lambda r: (r["date"], r.get("comp") or "")):
+        if not (r.get("box_a") and r.get("box_b")):
+            continue
+        mins = ufc_data._minutes(r.get("period"), r.get("clock"), int(r.get("rounds") or 3))
+        for tag, fid in (("a", r["a"]), ("b", r["b"])):
+            h = [x for x in ns_hist.get(fid, []) if x[0] < r["date"]][-8:]
+            if h and sum(m for _d, _n, m in h) > 0:
+                obs = sum(n_ for _d, n_, _m in h) / sum(m for _d, _n, m in h)
+                ns_asof[(r["comp"], fid)] = round(ufc_data._shrink(obs, ufc_data._LG["ns_pm"], len(h)), 2)
+            else:
+                ns_asof[(r["comp"], fid)] = ufc_data._LG["ns_pm"]
+        for tag, fid in (("a", r["a"]), ("b", r["b"])):
+            v = dict(zip(cols, r["box_" + tag]))
+            if mins and mins > 0:
+                ns_hist.setdefault(fid, []).append((r["date"], max(0, v["TSL"] - v["SSL"]), mins))
     orig = ufc_data.career_profile
     ufc_data.career_profile = lambda fid: None            # offline: simulate_bout's fighter_out reads f["career"] only
     recs, names = [], {}
@@ -167,6 +198,7 @@ def main():
                 # today's fights), so the bout being simulated is inside it: rolled back
                 x["finish_rate"] = round(ufc_data._shrink((c[3] / n) if n else 0.45, 0.45, n), 3)
             x["career"] = None
+            x["ns_pm"] = ns_asof.get((r["comp"], fid), ufc_data._LG["ns_pm"])
             pit.append(x)
         BT.apply_bio_asof(pit[0], pit[1], bios, r["date"])
         rounds = int(r.get("rounds") or 3)
@@ -196,7 +228,8 @@ def main():
             v = dict(zip(cols, r["box_" + tag]))
             rec["f"].append({"real": real, "proj": o["proj"], "floor": o["floor"], "ceil": o["ceil"],
                              "median": o["median"], "won": 1 if won else 0, "p_win": o["win_pct"] / 100.0,
-                             "sim": comp[f["id"]], "box": [v["SSL"], v["TDL"], v["KD"], v["TIC"], v["RV"], bonus],
+                             "sim": comp[f["id"]], "box": [v["SSL"], v["TDL"], v["KD"], v["TIC"], v["RV"], bonus,
+                                                           max(0, v["TSL"] - v["SSL"])],
                              "tsl": v["TSL"], "adv": v["AD"], "fights": f.get("fights", 0),
                              "win_mean": sum(wn) / len(wn) if wn else None, "loss_mean": sum(ls) / len(ls) if ls else None,
                              "p_mkt": pm,
@@ -251,7 +284,7 @@ def main():
                         "real": round(sum(x["real_min"] for x in S) / len(S), 2)}
         F = [(x["date"], f) for x in S for f in x["f"]]
         nf = len(F)
-        lab = ("sig_strikes", "takedowns", "knockdowns", "control_s", "reversals", "win_bonus")
+        lab = ("sig_strikes", "takedowns", "knockdowns", "control_s", "reversals", "win_bonus", "nonsig_strikes")
         o["dk"] = {"n_fighters": nf,
                    "proj_mean": round(sum(f["proj"] for _d, f in F) / nf, 2),
                    "real_mean": round(sum(f["real"] for _d, f in F) / nf, 2),

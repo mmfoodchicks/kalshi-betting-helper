@@ -996,12 +996,14 @@ def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fe
 def _reblend_bout(fa, fb, seed=0):
     """Move a bout's DK samples onto the Kalshi-BLENDED win probability.
 
-    ufc_prices.attach already computes `fair_win` -- our power rating blended
-    with the de-vig'd Kalshi price, weighted by how much the model has actually
-    proven on graded fights (measured at 0.05 for UFC: the rating loses to the
-    close, so the market carries most of the answer). Every other UFC surface
-    used that number; DFS did not, so the builder was rostering fighters off a
-    raw power rating the rest of the app had already decided to distrust.
+    ufc_prices.attach already computes `fair_win` -- since 2026-12-03 Kalshi's
+    own de-vigged price at model weight 0 (ufc_prices.MODEL_WEIGHT; before, our
+    power rating blended in at the ~0.1 it had "earned"). The rating loses to
+    the close, and the deep dive measured the sim's branches reweighted to the
+    book's win probability ahead of the raw projection (research/reports/
+    ufc_deep_dive.md B.5). Every other UFC surface used that number; DFS did
+    not, so the builder was rostering fighters off a raw power rating the rest
+    of the app had already decided to distrust.
 
     Reweighting the mean would be wrong here: DK scoring is not linear in win
     probability -- the win bonus, the finish bonus and the round bonus all live

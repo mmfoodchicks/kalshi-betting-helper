@@ -453,5 +453,18 @@
   "waits_for": "every game from 2026-12-04 01:15 UTC through week 18 (props-file weeks 13-18) played, the last one's kickoff + 52 h passed, and the props logs on sim-history",
   "report": "research/reports/nfl_slate_prop_recal.md",
   "result": "research/data/nfl_slate_prop_recal/read.json"
+ },
+ {
+  "id": "ufc_headline",
+  "area": "UFC",
+  "kind": "registered",
+  "title": "UFC headline: does the fight model beat Kalshi's de-vigged mid, both frozen at the same pre-fight moment?",
+  "decides": "whether the model may return to the UFC page's big number (ufc_prices.MODEL_WEIGHT, 0 since 2026-12-03): the model's log loss under Kalshi's mid by more than 2 SE clustered by card, on the first 300 distinct graded fights of shadow bucket ufc_reg logged after the registration; otherwise the weight stays 0",
+  "registration": "research/data/ufc_headline/prereg.json",
+  "script": "research/ufc_headline_read.py",
+  "not_before": null,
+  "waits_for": "300 distinct graded fights in ufc_reg (errors/ufc-reg-pairs-latest.json on sim-history; about five months of cards)",
+  "report": "research/reports/ufc_deep_dive.md",
+  "result": "research/data/ufc_headline/read.json"
  }
 ]

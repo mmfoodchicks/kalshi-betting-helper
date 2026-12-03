@@ -799,6 +799,16 @@ def _harvest_tennis():
     return n
 
 
+# The registered UFC headline test's bucket (research/data/ufc_headline/
+# prereg.json): one row per FIGHT, the model's figure and Kalshi's de-vigged MID
+# frozen together at the first look where both fighters' books are usable.
+UFC_REG = "ufc_reg"
+# Buckets whose graded comparison is a REGISTERED read: the record shows their
+# counts only, never a running score, until the read (/api/sharp).
+SEALED = {UFC_REG: "the registered UFC headline test: counts only until its read "
+                   "(research/data/ufc_headline/prereg.json)"}
+
+
 def _harvest_ufc():
     import ufc_sim
     import ufc_prices
@@ -806,31 +816,42 @@ def _harvest_ufc():
     if not board:
         return 0
     ufc_prices.attach(board)
-    rows, pure = [], []
+    rows, pure, reg = [], [], []
     now = time.time()
     for bt in board.get("bouts", []):
+        if not bt.get("pre_fight"):
+            continue                # started, or no known start: attach priced nothing
         for side in ("a", "b"):
             f = bt.get(side) or {}
-            fair = f.get("fair_win_raw", f.get("fair_win"))
             mk = f.get("mkt_win")
             # Pre-fight only (accuracy_gaps.md 13.1): Kalshi's UFC close_time is an
             # administrative backstop weeks after the card (_event_ts), so the
             # card's day off the ticker -- midnight ET of fight night -- is the
             # cutoff; a fight first seen on its own card day is not logged.
             ev = _event_ts(f.get("ticker"))
-            if f.get("ticker") and fair is not None and ev and now < ev:
+            if f.get("ticker") and f.get("win_pct") is not None and ev and now < ev:
                 mkt = (mk / 100.0) if mk is not None else None
-                # the cutoff rides as the fifth element, so the closing snapshot
-                # stops there whatever the ticker's format becomes
-                rows.append((f["ticker"], fair / 100.0, f.get("close_time"), mkt, ev))
-                # the logged figure is ufc_prices' blend toward the market (at
-                # the measured 0.05 it is nearly Kalshi's own), so the model's
-                # raw figure goes beside it, as tennis's does
-                if f.get("win_pct") is not None:
-                    pure.append((f["ticker"], f["win_pct"] / 100.0, f.get("close_time"), mkt, ev))
+                # Since 2026-12-03 the headline is Kalshi's own price (ufc_prices.
+                # MODEL_WEIGHT 0), so the bucket logs the MODEL's figure -- the
+                # record grades the model, never the headline, as NBA/NHL/soccer
+                # do. Rows before that date hold the old ~0.1 blend. The cutoff
+                # rides as the fifth element, so the closing snapshot stops there.
+                rows.append((f["ticker"], f["win_pct"] / 100.0, f.get("close_time"), mkt, ev))
+                pure.append((f["ticker"], f["win_pct"] / 100.0, f.get("close_time"), mkt, ev))
+        # the registered test: one side per fight (the smaller ticker), only off
+        # two usable books, both figures in ONE row at ONE moment (first write wins)
+        sides = [bt.get(x) or {} for x in ("a", "b")]
+        if all(x.get("headline_src") == "kalshi" and x.get("ticker") and x.get("mkt_mid") is not None
+               and x.get("win_pct") is not None for x in sides):
+            f = min(sides, key=lambda x: x["ticker"])
+            ev = _event_ts(f["ticker"])
+            if ev and now < ev:
+                reg.append((f["ticker"], f["win_pct"] / 100.0, f.get("close_time"), f["mkt_mid"] / 100.0, ev))
     n = log_many("ufc", rows)
     if pure:
         log_shadow("ufc_model", pure)
+    if reg:
+        log_shadow(UFC_REG, reg)
     return n
 
 

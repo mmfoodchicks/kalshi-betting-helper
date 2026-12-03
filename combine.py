@@ -185,8 +185,8 @@ def _ufc_legs():
     except Exception:
         return legs
     for bt in board.get("bouts", []):
-        if bt.get("started"):
-            continue                    # a started bout offers no leg (ufc_prices.attach)
+        if not bt.get("pre_fight"):
+            continue                    # started, or its start unknown: no leg (ufc_prices.attach)
         ev = f"ufc_{bt['a']['id']}_{bt['b']['id']}"
         matchup = f"{bt['a']['name']} vs {bt['b']['name']}"
         for side in ("a", "b"):

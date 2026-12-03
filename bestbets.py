@@ -176,8 +176,8 @@ def _ufc_rows():
     ufc_prices.attach(board)
     rows = []
     for bt in board.get("bouts") or []:
-        if bt.get("started"):
-            continue                    # no pre-fight price once the bout is under way (ufc_prices.attach)
+        if not bt.get("pre_fight"):
+            continue                    # started, or its start unknown: no pre-fight price (ufc_prices.attach)
         for side in ("a", "b"):
             f = bt[side]
             cents = f.get("kalshi_cents")

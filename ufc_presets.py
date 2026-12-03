@@ -185,7 +185,13 @@ def _build_all(board, mk, spec, abort_cb=None):
                            if best.get("marg_model") is not None else None),
                "market_cents": px, "market_payout_x": round(100.0 / px, 2),
                "fillable": best.get("fillable"),
-               "ticker": best.get("ticker"), "close_time": best.get("close_time")}
+               "ticker": best.get("ticker"), "close_time": best.get("close_time"),
+               # the bout's bell and the book's verdict, as build_parlay stamps
+               # them on the other recipes' legs: without the start, mark_live
+               # (which never files a leg it cannot prove pre-fight) refused
+               # every "Winners 65%+" and "Early finish 60%+" slip -- the review
+               # of 98d5501 reproduced it on a card a day away
+               "start_ts": best.get("start_ts"), "believable": bool(best.get("believable"))}
         prob *= best["marg"]
         cost *= lc
         gross *= 100.0 / px
@@ -267,30 +273,41 @@ def build_all(board, mk, abort_cb=None):
             "presets": out}
 
 
-def ensure_logged(payload):
+def ensure_logged(payload, now=None):
     """File every slip into the ledger under its ufc_ tag. Idempotent (the
-    ledger dedups by leg set). Returns True when any badge changed."""
+    ledger dedups by leg set). Returns True when any badge changed.
+
+    Two gates, both asked HERE, at the moment of filing: the card's first bell
+    (`first_start`: from it the recipes are frozen and nothing new is filed --
+    a slip of two later bouts included, since a later bout's price moves on the
+    night's results), and each leg's own bell (mark_live; a leg whose start is
+    unknown cannot be proven pre-fight). The review of 98d5501 filed a slip of
+    two later bouts on a card whose first bout had started: tick checked the
+    card before its build, and the filing checked only the slip's bouts."""
     import sliplog
     import ufc_combo
+    now = time.time() if now is None else now
+    fs = payload.get("first_start")
+    card_on = bool(fs) and now >= fs
     changed = False
     for pid, p in (payload.get("presets") or {}).items():
         item = p.get("item")
         if not item:
             continue
         key = None
-        # The last gate: a slip is filed only while every bout on it is still
-        # ahead. mark_live stamps the started legs `live`, which sliplog
-        # refuses on its own; skipping here keeps the reason on the card.
-        started = ufc_combo.mark_live(item)
+        # mark_live stamps the started (or start-unknown) legs `live`, which
+        # sliplog refuses on its own; skipping here keeps the reason on the card.
+        started = ufc_combo.mark_live(item, now=now)
         try:
-            if not started:
+            if not started and not card_on:
                 key = sliplog.log_from_item(item, sport="ufc",
                                             date=payload.get("date"), tag=TAG + pid)
         except Exception as e:
             errlog.note("UFCP-log", e, path=pid)
         logged = bool(key) or bool(p.get("logged"))
         note = (None if logged else
-                "not filed: a bout on this slip has already started" if started else
+                "not filed: the card's first bout had started" if card_on else
+                "not filed: a bout on this slip has already started (or its start is unknown)" if started else
                 "not in the ledger: needs 2+ legs, all with Kalshi tickets")
         if logged != p.get("logged") or note != p.get("log_note"):
             p["logged"], p["log_note"] = logged, note
@@ -378,6 +395,10 @@ def pc_build():
             and time.time() - (cur.get("built_ts") or 0) < _STALE_S):
         return cur
     payload = build_all(board, ufc_combo.markets())
+    # asked again AFTER the build: a build that straddled the first bell may
+    # hold prices read after it, and is published nowhere
+    if ufc_sim.card_started(board):
+        return {"skipped": "the card started during the build: the recipes are frozen"}
     boardshare.put(NAME, payload)
     return payload
 
@@ -420,6 +441,11 @@ def tick(force=False):
         if "superseded" in str(e):
             return 0
         raise
+    # asked again AFTER the build (it read Kalshi's prices; a long one ran 38 s):
+    # a build that straddled the first bell is neither filed nor published, and
+    # the last pre-fight payload stays on the tab
+    if ufc_sim.card_started(board):
+        return 0
     ensure_logged(payload)
     boardshare.put(NAME, payload)
     return 1

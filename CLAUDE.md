@@ -1445,8 +1445,28 @@ data-only `sim-history` branch (which never deploys):
   (`prop_value.book_is_believable`) and a custom slip with one that is not is shown, never filed; Kalshi is joined per
   EVENT (`ufc_prices.match_bout`: a last name only inside one event, ambiguous = unpriced; the last-name key over every
   open card had Gabriel Santos one typo from Mairon Santos's price); failed ESPN reads are ledgered (`UFCD-*`) and held
-  60 s, never 14 days. Open, the owner's calls: the headline (Kalshi's price at model weight 0, a registered way
-  back), DraftKings' MMA strike scoring (we pay +0.2 per significant strike only; DK may also pay total strikes).
+  60 s, never 14 days. **An outside review of 98d5501** (report section H, guards UF6, every fix mutation-checked):
+  - Every gate that prices, offers or files asks `ufc_sim.pre_fight` (start KNOWN and ahead), never `not started`: a
+    bout with no start gets no price, edge, ticket or leg ("start time unknown"). The recipes' `_build_all` legs carry
+    `start_ts` (without it "Winners 65%+" / "Early finish 60%+" were never filed). `ensure_logged` refuses everything
+    from the card's first bell (`first_start`), and `tick` / `pc_build` ask the card again AFTER a build.
+  - A board holding a degraded fighter lives `ufc_sim.DEGRADED_TTL_S` (600 s), not 6 h (30 min while the PC's copy is
+    in grace); the 60 s rating hold alone never reached the page.
+  - **The headline is Kalshi's** (the owner, 2026-12-03): `ufc_prices.MODEL_WEIGHT` 0, `fair_win` the de-vigged MID of
+    two usable books (`headline_src` "kalshi", the only case with an edge = mid - ask), the de-vigged asks on a wide
+    book ("kalshi_wide", no edge), the model when Kalshi has no pre-fight price ("model"); no calibration over it. The
+    `ufc` bucket logs the MODEL's figure since then (rows before hold the ~0.1 blend). The only way back is the
+    registered test (`research/data/ufc_headline/prereg.json`, read script `research/ufc_headline_read.py` pinned by
+    sha256): shadow bucket `ufc_reg`, one row per fight with the model and Kalshi's mid frozen together, read ONCE at
+    300 distinct graded fights, model better by 2 SE clustered by card; `/api/sharp` shows its counts only
+    (`predlog.SEALED`); pulled as `errors/ufc-reg-pairs-latest.json`. Never move MODEL_WEIGHT by hand.
+  - **DraftKings pays 0.2 every strike landed and 0.2 MORE a significant one** (`dk_scoring.UFC` strike / sig_strike;
+    the repo paid significant strikes only, +12.20 points a fighter-bout short). The sim draws non-significant strikes
+    (`ns_pm`, the fighter's own TSL - SSL a minute shrunk by `_K` to the measured league 1.59) from its OWN random
+    stream, so every other draw is the old one. Rerun of the simulator check with both sides scored the same way:
+    losers projected 39.45 vs real 23.51 (the gap the review expected to close did not: it compared corrected reality
+    with the uncorrected sim), winners 96.2 vs 95.9, all 67.8 vs 59.7; correlation 0.277 (book's win chance alone
+    0.450). The loser and reversal/knockdown excess is a model change for a registered test (plan item 9).
 - **The site's layout** (2026-12-03; the owner: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs
   should be in both NFL and NBA ... reopen the MLB tab BUT ONLY for data"). One page per sport, grouped Sports /
   Markets / Tools (a sidebar on a desktop, a swipeable bar on a phone), each with the same views in one order (Games,

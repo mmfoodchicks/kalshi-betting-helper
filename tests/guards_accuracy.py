@@ -410,8 +410,10 @@ def run(ck):
     def _ufc_board():
         def f(nm, wp):
             return {"name": nm, "win_pct": wp, "fights": 10}
-        return {"bouts": [{"a": f("Fighter A", 70.0), "b": f("Fighter B", 30.0)},
-                          {"a": f("Fighter C", 55.0), "b": f("Fighter D", 45.0)}]}
+        # a day ahead: attach prices only a bout provably pre-fight (ufc_sim.pre_fight, 2026-12-03)
+        st = time.time() + 86400
+        return {"bouts": [{"a": f("Fighter A", 70.0), "b": f("Fighter B", 30.0), "start_ts": st},
+                          {"a": f("Fighter C", 55.0), "b": f("Fighter D", 45.0), "start_ts": st}]}
     with _sandbox(), _patched((ufc_prices, "_market_map", lambda: mmap), (ufc_sim, "board", _ufc_board),
                               (ufc_prices, "_model_weight_cap", lambda: 0.05)):
         att = ufc_prices.attach(_ufc_board())
@@ -424,8 +426,8 @@ def run(ck):
        fa.get("mkt_win") == round(100 * 60 / 105, 1) and att["bouts"][0]["b"].get("mkt_win") == round(100 * 45 / 105, 1),
        str(fa))
     ck("UFC: a fight is logged only before its card's day begins (midnight ET off the ticker; Kalshi's close_time is a "
-       "backstop weeks later), with the market beside it, and the model's own figure goes to ufc_model beside the "
-       "blend the bucket logs",
+       "backstop weeks later), with the market beside it; the bucket logs the model's own figure since the headline "
+       "became Kalshi's (2026-12-03), and ufc_model keeps it as a shadow",
        [(t, m) for t, m, _p, _k in u_pred] == [(tk_f + "-AAA", "ufc"), (tk_f + "-BBB", "ufc")]
        and abs(u_pred[0][3] - 60 / 105) < 1e-3 and u_ev == [(int(predlog._event_ts(tk_f + "-AAA")),)]
        and [(t, m, p) for t, m, p, _k in u_sh] == [(tk_f + "-AAA", "ufc_model", 0.7), (tk_f + "-BBB", "ufc_model", 0.3)],

@@ -1,0 +1,28 @@
+{
+ "id": "ufc_headline_v1",
+ "registered_utc": "2026-12-03T15:02:07Z",
+ "question": "Does the UFC fight model's win probability beat Kalshi's de-vigged mid, both frozen at the same pre-fight moment, on fights logged after this registration?",
+ "why": "The UFC headline is Kalshi's price at model weight 0 from 2026-12-03 (the owner's call on research/reports/ufc_deep_dive.md: the model lost to the closing line by 0.0896 nats a bout on 1,107 bouts, held-out blend weight 0.00, and trailed Kalshi's pre-fight mid by 0.0548 +/- 0.0370 on 98 settled fights). This is the only way the model's weight in the headline can return.",
+ "data": "predlog shadow bucket ufc_reg (predlog._harvest_ufc): one row per fight on the smaller of its two KXUFCFIGHT tickers, logged at the first look where both fighters' books are usable (ufc_combo.believable), the bout's start known and ahead (ufc_sim.pre_fight), and before midnight ET of the card's day; prob = the model's win probability for that ticker's fighter, mkt = Kalshi's de-vigged mid for the same fighter, one row at one moment (first write wins); graded off the owning ufc row's settlement. Pulled as errors/ufc-reg-pairs-latest.json (/api/predlog/paired?owner=ufc&shadow=ufc_reg).",
+ "population": "rows logged at or after registered_utc; the FIRST 300 distinct graded fights in event order (event_ts, then ticker); a settlement that is not yes/no (draw, no contest, void) is excluded and counted",
+ "minimum": {
+  "graded_fights": 300
+ },
+ "statistic": "d_i = LL(Kalshi mid) - LL(model) per fight, LL = log loss with p clipped to [0.001, 0.999]; D = mean d (positive = model better); SE clustered by card (the event ticker's date): Var(D) = G/(G-1) x sum_g (sum_{i in g} (d_i - D))^2 / N^2",
+ "criterion": "PASS when D > 2 SE",
+ "read": "once, at the first pull where 300 graded fights exist, by research/ufc_headline_read.py read; status mode prints counts only and may run any time; the record page shows this bucket's counts only (predlog.SEALED)",
+ "decision": {
+  "pass": "the model may return to the UFC headline; the weight is the owner's decision with this read in hand (the in-sample blend weight is reported as information only)",
+  "otherwise": "ufc_prices.MODEL_WEIGHT stays 0; the result reads 'improvement not established', never 'no information'; a new test uses only fights after this read"
+ },
+ "reported_only": [
+  "each side's log loss and Brier",
+  "the in-sample log-loss-minimising blend weight",
+  "counts at the read"
+ ],
+ "power": "Development (98 settled fights, research/data/ufc_dd/kalshi_eval.json) had the model 0.0548 nats WORSE than Kalshi's mid, SE 0.0370. At 300 fights the SE is roughly 0.021 if the per-fight spread holds, so a pass needs the model ~0.04+ nats better than Kalshi's mid: unlikely on the development evidence. A failed read is insufficient evidence of improvement, not proof of none.",
+ "frozen_sha256": {
+  "research/ufc_headline_read.py": "9f42f396457101e507e9f9e22e11c1155563b1c5ca385f587c58770acea5f5e9"
+ },
+ "owner_approval": "2026-12-03: the owner forwarded the reviewer's 'My call on the headline is yes ... I'd approve Claude's proposed one-time test at 300 distinct graded fights, with both forecasts frozen at the same pre-fight timestamp and uncertainty measured by card' with 'Verify and tune if applicable.'"
+}

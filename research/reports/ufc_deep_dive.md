@@ -657,6 +657,66 @@ accuracy can actually move.
 
 ---
 
+## H. After an outside review of 98d5501 (2026-12-03)
+
+The owner sent the branch to an outside reviewer before it went live. Every finding was checked against the code
+and the committed data, then fixed and guarded (`tests/guards_auto_ufc_fixes.py`, UF6a-UF6o). Each fix was
+mutation-checked: its guard fails with that one fix removed.
+
+| Finding | Verified | Fix |
+|---|---|---|
+| "Winners 65%+" and "Early finish 60%+" built legs with no start, so the unknown-start gate (0a52729) refused every slip they built | yes: `_build_all` wrote no `start_ts` | the legs carry the bout's start and the book's verdict (UF6a, control UF6b) |
+| A slip of later bouts could be filed after the card's first bell: `tick` checked the card before building, and the filing checked only the slip's own bouts | yes | `ensure_logged` refuses everything from `first_start`; `tick` and `pc_build` check the card again after the build, and neither publish nor file one that straddled the bell (UF6c, UF6d) |
+| A board with no start time priced the bout: `started` was False, so a 64c ask, a ticket and an edge were shown | yes | `ufc_sim.pre_fight` (start known AND ahead) gates pricing, legs, best bets, the cross-sport maker and the record; the page says "start time unknown" (UF6e, UF6f) |
+| "Recovers in a minute" was wrong: the rating is retried after 60 s, but the finished board kept the degraded fighter for 6 h | yes | a board holding a degraded fighter lives 600 s (`DEGRADED_TTL_S`; 30 min while the PC's copy is in grace), checked through `/api/ufc` itself (UF6g) |
+
+**The headline (the owner's call).** `ufc_prices.MODEL_WEIGHT` = 0.
+- The big number is Kalshi's de-vigged MID when both fighters' books are usable (`ufc_combo.believable`).
+- On a wide book it is the de-vigged asks, labelled, with no edge.
+- Where Kalshi has no pre-fight price it is the model, labelled "model only".
+- No calibration is applied over it (UF6h, UF6i).
+- The edge is mid minus ask, so it is never positive: the page no longer prints the model's disagreements as edges.
+- The record's `ufc` bucket logs the model's own figure from now on (UF6j).
+- The way back is registered (`research/data/ufc_headline/prereg.json`, read script pinned by sha256):
+  - Shadow bucket `ufc_reg` holds one row per fight, the model and Kalshi's mid frozen at the same moment.
+  - It is read once, at 300 distinct graded fights.
+  - The model must be better by 2 SE, clustered by card.
+  - The record page shows the bucket's counts only (UF6k, UF6l).
+
+**DraftKings' strike scoring.** DraftKings pays 0.2 for every strike landed and 0.2 more for a significant one;
+the repo paid only for significant strikes. The fix is in `dk_scoring.UFC`, the simulator, the page's scoring card and
+the historical grader (UF6m).
+
+The simulator now draws each fighter's non-significant strikes:
+- The rate is the fighter's own TSL - SSL a minute over his last 8 bouts, shrunk by `_K` toward the league 1.59 measured on 2024.
+- On 2025-26 held out that rate beat the league constant: MAE 13.52 strikes vs 14.38.
+- The draws come from their own random stream, so every other draw is unchanged (UF6n).
+
+The reviewer's arithmetic reproduces exactly: +12.20 points a fighter-bout on the 2,980 graded, and the losers'
+real mean rises from 13.97 to 23.51. Their inference does not. It set the corrected real figure against the
+UNCORRECTED simulator (25.14). With both sides scored the same way (`ufc_dd_simcheck.py` rerun,
+`research/data/ufc_dd/simcheck.json`; the method, round and minutes sections are byte-identical):
+
+| All 2,980 fighter-bouts | before (0.2 sig only) | after (DK's table) |
+|---|---|---|
+| Projection mean / real mean | 53.27 / 47.48 | 67.82 / 59.68 |
+| Winners: sim / real | 81.43 / 81.00 | 96.23 / 95.85 |
+| Losers: sim / real | 25.14 / 13.97 | 39.45 / 23.51 |
+| Non-significant strikes: sim / real | (not simulated) | 18.46 / 17.84 |
+| Correlation projection vs real | 0.260 | 0.277 |
+| Correlation book P(win) alone vs real (priced) | 0.449 | 0.450 |
+| Real under the 10th pct / over the 90th | 19.9% / 11.0% | 20.1% / 11.7% |
+
+So the losers are still projected about 16 points high. The excess comes from:
+- significant strikes (54.3 simulated vs 43.2 real for every fighter, now worth 0.4 each);
+- reversals (0.73 vs 0.13);
+- knockdowns (0.45 vs 0.23).
+
+Control time runs the other way (85 s vs 124 s). Section C.8 stands, and every change it lists is still a model
+change for a registered test (plan item 9).
+
+---
+
 ## G. Reproducing this
 
 ```

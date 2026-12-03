@@ -8,6 +8,7 @@ and edge (our simulated win % - the market ask) off them.
 import unicodedata
 
 import kalshi
+import kalshi_mlb
 import errlog
 
 
@@ -53,8 +54,11 @@ def _market_map():
             nm = _norm(m.get("yes_sub_title"))
             cents = kalshi._cents(m.get("yes_ask_dollars"))
             if nm and cents is not None:
+                # the full YES quote rides along: the headline is the MID of a
+                # usable two-sided book, never the ask (see attach)
                 out[nm] = {"cents": cents, "ticker": m.get("ticker"), "name": nm,
-                           "close_time": kalshi._parse_time(m.get("close_time"))}
+                           "close_time": kalshi._parse_time(m.get("close_time")),
+                           "q": kalshi_mlb._q(m, "yes")}
         cursor = d.get("cursor") or ""
         if not cursor:
             break
@@ -118,6 +122,20 @@ def match_bout(name_a, name_b, events):
     return None, None, None
 
 
+# The model's share of the HEADLINE: 0 (the owner, 2026-12-03, on the deep
+# dive's evidence -- research/reports/ufc_deep_dive.md B.2, B.3, C.5). On 1,107
+# priced bouts the fight model lost to the closing line by 0.0896 nats a bout
+# and its held-out blend weight was 0.00; the 0.10 the board served made the
+# blend measurably WORSE than the book alone. So the big number is Kalshi's
+# de-vigged mid wherever both fighters' books are usable, with no model blend
+# and no calibration over it, and the model's own figure sits beside it. The
+# only way back is the registered test (research/data/ufc_headline/
+# prereg.json): the model against Kalshi's mid, both frozen at the same
+# pre-fight moment, 300 distinct graded fights, 2 SE clustered by card, read
+# once. Never move this by hand.
+MODEL_WEIGHT = 0.0
+
+
 def _model_weight_cap():
     """How much weight our fighter model may take over the market, given how much
     it has actually PROVEN on graded outcomes.
@@ -137,7 +155,10 @@ def _model_weight_cap():
 
     Falls back to accruing graded outcomes when nothing has been measured yet.
     Nothing here changes a model number; it only decides how far we're willing to
-    depart from the market before we've earned it."""
+    depart from the market before we've earned it.
+
+    NOT SERVED since 2026-12-03: the headline is MODEL_WEIGHT (0). Kept because
+    model_trust still measures the UFC weight and the guards pin this fallback."""
     try:
         import model_trust
         measured = (model_trust.load().get("weights") or {}).get("ufc")
@@ -160,88 +181,95 @@ def _model_weight_cap():
 
 
 def attach(board):
-    """Mutate the board: add kalshi_cents, a confidence-blended fair win % and the
-    edge to each fighter; return it.
+    """Mutate the board: each fighter's Kalshi price, the HEADLINE win % and the
+    edge; return it.
 
-    When both fighters have thin fight history our model defaults toward 50/50 and
-    would show large *false* edges against a market that knows the fighters. So the
-    'fair' win % blends our model toward the de-vig'd market price by confidence
-    (how many fights we actually have) — a debut bout defers to the market (≈no
-    edge), a data-rich bout keeps our independent read — and that weight is capped
-    by how much the model has proven on graded results (_model_weight_cap).
+    The headline (`fair_win`, the big number) is Kalshi's, at MODEL_WEIGHT 0,
+    with no calibration over it (`headline_src` says which):
+      "kalshi"       both fighters' books usable (ufc_combo.believable: a real
+                     bid and ask within 20c, something traded) -> the de-vigged
+                     MID. The only case with an `edge` (headline - ask).
+      "kalshi_wide"  both asks quoted but a book not usable -> the de-vigged
+                     asks, labelled; no edge (a wide book is not a price).
+      "model"        no Kalshi price for the bout -> the fight model, labelled
+                     "model only"; no edge.
+    The model's own figure stays as `win_pct`; the buy price is `kalshi_cents`.
 
-    Each fighter is also flagged when our pick FADES the market (we favour the
-    side the book has as the underdog): `fades_market`. Those are the picks that
-    need the most evidence, so they're surfaced rather than buried."""
+    Only a bout PROVABLY ahead (ufc_sim.pre_fight: start known and not reached)
+    is matched to Kalshi at all: a started bout's price is an in-fight price,
+    and a bout whose start is unknown cannot be shown to be pre-fight -- it
+    gets no price, no edge and no ticket either way.
+
+    Each fighter is also flagged when the model FADES the market (favours the
+    side the market has as the underdog): `fades_market`."""
     if not board or not board.get("bouts"):
         return board
+    import ufc_combo
     import ufc_sim
     events = events_of(_market_map())
-    cap = _model_weight_cap()
-    # The weight the page prints: what was actually served, not a figure typed
-    # into the page (it said "~16%" while the board blended at 0.10).
-    board["model_weight"] = round(cap, 3)
+    board["model_weight"] = MODEL_WEIGHT
     priced = False
     for bt in board["bouts"]:
         fa, fb = bt["a"], bt["b"]
-        # A bout that has started has no pre-fight price. Kalshi trades through
-        # the fight, so its ask now knows rounds of it; blending that into a
-        # "fair win" and printing an "edge" against it filed in-fight numbers as
-        # pre-fight ones (research/reports/ufc_deep_dive.md C.1). The bout keeps
-        # the model's own figure and says it has started.
+        # A bout that has started has no pre-fight price: Kalshi trades through
+        # the fight, so its ask now knows rounds of it (research/reports/
+        # ufc_deep_dive.md C.1). A bout with no known start is treated the same.
         live = ufc_sim.started(bt)
+        pre = ufc_sim.pre_fight(bt)
         bt["started"] = live
-        ra, rb, how = (None, None, None) if live else match_bout(fa["name"], fb["name"], events)
+        bt["pre_fight"] = pre
+        bt["start_unknown"] = not bt.get("start_ts")
+        ra, rb, how = match_bout(fa["name"], fb["name"], events) if pre else (None, None, None)
         bt["kalshi_match"] = how
         ca = ra["cents"] if ra else None
         cb = rb["cents"] if rb else None
-        # de-vig market win % per fighter (the two asks sum to >100 — the vig)
+        # the two-ASK de-vig: what predlog's rows have always carried as `mkt_win`
         mkt_a = mkt_b = None
         if ca is not None and cb is not None and (ca + cb) > 0:
             mkt_a = 100.0 * ca / (ca + cb)
             mkt_b = 100.0 * cb / (ca + cb)
-        conf = min(fa.get("fights", 0), fb.get("fights", 0))
-        w = conf / (conf + 4.0)                     # 0 fights -> all market, lots -> all model
-        w = min(w, cap)                             # ...but only as far as we've earned
-        # Does our read disagree with the book on WHO WINS? Those picks are the
-        # ones actually at risk, so mark them explicitly.
+        # the headline: the de-vigged MID, only off two usable books
+        qa, qb = (ra or {}).get("q"), (rb or {}).get("q")
+        usable = bool(qa and qb and ufc_combo.believable(qa) and ufc_combo.believable(qb))
+        mid_a = mid_b = None
+        if usable and (qa["mid"] + qb["mid"]) > 0:
+            mid_a = 100.0 * qa["mid"] / (qa["mid"] + qb["mid"])
+            mid_b = 100.0 - mid_a
+        bt["book_usable"] = mid_a is not None
+        # Does the model disagree with the market on WHO WINS? Those are the
+        # sides actually at risk, so mark them explicitly.
+        ref_a, ref_b = (mid_a, mid_b) if mid_a is not None else (mkt_a, mkt_b)
         fade_a = fade_b = False
-        if mkt_a is not None and mkt_b is not None:
+        if ref_a is not None and ref_b is not None:
             model_a_fav = fa["win_pct"] >= fb["win_pct"]
-            mkt_a_fav = mkt_a >= mkt_b
-            if model_a_fav != mkt_a_fav:
+            if model_a_fav != (ref_a >= ref_b):
                 fade_a, fade_b = model_a_fav, not model_a_fav
-        for f, c, mk, rec, fade in ((fa, ca, mkt_a, ra, fade_a), (fb, cb, mkt_b, rb, fade_b)):
+        for f, c, mk, mid, rec, fade in ((fa, ca, mkt_a, mid_a, ra, fade_a),
+                                         (fb, cb, mkt_b, mid_b, rb, fade_b)):
             f["kalshi_cents"] = c
             f["started"] = live
+            f["pre_fight"] = pre
+            f.pop("fair_win_raw", None)         # the old blend's pre-calibration figure
             if not rec:                 # an earlier attach's ticket must not outlive its price
                 f.pop("ticker", None)
                 f.pop("close_time", None)
-                f.pop("fair_win_raw", None)
-            # the de-vigged market beside the fair figure: predlog's UFC rows read it
+            # the de-vigged asks beside the headline: predlog's UFC rows read it
             # (`mkt_win`), and without it 411 graded fights could never be judged
             # against Kalshi (research/reports/accuracy_gaps.md C2)
             f["mkt_win"] = round(mk, 1) if mk is not None else None
-            f["confidence"] = round(w, 2)
+            f["mkt_mid"] = round(mid, 2) if mid is not None else None
+            f["confidence"] = MODEL_WEIGHT          # the model's share of the headline
             f["fades_market"] = bool(fade)
             if rec:
                 f["ticker"] = rec.get("ticker")
                 f["close_time"] = rec.get("close_time")
-            if c is None:
-                f["fair_win"], f["edge"] = f["win_pct"], None
-                continue
-            fair = round(w * f["win_pct"] + (1 - w) * (mk if mk is not None else f["win_pct"]), 1)
-            f["fair_win_raw"] = fair
-            # Reality-calibrate against graded UFC outcomes (prediction logger).
-            # Log the RAW value; display/edge use the corrected one. No-op until
-            # enough fights have settled.
-            try:
-                import calibrate
-                fair = round(100 * calibrate.ufc(fair / 100.0), 1)
-            except Exception as _e:
-                errlog.note("UFCP-attach", _e)
-            f["fair_win"] = fair
-            f["edge"] = round(fair - c, 1)
-            priced = True
+            if mid is not None:
+                f["fair_win"], f["headline_src"] = round(mid, 1), "kalshi"
+                f["edge"] = round(f["fair_win"] - c, 1)
+                priced = True
+            elif mk is not None:
+                f["fair_win"], f["headline_src"], f["edge"] = round(mk, 1), "kalshi_wide", None
+            else:
+                f["fair_win"], f["headline_src"], f["edge"] = f["win_pct"], "model", None
     board["priced"] = priced
     return board

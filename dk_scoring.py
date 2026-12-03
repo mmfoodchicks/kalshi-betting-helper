@@ -21,7 +21,16 @@ scoring card the user reads is the same number that scored the simulation.
 
 # ---- UFC (MMA) --------------------------------------------------------------
 UFC = {
-    "strike": 0.2,              # significant strike
+    # Every strike landed pays 0.2 and a SIGNIFICANT one pays 0.2 more (0.4 in
+    # all): DraftKings' MMA Classic table, read by the owner's reviewer on the
+    # rules page 2026-12-03. This table held only the 0.2 a significant strike
+    # until then, so every projection and every historical grade was short the
+    # total-strike term: +12.20 points a fighter-bout on the 2,980 graded in
+    # research/ufc_dd_simcheck.py (winners +14.86, losers +9.55; the losers'
+    # real mean 13.97 -> 23.51). ESPN's box reports total strikes landed (TSL,
+    # significant included) beside significant ones (SSL).
+    "strike": 0.2,              # every strike landed, significant or not
+    "sig_strike": 0.2,          # MORE per significant strike landed
     "control_sec": 0.03,        # per second of control time
     "takedown": 5,
     "reversal": 5,              # reversal / sweep
@@ -124,7 +133,9 @@ def card(sport):
         w = UFC["win_round"]
         return [
             {"group": "Moves", "rows": [
-                ("Significant Strikes", f"+{UFC['strike']} Pts"),
+                ("Strike Landed", f"+{UFC['strike']} Pts"),
+                ("Significant Strike Landed", f"+{UFC['sig_strike']} Pts more "
+                                              f"(+{round(UFC['strike'] + UFC['sig_strike'], 2)} in all)"),
                 ("Control Time", f"+{UFC['control_sec']} Pts/Second"),
                 ("Takedown", f"+{UFC['takedown']} Pts"),
                 ("Reversal/Sweep", f"+{UFC['reversal']} Pts"),

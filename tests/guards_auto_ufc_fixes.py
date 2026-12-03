@@ -121,8 +121,8 @@ def run(ck):
        == "card_started")
 
     # the board's own prices: a started bout shows no Kalshi price and no edge
-    mmap = {k: {kk: vv for kk, vv in v.items() if kk != "q"} for k, v in mk["fights"].items()}
-    with _patched((ufc_prices, "_market_map", lambda: mmap), (ufc_prices, "_model_weight_cap", lambda: 0.10)):
+    mmap = dict(mk["fights"])          # believable two-sided books (the headline's edge needs one)
+    with _patched((ufc_prices, "_market_map", lambda: mmap)):
         att = ufc_prices.attach(board)
     s0, s1 = att["bouts"][0], att["bouts"][1]
     ck("UF1e attach gives a started bout no Kalshi price, no market figure, no edge and no ticket (so nothing can "
@@ -214,8 +214,9 @@ def run(ck):
        and '"card_started"' in inspect.getsource(app.api_ufc_presets))
     import bestbets
     import combine
-    ck("UF1m best bets and the cross-sport maker skip a started bout",
-       'bt.get("started")' in inspect.getsource(bestbets._ufc_rows) and 'bt.get("started")' in inspect.getsource(combine._ufc_legs))
+    ck("UF1m best bets and the cross-sport maker skip a bout that is not provably pre-fight (started, or no known start)",
+       'not bt.get("pre_fight")' in inspect.getsource(bestbets._ufc_rows)
+       and 'not bt.get("pre_fight")' in inspect.getsource(combine._ufc_legs))
 
     # ================= UF2: a recipe leg needs a believable book =================
     live = json.load(open(os.path.join(_ROOT, "research", "data", "ufc_dd", "live_card_20261203.json")))
@@ -316,10 +317,9 @@ def run(ck):
        and simulate._norm_name("Mateusz Rębecki") == "mateusz rebecki" and simulate._norm_name("Jr") == "jr"
        and simulate._norm_name("Dale Earnhardt Jr.").split()[-1] == "earnhardt")
     # attach on a board of that card: Gabriel's ticket is his own event's
-    bd = {"bouts": [{"a": {"name": r["a"], "win_pct": 50.0, "fights": 5}, "b": {"name": r["b"], "win_pct": 50.0, "fights": 5}}
-                    for r in rows]}
-    with _patched((ufc_prices, "_market_map", lambda: kalshi_map({"Gabriel Santos": "Gabriell Santos"})),
-                  (ufc_prices, "_model_weight_cap", lambda: 0.10)):
+    bd = {"bouts": [{"a": {"name": r["a"], "win_pct": 50.0, "fights": 5}, "b": {"name": r["b"], "win_pct": 50.0, "fights": 5},
+                     "start_ts": now + 86400} for r in rows]}
+    with _patched((ufc_prices, "_market_map", lambda: kalshi_map({"Gabriel Santos": "Gabriell Santos"}))):
         ufc_prices.attach(bd)
     tick = {f["name"]: f.get("ticker") for bt in bd["bouts"] for f in (bt["a"], bt["b"])}
     ck("UF3g attach stamps each fighter with his own event's ticker on that card (28 fighters, 28 distinct tickets)",
@@ -426,16 +426,18 @@ def run(ck):
     # ================= UF5: the page =================
     js = open(os.path.join(_ROOT, "static", "app.js")).read()
     ufc_js = js[js.index("// ---- UFC ----"):js.index("async function loadUfcWall")]
-    ck("UF5a no model weight is typed into the UFC page: it prints the weight the board served",
+    ck("UF5a no model weight is typed into the UFC page: it prints the weight the board served (0 since the "
+       "headline became Kalshi's)",
        "16%" not in ufc_js and "function _ufcWeightTxt()" in ufc_js and ufc_js.count("${_ufcWeightTxt()}") == 2
-       and "_ufcData.model_weight" in ufc_js and att.get("model_weight") == 0.10)
+       and "_ufcData.model_weight" in ufc_js and att.get("model_weight") == 0.0 == ufc_prices.MODEL_WEIGHT)
     ck("UF5b the card's day and each bout's time are Mountain time off ESPN's stamp, never the UTC date string",
        "d.start ? mtWhen(d.start)" in ufc_js and "fmtStartTime(bt.start)" in ufc_js
        and '"start": comp.get("date")' in inspect.getsource(ufc_data.card) and 'res["start"] = bt.get("start")' in inspect.getsource(ufc_sim._compute_board)
        and ufc_sim.start_ts("2026-12-06T01:00Z") == 1796518800 and ufc_sim.start_ts(None) is None and ufc_sim.start_ts("junk") is None)
     ck("UF5c a started bout is marked on the Fights view, an unpriced headline says it is the model alone, "
        "fighter names are escaped, and the maker explains a started card",
-       "🔴 started - no pre-fight price" in ufc_js and "bt.started" in ufc_js and ">model only</span>" in ufc_js
+       "🔴 started - no pre-fight price" in ufc_js and "bt.started" in ufc_js
+       and 'model: ["model only",' in ufc_js and ">${src[0]}</span>" in ufc_js
        and "<b>${escapeHtml(f.name || \"\")}</b>" in ufc_js and 'd.hint === "card_started"' in ufc_js
        and "d.card_started ?" in ufc_js)
     ck("UF5d a recipe that is waiting on Kalshi's books says so (the shared recipe card reads `wait`)",
@@ -444,6 +446,257 @@ def run(ck):
     ck("UF5e dfslog no longer says no feed carries UFC's scoring events (ESPN's box does); it says no grader reads it yet",
        "no feed we read carries" not in dfslog.NOT_GRADED["ufc"] and "not graded yet" in dfslog.NOT_GRADED["ufc"]
        and "ufc" not in dfslog.GRADED_SPORTS)
+
+    # ================= UF6: the outside review of 98d5501 (2026-12-03) =================
+    import copy
+    import boardshare
+    import predlog
+    import dk_scoring
+    # -- gap 1: "Winners 65%+" and "Early finish 60%+" built legs with no start, and the unknown-start gate refused them
+    day = _board(6, [now + 86400] * 6, finisher=True)
+    for i, bt in enumerate(day["bouts"]):           # one side a clear favourite, so every winner recipe has legs
+        bt["a"]["win_pct"], bt["b"]["win_pct"] = 70.0 + i, 30.0 - i
+    mk_day = _mk(day, rounds_q={i: {2: {"ask": 62, "bid": 59, "mid": 60.5, "spread": 3, "size": 30, "vol": 900, "oi": 400},
+                                    3: {"ask": 86, "bid": 83, "mid": 84.5, "spread": 3, "size": 30, "vol": 900, "oi": 400}}
+                                for i in range(6)})
+    pay6 = ufc_presets.build_all(day, mk_day)
+    filed6 = []
+    with _patched((sliplog, "log_from_item", lambda item, sport="mlb", date=None, tag=None: (filed6.append(tag) or "k"))):
+        ufc_presets.ensure_logged(pay6, now=now)
+    want = sorted(TAG for TAG in (ufc_presets.TAG + pid for pid, p in pay6["presets"].items() if p["item"]))
+    ck("UF6a on a card a day away every recipe that builds is FILED -- 'Winners 65%+' and 'Early finish 60%+' "
+       "included (their legs carry the bout's start, so the unknown-start gate passes them)",
+       "ufc_ml65" in filed6 and "ufc_rd60" in filed6 and sorted(filed6) == want and len(want) >= 6
+       and all(l.get("start_ts") for pid in ("ml65", "rd60") for g in pay6["presets"][pid]["item"]["groups"] for l in g["legs"]),
+       str((sorted(filed6), want)))
+    stripped = copy.deepcopy(pay6)
+    for g in stripped["presets"]["ml65"]["item"]["groups"]:
+        for l in g["legs"]:
+            l.pop("start_ts", None)
+    filed6b = []
+    with _patched((sliplog, "log_from_item", lambda item, sport="mlb", date=None, tag=None: (filed6b.append(tag) or "k"))):
+        ufc_presets.ensure_logged(stripped, now=now)
+    ck("UF6b (control) the same 'Winners 65%+' slip with its legs' starts removed -- the shape _build_all made before "
+       "the fix -- is refused, so UF6a can see the defect",
+       "ufc_ml65" not in filed6b and "ufc_fav5" in filed6b, str(filed6b))
+    # -- gap 2: a slip of LATER bouts filed after the card's first bell
+    late = _board(3, [now + 3600, now + 7200, now + 7200])
+    mk_late = _mk(late)
+    pay_l = ufc_presets.build_all(late, mk_late)
+    for bt in late["bouts"][:1]:
+        bt["start_ts"] = now - 60                                  # the first bell has rung since the build
+    pay_l["first_start"] = now - 60
+    for p in pay_l["presets"].values():                            # keep only slips of the two LATER bouts
+        if p["item"]:
+            p["item"]["groups"] = [g for g in p["item"]["groups"] if "Pasley" not in g["matchup"]]
+    filed_l = []
+    with _patched((sliplog, "log_from_item", lambda item, sport="mlb", date=None, tag=None: (filed_l.append(tag) or "k"))):
+        ufc_presets.ensure_logged(pay_l, now=now)
+    ck("UF6c a slip holding only bouts still ahead is NOT filed once the card's first bout has started (the recipes are "
+       "frozen at the first bell), and the card says why",
+       not filed_l and any(p.get("log_note") == "not filed: the card's first bout had started"
+                           for p in pay_l["presets"].values() if p["item"]),
+       str((filed_l, [p.get("log_note") for p in pay_l["presets"].values()][:3])))
+    # a build that straddles the bell: tick and the PC check the card again after building
+    for label in ("tick", "pc"):
+        strad = _board(3, [now + 3600, now + 7200, now + 7200])
+        real_build = ufc_presets.build_all
+
+        def build_and_ring(board, mk, abort_cb=None, _b=strad):
+            out = real_build(board, mk, abort_cb=abort_cb)
+            _b["bouts"][0]["start_ts"] = time.time() - 1          # the bell rang while the build ran
+            return out
+        puts6, filed6c = [], []
+        with _patched((ufc_combo, "_board", lambda b=strad: b), (ufc_combo, "markets", lambda b=strad: _mk(b)),
+                      (ufc_presets, "build_all", build_and_ring),
+                      (boardshare, "get", lambda name, default=None: (None, None)),
+                      (boardshare, "put", lambda name, payload: puts6.append(name)),
+                      (boardshare, "pc_status", lambda: {"state": "off"}),
+                      (sliplog, "log_from_item", lambda item, sport="mlb", date=None, tag=None: (filed6c.append(tag) or "k"))):
+            got = ufc_presets.tick(force=True) if label == "tick" else ufc_presets.pc_build()
+        ck(f"UF6d ({label}) a build that straddles the first bell is neither published nor filed -- the card is asked "
+           "again AFTER the build",
+           not puts6 and not filed6c and (got == 0 if label == "tick" else (got or {}).get("skipped")), str((got, puts6, filed6c)))
+    # -- gap 3: a bout whose start the board does not carry got a price, a ticker and an edge
+    nost = _board(2, [None, None])
+    mk_n = _mk(nost)
+    with _patched((ufc_prices, "_market_map", lambda: dict(mk_n["fights"]))):
+        att_n = ufc_prices.attach(nost)
+    b0 = att_n["bouts"][0]
+    ck("UF6e a bout with NO known start gets no Kalshi price, no edge and no ticket, is marked start-unknown, and its "
+       "big number is the model's, labelled",
+       b0["start_unknown"] is True and b0["pre_fight"] is False and b0["started"] is False
+       and all(b0[k]["kalshi_cents"] is None and b0[k]["edge"] is None and "ticker" not in b0[k]
+               and b0[k]["headline_src"] == "model" for k in ("a", "b")),
+       str({k: (b0[k].get("kalshi_cents"), b0[k].get("edge"), b0[k].get("headline_src")) for k in ("a", "b")}))
+    ck("UF6f ... and offers no leg: the maker answers `start_unknown`, the round ladder too, and nothing reaches "
+       "the record (no ticket for predlog to log)",
+       ufc_combo.bout_cands(nost["bouts"][0], mk_n) == ([], 0)
+       and (ufc_combo.build_parlay(n_legs=2, target_pct=5, board=nost, mk=mk_n) or {}).get("error_hint") == "start_unknown"
+       and not ufc_sim.pre_fight({"start_ts": None}) and ufc_sim.pre_fight({"start_ts": now + 60})
+       and not ufc_sim.pre_fight({"start_ts": now - 60}))
+    # -- the board with a degraded fighter: rebuilt after DEGRADED_TTL_S, through the page's own route
+    builds = {"n": 0}
+
+    def fake_compute(n):
+        builds["n"] += 1
+        bd = _board(1, [now + 86400])
+        bd["bouts"][0]["a"]["degraded"] = True if builds["n"] == 1 else None
+        bd["degraded"] = 1 if builds["n"] == 1 else 0
+        return bd
+    saved_cache2 = dict(racing._form_cache)
+    try:
+        racing._form_cache.clear()
+        with _patched((ufc_sim, "_compute_board", fake_compute), (ufc_prices, "_market_map", lambda: {}),
+                      (boardshare, "get", lambda name, default=None: (None, None)),
+                      (boardshare, "put", lambda name, payload: None),
+                      (boardshare, "held", lambda *a, **k: False),
+                      (boardshare, "claim", lambda name: True), (boardshare, "release", lambda name: None),
+                      (boardshare, "pc_status", lambda: {"state": "off"})):
+            client = app.app.test_client()
+
+            def page():
+                return client.get("/api/ufc")
+
+            def settle():
+                for _ in range(200):
+                    if not racing._form_cache.get(("_bs_flight", ufc_sim.BOARD_NAME)):
+                        return
+                    time.sleep(0.02)
+            page(); settle()
+            first = page().get_json() or {}
+            key = (ufc_sim.BOARD_NAME,)
+            ts, val = racing._form_cache[key]
+            racing._form_cache[key] = (ts - ufc_sim.DEGRADED_TTL_S + 30, val)          # 9.5 minutes old
+            mid = page().get_json() or {}; settle()
+            n_mid = builds["n"]
+            racing._form_cache[key] = (racing._form_cache[key][0] - 60, racing._form_cache[key][1])   # 10.5 minutes old
+            page(); settle()
+            healed = page().get_json() or {}
+            n_healed = builds["n"]
+            ts2, val2 = racing._form_cache[key]
+            racing._form_cache[key] = (ts2 - 3600, val2)                                # a HEALTHY board an hour old
+            page(); settle()
+            n_healthy = builds["n"]
+    finally:
+        racing._form_cache.clear()
+        racing._form_cache.update(saved_cache2)
+    ck("UF6g through /api/ufc: a board holding a fighter rated off a failed read is served degraded, kept while under "
+       "ten minutes old, REBUILT once past them and served healed -- while a healthy board an hour old is not rebuilt "
+       "(six-hour TTL)",
+       first.get("degraded") == 1 and mid.get("degraded") == 1 and n_mid == 1 and n_healed == 2
+       and healed.get("degraded") == 0 and not healed["bouts"][0]["a"].get("degraded") and n_healthy == 2
+       and ufc_sim.DEGRADED_TTL_S == 600, str((first.get("degraded"), n_mid, n_healed, healed.get("degraded"), n_healthy)))
+    # -- the headline: Kalshi's de-vigged MID at weight 0, nothing calibrated over it
+    hb = _board(1, [now + 86400])
+    fa_, fb_ = hb["bouts"][0]["a"], hb["bouts"][0]["b"]
+    fa_["win_pct"], fb_["win_pct"] = 80.0, 20.0
+    qa = {"ask": 46, "bid": 42, "mid": 44.0, "spread": 4, "size": 10, "vol": 900, "oi": 50}
+    qb = {"ask": 58, "bid": 54, "mid": 56.0, "spread": 4, "size": 10, "vol": 900, "oi": 50}
+    hmap = {ufc_prices._norm(fa_["name"]): {"cents": 46, "ticker": "KXUFCFIGHT-26DEC05AAABBB-AAA", "name": ufc_prices._norm(fa_["name"]), "close_time": None, "q": qa},
+            ufc_prices._norm(fb_["name"]): {"cents": 58, "ticker": "KXUFCFIGHT-26DEC05AAABBB-BBB", "name": ufc_prices._norm(fb_["name"]), "close_time": None, "q": qb}}
+    import calibrate
+    with _patched((ufc_prices, "_market_map", lambda: hmap), (calibrate, "ufc", lambda p: 0.99)):
+        h = ufc_prices.attach(copy.deepcopy(hb))
+    ha, hbb = h["bouts"][0]["a"], h["bouts"][0]["b"]
+    ck("UF6h the headline is Kalshi's de-vigged MID (44 / (44 + 56)) at model weight 0, with NO calibration over it "
+       "(a calibrator forced to 99% moves nothing), the model beside it, the ask as the buy price and edge = mid - ask",
+       ha["fair_win"] == 44.0 and hbb["fair_win"] == 56.0 and ha["headline_src"] == "kalshi" and ha["win_pct"] == 80.0
+       and ha["kalshi_cents"] == 46 and ha["edge"] == -2.0 and ha["confidence"] == 0.0 and h["model_weight"] == 0.0
+       and ha["fades_market"] is True and "calibrate" not in inspect.getsource(ufc_prices.attach),
+       str((ha.get("fair_win"), ha.get("headline_src"), ha.get("edge"))))
+    wq = dict(qa, bid=20, mid=33.0, spread=26)
+    with _patched((ufc_prices, "_market_map", lambda: dict(hmap, **{ufc_prices._norm(fa_["name"]): dict(hmap[ufc_prices._norm(fa_["name"])], q=wq)}))):
+        hw = ufc_prices.attach(copy.deepcopy(hb))["bouts"][0]["a"]
+    ck("UF6i a book that is not usable (26c wide) gives the de-vigged ASKS, labelled 'kalshi_wide', and NO edge; the "
+       "model never enters the headline either way",
+       hw["headline_src"] == "kalshi_wide" and hw["fair_win"] == round(100 * 46 / 104, 1) and hw["edge"] is None
+       and hw["kalshi_cents"] == 46, str((hw.get("headline_src"), hw.get("fair_win"), hw.get("edge"))))
+    # -- the record: the model in `ufc`, the registered pair once per fight in `ufc_reg`
+    logged_many, logged_sh = [], []
+    reg_board = copy.deepcopy(hb)
+    tk_day = time.strftime("%y%b%d", time.gmtime(now + 3 * 86400)).upper()
+    for side, suf in (("a", "AAA"), ("b", "BBB")):
+        hmap[ufc_prices._norm(reg_board["bouts"][0][side]["name"])]["ticker"] = f"KXUFCFIGHT-{tk_day}AAABBB-{suf}"
+    with _patched((ufc_prices, "_market_map", lambda: hmap), (ufc_sim, "board", lambda *a, **k: reg_board),
+                  (predlog, "log_many", lambda model, rows: logged_many.append((model, list(rows))) or len(rows)),
+                  (predlog, "log_shadow", lambda model, rows: logged_sh.append((model, list(rows))) or len(rows))):
+        predlog._harvest_ufc()
+    reg = [r for m, rows in logged_sh if m == "ufc_reg" for r in rows]
+    ufc_rows = [r for m, rows in logged_many if m == "ufc" for r in rows]
+    ck("UF6j the record logs the MODEL's figure in `ufc` (never the Kalshi headline), and the registered bucket gets ONE "
+       "row per fight -- the smaller ticker -- with the model and Kalshi's de-vigged mid side by side",
+       sorted((r[0][-3:], r[1]) for r in ufc_rows) == [("AAA", 0.8), ("BBB", 0.2)]
+       and len(reg) == 1 and reg[0][0].endswith("-AAA") and reg[0][1] == 0.8 and abs(reg[0][3] - 0.44) < 1e-9,
+       str((ufc_rows, reg)))
+    ck("UF6k the record page shows the registered bucket's counts only (no running score before its read)",
+       predlog.UFC_REG in predlog.SEALED and "predlog.SEALED" in inspect.getsource(app.api_sharp))
+    # -- the registration: the read script is pinned, refuses early, and computes the rule's statistic
+    import hashlib
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location("ufc_headline_read", os.path.join(_ROOT, "research", "ufc_headline_read.py"))
+    UHR = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(UHR)            # stdlib only; loaded by path so research/ never shadows a production module
+    rule = json.load(open(os.path.join(_ROOT, "research", "data", "ufc_headline", "prereg.json")))
+    sha = hashlib.sha256(open(os.path.join(_ROOT, "research", "ufc_headline_read.py"), "rb").read()).hexdigest()
+    t_reg = UHR._reg_ts(rule)
+    rows_ = []
+    for i in range(12):
+        card = ("26DEC05", "26DEC12", "26DEC19")[i % 3]
+        rows_.append({"ticker": f"KXUFCFIGHT-{card}F{i:02d}G{i:02d}-F{i:02d}", "event_ts": t_reg + 86400 * (1 + i % 3),
+                      "graded": 1, "outcome": i % 2,
+                      "shadow": {"ufc_reg": {"prob": 0.6, "ts": t_reg + 10, "mkt": 0.55}}})
+    rows_.append(dict(rows_[0], ticker=rows_[0]["ticker"][:-3] + "G00"))          # the same fight's other ticker
+    rows_.append(dict(rows_[1], shadow={"ufc_reg": {"prob": 0.6, "ts": t_reg - 10, "mkt": 0.55}},
+                      ticker="KXUFCFIGHT-26DEC05EARLYX-EAR"))                       # logged before registration
+    F_, cnt = UHR.fights(rows_, rule)
+    D, se, N, G = UHR.statistic(F_)
+    d = [UHR._ll(0.55, f["y"]) - UHR._ll(0.6, f["y"]) for f in F_]
+    Dm = sum(d) / len(d)
+    by = {}
+    for f, x in zip(F_, d):
+        by[f["card"]] = by.get(f["card"], 0.0) + x - Dm
+    se_hand = (3 / 2 * sum(v * v for v in by.values()) / len(d) ** 2) ** 0.5
+    import io
+    import contextlib
+    pairs_path = os.path.join(os.environ.get("TMPDIR", "/tmp"), "ufc_reg_pairs_guard.json")
+    json.dump({"rows": rows_}, open(pairs_path, "w"))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc_read = UHR.main(["read", "--pairs", pairs_path])
+    ck("UF6l the registration pins its read script by sha256, counts one row per fight and none before the "
+       "registration, computes D and the card-clustered SE as the rule states, and refuses to read short of 300",
+       rule["frozen_sha256"]["research/ufc_headline_read.py"] == sha and rule["minimum"]["graded_fights"] == 300
+       and cnt["graded"] == 12 and cnt["before_registration"] == 1 and N == 12 and G == 3
+       and abs(D - Dm) < 1e-12 and abs(se - se_hand) < 1e-12 and rc_read == 2 and "refused" in buf.getvalue()
+       and not os.path.exists(UHR.OUT), str((cnt, N, G, D, se, se_hand, rc_read)))
+    # -- DraftKings' strike scoring: 0.2 every strike landed, 0.2 more a significant one
+    sc_src = open(os.path.join(_ROOT, "research", "ufc_dd_simcheck.py"), encoding="utf-8").read()   # not imported:
+    # importing it routes racing's reads through the research cache for the whole process
+    ck("UF6m DraftKings' MMA strikes: 0.2 every strike landed and 0.2 MORE a significant one (0.4 in all), in the "
+       "table, the simulator, the page's scoring card and the historical grader",
+       dk_scoring.UFC["strike"] == 0.2 and dk_scoring.UFC["sig_strike"] == 0.2
+       and abs(ufc_sim._SS_PTS - 0.4) < 1e-12 and ufc_sim._NS_PTS == 0.2
+       and '0.2 * v["TSL"] + 0.2 * v["SSL"]' in sc_src and "_ns_pm(f) * end_min, rng_ns" in sc_src
+       and any(r[0] == "Significant Strike Landed" for g in dk_scoring.card("ufc") for r in g["rows"]))
+    a6 = dict(ufc_data._default("A", "A", 5), ss_pm=5.1, record_w=3, record_l=2)
+    b6 = dict(ufc_data._default("B", "B", 5), ss_pm=3.2, record_w=2, record_l=3)
+    with _patched((ufc_data, "career_profile", lambda fid: None)):
+        r_ns = ufc_sim.simulate_bout(dict(a6, ns_pm=2.5), dict(b6, ns_pm=0.8), rounds=3, n=4000, seed=5)
+        r_0 = ufc_sim.simulate_bout(dict(a6, ns_pm=0.0), dict(b6, ns_pm=0.0), rounds=3, n=4000, seed=5)
+    diff = [x - y for x, y in zip(r_ns["a"]["dk_arr"], r_0["a"]["dk_arr"])]
+    ck("UF6n the non-significant strikes draw from their OWN stream: on one seed the winner, method, round and every "
+       "other draw are unchanged -- only the points gain 0.2 a strike (never fewer) -- and the term is the size the "
+       "rate implies (2.5 a minute over the sim's minutes)",
+       r_ns["a"]["won_arr"] == r_0["a"]["won_arr"] and r_ns["samples"] == r_0["samples"] and r_ns["method"] == r_0["method"]
+       and all(x >= -1e-9 and abs(round(x / 0.2) * 0.2 - x) < 0.051 for x in diff)
+       and 0.8 * 2.5 * 0.2 * 10 < r_ns["a"]["proj"] - r_0["a"]["proj"] < 2.5 * 0.2 * 15,
+       str((r_ns["a"]["proj"], r_0["a"]["proj"])))
+    ck("UF6o ratings carry each fighter's own non-significant rate (ESPN's TSL - SSL a minute, shrunk by the rating's "
+       "own K toward the measured league 1.59); a placeholder carries the league figure",
+       ufc_data._LG["ns_pm"] == 1.59 and ufc_data._default("x", "x", 0)["ns_pm"] == 1.59
+       and '"ns": (max(0, ms["TSL"] - ms.get("SSL", 0)) if "TSL" in ms else None)' in inspect.getsource(ufc_data.fighter_rating)
+       and "_ns_pm(f) * end_min, rng_ns" in inspect.getsource(ufc_sim.simulate_bout))
 
 
 def main():

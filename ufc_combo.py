@@ -165,9 +165,10 @@ def bout_cands(bt, mk, now=None):
     a, b = bt["a"], bt["b"]
     # A bout that has started offers no leg: every ask on it is an in-fight
     # price, and a slip holding one was filed and graded as a pre-fight slip
-    # (research/reports/ufc_deep_dive.md C.1). Asked at read time -- the board
-    # is six hours old at most.
-    if ufc_sim.started(bt, now):
+    # (research/reports/ufc_deep_dive.md C.1). Nor does a bout whose start is
+    # unknown: it cannot be shown to be ahead (ufc_sim.pre_fight). Asked at
+    # read time -- the board is six hours old at most.
+    if not ufc_sim.pre_fight(bt, now):
         return [], 0
     won_a, won_b = a.get("won_arr") or [], b.get("won_arr") or []
     n = min(len(won_a), len(won_b))
@@ -277,7 +278,8 @@ def build_parlay(n_legs=3, target_pct=55, cap_pct=None, target_payout=0,
     should explain rather than shrug at.
 
     A bout that has started gives no leg (`excluded_started` counts the bouts;
-    a card with nothing left answers error_hint "card_started").
+    a card with nothing left answers error_hint "card_started"), nor one whose
+    start is unknown (`excluded_start_unknown`; hint "start_unknown").
     `believable_only` is the locked recipes' rule: a priced leg must sit on a
     believable book (see `believable`); `excluded_unbelievable` counts the rest."""
     import combo_engine
@@ -298,13 +300,16 @@ def build_parlay(n_legs=3, target_pct=55, cap_pct=None, target_payout=0,
             sel_map[base] = fid or True
     games_bundles, by_ref = [], {}
     excluded_unpriced = excluded_no_edge = 0
-    excluded_started = excluded_unbelievable = 0
+    excluded_started = excluded_unbelievable = excluded_start_unknown = 0
     import ufc_sim
     for bt in board["bouts"]:
         if abort_cb is not None and abort_cb():
             raise RuntimeError("superseded by a newer build")
-        if ufc_sim.started(bt, now):
-            excluded_started += 1
+        if not ufc_sim.pre_fight(bt, now):
+            if ufc_sim.started(bt, now):
+                excluded_started += 1
+            else:
+                excluded_start_unknown += 1
             continue
         key = bout_key(bt)
         fighter_only = None
@@ -353,6 +358,8 @@ def build_parlay(n_legs=3, target_pct=55, cap_pct=None, target_payout=0,
     if not games_bundles:
         if excluded_started and excluded_started == len(board["bouts"]):
             return {"error_hint": "card_started"}
+        if excluded_start_unknown and excluded_started + excluded_start_unknown == len(board["bouts"]):
+            return {"error_hint": "start_unknown"}
         return None
     if len(games_bundles) < 2 and max_legs_per_bout <= 1:
         return {"error_hint": "single_bout_no_stack",
@@ -399,6 +406,7 @@ def build_parlay(n_legs=3, target_pct=55, cap_pct=None, target_payout=0,
     item["n_sims"] = board.get("n_sims")
     item["excluded_unpriced"] = excluded_unpriced
     item["excluded_started"] = excluded_started
+    item["excluded_start_unknown"] = excluded_start_unknown
     item["excluded_unbelievable"] = excluded_unbelievable
     item["excluded_no_edge"] = excluded_no_edge
     item["min_edge_c"] = min_edge_c

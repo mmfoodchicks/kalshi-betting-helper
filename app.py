@@ -3447,6 +3447,10 @@ def api_sharp():
         predlog.init_db()
         models = {}
         for m, counts in sorted((predlog.status() or {}).items()):
+            if m in predlog.SEALED:
+                # a registered read's bucket: counts only, no running score
+                models[m] = {**counts, "sealed": predlog.SEALED[m]}
+                continue
             models[m] = {**counts,
                          "vs_market": predlog.vs_market(m),
                          "close": predlog.close_report(m)}

@@ -24,7 +24,15 @@ CORE = "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc"
 ATH = "http://sports.core.api.espn.com/v2/sports/mma/athletes"
 _MAX_FIGHTS = 8            # recent fights to aggregate per fighter
 _LG = {"ss_pm": 4.0, "ss_absorbed_pm": 4.0, "td_p15": 1.3, "kd_p15": 0.25,
-       "str_def": 0.55, "td_def": 0.65, "finish_rate": 0.45, "durability": 0.75}
+       "str_def": 0.55, "td_def": 0.65, "finish_rate": 0.45, "durability": 0.75,
+       # NON-significant strikes landed a minute (ESPN's TSL - SSL): MEASURED, not
+       # set -- 1.587 over 2024's 1,124 fighter-bouts of research/data/ufc_dd/
+       # bouts.json (2025 1.592, 2026 1.622). DraftKings pays 0.2 for every strike
+       # landed, so this is ~12 of a fighter's points (dk_scoring.UFC). A fighter's
+       # own rate over his last 8 bouts, shrunk by the same _K as every other rate,
+       # predicted his next bout better than this constant on 2025-26 held out
+       # (MAE 13.52 strikes vs 14.38; K 2 / 4.5 / 8 read 13.53 / 13.52 / 13.63).
+       "ns_pm": 1.59}
 # Strength of schedule: opponents' average career win rate, and how hard it swings
 # the box-score OUTPUT rates. Beating up on winning fighters is real; padding stats
 # on cans is not, so numbers built vs a weak schedule regress toward league.
@@ -172,7 +180,10 @@ def fighter_rating(fid, name=None, as_of=None):
                     "opp_ssl": os_.get("SSL", 0), "opp_ssa": os_.get("SSA", 0),
                     "tdl": ms.get("TDL", 0), "tda": ms.get("TDA", 0),
                     "opp_tdl": os_.get("TDL", 0), "opp_tda": os_.get("TDA", 0),
-                    "kd": ms.get("KD", 0), "opp_id": om.group(1) if om else None}
+                    "kd": ms.get("KD", 0), "opp_id": om.group(1) if om else None,
+                    # total strikes landed include the significant ones; a box
+                    # without TSL says nothing about the rest (None, not 0)
+                    "ns": (max(0, ms["TSL"] - ms.get("SSL", 0)) if "TSL" in ms else None)}
         with _cf.ThreadPoolExecutor(max_workers=6) as ex:
             fights = [f for f in ex.map(detail, done) if f]
         if not fights:
@@ -187,6 +198,8 @@ def fighter_rating(fid, name=None, as_of=None):
         tdl = sum(f["tdl"] for f in fights)
         opp_tda = sum(f["opp_tda"] for f in fights); opp_tdl = sum(f["opp_tdl"] for f in fights)
         kd = sum(f["kd"] for f in fights)
+        ns_f = [f for f in fights if f.get("ns") is not None]
+        ns_min = sum(f["mins"] for f in ns_f)
         wins = sum(1 for f in fights if f["win"])
         fin_for = sum(1 for f in fights if f["win"] and f["method"] in ("ko", "sub"))
         fin_against = sum(1 for f in fights if not f["win"] and f["method"] in ("ko", "sub"))
@@ -230,6 +243,10 @@ def fighter_rating(fid, name=None, as_of=None):
             "td_p15": round(_shrink(tdl / tot_min * 15, _LG["td_p15"], nf) * sos_mult, 2),
             "td_def": round(_shrink(1 - (opp_tdl / opp_tda) if opp_tda else _LG["td_def"], _LG["td_def"], nf), 3),
             "kd_p15": round(_shrink(kd / tot_min * 15, _LG["kd_p15"], nf) * sos_mult, 3),
+            # no strength-of-schedule multiplier: the held-out check above was
+            # measured without one
+            "ns_pm": round(_shrink(sum(f["ns"] for f in ns_f) / ns_min, _LG["ns_pm"], len(ns_f))
+                           if ns_min > 0 else _LG["ns_pm"], 2),
             "finish_rate": round(_shrink(fr_obs, _LG["finish_rate"], fr_n), 3),
             "durability": round(_shrink(du_obs, _LG["durability"], du_n), 3),
             "sos": round(sos, 3),
@@ -300,7 +317,7 @@ def _default(fid, name, n):
          "ss_pm": _LG["ss_pm"], "ss_absorbed_pm": _LG["ss_absorbed_pm"],
          "str_def": _LG["str_def"], "td_p15": _LG["td_p15"], "td_def": _LG["td_def"],
          "kd_p15": _LG["kd_p15"], "finish_rate": _LG["finish_rate"],
-         "durability": _LG["durability"], "career": None}
+         "durability": _LG["durability"], "ns_pm": _LG["ns_pm"], "career": None}
     try:
         prof = career_profile(fid)
     except Exception:
