@@ -11502,7 +11502,8 @@ ck("the college board sweeps BOTH divisions' scoreboards and rates them off one 
    and 'cfb.teams(season, "all")' in _insp.getsource(_cb64._build_board)
    and "cfb_track.DIVISIONS" in _insp.getsource(_app64.api_cfb_record)
    and "function _cfbDivGames" in _js64
-   and 'data-league="fcs"' in _html64 and 'data-league="cfb">🎓 FBS' in _html64
+   and 'data-view="fcs">🎓 FCS' in _html64 and 'data-view="fbs">🎓 FBS' in _html64
+   and 'cfb: (v) => setFbLeague(v === "fcs" ? "fcs" : "cfb"),' in _js64
    and 'cfbDivFilter = lg === "fcs" ? "fcs" : "fbs"' in _js64
    and '/api/cfb/record?div=' in _js64 and "Buy games" in _js64
    and "const mine = _cfbDivGames(d);" in _js64)
@@ -11520,7 +11521,9 @@ ck("each division has its OWN section in the page -- board, pick'em, record, "
    # share an element id
    and 'id="${_cx("cfbComboTarget")}"' in _js64
    and 'sel(_cx("cfbComboObjective")' in _js64
-   and '$("fbFcs").classList.toggle("hidden", lg !== "fcs")' in _js64)
+   # the College page's FBS / FCS views (2026-12-03): each division's section is its own view, shown by the router
+   and '<div class="view hidden" data-view="fcs">\n      <div id="fbFcs">' in _html64
+   and '<div class="view" data-view="fbs">\n      <div id="fbCfb">' in _html64)
 _apy64 = open(_os.path.join(_root, "app.py")).read()
 _sims_d64 = _puts64["cfb_parlay_sims_2026_w1_300"]
 _ofc64, _oki64b = _cb64._slate_sims, _kc64.index
@@ -20333,7 +20336,8 @@ _html9 = open(_os.path.join(_root, "templates", "index.html")).read()
 ck("the Soccer tab exists with its two views, a league filter and a team search; the card leads with NO on the underdog and names why a match has no model",
    'data-tab="soccer"' in _html9 and 'id="tab-soccer"' in _html9
    and 'onclick="soccerView(\'all\')"' in _html9 and 'onclick="soccerView(\'heavy\')"' in _html9
-   and 'if (tab === "soccer") initSoccer();' in _js9 and '$("tab-soccer").classList.toggle("hidden", tab !== "soccer");' in _js9
+   and "  soccer: () => initSoccer()," in _js9
+   and 'p.classList.toggle("hidden", p.id !== "tab-" + page)' in _js9
    and "NO on <b>${escapeHtml(dogName)}</b> (the underdog)" in _js9
    and "no model: ${escapeHtml(g.why || \"\")}" in _js9
    and 'fetch("/api/soccer/board")' in _js9)
