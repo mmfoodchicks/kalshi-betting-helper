@@ -1,0 +1,44 @@
+{
+ "6": {
+  "projected_rows": 333,
+  "rows_with_frozen_log_entry": 285,
+  "values_overwritten_with_frozen": 1935,
+  "of_which_differed_from_archive": 297
+ },
+ "7": {
+  "projected_rows": 329,
+  "rows_with_frozen_log_entry": 329,
+  "values_overwritten_with_frozen": 2253,
+  "of_which_differed_from_archive": 544
+ },
+ "8": {
+  "projected_rows": 333,
+  "rows_with_frozen_log_entry": 333,
+  "values_overwritten_with_frozen": 2312,
+  "of_which_differed_from_archive": 399
+ },
+ "9": {
+  "projected_rows": 358,
+  "rows_with_frozen_log_entry": 358,
+  "values_overwritten_with_frozen": 2443,
+  "of_which_differed_from_archive": 264
+ },
+ "10": {
+  "projected_rows": 342,
+  "rows_with_frozen_log_entry": 342,
+  "values_overwritten_with_frozen": 2352,
+  "of_which_differed_from_archive": 329
+ },
+ "11": {
+  "projected_rows": 331,
+  "rows_with_frozen_log_entry": 331,
+  "values_overwritten_with_frozen": 2260,
+  "of_which_differed_from_archive": 143
+ },
+ "12": {
+  "projected_rows": 398,
+  "rows_with_frozen_log_entry": 398,
+  "values_overwritten_with_frozen": 2702,
+  "of_which_differed_from_archive": 85
+ }
+}
