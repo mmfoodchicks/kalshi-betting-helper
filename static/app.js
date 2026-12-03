@@ -8553,6 +8553,7 @@ async function loadDfsTourney(dg, force, picked) {
   loadNflWeather();
   loadDfsFields();
   if (typeof loadDfsLearn === "function") loadDfsLearn();
+  if (typeof nflBrMount === "function") nflBrMount();   // the Battle Royale draft board (static/nflbr.js), NFL only
   renderDfsTourneyBuild();
   if (typeof dfsPickLoadSheet === "function") dfsPickLoadSheet();
   _dfsTourneyPicked = !!picked;

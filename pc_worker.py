@@ -397,6 +397,53 @@ def _task_mlb_sims(url, tok):
                   f"failed ({type(e).__name__}: {e})")
 
 
+# The NFL Battle Royale draft table (nfl_br.pc_build) is a whole week of tournament-engine worlds in a niced child:
+# 107 s for 4,000 worlds of a 14-game week on 2 workers, measured on a shared 4-core box (2026-12-02). It is a
+# convenience, never worth slowing a slate's board, so it waits out every window in which this PC builds a board on
+# its own -- and "nfl_br": false in vigil-pc.cfg switches it off.
+_BR_BUDGET_S = 15 * 60          # the overlap checks' allowance for one build (the measured 107 s, with room)
+_BR_CLEAR_S = 4 * 3600 + _BR_BUDGET_S   # the showdown pre-lock refreshes start 4 h out (_PRELOCK_WINDOWS T-4h), the
+                                        # main slate's 85-40 min (_CL_PREGAME_MIN): clear of both, for ANY NFL slate
+_BR_BUSY = ("classic board", "showdown board", "deep profile probe", "GPU benchmark", "showdown capture")
+
+
+def _br_gate(now=None, next_start_s=None, task=None):
+    """Why the Battle Royale table must not build now, or None. Off when vigil-pc.cfg says "nfl_br": false; never
+    inside the Saturday-night main-slate window (_CL_WEEK_WINDOWS), never within _BR_CLEAR_S of any NFL DraftKings
+    slate's start (every pre-lock rebuild window, classic and showdown) or with the lobby unreadable, never while
+    the cycle's own note (pc_task.json) says it is building a board. `next_start_s` / `task` let a guard stand in
+    for the lobby and the note."""
+    if _cfg_value("nfl_br") is False:
+        return 'switched off in vigil-pc.cfg ("nfl_br": false)'
+    now = time.time() if now is None else now
+    if _overlaps_window(now, now + _BR_BUDGET_S):
+        return "the Saturday-night main-slate window"
+    if next_start_s is None:
+        try:
+            next_start_s = _next_nfl_start_s()
+        except Exception as e:
+            return f"the DraftKings lobby is unreadable ({type(e).__name__}: {e})"
+    if next_start_s is not None and next_start_s < _BR_CLEAR_S:
+        return f"an NFL slate starts in {int(next_start_s // 60)} min (its pre-lock builds come first)"
+    if task is None:
+        try:
+            with open(_task_path()) as fh:
+                task = (json.load(fh) or {}).get("task") or ""
+        except (OSError, ValueError, KeyError, AttributeError):
+            task = ""
+    if str(task).startswith(_BR_BUSY):
+        return f"the cycle is building ({task})"
+    return None
+
+
+def _br_build():
+    """The boards pass's Battle Royale builder: {"skipped": why} while _br_gate holds it, else nfl_br.pc_build()."""
+    why = _br_gate()
+    if why:
+        return {"skipped": why}
+    return __import__("nfl_br").pc_build()
+
+
 def _task_boards():
     """Invoke every board builder the server serves. boardshare's nonblocking
     pattern kicks a background build and returns stale-or-None meanwhile, so
@@ -461,6 +508,10 @@ def _task_boards():
     # LAST, because they build inline (~25 s each): every board above has been
     # started once before they take the loop's 300 s.
     _add("matchups-nba", lambda: __import__("matchups").pc_board("nba"))
+    # The NBA DFS projections' simulation store (nba_dfs_proj.precompute, a niced child, ~12 s on a 9-game
+    # night): right after the board it reads, and only when that board's inputs changed. The server's DFS tab
+    # reads it through the boards sync and never simulates in a web worker.
+    _add("nba-dfs-proj", lambda: __import__("nba_dfs_proj").pc_build())
     _add("matchups-nfl", lambda: __import__("matchups").pc_board("nfl"))
     # The NFL game viewer's pieces (nfl_viewer): every upcoming game of the week
     # whose piece is missing or 12 h old, 5,000 deep-engine games each, in a
@@ -468,6 +519,12 @@ def _task_boards():
     # the matchups for the same reason they come last: they build inline. Most
     # passes have nothing due and return at once.
     _add("nfl-viewer", lambda: __import__("nfl_viewer").pc_build())
+    # The NFL Battle Royale draft table (nfl_br): the week's QB/RB/WR/TE DraftKings-points distributions and
+    # 2,000 JOINT worlds from the tournament engine (the worlds cache when an entry covers the whole week, else
+    # simulated here in a niced child), shipped by the boards sync for the DFS tab's draft board. At most every
+    # 6 h, or when the server's copy came from the weaker legacy simulator; last, because it builds inline; never
+    # inside a slate build window or with "nfl_br": false in vigil-pc.cfg (_br_gate).
+    _add("nfl-br", _br_build)
 
     deadline = time.time() + 300
     pending = dict(builders)

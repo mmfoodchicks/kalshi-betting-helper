@@ -1841,6 +1841,41 @@ def _register_deep_sims():
         with deep_cache.HEAVY_BUILD:
             return nba_matchup.run_job_isolated()
 
+    def run_nba_dfs_proj():
+        """The NBA DFS projections' simulation store for the owner's MT today (nba_dfs_proj.precompute: every man
+        of the Matchups board's games, 2,000 seeded worlds; ~12 s of CPU and ~215 MB in its own process on a
+        9-game night, measured). The DFS tab's web route only READS it (nba_dfs_proj.build, ~0.1 s). Rebuilt only
+        when the board's inputs change (nba_dfs_proj.due: its book, fit, games or any status). The PC's boards
+        pass builds it first (nba_dfs_proj.pc_build); here one niced child under the heavy-build gate."""
+        import pro_sim
+        if not pro_sim.in_season("nba"):
+            return None
+        import nba_dfs_proj
+        if not nba_dfs_proj.due():
+            return {"fresh": True, "built": time.time()}
+        if _deep_pc_first("nba_dfs_proj"):
+            return deep_cache.DEFERRED
+        with deep_cache.HEAVY_BUILD:
+            return nba_dfs_proj.run_job()
+
+    def run_nfl_br():
+        """The NFL Battle Royale draft table (nfl_br.build_table): the week's QB / RB / WR / TE DraftKings-points
+        distributions and 2,000 joint worlds, read by the DFS tab's draft board. The PC builds it off the
+        tournament engine's worlds (nfl_br.pc_build in its boards pass); here, with the PC off, one niced child
+        under the heavy-build gate runs the WEAKER legacy simulator and the table says so. Every 6 h at
+        most, and never over an ENGINE table younger than 36 h (nfl_br.server_due: the PC holds its rebuild
+        through every slate build window)."""
+        import pro_sim
+        if not pro_sim.in_season("nfl"):
+            return None
+        import nfl_br
+        if not nfl_br.server_due():
+            return {"fresh": True, "built": time.time()}
+        if _deep_pc_first("nfl_br"):
+            return deep_cache.DEFERRED
+        with deep_cache.HEAVY_BUILD:
+            return nfl_br.run_job()
+
     def run_nfl_matchup():
         """The NFL matchup data (matchups.nfl_data_job -> nfl_matchup_data.refresh):
         nflverse's play-by-play, participation and FTN charting for the current
@@ -1911,6 +1946,9 @@ def _register_deep_sims():
     # read a book a day behind. The rebuild is ~4 s of CPU (measured 3.9 s, two
     # seasons), so four runs a day cost little and the book is current by 6 am MT.
     deep_cache.register("nba_matchup", run_nba_matchup, max_age=6 * 3600, cadence="age")
+    # Every ten minutes a look, a build only when the board's inputs moved (nba_dfs_proj.due).
+    deep_cache.register("nba_dfs_proj", run_nba_dfs_proj, max_age=10 * 60, cadence="age")
+    deep_cache.register("nfl_br", run_nfl_br, max_age=30 * 60, cadence="age")
     deep_cache.register("nfl_matchup", run_nfl_matchup)
     deep_cache.register("nba_season", run_pro_season("nba"))
     deep_cache.register("nhl_season", run_pro_season("nhl"))
@@ -3026,6 +3064,22 @@ def api_dfs_learn_mine():
         return jsonify(_json_finite({"mine": view, "ts": ts}))
     except Exception as e:
         return jsonify({"error": f"mine failed: {e}", "mine": None}), 502
+
+
+@app.route("/api/nfl/br/table")
+def api_nfl_br_table():
+    """The NFL Battle Royale draft table (nfl_br; research/reports/dk_battle_royale_build.md): every QB / RB / WR /
+    TE of the week with his DraftKings-points distribution and his points in 2,000 JOINT simulated worlds, for the
+    DFS tab's draft board to compute every pick in the browser. READS the stored table only (built by the PC's
+    boards pass or the nfl_br job in a niced child); never builds, never touches DraftKings -- the owner types every
+    pick of his pod. ?week=N (default the NFL tab's week)."""
+    import nfl_br
+    try:
+        week = request.args.get("week")
+        return jsonify(nfl_br.read_table(week=int(week) if week and week.isdigit() and int(week) > 0 else None))
+    except Exception as e:
+        errlog.note("NFLBR-route", e, path="/api/nfl/br/table")
+        return jsonify({"status": "none", "why": f"the table could not be read: {e}"}), 502
 
 
 @app.route("/api/dfs/lookback/seed", methods=["POST"])
