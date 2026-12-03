@@ -553,7 +553,7 @@ def _card_checks(ck, L):
 
 def _quantile_note_checks(ck, L):
     js = _read(_ROOT, "static", "nbadfs.js")
-    ck("NL11 a quantile objective (median / floor / ceiling) says on the lineups card that a sum of each player's own "
+    ck("NL12 a quantile objective (median / floor / ceiling) says on the lineups card that a sum of each player's own "
        "figure is not the lineup's own, and points to each lineup's simulated line (an outside review: the ceiling sum "
        "rewards teammates' big nights that rarely coincide); mean and value carry no such note",
        'r.objective !== "mean" && r.objective !== "value"' in js and "is not the lineup's own" in js

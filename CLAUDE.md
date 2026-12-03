@@ -1114,6 +1114,27 @@ data-only `sim-history` branch (which never deploys):
     automation token) against his typed stakes and export fees in the Mountain-time week, paper never counted, a
     result never moves what is left; DISPLAYED, never enforced (Vigil places nothing). BG9's loss-chasing scan is a
     tripwire, not a proof; BG10 holds that nothing enters a contest or sends an order.
+  - **An outside review of 698dd0a** (2026-12-03; the owner sent a read-only package to another model, every finding
+    checked by the orchestrator and Fable before building):
+    - **The injury watch owed recalculations it never asked for again** (`nba_dfs_live.tick`): once a first one had
+      landed, a recalculation refused "busy", failed, unsaved (`recalc` reported success when `_save_pickle` failed),
+      or throttled by RECALC_MIN_S for a second game's change was dropped -- only a CHANGE scheduled one, and later
+      reads carried the same OUT. A date now stays `pending` (why, since) and is asked again every pass until one
+      lands or its last game tips; "busy" is not a try; the card says so (NL10, each path mutation-checked).
+    - **Minutes limits apply** (built by Fable): `nba_dfs_proj.simulate_capped` / `_team_minutes_capped` /
+      `water_fill_caps`, a FORK of the minutes pass -- `simulate`, `_team_minutes`, `water_fill`, `headroom_fill` and
+      their helpers stay byte-identical for the registered fill test (DF14 pins their source); `build(minutes_caps=)`
+      plays only a limited man's game through the fork; `_ov_sig` carries the limit so typing one recalculates;
+      `overlay` marks a limit applied only when the served recalculation applied that exact limit. Labelled "how the
+      minutes are redistributed is not validated"; if-out scenario figures are played without the limit.
+    - **The showdown captain floor** ($11,000 as captain once three captains cost that, `cpt_ok`) was missing from the
+      board's stamped `rules`; on LV @ CLE the winner and 15 more of the 37 lineups ranked 470th or better failed only
+      it. The route serves `rules_display` (`nfl_dfs.sd_captain_floor_note`, from the board's players); `rules`, stored
+      boards and captures (replayed byte for byte) are unchanged. Keeping the floor is the house rules' registered test.
+    - The chalk's copies read "experimental: the field model's estimate" (LV @ CLE: modelled chalk 94.1, real 10; real
+      chalk 683, modelled 55.0 -- the field misallocates both ways; sd_field's registered test judges it). The NBA
+      quantile objectives say a sum of player quantiles is not the lineup's own; ranking by the lineup's simulated p90
+      is a new objective for a registered test on real NBA slates.
   - Research for later: `research/reports/dk_battle_royale.md` (rules as published; DraftKings' terms bar automated
     interaction -- any assistant is typed into, never driving the room), `research/reports/nba_lineup_sources.md`
     (ESPN has no starters pre-tip; nba.com's terms bar gambling/fantasy use and robots disallow /api/*; no lawful free
