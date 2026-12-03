@@ -19,6 +19,11 @@ continue for mlb").
     LY6  in Chromium at 412 px (tests/mobile_harness.js, the real page and scripts): every page and every view opens
          with exactly one page and one view on screen, the shared card inside it, the address written, the view switch
          still on screen 1,500 px down, no page error and no sideways scroll
+    LY8  the owner's placement rule (2026-12-03: "anything effecting a sport that sport goes in its own tab. For things
+         that effect multiple sports such as dfs, pick6, kalshi ... will need to be updated across the ... different
+         sports pages"): an element named for a sport sits on that sport's page only (a parked card only mounted
+         there, or gated by the page's sport); a cross-sport feature (CROSS_SPORT) is a view on EVERY page listed for
+         it and on no other, so adding it to a sport, or a sport to it, means updating this table and every page
     LY7  the shared DFS builder keeps one results box and one pasted file per page (a build running on one page never
          lands on another), and a pasted file for another sport is named and sent to its page; an opener waits for
          the page's later scripts
@@ -40,6 +45,27 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 ORDER = ["games", "fights", "matches", "fbs", "fcs", "review", "records", "best", "live", "markets", "edges",
          "players", "props", "pick6", "futures", "dfs", "combos", "season", "sim"]
+# Features that span sports (the owner's rule): the pages that carry each as a view. Add a sport to a feature, or a
+# feature to a sport, here AND on the page; LY8 fails until both agree. The Kalshi slip builders are the Combos views
+# (college, soccer and tennis build theirs inside their own boards).
+CROSS_SPORT = {"dfs": ["nfl", "nba", "ufc", "racing", "lol"], "pick6": ["nfl", "nba", "lol"],
+               "props": ["nfl", "nba"], "season": ["nfl", "nba", "nhl", "racing"], "combos": ["nfl", "ufc"]}
+# An element named for a sport (its id's prefix) and the page that owns it.
+_SPORT_ID = re.compile(r"^(nfl|nba|nhl|ufc|tn|lol|soccer|cfb|fcs|mlb|cx|wx)[A-Z]|^fb(Cfb|Fcs)$|^bb(Record|PropLog|SlipLog)$"
+                       r"|^p6Quick(NFL|NBA)$")
+_OWNER = {"nfl": "nfl", "nba": "nba", "nhl": "nhl", "ufc": "ufc", "tn": "tennis", "lol": "lol", "soccer": "soccer",
+          "cfb": "cfb", "fcs": "cfb", "mlb": "mlb", "cx": "crypto", "wx": "weather"}
+# Inside the shared DFS builder, a sport's own box that empties itself on every other sport's page.
+_GATED = {"nflBrBox": ("static/nflbr.js", 'if (sp !== "nfl") { box.innerHTML = ""; delete box.dataset.ready; return; }')}
+
+
+def _owner(i):
+    m = _SPORT_ID.match(i)
+    if not m:
+        return None
+    return _OWNER[m.group(1)] if m.group(1) else "cfb" if m.group(2) else "mlb" if m.group(3) else m.group(4).lower()
+
+
 SHARED = {"simCard": "sim", "mxCard": "mx", "featCard": "feat", "p6LedgerBox": "p6ledger", "nflSimCard": "nflSim"}
 
 
@@ -124,6 +150,25 @@ def run(ck):
        and 'window.addEventListener("popstate"' in js
        and all(f"{k}: " in alias for k in ("bestbets", "sports", "baseball", "matchups", "sim"))
        and ".viewnav {" in css and "position: sticky" in css[css.index(".viewnav {"):css.index("}", css.index(".viewnav {"))])
+
+    misplaced = [(pid, i) for pid, d in pages.items() for i in re.findall(r'id="([^"]+)"', d["body"])
+                 if _owner(i) and _owner(i) != pid]
+    parked = []
+    for c, mname in SHARED.items():
+        card = park[park.index(f'id="{c}"'):]
+        card = card[:card.index("</section>")]
+        mounted_on = {pid for pid, d in pages.items() if f'data-mount="{mname}"' in d["body"]}
+        for i in re.findall(r'id="([^"]+)"', card):
+            o = _owner(i)
+            if o and mounted_on != {o} and not (i in _GATED and _GATED[i][1] in _read(_GATED[i][0])):
+                parked.append((c, i, sorted(mounted_on)))
+    views = {p: set(d["views"]) for p, d in pages.items()}
+    cross = {f: sorted(p for p, v in views.items() if f in v) for f in CROSS_SPORT}
+    ck("LY8 one sport, one page: an element named for a sport sits on that sport's page only (a parked card mounted "
+       "only there, or gated by the page's sport); each cross-sport feature is a view on exactly the pages its table "
+       "lists, so a change to DFS, Pick 6, props, the season simulator or the Kalshi slips is made on every one",
+       not misplaced and not parked and cross == {f: sorted(p) for f, p in CROSS_SPORT.items()},
+       str((misplaced[:5], parked[:5], {f: v for f, v in cross.items() if v != sorted(CROSS_SPORT[f])})))
 
     from guards_auto_mobile import _playwright
     node, node_path = _playwright()

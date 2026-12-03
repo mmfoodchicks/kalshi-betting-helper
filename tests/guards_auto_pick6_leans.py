@@ -215,13 +215,17 @@ def run(ck):
        "NBA rows, run in node off pick6quick.js's own _p6qLeanRows, keep each player's first (best) row, per stat "
        "when the filter picks one",
        lean_pick.get("ok") is True or lean_pick.get("skipped") is True, str(lean_pick))
-    ck("P6L5 the quick picker switched to NBA shows the NBA list in its card (/api/pick6/leans) and hides the NFL "
-       "list below it (#nflSimBox.p6q-nba) in the Pick 6 view only (app.js re-sets the class on every view "
-       "change); a lean's Check fills the player, the prop and Vigil's line and prices it; the rows keep their "
-       "Higher/Lower tag clear of the name on a phone",
+    html = open(os.path.join(_ROOT, "templates", "index.html"), encoding="utf-8").read()
+    nfl_q = re.search(r'<div id="p6QuickNFL"[^>]*>', html).group(0)
+    ck("P6L5 each sport's Pick 6 is on its own page (2026-12-03): the NBA picker shows the NBA list in its card "
+       "(/api/pick6/leans) on the NBA page's Pick 6 view, the NFL picker is NFL only (no switch to NBA, so no NBA "
+       "list under the NFL heading); a lean's Check fills the player, the prop and Vigil's line and prices it; the "
+       "rows keep their Higher/Lower tag clear of the name on a phone",
        "/api/pick6/leans?sport=nba" in qjs and "function _p6qSwap(id)" in qjs and "function p6qSportOf(id)" in qjs
        and 'data-p6qact="leancheck"' in qjs and "await _p6qCheck(id)" in qjs
-       and 'p6qSportOf("p6QuickNFL") === "nba"' in js and "sel.dataset.userSet" in js
+       and 'data-sport="nfl"' in nfl_q and "data-switch" not in nfl_q
+       and 'if (typeof p6qShow === "function") p6qShow($("p6QuickNBA"));' in js
+       and 'p6qSportOf("p6QuickNFL")' not in js and "sel.dataset.userSet" in js
        and "#nflSimBox.p6q-nba #nflSimResults" in css and ".p6row.p6row-nfl { grid-template-columns: 70px 1fr auto; }" in css
        and not re.search(r"\son[a-z]+=", qjs))
     _rec_checks(ck)

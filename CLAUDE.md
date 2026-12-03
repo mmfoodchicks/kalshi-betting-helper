@@ -43,6 +43,14 @@ Single-user (the repo owner). Read this before touching anything.
 
 ## Conventions
 
+- **One sport, one page** (the owner, 2026-12-03: "anything effecting a sport that sport goes in its own tab. For
+  things that effect multiple sports such as dfs, pick6, kalshi ... will need to be updated across the ... different
+  sports pages"). Anything that affects one sport goes on that sport's page, never on another's or in a catch-all
+  tab. A feature that spans sports -- DFS, Pick 6, props, the season simulator, the Kalshi slip builders (Combos) --
+  is ONE shared component mounted as a view on every sport page that carries it; a change to it is made, checked and
+  described for EVERY one of those pages, and adding a sport to it (or it to a sport) means updating `CROSS_SPORT` in
+  `tests/guards_auto_layout.py` and the page together (LY8 fails until they agree, and fails on any element named for
+  a sport that sits on another sport's page).
 - **No silent `except Exception: pass`** in service modules — the guard suite
   fails the build on it. Use `errlog.note("<STABLE-ID>", e)` so the failure is
   visible in the ledger. IDs are grep-able and stable (e.g. `SLATE-child`,
