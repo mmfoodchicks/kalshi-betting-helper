@@ -5601,6 +5601,15 @@
   "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
   "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out"
  ],
+ "rules_display": [
+  "no defense beside the opposing team's captain",
+  "no kicker or defense as a GPP captain",
+  "at most two kickers/defenses and two $2,000-or-under punts",
+  "one tight end per team",
+  "a punt must hold a role: RB1-2, WR1-3 or TE1 on the depth chart",
+  "roster gate: QB1, RB1-2, WR1-3, TE1-2 by Sleeper's depth chart; OUT/IR/doubtful out",
+  "our captain costs $11,000+ as captain (7 such captains on this slate; the field plays cheaper captains, and you can force one with the player picker)"
+ ],
  "seed": null,
  "sims": 60000,
  "simulator": {
