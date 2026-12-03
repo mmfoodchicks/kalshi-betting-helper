@@ -975,7 +975,7 @@ def run(ck):
     ck("Matchups is wired: one card mounted on the Props view of the NFL page and of the NBA page (the page decides the "
        "sport: mxSetSport), its root, the script (cache-busted), the service worker's precache and the asset version",
        'id="mxCard"' in html and 'id="mxRoot"' in html
-       and all(f'<button class="vtab" data-view="props">' in html[html.index(f'<div id="tab-{pg}"'):html.index(f"<!-- /tab-{pg} -->")]
+       and all('<button class="vtab" data-view="props">' in html[html.index(f'<div id="tab-{pg}"'):html.index(f"<!-- /tab-{pg} -->")]
                for pg in ("nfl", "nba"))
        and 'mountMx("nfl", "props", "nfl")' in open(os.path.join(_ROOT, "static", "app.js"), encoding="utf-8").read()
        and 'mountMx("nba", "props", "nba")' in open(os.path.join(_ROOT, "static", "app.js"), encoding="utf-8").read()

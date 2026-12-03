@@ -24059,7 +24059,8 @@ _cr_term = open(_os.path.join(_cr_root, "static", "crypto.js"), encoding="utf-8"
 _cr_old = ("/api/recorder", "/api/coins", "/api/kalshi/", "/api/markets", "/api/quote", "/api/backtest", "/api/stats")
 ck("the page asks for none of them; its one crypto tab is the paper terminal, which reads /api/crypto/* alone",
    not any(u in _cr_js or u in _cr_term for u in _cr_old)
-   and 'p.classList.toggle("hidden", p.id !== "tab-" + page)' in _cr_js and 'data-tab="crypto"' in _cr_html and "/static/crypto.js" in _cr_html
+   and 'p.classList.toggle("hidden", p.id !== "tab-" + page)' in _cr_js and "tab-crypto" not in _cr_js
+   and 'data-tab="crypto"' in _cr_html and "/static/crypto.js" in _cr_html
    and all(u.startswith("/api/crypto/") for u in _re_cr.findall(r'getJSON\("([^"?]+)', _cr_term)))
 import calibrate as _cal_cr, bestbets as _bb_cr, combine as _cmb_cr, mfutures as _mf_cr, tiers as _ti_cr
 import kalshi as _kal_cr, simulate as _sim_cr

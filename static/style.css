@@ -136,7 +136,10 @@ footer { text-align: center; color: var(--faint); font-size: 0.75rem; padding: 8
 .page { animation: pagein 0.16s ease-out; }
 @keyframes pagein { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .page { animation: none; } }
-.pagehead { display: flex; flex-direction: column; gap: 12px; margin: 2px 0 16px; }
+/* The head's box is dissolved (display: contents) so the view switch is a child of the PAGE: a sticky element only
+   sticks inside its parent, and inside the head its range was zero (it scrolled away at once). */
+.pagehead { display: contents; }
+.pagetitle { margin: 2px 0 12px; }
 .pagetitle h1 {
   margin: 0; font-family: "Space Grotesk", "Inter", sans-serif; font-size: 1.6rem; font-weight: 700;
   letter-spacing: -0.02em; line-height: 1.2;
@@ -148,7 +151,7 @@ footer { text-align: center; color: var(--faint); font-size: 0.75rem; padding: 8
   display: flex; gap: 4px; padding: 4px; width: fit-content; max-width: 100%;
   overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
-  position: sticky; top: 56px; z-index: 40; box-shadow: var(--shadow-sm);
+  position: sticky; top: 56px; z-index: 40; box-shadow: var(--shadow-sm); margin-bottom: 16px;
 }
 .viewnav::-webkit-scrollbar { display: none; }
 .vtab {
@@ -1041,9 +1044,10 @@ body.tier-locked .owner-only { display: none !important; }
   body {
     display: grid;
     grid-template-columns: var(--sidebar) minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: "head main" "nav main" "nav foot";
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "warm warm" "head main" "nav main" "nav foot";
   }
+  #warmBar { grid-area: warm; }
   .topbar { grid-area: head; background: var(--bg2); border-bottom: none; border-right: 1px solid var(--border); }
   .topbar-inner { flex-wrap: wrap; padding: 18px 16px 10px; gap: 10px; }
   .topbar .sub { flex: 1 1 100%; order: 3; font-size: 0.76rem; }

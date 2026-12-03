@@ -17,8 +17,11 @@ continue for mlb").
     LY5  the place is in the address (#page/view, the back button, a remembered last place), and the old tab names a
          bookmark may carry (bestbets, sports, baseball, matchups, sim) land on their new pages
     LY6  in Chromium at 412 px (tests/mobile_harness.js, the real page and scripts): every page and every view opens
-         with exactly one page and one view on screen, the shared card inside it, the address written, no page error
-         and no sideways scroll
+         with exactly one page and one view on screen, the shared card inside it, the address written, the view switch
+         still on screen 1,500 px down, no page error and no sideways scroll
+    LY7  the shared DFS builder keeps one results box and one pasted file per page (a build running on one page never
+         lands on another), and a pasted file for another sport is named and sent to its page; an opener waits for
+         the page's later scripts
 
     VIGIL_NO_BG=1 python3 tests/guards_auto_layout.py      # exits 1 on any failed check
 """
@@ -151,6 +154,31 @@ def run(ck):
   if (views.length !== 1) throw new Error("views on screen: " + views.length);
   if (__F.want && !views[0].contains(document.getElementById(__F.want))) throw new Error(__F.want + " is not in the view");
   if (location.hash !== __F.hash) throw new Error("address " + location.hash);
+  // the view switch stays on screen while a long board scrolls (it is the page's child, not the head's)
+  const vn = on[0].querySelector(".viewnav");
+  if (vn) {
+    const pad = document.createElement("div"); pad.style.height = "4000px"; views[0].appendChild(pad);
+    window.scrollTo(0, 1500); await __sleep(120);
+    const top = vn.getBoundingClientRect().top;
+    pad.remove(); window.scrollTo(0, 0);
+    if (top < 0 || top > 80) throw new Error("view switch scrolled away: top " + Math.round(top));
+  }
+"""})
+    # LY7's browser half: NFL lineups never show under UFC DFS, and come back with the NFL page
+    cards.append({"name": "ly7-swap", "root": "main", "wait": 300, "fixture": None, "js": """
+  showPage("nfl", "dfs"); await __sleep(600);
+  document.getElementById("simResults").innerHTML = "<div id='ly7mark'>NFL LINEUPS</div>";
+  document.getElementById("dfsCsv").value = "nfl,file";
+  const held = document.getElementById("simResults");
+  showPage("ufc", "dfs"); await __sleep(600);
+  if (document.getElementById("ly7mark")) throw new Error("the NFL lineups showed under UFC DFS");
+  if (document.getElementById("dfsCsv").value) throw new Error("the NFL file stayed in UFC's box");
+  held.innerHTML += "<div id='ly7late'>late</div>";                 // a build still running on the NFL page lands
+  if (document.querySelector("#simResults #ly7late")) throw new Error("a late NFL result landed on UFC's page");
+  showPage("nfl", "dfs"); await __sleep(600);
+  if (!document.querySelector("#simResults #ly7mark") || !document.querySelector("#simResults #ly7late"))
+    throw new Error("the NFL lineups did not come back with the NFL page");
+  if (document.getElementById("dfsCsv").value !== "nfl,file") throw new Error("the NFL file did not come back");
 """})
     tmp = tempfile.mkdtemp(prefix="vigil-layout-")
     try:
@@ -165,11 +193,26 @@ def run(ck):
         res, r = [], type("R", (), {"stderr": str(e)})()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    swap = [m for m in res if m["name"] == "ly7-swap"]
+    res = [m for m in res if m["name"] != "ly7-swap"]
+    cards = [c_ for c_ in cards if c_["name"] != "ly7-swap"]
     bad = [(m["name"], m.get("snippet_error"), m.get("errors"), m.get("sw")) for m in res
            if m.get("snippet_error") or m.get("errors") or (m.get("sw") or 0) > 412]
-    ck(f"LY6 at 412 px every page and view opens alone, its shared card inside it, the address written, no page error "
-       f"and no sideways scroll ({len(res)} of {len(cards)} views measured)",
+    ck(f"LY6 at 412 px every page and view opens alone, its shared card inside it, the address written, the view "
+       f"switch still on screen 1,500 px down, no page error and no sideways scroll ({len(res)} of {len(cards)} views)",
        len(res) == len(cards) and not bad, str(bad[:6]) or (r.stderr or "")[-400:])
+    swap_js = js[js.index("function _simSwap(key) {"):js.index("function _simAllowed()")]
+    det = js[js.index("const det = dfsDetectSport("):js.index("dfsMlbToggle();", js.index("const det = dfsDetectSport("))]
+    show = js[js.index("function showPage(page, view, opts) {"):js.index("function _placeFromAddress()")]
+    ck("LY7 the shared DFS builder keeps one results box and one pasted file per page -- the box on screen is detached "
+       "for its page, so a build still running writes there, never on the new page; a pasted file for another sport is "
+       "named and sent to its page; an opener waits for the page's later scripts",
+       bool(swap) and not swap[0].get("snippet_error") and not swap[0].get("errors")
+       and 'cur.removeAttribute("id");' in swap_js and "_simKept[_simCtx] = {" in swap_js
+       and "if (ok && !ok.includes(det)) {" in det and "return;" in det
+       and 'if (open && document.readyState === "complete") open(view);' in show
+       and 'window.addEventListener("load", () =>' in show,
+       str(swap[0].get("snippet_error") if swap else "no run"))
 
 
 if __name__ == "__main__":

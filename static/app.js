@@ -2274,8 +2274,11 @@ function showPage(page, view, opts) {
   const t = document.querySelector(`.tab[data-tab="${page}"]`);
   if (changed && t && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" });
   if (opts.push) window.scrollTo({ top: 0 });
+  // The first showPage can run before the scripts after app.js have executed (init awaits one fetch, which may
+  // land first): an opener's typeof checks would then skip silently and a deep link would open blank.
   const open = _PAGE_OPEN[page];
-  if (open) open(view);
+  if (open && document.readyState === "complete") open(view);
+  else if (open) window.addEventListener("load", () => { if (_page === page && _lastView[page] === view) open(view); }, { once: true });
   setTimeout(_foldCheck, 0);
 }
 function _placeFromAddress() {
@@ -2350,10 +2353,38 @@ const _SIM_CTX = {
   price: { mode: "price", sports: null, title: "🛢️ Commodity price simulator",
     intro: "Thousands of runs of a commodity's price over the days ahead at its recent volatility: the range of outcomes and the chance of clearing a target." },
 };
-let _simReady = null;
+let _simReady = null, _simCtx = null;
+// One results box and one pasted file per page: the NFL lineups must not show under "UFC DFS" or the commodity
+// simulator. The box on screen is detached (its id dropped) and kept for its page, so a build still running writes
+// into ITS page's box (every runner reads $("simResults") once, before its first await) and never the new page's.
+const _simKept = {};
+function _simSwap(key) {
+  if (_simCtx === key) return;
+  const cur = $("simResults"), csv = $("dfsCsv"), fn = $("dfsFileName");
+  if (_simCtx === null) { _simCtx = key; return; }       // the card's first page keeps the template's own box
+  if (cur) {
+    cur.removeAttribute("id");
+    _simKept[_simCtx] = { box: cur, csv: csv ? csv.value : "", file: fn ? fn.textContent : "" };
+  }
+  const k = _simKept[key];
+  let box = k ? k.box : null;
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "markets";
+    box.style.marginTop = "12px";
+    box.innerHTML = `<div class="empty">${(_SIM_CTX[key] || {}).mode === "dfs" ? "Pick a slate and build." : "Set it up and run."}</div>`;
+  }
+  box.id = "simResults";
+  if (cur) cur.replaceWith(box);
+  if (csv) csv.value = k ? k.csv : "";
+  if (fn) { fn.textContent = k ? k.file : ""; fn.style.color = ""; }
+  _simCtx = key;
+}
+function _simAllowed() { return (_SIM_CTX[_simCtx] || {}).sports || null; }
 async function mountSim(page, view, key) {
   const c = _SIM_CTX[key];
   _mountShared("simCard", page, view, "sim");
+  _simSwap(key);
   $("simTitle").textContent = c.title;
   $("simIntro").textContent = c.intro;
   if (!_simReady) _simReady = initSim();
@@ -2365,7 +2396,7 @@ async function mountSim(page, view, key) {
   simModeChange();
   const sel = $("dfsSport");
   if (sel && c.sports) {
-    for (const o of sel.options) o.hidden = !c.sports.includes(o.value);
+    for (const o of sel.options) { o.hidden = !c.sports.includes(o.value); o.disabled = o.hidden; }   // iOS ignores hidden
     sel.classList.toggle("hidden", c.sports.length < 2);
     if (!c.sports.includes(sel.value)) { sel.value = c.sports[0]; sel.dispatchEvent(new Event("change")); }
   }
@@ -6843,6 +6874,19 @@ async function initSim() {
     $("dfsCsv").addEventListener("input", () => {
       const det = dfsDetectSport($("dfsCsv").value);
       if (det && $("dfsSport").value !== det) {
+        // each DFS page builds its own sports (its picker is hidden on a one-sport page): a file for another sport
+        // is named and sent to its page, never built here under this page's heading
+        const ok = _simAllowed(), fn = $("dfsFileName");
+        if (ok && !ok.includes(det)) {
+          const where = { nfl: "the NFL page", ufc: "the UFC page", f1: "the Racing page", nascar: "the Racing page",
+            lol: "the LoL page" }[det];
+          if (fn) {
+            fn.textContent = where ? `⚠️ This looks like a ${det.toUpperCase()} file: open it on ${where}'s DFS view.`
+              : `⚠️ This looks like a ${det.toUpperCase()} file, which no DFS page builds now (MLB is paused for the season).`;
+            fn.style.color = "var(--hold)";
+          }
+          return;
+        }
         $("dfsSport").value = det;
         dfsMlbToggle();
       }
