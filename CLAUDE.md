@@ -1069,6 +1069,51 @@ data-only `sim-history` branch (which never deploys):
     snapshots of every recommendation, counted only when the SERVER saw the build before lock; exact grading from PC
     kits (never a handle); calibration beside every board claim (display only); the owner's real entries private
     (username only in vigil-pc.cfg). Verified record: 1 contest. NEVER commit anything tying a lineup to the owner.
+  - **NFL projection map** (`nfl_projection.py`, `static/nflproj.js`, `research/reports/nfl_projection_map.md`, guards
+    `tests/guards_auto_nfl_projection.py`): every NFL payload (slate, combo, presets, week board, Pick 6, DFS sheet,
+    tournament board, viewer, Matchups, props log, opportunity, week ratings) carries `projection_meta` -- model, version,
+    when its inputs were read and its figures made (None when the surface cannot say), each adjustment applied or not
+    and why, the validation status as the record stands -- and one line, "Projection: <model> · data <time MT> ·
+    <status>". It moves no number. The tournament text is per format (classic: first-place/EV read 2-4x high in sample;
+    showdown: held on fresh games on one game, its served field flatter than the real one).
+  - **NBA real fields** (`dk_standings_nba.py`, `dk_postgame_nba.py`, `research/nba_fields_build.py`, guards NF1-NF10):
+    the owner's NBA exports in `pc-standings-nba/` (gitignored) summarized on the PC like football's, handles refused at
+    any depth; the away script REFUSES a field under `COMMIT_MIN_ENTRIES` (1,000): a small contest's committed summary
+    ties its lineups to the owner by elimination. No workflow may pull `/api/nba/fields` (NF10). No real NBA export
+    has been read yet.
+  - **NBA DFS** (`nba_dfs.py`, `nba_dfs_proj.py`, `nba_dfs_live.py`, `static/nbadfs.js`, routes `/api/nba/dfs/*`;
+    reports `research/reports/nba_dfs_proj.md`; guards `tests/guards_auto_nba_dfs{,_proj,_live}.py`). DraftKings' NBA
+    Classic and Showdown (`dk._LINEUP_TYPES["nba"]` {70, 81}), CSV or draftables import, an exact optimizer (held to a
+    brute force; dominance pruning guarded by mutation), CSV export. On the server: a search capped at 4 s, one at a time
+    a process (a second answers 429), projections READ only (never simulated in a web worker), worlds float32 capped at
+    2,000 a player. **The projection engine** (`nba_dfs_proj`): minutes dealt to 240 a team, full stat lines, DraftKings
+    points with simulated bonuses, correlated worlds; pre-registered walk-forward test (registered cff5f70 -- the
+    held-out rows were BUILT 25 minutes before it, unsimulated; every payload carries `CAVEATS`) labelled `validated`
+    on 2025-26 and 2026-27 (mean beats every baseline at z >= 2, p10/p90 tails in [0.07, 0.13]); the 240 fill
+    over-deals a depleted team's stars (`minutes_fill_far`), `fill="headroom"` is registered (PREREG 2). **The injury
+    watch** (`nba_dfs_live`, background owner only, `VIGIL_NBA_LIVE=off` stops it): ESPN's listing per game every 5
+    minutes from T-90 to the tip (12 games a pass, 1 s apart); a change recalculates the night's loaded files through
+    `nba_dfs_proj.build(simulate=True)` in a niced child under HEAVY_BUILD (one a date per 5 min). Owner overrides by
+    upload id (OWNER-CONFIRMED, expire at the tip): "out" is OUT; "starting" lifts Day-To-Day and DraftKings' Q but
+    **never an OUT** -- ESPN's of any age, kept through failed reads, or DraftKings' own (NL9); a minutes limit is shown
+    NOT YET APPLIED. The 10-minute near-tip stale rule applies only where the watch is READING the game (`watching`),
+    else the hour; a broken overlay fails CLOSED (NL4b/NL4c). Nothing auto-builds or touches DraftKings.
+  - **NFL Battle Royale draft board** (`nfl_br.py`, `static/nflbr.js`, `/api/nfl/br/table`,
+    `research/reports/dk_battle_royale_build.md`, guards BR1-BR10): the owner TYPES every pick of his pod; the board
+    recommends from a weekly table of QB/RB/WR/TE with 2,000 joint worlds (the tournament engine's on the PC, else the
+    week board's labelled WEAKER SOURCE); best six exact against a brute force; the rest of the draft by a STATED rule
+    (not an opponent model); no win probability. PC build gated out of every slate window (`"nfl_br": false` stops
+    it); a failed engine attempt retries hourly (`ENGINE_RETRY_S`). Never contacts DraftKings.
+  - **Engine calibration audit** (`research/reports/nfl_engine_calibration.md`, research only, 2026 weeks 2-12): the
+    tournament engine's quantiles are close to calibrated (80% interval 78.2%); the tails read real scores LOW at every
+    quantile (a level shift ~0.3 points, not a spread defect; p95 overstated, 2.3 SE); RB2 and TE means about a point
+    high, QB1-TE1 over-correlated -- hypotheses only, each with a registration sketch on 2027 games. No multiplier.
+  - **Budget guardrails** (`budget.py`, `static/budget.js`, `static/moneylabel.js`, `/api/budget`,
+    `research/reports/budget_guardrails.md`, guards BG1-BG12): every money figure labelled REAL MONEY / PAPER / SIMULATED
+    / HISTORICAL; the owner's weekly and per-slate budget (gitignored `vigil_budget.json`, the routes refuse the
+    automation token) against his typed stakes and export fees in the Mountain-time week, paper never counted, a
+    result never moves what is left; DISPLAYED, never enforced (Vigil places nothing). BG9's loss-chasing scan is a
+    tripwire, not a proof; BG10 holds that nothing enters a contest or sends an order.
   - Research for later: `research/reports/dk_battle_royale.md` (rules as published; DraftKings' terms bar automated
     interaction -- any assistant is typed into, never driving the room), `research/reports/nba_lineup_sources.md`
     (ESPN has no starters pre-tip; nba.com's terms bar gambling/fantasy use and robots disallow /api/*; no lawful free
