@@ -8723,18 +8723,31 @@ function _nflInputsHtml(inp) {
 // "Build requested by": the owner's Build on the PC, or the PC's own rules
 // with the reason (pc_worker._requested_by). A board built before 2026-10-22
 // carries neither and says nothing.
-// Every DraftKings player the board left out of our lineups, each with the board's own reason (`excluded`, stamped by
-// nfl_dfs._apply_depth: no projection this week, a depth rank past the keep, an injury tag, a roster lookup). An
-// outside review of KC @ LAR (2026-12-03) asked why Xavier Smith was field-only and Max Klare absent: the board knew
-// (WR4 / TE3 by depth chart) but the card named only the field extras.
+// The DraftKings players the board left out of our lineups, each with the board's own reason (`excluded`: "no
+// projection this week" from dfs_tourney itself; a depth rank past the keep, an injury tag or a roster lookup from
+// nfl_dfs._apply_depth), the field-only men, and the players DraftKings itself lists as unavailable. An outside
+// review of KC @ LAR (2026-12-03) asked why Xavier Smith was field-only and Max Klare absent: the board knew (WR4 /
+// TE3 by depth chart) but the card named only the field extras. The board KEEPS at most 40 rows (showdown) / 60
+// (classic), the unprojected first: 12 of 14 stored classic boards held 60 unprojected rows and none of their
+// depth-gated men, so a full list says it is the first N and the field-only men it lost are named apart.
 function _dfsTourneyLeftOut(d) {
   const ex = (d && d.excluded) || [];
+  const slate = (d && d.slate) || {};
+  const cap = d && d.kind === "classic" ? 60 : 40;
+  const capEx = ex.length >= cap;
+  const named = new Set(ex.map((e) => e.name));
+  const lost = (slate.field_only || []).filter((n) => !named.has(n));
   // DraftKings' own unavailable statuses (dk.slate's `dropped`: Out, IR, suspended, ...; the first 40 names)
-  const dr = ((d && d.slate) || {}).dropped || [];
-  if (!ex.length && !dr.length) return "";
-  const drHtml = dr.length ? `<div style="margin-top:2px">DraftKings itself lists ${dr.length >= 40 ? "these (the first 40)" : `these ${dr.length}`} as unavailable (its Out / IR / suspended statuses), so no lineup may hold them: ${dr.map(escapeHtml).join(", ")}.</div>` : "";
+  const dr = slate.dropped || [];
+  if (!ex.length && !dr.length && !lost.length) return "";
+  const capped = capEx || dr.length >= 40;
+  const drHtml = dr.length ? `<div style="margin-top:2px">DraftKings lists ${dr.length >= 40 ? "these (the board keeps the first 40)" : `these ${dr.length}`} as Out, IR, suspended or the like, which Vigil treats as unavailable, so none of our lineups holds them: ${dr.map(escapeHtml).join(", ")}.</div>` : "";
+  const lostHtml = lost.length ? `<div style="margin-top:2px">Kept off our lineups by the depth or roster gate, the field still playing them (this board did not keep their reason lines): ${lost.map(escapeHtml).join(", ")}.</div>` : "";
   const rows = ex.map((e) => `<li>${escapeHtml(e.name || "")} <span style="color:var(--muted)">${escapeHtml(e.pos || "")}${e.team ? " · " + escapeHtml(e.team) : ""}</span>: ${escapeHtml(e.why || "no reason recorded")}${e.field ? " <i>(the field still plays him)</i>" : ""}</li>`).join("");
-  return `<details class="small" style="margin-top:2px;color:var(--muted)"><summary>🪑 ${ex.length + dr.length} on DraftKings' list are not in our lineups, each with its reason</summary>${rows ? `<ul style="margin:4px 0 0 16px;padding:0">${rows}</ul>` : ""}${drHtml}<div style="margin-top:2px">A depth-gated player the field plays can be admitted for your own build with the player picker's 🧪 eligibility modes; the default (conservative) is changed only by its registered test.</div></details>`;
+  const capHtml = capEx ? `<div style="margin-top:2px">The board keeps at most ${cap} of these reason lines, players without a projection first, so this list may be cut short.</div>` : "";
+  const n = ex.length + dr.length + lost.length;
+  const head = capped ? `at least ${n} on DraftKings' list (the board keeps only the first ${capEx ? cap : 40} of a list)` : `${n} on DraftKings' list, each with its reason`;
+  return `<details class="small" style="margin-top:2px;color:var(--muted)"><summary>🪑 Not in our lineups: ${head}</summary>${rows ? `<ul style="margin:4px 0 0 16px;padding:0">${rows}</ul>` : ""}${capHtml}${lostHtml}${drHtml}<div style="margin-top:2px">A depth-gated player the field plays can be admitted for your own build with the player picker's 🧪 eligibility modes; the default (conservative) is changed only by its registered test.</div></details>`;
 }
 
 function _dfsTourneyBy(d) {

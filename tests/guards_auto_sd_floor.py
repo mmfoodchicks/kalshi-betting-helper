@@ -12,7 +12,9 @@ no stored board, showdown capture (sd_capture replays boards byte for byte) or r
     SFL3  the card prints rules_display when present; the chalk's copies are labelled the field model's experimental
           estimate; the build still stamps nfl_dfs._SD_RULES unchanged (six rules), so stored boards do not move
     SFL4  the card lists EVERY player the board left out (`excluded`) with the board's own reason and whether the
-          field still plays him, and the players DraftKings itself lists as unavailable (`slate.dropped`) (KC @ LAR, 2026-12-03: Xavier Smith and Max Klare had reasons the card never showed);
+          field still plays him, and the players DraftKings itself lists as unavailable (`slate.dropped`); a board
+          that hit its row cap (40 showdown / 60 classic, the unprojected first) says so and names the field-only men
+          it lost (12 of 14 stored classic boards held 60 unprojected rows and none of their depth-gated men) (KC @ LAR, 2026-12-03: Xavier Smith and Max Klare had reasons the card never showed);
           the EV column says it is a modeled GROSS payout before the entry fee
 
     python3 tests/guards_auto_sd_floor.py      # exits 1 on any failed check
@@ -87,23 +89,31 @@ def run(ck):
     if m:
         ex = [{"name": f"P{i}", "pos": "WR", "team": "LAR", "why": f"WR{i} by depth chart", "field": i % 3 == 0}
               for i in range(26)] + [{"name": "<b>x</b>", "pos": "TE", "team": "KC", "why": "TE3 by depth chart"}]
+        # a stored classic board: 60 rows (the board's cap), every one unprojected, its depth-gated men lost
+        cl = {"kind": "classic", "excluded": [{"name": f"N{i}", "pos": "WR", "team": "KC", "why": "no projection this week"}
+                                              for i in range(60)],
+              "slate": {"field_only": ["Xavier Smith", "N3"], "dropped": [f"D{i}" for i in range(40)]}}
         code = ("const escapeHtml=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');"
                 + m.group(0) + "process.stdout.write(_dfsTourneyLeftOut(" + _json.dumps({"excluded": ex}) + ")"
                 + " + '|' + _dfsTourneyLeftOut({excluded: []}) + '|' + _dfsTourneyLeftOut({excluded: [], slate: "
-                + "{dropped: ['Puka Nacua', '<i>y</i>']}}));")
+                + "{dropped: ['Puka Nacua', '<i>y</i>']}}) + '|' + _dfsTourneyLeftOut(" + _json.dumps(cl) + "));")
         try:
             out = _sp.run(["node", "-e", code], capture_output=True, text=True, timeout=30).stdout
         except (OSError, _sp.SubprocessError) as e:
             out = f"node: {e}"
-    shown, empty, drop = (out.split("|", 2) + ["", ""])[:3] if "|" in out else (out, "x", "")
+    shown, empty, drop, capd = (out.split("|", 3) + ["", "", ""])[:4] if "|" in out else (out, "x", "", "")
     ck("SFL4 the tournament card lists every left-out player with the board's own reason (all of them, never the "
-       "first few), marks the ones the field still plays, names DraftKings' own unavailable players, and escapes "
+       "first few), marks the ones the field still plays, names DraftKings' own unavailable players, says when the "
+       "board's own row cap cut the list and names the field-only men it lost, and escapes "
        "names; nothing when nothing was left out; the "
        "EV column is labelled a modeled GROSS payout before the entry fee",
        bool(m) and shown.count("<li>") == 27 and "P25" in shown and "WR25 by depth chart" in shown
        and shown.count("(the field still plays him)") == 9 and "&lt;b&gt;x&lt;/b&gt;" in shown and empty == ""
        and "2 on DraftKings' list" in drop and "Puka Nacua" in drop and "&lt;i&gt;y&lt;/i&gt;" in drop
-       and "as unavailable" in drop and "<li>" not in drop
+       and "as unavailable" in drop and "<li>" not in drop and "may be cut short" not in shown
+       and "at least 101 on DraftKings' list" in capd and "may be cut short" in capd and capd.count("<li>") == 60
+       and "the board keeps the first 40" in capd and "at least" not in shown + drop
+       and "Xavier Smith" in capd.split("depth or roster gate")[-1] and "N3." not in capd
        and "${_dfsTourneyLeftOut(d)}" in js and "GROSS payout of one entry, before the" in js
        and ">EV payout</th>" in js, out[:300])
 
