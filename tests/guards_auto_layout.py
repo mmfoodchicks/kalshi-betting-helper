@@ -210,8 +210,9 @@ def run(ck):
        bool(swap) and not swap[0].get("snippet_error") and not swap[0].get("errors")
        and 'cur.removeAttribute("id");' in swap_js and "_simKept[_simCtx] = {" in swap_js
        and "if (ok && !ok.includes(det)) {" in det and "return;" in det
-       and 'if (open && document.readyState === "complete") open(view);' in show
-       and 'window.addEventListener("load", () =>' in show,
+       and 'if (open && document.readyState !== "loading") open(view);' in show
+       and 'document.addEventListener("DOMContentLoaded", () =>' in show and '"load"' not in show
+       and '$("dfsCsv").value = "";' in det,
        str(swap[0].get("snippet_error") if swap else "no run"))
 
 

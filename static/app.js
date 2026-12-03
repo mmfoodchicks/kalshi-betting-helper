@@ -2275,10 +2275,12 @@ function showPage(page, view, opts) {
   if (changed && t && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" });
   if (opts.push) window.scrollTo({ top: 0 });
   // The first showPage can run before the scripts after app.js have executed (init awaits one fetch, which may
-  // land first): an opener's typeof checks would then skip silently and a deep link would open blank.
+  // land first): an opener's typeof checks would then skip silently and a deep link would open blank. The scripts
+  // sit at the end of the body, so all have run by DOMContentLoaded -- never wait for `load`, which also waits on the
+  // web font and would hold the first page blank on a phone whose font host stalls.
   const open = _PAGE_OPEN[page];
-  if (open && document.readyState === "complete") open(view);
-  else if (open) window.addEventListener("load", () => { if (_page === page && _lastView[page] === view) open(view); }, { once: true });
+  if (open && document.readyState !== "loading") open(view);
+  else if (open) document.addEventListener("DOMContentLoaded", () => { if (_page === page && _lastView[page] === view) open(view); }, { once: true });
   setTimeout(_foldCheck, 0);
 }
 function _placeFromAddress() {
@@ -6885,6 +6887,7 @@ async function initSim() {
               : `⚠️ This looks like a ${det.toUpperCase()} file, which no DFS page builds now (MLB is paused for the season).`;
             fn.style.color = "var(--hold)";
           }
+          $("dfsCsv").value = "";                    // a Build must not post it under this page's sport
           return;
         }
         $("dfsSport").value = det;
