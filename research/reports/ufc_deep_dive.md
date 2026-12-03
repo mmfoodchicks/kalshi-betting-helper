@@ -740,12 +740,12 @@ scoring, the four builders on one set of inputs, each version scored on the box
 
 | Version | Projected | Real | Same-bout pairs | Fresh-half cash / top 1% |
 |---|---|---|---|---|
-| house_proj (the builder) | 535.5 | 365.56 | 0 | 77.0% / 5.2% |
-| dk_proj (DraftKings' rules) | 555.9 | 485.96 | 1 | 84.6% / 9.2% |
-| joint_cash | 555.9 | 485.96 | 1 | 84.6% / 9.2% |
-| joint_top1 | 555.9 | 485.96 | 1 | 84.6% / 9.2% |
+| dk_proj | 555.9 | 485.96 | 1 | 85.6% / 10.0% |
+| house_proj | 535.5 | 365.56 | 0 | 77.6% / 4.6% |
+| joint_cash | 555.9 | 485.96 | 1 | 85.6% / 10.0% |
+| joint_top1 | 552.0 | 467.07 | 1 | 82.2% / 10.8% |
 
-This is one card, and on it both whole-lineup picks landed on the DraftKings-rules lineup. It is a hypothesis,
+This is one card. With the halves made disjoint (section J), the cash pick is the DraftKings-rules max-projection lineup, and the top-1% pick swaps O'Neill for Shahbazyan: exactly the DraftKings-legal lineup the review scored. It is a hypothesis,
 not a verdict: the capture's ownership-led lineup did better WITH the rule.
 
 **Before every card's lock** (`ufc_dfs_cmp.py`, the recorder's ten-minute pass, 45 to 10 minutes before the first
@@ -777,6 +777,74 @@ changes for plan item 9's registered test.
 **Not built here: fight duration beside win probability** (the review's item 4). Kalshi's goes-the-distance price
 already beat the sim on 85 fights (B.4). A DraftKings projection built on it needs that price frozen before each
 fight, which nothing records yet (plan item 10), and then a test written before its numbers.
+
+---
+
+## J. Fable's review and the reviewer's third pass (2026-12-03)
+
+**Fable blocked the push on one finding, confirmed.** Making UFC a graded sport would have graded every UFC lineup
+already logged on the server at DraftKings' full table, against projections made without the strike term.
+
+The look-back's correction would then have fitted actual/projected of about 1.1-1.15 and scaled Saturday's
+projections up, including the frozen comparison. Each row now carries the scoring its projections were made under
+(`dfslog.SCORING`, column `scoring`; UFC 2), and the fit reads only the current one. Old rows are graded and shown,
+never fitted.
+
+The rest of Fable's findings, all fixed (guards UD6c/d, UD7):
+- A UFC card is ONE event for that count (`ufc:dg:<draft group>`; the key carried the build day, so one card built
+  on five days counted five).
+- A card is matched on its Eastern date, so a Sunday build never grades against last night's card.
+- A card not yet over is re-read once per ten minutes, not once per ungraded lineup.
+- A bout ESPN never closes is treated as called off two days on.
+- A board that stays degraded backs off: 10, 20, 40 ... minutes.
+- The capture re-logs from its stored payload, so a failed write cannot strand the four versions.
+- The capture refuses a DraftKings slate that has already started (`UFCCMP-locked`).
+- The record page shows the sealed bucket as sealed, and notes that `ufc` changed meaning on 2026-12-03.
+
+**The resampling check (the reviewer's third pass) was right.**
+- The board's `blend_arr` resamples each bout's fights WITH replacement to the market's win chance.
+- Splitting it afterwards into choosing and scoring halves reused fights across the halves: the reviewer counted 215
+  of 500 on Van-Pantoja, and UD4d's control finds hundreds on synthetic bouts.
+
+`simulate._cmp_worlds` now splits each bout's ORIGINAL fights first. Each half is resampled to the market from its
+own fights only, and the four versions are scored on the same evaluation half. The two halves share no fight (UD4d).
+
+**The losing fighter by how the fight ended**, real against the simulator (the reviewer's three rows plus later
+finishes), on the 1,490 graded bouts of 2024-26. Share of eligible bouts: decisions are counted over bouts of that
+length, finishes over all.
+
+| How it ended | Real fights | Real share | Sim share | Loser real | Loser sim |
+|---|---|---|---|---|---|
+| First-round finish (KO/TKO or submission) | 388 | 26.0% | 22.5% | 5.33 | 8.72 |
+| Later finish (rounds 2-5) | 366 | 24.6% | 21.2% | 22.07 | 29.27 |
+| Three-round decision | 668 | 50.0% | 56.5% | 32.26 | 47.02 |
+| Five-round decision | 68 | 44.4% | 54.9% | 49.14 | 82.63 |
+
+The losing fighter's line inside each ending, real / simulated:
+
+| How it ended | Sig. strikes | Other strikes | Takedowns | Control s | Knockdowns |
+|---|---|---|---|---|---|
+| First-round finish (KO/TKO or submission) | 8.7 / 12.6 | 2.1 / 4.3 | 0.14 / 0.27 | 14.3 / 17.1 | 0.01 / 0.08 |
+| Three-round decision | 47.5 / 67.4 | 18.5 / 24.0 | 0.96 / 1.54 | 110.6 / 107.4 | 0.06 / 0.35 |
+| Five-round decision | 79.9 / 119.1 | 26.5 / 41.0 | 1.21 / 2.64 | 146.1 / 184.1 | 0.07 / 0.66 |
+
+Both mechanisms are at work, and the stat line is most of it. The simulator's loser mean is 36.62 against a real
+23.51, a 13.11-point gap that splits exactly into two parts:
+- **Duration, 2.31 points.** The simulator plays too many decisions and too few finishes: 50.6% three-round
+  decisions against 44.8%, and 22.5% first-round finishes against 26.0%.
+- **The stat line inside each ending, 10.80 points.** A losing fighter lands strikes, takedowns and knockdowns at his
+  FULL rate whoever is winning. In a five-round decision he lands 119 significant strikes against a real 80, and
+  takes 0.66 knockdowns against 0.07.
+
+A flat deduction would wrongly cut the five-round underdog who really does score. The fix is outputs conditioned on
+who is winning, and a finish rate that matches the record. Both are model changes for plan item 9's registered test.
+
+**Goes the distance, kept from now on** (`ufc_distance_log.py`, UD8). Every recorder pass stores, for each bout still
+provably ahead:
+- Kalshi's KXUFCDISTANCE bid, ask, mid and depth, timestamped beside the simulator's P(decision).
+- The first sighting also enters the record as bucket `ufc_dist`.
+
+This is the evidence a duration model needs, and nothing reads it to move a number.
 
 ---
 

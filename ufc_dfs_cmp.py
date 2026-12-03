@@ -33,13 +33,23 @@ def in_window(first_start, now=None):
     return bool(first_start) and first_start - CAPTURE_WINDOW_S[0] <= now <= first_start - CAPTURE_WINDOW_S[1]
 
 
+def _log(payload):
+    """Every frozen version into the look-back (INSERT OR IGNORE: a second call adds nothing). Called on each look,
+    the stored payload included, so a capture whose logging failed is logged on the next one (Fable's review)."""
+    import dfslog
+    for ver, lg in (payload.get("log") or {}).items():
+        dfslog.log_lineups("ufc", payload["event_key"], payload["event_date"], None, payload["draft_group_id"], {},
+                           f"cmp:{ver}", "classic", [(lg["rows"], lg["salary"], lg["proj"])], note=lg["note"])
+
+
 def capture(now=None):
-    """The frozen comparison for the card about to lock, or None (outside the window, no card, no slate). Already
-    captured: the stored payload, unchanged."""
+    """The frozen comparison for the card about to lock, or None (outside the window, no card, no slate, or
+    DraftKings' own slate already started). Already captured: the stored payload, unchanged."""
     import boardshare
     import clock
     import dfslog
     import dk
+    import nfl_dfs
     import simulate
     import ufc_combo
     import ufc_sim
@@ -52,10 +62,18 @@ def capture(now=None):
     if not got or not got.get("csv"):
         errlog.note("UFCCMP-slate", msg="no DraftKings MMA slate inside the capture window")
         return None
+    # DraftKings' own lock, beside ESPN's first bell: slate_for falls back to a slate already under way when none is
+    # upcoming, and a frozen version must never be read off a slate that has locked (Fable's review)
+    dk_ts = nfl_dfs.iso_ts(got.get("starts"))
+    if dk_ts and now > dk_ts - CAPTURE_WINDOW_S[1]:
+        errlog.note("UFCCMP-locked", msg=f"DraftKings slate {got.get('draft_group_id')} starts {got.get('starts')}: "
+                                         "too late to freeze before its lock")
+        return None
     dg = got.get("draft_group_id")
     name = f"{NAME}_{dg}"
     cur, _age = boardshare.get(name, None)
     if cur:
+        _log(cur)
         return cur
     players = simulate.parse_dk_csv(got["csv"])
     ufc_status = simulate.apply_ufc(players)
@@ -68,19 +86,22 @@ def capture(now=None):
     if not res:
         errlog.note("UFCCMP-compare", msg=f"no comparison for draft group {dg} (no simulated fights matched?)")
         return None
-    payload = {"draft_group_id": dg, "event": board.get("event"), "first_start": fs, "captured_ts": int(now),
-               "dk_starts": got.get("starts"), "ufc": ufc_status, **res}
-    boardshare.put(name, payload)
     day = clock.today_et().isoformat()
     event_key, event_date, _wk = dfslog.event_of("ufc", {"date": day, "draft_group_id": dg})
     by = {p["name"]: p for p in players}
+    log = {}
     for ver, v in res["versions"].items():
         rows = [{"name": n, "salary": by[n]["salary"], "proj": round(float(by[n]["proj"]), 2), "pos": "F",
                  "team": by[n].get("game")} for n in v["names"]]
-        note = json.dumps({"fresh": v["fresh"], "same_bout_pairs": v["same_bout_pairs"],
-                           "field_hash": res["field_hash"], "inputs_sig": res["inputs_sig"], "worlds": res["worlds"]})
-        dfslog.log_lineups("ufc", event_key, event_date, None, dg, {}, f"cmp:{ver}", "classic",
-                           [(rows, v["salary"], v["proj"])], note=note)
+        log[ver] = {"rows": rows, "salary": v["salary"], "proj": v["proj"],
+                    "note": json.dumps({"fresh": v["fresh"], "same_bout_pairs": v["same_bout_pairs"],
+                                        "field_hash": res["field_hash"], "inputs_sig": res["inputs_sig"],
+                                        "worlds": res["worlds"]})}
+    payload = {"draft_group_id": dg, "event": board.get("event"), "first_start": fs, "dk_start_ts": dk_ts,
+               "captured_ts": int(now), "dk_starts": got.get("starts"), "ufc": ufc_status,
+               "event_key": event_key, "event_date": event_date, "log": log, **res}
+    boardshare.put(name, payload)
+    _log(payload)
     return payload
 
 

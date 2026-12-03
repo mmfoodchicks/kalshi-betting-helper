@@ -251,6 +251,13 @@ def _loop():
             ufc_dfs_cmp.tick()
         except Exception as _e:
             errlog.note("MREC-ufccmp", _e)
+        # Kalshi's goes-the-distance price for every bout still ahead, kept with
+        # a timestamp (ufc_distance_log): the evidence a duration model needs.
+        try:
+            import ufc_distance_log
+            ufc_distance_log.tick()
+        except Exception as _e:
+            errlog.note("MREC-ufcdist", _e)
         # The locked NFL slips: the same recipes on the week's slate, off
         # sims already in the shared store (never simulating here), logged
         # under nfl_ tags. Own code, same reason as football's record.

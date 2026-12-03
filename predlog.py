@@ -807,6 +807,13 @@ UFC_REG = "ufc_reg"
 # counts only, never a running score, until the read (/api/sharp).
 SEALED = {UFC_REG: "the registered UFC headline test: counts only until its read "
                    "(research/data/ufc_headline/prereg.json)"}
+# A bucket whose meaning changed: what the record page says beside it.
+NOTES = {"ufc": "rows before 2026-12-03 hold the ~0.1 model/market blend the page then showed; from that date the "
+                "fight model's own figure (the headline became Kalshi's price). Neither this running score nor "
+                "ufc_model's is the registered headline test (ufc_reg: Kalshi's MID, one row per fight)",
+         "ufc_model": "the fight model's own figure against the de-vigged asks at first sighting -- close to, but "
+                      "not, the registered headline test (ufc_reg: Kalshi's MID at the first usable look, one row "
+                      "per fight, read once at 300)"}
 
 
 def _harvest_ufc():

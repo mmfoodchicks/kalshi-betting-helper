@@ -1450,7 +1450,9 @@ function legProb(l, nsim) {
     if (l.sim_pct != null) {
       const rawEdge = Math.round(l.sim_pct - l.market_cents);
       if (Math.abs(rawEdge - edge) >= 1) {
-        const w = (l.model_weight != null)
+        const w = (l.model_weight === 0)
+          ? ` <b>market price</b> (model weight 0)`
+          : (l.model_weight != null)
           ? ` blend <b>${Math.round((1 - l.model_weight) * 100)}% market</b>` : "";
         const tip = `Our simulation alone said ${l.sim_pct}%, an edge of ${rawEdge >= 0 ? "+" : ""}${rawEdge} on this price. The shown ${l.prob_pct}% is that number blended toward the market, which is what the slip's odds are built from. How much weight our number gets is now FITTED per market from the graded record: a model that beats the close earns its disagreements back, one that loses to it gets flattened. Until a market has enough graded history the cautious prior rules.`;
         mkt += ` <span class="kmkt" style="opacity:.7" title="${tip}">pre-blend <b>${l.sim_pct}%</b>` +
@@ -2602,10 +2604,13 @@ async function loadSharp() {
       const vm = r.vs_market || {};
       const cl = r.close || {};
       const w = tr[m] ? `${Math.round((tr[m].effective_weight || 0) * 100)}%` : "-";
-      const beat = vm.ready ? (vm.beats_market ? `<b class="ev pos">beats close</b> (+${vm.edge})`
-                                               : `<span class="ev neg">loses to close</span> (${vm.edge})`) : `${vm.n ?? 0} graded`;
-      const drift = cl.ready ? `${cl.toward_pct}% toward us · ${cl.avg_capture_c >= 0 ? "+" : ""}${cl.avg_capture_c}¢/pick` : `accruing (${cl.n ?? 0})`;
-      return `<div class="edgerow"><span class="ecol-pick"><b>${m}</b></span>
+      // a registered read's bucket shows its counts only (predlog.SEALED); a bucket whose meaning changed says how
+      const beat = r.sealed ? `<span title="${escapeHtml(r.sealed)}">sealed until its registered read</span>`
+        : vm.ready ? (vm.beats_market ? `<b class="ev pos">beats close</b> (+${vm.edge})`
+                                      : `<span class="ev neg">loses to close</span> (${vm.edge})`) : `${vm.n ?? 0} graded`;
+      const drift = r.sealed ? "-" : cl.ready ? `${cl.toward_pct}% toward us · ${cl.avg_capture_c >= 0 ? "+" : ""}${cl.avg_capture_c}¢/pick` : `accruing (${cl.n ?? 0})`;
+      const note = r.note ? ` <span class="small" style="color:var(--muted)" title="${escapeHtml(r.note)}">ⓘ</span>` : "";
+      return `<div class="edgerow"><span class="ecol-pick"><b>${m}</b>${note}</span>
         <span class="ecol-num" title="how much of the blend the model has EARNED on measured results">${w}</span>
         <span class="ecol-pick">${beat}</span>
         <span class="ecol-pick" title="does the closing line move toward our number? Accrues per event - the fastest honest verdict">${drift}</span>

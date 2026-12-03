@@ -3454,6 +3454,8 @@ def api_sharp():
             models[m] = {**counts,
                          "vs_market": predlog.vs_market(m),
                          "close": predlog.close_report(m)}
+            if m in predlog.NOTES:
+                models[m]["note"] = predlog.NOTES[m]
             if m in ("tennis", "tennis_model"):
                 # six tours in one bucket; one can lose while the bucket wins
                 models[m]["by_series"] = predlog.by_series(m)
@@ -5549,6 +5551,19 @@ def api_ufc_dfs_compare():
                                                   "card's first bell"})
     payload, age = boardshare.get(names[0][0], None)
     return jsonify({"capture": payload, "age_s": round(age or 0)})
+
+
+@app.route("/api/ufc/distance")
+def api_ufc_distance():
+    """Kalshi's goes-the-distance quotes kept before each fight (ufc_distance_log), the last ten days, one row per
+    market per half hour. Reads only; the error-log workflow pulls it to sim-history."""
+    try:
+        import ufc_distance_log
+        rows = ufc_distance_log.recent()
+        return jsonify({"rows": rows, "n": len(rows)})
+    except Exception as e:
+        errlog.note("APP-ufc-distance", e)
+        return jsonify({"error": f"distance log failed: {type(e).__name__}"}), 502
 
 
 @app.route("/api/nfl/presets")

@@ -482,7 +482,10 @@ def _run(ck, B, store):
             u = (json.load(open(cfg)).get("dk_username") or "").strip()
         except (OSError, ValueError, AttributeError):
             u = ""
-        if u:
+        # the owner made ONE name public on 2026-12-03 (pc_worker.OWNER_DK_USERNAME, his GitHub name): that name
+        # in git is his choice; any other configured name must still appear in no tracked file
+        import pc_worker as _pcw
+        if u and u.casefold() != _pcw.OWNER_DK_USERNAME.casefold():
             local_hits = subprocess.run(["git", "grep", "-l", "-i", "-w", "-F", u], cwd=ROOT, capture_output=True,
                                         text=True).stdout.split()
     scan_ok, scan_out = _scan_refuses_username()

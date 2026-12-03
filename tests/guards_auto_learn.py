@@ -687,7 +687,7 @@ def run(ck):
        "on the server's clock in its own code; no workflow fetches /api/dfs/learn, so the "
        "owner's entries never reach the data branch; the from-away script never reads a username",
        "dfs_learn.tick()" in hs and hs.index("capture_tourney()") < hs.index("dfs_learn.tick()")
-       and 'dfs_learn.tick_pc(username=_cfg_value("dk_username"))' in task
+       and 'dfs_learn.tick_pc(username=_cfg_value("dk_username") or OWNER_DK_USERNAME)' in task
        and task.index("dk_postgame.tick()") < task.index("dfs_learn.tick_pc(")
        and "dfs_learn.load_record()" in r1 and "dfs_learn.load_mine()" in r1
        and "dfs_learn.note_arrival(name, data)" in asrc[asrc.index('def api_art_upload'):asrc.index('def api_sim_have')]

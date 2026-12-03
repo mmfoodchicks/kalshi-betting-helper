@@ -69,7 +69,6 @@ def run(ck):
     import simulate
     import ufc_data
     import ufc_dfs_cmp
-    import ufc_prices
     import ufc_sim
     now = time.time()
 
@@ -172,11 +171,37 @@ def run(ck):
        and not any("_cmp_v" in p for p in pool) and c1["field_n"] >= 50 and c1["worlds"] == 1000,
        str({k: (x["names"], x["fresh"]) for k, x in v.items()}))
     src_c = inspect.getsource(simulate.ufc_compare)
-    ck("UD4b the joint picks are chosen on the EVEN simulated fights and every version is read on the ODD ones; the "
-       "field is DraftKings'-rules lineups at 84% of the projection optimum, drawn once for all four",
-       "sel, fresh = range(0, L, 2), range(1, L, 2)" in src_c and "rate(t[1], cash_line, sel)" in src_c
-       and "rate(sc, cash_line, fresh)" in src_c and "_field_lineup(players, roster, cap, rng, None)" in src_c
-       and "floor_q = 0.84 * sum(p[\"proj\"] for p in b)" in src_c)
+    ck("UD4b the joint picks are chosen on one half of the simulated fights and every version is read on the other, "
+       "the same evaluation fights for all four; the field is DraftKings'-rules lineups at 84% of the projection "
+       "optimum, drawn once for all four",
+       "rate(t[1], cash_sel)" in src_c and "sc = scores(V_eval, names)" in src_c and "rate(sc, cash_ev)" in src_c
+       and "_field_lineup(players, roster, cap, rng, None)" in src_c
+       and "floor_q = 0.84 * sum(p[\"proj\"] for p in b)" in src_c and "V_sel, V_eval = _cmp_worlds(players, seed)" in src_c)
+    # the resampling: each bout's ORIGINAL fights split in two first, each half resampled to the market alone.
+    # Raw points that ARE the fight's index make every draw traceable.
+    rp = []
+    for i in range(6):
+        won = [1 if (k * 7 + i) % 10 < 6 else 0 for k in range(1000)]
+        for side, w_ in (("a", won), ("b", [1 - x for x in won])):
+            rp.append({"name": f"F{i}{side}", "salary": 8000, "proj": 50.0, "game": f"G{i}",
+                       "_ufc_raw": {"bout": i, "dk": [float(k) for k in range(1000)], "won": w_,
+                                    "target": 72.0 if side == "a" else 28.0}})
+    W0, W1 = simulate._cmp_worlds(rp, 1234)
+    disjoint = all(not (set(W0[f"F{i}a"]) & set(W1[f"F{i}a"])) for i in range(6))
+    paired = all(W0[f"F{i}a"] == W0[f"F{i}b"] for i in range(6))
+    share = [sum(1 for k in W0[f"F{i}a"] if rp[2 * i]["_ufc_raw"]["won"][int(k)]) / len(W0[f"F{i}a"]) for i in range(6)]
+    blend = []
+    for i in range(6):                                   # the board's own resample, split afterwards: the defect
+        fa = {"won_arr": rp[2 * i]["_ufc_raw"]["won"], "dk_arr": [float(k) for k in range(1000)], "fair_win": 72.0,
+              "kalshi_cents": 70}
+        fb = {"won_arr": rp[2 * i + 1]["_ufc_raw"]["won"], "dk_arr": [float(k) for k in range(1000)]}
+        simulate._reblend_bout(fa, fb, seed=i)
+        blend.append(len(set(fa["blend_arr"][1::2]) & set(fa["blend_arr"][0::2])))
+    ck("UD4d (the outside review's check) the half that chooses and the half that scores never share a simulated "
+       "fight: each bout's fights are split BEFORE resampling to the market (both fighters on the same draws, each "
+       "half at the market's 72%) -- where splitting the board's resampled array afterwards shares hundreds",
+       disjoint and paired and all(abs(x - 0.72) < 0.005 for x in share) and min(blend) > 100,
+       str((disjoint, paired, share, blend)))
     ck("UD4c with no simulated fights there is nothing to compare (None, never a guess)",
        simulate.ufc_compare([dict(p, arr=None) for p in pool]) is None)
 
@@ -242,16 +267,23 @@ def run(ck):
     store, logged, slate_calls = {}, [], []
     board_in = {"event": "UFC Test", "bouts": [{"start_ts": now + 30 * 60}, {"start_ts": now + 90 * 60}]}
 
-    def run_capture(board, t=None):
+    import clock
+
+    def et_str(ts):          # DraftKings' lobby writes Eastern time with no zone (nfl_dfs.iso_ts)
+        import datetime as _dt
+        return _dt.datetime.fromtimestamp(ts, clock.ET).strftime("%Y-%m-%dT%H:%M:%S")
+    dk_start = {"ts": now + 30 * 60}
+
+    def run_capture(board, t=None, log_fn=None):
         with _patched((__import__("ufc_combo"), "_board", lambda: board),
                       (__import__("dk"), "slate_for", lambda sport, **k: slate_calls.append(sport) or {
-                          "csv": "x", "draft_group_id": 4242, "starts": "2026-12-05T18:00:00"}),
+                          "csv": "x", "draft_group_id": 4242, "starts": et_str(dk_start["ts"])}),
                       (simulate, "parse_dk_csv", lambda text: [dict(p) for p in pool]),
                       (simulate, "apply_ufc", lambda players: {"matched": len(players)}),
                       (dfslog, "adjust", lambda sport, players: None),
                       (boardshare, "get", lambda name, default=None: (store.get(name), 0)),
                       (boardshare, "put", lambda name, payload: store.__setitem__(name, payload)),
-                      (dfslog, "log_lineups", lambda *a, **k: logged.append((a, k)) or 1)):
+                      (dfslog, "log_lineups", log_fn or (lambda *a, **k: logged.append((a, k)) or 1))):
             return ufc_dfs_cmp.capture(now=t)
     p1 = run_capture(board_in)
     n1 = len(logged)
@@ -259,15 +291,42 @@ def run(ck):
     early = dict(board_in, bouts=[{"start_ts": now + 3 * 3600}])
     calls_before = len(slate_calls)
     p3 = run_capture(early)
-    objs = sorted(a[6] for a, _k in logged)
+    objs = sorted(a[6] for a, _k in logged[:4])
     ck("UD6a inside the window (45 to 10 minutes before the first bell) the four versions are frozen once, kept as "
        "ufc_dfs_cmp_<draft group> and each logged into the look-back as cmp:<version>; a second look changes "
-       "nothing; three hours out nothing is read at all",
-       p1 and "ufc_dfs_cmp_4242" in store and n1 == 4 and len(logged) == 4 and p2 == p1
+       "nothing (it re-offers the SAME four rows, which the look-back's INSERT OR IGNORE keeps once); three hours "
+       "out nothing is read at all",
+       p1 and "ufc_dfs_cmp_4242" in store and n1 == 4 and len(logged) == 8 and logged[:4] == logged[4:] and p2 == p1
        and objs == ["cmp:dk_proj", "cmp:house_proj", "cmp:joint_cash", "cmp:joint_top1"]
        and p3 is None and len(slate_calls) == calls_before
        and ufc_dfs_cmp.in_window(now + 11 * 60, now) and not ufc_dfs_cmp.in_window(now + 9 * 60, now)
        and not ufc_dfs_cmp.in_window(now + 46 * 60, now), str((objs, n1, len(store))))
+    # a capture whose logging failed is logged on the next look (the payload carries its rows; INSERT OR IGNORE)
+    store.clear()
+    logged.clear()
+
+    def boom(*a, **k):
+        raise RuntimeError("database is locked")
+    try:
+        run_capture(board_in, log_fn=boom)
+    except RuntimeError:
+        pass
+    n_after_fail = len(logged)
+    p5 = run_capture(board_in)
+    ck("UD6c a capture stored but not logged (the look-back write failed) is logged on the next look, from the "
+       "stored payload's own rows -- the write-once board never strands the four versions",
+       "ufc_dfs_cmp_4242" in store and n_after_fail == 0 and len(logged) == 4 and p5 == store["ufc_dfs_cmp_4242"],
+       str((n_after_fail, len(logged))))
+    store.clear()
+    logged.clear()
+    dk_start["ts"] = now - 60                      # DraftKings' slate already under way: ESPN's bell still ahead
+    notes = []
+    with _patched((__import__("errlog"), "note", lambda code, exc=None, msg="", path=None, detail=None: notes.append(code))):
+        p6 = run_capture(board_in)
+    dk_start["ts"] = now + 30 * 60
+    ck("UD6d a DraftKings slate that has already started is never frozen as 'before lock' (ledgered UFCCMP-locked), "
+       "whatever ESPN's first bell says",
+       p6 is None and not store and not logged and "UFCCMP-locked" in notes, str(notes))
     rec = inspect.getsource(__import__("mlb_recorder")._loop)
     import app
     ck("UD6b the recorder runs it every pass, the capture is kept a week, the route reads it, and nothing builds a "
@@ -275,7 +334,120 @@ def run(ck):
        "ufc_dfs_cmp.tick()" in rec and "ufc_dfs_cmp_" in boardshare._KEEP_LONG
        and hasattr(app, "api_ufc_dfs_compare") and "simulate_bout" not in inspect.getsource(ufc_dfs_cmp)
        and "draftkings.com" not in inspect.getsource(ufc_dfs_cmp))
-    del ufc_prices, ufc_sim
+
+    # ================= UD7: Fable's review (2026-12-03) =================
+    import sqlite3
+    import tempfile
+    import store as _store
+    tmp = tempfile.mkdtemp(prefix="ud7_")
+    keep_db = _store.DB_PATH
+    _store.DB_PATH = os.path.join(tmp, "markets.db")
+    try:
+        dfslog._ensure()
+        rows_ = [("ufc:2026-11-20:111", None, "Old Guy"),          # logged before the scoring change: NULL
+                 ("ufc:2026-12-04:222", 2, "New Guy"),             # the same card built on two days ...
+                 ("ufc:2026-12-05:222", 2, "Newer Guy")]           # ... is one event
+        with sqlite3.connect(_store.DB_PATH) as c:
+            for i, (ek, sc, who) in enumerate(rows_):
+                c.execute("INSERT INTO dfs_builds (ts, sport, event_key, event_date, objective, players, graded, "
+                          "actual_players, key, scoring) VALUES (?,?,?,?,?,?,1,?,?,?)",
+                          (int(now), "ufc", ek, ek.split(":")[1], "projection",
+                           json.dumps([{"name": who, "pos": "F"}]), json.dumps([[who, 50.0, 70.0]]), f"k{i}", sc))
+        pairs_ = dfslog._graded_pairs("ufc")
+        ck("UD7a (blocking in Fable's review) the look-back's correction fits only UFC rows projected under the "
+           "current scoring: a row logged before DraftKings' strike term (scoring NULL) is graded and shown but never "
+           "fitted -- its actual/projected would read ~1.1-1.15 and scale every new projection up -- and one card "
+           "built on two days is ONE event",
+           sorted(p_[0] for p_ in pairs_) == ["ufc:dg:222", "ufc:dg:222"] and len(pairs_) == 2
+           and dfslog.SCORING["ufc"] == 2 and "SCORING.get(sport, 1)))" in inspect.getsource(dfslog.log_build)
+           and "SCORING.get(sport, 1)))" in inspect.getsource(dfslog.log_lineups), str(pairs_))
+        # the negative cache: a card not over is not re-read for every row of it
+        calls = []
+        with _patched((dfslog, "actuals_ufc", lambda k: calls.append(k) or None)):
+            dfslog._pending.clear()
+            a1 = dfslog._actuals("ufc", "ufc:2026-12-05:222")
+            a2 = dfslog._actuals("ufc", "ufc:2026-12-05:222")
+            dfslog._pending[("ufc", "ufc:2026-12-05:222")] -= dfslog._PENDING_S + 1
+            a3 = dfslog._actuals("ufc", "ufc:2026-12-05:222")
+        ck("UD7b a card that is not over is asked once per ten minutes, not once per ungraded lineup",
+           a1 is None and a2 is None and a3 is None and len(calls) == 2, str(calls))
+    finally:
+        _store.DB_PATH = keep_db
+        dfslog._pending.clear()
+    # the card's Eastern date: a Sunday build never matches last night's card
+    saved = dict(racing._form_cache)
+    try:
+        racing._form_cache.clear()
+        state["st"] = "STATUS_FINAL"
+        with _patched((ufc_data, "_get", fake_get)):
+            sat = dfslog.actuals_ufc("ufc:2026-12-05:999")
+            racing._form_cache.clear()
+            sun = dfslog.actuals_ufc("ufc:2026-12-06:999")         # ESPN's stamp is 2026-12-06T01:00Z = Sat 20:00 ET
+            racing._form_cache.clear()
+            state["st"] = "STATUS_SCHEDULED"                       # never marked final, never marked off
+            import clock as _clock
+            import datetime as _dt
+            with _patched((_clock, "today_et", lambda: _dt.date(2026, 12, 6))):
+                fresh_ = dfslog.actuals_ufc("ufc:2026-12-05:999")
+            racing._form_cache.clear()
+            with _patched((_clock, "today_et", lambda: _dt.date(2026, 12, 8))):
+                late_ = dfslog.actuals_ufc("ufc:2026-12-05:999")
+    finally:
+        racing._form_cache.clear()
+        racing._form_cache.update(saved)
+        state["st"] = "STATUS_FINAL"
+    ck("UD7c a UFC card is matched on its EASTERN date (a Saturday-evening card is Sunday in UTC; a Sunday build for "
+       "next week's card never takes last night's), and a bout ESPN never closes is called off two days on, not "
+       "pending forever",
+       sat and not sun and fresh_ is None and late_ and "michael aswell" in late_ and "gabriel santos" not in late_,
+       str((bool(sat), sun, fresh_, sorted(late_ or {}))))
+    keep_streak = ufc_sim._degraded_streak[0]
+    ttls = []
+    for k in (1, 2, 3, 4, 12):
+        ufc_sim._degraded_streak[0] = k
+        ttls.append(ufc_sim._degraded_ttl())
+    ufc_sim._degraded_streak[0] = keep_streak
+    # ================= UD8: Kalshi's goes-the-distance price, kept before every fight =================
+    import ufc_distance_log as UDL
+    import predlog as _pl
+    tk_day = time.strftime("%y%b%d", time.gmtime(now + 3 * 86400)).upper()
+    dboard = {"bouts": [
+        {"a": {"name": "A One", "ticker": f"KXUFCFIGHT-{tk_day}AAABBB-AAA"}, "b": {"name": "B Two"},
+         "start_ts": now + 3 * 86400, "method": {"dec": 61.5}},
+        {"a": {"name": "C Three", "ticker": f"KXUFCFIGHT-{tk_day}CCCDDD-CCC"}, "b": {"name": "D Four"},
+         "start_ts": now - 60, "method": {"dec": 40.0}},                       # under way: never logged
+        {"a": {"name": "E Five"}, "b": {"name": "F Six"}, "start_ts": None, "method": {"dec": 50.0}}]}
+    mkts = [{"ticker": f"KXUFCDISTANCE-{tk_day}AAABBB", "event_ticker": f"KXUFCDISTANCE-{tk_day}AAABBB",
+             "yes_ask_dollars": "0.58", "yes_bid_dollars": "0.55", "volume_fp": "900", "open_interest_fp": "300",
+             "close_time": "2027-01-01T00:00:00Z"},
+            {"ticker": f"KXUFCDISTANCE-{tk_day}CCCDDD", "event_ticker": f"KXUFCDISTANCE-{tk_day}CCCDDD",
+             "yes_ask_dollars": "0.40", "yes_bid_dollars": "0.38", "volume_fp": "900", "open_interest_fp": "300",
+             "close_time": "2027-01-01T00:00:00Z"}]
+    tmp8 = tempfile.mkdtemp(prefix="ud8_")
+    keep8 = _store.DB_PATH
+    _store.DB_PATH = os.path.join(tmp8, "markets.db")
+    logged8 = []
+    try:
+        with _patched((__import__("ufc_combo"), "_board", lambda: dboard),
+                      (__import__("ufc_combo"), "_series", lambda name: mkts if name == "KXUFCDISTANCE" else []),
+                      (_pl, "log_many", lambda model, rows: logged8.append((model, list(rows))) or len(rows))):
+            n8 = UDL.tick(now=now)
+            n8b = UDL.tick(now=now + 600)
+        rec8 = UDL.recent(days=30)
+    finally:
+        _store.DB_PATH = keep8
+    ck("UD8 each pass keeps, for every bout provably ahead, Kalshi's goes-the-distance bid / ask / mid and depth beside "
+       "the simulator's P(decision), timestamped (a bout under way or with no known start never); its first sighting "
+       "goes to the record as bucket ufc_dist with Kalshi's mid beside it; the read is SQL, thinned per half hour",
+       n8 == 1 and n8b == 1 and [r["fight"] for r in rec8] == ["A One vs B Two"] * len(rec8) and 1 <= len(rec8) <= 2
+       and rec8[0]["bid"] == 55 and rec8[0]["ask"] == 58 and rec8[0]["sim_dec"] == 61.5
+       and logged8 and logged8[0][0] == "ufc_dist" and logged8[0][1][0][1] == 0.615
+       and abs(logged8[0][1][0][3] - 0.565) < 1e-9
+       and "ufc_distance_log.tick()" in inspect.getsource(__import__("mlb_recorder")._loop),
+       str((n8, n8b, rec8[:1], logged8[:1])))
+    ck("UD7d a board that keeps coming back degraded is rebuilt on a doubling clock (10, 20, 40, 80 minutes ... never "
+       "past the clean board's six hours), not a full card simulation every ten minutes",
+       ttls == [600, 1200, 2400, 4800, 6 * 3600] and "_degraded_ttl()" in inspect.getsource(ufc_sim.board), str(ttls))
 
 
 def main():

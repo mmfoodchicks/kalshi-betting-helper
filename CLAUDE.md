@@ -1075,8 +1075,12 @@ data-only `sim-history` branch (which never deploys):
     Sleeper share (it was +9 / -11 for the lead back / receiver).
   - **The DFS learning record** (`dfs_learn.py`, `dfs_learn.db`, `research/reports/dfs_learn.md`): write-once lock-time
     snapshots of every recommendation, counted only when the SERVER saw the build before lock; exact grading from PC
-    kits (never a handle); calibration beside every board claim (display only); the owner's real entries private
-    (username only in vigil-pc.cfg). Verified record: 1 contest. NEVER commit anything tying a lineup to the owner.
+    kits (never a handle); calibration beside every board claim (display only).
+    - The owner's real entries are private, in the PC's deep store `dfs_mine`, never tracked.
+    - His DraftKings username is `pc_worker.OWNER_DK_USERNAME` (the owner, 2026-12-03: "Idc if git has my username
+      my git username is mmfoodchicks"); vigil-pc.cfg's `dk_username` overrides it.
+    - Verified record: 1 contest. NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
+      entries are not.
   - **NFL projection map** (`nfl_projection.py`, `static/nflproj.js`, `research/reports/nfl_projection_map.md`, guards
     `tests/guards_auto_nfl_projection.py`): every NFL payload (slate, combo, presets, week board, Pick 6, DFS sheet,
     tournament board, viewer, Matchups, props log, opportunity, week ratings) carries `projection_meta` -- model, version,
@@ -1482,6 +1486,24 @@ data-only `sim-history` branch (which never deploys):
       odd ones). They are logged as `cmp:<version>` and kept as `ufc_dfs_cmp_<dg>`.
     - UFC 331 replayed (`research/ufc_dfs_cmp_331.py`): Van 136.99 + Pantoja 102.73; the house-rule lineup 262.97
       vs the DraftKings-legal one 467.07, to the cent. One card.
+    - **The comparison's two halves never share a fight** (the reviewer's third pass): the board's `blend_arr`
+      resamples each bout's fights WITH replacement, so splitting it afterwards put 215 of 500 evaluation draws on
+      fights the selection half had used. `simulate._cmp_worlds` splits each bout's ORIGINAL fights (`_ufc_raw`,
+      set by apply_ufc) even / odd first and resamples each half to the market from its own fights; every version
+      is scored on the same evaluation half (UD4d).
+    - **Fable's review** (UD6c/d, UD7):
+      - The look-back's correction fits only rows projected under the sport's CURRENT scoring
+        (`dfslog.SCORING`, the `scoring` column; UFC 2). Pre-2026-12-03 UFC rows are graded and shown, never fitted.
+      - A UFC card is one event (`ufc:dg:<dg>`), matched on its EASTERN date.
+      - A card not over is re-read once per 10 min (`_pending`), and a bout ESPN never closes is called off two
+        days on.
+      - A board that stays degraded backs off (10, 20, 40 ... min).
+      - The capture re-logs from its stored payload and refuses a DraftKings slate already started (`UFCCMP-locked`).
+    - **Goes the distance** (`ufc_distance_log.py`, the recorder's pass, UD8): Kalshi's KXUFCDISTANCE bid / ask / mid
+      and depth for every bout provably ahead, timestamped beside the sim's P(decision), in `ufc_dist_log` (SQL
+      reads, `/api/ufc/distance`, pulled as `errors/ufc-distance-latest.json`). The first sighting goes to the
+      record as bucket `ufc_dist`. Nothing reads it to move a number: a duration term is a registered test on
+      cards logged here.
 - **The site's layout** (2026-12-03; the owner: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs
   should be in both NFL and NBA ... reopen the MLB tab BUT ONLY for data"). One page per sport, grouped Sports /
   Markets / Tools (a sidebar on a desktop, a swipeable bar on a phone), each with the same views in one order (Games,

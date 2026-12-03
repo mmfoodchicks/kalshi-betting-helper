@@ -116,7 +116,7 @@ function _dlPcTier(pc) {
 function _dlMine(m) {
   const head = `<details class="matchup-card" style="margin-top:10px;border-left:3px solid #e0a656" id="dfsLearnMine"><summary class="small">💵 REAL entries · your DraftKings money ${_dlT("real")}</summary>`;
   if (!m || !(m.contests || []).length) {
-    return `${head}<div class="small" style="color:var(--muted);margin-top:6px">No real entries yet. Add <b>"dk_username"</b> (your DraftKings username) to vigil-pc.cfg on the PC; each standings export dropped in pc-standings/ is then read for your own entries. The username stays on the PC and is never stored.</div></details>`;
+    return `${head}<div class="small" style="color:var(--muted);margin-top:6px">No real entries yet. The PC reads every standings export dropped in pc-standings/ for your own entries, under your DraftKings username (set in pc_worker.py; a <b>"dk_username"</b> in vigil-pc.cfg overrides it). Your entries stay in the PC's private store, never in git.</div></details>`;
   }
   const tot = `<div class="small" style="margin-top:6px"><b>REAL:</b> ${_dlNum(m.entries, 0)} entries · fees <b>${_dlM(m.fees, "real")}</b> · winnings <b>${_dlM(m.won, "real")}</b> · net <b>${_dlM(m.net, "real")}</b>${m.contests_without_payouts ? ` <span style="color:var(--muted)">(${_dlNum(m.contests_without_payouts, 0)} contest(s) without a payout table: not in the winnings)</span>` : ""}</div>`;
   const one = (c) => {

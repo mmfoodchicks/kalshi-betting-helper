@@ -13,9 +13,9 @@
  "versions": {
   "dk_proj": {
    "fresh": {
-    "cash_pct": 84.6,
-    "mean": 556.5,
-    "top1_pct": 9.2
+    "cash_pct": 85.6,
+    "mean": 548.3,
+    "top1_pct": 10.0
    },
    "missing": 0,
    "names": [
@@ -33,9 +33,9 @@
   },
   "house_proj": {
    "fresh": {
-    "cash_pct": 77.0,
-    "mean": 537.3,
-    "top1_pct": 5.2
+    "cash_pct": 77.6,
+    "mean": 531.5,
+    "top1_pct": 4.6
    },
    "missing": 0,
    "names": [
@@ -53,9 +53,9 @@
   },
   "joint_cash": {
    "fresh": {
-    "cash_pct": 84.6,
-    "mean": 556.5,
-    "top1_pct": 9.2
+    "cash_pct": 85.6,
+    "mean": 548.3,
+    "top1_pct": 10.0
    },
    "missing": 0,
    "names": [
@@ -73,22 +73,22 @@
   },
   "joint_top1": {
    "fresh": {
-    "cash_pct": 84.6,
-    "mean": 556.5,
-    "top1_pct": 9.2
+    "cash_pct": 82.2,
+    "mean": 546.2,
+    "top1_pct": 10.8
    },
    "missing": 0,
    "names": [
     "Alexandre Pantoja",
-    "Casey O'Neill",
+    "Edmen Shahbazyan",
     "Iwo Baraniewski",
     "Joshua Van",
     "Mauricio Ruffy",
     "Ryan Gandra"
    ],
-   "proj": 555.9,
-   "real": 485.96,
-   "salary": 49900,
+   "proj": 552.0,
+   "real": 467.07,
+   "salary": 49800,
    "same_bout_pairs": 1
   }
  },

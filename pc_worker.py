@@ -62,6 +62,13 @@ def _config():
     return url, tok
 
 
+# The owner's DraftKings username, for the learning record's REAL entries (dfs_learn.tick_pc). The owner, 2026-12-03,
+# away from the PC: "Idc if git has my username my git username is mmfoodchicks so it's not exactly being hidden" --
+# so it is the default here, and vigil-pc.cfg's "dk_username" still overrides it. Only the NAME is in git: his entries
+# stay in the private deep store (dfs_mine), never tracked, never pulled by a workflow (guards BG11, LN11).
+OWNER_DK_USERNAME = "mmfoodchicks"
+
+
 def _cfg_value(key):
     """One setting from vigil-pc.cfg; absent or unreadable is None."""
     try:
@@ -1599,11 +1606,11 @@ def _task_standings():
     import dk_postgame
     dk_postgame.tick()
     # the learning record's grading kit (dfs_learn: exact ranks, ties, payouts and the served boards' lineups'
-    # copies -- no entrant) and, when vigil-pc.cfg names the owner's DraftKings username ("dk_username"), his own
-    # REAL entries into the private deep store; the username is never stored. Its own code: never costs the above.
+    # copies -- no entrant) and the owner's own REAL entries into the private deep store, under his DraftKings
+    # username (vigil-pc.cfg's "dk_username", else OWNER_DK_USERNAME). Its own code: never costs the above.
     try:
         import dfs_learn
-        dfs_learn.tick_pc(username=_cfg_value("dk_username"))
+        dfs_learn.tick_pc(username=_cfg_value("dk_username") or OWNER_DK_USERNAME)
     except Exception as e:
         import errlog
         errlog.note("LEARN-pc", e)

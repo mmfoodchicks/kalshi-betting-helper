@@ -275,6 +275,7 @@ def _compute_board(n):
     # How many fighters were rated off a failed ESPN read: board() gives such a
     # board DEGRADED_TTL_S, not six hours (see there).
     n_deg = sum(1 for bt in bouts for f in (bt["a"], bt["b"]) if f.get("degraded"))
+    _degraded_streak[0] = _degraded_streak[0] + 1 if n_deg else 0
     return {"sport": "ufc", "event": c.get("event"), "date": c.get("date"),
             "start": c.get("start"), "n_sims": n, "bouts": bouts, "degraded": n_deg}
 
@@ -334,6 +335,14 @@ BOARD_NAME = "ufc_board2"
 # review of 98d5501). While the PC is on, its copy may be served up to
 # boardshare.pc_grace of this (30 min) -- the PC rebuilds on the same rule.
 DEGRADED_TTL_S = 600
+# ...doubling while rebuilds keep coming back degraded (10, 20, 40 ... minutes,
+# never past the six hours a clean board keeps): one ESPN reference that keeps
+# failing must not mean a full card simulation every ten minutes (Fable's review)
+_degraded_streak = [0]
+
+
+def _degraded_ttl():
+    return min(6 * 3600, DEGRADED_TTL_S * 2 ** max(0, _degraded_streak[0] - 1))
 
 
 def board(n=15000):
@@ -353,7 +362,7 @@ def board(n=15000):
     if got is not None and got.get("degraded"):
         # the same call on the short clock: served while younger than it, else
         # a background rebuild while the degraded board stays up meanwhile
-        again = boardshare.nonblocking(BOARD_NAME, DEGRADED_TTL_S, racing._form_cache,
+        again = boardshare.nonblocking(BOARD_NAME, _degraded_ttl(), racing._form_cache,
                                        (BOARD_NAME,),
                                        lambda: _compute_board(n),
                                        "UFC-board-build")

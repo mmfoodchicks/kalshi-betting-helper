@@ -1039,6 +1039,59 @@ def _cmp_candidates(players, roster, cap, house, rng, n):
     return out
 
 
+def _cmp_worlds(players, seed):
+    """({name: [points]}, {name: [points]}): two DISJOINT sets of simulated fights.
+
+    Each bout's ORIGINAL simulations (a fighter's `_ufc_raw`, from apply_ufc) are split even / odd FIRST, and each
+    half is then resampled to the bout's market win chance from its own fights only -- the board's `blend_arr` is
+    resampled with replacement over all of them, so splitting it afterwards let the evaluation half reuse fights
+    the selection half had seen (215 of 500 on Van-Pantoja, the outside review). Both fighters of a bout take the
+    same draws; each half is shuffled per bout so unrelated bouts stay independent. A fighter with no raw arrays
+    (an unmatched name) scores his projection in every fight; a pool carrying only `arr` (already unresampled)
+    is split even / odd as it stands. (None, None) with fewer than 200 simulated fights."""
+    rng = random.Random(seed + 7)
+    raw = [p for p in players if p.get("_ufc_raw")]
+    if raw:
+        bouts = {}
+        for p in raw:
+            bouts.setdefault(p["_ufc_raw"]["bout"], []).append(p)
+        n = min(len(p["_ufc_raw"]["dk"]) for p in raw)
+        if n < 200:
+            return None, None
+        out = ({}, {})
+        for _b, ps in sorted(bouts.items(), key=lambda t: str(t[0])):
+            r0 = ps[0]["_ufc_raw"]
+            won = r0["won"]
+            for half in (0, 1):
+                idx = list(range(half, n, 2))
+                t = r0.get("target")
+                w = [i for i in idx if won[i]]
+                lo = [i for i in idx if not won[i]]
+                if t is not None and w and lo:
+                    k = max(0, min(len(idx), int(round(len(idx) * t / 100.0))))
+                    idx = ([w[rng.randrange(len(w))] for _ in range(k)]
+                           + [lo[rng.randrange(len(lo))] for _ in range(len(idx) - k)])
+                    rng.shuffle(idx)
+                for p in ps:
+                    out[half][p["name"]] = [float(p["_ufc_raw"]["dk"][i]) for i in idx]
+        m = len(range(0, n, 2)), len(range(1, n, 2))
+    else:
+        lens = [len(p["arr"]) for p in players if p.get("arr")]
+        if not lens or min(lens) < 200:
+            return None, None
+        n = min(lens)
+        out = ({}, {})
+        for p in players:
+            if p.get("arr"):
+                out[0][p["name"]] = [float(p["arr"][i]) for i in range(0, n, 2)]
+                out[1][p["name"]] = [float(p["arr"][i]) for i in range(1, n, 2)]
+        m = len(range(0, n, 2)), len(range(1, n, 2))
+    for p in players:
+        for half in (0, 1):
+            out[half].setdefault(p["name"], [float(p.get("proj") or 0.0)] * m[half])
+    return out
+
+
 def ufc_compare(players, roster=6, cap=50000, seed=1234, field_n=None, n_cands=None):
     """The UFC classic builders side by side on ONE set of inputs.
 
@@ -1060,10 +1113,9 @@ def ufc_compare(players, roster=6, cap=50000, seed=1234, field_n=None, n_cands=N
     import hashlib
     import json
     by = {p["name"]: p for p in players}
-    lens = [len(p["arr"]) for p in players if p.get("arr")]
-    if not lens or min(lens) < 200:
+    V_sel, V_eval = _cmp_worlds(players, seed)
+    if V_sel is None:
         return None
-    L = min(lens)
     house = (lambda p: p.get("game"))
     a = dfs_optimize(players, roster, cap, key="proj", exclusive_group=house)
     b = dfs_optimize(players, roster, cap, key="proj")
@@ -1079,50 +1131,51 @@ def ufc_compare(players, roster=6, cap=50000, seed=1234, field_n=None, n_cands=N
             field.append(sorted(p["name"] for p in fl))
     if len(field) < 50:
         return None
-    vec = {}
-    for nm, p in by.items():
-        arr = p.get("arr")
-        vec[nm] = [float(arr[i]) for i in range(L)] if arr else [float(p["proj"] or 0.0)] * L
-
-    def scores(names):
-        return [sum(t) for t in zip(*(vec[n] for n in names))]
-    F = [scores(f) for f in field]
-    nf = len(F)
+    def scores(V, names):
+        return [sum(t) for t in zip(*(V[n] for n in names))]
+    nf = len(field)
     i_cash = min(nf - 1, int((1.0 - UFC_CMP_CASH) * nf))
     i_top = min(nf - 1, int((1.0 - UFC_CMP_TOP) * nf))
-    cash_line, top_line = [], []
-    for i in range(L):
-        col = sorted(f[i] for f in F)
-        cash_line.append(col[i_cash])
-        top_line.append(col[i_top])
-    sel, fresh = range(0, L, 2), range(1, L, 2)
 
-    def rate(sc, line, idx):
-        return sum(1 for i in idx if sc[i] > line[i]) / len(idx)
+    def lines(V):
+        F = [scores(V, f) for f in field]
+        cash, top = [], []
+        for i in range(len(F[0])):
+            col = sorted(f[i] for f in F)
+            cash.append(col[i_cash])
+            top.append(col[i_top])
+        return cash, top
+    cash_sel, top_sel = lines(V_sel)
+    cash_ev, top_ev = lines(V_eval)
+
+    def rate(sc, line):
+        return sum(1 for a_, b_ in zip(sc, line) if a_ > b_) / len(line)
     cands = _cmp_candidates(players, roster, cap, house, random.Random(seed + 1), n_cands)
-    scored = [(names, scores(names)) for names in cands]
+    scored = [(names, scores(V_sel, names)) for names in cands]
     proj = lambda names: sum(by[n]["proj"] for n in names)              # noqa: E731
-    best_cash = max(scored, key=lambda t: (rate(t[1], cash_line, sel), proj(t[0])))
-    best_top = max(scored, key=lambda t: (rate(t[1], top_line, sel), proj(t[0])))
+    best_cash = max(scored, key=lambda t: (rate(t[1], cash_sel), proj(t[0])))
+    best_top = max(scored, key=lambda t: (rate(t[1], top_sel), proj(t[0])))
 
-    def report(names, sc=None):
-        sc = sc or scores(names)
+    def report(names):
+        sc = scores(V_eval, names)                        # every version on the SAME evaluation fights
         games = [by[n].get("game") for n in names]
         return {"names": sorted(names), "salary": int(sum(by[n]["salary"] for n in names)),
                 "proj": round(proj(names), 1),
                 "same_bout_pairs": sum(1 for g in set(games) if g and games.count(g) > 1),
-                "fresh": {"cash_pct": round(100 * rate(sc, cash_line, fresh), 1),
-                          "top1_pct": round(100 * rate(sc, top_line, fresh), 1),
-                          "mean": round(sum(sc[i] for i in fresh) / len(fresh), 1)}}
+                "fresh": {"cash_pct": round(100 * rate(sc, cash_ev), 1),
+                          "top1_pct": round(100 * rate(sc, top_ev), 1),
+                          "mean": round(sum(sc) / len(sc), 1)}}
     sig = hashlib.sha256(json.dumps(sorted((p["name"], p["salary"], round(float(p["proj"]), 2), p.get("game"))
                                            for p in players)).encode()).hexdigest()[:16]
     return {"versions": {"house_proj": report([p["name"] for p in a]),
                          "dk_proj": report([p["name"] for p in b]),
-                         "joint_cash": report(best_cash[0], best_cash[1]),
-                         "joint_top1": report(best_top[0], best_top[1])},
-            "field_hash": _field_hash(field), "field_n": nf, "worlds": L, "candidates": len(cands),
+                         "joint_cash": report(best_cash[0]),
+                         "joint_top1": report(best_top[0])},
+            "field_hash": _field_hash(field), "field_n": nf, "worlds": len(cash_sel) + len(cash_ev),
+            "worlds_select": len(cash_sel), "worlds_eval": len(cash_ev), "candidates": len(cands),
             "inputs_sig": sig, "seed": seed,
-            "note": "joint picks chosen on half the simulated fights, every figure read on the other half"}
+            "note": "each bout's simulated fights split in two BEFORE resampling to Kalshi's win chance: the joint "
+                    "picks are chosen on one half, every version is read on the other"}
 
 
 def _reblend_bout(fa, fb, seed=0):
@@ -1216,10 +1269,11 @@ def apply_ufc(players):
     # 2026-12-05's card held Mairon Santos and Gabriel Santos in different
     # bouts: with a first-come last-name key, one DraftKings spelling
     # difference gave a fighter the other man's projection and samples.
-    idx, by_last = {}, {}
-    for bt in board.get("bouts", []):
+    idx, by_last, bout_of = {}, {}, {}
+    for bi, bt in enumerate(board.get("bouts", [])):
         for side in ("a", "b"):
             f = bt[side]
+            bout_of[id(f)] = bi
             nm = _norm_name(f["name"])
             idx[nm] = f
             if nm:
@@ -1230,6 +1284,13 @@ def apply_ufc(players):
         pn = _norm_name(p["name"])
         f = idx.get(pn) or (by_last.get(pn.split()[-1]) if pn else None)
         if f:
+            # the bout's ORIGINAL simulated fights, unresampled, for ufc_compare: it splits them in two BEFORE
+            # resampling to the market, so the half that chooses and the half that scores never share a fight
+            # (the outside review's check: blend_arr resamples with replacement, so an even/odd split of it put
+            # 215 of 500 evaluation draws on a fight the selection half had already used)
+            if f.get("dk_arr") and f.get("won_arr"):
+                p["_ufc_raw"] = {"bout": bout_of.get(id(f)), "dk": f["dk_arr"], "won": f["won_arr"],
+                                 "target": f.get("fair_win") if f.get("kalshi_cents") is not None else None}
             p["base_proj"] = p["proj"]
             # The Kalshi-blended board when the fight is priced, the raw sim
             # when it isn't (an unlisted prelim still gets a projection).
@@ -1260,9 +1321,9 @@ def apply_ufc(players):
             "sim_used": matched > 0, "fighters": nb * 2,
             "bouts_priced": priced, "bouts_blended": blended, "bouts": nb,
             "blend_note": (
-                f"projections blend the power rating with live Kalshi prices on "
-                f"{blended} of {nb} bouts" if blended else
-                "no Kalshi UFC market open for this card - power rating only")}
+                f"win chances follow Kalshi's price (model weight 0) on {blended} of {nb} bouts: "
+                f"each bout's simulated fights are reweighted to it" if blended else
+                "no Kalshi UFC market open for this card - the fight model's own win chances only")}
 
 
 def _lineup_player(p):

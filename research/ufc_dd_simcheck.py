@@ -68,8 +68,12 @@ def components(a, b, rounds, n, seed):
     p_finish = max(0.15, min(0.8, (ft_a + ft_b) * 0.7))
     dk = {a["id"]: [], b["id"]: []}
     comp = {a["id"]: [0.0] * 7, b["id"]: [0.0] * 7}      # ss td kd ctrl adv bonus ns
+    # the LOSER's points by how the simulated fight ended (an outside review, 2026-12-03): fights, then sums of
+    # points, significant strikes, other strikes, takedowns, control seconds, knockdowns
+    by_end = {}
     mins = 0.0
     for _ in range(n):
+        lose_row = None
         win = a if rng.random() < pa else b
         finish = rng.random() < p_finish
         if finish:
@@ -111,10 +115,25 @@ def components(a, b, rounds, n, seed):
                     bonus += S._QUICK_PTS
             pts += bonus
             dk[f["id"]].append(pts)
+            if f is not win:
+                lose_row = (pts, ss, ns, td, ctrl, kd)
             c = comp[f["id"]]
             for i, v in enumerate((ss, td, kd, ctrl, adv, bonus, ns)):
                 c[i] += v
+        end = ending(finish and method != "dec", rd, rounds)
+        t = by_end.setdefault(end, [0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+        t[0] += 1
+        for i, v in enumerate(lose_row):
+            t[1 + i] += v
+    components.last_by_end = by_end
     return dk, {k: [x / n for x in v] for k, v in comp.items()}, mins / n
+
+
+def ending(finished, rd, rounds):
+    """The review's three rows (and the rest): a first-round finish, a three- or five-round decision, a later finish."""
+    if finished:
+        return "r1_finish" if int(rd) == 1 else "later_finish"
+    return f"dec_{int(rounds)}rd"
 
 
 def check_copy():
@@ -207,6 +226,7 @@ def main():
         seed = zlib.crc32(f"{r['a']}|{r['b']}|{r['date']}".encode())
         res = ufc_sim.simulate_bout(pit[0], pit[1], rounds=rounds, n=N, seed=seed)
         dk, comp, mean_min = components(pit[0], pit[1], rounds, N, seed)
+        sim_end = components.last_by_end
         end_rd = res["samples"]["end_rd"]
         ns = len(end_rd)
         fin = r["method"] in ("ko", "sub")
@@ -218,7 +238,8 @@ def main():
                "rungs": {N_: (sum(1 for v in end_rd if v < N_) / ns, 1 if (fin and per < N_) else 0)
                          for N_ in range(2, rounds + 1)},
                "r1": 1 if (fin and per == 1) else 0, "mean_min": mean_min,
-               "real_min": ufc_data._minutes(r.get("period"), r.get("clock"), rounds), "f": []}
+               "real_min": ufc_data._minutes(r.get("period"), r.get("clock"), rounds), "f": [],
+               "sim_end": sim_end, "real_end": ending(fin, per, rounds)}
         for tag, f, won in (("a", pit[0], r["y"] == 1), ("b", pit[1], r["y"] == 0)):
             real, bonus = real_dk(r["box_" + tag], cols, won, r["method"], r.get("period"), r.get("clock"), rounds)
             o = res[tag]
@@ -319,6 +340,36 @@ def main():
         L = [f for _d, f in F if not f["won"] and f["loss_mean"] is not None]
         o["dk"]["given_win_sim_vs_real"] = [round(sum(f["win_mean"] for f in W) / len(W), 2), round(sum(f["real"] for f in W) / len(W), 2)]
         o["dk"]["given_loss_sim_vs_real"] = [round(sum(f["loss_mean"] for f in L) / len(L), 2), round(sum(f["real"] for f in L) / len(L), 2)]
+        # the losing fighter by how the fight ENDED, real against simulated (the review's three rows): how often
+        # each ending happens, and the loser's points and their parts inside it -- the first says whether the
+        # sim's durations are right, the second whether its stat lines are
+        lbe = {}
+        for end in ("r1_finish", "later_finish", "dec_3rd", "dec_5rd"):
+            R_ = [x for x in S if x["real_end"] == end]
+            losers = [f for x in R_ for f in x["f"] if not f["won"]]
+            sim_n = sum(x["sim_end"].get(end, [0])[0] for x in S)
+            sim_tot = sum(sum(t[0] for t in x["sim_end"].values()) for x in S)
+            sums = [sum(x["sim_end"].get(end, [0] * 7)[i] for x in S) for i in range(7)]
+            sched = [x for x in S if (end != "dec_5rd" or x["rounds"] == 5) and (end != "dec_3rd" or x["rounds"] == 3)]
+            sim_sched = sum(x["sim_end"].get(end, [0])[0] for x in sched)
+            sim_sched_tot = sum(sum(t[0] for t in x["sim_end"].values()) for x in sched)
+            lbe[end] = {
+                "real_fights": len(R_),
+                "real_share_of_eligible": round(len(R_) / len(sched), 3) if sched else None,
+                "sim_share_of_eligible": round(sim_sched / sim_sched_tot, 3) if sim_sched_tot else None,
+                "real_loser_mean": round(sum(f["real"] for f in losers) / len(losers), 2) if losers else None,
+                "sim_loser_mean": round(sums[1] / sim_n, 2) if sim_n else None,
+                "real_loser_parts": ({"sig_strikes": round(sum(f["box"][0] for f in losers) / len(losers), 1),
+                                      "other_strikes": round(sum(f["tsl"] - f["box"][0] for f in losers) / len(losers), 1),
+                                      "takedowns": round(sum(f["box"][1] for f in losers) / len(losers), 2),
+                                      "control_s": round(sum(f["box"][3] for f in losers) / len(losers), 1),
+                                      "knockdowns": round(sum(f["box"][2] for f in losers) / len(losers), 2)}
+                                     if losers else None),
+                "sim_loser_parts": ({"sig_strikes": round(sums[2] / sim_n, 1), "other_strikes": round(sums[3] / sim_n, 1),
+                                     "takedowns": round(sums[4] / sim_n, 2), "control_s": round(sums[5] / sim_n, 1),
+                                     "knockdowns": round(sums[6] / sim_n, 2)} if sim_n else None),
+                "sim_fights": sim_n, "sim_total": sim_tot}
+        o["dk"]["loser_by_ending"] = lbe
         P = [f for _d, f in F if f["proj_mkt"] is not None]
         if len(P) > 50:
             # the sim's two branches reweighted to the BOOK's win probability: what the DFS

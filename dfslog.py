@@ -47,6 +47,11 @@ _NASCAR_LIST = "https://cf.nascar.com/cacher/{year}/{series}/race_list_basic.jso
 _SLEEPER_STATS = "https://api.sleeper.com/stats/nfl/{season}/{week}?season_type=regular"
 
 GRADED_SPORTS = ("f1", "nascar", "mlb", "nfl", "ufc")
+# The version of each sport's projection scoring a logged row was made under
+# (stamped on every row, `scoring`); the correction fit reads only rows at the
+# current version. UFC 2: DraftKings' total-strike term, reversals at the real
+# rate (2026-12-03). A sport absent here is version 1 and never filtered.
+SCORING = {"ufc": 2}
 # UFC is graded since 2026-12-03 (actuals_ufc: ESPN's per-bout box -- SSL, TSL,
 # TDL, KD, TIC, RV on all 1,686 bouts of 2024-26 read in research/reports/
 # ufc_deep_dive.md -- scored by dk_scoring.ufc_points).
@@ -118,6 +123,16 @@ def _ensure():
                 errlog.note("DFSLB-init-bt", _e)   # a sibling just added it
         # the two knobs a build ran under: the opponent-field sample the
         # contest sim used and the sims that scored the lineup
+        # the DraftKings table a row's PROJECTIONS were made under (SCORING): UFC rows
+        # logged before 2026-12-03 projected 0.2 a significant strike only and paid
+        # invented reversals, so grading them at DraftKings' full table and fitting
+        # the look-back's correction on them would read actual/projected ~1.1-1.15
+        # and scale every new projection up (Fable's review). Old rows read NULL.
+        if "scoring" not in cols:
+            try:
+                c.execute("ALTER TABLE dfs_builds ADD COLUMN scoring INTEGER")
+            except Exception as _e:
+                errlog.note("DFSLB-init-scoring", _e)
         if "sample" not in cols:
             try:
                 c.execute("ALTER TABLE dfs_builds ADD COLUMN sample INTEGER")
@@ -288,12 +303,12 @@ def log_build(sport, req, res, auto_slate=None, csv_text=""):
                 "INSERT OR IGNORE INTO dfs_builds (ts, sport, event_key, event_date, week, "
                 "draft_group_id, contest_id, contest_size, entry_fee, objective, mode, lineup_ix, "
                 "players, total_salary, total_proj, floor, median, ceiling, max, big, big_reason, key, "
-                "sample, sims) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)",
+                "sample, sims, scoring) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?)",
                 (int(time.time()), sport, event_key, event_date, week, dg, contest_id,
                  contest_size, entry_fee, objective, str(req.get("mode") or res.get("mode") or ""),
                  ix, json.dumps(players), sal, proj, floor, median, ceil, mx, why, key,
-                 sample, sims))
+                 sample, sims, SCORING.get(sport, 1)))
             n += cur.rowcount or 0
     return n
 
@@ -314,11 +329,12 @@ def log_lineups(sport, event_key, event_date, week, dg, contest, objective, mode
             cur = c.execute(
                 "INSERT OR IGNORE INTO dfs_builds (ts, sport, event_key, event_date, week, "
                 "draft_group_id, contest_id, contest_size, entry_fee, objective, mode, lineup_ix, "
-                "players, total_salary, total_proj, big, big_reason, key, note) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)",
+                "players, total_salary, total_proj, big, big_reason, key, note, scoring) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)",
                 (int(time.time()), sport, event_key, event_date, week, dg, contest.get("id"),
                  contest.get("max_entries"), contest.get("entry_fee"), objective, mode, ix,
-                 json.dumps(players), sal, proj, "tournament board at lock", key, note))
+                 json.dumps(players), sal, proj, "tournament board at lock", key, note,
+                 SCORING.get(sport, 1)))
             n += cur.rowcount or 0
     return n
 
@@ -688,12 +704,20 @@ def actuals_ufc(event_key):
     cands = []
     for y in sorted({d0.year, d0.year + (1 if d1[:4] != day[:4] else 0)}):
         for ref, ds in _ufc_event_dates(y).items():
-            if day <= (ds or "")[:10] <= d1:
-                cands.append((ds, ref))
+            # the card's EASTERN date: ESPN dates a Saturday-evening card's bouts
+            # Sunday UTC, and a Sunday build for next week's card must never
+            # match last night's (Fable's review; the key's day is Eastern too)
+            et = _et_day(ds)
+            if et and day <= et <= d1:
+                cands.append((et, ds, ref))
     if not cands:
         return None
-    ev = ufc_data._get(min(cands)[1]) or {}
+    et_day, _ds, ref = min(cands)
+    ev = ufc_data._get(ref) or {}
     comps = ev.get("competitions") or []
+    # two days on, a bout ESPN still has in some other state (never final, never
+    # marked off) was called off: it scores nobody, and the card grades
+    stale = (clock.today_et() - datetime.date.fromisoformat(et_day)).days >= 2
 
     def one(c):
         cs = c.get("competitors") or []
@@ -702,7 +726,7 @@ def actuals_ufc(event_key):
         st = ufc_data._get(c["status"]["$ref"])
         state = ((st.get("type") or {}).get("name")) or ""
         if state not in _UFC_FINAL:
-            return "pending"
+            return [] if stale else "pending"
         if state != "STATUS_FINAL":
             return []                         # called off: nobody on it scores
         method = ufc_data._method(st.get("result"))
@@ -732,6 +756,24 @@ def actuals_ufc(event_key):
     return out or None
 
 
+def _et_day(iso):
+    """The Eastern calendar date of an ESPN UTC stamp ('2026-12-06T01:00Z' -> '2026-12-05'), or None."""
+    try:
+        t = datetime.datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=datetime.timezone.utc)
+    return t.astimezone(clock.ET).date().isoformat()
+
+
+# A feed that answered "not over yet" is not asked again for this long: a card
+# built on Wednesday is "ready" Thursday, and every ungraded row of it (a
+# 60-lineup portfolio is 60) re-read the event and its statuses each pass.
+_PENDING_S = 600
+_pending = {}
+
+
 def _actuals(sport, event_key):
     _ensure()
     with store._lock, store._conn() as c:
@@ -743,7 +785,11 @@ def _actuals(sport, event_key):
           "ufc": actuals_ufc}.get(sport)
     if fn is None:
         return None
+    if time.time() - _pending.get((sport, event_key), 0) < _PENDING_S:
+        return None
     got = fn(event_key)
+    if not got:
+        _pending[(sport, event_key)] = time.time()
     if got:
         with store._lock, store._conn() as c:
             c.execute("INSERT OR REPLACE INTO dfs_actuals (sport, event_key, payload, ts) VALUES (?,?,?,?)",
@@ -900,11 +946,21 @@ def _graded_pairs(sport):
         # the board's projections, not the builder's: the builder's
         # correction is fitted on the builder's own lines only -- and a
         # picked build's lineups are the owner's choice of players
+        # ...and only rows projected under the sport's CURRENT scoring (SCORING; a
+        # row before the column reads NULL, version 1)
         rows = c.execute("SELECT event_key, event_date, players, actual_players, backtest FROM dfs_builds "
                          "WHERE graded=1 AND sport=? AND objective NOT LIKE 'tourney:%' "
-                         "AND objective NOT LIKE 'picked:%'", (sport,)).fetchall()
+                         "AND objective NOT LIKE 'picked:%' AND COALESCE(scoring, 1) >= ?",
+                         (sport, SCORING.get(sport, 1))).fetchall()
     seen, pairs, ev_info = set(), [], {}
     for r in rows:
+        if sport == "ufc":
+            # one CARD is one event: a UFC key carries the day the build ran
+            # (ufc:<day>:<draft group>), so a card built on five days counted as
+            # five events toward _MIN_EVENTS; the draft group names the card
+            parts = (r["event_key"] or "").split(":")
+            if len(parts) >= 3 and parts[2]:
+                r = dict(r, event_key=f"ufc:dg:{parts[2]}")
         players = {p["name"]: p for p in json.loads(r["players"] or "[]")}
         ev_info[r["event_key"]] = (r["event_date"] or "", bool(r["backtest"]))
         for name, proj, actual in json.loads(r["actual_players"] or "[]"):
