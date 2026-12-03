@@ -5537,6 +5537,20 @@ def api_ufc_presets():
                     "best": ufc_presets.best_today(payload, records)})
 
 
+@app.route("/api/ufc/dfs/compare")
+def api_ufc_dfs_compare():
+    """The UFC classic builders frozen side by side before the last card locked (ufc_dfs_cmp): every version on
+    one set of inputs, with its fresh-half figures. Reads only."""
+    import boardshare
+    import ufc_dfs_cmp
+    names = sorted(boardshare.names(ufc_dfs_cmp.NAME + "_"), key=lambda t: -(t[1] or 0))
+    if not names:
+        return jsonify({"capture": None, "note": "no card captured yet: the capture runs 45-10 minutes before a "
+                                                  "card's first bell"})
+    payload, age = boardshare.get(names[0][0], None)
+    return jsonify({"capture": payload, "age_s": round(age or 0)})
+
+
 @app.route("/api/nfl/presets")
 def api_nfl_presets():
     """The locked NFL slips (nfl_presets.py): each recipe's current build,

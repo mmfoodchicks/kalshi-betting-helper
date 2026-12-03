@@ -39,7 +39,7 @@ CLAIM_TIMEOUT = 300
 # The Battle Royale draft table (nflbr_, ~1.8 MB a week) too: the PC holds its rebuild through every slate
 # build window, all of a game day, and the server keeps an engine table 36 h (nfl_br.ENGINE_KEEP_S).
 _KEEP_LONG = ("cl_tourney_", "sd_tourney_", "tourney_requests.", "tourney_attempts.", "nflview_", "pcbench_",
-              "nflbr_")
+              "nflbr_", "ufc_dfs_cmp_")
 _KEEP_LONG_S = 8 * 86400
 # Never swept: the PC's report logs, each capped by its own route (app._PC_CAPTURES_KEEP 80 rows,
 # _PC_BENCH_KEEP 20). The showdown capture log was swept a day after its last post (Monday night's

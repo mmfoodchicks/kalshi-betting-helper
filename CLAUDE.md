@@ -1467,6 +1467,21 @@ data-only `sim-history` branch (which never deploys):
     losers projected 39.45 vs real 23.51 (the gap the review expected to close did not: it compared corrected reality
     with the uncorrected sim), winners 96.2 vs 95.9, all 67.8 vs 59.7; correlation 0.277 (book's win chance alone
     0.450). The loser and reversal/knockdown excess is a model change for a registered test (plan item 9).
+  - **UFC DFS** (the same reviewer; report section I, guards `tests/guards_auto_ufc_dfs.py`, UD).
+    - Reversals: drawn at the measured 0.0117 a fighter-minute (`ufc_sim._RV_PM`, their own stream). The old
+      0.6-a-takedown "advances" are a category DraftKings does not score; that draw is taken and discarded so
+      every other draw keeps its place.
+    - The contest sim's field: ONE per contest. Its 84% floor reads the slate's projection optimum, never the
+      lineup being judged (`ref_total`), and it is drawn under DraftKings' rules (`field_dk_rules`): a house
+      rule binds OUR entries only.
+    - UFC lineups are GRADED off ESPN's box (`dfslog.actuals_ufc`, `dk_scoring.ufc_points`, never a card still in
+      progress).
+    - The one-fighter-a-bout rule stays (a rule to TEST). `ufc_dfs_cmp` freezes four versions once, 45-10 minutes
+      before each card's first bell, on one set of inputs (`simulate.ufc_compare`: house_proj, dk_proj, and the
+      six chosen together for the cash line and the top 1%, chosen on the even simulated fights and read on the
+      odd ones). They are logged as `cmp:<version>` and kept as `ufc_dfs_cmp_<dg>`.
+    - UFC 331 replayed (`research/ufc_dfs_cmp_331.py`): Van 136.99 + Pantoja 102.73; the house-rule lineup 262.97
+      vs the DraftKings-legal one 467.07, to the cent. One card.
 - **The site's layout** (2026-12-03; the owner: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs
   should be in both NFL and NBA ... reopen the MLB tab BUT ONLY for data"). One page per sport, grouped Sports /
   Markets / Tools (a sidebar on a desktop, a swipeable bar on a phone), each with the same views in one order (Games,

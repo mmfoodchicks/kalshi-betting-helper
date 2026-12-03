@@ -10798,7 +10798,9 @@ ck("the recorder rebuilds the UFC recipes on its cadence under its own code",
    and 'errlog.note("MREC-ufc", _e)' in open(_os.path.join(_root, "mlb_recorder.py")).read())
 _js63 = open(_os.path.join(_root, "static", "app.js")).read()
 _html63 = open(_os.path.join(_root, "templates", "index.html")).read()
-_ru63 = _js63[_js63.index("function renderUFC()"):_js63.index("function renderUFC()") + 2500]
+# the whole function (to the next top-level one): a fixed 2,500 characters cut off its last lines once the
+# summary grew (2026-12-03, the Kalshi headline's explanation)
+_ru63 = _js63[_js63.index("function renderUFC()"):_js63.index("\nfunction ", _js63.index("function renderUFC()") + 10)]
 ck("the UFC tab carries the maker, its preset tabs and its wall, rendered off the card",
    'id="ufcComboMaker"' in _html63 and 'id="ufcWall"' in _html63
    and "renderUFCComboMaker();" in _ru63 and "loadUfcWall();" in _ru63)

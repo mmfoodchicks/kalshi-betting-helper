@@ -1,0 +1,96 @@
+{
+ "candidates": 82,
+ "card": "UFC 331: Van vs. Pantoja 2",
+ "draft_group_id": 153470,
+ "field_hash": "e2e52068e3a6",
+ "field_n": 400,
+ "inputs_sig": "454359269c00cdea",
+ "pantoja": 102.73,
+ "receipt_dk_459_1": 467.07,
+ "receipt_house_440_1": 262.97,
+ "seed": 1234,
+ "van": 136.99,
+ "versions": {
+  "dk_proj": {
+   "fresh": {
+    "cash_pct": 84.6,
+    "mean": 556.5,
+    "top1_pct": 9.2
+   },
+   "missing": 0,
+   "names": [
+    "Alexandre Pantoja",
+    "Casey O'Neill",
+    "Iwo Baraniewski",
+    "Joshua Van",
+    "Mauricio Ruffy",
+    "Ryan Gandra"
+   ],
+   "proj": 555.9,
+   "real": 485.96,
+   "salary": 49900,
+   "same_bout_pairs": 1
+  },
+  "house_proj": {
+   "fresh": {
+    "cash_pct": 77.0,
+    "mean": 537.3,
+    "top1_pct": 5.2
+   },
+   "missing": 0,
+   "names": [
+    "Dooho Choi",
+    "Iwo Baraniewski",
+    "Joshua Van",
+    "Mauricio Ruffy",
+    "Michael Aswell Jr.",
+    "Ryan Gandra"
+   ],
+   "proj": 535.5,
+   "real": 365.56,
+   "salary": 49600,
+   "same_bout_pairs": 0
+  },
+  "joint_cash": {
+   "fresh": {
+    "cash_pct": 84.6,
+    "mean": 556.5,
+    "top1_pct": 9.2
+   },
+   "missing": 0,
+   "names": [
+    "Alexandre Pantoja",
+    "Casey O'Neill",
+    "Iwo Baraniewski",
+    "Joshua Van",
+    "Mauricio Ruffy",
+    "Ryan Gandra"
+   ],
+   "proj": 555.9,
+   "real": 485.96,
+   "salary": 49900,
+   "same_bout_pairs": 1
+  },
+  "joint_top1": {
+   "fresh": {
+    "cash_pct": 84.6,
+    "mean": 556.5,
+    "top1_pct": 9.2
+   },
+   "missing": 0,
+   "names": [
+    "Alexandre Pantoja",
+    "Casey O'Neill",
+    "Iwo Baraniewski",
+    "Joshua Van",
+    "Mauricio Ruffy",
+    "Ryan Gandra"
+   ],
+   "proj": 555.9,
+   "real": 485.96,
+   "salary": 49900,
+   "same_bout_pairs": 1
+  }
+ },
+ "worlds": 1000
+}

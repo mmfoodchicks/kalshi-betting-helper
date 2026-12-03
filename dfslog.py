@@ -46,13 +46,11 @@ _NASCAR = "https://cf.nascar.com/cacher/{year}/{series}/{race_id}/weekend-feed.j
 _NASCAR_LIST = "https://cf.nascar.com/cacher/{year}/{series}/race_list_basic.json"
 _SLEEPER_STATS = "https://api.sleeper.com/stats/nfl/{season}/{week}?season_type=regular"
 
-GRADED_SPORTS = ("f1", "nascar", "mlb", "nfl")
-# UFC: the old text said no feed we read carries strikes and control time. ESPN's
-# per-bout box score does (SSL, TDL, KD, TIC, RV on all 1,686 bouts of 2024-26
-# read in research/reports/ufc_deep_dive.md); what is missing is the grader.
-NOT_GRADED = {"ufc": "not graded yet: ESPN's box score carries the strikes, takedowns, knockdowns and control time "
-                     "DraftKings scores, but no UFC grader reads it yet",
-              "lol": "DraftKings scores LoL on per-map kills, assists, CS and objectives; the match feed is not wired yet"}
+GRADED_SPORTS = ("f1", "nascar", "mlb", "nfl", "ufc")
+# UFC is graded since 2026-12-03 (actuals_ufc: ESPN's per-bout box -- SSL, TSL,
+# TDL, KD, TIC, RV on all 1,686 bouts of 2024-26 read in research/reports/
+# ufc_deep_dive.md -- scored by dk_scoring.ufc_points).
+NOT_GRADED = {"lol": "DraftKings scores LoL on per-map kills, assists, CS and objectives; the match feed is not wired yet"}
 OBJECTIVES = ("projection", "ceiling", "leverage", "confidence", "median")
 
 _GRADE_EVERY_S = 30 * 60
@@ -649,6 +647,91 @@ def actuals_nfl(event_key):
     return out or None
 
 
+# The UFC card an event key names: ESPN lists a year's events by reference
+# only, so the reference -> date map is read once per year and kept six hours.
+_UFC_FINAL = ("STATUS_FINAL", "STATUS_CANCELED", "STATUS_POSTPONED", "STATUS_NO_CONTEST")
+
+
+def _ufc_event_dates(year):
+    import racing
+    import ufc_data
+
+    def build():
+        lst = ufc_data._get(f"{ufc_data.CORE}/events?limit=1000&dates={year}") or {}
+        refs = [it["$ref"] for it in lst.get("items") or [] if it.get("$ref")]
+
+        def one(ref):
+            try:
+                return ref, (ufc_data._get(ref) or {}).get("date")
+            except Exception as e:
+                errlog.note("DFSLB-ufc-event", e, path=ref[-40:])
+                return ref, None
+        import concurrent.futures as cf
+        with cf.ThreadPoolExecutor(max_workers=6) as ex:
+            return {r: d for r, d in ex.map(one, refs) if d}
+    return racing._cached(("dfslog_ufc_events", year), 6 * 3600, build) or {}
+
+
+def actuals_ufc(event_key):
+    """{norm name: DK points} for the UFC card on the key's date or within the
+    next seven days (a build is keyed by the day it ran, the card may be days
+    later; ESPN dates a Saturday-evening card's bouts Sunday UTC), from ESPN's
+    box scored by dk_scoring.ufc_points. Keys: ufc_prices._norm of the
+    fighter's name, and "last:<surname>" where only one fighter on the card
+    carries it. None until every bout on the card is over (or called off)."""
+    import concurrent.futures as cf
+    import ufc_data
+    import ufc_prices
+    day = event_key.split(":")[1]
+    d0 = datetime.date.fromisoformat(day)
+    d1 = (d0 + datetime.timedelta(days=7)).isoformat()
+    cands = []
+    for y in sorted({d0.year, d0.year + (1 if d1[:4] != day[:4] else 0)}):
+        for ref, ds in _ufc_event_dates(y).items():
+            if day <= (ds or "")[:10] <= d1:
+                cands.append((ds, ref))
+    if not cands:
+        return None
+    ev = ufc_data._get(min(cands)[1]) or {}
+    comps = ev.get("competitions") or []
+
+    def one(c):
+        cs = c.get("competitors") or []
+        if len(cs) != 2:
+            return None
+        st = ufc_data._get(c["status"]["$ref"])
+        state = ((st.get("type") or {}).get("name")) or ""
+        if state not in _UFC_FINAL:
+            return "pending"
+        if state != "STATUS_FINAL":
+            return []                         # called off: nobody on it scores
+        method = ufc_data._method(st.get("result"))
+        rounds = ((c.get("format") or {}).get("regulation") or {}).get("periods", 3)
+        rows = []
+        for x in cs:
+            box = ufc_data._stat_map(ufc_data._get(x["statistics"]["$ref"]))
+            ath = ufc_data._get((x.get("athlete") or {})["$ref"]) or {}
+            pts = dk_scoring.ufc_points(box, bool(x.get("winner")), method, st.get("period"),
+                                        st.get("displayClock"), rounds)
+            rows.append((ath.get("displayName") or ath.get("fullName"), pts))
+        return rows
+    with cf.ThreadPoolExecutor(max_workers=6) as ex:
+        got = list(ex.map(one, comps))
+    if not comps or any(g == "pending" for g in got):
+        return None
+    out, lasts = {}, {}
+    for rows in got:
+        for nm, pts in rows or []:
+            k = ufc_prices._norm(nm)
+            if k:
+                out[k] = pts
+                lasts.setdefault(k.split()[-1], []).append(pts)
+    for last, v in lasts.items():
+        if len(v) == 1:
+            out[f"last:{last}"] = v[0]
+    return out or None
+
+
 def _actuals(sport, event_key):
     _ensure()
     with store._lock, store._conn() as c:
@@ -656,7 +739,8 @@ def _actuals(sport, event_key):
                         (sport, event_key)).fetchone()
     if row:
         return json.loads(row["payload"])
-    fn = {"f1": actuals_f1, "nascar": actuals_nascar, "mlb": actuals_mlb, "nfl": actuals_nfl}.get(sport)
+    fn = {"f1": actuals_f1, "nascar": actuals_nascar, "mlb": actuals_mlb, "nfl": actuals_nfl,
+          "ufc": actuals_ufc}.get(sport)
     if fn is None:
         return None
     got = fn(event_key)
@@ -687,6 +771,12 @@ def _lookup(sport, actuals, p):
         if rec is None:
             return None
         return rec["pit"] if pos.startswith(("P", "SP", "RP")) else rec["bat"]
+    if sport == "ufc":
+        import ufc_prices
+        k = ufc_prices._norm(p.get("name"))      # the fight board's own key (generational suffixes off)
+        if k in actuals:
+            return actuals[k]
+        return actuals.get(f"last:{k.split()[-1]}") if k else None
     if sport == "nfl":
         if pos == "DST" or pos == "DEF":
             for key in (f"dst:{nm.split()[-1] if nm.split() else ''}", f"dst:{(p.get('team') or '').lower()}"):
@@ -700,7 +790,7 @@ def _lookup(sport, actuals, p):
 def _ready(sport, event_date, today):
     """Is the event over and its feed settled? Racing and baseball the next
     day; football two days after the slate (Monday night is in the week)."""
-    if sport in ("f1", "nascar", "mlb"):
+    if sport in ("f1", "nascar", "mlb", "ufc"):
         return event_date < today
     if sport == "nfl":
         try:

@@ -717,6 +717,69 @@ change for a registered test (plan item 9).
 
 ---
 
+## I. The same reviewer on UFC DFS (2026-12-03)
+
+Each claim was verified in the code before anything changed (guards `tests/guards_auto_ufc_dfs.py`, UD1-UD6,
+each mutation-checked).
+
+| Claim | Verified | What changed |
+|---|---|---|
+| The builder never puts both fighters of one bout in a lineup; DraftKings has no such rule | yes: `dfs_build` passes `exclusive = game` for UFC, a house rule | nothing in the builder. It is a rule to TEST, so every card from now on freezes both versions (below) |
+| "Max ceiling" adds each fighter's own 90th percentile, picks the six, then simulates them | yes: `_set_values(..., "ceiling")` then the knapsack | a whole-lineup chooser exists as a test (below), not as the default |
+| The field is floored at 84% of OUR best lineup, so a different lineup meets different opponents | yes | the floor reads the slate's projection optimum under DraftKings' rules, so one field per contest. The field is also drawn under DraftKings' rules: our house rule binds our entries, never the public's. UD3 |
+| The simulator invents reversals from takedowns | yes: 0.6 "advances" a takedown, paid as reversals (5) | reversals at the measured 0.0117 a fighter-minute (2024; ESPN's RV), their own random stream; the old draw is taken and discarded, so every other draw is unchanged. ESPN's advances column reads 0 on all 3,372 fighter-bouts. UD2 |
+| Grade every recommended lineup | UFC was not graded | `dfslog.actuals_ufc`: ESPN's box scored by `dk_scoring.ufc_points` (the research grader's table), never a card still in progress. UD5 |
+
+**The review's UFC 331 figures reproduce to the cent** (UD1). Off ESPN's box at DraftKings' table:
+- Van 136.99 and Pantoja 102.73.
+- The house-rule max-projection lineup scored 262.97; the DraftKings-legal one 467.07.
+
+`research/ufc_dfs_cmp_331.py` replays that card through the current simulator: the capture's own ratings, the corrected
+scoring, the four builders on one set of inputs, each version scored on the box
+(`research/data/ufc_dd/dfs_cmp_331.json`).
+
+| Version | Projected | Real | Same-bout pairs | Fresh-half cash / top 1% |
+|---|---|---|---|---|
+| house_proj (the builder) | 535.5 | 365.56 | 0 | 77.0% / 5.2% |
+| dk_proj (DraftKings' rules) | 555.9 | 485.96 | 1 | 84.6% / 9.2% |
+| joint_cash | 555.9 | 485.96 | 1 | 84.6% / 9.2% |
+| joint_top1 | 555.9 | 485.96 | 1 | 84.6% / 9.2% |
+
+This is one card, and on it both whole-lineup picks landed on the DraftKings-rules lineup. It is a hypothesis,
+not a verdict: the capture's ownership-led lineup did better WITH the rule.
+
+**Before every card's lock** (`ufc_dfs_cmp.py`, the recorder's ten-minute pass, 45 to 10 minutes before the first
+bell), the four versions are frozen ONCE (UD6), all on:
+- the same DraftKings salaries;
+- the same projections (the builder's own, with its look-back correction);
+- the same simulated fights;
+- the same field (`simulate.ufc_compare`).
+
+The joint picks are chosen on half the simulated fights, and every version is read on the other half. Each version
+goes into the look-back as `cmp:<version>`, where ESPN's box grades it. The capture is kept as
+`ufc_dfs_cmp_<draft group>` for the standings export (`/api/ufc/dfs/compare` reads it). A version's contest finish
+needs the owner's DraftKings export for the card; no UFC standings summarizer exists yet, so the first one will be
+read by hand.
+
+The simulator check after the reversal fix (`research/data/ufc_dd/simcheck.json`, all 2,980 fighter-bouts):
+
+| | Figure |
+|---|---|
+| Projection mean vs real | 64.83 vs 59.68 (bias -5.14) |
+| Winners vs losers, simulated vs real | 92.97 vs 95.85; 36.72 vs 23.51 |
+| Reversals per fighter-bout | 0.14 vs 0.13 (was 0.73) |
+| Correlation, projection vs real | 0.272 (book's P(win) alone 0.45) |
+| Real under the 10th / over the 90th pct | 19.7% / 15.1% |
+
+The loser excess that remains is significant strikes (54.3 vs 43.2) and knockdowns (0.45 vs 0.23). Both are model
+changes for plan item 9's registered test.
+
+**Not built here: fight duration beside win probability** (the review's item 4). Kalshi's goes-the-distance price
+already beat the sim on 85 fights (B.4). A DraftKings projection built on it needs that price frozen before each
+fight, which nothing records yet (plan item 10), and then a test written before its numbers.
+
+---
+
 ## G. Reproducing this
 
 ```

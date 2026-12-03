@@ -443,9 +443,9 @@ def run(ck):
     ck("UF5d a recipe that is waiting on Kalshi's books says so (the shared recipe card reads `wait`)",
        "p.wait" in js[js.index("function _presetSectionHtml"):js.index("function _presetSectionHtml") + 1500])
     import dfslog
-    ck("UF5e dfslog no longer says no feed carries UFC's scoring events (ESPN's box does); it says no grader reads it yet",
-       "no feed we read carries" not in dfslog.NOT_GRADED["ufc"] and "not graded yet" in dfslog.NOT_GRADED["ufc"]
-       and "ufc" not in dfslog.GRADED_SPORTS)
+    ck("UF5e dfslog no longer says no feed carries UFC's scoring events: ESPN's box does, and UFC lineups are graded "
+       "off it since 2026-12-03 (dfslog.actuals_ufc; guards UD5)",
+       "ufc" not in dfslog.NOT_GRADED and "ufc" in dfslog.GRADED_SPORTS)
 
     # ================= UF6: the outside review of 98d5501 (2026-12-03) =================
     import copy

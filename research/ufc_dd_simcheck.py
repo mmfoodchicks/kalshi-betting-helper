@@ -61,6 +61,7 @@ def components(a, b, rounds, n, seed):
     S = ufc_sim
     rng = random.Random(seed)
     rng_ns = random.Random(None if seed is None else f"{seed}:ns")
+    rng_rv = random.Random(None if seed is None else f"{seed}:rv")
     pa = S.win_prob(a, b)
     ft_a = (a["finish_rate"] + a["kd_p15"] * 0.4) * (1.3 - b["durability"])
     ft_b = (b["finish_rate"] + b["kd_p15"] * 0.4) * (1.3 - a["durability"])
@@ -98,7 +99,8 @@ def components(a, b, rounds, n, seed):
                 kd = S._pois(f["kd_p15"] / 15.0 * end_min, rng)
             ctrl = sum(rng.uniform(30, 110) for _ in range(td))
             ctrl = min(ctrl, end_min * 60 * 0.7)
-            adv = S._pois(0.6 * td, rng)
+            S._pois(0.6 * td, rng)                 # production draws and discards the old advances
+            adv = S._pois(S._RV_PM * end_min, rng_rv)
             ns = S._pois(S._ns_pm(f) * end_min, rng_ns)
             pts = (S._SS_PTS * ss + S._NS_PTS * ns + S._TD_PTS * td + S._KD_PTS * kd + S._CTRL_PTS * ctrl
                    + S._ADV_PTS * adv)

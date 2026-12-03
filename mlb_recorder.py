@@ -244,6 +244,13 @@ def _loop():
             ufc_presets.tick()
         except Exception as _e:
             errlog.note("MREC-ufc", _e)
+        # The UFC classic builders frozen side by side before each card locks
+        # (ufc_dfs_cmp): every version on one set of inputs, graded off ESPN's box.
+        try:
+            import ufc_dfs_cmp
+            ufc_dfs_cmp.tick()
+        except Exception as _e:
+            errlog.note("MREC-ufccmp", _e)
         # The locked NFL slips: the same recipes on the week's slate, off
         # sims already in the shared store (never simulating here), logged
         # under nfl_ tags. Own code, same reason as football's record.

@@ -40,6 +40,42 @@ UFC = {
     "quick_win": 25,            # first-round win in 60 seconds or less
 }
 
+
+
+def ufc_points(box, won, method, period, clock, rounds=3):
+    """DraftKings MMA Classic points off ESPN's box for one fighter-bout: `box`
+    {SSL, TSL, TDL, KD, TIC (control seconds), RV}; `method` ko / sub / dec
+    (ufc_data._method); `period` / `clock` the bout's last round and its
+    elapsed clock ("m:ss"). The look-back grader (dfslog.actuals_ufc) and the
+    research grader score with this one table. TSL counts the significant
+    strikes too; a box without it scores the significant ones alone."""
+    def g(k):
+        try:
+            return float((box or {}).get(k) or 0)
+        except (TypeError, ValueError):
+            return 0.0
+    u = UFC
+    total = g("TSL") if (box or {}).get("TSL") is not None else g("SSL")
+    pts = (u["strike"] * total + u["sig_strike"] * g("SSL") + u["takedown"] * g("TDL")
+           + u["knockdown"] * g("KD") + u["control_sec"] * g("TIC") + u["reversal"] * g("RV"))
+    if won:
+        if method in ("ko", "sub"):
+            try:
+                rd = int(period or rounds)
+            except (TypeError, ValueError):
+                rd = int(rounds or 3)
+            pts += u["win_round"].get(rd, u["win_round"][5])
+            try:
+                m, sec = str(clock).split(":")
+                if rd == 1 and int(m) * 60 + int(sec) <= 60:
+                    pts += u["quick_win"]
+            except ValueError:
+                pass
+        else:
+            pts += u["win_decision"]
+    return round(pts, 2)
+
+
 # ---- MLB --------------------------------------------------------------------
 MLB_HIT = {"single": 3, "double": 5, "triple": 8, "hr": 10, "rbi": 2, "run": 2,
            "bb": 2, "hbp": 2, "sb": 5}

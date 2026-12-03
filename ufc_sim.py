@@ -31,6 +31,13 @@ _CTRL_PTS = _dks.UFC["control_sec"]        # per second of control
 _TD_PTS = _dks.UFC["takedown"]
 _KD_PTS = _dks.UFC["knockdown"]
 _ADV_PTS = _dks.UFC["reversal"]
+# Reversals / sweeps a fighter-minute: MEASURED on 2024's 1,124 fighter-bouts
+# of research/data/ufc_dd/bouts.json (ESPN's RV: 0.0117; 2025 0.0126, 2026
+# 0.0106) -- 0.13 a fighter-bout. The sim used to draw 0.6 "positional advances"
+# a takedown and pay each as a reversal (0.73 a fighter-bout, 5 points each):
+# advances are not a DraftKings category (and ESPN's AD column reads 0 on all
+# 3,372 fighter-bouts), so ~3 points a fighter were invented (2026-12-03).
+_RV_PM = 0.0117
 _WIN_PTS = _dks.UFC["win_round"]
 _DEC_PTS = _dks.UFC["win_decision"]
 _QUICK_PTS = _dks.UFC["quick_win"]
@@ -96,6 +103,7 @@ def simulate_bout(a, b, rounds=3, n=20000, seed=None):
     # the method, the round, every significant strike, takedown and knockdown
     # -- is the old one draw for draw on any seed; only the points gain the term.
     rng_ns = random.Random(None if seed is None else f"{seed}:ns")
+    rng_rv = random.Random(None if seed is None else f"{seed}:rv")      # reversals, likewise
     pa = win_prob(a, b)
     # Fight-level finish propensity: each fighter's finish threat vs the other's
     # durability, capped to a realistic ~UFC finish rate.
@@ -158,11 +166,15 @@ def simulate_bout(a, b, rounds=3, n=20000, seed=None):
                 kd = 1 + _pois(0.3, rng)
             else:
                 kd = _pois(f["kd_p15"] / 15.0 * end_min, rng)
-            # Ground game: each takedown buys control time (+0.03/sec) and a
-            # chance of positional advances (+3 each) — the wrestler's DK floor.
+            # Ground game: each takedown buys control time (+0.03/sec).
             ctrl = sum(rng.uniform(30, 110) for _ in range(td))
             ctrl = min(ctrl, end_min * 60 * 0.7)
-            adv = _pois(0.6 * td, rng)
+            # The old "advances" draw is still TAKEN and thrown away, so every
+            # later draw of the main stream -- the next fight's winner, method,
+            # round -- keeps its place; reversals come from their own stream at
+            # the measured rate (see _RV_PM).
+            _pois(0.6 * td, rng)
+            adv = _pois(_RV_PM * end_min, rng_rv)
             ns = _pois(_ns_pm(f) * end_min, rng_ns)
             pts = (_SS_PTS * ss + _NS_PTS * ns + _TD_PTS * td + _KD_PTS * kd
                    + _CTRL_PTS * ctrl + _ADV_PTS * adv)

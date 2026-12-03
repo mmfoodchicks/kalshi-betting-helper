@@ -901,7 +901,8 @@ def _field_hash(field):
 
 def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fee=1.0,
                  contest_size=None, prize_pool=None, first_prize=None,
-                 exclusive_group=None, n_iter=400, field_n=500, seed=None):
+                 exclusive_group=None, n_iter=400, field_n=500, seed=None,
+                 ref_total=None, field_dk_rules=False):
     """Win% / cash% / ROI for lineups in a contest of ANY size. Ownership-weighted
     sample field + analytic extrapolation to the real entry count with a top-heavy
     payout curve -- the same approach as the MLB contest sim, generalized to
@@ -913,19 +914,27 @@ def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fe
     rng = random.Random(1234 if seed is None else seed)
     # A real GPP field isn't dart throwers: most entrants optimize against the
     # same public projections, so field lineups cluster near the optimum. Keep
-    # only sampled lineups projecting >= ~84% of YOUR best build — without this
-    # floor the model "beats" 14,000 random rosters and prints fantasy ROI.
-    ref = max(sum(p["proj"] for p in ln) for ln in your_lineups)
+    # only sampled lineups projecting >= ~84% of the slate's projection optimum
+    # -- without this floor the model "beats" 14,000 random rosters and prints
+    # fantasy ROI. `ref_total` is that optimum under DraftKings' rules: the floor
+    # used to be 84% of YOUR best build, so a different lineup drew a different
+    # field and two lineups were compared against different opponents (an
+    # outside review, 2026-12-03). With `field_dk_rules` the field is drawn under
+    # DraftKings' rules too: a house rule (UFC's one fighter a bout) binds OUR
+    # entries, never the public's -- UFC 331's real field could roster Van AND
+    # Pantoja. A caller without the optimum keeps the old floor.
+    ref = ref_total if ref_total else max(sum(p["proj"] for p in ln) for ln in your_lineups)
     floor_q = 0.84 * ref
+    fgroup = None if field_dk_rules else exclusive_group
     field, attempts = [], 0
     while len(field) < field_n and attempts < field_n * 40:
         attempts += 1
-        fl = _field_lineup(players, roster, cap, rng, exclusive_group)
+        fl = _field_lineup(players, roster, cap, rng, fgroup)
         if fl and sum(p["proj"] for p in fl) >= floor_q:
             field.append([p["name"] for p in fl])
     if len(field) < 20:                      # thin pool -> relax the sharpness floor
         for _ in range(field_n * 5):
-            fl = _field_lineup(players, roster, cap, rng, exclusive_group)
+            fl = _field_lineup(players, roster, cap, rng, fgroup)
             if fl:
                 field.append([p["name"] for p in fl])
             if len(field) >= field_n:
@@ -991,6 +1000,129 @@ def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fe
             "contest": contest, "entry_fee": entry_fee, "prize_pool": round(pool),
             "first_prize": round(first), "places_paid": places,
             "lineups": out, "best_lineup_index": best}
+
+
+# ---- UFC: three builders on one set of inputs (an outside review, 2026-12-03) ----
+# The review's UFC 331 replay: the builder's one-fighter-a-bout rule (ours, not
+# DraftKings') kept Van + Pantoja out of the max-projection lineup (440.1
+# projected, 262.97 real by ESPN's box) where DraftKings' rules built it (459.1,
+# 467.07). One card is one card -- the ownership-led lineup did better WITH the
+# rule -- so nothing changes the builder: before each card's lock every version
+# is frozen on the SAME salaries, projections, simulated fights and field, and
+# graded off ESPN's box (dfslog) and, when the owner sends it, the standings.
+UFC_CMP_FIELD_N = 400        # field lineups (DraftKings' rules, 84% of the optimum)
+UFC_CMP_CANDS = 40           # jittered knapsack restarts a candidate family
+UFC_CMP_CASH = 0.45          # a double-up pays about the top 45%
+UFC_CMP_TOP = 0.01           # a tournament's top 1%
+
+
+def _cmp_candidates(players, roster, cap, house, rng, n):
+    """Distinct lineups from four families -- max projection and max ceiling,
+    with and without the one-fighter-a-bout rule -- each one exact knapsack
+    and n - 1 restarts on values jittered +/-20% off this seeded generator
+    (_portfolio jitters off the global one, which no capture could replay)."""
+    seen, out = set(), []
+    for base in ("proj", "ceil_proj"):
+        for grp in (house, None):
+            for k in range(n):
+                for p in players:
+                    v = p.get(base) if p.get(base) is not None else p["proj"]
+                    p["_cmp_v"] = v * (1.0 if k == 0 else 0.8 + 0.4 * rng.random())
+                lu = dfs_optimize(players, roster, cap, key="_cmp_v", exclusive_group=grp)
+                if lu:
+                    key = frozenset(p["name"] for p in lu)
+                    if key not in seen:
+                        seen.add(key)
+                        out.append(sorted(p["name"] for p in lu))
+    for p in players:
+        p.pop("_cmp_v", None)
+    return out
+
+
+def ufc_compare(players, roster=6, cap=50000, seed=1234, field_n=None, n_cands=None):
+    """The UFC classic builders side by side on ONE set of inputs.
+
+    house_proj   the builder as it is: max projection, one fighter a bout
+    dk_proj      the same under DraftKings' rules only (opponents allowed)
+    joint_cash   of ~160 candidate lineups (_cmp_candidates), the one that
+                 beats the field's cash line (its top 45%) in the most simulated
+                 fights -- the six fighters scored TOGETHER, fight by fight
+    joint_top1   the same for the field's top 1%
+
+    The worlds are the board's simulated fights (each fighter's `arr`: a bout's
+    two fighters share a draw, bouts are independent). The field is drawn once,
+    under DraftKings' rules, floored at 84% of the projection optimum, and every
+    version is scored against it. The joint picks are chosen on the EVEN worlds
+    and every version is reported on the ODD ones, which no choice saw. Returns
+    None without simulated fights."""
+    field_n = field_n or UFC_CMP_FIELD_N
+    n_cands = n_cands or UFC_CMP_CANDS
+    import hashlib
+    import json
+    by = {p["name"]: p for p in players}
+    lens = [len(p["arr"]) for p in players if p.get("arr")]
+    if not lens or min(lens) < 200:
+        return None
+    L = min(lens)
+    house = (lambda p: p.get("game"))
+    a = dfs_optimize(players, roster, cap, key="proj", exclusive_group=house)
+    b = dfs_optimize(players, roster, cap, key="proj")
+    if not a or not b:
+        return None
+    rng = random.Random(seed)
+    floor_q = 0.84 * sum(p["proj"] for p in b)
+    field, tries = [], 0
+    while len(field) < field_n and tries < field_n * 40:
+        tries += 1
+        fl = _field_lineup(players, roster, cap, rng, None)
+        if fl and sum(p["proj"] for p in fl) >= floor_q:
+            field.append(sorted(p["name"] for p in fl))
+    if len(field) < 50:
+        return None
+    vec = {}
+    for nm, p in by.items():
+        arr = p.get("arr")
+        vec[nm] = [float(arr[i]) for i in range(L)] if arr else [float(p["proj"] or 0.0)] * L
+
+    def scores(names):
+        return [sum(t) for t in zip(*(vec[n] for n in names))]
+    F = [scores(f) for f in field]
+    nf = len(F)
+    i_cash = min(nf - 1, int((1.0 - UFC_CMP_CASH) * nf))
+    i_top = min(nf - 1, int((1.0 - UFC_CMP_TOP) * nf))
+    cash_line, top_line = [], []
+    for i in range(L):
+        col = sorted(f[i] for f in F)
+        cash_line.append(col[i_cash])
+        top_line.append(col[i_top])
+    sel, fresh = range(0, L, 2), range(1, L, 2)
+
+    def rate(sc, line, idx):
+        return sum(1 for i in idx if sc[i] > line[i]) / len(idx)
+    cands = _cmp_candidates(players, roster, cap, house, random.Random(seed + 1), n_cands)
+    scored = [(names, scores(names)) for names in cands]
+    proj = lambda names: sum(by[n]["proj"] for n in names)              # noqa: E731
+    best_cash = max(scored, key=lambda t: (rate(t[1], cash_line, sel), proj(t[0])))
+    best_top = max(scored, key=lambda t: (rate(t[1], top_line, sel), proj(t[0])))
+
+    def report(names, sc=None):
+        sc = sc or scores(names)
+        games = [by[n].get("game") for n in names]
+        return {"names": sorted(names), "salary": int(sum(by[n]["salary"] for n in names)),
+                "proj": round(proj(names), 1),
+                "same_bout_pairs": sum(1 for g in set(games) if g and games.count(g) > 1),
+                "fresh": {"cash_pct": round(100 * rate(sc, cash_line, fresh), 1),
+                          "top1_pct": round(100 * rate(sc, top_line, fresh), 1),
+                          "mean": round(sum(sc[i] for i in fresh) / len(fresh), 1)}}
+    sig = hashlib.sha256(json.dumps(sorted((p["name"], p["salary"], round(float(p["proj"]), 2), p.get("game"))
+                                           for p in players)).encode()).hexdigest()[:16]
+    return {"versions": {"house_proj": report([p["name"] for p in a]),
+                         "dk_proj": report([p["name"] for p in b]),
+                         "joint_cash": report(best_cash[0], best_cash[1]),
+                         "joint_top1": report(best_top[0], best_top[1])},
+            "field_hash": _field_hash(field), "field_n": nf, "worlds": L, "candidates": len(cands),
+            "inputs_sig": sig, "seed": seed,
+            "note": "joint picks chosen on half the simulated fights, every figure read on the other half"}
 
 
 def _reblend_bout(fa, fb, seed=0):
@@ -1230,13 +1362,22 @@ def dfs_build(text, roster=6, cap=50000, sport="ufc", mode="classic",
     field_n = (min(3000, max(150, int(field_size))) if field_size
                else min(1500, max(400, sims // 30)))
     n_iter_c = min(1200, max(300, sims // 40))
+    # one field per contest: its floor reads the slate's projection optimum
+    # under DraftKings' rules (never the lineups being judged), and it is drawn
+    # under those rules (classic builds; the captain formats keep the old floor)
+    ref_total, field_dk = None, False
+    if not captain_mode and mode != "showdown":
+        _opt = dfs_optimize(players, roster, cap, key="proj")
+        if _opt:
+            ref_total, field_dk = sum(p["proj"] for p in _opt), True
     if contest in ("gpp", "double_up"):
         try:
             contest_sim = _contest_sim(lineups, players, roster, cap, cv, contest=contest,
                                        entry_fee=entry_fee, contest_size=contest_size,
                                        prize_pool=prize_pool, first_prize=first_prize,
                                        exclusive_group=exclusive,
-                                       n_iter=n_iter_c, field_n=field_n)
+                                       n_iter=n_iter_c, field_n=field_n,
+                                       ref_total=ref_total, field_dk_rules=field_dk)
         except Exception as e:
             contest_sim = {"error": f"contest sim failed: {e}"}
     # Sample-noise probe: the same built lineup against opponent fields of the
@@ -1252,7 +1393,7 @@ def dfs_build(text, roster=6, cap=50000, sport="ufc", mode="classic",
                                   contest_size=pr.get("entries") or contest_size,
                                   exclusive_group=exclusive, n_iter=n_iter_c,
                                   field_n=min(3000, max(150, int(pr.get("sample") or 500))),
-                                  seed=pr.get("seed"))
+                                  seed=pr.get("seed"), ref_total=ref_total, field_dk_rules=field_dk)
                 row = dict(pr, **(cs["lineups"][0] if cs and cs.get("lineups") else {"error": "no field"}))
                 if cs:
                     row["field"], row["field_hash"] = cs.get("sample_size"), cs.get("field_hash")
