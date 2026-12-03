@@ -587,3 +587,15 @@ a run or catch (`fum_lost += 1`) and then, when the loss reaches the end zone, s
 no turnover is logged and nobody is credited (the D/ST is credited the recovery as well). About 3 team-games in
 10,000. The engine is byte-frozen for the registered deep-weight read, so this is listed with the staged engine
 fixes (beside the fumble-return touchdowns) rather than patched; the screen's footnote names it.
+
+**The follow-up replay** (same morning; `research/data/kclar_2026w13/README.md`). The reviewer asked whether the
+disagreement reaches the DFS simulation itself or is a viewer artefact or a long-catch tail. A replay of the
+board's own engine path (`nfl_dfs_engine.simulate_game`, 60,000 games, twice; fresh dice and this morning's inputs
+-- the board's worlds keep DraftKings points only -- matching the board's stored 10th/90th percentiles within 0.9
+points) against Kalshi's rungs read in the same minute: Smith 10+ receiving yards 72.3% vs 50/51c, Daniels 65.1%
+vs 51/52, Atwell 69.0% vs 45/46; two or more catches 61.9 / 50.7 / 49.6% vs 34/35, 35/36, 26/27. It reaches the
+DFS worlds, and as volume, not a tail. The team's passing is not inflated (Stafford 32+ attempts 49.6% vs 50/51,
+passing yards median 211 vs ~218, Rams over 20.5 points 50.0% vs 52/53): the market gives more of the catches to
+Mumpfield and Corum; whether through targets or catch rate its books cannot say (no target market; in the engine
+Mumpfield draws 5.35 targets a game at Sleeper's 52% catch rate, the backups 2.8-3.2 each). Walker's rushing in the DFS engine runs UNDER Kalshi (median 55, 60+ 45.4% vs 52/53); the
+74-yard median above is the viewer's alone, so the line on Walker in the table describes the viewer, not the board.

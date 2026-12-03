@@ -1,0 +1,480 @@
+{
+ "read_utc": "2026-12-03T17:28:20Z",
+ "series": {
+  "KXNFLPASSYDS": [
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-150",
+    "title": "Matthew Stafford: 150+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 150+",
+    "bid": 84.0,
+    "ask": 85.0,
+    "rules_primary": "If Matthew Stafford records 150+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-175",
+    "title": "Matthew Stafford: 175+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 175+",
+    "bid": 74.0,
+    "ask": 75.0,
+    "rules_primary": "If Matthew Stafford records 175+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-200",
+    "title": "Matthew Stafford: 200+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 200+",
+    "bid": 61.0,
+    "ask": 62.0,
+    "rules_primary": "If Matthew Stafford records 200+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-225",
+    "title": "Matthew Stafford: 225+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 225+",
+    "bid": 45.0,
+    "ask": 46.0,
+    "rules_primary": "If Matthew Stafford records 225+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-250",
+    "title": "Matthew Stafford: 250+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 250+",
+    "bid": 31.0,
+    "ask": 32.0,
+    "rules_primary": "If Matthew Stafford records 250+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-275",
+    "title": "Matthew Stafford: 275+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 275+",
+    "bid": 20.0,
+    "ask": 21.0,
+    "rules_primary": "If Matthew Stafford records 275+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-300",
+    "title": "Matthew Stafford: 300+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 300+",
+    "bid": 12.0,
+    "ask": 13.0,
+    "rules_primary": "If Matthew Stafford records 300+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-LARMSTAFFORD9-325",
+    "title": "Matthew Stafford: 325+ passing yards",
+    "yes_sub_title": "Matthew Stafford: 325+",
+    "bid": 3.0,
+    "ask": 6.0,
+    "rules_primary": "If Matthew Stafford records 325+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-175",
+    "title": "Patrick Mahomes: 175+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 175+",
+    "bid": 85.0,
+    "ask": 86.0,
+    "rules_primary": "If Patrick Mahomes records 175+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-200",
+    "title": "Patrick Mahomes: 200+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 200+",
+    "bid": 74.0,
+    "ask": 75.0,
+    "rules_primary": "If Patrick Mahomes records 200+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-225",
+    "title": "Patrick Mahomes: 225+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 225+",
+    "bid": 61.0,
+    "ask": 62.0,
+    "rules_primary": "If Patrick Mahomes records 225+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-250",
+    "title": "Patrick Mahomes: 250+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 250+",
+    "bid": 46.0,
+    "ask": 47.0,
+    "rules_primary": "If Patrick Mahomes records 250+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-275",
+    "title": "Patrick Mahomes: 275+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 275+",
+    "bid": 32.0,
+    "ask": 33.0,
+    "rules_primary": "If Patrick Mahomes records 275+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-300",
+    "title": "Patrick Mahomes: 300+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 300+",
+    "bid": 21.0,
+    "ask": 22.0,
+    "rules_primary": "If Patrick Mahomes records 300+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-325",
+    "title": "Patrick Mahomes: 325+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 325+",
+    "bid": 12.0,
+    "ask": 13.0,
+    "rules_primary": "If Patrick Mahomes records 325+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-350",
+    "title": "Patrick Mahomes: 350+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 350+",
+    "bid": 6.0,
+    "ask": 7.0,
+    "rules_primary": "If Patrick Mahomes records 350+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSYDS-26DEC03KCLAR-KCPMAHOMES15-375",
+    "title": "Patrick Mahomes: 375+ passing yards",
+    "yes_sub_title": "Patrick Mahomes: 375+",
+    "bid": 3.0,
+    "ask": 4.0,
+    "rules_primary": "If Patrick Mahomes records 375+ passing yards in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   }
+  ],
+  "KXNFLPASSATT": [
+   {
+    "ticker": "KXNFLPASSATT-26DEC03KCLAR-LARMSTAFFORD9-27",
+    "title": "Matthew Stafford: 27+ passing attempts",
+    "yes_sub_title": "Matthew Stafford: 27+",
+    "bid": 76.0,
+    "ask": 77.0,
+    "rules_primary": "If Matthew Stafford records 27+ passing attempts in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSATT-26DEC03KCLAR-LARMSTAFFORD9-32",
+    "title": "Matthew Stafford: 32+ passing attempts",
+    "yes_sub_title": "Matthew Stafford: 32+",
+    "bid": 50.0,
+    "ask": 51.0,
+    "rules_primary": "If Matthew Stafford records 32+ passing attempts in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSATT-26DEC03KCLAR-LARMSTAFFORD9-37",
+    "title": "Matthew Stafford: 37+ passing attempts",
+    "yes_sub_title": "Matthew Stafford: 37+",
+    "bid": 26.0,
+    "ask": 28.0,
+    "rules_primary": "If Matthew Stafford records 37+ passing attempts in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSATT-26DEC03KCLAR-KCPMAHOMES15-29",
+    "title": "Patrick Mahomes: 29+ passing attempts",
+    "yes_sub_title": "Patrick Mahomes: 29+",
+    "bid": 76.0,
+    "ask": 77.0,
+    "rules_primary": "If Patrick Mahomes records 29+ passing attempts in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSATT-26DEC03KCLAR-KCPMAHOMES15-34",
+    "title": "Patrick Mahomes: 34+ passing attempts",
+    "yes_sub_title": "Patrick Mahomes: 34+",
+    "bid": 51.0,
+    "ask": 52.0,
+    "rules_primary": "If Patrick Mahomes records 34+ passing attempts in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSATT-26DEC03KCLAR-KCPMAHOMES15-39",
+    "title": "Patrick Mahomes: 39+ passing attempts",
+    "yes_sub_title": "Patrick Mahomes: 39+",
+    "bid": 25.0,
+    "ask": 26.0,
+    "rules_primary": "If Patrick Mahomes records 39+ passing attempts in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   }
+  ],
+  "KXNFLPASSCMP": [],
+  "KXNFLPASSTD": [],
+  "KXNFLPASSTDS": [
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-LARMSTAFFORD9-1",
+    "title": "Matthew Stafford: 1+ passing touchdowns",
+    "yes_sub_title": "Matthew Stafford: 1+",
+    "bid": 73.0,
+    "ask": 74.0,
+    "rules_primary": "If Matthew Stafford records 1+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-LARMSTAFFORD9-2",
+    "title": "Matthew Stafford: 2+ passing touchdowns",
+    "yes_sub_title": "Matthew Stafford: 2+",
+    "bid": 35.0,
+    "ask": 36.0,
+    "rules_primary": "If Matthew Stafford records 2+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-LARMSTAFFORD9-3",
+    "title": "Matthew Stafford: 3+ passing touchdowns",
+    "yes_sub_title": "Matthew Stafford: 3+",
+    "bid": 11.0,
+    "ask": 12.0,
+    "rules_primary": "If Matthew Stafford records 3+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-LARMSTAFFORD9-4",
+    "title": "Matthew Stafford: 4+ passing touchdowns",
+    "yes_sub_title": "Matthew Stafford: 4+",
+    "bid": 2.0,
+    "ask": 4.0,
+    "rules_primary": "If Matthew Stafford records 4+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-KCPMAHOMES15-1",
+    "title": "Patrick Mahomes: 1+ passing touchdowns",
+    "yes_sub_title": "Patrick Mahomes: 1+",
+    "bid": 81.0,
+    "ask": 82.0,
+    "rules_primary": "If Patrick Mahomes records 1+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-KCPMAHOMES15-2",
+    "title": "Patrick Mahomes: 2+ passing touchdowns",
+    "yes_sub_title": "Patrick Mahomes: 2+",
+    "bid": 45.0,
+    "ask": 46.0,
+    "rules_primary": "If Patrick Mahomes records 2+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-KCPMAHOMES15-3",
+    "title": "Patrick Mahomes: 3+ passing touchdowns",
+    "yes_sub_title": "Patrick Mahomes: 3+",
+    "bid": 18.0,
+    "ask": 19.0,
+    "rules_primary": "If Patrick Mahomes records 3+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLPASSTDS-26DEC03KCLAR-KCPMAHOMES15-4",
+    "title": "Patrick Mahomes: 4+ passing touchdowns",
+    "yes_sub_title": "Patrick Mahomes: 4+",
+    "bid": 5.0,
+    "ask": 6.0,
+    "rules_primary": "If Patrick Mahomes records 4+ passing touchdowns in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   }
+  ],
+  "KXNFLCMP": [],
+  "KXNFLTEAMTOTAL": [
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC11",
+    "title": "Kansas City over 10.5 points scored",
+    "yes_sub_title": "Kansas City over 10.5 points",
+    "bid": 89.0,
+    "ask": 90.0,
+    "rules_primary": "If Kansas City scores over 10.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC15",
+    "title": "Kansas City over 14.5 points scored",
+    "yes_sub_title": "Kansas City over 14.5 points",
+    "bid": 80.0,
+    "ask": 81.0,
+    "rules_primary": "If Kansas City scores over 14.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC18",
+    "title": "Kansas City over 17.5 points scored",
+    "yes_sub_title": "Kansas City over 17.5 points",
+    "bid": 69.0,
+    "ask": 70.0,
+    "rules_primary": "If Kansas City scores over 17.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC21",
+    "title": "Kansas City over 20.5 points scored",
+    "yes_sub_title": "Kansas City over 20.5 points",
+    "bid": 55.0,
+    "ask": 56.0,
+    "rules_primary": "If Kansas City scores over 20.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC22",
+    "title": "Kansas City over 21.5 points scored",
+    "yes_sub_title": "Kansas City over 21.5 points",
+    "bid": 51.0,
+    "ask": 52.0,
+    "rules_primary": "If Kansas City scores over 21.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC23",
+    "title": "Kansas City over 22.5 points scored",
+    "yes_sub_title": "Kansas City over 22.5 points",
+    "bid": 48.0,
+    "ask": 49.0,
+    "rules_primary": "If Kansas City scores over 22.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC25",
+    "title": "Kansas City over 24.5 points scored",
+    "yes_sub_title": "Kansas City over 24.5 points",
+    "bid": 36.0,
+    "ask": 37.0,
+    "rules_primary": "If Kansas City scores over 24.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC29",
+    "title": "Kansas City over 28.5 points scored",
+    "yes_sub_title": "Kansas City over 28.5 points",
+    "bid": 22.0,
+    "ask": 23.0,
+    "rules_primary": "If Kansas City scores over 28.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC4",
+    "title": "Kansas City over 3.5 points scored",
+    "yes_sub_title": "Kansas City over 3.5 points",
+    "bid": 98.0,
+    "ask": 99.0,
+    "rules_primary": "If Kansas City scores over 3.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC32",
+    "title": "Kansas City over 31.5 points scored",
+    "yes_sub_title": "Kansas City over 31.5 points",
+    "bid": 13.0,
+    "ask": 14.0,
+    "rules_primary": "If Kansas City scores over 31.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC36",
+    "title": "Kansas City over 35.5 points scored",
+    "yes_sub_title": "Kansas City over 35.5 points",
+    "bid": 7.0,
+    "ask": 8.0,
+    "rules_primary": "If Kansas City scores over 35.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC39",
+    "title": "Kansas City over 38.5 points scored",
+    "yes_sub_title": "Kansas City over 38.5 points",
+    "bid": 3.0,
+    "ask": 5.0,
+    "rules_primary": "If Kansas City scores over 38.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC43",
+    "title": "Kansas City over 42.5 points scored",
+    "yes_sub_title": "Kansas City over 42.5 points",
+    "bid": 0.0,
+    "ask": 3.0,
+    "rules_primary": "If Kansas City scores over 42.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-KC8",
+    "title": "Kansas City over 7.5 points scored",
+    "yes_sub_title": "Kansas City over 7.5 points",
+    "bid": 94.0,
+    "ask": 96.0,
+    "rules_primary": "If Kansas City scores over 7.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR11",
+    "title": "Los Angeles R over 10.5 points scored",
+    "yes_sub_title": "Los Angeles R over 10.5 points",
+    "bid": 88.0,
+    "ask": 90.0,
+    "rules_primary": "If Los Angeles R scores over 10.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR15",
+    "title": "Los Angeles R over 14.5 points scored",
+    "yes_sub_title": "Los Angeles R over 14.5 points",
+    "bid": 78.0,
+    "ask": 79.0,
+    "rules_primary": "If Los Angeles R scores over 14.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR18",
+    "title": "Los Angeles R over 17.5 points scored",
+    "yes_sub_title": "Los Angeles R over 17.5 points",
+    "bid": 64.0,
+    "ask": 65.0,
+    "rules_primary": "If Los Angeles R scores over 17.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR21",
+    "title": "Los Angeles R over 20.5 points scored",
+    "yes_sub_title": "Los Angeles R over 20.5 points",
+    "bid": 52.0,
+    "ask": 53.0,
+    "rules_primary": "If Los Angeles R scores over 20.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR22",
+    "title": "Los Angeles R over 21.5 points scored",
+    "yes_sub_title": "Los Angeles R over 21.5 points",
+    "bid": 47.0,
+    "ask": 48.0,
+    "rules_primary": "If Los Angeles R scores over 21.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR25",
+    "title": "Los Angeles R over 24.5 points scored",
+    "yes_sub_title": "Los Angeles R over 24.5 points",
+    "bid": 33.0,
+    "ask": 34.0,
+    "rules_primary": "If Los Angeles R scores over 24.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR29",
+    "title": "Los Angeles R over 28.5 points scored",
+    "yes_sub_title": "Los Angeles R over 28.5 points",
+    "bid": 20.0,
+    "ask": 22.0,
+    "rules_primary": "If Los Angeles R scores over 28.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR4",
+    "title": "Los Angeles R over 3.5 points scored",
+    "yes_sub_title": "Los Angeles R over 3.5 points",
+    "bid": 97.0,
+    "ask": 98.0,
+    "rules_primary": "If Los Angeles R scores over 3.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR32",
+    "title": "Los Angeles R over 31.5 points scored",
+    "yes_sub_title": "Los Angeles R over 31.5 points",
+    "bid": 11.0,
+    "ask": 13.0,
+    "rules_primary": "If Los Angeles R scores over 31.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR36",
+    "title": "Los Angeles R over 35.5 points scored",
+    "yes_sub_title": "Los Angeles R over 35.5 points",
+    "bid": 5.0,
+    "ask": 8.0,
+    "rules_primary": "If Los Angeles R scores over 35.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR39",
+    "title": "Los Angeles R over 38.5 points scored",
+    "yes_sub_title": "Los Angeles R over 38.5 points",
+    "bid": 2.0,
+    "ask": 4.0,
+    "rules_primary": "If Los Angeles R scores over 38.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR43",
+    "title": "Los Angeles R over 42.5 points scored",
+    "yes_sub_title": "Los Angeles R over 42.5 points",
+    "bid": 0.0,
+    "ask": 3.0,
+    "rules_primary": "If Los Angeles R scores over 42.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   },
+   {
+    "ticker": "KXNFLTEAMTOTAL-26DEC03KCLAR-LAR8",
+    "title": "Los Angeles R over 7.5 points scored",
+    "yes_sub_title": "Los Angeles R over 7.5 points",
+    "bid": 94.0,
+    "ask": 95.0,
+    "rules_primary": "If Los Angeles R scores over 7.5 points in the Kansas City vs Los Angeles R Pro Football game originally scheduled for Dec 3, 2026, then the market resolves to Yes."
+   }
+  ]
+ }
+}
