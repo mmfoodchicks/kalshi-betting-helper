@@ -2052,6 +2052,100 @@ def _task_profile_probe(url, tok, run=None, now_left=None, slate=None, free_gb=N
     return "reported" if rep is not None else "refused"
 
 
+# ---- the registered sample's captures, kept -------------------------------------------------------------------
+# The registered eligibility and house-rules reads (research/data/dfs_eligibility/prereg.json,
+# research/data/dfs_house_rules/prereg.json) take the first 12 showdowns locking after their registration whose LEAD
+# capture replayed exact, scored off this PC's capture store. That store keeps 40 snapshots, oldest out, pruned at the
+# end of every capture (sd_capture.prune inside sd_capture.capture; sd_capture.py is pinned by both registrations, so
+# it is not edited). At ~18 captures an NFL week the 11-29 lead looks -- the sample's first slates, none scored yet --
+# would have gone partway through Sunday 12-06 (found 2026-12-03). So every exact lead look locking inside the
+# registrations' window is hard-linked (copied where a link fails) into pc-simcache/sd-captures-primary/ BEFORE a
+# capture can prune, and kept there: a link costs no disk while the original lives, and an earliest-first cap
+# (_PRIMARY_KEEP, twice the 12-slate sample) bounds what is left once the originals go. Close looks, inexact replays
+# and refusals are never the primary snapshot, so they are not kept.
+_PRIMARY_KEEP = 24
+_PRIMARY_REGS = ("research/data/dfs_eligibility/prereg.json", "research/data/dfs_house_rules/prereg.json")
+
+
+def _primary_root():
+    import sd_capture
+    return os.path.join(os.path.dirname(sd_capture.root()), "sd-captures-primary")
+
+
+def _primary_window():
+    """(from_ts, to_ts): a lock after the earlier registration and no later than the last read date."""
+    lo, hi = None, None
+    for rel in _PRIMARY_REGS:
+        with open(os.path.join(_HERE, rel), encoding="utf-8") as fh:
+            reg = json.load(fh)
+        lo = reg["registered_ts"] if lo is None else min(lo, reg["registered_ts"])
+        hi = reg["last_read_ts"] if hi is None else max(hi, reg["last_read_ts"])
+    return lo, hi
+
+
+def _link_tree(src, dst):
+    """src's files into dst, hard links where the filesystem allows, built beside dst and renamed into place."""
+    import shutil
+    tmp = dst + ".part"
+    shutil.rmtree(tmp, ignore_errors=True)
+    for dp, _dn, fns in os.walk(src):
+        rel = os.path.relpath(dp, src)
+        os.makedirs(os.path.join(tmp, rel), exist_ok=True)
+        for fn in fns:
+            a, b = os.path.join(dp, fn), os.path.join(tmp, rel, fn)
+            try:
+                os.link(a, b)
+            except OSError:
+                shutil.copy2(a, b)
+    os.replace(tmp, dst)
+
+
+def _protect_captures(base=None, dest=None):
+    """Keep every exact lead look in the registered window, earliest first, up to _PRIMARY_KEEP. Returns the kept."""
+    import sd_capture
+    base = base or sd_capture.root()
+    dest = dest or _primary_root()
+    try:
+        names = sorted(os.listdir(base))
+    except OSError:
+        return []
+    lo, hi = _primary_window()
+    have = {d for d in (os.listdir(dest) if os.path.isdir(dest) else []) if not d.endswith(".part")}
+    cands = []
+    for d in names:
+        try:
+            with open(os.path.join(base, d, "manifest.json"), encoding="utf-8") as fh:
+                man = json.load(fh)
+        except (OSError, ValueError):
+            continue                          # a capture still being written, or not a capture
+        lock = int(man.get("lock_ts") or 0)
+        if man.get("label") == "lead" and man.get("replay") == "exact" and man.get("status") == "captured" \
+                and lo < lock <= hi:
+            cands.append((lock, d))
+    os.makedirs(dest, exist_ok=True)
+    for _lock, d in sorted(cands):
+        if d in have:
+            continue
+        if len(have) >= _PRIMARY_KEEP:
+            break                             # the sample is the FIRST slates in lock order
+        try:
+            _link_tree(os.path.join(base, d), os.path.join(dest, d))
+            have.add(d)
+        except OSError as e:
+            import errlog
+            errlog.note("SDCAP-protect", e, path=d)
+    return sorted(have)
+
+
+def _protect_safe():
+    try:
+        return _protect_captures()
+    except Exception as e:                    # a broken keep must never stop the captures themselves
+        import errlog
+        errlog.note("SDCAP-protect", e)
+        return []
+
+
 def _task_sd_capture(url, tok, now=None):
     """Every NFL showdown's pre-lock input snapshot (sd_capture; the owner, 2026-11-27): the captures owed now --
     each showdown once LEAD_S before lock and once CLOSE_S before it, never within MIN_LEAD_S of lock -- run here,
@@ -2064,6 +2158,7 @@ def _task_sd_capture(url, tok, now=None):
     import sd_capture
     if _cfg_value("sd_capture") is False:
         return []
+    _protect_safe()                           # before any capture of this pass can prune one
     try:
         slates = dk.slates("nfl") or []
         contests = dk.contests("nfl") or []
@@ -2086,6 +2181,7 @@ def _task_sd_capture(url, tok, now=None):
         row = sd_capture.capture(dg, label, lock)
         print(f"[vigil-pc] showdown capture {dg}: {row.get('status')}, replay {row.get('replay')}")
         rows.append(row)
+        _protect_safe()                       # the new lead look, before the next capture's prune
     if rows:
         try:
             _api(url, tok, "/api/pc/captures", data=json.dumps({"captures": rows}, default=str).encode(),

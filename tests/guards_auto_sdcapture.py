@@ -272,6 +272,41 @@ def run(ck):
        "pccapture_log.json" in left and "pcbench_log.json" in left and "stale_board.pkl" not in left
        and served == [{"dg": 1}] and A._PC_CAPTURES + "." in "".join(boardshare._KEEP_ALWAYS), str(left))
 
+    # ---- SC11: the registered sample's lead looks outlive the store's pruning ----
+    import pc_worker as PW
+    lo, hi = PW._primary_window()
+    tmp = tempfile.mkdtemp(prefix="sccap_keep_")
+    try:
+        base, dest = os.path.join(tmp, "sd-captures"), os.path.join(tmp, "sd-captures-primary")
+        specs = [("a_lead", "lead", "exact", "captured", lo + 3600), ("b_close", "close", "exact", "captured", lo + 3600),
+                 ("c_lead_inexact", "lead", "board.json differs", "captured", lo + 7200),
+                 ("d_lead_before", "lead", "exact", "captured", lo - 60), ("e_lead", "lead", "exact", "captured", lo + 9000)]
+        for i, (d, lab, rep, st, lock) in enumerate(specs):
+            os.makedirs(os.path.join(base, d, "rec"))
+            with open(os.path.join(base, d, "rec", "board.json"), "w") as fh:
+                fh.write(json.dumps({"d": d}))
+            with open(os.path.join(base, d, "manifest.json"), "w") as fh:
+                json.dump({"label": lab, "replay": rep, "status": st, "lock_ts": lock}, fh)
+            os.utime(os.path.join(base, d), (1_800_000_000 + i, 1_800_000_000 + i))
+        saved = PW._PRIMARY_KEEP
+        PW._PRIMARY_KEEP = 1
+        first = PW._protect_captures(base, dest)
+        PW._PRIMARY_KEEP = saved
+        kept = PW._protect_captures(base, dest)
+        S.prune(base, keep=0)                                   # the store empties itself, oldest first
+        survived = sorted(os.listdir(dest))
+        body = open(os.path.join(dest, "a_lead", "rec", "board.json")).read()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    pw_src = inspect.getsource(PW._task_sd_capture)
+    ck("SC11 every exact LEAD look locking inside the registrations' window is kept outside the pruned store (never a "
+       "close look, an inexact replay or a slate before the registration), earliest first under the cap, BEFORE a "
+       "capture can prune and again after each one -- the 11-29 lead looks would have been pruned mid-Sunday 12-06",
+       first == ["a_lead"] and kept == ["a_lead", "e_lead"] and survived == ["a_lead", "e_lead"]
+       and json.loads(body) == {"d": "a_lead"}
+       and pw_src.index("_protect_safe()") < pw_src.index("sd_capture.capture(dg, label, lock)")
+       and pw_src.count("_protect_safe()") == 2, str((first, kept, survived)))
+
 
 if __name__ == "__main__":
     PASS, FAIL = [], []

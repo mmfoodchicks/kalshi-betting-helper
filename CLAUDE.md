@@ -810,7 +810,7 @@ data-only `sim-history` branch (which never deploys):
   bit (CLE @ LV: 99 requests, 70 MB, exact). 40 captures / 8 GB in `pc-simcache/sd-captures`; summaries to
   `/api/pc/captures` and `errors/sd-captures-latest.json`; `"sd_capture": false` stops it. The PRIMARY snapshot is
   the lead look that replayed exact, named in both registrations; a slate without one is out, never replaced by its
-  close look. The house rules have their own registration (`research/data/dfs_house_rules/prereg.json`): six rules
+  close look. The store prunes to 40, oldest out, so every exact lead look in the registrations' window is hard-linked into `pc-simcache/sd-captures-primary/` before a capture can prune (`pc_worker._protect_captures`, earliest 24; 2026-12-03: the 11-29 looks would have gone mid-Sunday 12-06; guard SC11) -- score the sample from there. The house rules have their own registration (`research/data/dfs_house_rules/prereg.json`): six rules
   each lifted alone (the $11,000 captain floor, K/DST captains, DST beside the opposing captain, two K/DST, one TE
   per team, cheap punts), Holm at 5%, the optimizer's own 20 entries on independent worlds with SEs over SLATES, the
   same 12 slates. **Kickers** (2026-12-02, `research/reports/sd_kickers.md`, descriptive): starting kickers projected
