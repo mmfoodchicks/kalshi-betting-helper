@@ -1549,6 +1549,20 @@ def _task_standings():
     except Exception as e:
         import errlog
         errlog.note("LEARN-pc", e)
+    # NBA (2026-12-02): the owner's NBA exports in pc-standings-nba/ (gitignored), summarized the same way
+    # (dk_standings_nba: names and counts, never an entrant) and their postgames (dk_postgame_nba). After
+    # football's and apart from it: an NBA failure is ledgered and never costs the football summaries.
+    try:
+        import dk_standings_nba
+        wrote_nba = dk_standings_nba.intake()
+        if wrote_nba:
+            print(f"[vigil-pc] NBA standings: {len(wrote_nba)} contest(s) summarized")
+        import dk_postgame_nba
+        dk_postgame_nba.tick()
+    except Exception as e:
+        import errlog
+        errlog.note("STANDNBA-task", e)
+        print(f"[vigil-pc] NBA standings failed ({type(e).__name__}: {e}) - football's are unaffected")
 
 
 def _ship_boards(url, tok):

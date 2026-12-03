@@ -2951,6 +2951,26 @@ def api_nfl_props_log():
         return jsonify({"error": f"props log export failed: {e}"}), 502
 
 
+@app.route("/api/nba/fields")
+def api_nba_fields():
+    """The NBA real fields (dk_standings_nba): every NBA standings export summarized on the PC or committed, and
+    ?cid= one summary with its postgame (dk_postgame_nba). Reads summaries only -- an export never reaches the
+    server, and nothing here computes."""
+    try:
+        import dk_standings_nba
+        cid = request.args.get("cid")
+        if cid:
+            s, ts = dk_standings_nba.summary(int(cid))
+            if not s:
+                return jsonify({"summary": None, "why": "no NBA summary for that contest"})
+            import dk_postgame_nba
+            pg, _pts = dk_postgame_nba.load(int(cid))
+            return jsonify({"summary": s, "ts": ts, "postgame": pg})
+        return jsonify(dk_standings_nba.listing())
+    except Exception as e:
+        return jsonify({"error": f"NBA fields failed: {e}", "contests": []}), 502
+
+
 @app.route("/api/dfs/fields")
 def api_dfs_fields():
     """The real fields: every DraftKings standings export the owner dropped on

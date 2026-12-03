@@ -27,6 +27,16 @@ BAD=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; d
   esac
   case "$f" in
     *.gz) H=$(git show ":$f" 2>/dev/null | gzip -dc 2>/dev/null | head -c 4096 | tr -d '\000' || true) ;;
+    # DraftKings serves the export as a .zip; a renamed one's CSV is compressed, so its header is not in the
+    # raw bytes. Read the first 4 KB of each member (up to 50) as well as the raw head (2026-12-02, NBA).
+    *.zip) H=$(git show ":$f" 2>/dev/null | python3 -c 'import io, sys, zipfile
+try:
+    z = zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
+    for n in z.namelist()[:50]:
+        sys.stdout.write(z.open(n).read(4096).decode("utf-8", "replace"))
+except Exception:
+    pass' 2>/dev/null | tr -d '\000' || true)
+           H="$H$(git show ":$f" 2>/dev/null | head -c 4096 | tr -d '\000' || true)" ;;
     *) H=$(git show ":$f" 2>/dev/null | head -c 4096 | tr -d '\000' || true) ;;
   esac
   if printf '%s' "$H" | grep -q 'EntryId,EntryName'; then echo "$f"; fi
