@@ -534,3 +534,56 @@ What it says:
   - the deal telling game i on game i+1's seed (the build refuses it);
   - conservation that never reports (VP3);
   - for the tilt: no tilt, an inverted scale, the unfitted ratio (Bayes alone), the fit without its hold (VP7).
+
+## 12. An outside review of KC @ LAR (2026-12-03, before kickoff)
+
+The owner forwarded another model's read of the viewer for KC @ LAR (week 13, ESPN 401873096, kickoff
+2026-12-04 01:15 UTC). Each point traced the same morning (16:40-17:30 UTC):
+
+**The Rams' backup receivers.** The reviewer's viewer medians (Xavier Smith 29 receiving yards, CJ Daniels 25,
+Tutu Atwell 21) against published lines of 9.5 / 11.5 / 8.5. The source is SLEEPER's week-13 projection, not a
+Vigil step: with Puka Nacua (IR, no projection) and Davante Adams (IR, ESPN return date 12-13, no week-13
+projection) out, Sleeper hands the vacated targets to the three backups almost evenly -- Smith 3.49 targets /
+30.8 yards, Daniels 3.81 / 27.8, Atwell 3.49 / 27.8 (Mumpfield 5.87 / 44.9). Both builds inherit it:
+
+| | Sleeper (raw) | DFS board (usage re-split, `nfl_usage`) | viewer (raw shares) | Kalshi, 16:55 UTC |
+|---|---|---|---|---|
+| Smith rec yds | 30.8 mean | 24.8 mean, 5.32 DK pts | median 29 (reviewer) | 10+ 50/51c, 20+ 29/30c: median ~10 |
+| Daniels rec yds | 27.8 | 20.9, 4.43 DK | 25 | 10+ 51/52c: median ~10-11 |
+| Atwell rec yds | 27.8 | 26.3, 4.78 DK | 21 | 10+ 45/46c: median ~9 |
+| Walker rush yds | 76.7 on 16.1 carries | 69.9 on 14.6 | 74 | 60+ 53/54c, 70+ 41/42c: median ~63 |
+
+Kalshi's ladders agree with Sleeper on every other Ram priced (Mumpfield median ~43 vs 44.9, Higbee ~30 vs 31.0,
+Parkinson ~22 vs 18.6, Corum's rushing ~70 vs 72.1, Williams' ~40 vs 41.2): the disagreement is specific to the
+men an injury promoted. The two games both starters missed (Sleeper's box scores, targets / receptions / yards,
+offensive snaps): week 10 Smith 2/2/40 (9 snaps), Daniels 2/1/22 (46), Atwell 2/1/31 (16); week 12 Smith
+1/1/4 (18), Daniels 0/0/0 (17), Atwell 0/0/0 (6). The targets went to Mumpfield (4, 5), the backs and the tight
+ends. The viewer and the board do use different shares: the viewer reads Sleeper's raw, the board re-splits 30%
+toward each man's trailing allocation (`nfl_usage`), which moved Smith 30.8 -> 24.8 and Daniels 27.8 -> 20.9 but
+cannot see a role the box scores never gave. Walker: Sleeper 76.7 yards; the board 69.9 (the usage re-split's
+absent-lead-back case moved ~1.4 carries to Emmett Johnson: 31.6 yards against Sleeper's 24.3 and Kalshi's median ~23); KC's right
+guard Trey Smith and right tackle Jaylon Moore are Out (ESPN) and nothing in Vigil models an offensive line.
+
+Nothing changed before lock: the projection pipeline is a model change, the showdown boards are captured for
+registered tests, and one game is a hypothesis. The board built 2026-12-02 18:59 UTC (draft group 157403) held
+Daniels in 5 and Atwell in 3 of its 20 entries (1 each of 5); Smith is WR4 by the depth chart, so field only.
+The candidate for a test: Sleeper's line against Kalshi's implied mean for players whose projected target share
+exceeds their trailing share because teammates are out (the overdue `research/nfl_prop_anchor.py` read is the
+general version; its audit expects a null over all players, which says nothing about this subset).
+
+**KC 61.3%.** The header's figure is the deep engine alone: one input to the card's headline (at
+`nfl_game_sim._DEEP_WEIGHT` 0.30 until the registered deep-weight read), carrying the known 1.21x anchor spread
+(`research/reports/deep_anchor_fix.md`: the staged fix moves deep home-win figures 2.5-2.8 points on average), and
+blind to this week's absences. Kalshi's moneyline read KC 52/53c. The DFS board's worlds are re-anchored: KC
+21.73 - LAR 20.17 on average (`engine_report`), about the market's KC -1.5, total 43.5 less ~1.6.
+
+**24.3 - 20.6 against 24.4 - 21.0.** Two runs. The header's expected score and probability are the board's deep
+run (`nfl_game_sim`: one seed for the matchup, its own build, possibly another night's profiles); every table on
+the Players tab is the viewer's own 5,000 games, each on its own seed. The header now says so and prints the
+viewer's own average beside the board's whenever they differ at the shown decimal (guard VP8).
+
+**4,997 of 5,000.** The three unassigned lost fumbles are an engine quirk: `nfl_deep_sim` counts a lost fumble on
+a run or catch (`fum_lost += 1`) and then, when the loss reaches the end zone, scores the play as a safety, so
+no turnover is logged and nobody is credited (the D/ST is credited the recovery as well). About 3 team-games in
+10,000. The engine is byte-frozen for the registered deep-weight read, so this is listed with the staged engine
+fixes (beside the fumble-return touchdowns) rather than patched; the screen's footnote names it.

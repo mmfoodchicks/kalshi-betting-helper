@@ -17,6 +17,8 @@ What is pinned, section VP:
   VP7  who gained the yards (the gain tilt, nfl_viewer._tilted): the engine's league gain density, the fitted
        share and scale, only the names move, and -- the check that would have caught the first version -- each
        receiver's catches, yards and yards a catch against his Sleeper share; the first version fails it.
+  VP8  the header names which run made each score: the board's deep run, and the viewer's own games beside it
+       when the two differ at the shown decimal (an outside review, KC @ LAR 2026-12-03).
 Hermetic: boardshare points at a temporary directory; Sleeper rows are stubs or the committed fixture.
 
     python3 tests/guards_auto_viewer_players.py      # exits 1 on any failed check
@@ -593,6 +595,68 @@ def run(ck):
        "a D/ST's points allowed, sacks and takeaways (the same keys, labelled by the row: the first build read a "
        "quarterback's attempts as 'Points allowed'),",
        node_ok is not False, node_out)
+    _vp8(ck)
+
+
+def _vp8(ck):
+    """VP8: the header names which run made each score (an outside review, KC @ LAR 2026-12-03: the header read
+    KC 24.3 - 20.6 LAR from the board's deep run and the Players tab 24.4 - 21.0 from the viewer's own games,
+    unlabelled). With the two runs' means apart the header shows both and says they are separate runs; with them
+    equal to the shown decimal it adds nothing. Run on the real render under node, no piece built."""
+    js_path = os.path.join(_ROOT, "static", "nflview.js")
+    if not shutil.which("node"):
+        ck("(skipped for a stated reason: node is not on this machine's path; CI's runner has it) VP8 the header "
+           "names the board's run and the viewer's own games", True)
+        return
+    out, err = None, ""
+    tmpd = tempfile.mkdtemp()
+    try:
+        cases = []
+        for vh, va in ((21.04, 24.41), (20.62, 24.29)):          # apart (tonight's); equal to one decimal
+            head = {"home": "LAR", "away": "KC", "home_name": "Rams", "away_name": "Chiefs", "n_sims": 5000,
+                    "k": 0, "sims": [{"kind": "typical", "summary": [-3]}], "built_ts": 1796300000,
+                    "pdist": {"team": [{"pts": [vh, 21, 20]}, {"pts": [va, 24, 27]}]}}
+            cases.append({"head": head, "card": {"p_home_deep": 0.387, "exp_home_deep": 20.6,
+                                                 "exp_away_deep": 24.3, "deep_n_sims": 5000}})
+        dp = os.path.join(tmpd, "d.json")
+        with open(dp, "w") as fh:
+            json.dump(cases, fh)
+        harness = (
+            "const vm = require('vm'); const fs = require('fs');"
+            f"const src = fs.readFileSync({json.dumps(js_path)}, 'utf8');"
+            f"const cases = JSON.parse(fs.readFileSync({json.dumps(dp)}, 'utf8'));"
+            "const noop = () => {}; const res = [];"
+            "for (const c of cases) {"
+            " const ctx = {document: {addEventListener: noop, getElementById: () => null,"
+            "  body: {classList: {add: noop, remove: noop}}}, performance: {now: () => 0},"
+            "  requestAnimationFrame: noop, cancelAnimationFrame: noop, setTimeout: noop, clearTimeout: noop,"
+            "  console, __c: c};"
+            " vm.createContext(ctx);"
+            " vm.runInContext(src + `;\\n_NV.el = {innerHTML: '', querySelector: () => null, querySelectorAll: () => [],"
+            "  classList: {add() {}, remove() {}, contains() { return false; }}};"
+            "  _NV.g = __c.card; _NV.head = __c.head; _NV.ev = []; _NV.i = 0; _NV.box = null;"
+            "  try { _nvRender(); } catch (e) {} globalThis.__h = _NV.el.innerHTML;`, ctx);"
+            " const h = String(ctx.__h || ''); const i = h.indexOf('nv-sub\">The board'); res.push(h.slice(i, i + 900)); }"
+            "console.log(JSON.stringify(res));")
+        r = subprocess.run(["node", "-e", harness], capture_output=True, text=True, timeout=60)
+        err = (r.stdout + r.stderr)[-600:]
+        out = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None
+    except Exception as e:
+        err = repr(e)
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+    ok = bool(out) and len(out) == 2
+    if ok:
+        apart, same = out
+        ok = ("the board's own run" in apart and "KC 24.3 – 20.6 LAR" in apart
+              and "this viewer's own 5,000 games average KC 24.4 – 21.0 LAR" in apart
+              and "separate run" in apart and "neither the card's headline" in apart
+              and "the board's own run" in same and "this viewer's own" not in same)
+    ck("VP8 the header names which run made each score: the board's deep run (its own run) and, when its expected "
+       "score differs from the viewer's own games at the shown decimal, the viewer's own average beside it as a "
+       "separate run of the same engine (KC @ LAR read 24.3 - 20.6 against 24.4 - 21.0, unlabelled); equal to the "
+       "decimal, nothing is added; the line says it is neither the card's headline nor the DFS boards' level",
+       ok, f"{err} {out}")
 
 
 

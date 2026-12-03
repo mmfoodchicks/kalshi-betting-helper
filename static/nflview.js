@@ -184,6 +184,16 @@ function _nvRender() {
     && Math.abs(h.board.p_home - card.p_home_deep) >= 0.01
     ? ` · this build's own read ${_nvEsc(h.board.p_home >= 0.5 ? h.home : h.away)} ${((h.board.p_home >= 0.5 ? h.board.p_home : 1 - h.board.p_home) * 100).toFixed(1)}% (${sims(h.board.n) ? `${sims(h.board.n)}, ` : ""}built ${_nvEsc(_nvMT(h.built_ts))}); the board's is from its own build${sims(card.deep_n_sims) ? ` (${sims(card.deep_n_sims)})` : ""}` : "";
   const f1 = (x) => (x == null || isNaN(Number(x)) ? "–" : Number(x).toFixed(1));
+  // Two runs, never one (an outside review, KC @ LAR 2026-12-03: the header read
+  // KC 24.3 - 20.6 LAR and the Players tab's means 24.4 - 21.0, which rounding
+  // cannot explain). The header's expected score is the BOARD's deep run
+  // (nfl_game_sim: one seed for the matchup, its own build); every table below is
+  // this viewer's own games, each on its own seed. Same engine, different dice
+  // (and the board may have read another night's profiles), so name both.
+  const vt = ((h.pdist || {}).team) || [];
+  const vh = (vt[0] || {}).pts, va = (vt[1] || {}).pts;
+  const vOwn = vh && va && vh[0] != null && va[0] != null && (f1(vh[0]) !== f1(eh) || f1(va[0]) !== f1(ea))
+    ? ` · this viewer's own ${Number(h.n_sims || 0).toLocaleString()} games average ${_nvEsc(h.away)} ${f1(va[0])} – ${f1(vh[0])} ${_nvEsc(h.home)} (a separate run of the same engine: its own dice, so the two differ by a few tenths)` : "";
   const startedNote = h.started
     ? `<div class="nv-started">The real game has kicked off. This is the PRE-GAME simulation, not the live game.</div>` : "";
   const missing = ((h.names || {}).missing || []).length
@@ -192,7 +202,7 @@ function _nvRender() {
     <div class="nv-top">
       <div><div class="nv-title">${_nvEsc(h.away_name)} @ ${_nvEsc(h.home_name)} <span class="nv-tag">simulated</span></div>
       <div class="nv-sub">Simulated before kickoff · built ${_nvEsc(_nvMT(h.built_ts))}${h.by ? ` (${_nvEsc(h.by)})` : ""}${h.kickoff_ts ? ` · kickoff ${_nvEsc(_nvMT(h.kickoff_ts))}` : ""}</div>
-      ${ph != null ? `<div class="nv-sub">The board's deep engine: <b>${_nvEsc(fav)} ${(favP * 100).toFixed(1)}%</b>${sims(nShown) ? ` (${sims(nShown)})` : ""} · expected ${_nvEsc(h.away)} ${f1(ea)} – ${f1(eh)} ${_nvEsc(h.home)}${own}</div>` : ""}
+      ${ph != null ? `<div class="nv-sub">The board's deep engine (the board's own run): <b>${_nvEsc(fav)} ${(favP * 100).toFixed(1)}%</b>${sims(nShown) ? ` (${sims(nShown)})` : ""} · expected ${_nvEsc(h.away)} ${f1(ea)} – ${f1(eh)} ${_nvEsc(h.home)}${own}${vOwn}. The deep engine alone: neither the card's headline nor the scoring level the DFS boards re-anchor their worlds to.</div>` : ""}
       </div>
       <button class="nv-x" type="button" data-nv="close" aria-label="Close">✕</button>
     </div>
@@ -703,7 +713,7 @@ function _nvPlayers() {
   const defs = `<div class="nv-pdefs">
     <div><b>${isTyp ? "This game = the typical game" : `This game = another sim (${_nvEsc(h.k)})`}</b>: the one game on screen. ${isTyp ? "" : "A random simulated game, as likely as any other."}</div>
     <div><b>The typical game</b>: the one game nearest the TEAM medians (margin, total, each side's passing and rushing, turnovers, plays) among the favourite's wins. <b>It is not each player's median</b>: a player's line in it can sit anywhere in his own range, so his percentile in it is shown beside it.</div>
-    <div><b>Median team outcome</b>: each team's own middle figure over all ${n} games (the table below).</div>
+    <div><b>Median team outcome</b>: each team's own middle figure over all ${n} games (the table below). Every figure on this tab is this viewer's own ${n} games, a separate run from the expected score in the header (the board's), so the two means differ by a few tenths.</div>
     <div><b>Player median and mean</b>: each player's own middle game and average over all ${n} games, his DraftKings points scored game by game first. Medians do not add up: a team's players' medians need not sum to the team's.</div>
   </div>`;
   const src = `<div class="nv-small"><span class="nv-share">modelled</span> Not a calibrated real-world rate. The deep engine as the viewer plays it: ${n} games of this matchup on the board's own team profiles (not the DFS boards' re-levelled worlds), every play credited by the same draw the play-by-play names it with (Sleeper's week ${_nvEsc(pd.week)} shares, the carrier and catcher of each gain also by his own projected yards a carry or a catch), DraftKings classic points per game (yard bonuses included; 2-pt conversions go to no player, as on the DFS boards, so players read slightly low), then summarised.</div>
@@ -755,7 +765,7 @@ function _nvPlayers() {
   const chk = pd.check || {};
   const un = (chk.unassigned || []).map((m, side) => Object.keys(m || {}).length
     ? `${_nvEsc(teams[side])}: ${Object.entries(m).map(([k, v]) => `${_nvEsc(_NV_PSTAT[k] || (k === "ret" ? "return TDs" : k))} ${_nvEsc(v)}`).join(", ")}` : "").filter(Boolean);
-  const cons = `<div class="nv-small">Every game was checked: each team's passing, rushing (kneel-downs in), receiving, kicking, lost fumbles and return touchdowns add up to the engine's own box in ${Number(chk.exact || 0).toLocaleString()} of ${Number(chk.games || 0).toLocaleString()} games.${un.length ? ` Credited to no named player over all the games (a role with no name this week, or a lost fumble the engine counts on a play that ended in a safety): ${un.join("; ")}.` : ""}</div>`;
+  const cons = `<div class="nv-small">Every game was checked: each team's passing, rushing (kneel-downs in), receiving, kicking, lost fumbles and return touchdowns add up to the engine's own box in ${Number(chk.exact || 0).toLocaleString()} of ${Number(chk.games || 0).toLocaleString()} games.${un.length ? ` Credited to no named player over all the games (a role with no name this week, or a lost fumble the engine counts on a play it then scores as a safety -- an engine quirk, about 3 team-games in 10,000, whose D/ST is also credited the recovery; the engine is frozen for a registered read, so it is listed with the staged engine fixes, not changed here): ${un.join("; ")}.` : ""}</div>`;
   return `${defs}${src}${teamTbl}<div class="nv-pfilt">${ft}<span class="nv-small">Tap a column to sort, a player for his breakdown. Stat columns read median · mean.</span></div>${tables.join("")}${cons}`;
 }
 // The expanded row: every quantile, every threshold, every stat as median, mean and this game.
