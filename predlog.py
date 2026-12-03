@@ -813,7 +813,9 @@ NOTES = {"ufc": "rows before 2026-12-03 hold the ~0.1 model/market blend the pag
                 "ufc_model's is the registered headline test (ufc_reg: Kalshi's MID, one row per fight)",
          "ufc_model": "the fight model's own figure against the de-vigged asks at first sighting -- close to, but "
                       "not, the registered headline test (ufc_reg: Kalshi's MID at the first usable look, one row "
-                      "per fight, read once at 300)"}
+                      "per fight, read once at 300)",
+         "ufc_dist": "the fight simulator's P(goes the distance) against Kalshi's mid at first sighting: descriptive, "
+                     "not a registered test; nothing reads it to move a number (ufc_distance_log)"}
 
 
 def _harvest_ufc():

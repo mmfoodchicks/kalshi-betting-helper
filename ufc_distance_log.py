@@ -19,6 +19,11 @@ import errlog
 
 TABLE = "ufc_dist_log"
 SERIES = "KXUFCDISTANCE"
+# A quote is stored when its bid or ask MOVED, or an hour after the last one kept (a heartbeat that shows the
+# book was read and had not moved); rows older than KEEP_DAYS go. Every ten minutes unchanged would be ~1M rows a
+# year in the main store (Fable's review): the crypto recorder's lesson, a read that grows with a table.
+HEARTBEAT_S = 3600
+KEEP_DAYS = 60
 
 
 def _ensure():
@@ -28,6 +33,7 @@ def _ensure():
             ticker TEXT, event_key TEXT, fight TEXT, ts INTEGER, start_ts INTEGER,
             bid REAL, ask REAL, mid REAL, vol REAL, oi REAL, sim_dec REAL,
             PRIMARY KEY (ticker, ts))""")
+        c.execute(f"CREATE INDEX IF NOT EXISTS ix_{TABLE}_ts ON {TABLE}(ts)")
 
 
 def rows_for(board, markets, now=None):
@@ -62,8 +68,8 @@ def rows_for(board, markets, now=None):
 
 
 def tick(now=None):
-    """One pass: store every pre-fight distance quote, and each market's first sighting in the record. Returns how
-    many quotes were stored."""
+    """One pass: store each pre-fight distance quote that moved (or an hourly heartbeat), and each market's first
+    sighting in the record. Returns how many quotes were stored."""
     try:
         import kalshi
         import predlog
@@ -76,11 +82,20 @@ def tick(now=None):
         if not rows:
             return 0
         _ensure()
+        t0 = rows[0]["ts"]
         with store._lock, store._conn() as c:
+            qs = ",".join("?" * len(rows))
+            last = {x["ticker"]: x for x in c.execute(
+                f"SELECT ticker, bid, ask, MAX(ts) AS ts FROM {TABLE} WHERE ticker IN ({qs}) GROUP BY ticker",
+                [r["ticker"] for r in rows]).fetchall()}
+            keep = [r for r in rows if r["ticker"] not in last
+                    or (last[r["ticker"]]["bid"], last[r["ticker"]]["ask"]) != (r["bid"], r["ask"])
+                    or r["ts"] - last[r["ticker"]]["ts"] >= HEARTBEAT_S]
             c.executemany(f"INSERT OR IGNORE INTO {TABLE} (ticker, event_key, fight, ts, start_ts, bid, ask, mid, "
                           "vol, oi, sim_dec) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                           [(r["ticker"], r["event_key"], r["fight"], r["ts"], r["start_ts"], r["bid"], r["ask"],
-                            r["mid"], r["vol"], r["oi"], r["sim_dec"]) for r in rows])
+                            r["mid"], r["vol"], r["oi"], r["sim_dec"]) for r in keep])
+            c.execute(f"DELETE FROM {TABLE} WHERE ts < ?", (int(t0 - KEEP_DAYS * 86400),))
         # the record: the simulator's P(decision), Kalshi's mid beside it only off a usable book; pre-fight by the
         # ticker's own day as every UFC row (predlog._event_ts), first write wins
         rec = []
@@ -93,7 +108,7 @@ def tick(now=None):
             rec.append((r["ticker"], r["sim_dec"] / 100.0, kalshi._parse_time(r["close_time"]), mkt, ev))
         if rec:
             predlog.log_many("ufc_dist", rec)
-        return len(rows)
+        return len(keep)
     except Exception as e:
         errlog.note("UFCDIST-tick", e)
         return 0

@@ -187,6 +187,9 @@ def run(ck):
                        "_ufc_raw": {"bout": i, "dk": [float(k) for k in range(1000)], "won": w_,
                                     "target": 72.0 if side == "a" else 28.0}})
     W0, W1 = simulate._cmp_worlds(rp, 1234)
+    rp_f = [dict(p, lookback_factor=1.1) if p["name"] == "F0a" else p for p in rp]
+    W0f, _W1f = simulate._cmp_worlds(rp_f, 1234)
+    scaled = all(abs(x - 1.1 * y) < 1e-9 for x, y in zip(W0f["F0a"], W0["F0a"])) and W0f["F0b"] == W0["F0b"]
     disjoint = all(not (set(W0[f"F{i}a"]) & set(W1[f"F{i}a"])) for i in range(6))
     paired = all(W0[f"F{i}a"] == W0[f"F{i}b"] for i in range(6))
     share = [sum(1 for k in W0[f"F{i}a"] if rp[2 * i]["_ufc_raw"]["won"][int(k)]) / len(W0[f"F{i}a"]) for i in range(6)]
@@ -200,7 +203,7 @@ def run(ck):
     ck("UD4d (the outside review's check) the half that chooses and the half that scores never share a simulated "
        "fight: each bout's fights are split BEFORE resampling to the market (both fighters on the same draws, each "
        "half at the market's 72%) -- where splitting the board's resampled array afterwards shares hundreds",
-       disjoint and paired and all(abs(x - 0.72) < 0.005 for x in share) and min(blend) > 100,
+       disjoint and paired and all(abs(x - 0.72) < 0.005 for x in share) and min(blend) > 100 and scaled,
        str((disjoint, paired, share, blend)))
     ck("UD4c with no simulated fights there is nothing to compare (None, never a guess)",
        simulate.ufc_compare([dict(p, arr=None) for p in pool]) is None)
@@ -327,6 +330,14 @@ def run(ck):
     ck("UD6d a DraftKings slate that has already started is never frozen as 'before lock' (ledgered UFCCMP-locked), "
        "whatever ESPN's first bell says",
        p6 is None and not store and not logged and "UFCCMP-locked" in notes, str(notes))
+    store.clear()
+    logged.clear()
+    late_espn = dict(board_in, bouts=[{"start_ts": now + 90 * 60}])  # ESPN's bell 90 min out: outside its own window
+    dk_start["ts"] = now + 30 * 60                                   # ...but DraftKings locks in 30
+    p7 = run_capture(late_espn)
+    ck("UD6e a DraftKings slate that locks well before ESPN's first bell is still captured: inside 150 minutes of "
+       "ESPN's bell the slate is read and the window runs off the EARLIER lock",
+       p7 and "ufc_dfs_cmp_4242" in store and len(logged) == 4, str((bool(p7), len(logged))))
     rec = inspect.getsource(__import__("mlb_recorder")._loop)
     import app
     ck("UD6b the recorder runs it every pass, the capture is kept a week, the route reads it, and nothing builds a "
@@ -432,19 +443,32 @@ def run(ck):
                       (__import__("ufc_combo"), "_series", lambda name: mkts if name == "KXUFCDISTANCE" else []),
                       (_pl, "log_many", lambda model, rows: logged8.append((model, list(rows))) or len(rows))):
             n8 = UDL.tick(now=now)
-            n8b = UDL.tick(now=now + 600)
+            n8b = UDL.tick(now=now + 600)                         # unchanged ten minutes on: not stored again
+            n8c = UDL.tick(now=now + 600 + UDL.HEARTBEAT_S)      # an hour on: the heartbeat
+            mkts[0]["yes_bid_dollars"] = "0.56"
+            n8d = UDL.tick(now=now + 1200 + UDL.HEARTBEAT_S)     # the bid moved: stored
+            mkts[0]["yes_bid_dollars"] = "0.55"
+            import store as _st8
+            with _st8._conn() as c8:
+                c8.execute(f"INSERT INTO {UDL.TABLE} (ticker, ts) VALUES ('OLD', ?)", (int(now - 70 * 86400),))
+            UDL.tick(now=now + 1800 + UDL.HEARTBEAT_S)
+            with _st8._conn() as c8:
+                n_old = c8.execute(f"SELECT COUNT(*) FROM {UDL.TABLE} WHERE ticker='OLD'").fetchone()[0]
+                n_all = c8.execute(f"SELECT COUNT(*) FROM {UDL.TABLE}").fetchone()[0]
         rec8 = UDL.recent(days=30)
     finally:
         _store.DB_PATH = keep8
     ck("UD8 each pass keeps, for every bout provably ahead, Kalshi's goes-the-distance bid / ask / mid and depth beside "
-       "the simulator's P(decision), timestamped (a bout under way or with no known start never); its first sighting "
-       "goes to the record as bucket ufc_dist with Kalshi's mid beside it; the read is SQL, thinned per half hour",
-       n8 == 1 and n8b == 1 and [r["fight"] for r in rec8] == ["A One vs B Two"] * len(rec8) and 1 <= len(rec8) <= 2
+       "the simulator's P(decision), timestamped (a bout under way or with no known start never) -- stored when the "
+       "book moved or an hour on, pruned past 60 days, so the table cannot grow every ten minutes forever; its first "
+       "sighting goes to the record as bucket ufc_dist with Kalshi's mid beside it; the read is SQL, thinned",
+       n8 == 1 and n8b == 0 and n8c == 1 and n8d == 1 and n_old == 0 and n_all == 4
+       and [r["fight"] for r in rec8] == ["A One vs B Two"] * len(rec8) and 1 <= len(rec8) <= 4
        and rec8[0]["bid"] == 55 and rec8[0]["ask"] == 58 and rec8[0]["sim_dec"] == 61.5
        and logged8 and logged8[0][0] == "ufc_dist" and logged8[0][1][0][1] == 0.615
        and abs(logged8[0][1][0][3] - 0.565) < 1e-9
        and "ufc_distance_log.tick()" in inspect.getsource(__import__("mlb_recorder")._loop),
-       str((n8, n8b, rec8[:1], logged8[:1])))
+       str((n8, n8b, n8c, n8d, n_old, n_all, rec8[:1], logged8[:1])))
     ck("UD7d a board that keeps coming back degraded is rebuilt on a doubling clock (10, 20, 40, 80 minutes ... never "
        "past the clean board's six hours), not a full card simulation every ten minutes",
        ttls == [600, 1200, 2400, 4800, 6 * 3600] and "_degraded_ttl()" in inspect.getsource(ufc_sim.board), str(ttls))

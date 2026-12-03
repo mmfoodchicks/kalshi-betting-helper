@@ -26,6 +26,10 @@ NAME = "ufc_dfs_cmp"
 # from 45 to 10 minutes before the first bell: the recorder ticks every ten minutes, so two or three looks land
 # inside it and a refused DraftKings read (relayed by the PC within five) is retried
 CAPTURE_WINDOW_S = (45 * 60, 10 * 60)
+# DraftKings' slate may lock before ESPN's first bell (a prelim slate, a schedule ESPN has late): from this long
+# before ESPN's bell the slate is read, and the window runs off the EARLIER of the two (Fable's review: with the
+# window on ESPN's bell alone, a lock 35+ minutes earlier was refused on every look and the card had no capture)
+LOOKAHEAD_S = 150 * 60
 
 
 def in_window(first_start, now=None):
@@ -56,11 +60,12 @@ def capture(now=None):
     now = time.time() if now is None else now
     board = ufc_combo._board()
     fs = ufc_sim.first_start(board) if board else None
-    if not in_window(fs, now):
+    if not fs or not (fs - LOOKAHEAD_S <= now <= fs - CAPTURE_WINDOW_S[1]):
         return None
     got = dk.slate_for("ufc")
     if not got or not got.get("csv"):
-        errlog.note("UFCCMP-slate", msg="no DraftKings MMA slate inside the capture window")
+        if in_window(fs, now):
+            errlog.note("UFCCMP-slate", msg="no DraftKings MMA slate inside the capture window")
         return None
     # DraftKings' own lock, beside ESPN's first bell: slate_for falls back to a slate already under way when none is
     # upcoming, and a frozen version must never be read off a slate that has locked (Fable's review)
@@ -68,6 +73,8 @@ def capture(now=None):
     if dk_ts and now > dk_ts - CAPTURE_WINDOW_S[1]:
         errlog.note("UFCCMP-locked", msg=f"DraftKings slate {got.get('draft_group_id')} starts {got.get('starts')}: "
                                          "too late to freeze before its lock")
+        return None
+    if not in_window(min(fs, dk_ts) if dk_ts else fs, now):
         return None
     dg = got.get("draft_group_id")
     name = f"{NAME}_{dg}"

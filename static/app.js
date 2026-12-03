@@ -8445,6 +8445,8 @@ async function loadDfsLookback() {
     const pend = d.pending || {};
     const pk = Object.keys(pend);
     if (pk.length) html += `<div style="margin-top:4px">Waiting on results: ${pk.map((sp) => `${sp.toUpperCase()} ${pend[sp].lineups} lineup${pend[sp].lineups === 1 ? "" : "s"} over ${pend[sp].events} event${pend[sp].events === 1 ? "" : "s"}`).join(" · ")}</div>`;
+    const sn = d.scoring_notes || {};
+    if (Object.keys(sn).length) html += `<div style="margin-top:4px;color:var(--muted)">Projected under an older scoring table: ${Object.keys(sn).map((sp) => `<b>${sp.toUpperCase()}</b> (${escapeHtml(sn[sp])})`).join("; ")}.</div>`;
     const ng = d.not_graded || {};
     html += `<div style="margin-top:4px;color:var(--muted)">Logged but not graded yet: ${Object.keys(ng).map((sp) => `<b>${sp.toUpperCase()}</b> (${escapeHtml(ng[sp])})`).join("; ")}.</div>`;
     // Football hindsight (dfs_hindsight): the best lineup on the real

@@ -1073,7 +1073,9 @@ def _cmp_worlds(players, seed):
                            + [lo[rng.randrange(len(lo))] for _ in range(len(idx) - k)])
                     rng.shuffle(idx)
                 for p in ps:
-                    out[half][p["name"]] = [float(p["_ufc_raw"]["dk"][i]) for i in idx]
+                    # on the same scale as `proj` and `arr`: dfslog.adjust scales those by the look-back's factor
+                    fac = float(p.get("lookback_factor") or 1.0)
+                    out[half][p["name"]] = [float(p["_ufc_raw"]["dk"][i]) * fac for i in idx]
         m = len(range(0, n, 2)), len(range(1, n, 2))
     else:
         lens = [len(p["arr"]) for p in players if p.get("arr")]

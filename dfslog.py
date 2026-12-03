@@ -52,6 +52,9 @@ GRADED_SPORTS = ("f1", "nascar", "mlb", "nfl", "ufc")
 # current version. UFC 2: DraftKings' total-strike term, reversals at the real
 # rate (2026-12-03). A sport absent here is version 1 and never filtered.
 SCORING = {"ufc": 2}
+SCORING_NOTES = {"ufc": "lineups logged before 2026-12-03 were projected without DraftKings' total-strike term and "
+                        "with invented reversals: graded at the real table they read high against their projections, "
+                        "and they are left out of the correction"}
 # UFC is graded since 2026-12-03 (actuals_ufc: ESPN's per-bout box -- SSL, TSL,
 # TDL, KD, TIC, RV on all 1,686 bouts of 2024-26 read in research/reports/
 # ufc_deep_dive.md -- scored by dk_scoring.ufc_points).
@@ -1212,7 +1215,7 @@ def report():
             "weights": {"backtest": _BACKTEST_W, "half_life_events": _HALF_LIFE_EVENTS},
             "best_objective": {sp: r["objective"] for sp, r in best.items()},
             "pending": {sp: {"lineups": v["lineups"], "events": len(v["events"])} for sp, v in pending.items()},
-            "not_graded": NOT_GRADED, "corrections": corr,
+            "not_graded": NOT_GRADED, "corrections": corr, "scoring_notes": SCORING_NOTES,
             "gate": {"min_events": _MIN_EVENTS, "loo_share": _GATE_SHARE, "shrink_events": _SHRINK_K},
             "sample_used": {sp: int(sorted(v)[len(v) // 2]) for sp, v in used.items()},
             "sample_noise": sample_noise(), "sample_reco": sample_reco_table(),
