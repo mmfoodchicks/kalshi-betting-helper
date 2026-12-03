@@ -1434,6 +1434,19 @@ data-only `sim-history` branch (which never deploys):
   for the five 15-minute markets; `CRYPTO-429` once per ten minutes. Replay (`research/crypto_kalshi_rate.py`):
   recorder 108 -> 34 reads an hour, a fully throttled look 15 -> 3 requests, an open tab 16.2 -> 6.7 reads a minute.
   `KAL-candles` is `kalshi.price_move`, not crypto.
+- **UFC, the deep dive** (2026-12-03, `research/reports/ufc_deep_dive.md`, scripts `research/ufc_dd_*.py`, a Fable
+  agent's audit reproduced byte for byte offline by the orchestrator). The winner model LOSES to the book: 1,107 bouts
+  2024-26 against ESPN's de-vigged close, +0.0896 nats a bout (SE 0.0110, by card), held-out blend weight 0.00 on 2025
+  and 2026; against Kalshi's pre-fight mid +0.0548 (SE 0.0370, 98 fights). The DFS projection correlates 0.253 with
+  the real points against 0.449 for the book's win chance alone. Fixed (guards `tests/guards_auto_ufc_fixes.py`, UF):
+  no in-fight price reaches a slip, a recipe or an edge -- each bout carries its start (ESPN's per-competition date),
+  a started bout offers no leg and no edge, recipes freeze at the first bell, and `ufc_combo.mark_live` stamps a
+  started OR start-unknown leg `live` so sliplog refuses it; a recipe leg needs a believable book
+  (`prop_value.book_is_believable`) and a custom slip with one that is not is shown, never filed; Kalshi is joined per
+  EVENT (`ufc_prices.match_bout`: a last name only inside one event, ambiguous = unpriced; the last-name key over every
+  open card had Gabriel Santos one typo from Mairon Santos's price); failed ESPN reads are ledgered (`UFCD-*`) and held
+  60 s, never 14 days. Open, the owner's calls: the headline (Kalshi's price at model weight 0, a registered way
+  back), DraftKings' MMA strike scoring (we pay +0.2 per significant strike only; DK may also pay total strikes).
 - **The site's layout** (2026-12-03; the owner: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs
   should be in both NFL and NBA ... reopen the MLB tab BUT ONLY for data"). One page per sport, grouped Sports /
   Markets / Tools (a sidebar on a desktop, a swipeable bar on a phone), each with the same views in one order (Games,

@@ -5409,6 +5409,12 @@ def api_ufc_parlay():
                 if ufc_combo.mark_live(item):
                     item["not_logged"] = "a bout on this slip has already started"
                     return
+                # the custom maker may still build on a book that is not a price yet (the owner can see it), but
+                # a slip at those asks (94-97c on a bid-3 / ask-96 ladder, deep dive C.2) is not a record of
+                # anything the market offered, so it is not filed
+                if any(not leg.get("believable") for grp in item.get("groups") or [] for leg in grp.get("legs") or []):
+                    item["not_logged"] = "a leg sits on a Kalshi book that is not a real price yet"
+                    return
                 sliplog.log_from_item(item, sport="ufc")
             except Exception as _e:
                 errlog.note("UFC-SLIP-log", _e)

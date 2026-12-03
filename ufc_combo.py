@@ -382,6 +382,7 @@ def build_parlay(n_legs=3, target_pct=55, cap_pct=None, target_payout=0,
             leg["ticker"] = c.get("ticker")
             leg["close_time"] = c.get("close_time")
             leg["start_ts"] = c.get("start_ts")      # the bout's bell: mark_live and the grader read it
+            leg["believable"] = bool(c.get("believable"))   # a custom slip on an empty book shows, is not filed
     for k, v in meta.items():
         if k != "objective" and v is not None:
             item[k] = v
@@ -427,7 +428,11 @@ def mark_live(item, now=None):
     for grp in (item or {}).get("groups") or []:
         for leg in grp.get("legs") or []:
             st = leg.get("start_ts")
-            if st and now >= st:
+            # A leg whose start the board does not carry cannot be PROVEN pre-fight: a board built before
+            # starts were read (2026-12-03, up to one 6 h TTL after the deploy) would otherwise file slips
+            # through the night. ESPN's card always carries at least the event's date (ufc_data.card falls back
+            # to it), so a board built since never reaches this.
+            if not st or now >= st:
                 leg["live"] = True
                 n += 1
     return n

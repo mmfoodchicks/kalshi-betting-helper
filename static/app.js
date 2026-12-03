@@ -5214,7 +5214,9 @@ function _renderUfcComboResult(d, out) {
       : `<div class="empty">No combo fits those targets on this card.${ufcComboCap ? " The band may be too narrow - widen it, or drop the ceiling." : " Try a lower per-leg %, or ALL FIGHTS."}</div>`;
     return;
   }
-  out.innerHTML = renderMixed(d.parlay);
+  // the route files a slip only when it is provably pre-fight on real books; when it does not, say why
+  out.innerHTML = renderMixed(d.parlay) + (d.parlay.not_logged
+    ? `<div class="small" style="color:var(--muted);margin-top:6px">Shown, not filed in the slip record: ${escapeHtml(d.parlay.not_logged)}.</div>` : "");
 }
 
 // ---- UFC presets: the locked recipes, and the wall --------------------------

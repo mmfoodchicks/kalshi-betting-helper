@@ -262,8 +262,8 @@ def started(bt, now=None):
     """Has this bout's card segment begun? The board is cached six hours, so
     this is asked at READ time, never baked in. A bout whose start the board
     does not carry (a board built before 2026-12-03, at most one TTL old) reads
-    False here -- its legs are offered as before -- and card_unknown() is what
-    stops such a card from filing a slip."""
+    False here -- its legs are offered as before -- and ufc_combo.mark_live is what
+    stops such a card from filing a slip (a leg with no start is never filed)."""
     import time as _t
     ts = (bt or {}).get("start_ts")
     return bool(ts) and (now if now is not None else _t.time()) >= ts

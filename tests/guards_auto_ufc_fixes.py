@@ -153,6 +153,24 @@ def run(ck):
        and len(logged) == 1, str((pre_bouts, k_control, n_control, n_live, k_live)))
     ck("UF1h every leg carries its bout's start, so the gate can read it",
        pre and all(l.get("start_ts") for g in pre["groups"] for l in g["legs"]))
+    # a slip off a board that carries no start (built before starts were read, up to one TTL after the deploy) cannot
+    # be proven pre-fight: mark_live stamps every such leg, so it is never filed
+    unknown = {"groups": [{"matchup": "A vs B", "legs": [{"ticker": "KXUFCFIGHT-26DEC05AB-A", "start_ts": None}]}]}
+    n_unknown = ufc_combo.mark_live(unknown, now=now)
+    import inspect as _insp
+    import app as _A
+    route = _insp.getsource(_A.api_ufc_parlay) if hasattr(_A, "api_ufc_parlay") else ""
+    src_c = _insp.getsource(ufc_combo.build_parlay)
+    ck("UF2h a CUSTOM slip holding a leg on an unbelievable book is shown but never filed (each leg carries its "
+       "book's verdict; the route refuses it before sliplog), as the recipes refuse it before they build",
+       'leg["believable"] = bool(c.get("believable"))' in src_c
+       and 'item["not_logged"] = "a leg sits on a Kalshi book that is not a real price yet"' in route
+       and route.index("not a real price yet") < route.index('sliplog.log_from_item(item, sport="ufc")')
+       and "Shown, not filed in the slip record: ${escapeHtml(d.parlay.not_logged)}" in open(
+           os.path.join(_ROOT, "static", "app.js"), encoding="utf-8").read())
+    ck("UF1n a leg whose start the board does not carry is never filed: mark_live stamps it `live` (a board built "
+       "before the deploy would otherwise file slips through the night)",
+       n_unknown == 1 and unknown["groups"][0]["legs"][0].get("live") is True, str(unknown))
 
     # the recipes freeze at the first bell: no rebuild, nothing filed, force included
     built, puts, filed = [], [], []
