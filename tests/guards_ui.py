@@ -101,7 +101,7 @@ def run(ck):
        "100-400x too rarely, so they read about zero), and the classic portfolio's coverage says it is in-sample and that "
        "its optimism is unmeasured -- the showdown one already carried its measured basis",
        '<td>${classic ? `<span style="color:var(--muted)" title="not estimable on a classic board' in tb
-       and 'most popular build${classic ? "" : ` (~${chalk.expected_copies} copies)`}' in tb
+       and 'most popular build${classic ? "" : ` (~${chalk.expected_copies} copies${exp ? ", experimental: the field model\'s estimate" : ""})`}' in tb
        and 'any top 1% (in-sample)</a>`).join("");\n    // The classic cover' in tb
        and "has not been measured" in tb)
 

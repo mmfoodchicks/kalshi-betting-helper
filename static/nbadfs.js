@@ -566,7 +566,13 @@ function _ndLineups() {
   const s = _ND.slate;
   const byId = {};
   for (const p of s.players || []) { byId[p.id] = { p, cpt: false }; if (p.cpt_id) byId[p.cpt_id] = { p, cpt: true }; }
-  let h = `<h3 class="nd-h3">Lineups</h3><p class="small nd-muted">${r.labels ? _ndEsc(r.labels.objective) + ". " : ""}${r.sequential ? _ndEsc(r.labels.portfolio) + ". " : ""}Ownership is not modelled yet; nothing here is an estimate of a contest finish.</p>`;
+  // A sum of each player's own quantile is not the lineup's quantile: teammates' big nights rarely coincide (the
+  // simulator's shot competition sums to zero), so a "ceiling" sum overstates the lineup's p90 and ignores which
+  // players move together (an outside review, 2026-12-03). Ranking by the lineup's own simulated p90 is a new
+  // objective and waits for a registered test on real NBA slates; until then the note says what the sum is.
+  const qNote = r.objective && r.objective !== "mean" && r.objective !== "value"
+    ? `A sum of each player's own ${_ndEsc(r.objective)} figure is not the lineup's own: compare the "Simulated" line under each lineup, which is. ` : "";
+  let h = `<h3 class="nd-h3">Lineups</h3><p class="small nd-muted">${r.labels ? _ndEsc(r.labels.objective) + ". " : ""}${qNote}${r.sequential ? _ndEsc(r.labels.portfolio) + ". " : ""}Ownership is not modelled yet; nothing here is an estimate of a contest finish.</p>`;
   h += `<div class="nd-ctl"><button type="button" class="primary" data-nd="export">Export ${_ND.lineups.length} for DraftKings upload</button><span class="small nd-muted">Every lineup is re-checked against the salary file before the file is written.</span></div>`;
   if (r.concentration && r.concentration.entries >= 3) {
     const c = r.concentration;

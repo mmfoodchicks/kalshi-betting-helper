@@ -2575,6 +2575,15 @@ def api_dfs_tourney():
     out["last_attempt"] = last_attempt
     out["picked"] = picked
     out["picked_built_ts"] = picked_ts
+    if out.get("kind") == "showdown" and isinstance(out.get("rules"), list):
+        # the rules as they bound on this slate, the captain floor included (the stamp never named it); `rules` stays
+        # the board's own stamp
+        try:
+            import nfl_dfs
+            out["rules_display"] = list(out["rules"]) + nfl_dfs.sd_captain_floor_note(out.get("players"),
+                                                                                      out.get("pick"))
+        except Exception as e:
+            errlog.note("APP-sd-floor", e, path=str(dg))
     import nfl_projection
     out = nfl_projection.attach(out, nfl_projection.safe(nfl_projection.tourney, out))
     return jsonify(out)

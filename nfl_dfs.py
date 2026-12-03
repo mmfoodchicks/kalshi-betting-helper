@@ -1319,6 +1319,26 @@ _SD_MAX_TE_PER_TEAM = 1
 _SD_PUNT_ROLES = {"RB1", "RB2", "WR1", "WR2", "WR3", "TE1"}
 
 
+def sd_captain_floor_note(players, pick=None):
+    """The tournament board's captain floor in words, when it bound on this slate -- [] when it did not. The board's
+    `cpt_ok` (dfs_tourney.build_nfl_showdown) requires a captain of at least _SD_MIN_CPT_SALARY once three or more
+    eligible captains (QB/RB/WR/TE, not field-only) cost that much as captain; the stamped `rules` list
+    (_SD_RULES) never said so. An outside review of LV @ CLE (2026-12-03): the winner (Michael Mayer, $7,200 as
+    captain) and 15 more of the 37 lineups ranked 470th or better failed ONLY this rule. Shown at serve time from
+    the board's own players, so no stored board, capture or registration changes (sd_capture replays boards byte
+    for byte)."""
+    rich = sum(1 for p in players or () if isinstance(p, dict) and p.get("pos") in _SD_GPP_CPT_POS
+               and not (p.get("field_only") or p.get("_field_only"))
+               and (p.get("cpt_salary") or 0) >= _SD_MIN_CPT_SALARY)
+    if rich < 3:
+        return []
+    note = (f"our captain costs ${_SD_MIN_CPT_SALARY:,}+ as captain ({rich} such captains on this slate; the field "
+            f"plays cheaper captains, and you can force one with the player picker)")
+    if isinstance(pick, dict) and pick.get("captain"):
+        note += f" -- waived for your captain, {pick['captain']}"
+    return [note]
+
+
 def _sd_allowed(p, cap_p, picked):
     """May `p` fill a FLEX beside captain `cap_p` and the FLEX `picked` so far?"""
     pos = p.get("pos")

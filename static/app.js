@@ -8886,7 +8886,7 @@ function renderDfsTourney(d) {
   }
   const contestBtns = classic ? `<div class="small" style="margin-top:4px">${(d.contests || []).map((x) => `<a href="#" onclick="dfsTourneyContest('${x.id}');return false" style="margin-right:10px;${String(x.id) === _dfsTourneyCid ? "font-weight:bold;text-decoration:underline" : ""}">${money(x.entry_fee)} · ${escapeHtml((x.name || "").replace(/^NFL /, ""))} · ${nf(x.max_entries)} entries</a>`).join("")}</div>` : "";
   const chalk = rr.chalk;
-  const chalkHtml = chalk ? `<div class="small" style="margin-top:4px">📊 the field's most popular build${classic ? "" : ` (~${chalk.expected_copies} copies)`}: ${lineupCell(chalk)} · top 1% ${pct(chalk.top1_pct)} · ${exp ? "experimental win" : "win"} ${pct(chalk.win_pct, 3)} · ${exp ? "experimental EV" : "EV after the split"} ${money(evOf(chalk))}${!classic && typeof dfsDupFlag === "function" ? dfsDupFlag(calK, chalk.expected_copies) : ""}</div>` : "";
+  const chalkHtml = chalk ? `<div class="small" style="margin-top:4px">📊 the field's most popular build${classic ? "" : ` (~${chalk.expected_copies} copies${exp ? ", experimental: the field model's estimate" : ""})`}: ${lineupCell(chalk)} · top 1% ${pct(chalk.top1_pct)} · ${exp ? "experimental win" : "win"} ${pct(chalk.win_pct, 3)} · ${exp ? "experimental EV" : "EV after the split"} ${money(evOf(chalk))}${!classic && typeof dfsDupFlag === "function" ? dfsDupFlag(calK, chalk.expected_copies) : ""}</div>` : "";
   const players = d.players || [];
   const shown = _dfsTourneyAll ? players : players.slice(0, 14);
   const playersHtml = classic
@@ -8939,7 +8939,7 @@ function renderDfsTourney(d) {
       : `<div class="small">${lineupCell(p)} · $${nf(p.salary)} · ${p.legal ? "legal" : "<b>not legal</b>"}${p.legal && !p.legal_under_cap4 ? " (fails a cap of four)" : ""} · top 1% <b>${pct(p.top1_pct, 1)}</b> #${(p.rank || {}).top1 || "-"} · top 0.1% <b>${pct(p.top01_pct, 2)}</b> #${(p.rank || {}).top01 || "-"} of ${nf((p.rank || {}).of)} · p10/p50/p90/p99 ${p.p10}/${p.median}/${p.p90}/${p.p99}${exp ? ` · experimental win ${pct(p.win_pct, 3)} outright (${pct(winAnyOf(p), 3)} incl. a share) · experimental EV ${money(evOf(p))} (${money(evNoTieOf(p))} ignoring ties)` : ` · win ${pct(p.win_pct, 3)} · EV ${money(evOf(p))}`}</div>`).join("")}` : ""}
     <div style="margin-top:8px"><b>Players</b> <span class="small" style="color:var(--muted)">- what the field does with them vs where the winning lineups actually had them</span></div>
     ${playersHtml}${moreHtml}${eligHtml}
-    <div class="small" style="color:var(--muted);margin-top:6px">⏱ sims ${Math.round(tm.sims_s || 0)}s${classic ? ` · best lineups ${Math.round(tm.optimal_s || 0)}s · field ${Math.round(tm.field_s || 0)}s` : ` · enumerate ${Math.round(tm.enumerate_s || 0)}s`} · score ${Math.round(tm.score_s || 0)}s · portfolio ${Math.round(tm.portfolio_s || 0)}s${d.rules ? ` · 📐 ${d.rules.map(escapeHtml).join(" · ")}` : ""}</div>
+    <div class="small" style="color:var(--muted);margin-top:6px">⏱ sims ${Math.round(tm.sims_s || 0)}s${classic ? ` · best lineups ${Math.round(tm.optimal_s || 0)}s · field ${Math.round(tm.field_s || 0)}s` : ` · enumerate ${Math.round(tm.enumerate_s || 0)}s`} · score ${Math.round(tm.score_s || 0)}s · portfolio ${Math.round(tm.portfolio_s || 0)}s${(d.rules_display || d.rules) ? ` · 📐 ${(d.rules_display || d.rules).map(escapeHtml).join(" · ")}` : ""}</div>
   </div>`;
   // the lineup evaluator under the board (static/dfseval.js)
   if (typeof dfsEvalRender === "function") dfsEvalRender(d);

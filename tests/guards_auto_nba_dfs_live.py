@@ -484,6 +484,15 @@ def _card_checks(ck, L):
        and "${_ndEsc(c.name)}" in js and "Nothing is rebuilt, entered or changed until you tap it" in js)
 
 
+def _quantile_note_checks(ck, L):
+    js = _read(_ROOT, "static", "nbadfs.js")
+    ck("NL11 a quantile objective (median / floor / ceiling) says on the lineups card that a sum of each player's own "
+       "figure is not the lineup's own, and points to each lineup's simulated line (an outside review: the ceiling sum "
+       "rewards teammates' big nights that rarely coincide); mean and value carry no such note",
+       'r.objective !== "mean" && r.objective !== "value"' in js and "is not the lineup's own" in js
+       and "${qNote}" in js and "Simulated (" in js)
+
+
 # ---- NL8: the owner's 2026-12-01 example ---------------------------------------------------------------------------
 def _regression_checks(ck, L):
     import datetime
@@ -714,6 +723,7 @@ def run(ck):
     _guarded(ck, "the 2026-12-01 example", _regression_checks, ck, L)
     _guarded(ck, "an OUT is never overridden", _out_never_checks, ck, L)
     _guarded(ck, "a recalculation owed is asked again", _pending_checks, ck, L)
+    _guarded(ck, "the quantile objectives' note", _quantile_note_checks, ck, L)
 
 
 if __name__ == "__main__":
