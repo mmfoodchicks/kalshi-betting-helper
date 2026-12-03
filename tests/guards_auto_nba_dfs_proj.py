@@ -57,6 +57,17 @@ def _pool(G, outs=(), extra=None):
     return pool
 
 
+# the registered engine's functions as committed with PREREG / PREREG2 (research/reports/nba_dfs_proj.md): the owner's
+# minutes limits are a fork beside them (DF14), never an edit -- sha256[:16] of each function's source
+FROZEN_SRC = {"simulate": "2cc54c7cc05f905c",
+              "_team_minutes": "7ee000d5a5ede915",
+              "water_fill": "15ad070e849926b4",
+              "headroom_fill": "d05c39a1d76d3f91",
+              "node_draw": "958e8340a970aa36",
+              "script_loading": "d7794ab0c6b27a93",
+              "_volume_rates": "0b5b0a608681c377"}
+
+
 def run(ck):
     import boardshare
     import matchups
@@ -119,6 +130,74 @@ def run(ck):
        "period), at least five men on the floor even when the play draws leave fewer -- on 13-man, 5-man and "
        "mostly-DNP rosters", worst < 1e-9 and n_ot > 0 and not over and not few, str([worst, n_ot, over, few]))
 
+    # ---- DF14 the owner's minutes limits: the fork of the minutes pass ----------------------------------------------
+    import hashlib
+    import inspect
+
+    def _sha(fn):
+        return hashlib.sha256(inspect.getsource(fn).encode()).hexdigest()[:16]
+    frozen = {f.__name__: _sha(f) for f in (X.simulate, X._team_minutes, X.water_fill, X.headroom_fill, X.node_draw,
+                                            X.script_loading, X._volume_rates)}
+    tail = "    # each team's expected volume per stat"
+    s_sim, s_cap = inspect.getsource(X.simulate), inspect.getsource(X.simulate_capped)
+    same_tail = s_sim[s_sim.index(tail):] == s_cap[s_cap.index(tail):]
+    Xhr = dict(Xot, fill={"mode": "headroom", "H": 28.0, "gamma": 1.0})
+    parity = True
+    for nn, pp in ((13, 0.9), (5, 1.0), (9, 0.2)):
+        for XX in (Xot, Xhr):
+            pa = [team(nn, 0, pp), team(nn, 1, pp)]
+            pb = [team(nn, 0, pp), team(nn, 1, pp)]
+            parity = parity and (X.simulate({"parts": pa}, XX, 200, random.Random(40 + nn))
+                                 == X.simulate_capped({"parts": pb}, XX, 200, random.Random(40 + nn), {}))
+
+    def _mean(r, key):
+        return sum(r[key]["min"]) / 400.0
+    cap_res = {}
+    for label, XX in (("prop", Xot), ("headroom", Xhr)):
+        for nn, pp in ((13, 0.9), (9, 0.2)):
+            base = X.simulate({"parts": [team(nn, 0, pp), team(nn, 1, pp)]}, XX, 400, random.Random(77))
+            got = X.simulate_capped({"parts": [team(nn, 0, pp), team(nn, 1, pp)]}, XX, 400, random.Random(77),
+                                    {(0, 0): 20.0, (0, 2): 15.0})
+            worst_c, over_c, n_ot_c = 0.0, 0.0, 0
+            for w in range(400):
+                for sd in (0, 1):
+                    ms = [got[(sd, i)]["min"][w] for i in range(nn)]
+                    k = round((sum(ms) - 240.0) / 25.0)
+                    n_ot_c += k > 0
+                    worst_c = max(worst_c, abs(sum(ms) - 240.0 - 25.0 * k))
+                over_c = max(over_c, got[(0, 0)]["min"][w] - 20.0, got[(0, 2)]["min"][w] - 15.0)
+            lost = sum(_mean(base, (0, i)) - _mean(got, (0, i)) for i in (0, 2))
+            gained = sum(_mean(got, (0, i)) - _mean(base, (0, i)) for i in range(nn) if i not in (0, 2))
+            fp_down = all(sum(got[(0, i)]["fp"]) < sum(base[(0, i)]["fp"]) for i in (0, 2))
+            # (the mostly-DNP roster brings extra men in, which moves later draws: there the means are not paired)
+            cap_res[(label, nn)] = (worst_c < 1e-9, over_c <= 1e-9, n_ot_c > 0, lost > 5.0,
+                                    abs(lost - gained) < 1e-6 if nn == 13 else gained > 0.0,
+                                    fp_down, sum(1 for i in range(nn) if i not in (0, 2)
+                                                 and _mean(got, (0, i)) > _mean(base, (0, i)) + 1e-9) >= 4)
+    # a limit he never reaches changes nothing: the ninth man (about 20 minutes a game) limited to 47
+    base = X.simulate({"parts": [team(13, 0, 0.9), team(13, 1, 0.9)]}, Xp, 300, random.Random(5))
+    high = X.simulate_capped({"parts": [team(13, 0, 0.9), team(13, 1, 0.9)]}, Xp, 300, random.Random(5), {(0, 8): 47.0})
+    never = max(base[(0, 8)]["min"]) < 47.0
+    # five men and one limited, nobody left to play: the team is short, and only then
+    short = X.simulate_capped({"parts": [team(5, 0, 1.0), team(5, 1, 1.0)]}, Xp, 50, random.Random(3), {(0, 0): 20.0})
+    short_tot = {round(sum(short[(0, i)]["min"][w] for i in range(5)), 6) for w in range(50)}
+    wf = (X.water_fill_caps([30.0, 30.0, 30.0], 90.0, [48.0, 48.0, 10.0]) == [40.0, 40.0, 10.0]
+          and X.water_fill_caps([10.0, 20.0, 30.0], 240.0, [48.0] * 3) == X.water_fill([10.0, 20.0, 30.0], 240.0, 48.0)
+          and X.water_fill_caps([36.0, 30.0, 24.0, 18.0, 12.0, 6.0], 240.0, [48.0] * 6)
+          == X.water_fill([36.0, 30.0, 24.0, 18.0, 12.0, 6.0], 240.0, 48.0)
+          and X.water_fill_caps([0.0, 0.0, 0.0], 30.0, [48.0, 48.0, 5.0]) == [12.5, 12.5, 5.0])
+    ck("DF14 the owner's minutes limits are a FORK, the registered engine untouched: simulate, _team_minutes, "
+       "water_fill, headroom_fill and their helpers hash to the registered source; simulate_capped's stat pass is "
+       "simulate's text line for line; with no caps it is simulate draw for draw (three rosters, both fills, "
+       "overtime on); a limited man never passes his limit in any world (overtime included), his team still plays "
+       "240 (+25 a period), the minutes he loses are exactly what his teammates gain and his points fall; a limit "
+       "he never reaches changes nothing; five men with one limited and nobody left is the one short team (212, and "
+       "20 an overtime period)",
+       frozen == FROZEN_SRC
+       and same_tail and parity and all(all(v) for v in cap_res.values()) and never and base == high
+       and short_tot <= {212.0, 232.0, 252.0, 272.0, 292.0} and 212.0 in short_tot and wf,
+       str([frozen, same_tail, parity, cap_res, never, base == high, short_tot, wf]))
+
     saved = (NM._PARAMS, boardshare._DIR)
     tmp = tempfile.mkdtemp(prefix="nbadfs_guard_")
     try:
@@ -151,6 +230,45 @@ def run(ck):
            is None and r0["gate"]["decision"] == "blocked" and "out" in r0["flags"] and more,
            str([r0["minutes"], r0["gate"], [rows[f"dk{p}"]["minutes"]["mean"] for p in (1002, 1004)],
                 [rf[f"dk{p}"]["minutes"]["mean"] for p in (1002, 1004)]]))
+
+        # ---- DF15 build(minutes_caps=): the owner's limits through the fork, the rest of the night untouched ----------
+        ids = [p_["dk_id"] for p_ in pool]
+        j_cap, j_out = ids.index("dk1001"), ids.index("dk1000")
+        lim = 12.0
+        capd = X.build(pool, G.DATE, now=now, n_worlds=400, seed=7, simulate=True, state=state, entries=entries,
+                       minutes_caps={j_cap: lim, j_out: 20.0})
+        rc_ = {r["dk_id"]: r for r in capd["players"]}
+        none = X.build(pool, G.DATE, now=now, n_worlds=400, seed=7, simulate=True, state=state, entries=entries,
+                       minutes_caps={})
+        mates = [f"dk{q}" for q in (1002, 1004, 1005)]
+        his_game = next(set((g_["home"], g_["away"])) for g_ in games if "AAA" in (g_["home"], g_["away"]))
+        other = [i for i, p_ in enumerate(pool) if p_["team"] not in his_game]
+        web = X.build(pool, G.DATE, now=now, minutes_caps={j_cap: lim})
+        bad = X.build(pool, G.DATE, now=now, n_worlds=50, seed=7, simulate=True, state=state, entries=entries,
+                      minutes_caps={j_cap: 60.0})
+        mc = (capd["meta"].get("minutes_caps") or {})
+        ck("DF15 build(minutes_caps={row: limit}) plays the limited man's game through the fork: his minutes sit at or "
+           "under the limit (mean and p90) and his points fall, each teammate's minutes rise, the other game's rows and "
+           "worlds are the uncapped build's exactly (same seed, played by simulate); meta says which limits were "
+           "applied, that a man ruled OUT took none, and that the redistribution is not validated; his row carries "
+           "minutes_cap; no caps is the old build exactly; the read-only web path applies none and says so; a limit "
+           "over 48 is refused",
+           rows["dk1001"]["minutes"]["mean"] > lim + 3 and rc_["dk1001"]["minutes"]["mean"] <= lim + 1e-9
+           and rc_["dk1001"]["minutes"]["p90"] <= lim + 1e-9
+           and rc_["dk1001"]["fp"]["mean"] < rows["dk1001"]["fp"]["mean"]
+           and all(rc_[m]["minutes"]["mean"] > rows[m]["minutes"]["mean"] for m in mates)
+           and len(other) == 12 and all(capd["players"][i]["fp"] == out["players"][i]["fp"]
+                                        and capd["worlds"][i] == out["worlds"][i] for i in other)
+           and mc.get("applied") == {str(j_cap): lim} and str(j_out) in (mc.get("not_applied") or {})
+           and "not validated" in mc.get("note", "") and rc_["dk1001"]["minutes_cap"]["applied"] is True
+           and "minutes_cap" not in rc_["dk1002"]
+           and [r["fp"] for r in none["players"]] == [r["fp"] for r in out["players"]] and none["worlds"] == out["worlds"]
+           and "minutes_caps" not in none["meta"]
+           and (web["meta"].get("minutes_caps") or {}).get("applied") == {}
+           and "minutes_caps" in (bad["meta"].get("error") or ""),
+           str([len(other), web["meta"].get("minutes_caps"),
+                rows["dk1001"]["minutes"], rc_["dk1001"]["minutes"], mc, bad["meta"].get("error"),
+                [(rows[m]["minutes"]["mean"], rc_[m]["minutes"]["mean"]) for m in mates]])[:900])
 
         # ---- DF4 interface ---------------------------------------------------------------------------------------
         keys = ("dk_id", "name", "team", "opp", "positions", "salary", "status", "starter", "minutes", "stats",

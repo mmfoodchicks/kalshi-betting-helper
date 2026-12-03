@@ -533,7 +533,8 @@ function _ndDetail(p) {
 }
 
 // The owner's word on one player: OWNER-CONFIRMED, time-stamped, until his game's tip. A minutes limit is recorded
-// and shown NOT YET APPLIED while the projection model takes no minutes cap (the server's minutes_caps says which).
+// and shown NOT YET APPLIED until the projection served is a recalculation that applied that exact limit (the
+// server's minutes_caps says which; the redistribution to his teammates is the model's fill, not validated).
 function _ndOwnerWord(o) {
   const parts = [o.label || "OWNER-CONFIRMED"];
   if (o.status) parts.push(o.status.kind === "out" ? "out" : "starting");
@@ -546,7 +547,7 @@ function _ndOwnerControls(p) {
   const cap = caps.find((c) => c.id === p.id);
   const mv = _ND.ovMin[p.id] != null ? _ND.ovMin[p.id] : (o && o.minutes ? o.minutes.limit : "");
   return `<div class="nd-owner">
-    ${o ? `<div><span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(o))}</span> typed ${_ndMT((o.status || o.minutes || {}).ts)}, until the tip (${_ndMT(o.tip_ts)})${o.minutes ? (cap && cap.applied ? " · the minutes limit is applied" : " · the minutes limit is NOT YET APPLIED: the projection model takes no minutes cap") : ""}</div>` : ""}
+    ${o ? `<div><span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(o))}</span> typed ${_ndMT((o.status || o.minutes || {}).ts)}, until the tip (${_ndMT(o.tip_ts)})${o.minutes ? (cap && cap.applied ? " · your minutes limit applied; how the minutes are redistributed is not validated" : " · the minutes limit is NOT YET APPLIED: the projection shown was made without it; the injury watch's next recalculation applies it") : ""}</div>` : ""}
     <div class="nd-ctl">Your word: <button type="button" class="pk-btn${o && o.status && o.status.kind === "starting" ? " pk-on" : ""}" data-nd="ov" data-kind="starting" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed starting</button>
       <button type="button" class="pk-btn${o && o.status && o.status.kind === "out" ? " pk-on" : ""}" data-nd="ov" data-kind="out" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed out</button>
       <label class="small">minutes limit <input type="number" min="1" max="48" step="0.5" data-nd="ovmin" data-id="${_ndEsc(p.id)}" value="${_ndEsc(mv)}"/></label>
