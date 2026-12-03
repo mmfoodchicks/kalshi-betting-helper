@@ -11817,8 +11817,10 @@ try:
                        "VALUES (?,?,?,?,?,?,?,1,?,1,?,?)", (1, "nascar", f"nascar:e{_i}", "2026-01-01", "projection", _jslb.dumps(_pl), 70.0, f"k{_i}", 59.5, _jslb.dumps(_ap)))
             _apn = [[f"q{_i}a", 40.0, 40.0 * (0.6 if _i % 2 else 1.4)], [f"q{_i}b", 30.0, 30.0 * (0.6 if _i % 2 else 1.4)]]
             _pln = [{"name": f"q{_i}a", "proj": 40.0, "pos": "D", "captain": False}, {"name": f"q{_i}b", "proj": 30.0, "pos": "D", "captain": False}]
-            _c.execute("INSERT INTO dfs_builds (ts, sport, event_key, event_date, objective, players, total_proj, big, key, graded, actual, actual_players) "
-                       "VALUES (?,?,?,?,?,?,?,1,?,1,?,?)", (1, "ufc", f"ufc:e{_i}", "2026-01-01", "projection", _jslb.dumps(_pln), 70.0, f"n{_i}", 0.0, _jslb.dumps(_apn)))
+            # stamped at the CURRENT scoring: since 2026-12-03 the fit reads only rows projected under the sport's
+            # current table (dfslog.SCORING), and these stand for live builds
+            _c.execute("INSERT INTO dfs_builds (ts, sport, event_key, event_date, objective, players, total_proj, big, key, graded, actual, actual_players, scoring) "
+                       "VALUES (?,?,?,?,?,?,?,1,?,1,?,?,?)", (1, "ufc", f"ufc:e{_i}", "2026-01-01", "projection", _jslb.dumps(_pln), 70.0, f"n{_i}", 0.0, _jslb.dumps(_apn), _lb.SCORING["ufc"]))
     _lb._state["corr"] = {}
     _cnas = _lb.corrections("nascar")
     _cufc = _lb.corrections("ufc")
