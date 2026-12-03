@@ -1,3 +1,19 @@
 {
- "captures": []
+ "captures": [
+  {
+   "bytes": 62083553,
+   "commit": "1d93d6f8cd130f16ecc9b44f005bc8f02527e908",
+   "dg": 157403,
+   "dir": "157403_lead_1796325905",
+   "ended_ts": 1796326057.8848796,
+   "label": "lead",
+   "lock_ts": 1796346900,
+   "manifest_sha256": "d1127a4fee01a15eb672e4a229cdc818a786171fff5010c1554492d07414006b",
+   "net_requests": 64,
+   "received_ts": 1796326191.3237278,
+   "replay": "exact",
+   "started_ts": 1796325905.863954,
+   "status": "captured"
+  }
+ ]
 }

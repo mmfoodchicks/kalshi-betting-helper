@@ -1,7 +1,274 @@
 {
- "n": 0,
+ "n": 14,
  "owner": "ufc",
- "rows": [],
+ "rows": [
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796673600,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.614,
+   "outcome": null,
+   "prob": 0.401,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.615,
+     "prob": 0.401,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05ADEKOP-ADE",
+   "ts": 1796335352
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796659200,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.5,
+   "outcome": null,
+   "prob": 0.502,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.555,
+     "prob": 0.507,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05ANDOSM-AND",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796670000,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.381,
+   "outcome": null,
+   "prob": 0.38799999999999996,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.41090000000000004,
+     "prob": 0.462,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05CHODUL-CHO",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796655600,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.324,
+   "outcome": null,
+   "prob": 0.324,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.2778,
+     "prob": 0.478,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05DANBRY-BRY",
+   "ts": 1796233379
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796656800,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.619,
+   "outcome": null,
+   "prob": 0.601,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.635,
+     "prob": 0.44299999999999995,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05HUSSOS-HUS",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796671200,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.41,
+   "outcome": null,
+   "prob": 0.429,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.405,
+     "prob": 0.606,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05MGIAMO-AMO",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796655600,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.44799999999999995,
+   "outcome": null,
+   "prob": 0.449,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.4293,
+     "prob": 0.46,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05REBBRE-BRE",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796664000,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.552,
+   "outcome": null,
+   "prob": 0.551,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.5396,
+     "prob": 0.547,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05RILSAN-RIL",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796658000,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.5429999999999999,
+   "outcome": null,
+   "prob": 0.512,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.5477000000000001,
+     "prob": 0.23600000000000002,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05RODDUC-DUC",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796667600,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.731,
+   "outcome": null,
+   "prob": 0.7170000000000001,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.7376,
+     "prob": 0.603,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05SANABD-ABD",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796661600,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.457,
+   "outcome": null,
+   "prob": 0.457,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.425,
+     "prob": 0.544,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05SATGNI-GNI",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796662800,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.562,
+   "outcome": null,
+   "prob": 0.544,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.5505,
+     "prob": 0.389,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05SILFIL-FIL",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796666400,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.371,
+   "outcome": null,
+   "prob": 0.377,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.375,
+     "prob": 0.43700000000000006,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05TUCCUT-CUT",
+   "ts": 1795931019
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1796660400,
+   "event_ts": 1796446800,
+   "graded": 0,
+   "mkt": 0.39,
+   "outcome": null,
+   "prob": 0.39,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.36869999999999997,
+     "prob": 0.39299999999999996,
+     "ts": 1796335352
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC05TULPAR-PAR",
+   "ts": 1795931019
+  }
+ ],
  "shadows": [
   "ufc_reg"
  ]

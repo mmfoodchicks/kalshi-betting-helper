@@ -2,16 +2,16 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 393 | 12-03 16:40 | Pass Yds: the model sits +4.0 points off Kalshi's mid over 79 rungs in 13 games |
+| `NFL-DRIFT` | 386 | 12-03 23:34 | Pass Yds: the model sits +6.0 points off Kalshi's mid over 96 rungs in 13 games |
 | `FIELDCAP-dk` | 42 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |
-| `CRYPTO-log` | 31 | 12-03 14:55 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-log` | 32 | 12-03 19:30 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-429` | 26 | 12-03 23:30 | Kalshi answered 429 to 2 of 13 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-grade` | 18 | 12-03 16:50 | HTTPError: HTTP Error 429: Too Many Requests |
 | `DK-refused` | 17 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |
-| `CRYPTO-429` | 13 | 12-03 16:50 | Kalshi answered 429 to 3 of 13 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-src` | 5 | 12-02 11:13 | TimeoutError: The read operation timed out |
 | `KAL-candles` | 4 | 11-30 00:47 | HTTPError: HTTP Error 429: Too Many Requests |
+| `UFCDIST-tick` | 4 | 12-03 18:53 | HTTPError: HTTP Error 429: Too Many Requests |
 | `NFLDFS-board-build` | 3 | 11-28 21:21 | IndexError: tuple index out of range |
-| `UFCDIST-tick` | 3 | 12-03 17:00 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-prev15` | 1 | 11-28 22:20 | HTTPError: HTTP Error 429: Too Many Requests |
 | `DK-contests-empty` | 1 | 11-29 00:34 | lol: lobby answered with no contests |
 | `DK-lobby-empty` | 1 | 11-29 00:34 | lol: lobby answered with no draft groups |
