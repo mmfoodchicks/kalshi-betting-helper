@@ -14,6 +14,8 @@ EXPORT is DraftKings' contest-standings-<cid>.zip or the .csv inside it; keep it
 secret scan refuses one by name, header, gzipped or zipped). --fetch reads the contest's detail and the draft
 group's pool from DraftKings live (dk.contest_detail, dk.players); --detail / --pool read saved copies of those
 two answers instead. Without either, the summary has no cash line, payouts, salaries or shape and says so.
+A field under dk_standings_nba.COMMIT_MIN_ENTRIES (1,000) is refused (exit 2, nothing written): a small contest's
+summary would tie its lineups to the owner by elimination. --dry-run still prints its headline figures.
 """
 import argparse
 import json
@@ -68,7 +70,14 @@ def main(argv=None):
         d, p = _load(a.detail), _load(a.pool)
         detail_fn = (lambda _cid: d) if d else None
         players_fn = (lambda _dg: p) if p else None
-    summ, detail = SN.build_summary(text, sha, cid, detail_fn, players_fn)
+    handles = set()
+    summ, detail = SN.build_summary(text, sha, cid, detail_fn, players_fn, handles_out=handles)
+    ok, why = SN.committable(summ)
+    if not ok and not a.dry_run:
+        del text
+        handles.clear()
+        print(f"refused: {why}", file=sys.stderr)
+        return 2
     summ["source"] = ("the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself "
                       "stays out of git")
     points = PG.points_from_export(text)
@@ -79,11 +88,12 @@ def main(argv=None):
         pg = PGN.compute(summ, _load(a.build), detail=detail, pool=pool_rows, points=points,
                          points_source="the export's player table (every player DraftKings listed)",
                          projected_own=_load(a.projected_own))
-        SN.check_no_handles(pg, (), ())
+        SN.check_no_handles(pg, handles, {r["name"] for r in summ.get("ownership") or ()})
     print(json.dumps({"contest_id": cid, "kind": summ["kind"], "entries": summ["entries"], "final": summ["final"],
                       "first": summ["points"]["first"], "cash_line": summ["points"].get("cash_line"),
                       "unique_entries_pct": summ["duplicates"].get("unique_entries_pct"),
                       "postgame": bool(pg)}, indent=1))
+    handles.clear()
     if a.dry_run:
         return 0
     os.makedirs(a.out_dir, exist_ok=True)

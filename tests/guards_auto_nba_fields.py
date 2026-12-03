@@ -521,6 +521,54 @@ def run(ck):
        scan_out)
 
 
+    # ==== NF9: the away script never writes a small field, and its postgame's handle check is real ================
+    import research.nba_fields_build as nfb
+    tmp9 = tempfile.mkdtemp()
+    try:
+        out_d, pg_d = os.path.join(tmp9, "fields"), os.path.join(tmp9, "postgame")
+        pool9, lus9 = _classic_set(random.Random(9), n=600)
+        small, _t = _export(random.Random(9), pool9, lus9)
+        pool10, lus10 = _classic_set(random.Random(10), n=1200)
+        big, truth10 = _export(random.Random(10), pool10, lus10)
+        paths = {}
+        for name, text in (("small", small), ("big", big)):
+            paths[name] = os.path.join(tmp9, f"contest-standings-{9090 if name == 'small' else 9191}.csv")
+            with open(paths[name], "w") as f:
+                f.write(text)
+        common = ["--out-dir", out_d, "--postgame-dir", pg_d]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc_small = nfb.main([paths["small"]] + common)
+            wrote_small = os.path.exists(out_d) and os.listdir(out_d)
+            rc_dry = nfb.main([paths["small"], "--dry-run"] + common)
+            rc_big = nfb.main([paths["big"]] + common)
+        wrote_big = sorted(os.listdir(out_d)) if os.path.exists(out_d) else []
+        # the postgame is held to the export's own handles: a postgame that carried one is refused, nothing written
+        build_p = os.path.join(tmp9, "build.json")
+        with open(build_p, "w") as f:
+            f.write('{"lineups": []}')
+        leaked_handle = sorted(truth10["handles"])[0]
+        saved_compute = PGN.compute
+        PGN.compute = lambda *a, **k: {"contest_id": 9191, "note": leaked_handle}
+        refused_pg = False
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                nfb.main([paths["big"], "--build", build_p] + common)
+        except SN.HandleLeak:
+            refused_pg = True
+        finally:
+            PGN.compute = saved_compute
+        pg_written = os.path.exists(pg_d) and os.listdir(pg_d)
+    finally:
+        shutil.rmtree(tmp9, ignore_errors=True)
+    ck("NF9 the away script refuses a field under dk_standings_nba.COMMIT_MIN_ENTRIES (601 entries: exit 2, nothing "
+       "written -- a small contest's summary ties its lineups to the owner by elimination) while --dry-run still prints "
+       "it; a 1,201-entry field is written with its index row; and the postgame is checked against the export's OWN "
+       "handles (a postgame carrying one is refused, nothing written) -- it was checked against none",
+       SN.COMMIT_MIN_ENTRIES == 1000 and rc_small == 2 and not wrote_small and rc_dry == 0 and rc_big == 0
+       and wrote_big == ["dk_field_nba_9191.json", "index.json"] and refused_pg and not pg_written
+       and SN.committable({"entries": 999})[0] is False and SN.committable({"entries": 1000})[0] is True,
+       f"{rc_small} {wrote_small} {rc_dry} {rc_big} {wrote_big} {refused_pg} {pg_written}")
+
 if __name__ == "__main__":
     PASS, FAIL = [], []
 

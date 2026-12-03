@@ -63,6 +63,13 @@ INDEX = "dk_field_nba_index"
 BAD = "dk_field_nba_bad"
 COMMITTED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research", "data", "dk_fields_nba")
 SCHEMA = 1
+# A committed (or published) summary of a SMALL contest ties its lineups to the owner by elimination: the file says
+# he entered it and lists its top five lineups and most-copied builds, and in a head-to-head or a ten-entry league
+# one of them is his -- no handle needed (the review of 6133673, 2026-12-02). Git and the sim-history branch are
+# public, so nothing under this many entries is written where it could be committed or published
+# (research/nba_fields_build.py refuses; the PC's deep store is private and keeps every size). The football GPPs
+# summarized so far all ran 47,000+ entries.
+COMMIT_MIN_ENTRIES = 1000
 CAP = 50000
 CPT_MULT = 1.5
 CLASSIC_ORDER = ("PG", "SG", "SF", "PF", "C", "G", "F", "UTIL")
@@ -383,10 +390,14 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
     return wrote
 
 
-def build_summary(text, sha, cid, detail_fn=None, players_fn=None):
+def build_summary(text, sha, cid, detail_fn=None, players_fn=None, handles_out=None):
     """(summary, detail) of one export's text: the intake's and the away script's one path. A contest DraftKings
-    files under another sport, or an export in which no lineup reads as an NBA one, raises ValueError."""
+    files under another sport, or an export in which no lineup reads as an NBA one, raises ValueError. A set passed
+    as `handles_out` receives the entrants' handles (in memory only), so a caller that builds more from the summary
+    (the away script's postgame) can hold that to the same check."""
     parsed = parse(text)
+    if handles_out is not None:
+        handles_out.update(parsed.get("handles") or ())
     if parsed["entries"] and not any(e["lineup"] for e in parsed["entries"]):
         raise ValueError(f"no NBA lineup in {len(parsed['entries'])} entries (another sport's export?)")
     detail = (detail_fn(cid) if detail_fn else None) or {}
@@ -396,6 +407,16 @@ def build_summary(text, sha, cid, detail_fn=None, players_fn=None):
     dg = detail.get("draft_group_id")
     pool = pool_from(players_fn(dg)) if (dg and players_fn) else None
     return summarize(parsed, pool=pool, detail=detail, cid=cid, sha=sha), detail
+
+
+def committable(summ):
+    """(ok, why): may this summary be written where it could be committed or published? Only a field of
+    COMMIT_MIN_ENTRIES or more (see the constant)."""
+    n = int((summ or {}).get("entries") or 0)
+    if n < COMMIT_MIN_ENTRIES:
+        return False, (f"{n:,} entries, under {COMMIT_MIN_ENTRIES:,}: a field this small ties its lineups to the owner "
+                       f"by elimination -- keep it on the PC (pc-standings-nba/), never in git")
+    return True, None
 
 
 def index_row(summ, detail, fn=None, st=None):
