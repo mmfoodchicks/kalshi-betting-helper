@@ -57,10 +57,14 @@ Secondary (weeks 2-5, 63 games, n 783): .112 / .263 / .733 / .893 / .950, interv
 secondary block is the better calibrated of the two; the primary (frozen inputs) is where the sim runs a little high
 in its own mean.
 
-Reading. Pooled, the distributions are close to calibrated: the 80% interval holds 78.2% (target 80, 1.5 SE low),
-the tails are at 12.0% / 96.1% against 10 / 95 -- a few points too much mass BELOW p10 and above p95, the signature
-of slightly too little spread in the CENTRE (p25 is .270, p75 .748), not too much in the tails. The upper tail the
-owner cares about (p90 .902, p95 .961) is on target. Only TE departs: its lower quantiles are over-hit (.158 below
+Reading. Pooled, the distributions are close to calibrated: the 80% interval holds 78.2% (target 80, 1.5 SE low).
+The departures all point ONE way: real scores sit low against the simulated quantiles at every level -- .120 at or
+below p10 (2.4 SE above .10), .270 at p25, .748 at p75, .902 at p90, .961 at p95 (2.3 SE above .95: only 3.9% of real
+scores land above the simulated p95, fewer than the 5% it claims). With the simulated mean 0.30 points above the real
+one, that is a LOCATION shift, not a spread defect; nothing here supports widening or narrowing the centre (an earlier
+draft of this paragraph read it as "too little spread in the centre" -- the review of 2e23b3d, corrected). The upper
+tail is therefore NOT on target: the engine's p95 is exceeded less often than it claims, which agrees with the
+primary block's reliability table in section 4 (top-5% chances overstated). Only TE departs further: its lower quantiles are over-hit (.158 below
 p10, .331 below p25) because the TE mean is too high (section 3), and its tails are not otherwise wider than they
 should be.
 
@@ -85,6 +89,8 @@ moves the line, `real_minus_sleeper` how far real outcomes did. All weeks 2-12 (
 | WR1 | 323 | -0.30 | .47 | -0.6 | +0.38 | +0.68 |
 | WR2 | 300 | +0.20 | .38 | 0.5 | +0.09 | -0.11 |
 | WR3 | 169 | +0.53 | .42 | 1.3 | +0.11 | -0.43 |
+
+RB3 (n 16, -0.66) is in the JSON and left out of the table for its sample size.
 
 By position: QB +0.27 (z 0.5), RB +0.27 (0.9), WR +0.03 (0.1), TE +0.99 (2.8). Two things stand out, and neither is a
 dispersion problem. (a) RB2 and TE (both TE1 and the rarely used TE2) are simulated about a point above reality
@@ -121,8 +127,9 @@ blocks together give no direction. The statistic is dominated by a few dozen eve
 on it.
 
 What this does NOT say: the engine's ceiling is not "mean times a constant" (it is a simulated quantile), and the
-engine does not systematically under-assign ceilings. It is also not shown to be well-calibrated in the upper
-tail beyond what the pooled p90/p95 coverage (.902 / .961) already says.
+engine does not systematically under-assign ceilings. Nor is its upper tail shown to be well calibrated: the pooled
+p95 coverage (.961, 2.3 SE above .95) and the primary block's reliability table point the same way -- the engine
+OVER-states top-5% chances -- while the secondary block is too thin to say.
 
 ## 5. Correlations and team totals
 
@@ -158,22 +165,29 @@ is fine). Conservation, `dealt` vs the engine's team box: pass yards, pass TDs, 
 pass attempts 100.0%; **rush yards 99.3%** and **targets 95.0%** -- the dealt box is slightly short of the team's
 rushing yards and short by about 1.6 of 31.8 targets a game. These are conservation leaks, not a bias in the totals:
 the cause was not traced (a plausible one, NOT verified: targets to men the pool does not carry); the guard C2 family checks
-conservation of the team box, not this named-player share. The simulated player-sum has a slope of 2.08 on the team's points; the real players' sum
-relates to the real team surprise with slope 1.90 (corr .73), so a unit of team points is converted into 2.08
-simulated vs 1.90 real DraftKings points summed over the starters: a 9% steeper simulated link, not tested for
-significance here (n = 200, clustered SE not computed).
+conservation of the team box, not this named-player share. Two slopes of the starters' DraftKings sum on team points
+were computed, and they are NOT the same regression, so they are not compared here: 2.08 (`teams`) is the mean,
+over team-games, of a WITHIN-game slope across that game's simulated worlds (cov(sim player sum, team points) /
+var(team points)); 1.90 (`real_sum_relation`, corr .73) is a through-origin slope ACROSS the 200 real team-games of
+the real surprise in the player sum on the real surprise in team points. A like-for-like comparison needs the
+simulated slope computed the second way (one world per team-game, across games) with a clustered SE; until then no
+gap between them is claimed (an earlier draft called it "9% steeper" -- the review of 2e23b3d, corrected).
 
 ## 6. What is calibrated, what is not, and the registered tests each hypothesis needs
 
-Calibrated, as far as 2,041 player-games can say: pooled quantile coverage at every level (the 80% interval is 1.5 SE
-low, nothing else beyond 2 SE); QB, RB and WR means; QB-receiver, receiver-receiver and the opposing-pair
+Calibrated, as far as 2,041 player-games can say: the pooled 80% interval (78.2%, 1.5 SE low) -- the tails read
+p10 .120 (2.4 SE) and p95 .961 (2.3 SE), both what real scores sitting ~0.3 points low against the simulation would
+give (a level, not a spread; section 2); QB, RB and WR means; QB-receiver, receiver-receiver and the opposing-pair
 structure; team points level; conservation of passing and TD totals; ceiling anticipation (nothing in the engine's
-upper tail is shown to be too narrow).
+upper tail is shown to be too narrow -- though its top-5% probabilities read high, section 4).
 
 Not calibrated (each is a hypothesis; none is fixed):
 
 1. **RB2 and TE means run about a point high** (z 3.6 and 2.8 over 11 weeks). Test: register a replay-free
-   prospective read on 2026 weeks 13-18 PLUS 2027 weeks 1-6 (fresh games, the same frozen projections), the statistic
+   prospective read on 2027 games (fresh, the same frozen-projection protocol). 2026 weeks 13-18 are NOT proposed:
+   they are already read by R1, R2-H1 and the coaching DFS read (weeks 13+) and by nfl_wb_dist (weeks 14-18); using
+   them again is the owner's call and would need a statement of the dependence between those tests (the review of
+   2e23b3d). The read: the statistic
    the difference of simulated and real mean points by role, clustered by game, TE1 and RB2 (2 tests) under Holm
    at 5%; fail = the gap's CI includes zero. Only on a pass does a DATA-DRIVEN fix get fitted (a role-specific
    pre-draw mean, never a hand-set shrink), and only on earlier seasons (2023-25: does the same sign hold there?).
@@ -183,8 +197,9 @@ Not calibrated (each is a hypothesis; none is fixed):
    engine's dealing of a team's pass volume among TEs, fitted on prior seasons, not a scalar on the pair.
 3. **Targets 95.0% and rush yards 99.3% dealt**: a conservation audit by named player, with the unnamed remainder
    attributed (who got the missing targets in the real data?). Descriptive; a guard is due once the cause is known.
-4. **Team-sum slope 2.08 vs 1.90**: with the clustered SE first. If beyond 2 SE it is a cross-position
-   allocation question, not a level one, and would be tested as a team-total sum conditioned on the points.
+4. **Team-sum slopes**: the two figures in section 5 are different regressions; first compute the simulated slope
+   the real one's way (one world per team-game, across games) with a clustered SE. Only a gap beyond 2 SE on that
+   like-for-like pair is a cross-position allocation question, tested as a team-total sum conditioned on the points.
 5. **Top-5% exceedance probability reads 10-50% high in weeks 6-12 but low in weeks 2-5**: no test; too few
    events (66 and 41). A pooled read after the 2026 season, and 2024-25 with refit tables, would have the n.
 
