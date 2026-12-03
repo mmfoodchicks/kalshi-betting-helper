@@ -12,7 +12,7 @@ no stored board, showdown capture (sd_capture replays boards byte for byte) or r
     SFL3  the card prints rules_display when present; the chalk's copies are labelled the field model's experimental
           estimate; the build still stamps nfl_dfs._SD_RULES unchanged (six rules), so stored boards do not move
     SFL4  the card lists EVERY player the board left out (`excluded`) with the board's own reason and whether the
-          field still plays him (KC @ LAR, 2026-12-03: Xavier Smith and Max Klare had reasons the card never showed);
+          field still plays him, and the players DraftKings itself lists as unavailable (`slate.dropped`) (KC @ LAR, 2026-12-03: Xavier Smith and Max Klare had reasons the card never showed);
           the EV column says it is a modeled GROSS payout before the entry fee
 
     python3 tests/guards_auto_sd_floor.py      # exits 1 on any failed check
@@ -89,17 +89,21 @@ def run(ck):
               for i in range(26)] + [{"name": "<b>x</b>", "pos": "TE", "team": "KC", "why": "TE3 by depth chart"}]
         code = ("const escapeHtml=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');"
                 + m.group(0) + "process.stdout.write(_dfsTourneyLeftOut(" + _json.dumps({"excluded": ex}) + ")"
-                + " + '|' + _dfsTourneyLeftOut({excluded: []}));")
+                + " + '|' + _dfsTourneyLeftOut({excluded: []}) + '|' + _dfsTourneyLeftOut({excluded: [], slate: "
+                + "{dropped: ['Puka Nacua', '<i>y</i>']}}));")
         try:
             out = _sp.run(["node", "-e", code], capture_output=True, text=True, timeout=30).stdout
         except (OSError, _sp.SubprocessError) as e:
             out = f"node: {e}"
-    shown, empty = (out.split("|", 1) + [""])[:2] if "|" in out else (out, "x")
+    shown, empty, drop = (out.split("|", 2) + ["", ""])[:3] if "|" in out else (out, "x", "")
     ck("SFL4 the tournament card lists every left-out player with the board's own reason (all of them, never the "
-       "first few), marks the ones the field still plays and escapes names; nothing when nothing was left out; the "
+       "first few), marks the ones the field still plays, names DraftKings' own unavailable players, and escapes "
+       "names; nothing when nothing was left out; the "
        "EV column is labelled a modeled GROSS payout before the entry fee",
        bool(m) and shown.count("<li>") == 27 and "P25" in shown and "WR25 by depth chart" in shown
        and shown.count("(the field still plays him)") == 9 and "&lt;b&gt;x&lt;/b&gt;" in shown and empty == ""
+       and "2 on DraftKings' list" in drop and "Puka Nacua" in drop and "&lt;i&gt;y&lt;/i&gt;" in drop
+       and "as unavailable" in drop and "<li>" not in drop
        and "${_dfsTourneyLeftOut(d)}" in js and "GROSS payout of one entry, before the" in js
        and ">EV payout</th>" in js, out[:300])
 

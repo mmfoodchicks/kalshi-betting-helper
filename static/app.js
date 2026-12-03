@@ -8729,9 +8729,12 @@ function _nflInputsHtml(inp) {
 // (WR4 / TE3 by depth chart) but the card named only the field extras.
 function _dfsTourneyLeftOut(d) {
   const ex = (d && d.excluded) || [];
-  if (!ex.length) return "";
+  // DraftKings' own unavailable statuses (dk.slate's `dropped`: Out, IR, suspended, ...; the first 40 names)
+  const dr = ((d && d.slate) || {}).dropped || [];
+  if (!ex.length && !dr.length) return "";
+  const drHtml = dr.length ? `<div style="margin-top:2px">DraftKings itself lists ${dr.length >= 40 ? "these (the first 40)" : `these ${dr.length}`} as unavailable (its Out / IR / suspended statuses), so no lineup may hold them: ${dr.map(escapeHtml).join(", ")}.</div>` : "";
   const rows = ex.map((e) => `<li>${escapeHtml(e.name || "")} <span style="color:var(--muted)">${escapeHtml(e.pos || "")}${e.team ? " · " + escapeHtml(e.team) : ""}</span>: ${escapeHtml(e.why || "no reason recorded")}${e.field ? " <i>(the field still plays him)</i>" : ""}</li>`).join("");
-  return `<details class="small" style="margin-top:2px;color:var(--muted)"><summary>🪑 ${ex.length} on DraftKings' list left out of our lineups, each with its reason</summary><ul style="margin:4px 0 0 16px;padding:0">${rows}</ul><div style="margin-top:2px">A depth-gated player the field plays can be admitted for your own build with the player picker's 🧪 eligibility modes; the default (conservative) is changed only by its registered test.</div></details>`;
+  return `<details class="small" style="margin-top:2px;color:var(--muted)"><summary>🪑 ${ex.length + dr.length} on DraftKings' list are not in our lineups, each with its reason</summary>${rows ? `<ul style="margin:4px 0 0 16px;padding:0">${rows}</ul>` : ""}${drHtml}<div style="margin-top:2px">A depth-gated player the field plays can be admitted for your own build with the player picker's 🧪 eligibility modes; the default (conservative) is changed only by its registered test.</div></details>`;
 }
 
 function _dfsTourneyBy(d) {
