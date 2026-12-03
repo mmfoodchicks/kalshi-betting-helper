@@ -6626,6 +6626,14 @@ def api_baseball_record():
     return jsonify(store.mlb_record())
 
 
+@app.route("/api/mlb/review")
+def api_mlb_review():
+    """The finished 2026 season against the deep simulator's nightly projections: one committed file,
+    read only (mlb_review). Nothing here simulates, builds or grades."""
+    import mlb_review
+    return jsonify(mlb_review.payload(baseball.MLB_SIMS_PAUSED, baseball.MLB_SIMS_PAUSED_MSG))
+
+
 @app.route("/api/baseball/proplog")
 def api_baseball_proplog():
     """Aggregate accuracy of the prop model, recent form, and Kalshi's own price,
