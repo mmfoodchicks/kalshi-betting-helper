@@ -5539,6 +5539,44 @@
    "p_any_top1_pct": 25.8
   }
  },
+ "projection_meta": {
+  "adjustments": [
+   {
+    "applied": true,
+    "name": "usage_resplit",
+    "note": "targets and carries re-split 0.7 Sleeper's share + 0.3 the trailing allocation (nfl_usage); team totals never move"
+   },
+   {
+    "applied": false,
+    "name": "matchup_terms",
+    "note": "the pre-registered test shipped no DFS adjustment (weight 0)"
+   },
+   {
+    "applied": true,
+    "name": "engine_deal",
+    "note": "the engine plays each world as one game and deals the box to the players by Sleeper usage"
+   },
+   {
+    "applied": false,
+    "name": "picked",
+    "note": "the owner's picks bind OUR lineups only; the field is never picked"
+   }
+  ],
+  "also": {
+   "simulator": "engine-deep"
+  },
+  "data_basis": "built on the PC (worlds from the pool cache); inputs as of the weekly build",
+  "data_ts": 1796080493,
+  "meta_version": 1,
+  "model": "DFS tournament board (engine)",
+  "projection_ts": 1796081094,
+  "surface": "tourney",
+  "validation": {
+   "status": "partly",
+   "text": "the engine model passed its pre-registered 2025 test; on one game (DAL @ GB, research/reports/sd_worlds.md) the board's top-20 figures held on fresh games (shown/fresh 0.92-1.00); its served field is flatter than the real one (research/reports/sd_dup.md: pair collision 2.07e-4 against 5.05e-4)"
+  },
+  "version": "board v3 engine 7"
+ },
  "queued_attempt": null,
  "requested_by": {
   "by": "PC request (picked)",

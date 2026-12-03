@@ -1,56 +1,6 @@
 {
  "runs": [
   {
-   "kind": "build_memory",
-   "real_data": true,
-   "received_ts": 1795886573.7294014,
-   "results": [
-    {
-     "build": "classic",
-     "build_added_gb": null,
-     "dg": 157066,
-     "error": "ArgumentError: argument 1: TypeError: expected LP__MS instance instead of pointer to _Mem",
-     "process_peak_gb": 0.06,
-     "process_scope": "this process only; the build's pool workers are child processes",
-     "process_start_gb": 0.06,
-     "sample_s": 1.0,
-     "seconds": 0.0,
-     "system_peak_used_gb": null,
-     "system_start_used_gb": null,
-     "system_total_gb": null,
-     "system_unreadable_samples": 2,
-     "ts": 1795886573
-    }
-   ]
-  },
-  {
-   "kind": "build_memory",
-   "real_data": true,
-   "received_ts": 1795890292.490755,
-   "results": [
-    {
-     "build": "classic",
-     "build_added_gb": null,
-     "dg": 157066,
-     "error": null,
-     "estimate_gb": 5.1,
-     "players": 197,
-     "process_peak_gb": 2.76,
-     "process_scope": "this process only; the build's pool workers are child processes",
-     "process_start_gb": 0.11,
-     "profile": "standard",
-     "sample_s": 1.0,
-     "seconds": 2563.2,
-     "system_peak_used_gb": null,
-     "system_start_used_gb": null,
-     "system_total_gb": null,
-     "system_unreadable_samples": 2527,
-     "ts": 1795890291,
-     "worlds": 180000
-    }
-   ]
-  },
-  {
    "commit": "8de5812f7a50458edb754ff7da5f174ac30c2f25",
    "key": "775b910d62d096ea",
    "real_data": false,
@@ -473,6 +423,311 @@
     }
    ],
    "ts": 1796208179.4927173
+  },
+  {
+   "commit": "3ea965ef1cc364d8efa530f92bd76175dc62aabd",
+   "key": "775b910d62d096ea",
+   "real_data": false,
+   "received_ts": 1796230078.5240328,
+   "results": [
+    {
+     "config": {
+      "batches": "250",
+      "cands": 20000,
+      "field": 300000,
+      "kernel": "score",
+      "name": "score",
+      "require_kind": "classic",
+      "worlds": 160000
+     },
+     "error": "Traceback (most recent call last):\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 537, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 410, in main\n    X, idx, w, label = inputs(args, np)\n                       ~~~~~~^^^^^^^^^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 198, in inputs\n    raise RuntimeError(\"no real slate to benchmark: a board built since 2026-11-26 leaves both its \"\n                       \"cached worlds and its evaluator artifact\")\nRuntimeError: no real slate to benchmark: a board built since 2026-11-26 leaves both its cached worlds and its evaluator artifact\n[bench] no cached worlds hold this artifact's slate\n",
+     "report": null,
+     "wall_s": 1.8
+    }
+   ],
+   "ts": 1796230077.8927975
+  },
+  {
+   "commit": "8095aaefdec557066cce9d5709abb10314a189ab",
+   "key": "9c57a63f7504cd00",
+   "real_data": true,
+   "received_ts": 1796240580.8314645,
+   "results": [
+    {
+     "config": {
+      "batches": "50,250",
+      "field": 300000,
+      "name": "evaluator",
+      "worlds": 40000
+     },
+     "error": null,
+     "failures": 0,
+     "report": {
+      "agreement": {
+       "bucket_cells_first_chunk": 75000000,
+       "bucket_mismatches_first_chunk": 0,
+       "exact": true,
+       "gpu_batched_vs_cpu": 0,
+       "gpu_batched_vs_gpu_loop": 0,
+       "gpu_loop_vs_cpu": 0,
+       "threshold_cells": 320000
+      },
+      "chunk": 250,
+      "cpu": {
+       "bucket_s": 44.159,
+       "d2h_s": 0.0,
+       "h2d_s": 0.037,
+       "hist_s": 86.93,
+       "matmul_s": 10.436,
+       "peak_ram_mb": 1281.9,
+       "total_loop_s": 141.562,
+       "total_s": 141.581
+      },
+      "cpu_threads": 10,
+      "field": 300000,
+      "fractions": [
+       0.0,
+       0.0001,
+       0.001,
+       0.01,
+       0.05,
+       0.1,
+       0.2,
+       0.5
+      ],
+      "gpu": {
+       "bucket_s": 1.001,
+       "d2h_s": 0.087,
+       "h2d_s": 0.069,
+       "hist_batched_s": 2.705,
+       "hist_s": 38.843,
+       "init_s": 5.174,
+       "matmul_s": 0.816,
+       "peak_ram_mb": 1281.9,
+       "peak_vram_mb": 1294.7,
+       "total_batched_s": 4.678,
+       "total_loop_s": 40.816,
+       "total_s": 43.541
+      },
+      "gpu_batches": {
+       "250": {
+        "hist_batched_s": 2.124,
+        "mismatches_vs_cpu": 0,
+        "peak_vram_mb": 2167.2,
+        "total_batched_s": 3.444
+       },
+       "50": {
+        "hist_batched_s": 2.705,
+        "mismatches_vs_cpu": 0,
+        "peak_vram_mb": 1294.7,
+        "total_batched_s": 4.678
+       }
+      },
+      "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+      "gpu_stats_after": {
+       "mem_total_mb": 12282.0,
+       "mem_used_mb": 5531.0,
+       "power_w": 122.61,
+       "temp_c": 61.0,
+       "util_pct": 12.0
+      },
+      "gpu_stats_before": {
+       "mem_total_mb": 12282.0,
+       "mem_used_mb": 3172.0,
+       "power_w": 29.61,
+       "temp_c": 54.0,
+       "util_pct": 2.0
+      },
+      "gpu_vram_mb": 12282,
+      "hist": "auto",
+      "hist_batch": 50,
+      "host": "Windows-11-10.0.26300-SP0",
+      "inputs": "cache: 157403-1796237951 (23 players, 60,000 cached worlds, entry 83c9dcffa7fa)",
+      "numpy": "2.3.3",
+      "players": 23,
+      "priority": "below normal",
+      "python": "3.13.7",
+      "speedups": {
+       "cpu_production_vs_gpu_batched": 14.37,
+       "cpu_production_vs_gpu_loop": 3.08,
+       "gpu_hist_batched_vs_loop": 14.36
+      },
+      "when": "2026-12-02 12:00:43",
+      "worlds": 40000
+     },
+     "slate_sig": "157403-1796237951@1796237951",
+     "wall_s": 195.6
+    },
+    {
+     "config": {
+      "batches": "50,250",
+      "field": 300000,
+      "name": "tournament",
+      "worlds": 160000
+     },
+     "error": null,
+     "failures": 0,
+     "report": {
+      "agreement": {
+       "bucket_cells_first_chunk": 75000000,
+       "bucket_mismatches_first_chunk": 0,
+       "exact": true,
+       "gpu_batched_vs_cpu": 0,
+       "gpu_batched_vs_gpu_loop": 0,
+       "gpu_loop_vs_cpu": 0,
+       "threshold_cells": 480000
+      },
+      "chunk": 250,
+      "cpu": {
+       "bucket_s": 65.856,
+       "d2h_s": 0.0,
+       "h2d_s": 0.034,
+       "hist_s": 131.844,
+       "matmul_s": 15.329,
+       "peak_ram_mb": 1284.5,
+       "total_loop_s": 213.063,
+       "total_s": 213.081
+      },
+      "cpu_threads": 10,
+      "field": 300000,
+      "fractions": [
+       0.0,
+       0.0001,
+       0.001,
+       0.01,
+       0.05,
+       0.1,
+       0.2,
+       0.5
+      ],
+      "gpu": {
+       "bucket_s": 1.419,
+       "d2h_s": 0.094,
+       "h2d_s": 0.057,
+       "hist_batched_s": 3.946,
+       "hist_s": 59.221,
+       "init_s": 0.974,
+       "matmul_s": 0.36,
+       "peak_ram_mb": 1284.5,
+       "peak_vram_mb": 1298.2,
+       "total_batched_s": 5.877,
+       "total_loop_s": 61.151,
+       "total_s": 65.118
+      },
+      "gpu_batches": {
+       "250": {
+        "hist_batched_s": 3.128,
+        "mismatches_vs_cpu": 0,
+        "peak_vram_mb": 2170.1,
+        "total_batched_s": 5.022
+       },
+       "50": {
+        "hist_batched_s": 3.946,
+        "mismatches_vs_cpu": 0,
+        "peak_vram_mb": 1298.2,
+        "total_batched_s": 5.877
+       }
+      },
+      "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+      "gpu_stats_after": {
+       "mem_total_mb": 12282.0,
+       "mem_used_mb": 5533.0,
+       "power_w": 137.81,
+       "temp_c": 64.0,
+       "util_pct": 93.0
+      },
+      "gpu_stats_before": {
+       "mem_total_mb": 12282.0,
+       "mem_used_mb": 3172.0,
+       "power_w": 29.65,
+       "temp_c": 53.0,
+       "util_pct": 2.0
+      },
+      "gpu_vram_mb": 12282,
+      "hist": "auto",
+      "hist_batch": 50,
+      "host": "Windows-11-10.0.26300-SP0",
+      "inputs": "cache: 157403-1796237951 (23 players, 60,000 cached worlds, entry 83c9dcffa7fa)",
+      "numpy": "2.3.3",
+      "players": 23,
+      "priority": "below normal",
+      "python": "3.13.7",
+      "speedups": {
+       "cpu_production_vs_gpu_batched": 31.1,
+       "cpu_production_vs_gpu_loop": 3.43,
+       "gpu_hist_batched_vs_loop": 15.01
+      },
+      "when": "2026-12-02 12:03:59",
+      "worlds": 60000
+     },
+     "slate_sig": "157403-1796237951@1796237951",
+     "wall_s": 285.6
+    },
+    {
+     "config": {
+      "batches": "250",
+      "cands": 20000,
+      "field": 300000,
+      "kernel": "score",
+      "name": "score",
+      "require_kind": "classic",
+      "worlds": 160000
+     },
+     "error": null,
+     "failures": 0,
+     "report": {
+      "agreement": {
+       "best_of_candidates_tally_differs": 18,
+       "exact": true,
+       "figures_compared": 320000,
+       "figures_differing": {},
+       "ran_on": "gpu",
+       "why": null
+      },
+      "candidates": 20000,
+      "chunk": 250,
+      "contests": 2,
+      "cpu_peak_ram_mb": 1160.8,
+      "cpu_s": 713.51,
+      "cpu_threads": 10,
+      "field": 300000,
+      "gpu": {
+       "device": {
+        "device": "gpu",
+        "seconds": 1331.1
+       },
+       "peak_vram_mb": 5721.5,
+       "seconds": 1331.69
+      },
+      "gpu_stats_after": {
+       "mem_total_mb": 12282.0,
+       "mem_used_mb": 9079.0,
+       "power_w": 32.15,
+       "temp_c": 54.0,
+       "util_pct": 2.0
+      },
+      "gpu_stats_before": {
+       "mem_total_mb": 12282.0,
+       "mem_used_mb": 3172.0,
+       "power_w": 29.73,
+       "temp_c": 56.0,
+       "util_pct": 2.0
+      },
+      "host": "Windows-11-10.0.26300-SP0",
+      "inputs": "cache: 157066-1795972867 (196 players, 180,000 cached worlds, entry 312bed8f3af5)",
+      "kernel": "score",
+      "numpy": "2.3.3",
+      "players": 196,
+      "slate_kind": "classic",
+      "speedup": 0.54,
+      "when": "2026-12-02 12:42:59",
+      "worlds": 160000
+     },
+     "slate_sig": "157066-1795972867@1795972867",
+     "wall_s": 2054.8
+    }
+   ],
+   "ts": 1796240580.132464
   }
  ]
 }
