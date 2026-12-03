@@ -24,6 +24,8 @@ Section NL.
        gate and says "busy" rather than wait for it
   NL7  the card: the override buttons, the OWNER-CONFIRMED chip, the changes since the last build with a one-tap
        Rebuild, a 60-second poll that reads the watch and never builds; every server string escaped
+  NL10 a recalculation the watch owes (busy, failed, or not saved) is asked again every pass until it lands
+       or the games tip; the card says it is pending
   NL9  an OUT is never overridden: an owner's 'starting' never lifts ESPN's OUT (any age, reads failing or
        not) or DraftKings' own; it lifts Day-To-Day and DraftKings' Q
   NL8  the owner's 2026-12-01 example (UTAH @ GS, ESPN event 401910075; trimmed box committed): Podziemski and Melton
@@ -591,6 +593,116 @@ def _out_never_checks(ck, L):
        str(results))
 
 
+# ---- NL10: a recalculation the watch owes is asked again (an outside review of 698dd0a, reproduced) -----------------
+def _pending_checks(ck, L):
+    import nba_dfs_proj as X
+    import nba_projection as NP
+    t0 = 2000000000.0
+    date = L.board_date(t0 + 3000)          # the owner's Mountain-time night, as the card looks it up
+    g = [{"game_id": "7", "home": "GS", "away": "UTAH", "start_ts": t0 + 3000, "date": date}]
+    pool = [{"id": str(80000 + k), "name": n, "team": "GS", "salary": 5000, "start_ts": t0 + 3000,
+             "positions": ["PG"]} for k, n in enumerate(("Some One", "Mate Two", "Mate Three"))]
+    def read_at(word):
+        return lambda ts: (lambda gids: _listing([("GS", "Some One", word)], "7", ts))
+    ok_res = {"players": {"some one|GS": [None, 0.0, "out"]}, "changes": [], "status_read_ts": t0, "ts": None,
+              "source": "stub"}
+
+    def run(responses, steps):
+        """Astra's sequence: the night's first recalculation LANDS (Day-To-Day), then the listing turns OUT and every
+        later read carries the same OUT. `steps` [(time, word)]; recalc answers from `responses` in order."""
+        calls = []
+
+        def rc(d, payload):
+            calls.append(payload["now"])
+            r = responses[len(calls) - 1] if len(calls) <= len(responses) else responses[-1]
+            return dict(r, ts=payload["now"]) if isinstance(r, dict) and r.get("players") is not None else r
+        with _Tmp():
+            L.register_pool(date, pool, now=t0)
+            states, v = [], None
+            for ts, word in steps:
+                L.tick(now=ts, games=g, read=read_at(word)(ts), recalc=rc, sleep=lambda s: None)
+                states.append(dict((L._load(L.LIVE_FILE).get("recalc") or {}).get(date) or {}))
+            v = L.view({"players": [dict(p, pid=i) for i, p in enumerate(pool)], "games": {},
+                        "first_start_ts": t0 + 3000}, now=steps[-1][0])
+        return calls, states, v
+
+    seq = [(t0 - 1200, "Day-To-Day"), (t0, "Out"), (t0 + 300, "Out"), (t0 + 600, "Out"), (t0 + 900, "Out")]
+    # A: after a landed recalculation the OUT arrives while the gate is held ("busy"); the next reads carry the
+    # same OUT: asked again each pass until it lands
+    calls_a, st_a, v_a = run([ok_res, "busy", "busy", ok_res], seq)
+    # B: a child that RAN and failed: pending, not asked again within RECALC_MIN_S, asked after it
+    calls_b, st_b, _vb = run([ok_res, {"players": None, "why": "child timed out"}, ok_res],
+                             [(t0 - 1200, "Day-To-Day"), (t0, "Out"), (t0 + 60, "Out"), (t0 + 120, "Out"),
+                              (t0 + 360, "Out")])
+    # C: pending at the tip: not asked after it
+    calls_c, st_c, _vc = run([ok_res, "busy"], [(t0 - 1200, "Day-To-Day"), (t0, "Out"), (t0 + 2999, "Out"),
+                                               (t0 + 3001, "Out"), (t0 + 3100, "Out")])
+    # E: two games' changes a pass apart: the second, inside RECALC_MIN_S of the first's recalculation, is owed and
+    # lands after the floor (it was skipped and never asked again)
+    g2 = g + [{"game_id": "8", "home": "LAL", "away": "BOS", "start_ts": t0 + 60 + L.WINDOW_S, "date": date}]
+    pool2 = pool + [{"id": "80009", "name": "Other Man", "team": "LAL", "salary": 5000, "start_ts": t0 + 60 + L.WINDOW_S,
+                     "positions": ["C"]}]
+    calls_e, st_e = [], []
+
+    def rc_e(d, payload):
+        calls_e.append(payload["now"])
+        return dict(ok_res, ts=payload["now"])
+
+    def read_e(ts):
+        def rd(gids):
+            if gids == ["8"]:
+                return _listing([("LAL", "Other Man", "Out")], "8", ts)
+            return _listing([("GS", "Some One", "Out")], "7", ts)
+        return rd
+    with _Tmp():
+        L.register_pool(date, pool2, now=t0)
+        for ts in (t0, t0 + 60, t0 + 120, t0 + 300, t0 + 360):
+            L.tick(now=ts, games=g2, read=read_e(ts), recalc=rc_e, sleep=lambda s: None)
+            st_e.append(dict((L._load(L.LIVE_FILE).get("recalc") or {}).get(date) or {}))
+    # D: the real recalc with its write failing reports a FAILURE (no new signatures), and the tick keeps it pending
+    saved = (L._save_pickle, X.build, NP.for_pool)
+    try:
+        L._save_pickle = lambda name, obj: False
+        NP.for_pool = lambda date_, players, **k: [{"status": None} for _ in players]
+        X.build = lambda players, date_, **k: {"players": [{"name": p["name"], "team": p["team"], "fp": {"mean": 10.0},
+                                                            "minutes": {"mean": 30.0}, "status": None}
+                                                           for p in players], "meta": {}}
+        res_d = L.recalc(date, {"now": t0, "pool": [dict(p, dk_id=p["id"]) for p in pool], "games": g, "reads": {},
+                                "overrides": {}, "prev": {}}, state={})
+        calls_d, st_d, v_d = run([ok_res, res_d, ok_res], [(t0 - 1200, "Day-To-Day"), (t0, "Out"), (t0 + 400, "Out")])
+    finally:
+        L._save_pickle, X.build, NP.for_pool = saved
+    ck("NL10 a recalculation the watch owes is asked again until it lands (Astra's sequence: one recalculation landed, "
+       "then a man read OUT while the heavy-build gate was held, and every later read the same OUT): refused 'busy' it "
+       "is retried on each following pass (it was never retried) and the card says it is pending; a child that ran and "
+       "failed waits RECALC_MIN_S and is retried; nothing is asked after the tip; a recalculation whose projections "
+       "could not be SAVED reports a failure (it reported success, recorded the new signatures and was never retried) "
+       "and stays pending; a second game's change inside RECALC_MIN_S of the first's is owed and lands after the floor",
+       calls_a == [t0 - 1200, t0, t0 + 300, t0 + 600] and st_a[1].get("pending_why") == "busy"
+       and st_a[2].get("pending") and not st_a[3].get("pending") and st_a[3].get("ts") == t0 + 600
+       and v_a.get("recalc_pending") is None
+       and calls_b == [t0 - 1200, t0, t0 + 360] and st_b[2].get("pending_why") == "child timed out"
+       and not st_b[4].get("pending")
+       and calls_c == [t0 - 1200, t0, t0 + 2999] and st_c[4].get("pending")
+       and (_vc.get("recalc_pending") or {}).get("why") == "busy"
+       and res_d.get("players") is None and "could not be saved" in (res_d.get("why") or "")
+       and calls_d == [t0 - 1200, t0, t0 + 400] and st_d[1].get("pending") and not st_d[2].get("pending")
+       and calls_e == [t0, t0 + 300] and st_e[1].get("pending") and "5 minutes" in st_e[1].get("pending_why", "")
+       and not st_e[3].get("pending"),
+       str((calls_a, [x.get("pending_why") for x in st_a], calls_b, calls_c, res_d.get("why"), calls_d,
+            calls_e))[:700])
+    # the card names a pending recalculation
+    with _Tmp():
+        L.register_pool(date, pool, now=t0)
+        L.tick(now=t0, games=g, read=read_at("Out")(t0), recalc=lambda d, p: "busy", sleep=lambda s: None)
+        v_p = L.view({"players": [dict(p, pid=i) for i, p in enumerate(pool)], "games": {}, "first_start_ts": t0 + 3000},
+                     now=t0 + 10)
+    js = _read(_ROOT, "static", "nbadfs.js")
+    ck("NL10b the card says a recalculation is pending (since when, and why) while one is owed",
+       (v_p.get("recalc_pending") or {}).get("why") == "busy" and v_p["recalc_pending"].get("since") == t0
+       and "v.recalc_pending" in js and "Recalculation pending since" in js, str(v_p.get("recalc_pending")))
+
+
 def run(ck):
     import nba_dfs_live as L
     _guarded(ck, "the watch", _watch_checks, ck, L)
@@ -601,6 +713,7 @@ def run(ck):
     _guarded(ck, "the card", _card_checks, ck, L)
     _guarded(ck, "the 2026-12-01 example", _regression_checks, ck, L)
     _guarded(ck, "an OUT is never overridden", _out_never_checks, ck, L)
+    _guarded(ck, "a recalculation owed is asked again", _pending_checks, ck, L)
 
 
 if __name__ == "__main__":

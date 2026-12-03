@@ -135,6 +135,11 @@ function _ndLive() {
   const ch = (v.changes || []).slice().reverse();
   let h = `<div class="small nd-head">Injury watch: ESPN's listing every ${Math.round((v.every_s || 300) / 60)} min from ${Math.round((v.window_s || 5400) / 60)} min before each tip${v.recalc_ts ? ` · projections recalculated ${_ndMT(v.recalc_ts)}` : ""}</div>`;
   if (games) h += `<p class="small nd-muted">${games}</p>`;
+  if (v.recalc_pending) {
+    // a recalculation the watch owes (refused while the server was busy, failed, or not saved): it is asked again
+    // every pass until it lands or the games tip -- until then the projections below are the older ones
+    h += `<p class="small nd-warn">Recalculation pending since ${_ndMT(v.recalc_pending.since)} (${_ndEsc(v.recalc_pending.why || "")}): the projections below predate the newest injury read; it is retried every minute until it lands or the games tip.</p>`;
+  }
   if (ch.length || newer) {
     h += `<div class="nd-changes small"><b>${ch.length ? `${v.n_changes} change${v.n_changes === 1 ? "" : "s"} since your ${_ND.builtTs ? "last build" : "file was read"}` : "New projections"}</b>${newer ? " · the card's projections are older than the newest recalculation" : ""}
       <ul>${ch.slice(0, 12).map((c) => `<li>${_ndChangeLine(c)}</li>`).join("")}</ul>${ch.length > 12 ? `<p class="nd-muted">and ${ch.length - 12} more</p>` : ""}

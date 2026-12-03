@@ -418,10 +418,24 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
             dates.add(d)
         if (pools.get(d) or {}).get("sig") and (pools[d]["sig"] != rc.get("pool_sig")):
             dates.add(d)                              # a file loaded since the last recalculation
+    # A date whose recalculation was refused ("busy": the heavy-build gate was held), failed, or could not be SAVED
+    # stays pending and is asked again every pass until a recalculation lands or its last game tips. Before
+    # (2026-12-03, an outside review of 698dd0a, reproduced): only a CHANGE in the listing, the owner's words or the
+    # pool scheduled one, so a man read OUT while the child was busy stayed blocked while his teammates kept their
+    # pre-injury projections through lock -- the next reads carried the same OUT and changed nothing.
+    for d, rc in (live.get("recalc") or {}).items():
+        if rc.get("pending") and any(g.get("date") == d and (g.get("start_ts") or 0) > now for g in gl):
+            dates.add(d)
     done = []
     for d in sorted(x for x in dates if x and (pools.get(x) or {}).get("players")):
         rc = live["recalc"].get(d) or {}
-        if now - (rc.get("try_ts") or 0) < RECALC_MIN_S and rc.get("ts"):
+        if now - (rc.get("try_ts") or 0) < RECALC_MIN_S and (rc.get("ts") or rc.get("pending_why") not in (None, "busy")):
+            # a TRY (a child that ran) within 5 minutes; "busy" never ran one. The date is OWED, not dropped: a second
+            # game's change one pass after the first's recalculation was skipped here and never asked again (the
+            # review of the fix, a third path)
+            if not rc.get("pending"):
+                live["recalc"][d] = dict(rc, pending=True, pending_why="waiting: one recalculation a date per 5 minutes",
+                                         pending_ts=now)
             continue
         payload = _payload(d, live, gl, ovs, now, pools.get(d) or {})
         try:
@@ -429,8 +443,9 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
         except Exception as ex:
             errlog.note("NBALIVE-recalc", ex, path=d)
             res = None
-        rc = dict(rc, try_ts=now)
         if isinstance(res, dict) and res.get("players") is not None:
+            rc = {k: v for k, v in rc.items() if k not in ("pending", "pending_why", "pending_ts")}
+            rc.update(try_ts=now)
             rc.update(ts=res.get("ts") or now, players=res["players"], status_read_ts=res.get("status_read_ts"),
                       source=res.get("source"), n=len(res["players"]), pool_sig=payload["pool_sig"],
                       ov_sigs={str(g["game_id"]): _ov_sig(ovs, {espn_team(g.get("home")), espn_team(g.get("away"))})
@@ -438,7 +453,12 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
             live["changes"].extend(res.get("changes") or [])
             done.append(d)
         elif res == "busy":
-            rc["busy_ts"] = now
+            # nothing ran, so it is not a try: the next pass asks again
+            rc = dict(rc, busy_ts=now, pending=True, pending_why="busy", pending_ts=rc.get("pending_ts") or now)
+        else:
+            why = (res or {}).get("why") if isinstance(res, dict) else None
+            rc = dict(rc, try_ts=now, pending=True, pending_why=why or "the recalculation failed (NBALIVE-recalc)",
+                      pending_ts=rc.get("pending_ts") or now)
         live["recalc"][d] = rc
     live["changes"] = live["changes"][-CHANGES_KEPT:]
     cut = board_date(now - 2 * 86400)
@@ -599,7 +619,10 @@ def recalc(date, payload, state=None, boards=None, entries=None):
     after["meta"] = dict(after.get("meta") or {}, live_recalc=True)
     rec = {"ts": now, "date": date, "seed": seed, "status_read_ts": max(rts) if rts else None, "out": after,
            "keys": sorted(new)}
-    _save_pickle(RECALC_FILE + date, rec)
+    if not _save_pickle(RECALC_FILE + date, rec):
+        # the card reads only what was saved: reporting success here recorded the new signatures, so nothing asked
+        # again and the old projection stood (the review of 698dd0a)
+        return {"players": None, "why": "the recalculated projections could not be saved (NBALIVE-write)"}
     return {"players": new, "changes": changes, "status_read_ts": rec["status_read_ts"], "ts": now,
             "source": "nba_dfs_proj.build(simulate=True) with the injury watch's status read (nba_dfs_live)"}
 
@@ -611,6 +634,7 @@ _pub = {}
 def _save_pickle(name, obj):
     import pickle
     import boardshare
+    tmp = None
     try:
         os.makedirs(boardshare._DIR, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=boardshare._DIR, suffix=".tmp")
@@ -620,6 +644,11 @@ def _save_pickle(name, obj):
         return True
     except Exception as e:
         errlog.note("NBALIVE-write", e, path=name)
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError as e2:
+                errlog.note("NBALIVE-write-tmp", e2, path=name)
         return False
 
 
@@ -750,6 +779,8 @@ def view(slate, now=None, since=None, live=None, overrides=None):
     return {"games": games, "changes": ch[-80:], "n_changes": len(ch),
             "overrides": [dict(v, key=k) for k, v in ovs.items() if k in keys],
             "recalc_ts": rc.get("ts"), "recalc_busy_ts": rc.get("busy_ts"), "now": now,
+            "recalc_pending": ({"why": rc.get("pending_why"), "since": rc.get("pending_ts")} if rc.get("pending")
+                               else None),
             "window_s": WINDOW_S, "every_s": READ_EVERY_S, "label": OWNER,
             "starters": "no automatic source of CONFIRMED starters exists (research/reports/nba_lineup_sources.md); "
                         "only your OWNER-CONFIRMED words say who starts"}
