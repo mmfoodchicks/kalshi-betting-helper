@@ -11,7 +11,7 @@ nowhere; the route refuses the automation token).
 
 Against them, the REAL money the app has a record of this week -- Monday 00:00 to the next Monday 00:00, Mountain
 time (America/Denver, so a week across a clock change runs 167 or 169 hours):
-  * the bet log (store.bets): what the owner typed as a real bet or entry, dated when he typed it; a voided one
+  * the bet log (store's bets table): what the owner typed as a real bet or entry, dated when he typed it; a voided one
     refunds its stake and is not counted;
   * his DraftKings entries read off his own standings exports on the PC (dfs_learn's private view, deep store
     dfs_mine_view), dated by the contest's start, fees and winnings as DraftKings' payout table gives them.

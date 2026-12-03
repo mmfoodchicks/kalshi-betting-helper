@@ -503,7 +503,7 @@ def load_projections(slate, builder=None, reader=None):
     player the file lists with no projection is shown and never built.
 
     WHERE IT RUNS. Every route calls this inside a web request, so on the server (no VIGIL_PC_WORKER) it only READS
-    a published projection: nba_dfs_proj.read when the module has one, else nba_dfs_proj.build called with
+    a published projection: its read() when nba_dfs_proj has one, else nba_dfs_proj.build called with
     simulate=False (the module's read-only web path: its precomputed store and the canonical records, nothing
     simulated) or read_only=True -- and a build() that takes neither is refused (it could compute inside the
     request). On the PC build() runs as it is. `builder` / `reader` are for the guards (stand-ins for the module's
