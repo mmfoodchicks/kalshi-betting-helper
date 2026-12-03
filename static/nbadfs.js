@@ -474,21 +474,33 @@ function _ndPoolTable() {
   const s = _ND.slate;
   const rows = _ndRows();
   const th = (k, lab, title) => `<th><button type="button" class="nd-th" data-nd="sort" data-key="${k}" title="${_ndEsc(title || "")}">${lab}${_ND.sort.key === k ? (_ND.sort.dir > 0 ? " ▲" : " ▼") : ""}</button></th>`;
-  let h = `<table class="nd-table"><thead><tr>${th("name", "Player")}${th("team", "Team")}${th("salary", "Salary")}<th>Status</th><th title="Starter per the projection (or DraftKings' Starting column)">Start</th>
-    ${th("minutes", "Min", "Projected minutes")}${th("mean", "Mean")}${th("median", "Median")}${th("floor", "Floor", "p25")}${th("ceiling", "Ceiling", "p90")}
-    ${th("value_per_k", "Pts/$1K")}<th title="Ownership is not modelled yet">Own</th>${th("hist_fppg", "DK avg", "DraftKings' AvgPointsPerGame: a historical season average, shown for reference and never used as tonight's projection")}<th></th></tr></thead><tbody>`;
+  // The owner's order (2026-12-03): name, position(s), team / opponent, salary, mean, median, p90, minutes, value,
+  // status with its read time (Mountain), flags -- then the rest. Every figure is the payload's (nba_dfs.pool_view).
+  let h = `<table class="nd-table"><thead><tr>${th("name", "Player")}<th>Pos</th>${th("team", "Team")}${th("salary", "Salary")}
+    ${th("mean", "Mean")}${th("median", "Median")}${th("ceiling", "p90", "90th percentile of his fantasy points")}${th("minutes", "Min", "Projected minutes")}
+    ${th("value_per_k", "Pts/$1K", "Projected points per $1,000 of salary")}<th title="nba_availability's word on him, and when his status was read">Status</th><th>Flags</th>
+    <th title="Starter per the projection (or DraftKings' Starting column)">Start</th>${th("floor", "p25", "25th percentile (the floor objective)")}<th title="Ownership is not modelled yet">Own</th>${th("hist_fppg", "DK avg", "DraftKings' AvgPointsPerGame: a historical season average, shown for reference and never used as tonight's projection")}<th></th></tr></thead><tbody>`;
   for (const p of rows.slice(0, _ND.shown)) {
     const locked = _ND.locks.includes(p.id), excl = _ND.excludes.includes(p.id), cpt = p.cpt_id && _ND.captains.includes(p.cpt_id);
     const g = p.gate || {}, conf = _ND.confirmed.includes(p.id);
     const stCls = p.avail === "out" ? "nd-out" : p.avail === "confirm" ? (conf ? "nd-ok" : "nd-q") : "";
     const usable = p.avail === "ok" || (p.avail === "confirm" && conf);
-    h += `<tr class="${excl ? "nd-excl" : ""}"><td><button type="button" class="nd-name" data-nd="open" data-id="${_ndEsc(p.id)}">${_ndEsc(p.name)}</button><span class="nd-pos">${_ndEsc((p.positions || []).join("/"))}${p.uncertain ? " · role?" : ""}${p.avail !== "ok" ? ` · <span class="${stCls}">${_ndEsc(g.flag || (p.avail === "out" ? "OUT" : "held"))}${p.avail === "confirm" && conf ? " ✓" : ""}</span>` : ""}${p.owner ? ` · <span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(p.owner))}</span>` : ""}</span></td>
-      <td>${_ndEsc(p.team)} <span class="nd-muted">v ${_ndEsc(p.opp)}</span></td><td>${_ndMoney(p.salary)}${p.cpt_salary ? `<span class="nd-pos">CPT ${_ndMoney(p.cpt_salary)}</span>` : ""}</td>
-      <td class="${stCls}" title="${_ndEsc(g.reason || "")}">${_ndEsc(g.flag || (p.avail === "ok" ? "✓" : ""))}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}</td><td>${p.starter === true ? "yes" : p.starter === false ? "no" : "–"}</td>
-      <td>${_ndNum(p.minutes ? p.minutes.mean : null)}</td><td><b>${_ndNum(p.mean)}</b></td><td>${_ndNum(p.median)}</td><td>${_ndNum(p.floor)}</td><td>${_ndNum(p.ceiling)}</td>
-      <td>${_ndNum(p.value_per_k, 2)}</td><td class="nd-muted">–</td><td class="nd-muted">${_ndNum(p.hist_fppg)}</td>
+    // flags: the projection's role doubt and its own flags, then the owner's words (all the payload's)
+    const flags = (p.uncertain ? ["role?"] : []).concat((p.flags || []).map(String));
+    const flagHtml = flags.map((f) => `<span class="nd-flag">${_ndEsc(f)}</span>`).join(" ")
+      + (p.owner ? ` <span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(p.owner))}</span>` : "");
+    const readTs = (p.gate || {}).read_ts;
+    h += `<tr class="${excl ? "nd-excl" : ""}"><td><button type="button" class="nd-name" data-nd="open" data-id="${_ndEsc(p.id)}">${_ndEsc(p.name)}</button></td>
+      <td class="nd-l">${_ndEsc((p.positions || []).join("/"))}</td>
+      <td class="nd-l">${_ndEsc(p.team)} <span class="nd-muted">v ${_ndEsc(p.opp)}</span></td><td>${_ndMoney(p.salary)}${p.cpt_salary ? `<span class="nd-pos">CPT ${_ndMoney(p.cpt_salary)}</span>` : ""}</td>
+      <td><b>${_ndNum(p.mean)}</b></td><td>${_ndNum(p.median)}</td><td>${_ndNum(p.ceiling)}</td><td>${_ndNum(p.minutes ? p.minutes.mean : null)}</td>
+      <td>${_ndNum(p.value_per_k, 2)}</td>
+      <td class="nd-l ${stCls}" title="${_ndEsc(g.reason || "")}">${_ndEsc(g.flag || (p.avail === "ok" ? "✓" : p.avail === "out" ? "OUT" : "held"))}${p.avail === "confirm" && conf ? " ✓" : ""}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}<span class="nd-pos">${readTs ? `read ${_ndMT(readTs)}` : "no read time"}</span></td>
+      <td class="nd-l nd-flags">${flagHtml || `<span class="nd-muted">–</span>`}</td>
+      <td>${p.starter === true ? "yes" : p.starter === false ? "no" : "–"}</td><td>${_ndNum(p.floor)}</td>
+      <td class="nd-muted">–</td><td class="nd-muted">${_ndNum(p.hist_fppg)}</td>
       <td class="nd-acts"><button type="button" class="pk-btn${locked ? " pk-on" : ""}" data-nd="lock" data-id="${_ndEsc(p.id)}" title="${usable ? "In every lineup" : "Confirm him first (or he is out)"}"${usable ? "" : " disabled"}>🔒</button>${s.mode === "showdown" ? `<button type="button" class="pk-btn${cpt ? " pk-on" : ""}" data-nd="captain" data-id="${_ndEsc(p.cpt_id)}" title="${usable ? "Captain of every lineup" : "Confirm him first (or he is out)"}"${usable ? "" : " disabled"}>C</button>` : ""}<button type="button" class="pk-btn${excl ? " pk-on" : ""}" data-nd="exclude" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="In no lineup">✕</button></td></tr>`;
-    if (_ND.open[p.id]) h += `<tr class="nd-detail"><td colspan="14">${_ndDetail(p)}</td></tr>`;
+    if (_ND.open[p.id]) h += `<tr class="nd-detail"><td colspan="16">${_ndDetail(p)}</td></tr>`;
   }
   h += `</tbody></table>`;
   // a phone shows the first 60 (a nine-game file is 318 players); the filter and the sort reach everyone

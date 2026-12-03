@@ -8520,8 +8520,10 @@ async function loadDfsFields() {
   let d;
   try { d = await (await fetch("/api/dfs/fields")).json(); } catch (e) { box.innerHTML = ""; return; }
   const rows = d.contests || [];
+  // a score as the export has it, to the hundredth (the summaries carry float32 tails: 179.45999 is 179.46)
+  const pts = (x) => (x == null || !isFinite(x) ? "-" : String(Math.round(Number(x) * 100) / 100));
   const how = `Download a contest's standings from DraftKings once it locks (the contest page's export) and drop the .zip into <b>pc-standings/</b> beside Vigil on the PC; it is read once and shows here.`;
-  const list = rows.length ? `<div class="scroller" style="overflow-x:auto"><table class="small" style="border-collapse:collapse;min-width:100%"><thead><tr><th style="text-align:left">contest</th><th>entries</th><th>1st</th><th>cash line</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="#" onclick="loadDfsField(${r.contest_id});return false">${escapeHtml(r.name || String(r.contest_id))}</a> <span style="color:var(--faint)">${escapeHtml(r.kind || "")}</span></td><td style="text-align:right">${(r.entries || 0).toLocaleString()}</td><td style="text-align:right">${r.first ?? "-"}</td><td style="text-align:right">${r.cash_line ?? "-"}</td></tr>`).join("")}</tbody></table></div>` : `<div>No exports yet.</div>`;
+  const list = rows.length ? `<div class="scroller" style="overflow-x:auto"><table class="small fld-tbl" style="border-collapse:collapse;min-width:100%"><thead><tr><th style="text-align:left">contest</th><th>entries</th><th>1st</th><th>cash line</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="#" onclick="loadDfsField(${r.contest_id});return false">${escapeHtml(r.name || String(r.contest_id))}</a> <span style="color:var(--faint)">${escapeHtml(r.kind || "")}</span></td><td style="text-align:right">${(r.entries || 0).toLocaleString()}</td><td style="text-align:right">${pts(r.first)}</td><td style="text-align:right">${pts(r.cash_line)}</td></tr>`).join("")}</tbody></table></div>` : `<div>No exports yet.</div>`;
   box.innerHTML = `<details class="matchup-card" style="margin-top:10px"><summary class="small">🧾 Real fields · ${rows.length} DraftKings standings export${rows.length === 1 ? "" : "s"}</summary>
     <p class="sub" style="margin:4px 0;font-size:0.78rem">${how} Read under the field model's own definitions; nothing here changes a board (a refit of the model's constants has its own rule, research/field_refit.py).</p>${list}<div id="dfsFieldOne"></div></details>`;
 }
@@ -8535,6 +8537,7 @@ async function loadDfsField(cid) {
   if (!s) { box.textContent = d.why || "no summary"; return; }
   const p = s.points || {}, sh = s.shape || {}, m = s.model || {}, du = s.duplicates || {};
   const pc = (x) => (x == null ? "-" : `${x}%`);
+  const pts = (x) => (x == null || !isFinite(x) ? "-" : String(Math.round(Number(x) * 100) / 100));   // float32 tails off
   let shape = "";
   if (s.kind === "classic" && sh.stack_pct) {
     const md = (m.stack_dist || []).map((x) => Math.round(x * 1000) / 10);
@@ -8549,7 +8552,7 @@ async function loadDfsField(cid) {
     shape = `<div style="margin-top:6px">team splits: ${Object.entries(sh.team_split_pct).map(([k, v]) => `${escapeHtml(k)} ${v}%`).join(" · ")}</div>`;
   }
   const own = (s.ownership || []).slice(0, 20).map((o) => `<tr><td>${escapeHtml(o.name)}</td><td>${escapeHtml(o.pos || "")} ${escapeHtml(o.team || "")}</td><td style="text-align:right">${o.salary ? "$" + o.salary.toLocaleString() : ""}</td><td style="text-align:right"><b>${o.pct}%</b>${o.cpt_pct != null ? ` <span style="color:var(--muted)">(CPT ${o.cpt_pct}%)</span>` : ""}</td><td style="text-align:right">${o.fpts ?? ""}</td></tr>`).join("");
-  box.innerHTML = `<div class="small" style="margin-top:8px"><b>${escapeHtml(((s.contest || {}).name) || String(s.contest_id))}</b> · ${(s.entries || 0).toLocaleString()} entries · 1st <b>${p.first ?? "-"}</b> · top 1% ${p.top_1pct ?? "-"} · cash line ${p.cash_line ?? "-"} · median ${p.median ?? "-"} · ${du.distinct_lineups != null ? du.distinct_lineups.toLocaleString() : "-"} distinct lineups (most copied: ${du.max_copies ?? "-"}) · ${s.max_entry_users_pct}% of entries from 150-max players</div>${shape}
+  box.innerHTML = `<div class="small" style="margin-top:8px"><b>${escapeHtml(((s.contest || {}).name) || String(s.contest_id))}</b> · ${(s.entries || 0).toLocaleString()} entries · 1st <b>${pts(p.first)}</b> · top 1% ${pts(p.top_1pct)} · cash line ${pts(p.cash_line)} · median ${pts(p.median)} · ${du.distinct_lineups != null ? du.distinct_lineups.toLocaleString() : "-"} distinct lineups (most copied: ${du.max_copies ?? "-"}) · ${s.max_entry_users_pct}% of entries from 150-max players</div>${shape}
     <div class="scroller" style="overflow-x:auto;margin-top:6px"><table class="small" style="border-collapse:collapse;min-width:100%"><thead><tr><th style="text-align:left">most owned</th><th></th><th>salary</th><th>owned</th><th>DK pts</th></tr></thead><tbody>${own}</tbody></table></div>${typeof dfsPostgameHtml === "function" ? dfsPostgameHtml(d.postgame) : ""}`;
 }
 let _dfsTourneyPicked = false;   // the player picker's board of the slate (?pick=1)

@@ -108,7 +108,7 @@ function _vbCard() {
     <div class="small">Settled so far this week: ${net}.</div>
     <div class="small vb-faint">${_vbEsc(W.rule || "")} ${_vbEsc(W.left || "")}</div>${unread}</div>`;
   const pnl = p6.settled_pnl ? `, settled ${_vbSigned(p6.settled_pnl, "paper")}` : "";
-  const paper = `<div class="vb-sec">${_vbT("paper")} <span class="small">Not money and never counted: Pick 6 ${_vbEsc(p6.entries || 0)} paper entr${p6.entries === 1 ? "y" : "ies"} this week (${_vbM(p6.stake || 0, "paper")} staked${pnl}); crypto ${_vbEsc(cx.positions || 0)} paper position${cx.positions === 1 ? "" : "s"} (${_vbM(cx.cost || 0, "paper")} bought).</span></div>`;
+  const paper = `<div class="vb-sec">${_vbT("paper")} <span class="small">Not money and never counted: Pick 6, ${_vbEsc(p6.entries || 0)} paper entr${p6.entries === 1 ? "y" : "ies"} this week (${_vbM(p6.stake || 0, "paper")} staked${pnl}); crypto, ${_vbEsc(cx.positions || 0)} paper position${cx.positions === 1 ? "" : "s"} (${_vbM(cx.cost || 0, "paper")} bought).</span></div>`;
   return `${vigilBudgetSpot(null, null, "sheet")}
     <details class="matchup-card vb-card" id="dfsBudget"${_vbOpen ? " open" : ""}><summary class="small">💵 Budget · ${head}</summary>
     <div class="small vb-faint">${_vbEsc((b.week || {}).label || "")}</div>${form}${real}${paper}
