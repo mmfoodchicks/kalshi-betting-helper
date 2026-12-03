@@ -80,6 +80,10 @@
   }
   function pct(p) { return p == null ? "–" : (100 * p).toFixed(1) + "%"; }
   function usd(c) { return c == null || !isFinite(c) ? "–" : (c < 0 ? "-$" : "$") + Math.abs(c / 100).toFixed(2); }
+  // Every dollar this tab draws in HTML is PAPER (static/moneylabel.js): a position here is a row in Vigil's own
+  // file, a research figure is a rule replayed on recorded books. The bare formatter stays for plain text (a message line).
+  function pusd(c) { var s = usd(c); return typeof vigilMoney === "function" ? vigilMoney(s, "paper") : h(s); }
+  function ptag() { return typeof vigilMoneyTag === "function" ? " " + vigilMoneyTag("paper") : ""; }
   function css(v, dflt) {
     var x = getComputedStyle(document.documentElement).getPropertyValue(v);
     return (x && x.trim()) || dflt;
@@ -758,7 +762,7 @@
     });
     return '<div class="card" style="margin:8px 0;padding:10px 12px"><b>Up, sideways or down</b> <span class="sub">' +
       "sideways = ending within " + h(D) + " of the price now (one meaningful move)</span>" + rows +
-      '<p class="sub" style="margin:4px 0">' + (sup.length ? "Which way (a recovery or a decline beyond the random walk's own " +
+      '<p class="sub" style="margin:4px 0">' + (sup.length ? "Which way (a rise or a fall beyond the random walk's own " +
         "odds) is supported by held-out evidence only for " + h(sup.join(" and ")) + "; it is a small effect." :
         shown.some(function (x) { return x.source === "validated"; }) ? "Which way it goes is not supported by evidence here " +
         "beyond a coin flip: the validated part is how far it moves." : "No scenario model beat the random walk here: the walk's " +
@@ -785,7 +789,7 @@
       '<p class="sub" style="margin:4px 0">' + (F.leg === "up" ? "Rising from this window's low of " + h(px(F.window_low)) :
         "Falling from this window's high of " + h(px(F.window_high))) + ". A <b>meaningful</b> move here is " + h(mv) +
       " (" + h(M.basis || "2 one-minute SDs") + ")" + (M.yes_c_per_contract != null ? ", worth about " + num(M.yes_c_per_contract, 1) +
-      "¢ a contract on this market's YES now" + (n10 ? ", about " + usd(n10 * M.yes_c_per_contract) + " on a $10 position" : "") : "") +
+      "¢ a contract on this market's YES now" + (n10 ? ", about " + pusd(n10 * M.yes_c_per_contract) + " on a $10 position" : "") : "") +
       ". A new low a few cents past the old one is not a reversal.</p>" +
       '<div style="overflow-x:auto"><table style="width:100%;font-size:0.85rem">' +
       row("The low may have been the final one: no new low of any size", fl[0], fl[1]) +
@@ -809,9 +813,9 @@
       "out of sample after fees and spreads.</b>" + '<p class="sub" style="margin:4px 0;color:var(--text)">' +
       (losing ? "Vigil's settlement model is losing to Kalshi's own price on the live record. " : "") +
       "On held-out windows the best rule tested (a time-aware hold / cash-out / switch rule) made " + (hy.per_window_c == null ? "–" :
-        usd(hy.per_window_c) + " a window ± " + usd(hy.se_c)) + ", indistinguishable from not trading" +
-      (z4.per_window_c == null ? "" : "; filled instantly at the very quote it saw it would have made " + usd(z4.per_window_c) +
-        " ± " + usd(z4.se_c) + " a window -- a ceiling no real order reaches, and the edge was gone a minute later") +
+        pusd(hy.per_window_c) + " a window ± " + pusd(hy.se_c)) + ", indistinguishable from not trading" +
+      (z4.per_window_c == null ? "" : "; filled instantly at the very quote it saw it would have made " + pusd(z4.per_window_c) +
+        " ± " + pusd(z4.se_c) + " a window -- a ceiling no real order reaches, and the edge was gone a minute later") +
       ". Every other rule lost. Paper only.</p></div>";
   }
   function beginnerHtml() {
@@ -821,11 +825,11 @@
     var buyLine = function (side) {
       var x = rt[side];
       if (!x) return "";
-      return '<div class="stats"><b>$10 of ' + h(side.toUpperCase()) + "</b> buys " + h(x.contracts) + " contracts for " + usd(x.cost_c) +
-        " (fee included); they pay " + usd(100 * x.contracts) + " if " + h(side.toUpperCase()) + " wins. To cash out at a " +
+      return '<div class="stats"><b>$10 of ' + h(side.toUpperCase()) + "</b> buys " + h(x.contracts) + " contracts for " + pusd(x.cost_c) +
+        " (fee included); they pay " + pusd(100 * x.contracts) + " if " + h(side.toUpperCase()) + " wins. To cash out at a " +
         "profit the " + h(side.toUpperCase()) + " bid must climb to " + num(x.breakeven_bid_c, 1) + "¢ (+" + num(x.move_c, 1) + "¢ from now).</div>";
     };
-    return warning() + '<div class="card" style="margin:8px 0;padding:10px 12px"><b>Paper-buy this market</b> ' +
+    return warning() + '<div class="card" style="margin:8px 0;padding:10px 12px"><b>Paper-buy this market</b>' + ptag() + ' ' +
       '<span class="sub">' + h(w.ticker) + "</span>" +
       '<div class="row-between" style="gap:6px;margin:6px 0;flex-wrap:wrap"><span><label class="sub">Amount $ <input id="cxDollars" ' +
         'type="number" min="1" max="100" step="1" value="10" style="width:64px"></label></span><span>' +
@@ -896,11 +900,11 @@
       num(p.entry_fee_c, 0) + "c fee) · bought " + h(mt(p.entry_ts)) + "</span>" + '<button type="button" class="subtab" data-cx-close="' +
       h(p.id) + '">Paper-sell at the bid</button></div>' +
       (v.points && v.points.length ? '<div style="color:var(--muted);margin:4px 0">' + svgValue(v, 600, 90) + "</div>" : "") +
-      '<div class="stats">Spent <b>' + usd(cost) + "</b> (fee in; the dashed line is break-even) · cash out now (bid " + num(e.bid_c, 0) +
-      "¢, after the fee) <b>" + usd(e.close_value_c) + "</b> · net P/L <b>" + usd(e.unrealized_c) + " (" +
+      '<div class="stats">Spent <b>' + pusd(cost) + "</b> (fee in; the dashed line is break-even) · cash out now (bid " + num(e.bid_c, 0) +
+      "¢, after the fee) <b>" + pusd(e.close_value_c) + "</b> · net P/L <b>" + pusd(e.unrealized_c) + " (" +
       (e.unrealized_c == null ? "–" : num(100 * e.unrealized_c / cost, 1)) + "%)</b></div>" +
-      '<div class="stats">Since entry: high ' + usd(v.high_c) + ", low " + usd(v.low_c) + " · pays " + usd(v.payout_c) +
-      " if right at the close · holding instead of selling now: up to " + usd(v.upside_c) + " more, or " + usd(v.downside_c) +
+      '<div class="stats">Since entry: high ' + pusd(v.high_c) + ", low " + pusd(v.low_c) + " · pays " + pusd(v.payout_c) +
+      " if right at the close · holding instead of selling now: up to " + pusd(v.upside_c) + " more, or " + pusd(v.downside_c) +
       " less if it settles wrong · " + h(left(p.tau_s)) + " left · the side's chance now " + pct(e.p_side) + " (at entry " + pct(p.p_entry) + ")</div>" +
       (depth != null && depth < p.qty ? '<div class="stats" style="color:var(--hold)">The bid shows only ' + h(num(depth, 0)) +
         " contracts: selling all " + h(p.qty) + " would walk down the book.</div>" : "") +
@@ -914,7 +918,7 @@
   }
   function paperHtml() {
     var P = st.paper, w = win(), m = w && w.target;
-    var head = '<div class="card" style="margin:8px 0;padding:10px 12px"><b>Paper positions</b> <span class="chip">paper only</span>' +
+    var head = '<div class="card" style="margin:8px 0;padding:10px 12px"><b>Paper positions</b> <span class="chip">paper only</span>' + ptag() +
       '<p class="sub" style="margin:4px 0">Buy at the ask, sell at the bid, the taker fee on each order rounded up to the cent; ' +
       "held to the close it settles at Kalshi's result with no fee. No order is sent anywhere.</p>" +
       (st.mode !== "beginner" && m && m.ticker ? '<div class="row-between" style="gap:6px;flex-wrap:wrap"><span class="sub">' + h(m.ticker) + '</span><span>' +
@@ -928,14 +932,14 @@
     var done = (P.recent || []).slice(0, 8).map(function (x) {
       return "<li>" + h(x.side.toUpperCase()) + " x" + h(x.qty) + " " + h(x.ticker) + ": bought " + h(mt(x.entry_ts)) + " at " +
         num(x.entry_c, 0) + "¢, " + (x.status === "settled" ? "settled " + h(String(x.result || "").toUpperCase()) : "sold " +
-        h(mt(x.exit_ts)) + " at " + num(x.exit_c, 0) + "¢") + " · <b>" + usd(x.pnl_c) + "</b></li>";
+        h(mt(x.exit_ts)) + " at " + num(x.exit_c, 0) + "¢") + " · <b>" + pusd(x.pnl_c) + "</b></li>";
     }).join("");
     var r = P.record || {};
     return head + (open || '<p class="sub">No open paper positions.</p>') +
       (done ? '<details data-k="done" style="margin-top:4px"><summary class="sub">Recent closed and settled</summary><ul style="margin:4px 0 0 18px;padding:0">' +
         done + "</ul></details>" : "") +
       '<div class="stats" style="margin-top:6px">Closed and settled: ' + h(r.positions) + " positions, " +
-      usd(r.pnl_c) + " after " + usd(r.fees_c) + " of fees" +
+      pusd(r.pnl_c) + " after " + pusd(r.fees_c) + " of fees" +
       (r.positions ? " (" + num(r.per_position_c, 1) + "c a position ± " + num(r.se_c, 1) + ", win rate " + pct(r.win_rate) + ")" : "") +
       "</div></div>";
   }
@@ -1346,7 +1350,7 @@
 
   // the pure helpers, for the guards (node) -- no DOM, no state
   window.cxPure = {pickStep: pickStep, plan: plan, gridTimes: gridTimes, lineData: lineData, candleData: candleData,
-                   scaleRange: scaleRange, observed: observed, svgValue: svgValue};
+                   scaleRange: scaleRange, observed: observed, svgValue: svgValue, pusd: pusd};
   window.initCrypto = function () {
     wire();
     setMode(st.mode);

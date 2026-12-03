@@ -46,4 +46,23 @@ if [ -n "$BAD" ]; then
   echo "$BAD"
   exit 1
 fi
+# The owner's DraftKings username lives in vigil-pc.cfg alone (gitignored; dfs_learn reads his own entries by it and
+# never stores it), so nothing in git can tie a lineup to him (2026-12-03, budget guardrails). Where this checkout's
+# vigil-pc.cfg names one, no staged added line may carry it as a word. The lines are not printed: printing them
+# would repeat the name in the terminal's scrollback.
+if [ -f vigil-pc.cfg ]; then
+  U=$(python3 -c 'import json, sys
+try:
+    v = json.load(open("vigil-pc.cfg")).get("dk_username")
+    sys.stdout.write(v.strip() if isinstance(v, str) else "")
+except Exception:
+    pass' 2>/dev/null || true)
+  if [ -n "$U" ]; then
+    UF=$(git diff --cached -U0 -- . ':(exclude)vigil-pc.cfg' | grep -E '^\+' | grep -v '^+++' | grep -ciwF -- "$U" || true)
+    if [ "${UF:-0}" != "0" ]; then
+      echo "SECRET SCAN: $UF staged line(s) carry the DraftKings username in vigil-pc.cfg -- nothing in git may name the owner (lines not shown)."
+      exit 1
+    fi
+  fi
+fi
 echo "secret scan: clean"

@@ -633,6 +633,7 @@
           <label class="small" title="Total prize pool (optional). Leave 0 and we estimate it from entries × entry fee minus typical rake.">pool $<input id="dfsPool" type="number" value="0" min="0" style="width:84px" placeholder="auto"/></label>
           <label class="small" title="How many opponent lineups to simulate as a SAMPLE to gauge your lineup's strength. This is then scaled to your real entry count above - it is NOT the contest size. Bigger sample = steadier estimate, slower.">sample <input id="dfsField" type="number" value="600" min="100" max="3000" style="width:64px"/></label>
         </div>
+        <div id="dfsBudgetBox"></div>
         <div id="dfsRecoBox"></div>
         <div id="dfsTourney"></div>
         <div id="dfsWeather"></div>
@@ -912,6 +913,8 @@
   </footer>
 
   <script src="/static/app.js?v={{ v }}"></script>
+  <script src="/static/moneylabel.js?v={{ v }}"></script>
+  <script src="/static/budget.js?v={{ v }}"></script>
   <script src="/static/matchups.js?v={{ v }}"></script>
   <script src="/static/nflview.js?v={{ v }}"></script>
   <script src="/static/nflproj.js?v={{ v }}"></script>

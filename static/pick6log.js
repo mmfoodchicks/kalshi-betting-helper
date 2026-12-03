@@ -56,6 +56,9 @@ async function _p6lSend(url, method, body) {
 }
 
 function _p6lPct(p) { return p == null ? null : Math.round(p * 1000) / 10; }
+// Every amount here is PAPER (static/moneylabel.js): the owner's typed stakes on entries Vigil never places.
+function _p6lM(text) { return typeof vigilMoney === "function" ? vigilMoney(text, "paper") : _p6lEsc(text); }
+function _p6lT() { return typeof vigilMoneyTag === "function" ? vigilMoneyTag("paper") : ""; }
 
 function _p6lForm() {
   const dr = _p6l.draft, sp = _p6lSport(dr.sport);
@@ -112,7 +115,7 @@ function _p6lEntry(e) {
     status = e.refunded
       // DraftKings refunds an entry left with under two non-void picks; cash or credits is not stated
       ? `<span class="p6l-res p6l-void" title="${_p6lEsc(e.why)}">refunded · stake back (cash or credits not stated)</span>`
-      : `<span class="p6l-res ${pl > 0 ? "p6l-hit" : pl < 0 ? "p6l-miss" : "p6l-void"}">${e.n_hit}/${e.n_live} · ${e.payout_x}x · ${pl >= 0 ? "+" : "-"}$${Math.abs(pl).toFixed(2)}${e.credits ? " (credits)" : ""}</span>`;
+      : `<span class="p6l-res ${pl > 0 ? "p6l-hit" : pl < 0 ? "p6l-miss" : "p6l-void"}">${e.n_hit}/${e.n_live} · ${e.payout_x}x · ${_p6lM(`${pl >= 0 ? "+" : "-"}$${Math.abs(pl).toFixed(2)}`)}${e.credits ? " (credits)" : ""}</span>`;
   } else if (e.status === "awaiting_payout") {
     status = `<span class="p6l-res p6l-tie">needs DraftKings' payout</span>`;
   } else status = `<span class="p6l-res p6l-pend">open</span>`;
@@ -141,7 +144,7 @@ function _p6lEntry(e) {
     ? `<div class="p6l-await small">${_p6lEsc(e.why)}<div class="p6l-own"><input type="text" maxlength="100" placeholder="${e.n_hit}/${e.n_live}=x" data-p6l-rows="${e.id}"/><button type="button" data-p6l-addrows="${e.id}">Add</button></div></div>`
     : "";
   return `<div class="p6l-entry">
-    <div class="p6l-ehead"><b>${_p6lEsc(sp.label)}</b> · ${_p6lEsc(e.game_date)}${e.entry_type ? ` · ${_p6lEsc(e.entry_type)}` : ""} · $${Number(e.stake).toFixed(2)} paper · ${status}
+    <div class="p6l-ehead"><b>${_p6lEsc(sp.label)}</b> · ${_p6lEsc(e.game_date)}${e.entry_type ? ` · ${_p6lEsc(e.entry_type)}` : ""} · ${_p6lM(`$${Number(e.stake).toFixed(2)}`)} ${_p6lT()} · ${status}
       <button type="button" class="danger p6l-del" data-p6l-del="${e.id}" title="delete this entry">Delete</button></div>
     <div class="small p6l-muted">entered ${_p6lEsc(_p6lWhen(e.created_at))}${e.historical ? " · after its game date (no Vigil figures)" : ""} · schedule ${_p6lEsc(sched)}</div>
     ${awaiting}
@@ -163,8 +166,8 @@ function _p6lRecord() {
   const calRows = cal([...(r.calibration || []), r.calibration_all || { n: 0 }]);
   const bins = (r.calibration_bins || []).map((b) => `<tr><td>${_p6lEsc(b.bin)}</td><td>${b.n}${_p6lFlag(b.flag)}</td><td>${b.vigil_pct}%</td><td>${b.hit_pct}%</td></tr>`).join("");
   const roi = [...(r.roi || []), r.roi_all || { n: 0 }].filter((x) => x.n).map((x) => `<tr><td>${_p6lEsc(x.sport === "all" ? "All sports" : _p6lSport(x.sport).label)}</td>
-    <td>${x.n}${_p6lFlag(x.flag)}</td><td>$${x.staked.toFixed(2)}</td><td>$${x.returned.toFixed(2)}</td>
-    <td class="${x.pnl > 0 ? "ev pos" : x.pnl < 0 ? "ev neg" : ""}">${x.pnl >= 0 ? "+" : "-"}$${Math.abs(x.pnl).toFixed(2)}</td>
+    <td>${x.n}${_p6lFlag(x.flag)}</td><td>${_p6lM(`$${x.staked.toFixed(2)}`)}</td><td>${_p6lM(`$${x.returned.toFixed(2)}`)}</td>
+    <td class="${x.pnl > 0 ? "ev pos" : x.pnl < 0 ? "ev neg" : ""}">${_p6lM(`${x.pnl >= 0 ? "+" : "-"}$${Math.abs(x.pnl).toFixed(2)}`)}</td>
     <td>${x.roi_pct == null ? "-" : `${x.roi_pct}%`}</td><td>${x.cashed}${x.credit_paid ? ` (${x.credit_paid} in credits)` : ""}</td></tr>`).join("");
   const st = r.status || {};
   const rv = r.in_review || {};
@@ -178,7 +181,7 @@ function _p6lRecord() {
     ${calRows ? `<div class="p6l-scroll"><table class="p6l-table"><tr><th>Sport</th><th>Picks</th><th>Vigil vs hit</th><th>Log loss</th><th>Brier</th></tr>${calRows}</table></div>
       ${bins ? `<div class="p6l-scroll"><table class="p6l-table"><tr><th>Vigil said</th><th>Picks</th><th>Mean</th><th>Hit</th></tr>${bins}</table></div>` : ""}` : `<div class="empty">No graded pick Vigil priced yet.</div>`}
     ${_p6lResearch(r)}
-    <h3 class="p6l-h">Paper ROI (settled entries)</h3>
+    <h3 class="p6l-h">Paper ROI (settled entries) ${_p6lT()}</h3>
     ${roi ? `<div class="p6l-scroll"><table class="p6l-table"><tr><th>Sport</th><th>Entries</th><th>Staked</th><th>Returned</th><th>P/L</th><th>ROI</th><th>Cashed</th></tr>${roi}</table></div>` : `<div class="empty">No settled entries yet.</div>`}`;
 }
 
