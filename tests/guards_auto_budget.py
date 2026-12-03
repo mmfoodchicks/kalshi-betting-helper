@@ -440,8 +440,8 @@ def _run(ck, B, store):
                            r"submit_?order|batch_?orders|amend_?order", re.I)
     # DraftKings' published game-type RULES (a GET of lineups/v1/gametypes/<id>/rules, the NBA DFS core's slot order) is
     # a read, not an entry
-    _rules = r"(?!/v\d/gametypes/[^\s/]+/rules)"
-    entry_pat = re.compile(r"lineups/v\d(?!/gametypes/[^\s/]+/rules)|/entries/v\d|enter_?contest|submit_?lineup|"
+    _rules = r"(?!/v\d/gametypes/[^\s/]+/rules(?![\w/.]))"
+    entry_pat = re.compile(r"lineups/v\d(?!/gametypes/[^\s/]+/rules(?![\w/.]))|/entries/v\d|enter_?contest|submit_?lineup|"
                            r"contests/v1/contests/\{?[\w]*\}?/enter|"
                            r"api\.draftkings\.com/(?:lineups" + _rules + r"|entries|contests/v1/entry)|"
                            r"draftkings\.com/[\w/]*upload", re.I)
@@ -532,7 +532,6 @@ _CHASE = [
     r"\bchas(?:e|es|ing) (?:your |the |those |a |last |that )?(?:loss|losses|money|deficit)\b", r"\bloss[- ]chas",
     r"\bget (?:back )?even\b", r"\bbounce back\b", r"\bdouble down\b", r"\b(?:you'?re|you are) (?:over)?due\b",
     r"\b(?:over)?due for a (?:win|hit|cash|score|big)", r"\bpress (?:your|the) (?:bets?|luck)\b",
-    r"\b(?:enter|add|play|buy) more (?:lineups|entries|bets|contests|slates|tickets)\b",
     r"\b(?:raise|increase|up|bump|boost)(?: your| the)? (?:stake|stakes|bet size|bets|entries|entry count|bankroll)\b",
     r"\b(?:bigger|larger) (?:stake|stakes|bets|entries)\b",
     r"\blosing streak\b", r"\bluck (?:will|is going to|is about to) turn\b", r"\bone more (?:entry|bet|slate|try)\b",
@@ -540,9 +539,13 @@ _CHASE = [
 # words that count only beside a second-person or money cue (within 60 characters either side)
 _CUED = [
     r"\brecover(?:y|ies|ing|ed|s)?\b",
+    r"\b(?:enter|add|play|buy) more (?:lineups|entries|bets|contests|slates|tickets)\b",
     r"\b(?:after|following) (?:a|the|your|that|those|last night'?s|yesterday'?s) (?:loss|losses|losing (?:day|week|night|run|slate))\b",
 ]
-_CUE = re.compile(r"\byou\b|\byour\b|\byou'(?:re|ll|ve)\b|\$|\bmoney\b|\bbankroll\b|\bstakes?\b|\bentries\b", re.I)
+# a MONEY or RESULT cue (not "you"/"your": "your record after a loss" and "add more entries to the portfolio" are
+# ordinary card text -- the review of c105be8, N1)
+_CUE = re.compile(r"\$|\bmoney\b|\bbankroll\b|\bstakes?\b|\bbets?\b|\bloss(?:es)?\b|\blost\b|\blosing\b|"
+                  r"\blast night\b|\byesterday\b|\bdown \$?\d", re.I)
 
 
 def _chase_hits(text, where):
@@ -553,11 +556,11 @@ def _chase_hits(text, where):
             out.append(f"{where}: {ctx.strip()[:120]}")
     for pat in _CUED:
         for m in re.finditer(pat, text, re.I):
-            near = text[max(0, m.start() - 60):m.end() + 60]
+            near = text[max(0, m.start() - 60):m.start()] + " | " + text[m.end():m.end() + 60]   # the match itself is no cue
             if "fumble" in text[max(0, m.start() - 200):m.end() + 200].lower() and m.group(0).lower().startswith("recover"):
                 continue                  # football: the defence recovers a fumble
             if _CUE.search(near):
-                out.append(f"{where}: {near.strip()[:120]}")
+                out.append(f"{where}: {text[max(0, m.start() - 60):m.end() + 60].strip()[:120]}")
     return out
 
 
@@ -573,7 +576,9 @@ _CHASE_HARMLESS = ["Recovered from the saved copy",
                    "The defence forces a fumble on the first drive and, after a long review by the officials in the "
                    "booth, recovers it at the 20",
                    "Records after a loss to a division rival", "The break-even is 57.7% at 3x",
-                   "Get back to the board", "Take back the last pick", "Read back the settings"]
+                   "Get back to the board", "Take back the last pick", "Read back the settings",
+                   "Add more entries to the portfolio (max 150)",
+                   "Enter more lineups than the cap allows and the build is refused", "Your record after a loss"]
 
 
 def _write(obj):
