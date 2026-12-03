@@ -246,6 +246,60 @@ def _safety_checks(ck):
        and NP.attach(p, {"m": 1}) == {"a": 1, "projection_meta": {"m": 1}} and p == {"a": 1}, "")
 
 
+def _review_checks(ck):
+    """The reviewers' findings on the first build (R1-R7): each pinned so it cannot come back."""
+    import nfl_game_sim as G
+    import nfl_projection as NP
+    names = []
+    real = NP._mtime
+    NP._mtime = lambda n: (names.append(n), 1.7e9)[1]
+    saved_cw = G.current_week
+    try:
+        G.current_week = lambda preseason=False, day=None: 13
+        m1 = NP.combo(None, 13)
+        m1b = NP.combo({}, None)
+        NP.pick6()
+        NP.pick6(7)
+    finally:
+        NP._mtime = real
+        G.current_week = saved_cw
+    ck("NJ7 R1: a caller with no payload (the parlay route, the presets) names the CURRENT season's board file, so the label has a "
+       "time (it stat'ed nfl_slate_None_w13_0 and read 'time not recorded'); with no week either it asks for the current week",
+       f"nfl_slate_{G._season()}_w13_0" in names and not any("None" in n for n in names) and "time not recorded" not in NP.line(m1)
+       and m1b["projection_ts"] == 1700000000, str(names))
+    ck("NJ8 R2: Pick 6 with no week reads the current week's board, never week 1's (a past week's file): the quote route passes "
+       "the body's week when it has one",
+       f"nfl_sim_board_{G._season()}_w13_0" in names and not any("_w1_" in n for n in names) and "_w7_" in names[-1],
+       str(names))
+    boards = {k: NP.tourney({"kind": k, "model": "engine", "version": 7, "engine": 12, "built_ts": 1.7e9, "inputs": {}})["validation"]["text"]
+              for k in ("classic", "showdown")}
+    ck("NJ9 R3: the tournament label quotes each format's own finding -- classic the 2-4x selection inflation (cl_worlds.md), "
+       "showdown the DAL @ GB hold (shown/fresh 0.92-1.00) and the flatter sampled field (sd_dup.md) and NOT the classic one; "
+       "each quoted sentence is in its report",
+       "2-4x too high" in boards["classic"] and "0.92-1.00" in boards["showdown"] and "flatter" in boards["showdown"]
+       and "2-4x" not in boards["showdown"] and "0.92" not in boards["classic"]
+       and "the board's own win and EV figures are 2-4x too high" in open(os.path.join(_ROOT, "research", "reports", "cl_worlds.md")).read()
+       and "shown/fresh 0.92-1.00" in open(os.path.join(_ROOT, "research", "reports", "sd_worlds.md")).read()
+       and "flatter than the real one" in open(os.path.join(_ROOT, "research", "reports", "sd_dup.md")).read(), str(boards))
+    tun = lambda t: {a["name"]: a["applied"] for a in NP.matchups({"tuning": t})["adjustments"]}["tuning"]
+    ck("NJ10 R4: Matchups' tuning reads applied only when some stat's entry is an ADOPTED Platt (family platt and b > 0, mx_record."
+       "apply_tuning's own `live` test): an entry with no family, or a b of 0, is a fitted-not-adopted stat",
+       tun({"rec": {"family": None}}) is False and tun({"rec": {"family": "platt", "b": 0}}) is False and tun({}) is False
+       and tun(None) is False and tun({"rec": {"family": "platt", "a": 0.1, "b": 0.9}, "yds": {"family": None}}) is True, "")
+    pre = {a["name"]: a for a in NP.slate({"preseason": True, "season": "2026", "week": 2})["adjustments"]}
+    reg = {a["name"]: a for a in NP.slate({"preseason": False, "season": "2026", "week": 2})["adjustments"]}
+    ck("NJ11 R6: a preseason slate says what the code does -- no defence factor, no deep blend, the _PRE trims; the regular season "
+       "keeps its three as applied", pre["defence_factor"]["applied"] is False and pre["deep_blend"]["applied"] is False
+       and str(G._TD_CAL_PRE) in pre["td_fg_trims"]["note"] and reg["defence_factor"]["applied"] is True
+       and reg["deep_blend"]["applied"] is True and str(G._TD_CAL) in reg["td_fg_trims"]["note"], "")
+    wb = {a["name"]: a for a in NP._usage_adj({"usage": {"applied": None, "reason": "no weekly build of this week in this process"}})}
+    ck("NJ12 R7: the week-stamp fallback reads 'not recorded on this board (built in another process)', not as if the re-split "
+       "were skipped; its applied stays None (unknown)", "not recorded on this board" in wb["usage_resplit"]["note"]
+       and "another process" in wb["usage_resplit"]["note"] and wb["usage_resplit"]["applied"] is None, "")
+    sw = open(os.path.join(_ROOT, "static", "sw.js"), encoding="utf-8").read()
+    ck("NJ13 R5: the service worker's shell was bumped for the new script", 'vigil-shell-v141' in sw, "")
+
+
 def run(ck):
     _guarded(ck, "contract", _contract_checks, ck)
     _guarded(ck, "definitions", _definition_checks, ck)
@@ -253,6 +307,7 @@ def run(ck):
     _guarded(ck, "viewer", _viewer_checks, ck)
     _guarded(ck, "label", _label_checks, ck)
     _guarded(ck, "safety", _safety_checks, ck)
+    _guarded(ck, "review", _review_checks, ck)
 
 
 if __name__ == "__main__":

@@ -89,17 +89,23 @@ def slate(data, season=None, week=None, preseason=False):
     """/api/nfl/slate and, through the same board, the combo maker and Best Bets (their legs are this board's)."""
     g = _gs()
     pre = bool(preseason or (data or {}).get("preseason"))
-    season = season or (data or {}).get("season")
-    week = week or (data or {}).get("week")
+    # a caller with no payload (the parlay route, the presets) still names THIS season's and week's board file: with
+    # None in the name the file was never found and the label read "time not recorded"
+    season = season or (data or {}).get("season") or g._season()
+    week = week or (data or {}).get("week") or g.current_week(pre)
     ts = _mtime(f"nfl_slate_{season}_w{week}_{int(pre)}")
     a = [adj("sleeper_pin", not pre, f"each player's line is pinned to Sleeper's projection x the measured bias {g._PROJ_BIAS}"
              if not pre else "preseason: no Sleeper line; the level is Kalshi's ladder"),
-         adj("defence_factor", True, f"opponent scoring defence at the residual exponent {g._DEF_EXP} (Sleeper already "
-             f"prices part of it), clamped to {g._DEF_CLAMP}"),
-         adj("td_fg_trims", True, f"drive rates trimmed by _TD_CAL {g._TD_CAL} and _FG_CAL {g._FG_CAL} (in-season constants)"),
+         adj("defence_factor", not pre, f"opponent scoring defence at the residual exponent {g._DEF_EXP} (Sleeper already "
+             f"prices part of it), clamped to {g._DEF_CLAMP}" if not pre else
+             "preseason: the club ratings that feed it exist only for the regular-season board, so the multiplier is 1.0"),
+         adj("td_fg_trims", True, f"drive rates trimmed by _TD_CAL {g._TD_CAL} and _FG_CAL {g._FG_CAL} (in-season constants)"
+             if not pre else f"preseason: the 2025 trims its own constants were measured through, _TD_CAL_PRE {g._TD_CAL_PRE} "
+             f"and _FG_CAL_PRE {g._FG_CAL_PRE}"),
          adj("kalshi_ladders", True, "where Kalshi lists the game its spread, total and player ladders set the level"),
          adj("calibration", True, "the win probability goes through the 'nfl' calibrator (calibrate.apply)"),
-         adj("deep_blend", True, f"the deep engine enters the headline at weight {g._DEEP_WEIGHT}"),
+         adj("deep_blend", not pre, f"the deep engine enters the headline at weight {g._DEEP_WEIGHT}" if not pre else
+             "preseason: no deep figure (the deep profiles are the regular season's)"),
          adj("usage_resplit", False, "not applied here: this board reads Sleeper through nfl_data, not the week "
              "board's weekly_games (which re-splits targets and carries by recent usage)"),
          adj("availability", True, "a leg whose player is in doubt is removed in the combo maker (nfl_game_sim.availability)")]
@@ -132,7 +138,12 @@ def _weekly(week, preseason):
 def _usage_adj(stamp):
     u = (stamp or {}).get("usage") or {}
     mx = (stamp or {}).get("matchup") or {}
-    return [adj("usage_resplit", u.get("applied"), u.get("reason") or u.get("note") or "targets and carries re-split 0.7 "
+    why = u.get("reason") or u.get("note")
+    if str(why or "").startswith("no weekly build of this week in this process"):
+        # nfl_dfs_sim.week_stamp's fallback: the board was built in ANOTHER process (the PC's) and carries no `inputs`
+        # of its own -- the re-split may well have run there; this process just cannot say
+        why = "not recorded on this board (it was built in another process, so this one holds no stamp of the weekly build)"
+    return [adj("usage_resplit", u.get("applied"), why or "targets and carries re-split 0.7 "
                "Sleeper's share + 0.3 the trailing allocation (nfl_usage); team totals never move"),
             adj("matchup_terms", mx.get("applied"), mx.get("reason") or "validated matchup factors only (nfl_matchup.apply)")]
 
@@ -155,8 +166,11 @@ def week_board(data, week, preseason=False):
 
 
 def pick6(week=None, preseason=False, data=None):
-    """Pick 6 figures at the owner's line (the ledger, the quick picker's NFL side): the week board's, labelled."""
-    m = week_board(data or {}, week or 1, preseason) if week else week_board(data or {}, 1, preseason)
+    """Pick 6 figures at the owner's line (the ledger, the quick picker's NFL side): the week board's, labelled. With no
+    week, the CURRENT week's board (never week 1: that file is a past week's, so the label read its time)."""
+    if not week:
+        week = _gs().current_week(preseason)
+    m = week_board(data or {}, week, preseason)
     m["surface"] = "pick6"
     m["model"] = "week board's continuous sim at the owner's line"
     m["adjustments"].append(adj("record_beside", None, "his own record at the line sits beside the figure, never in it"))
@@ -186,10 +200,18 @@ def tourney(board):
     a = _usage_adj(inp) + [
         adj("engine_deal", b.get("model") == "engine", "the engine plays each world as one game and deals the box to the players by Sleeper usage"),
         adj("picked", bool(b.get("pick")), "the owner's picks bind OUR lineups only; the field is never picked")]
+    # the two formats' own findings, each quoted from its report: the classic inflation came from scoring against a
+    # 300,000-lineup SAMPLE of an 832,342-entry field; the showdown field is exhaustive, so it does not arise there
+    if b.get("kind") == "showdown":
+        text = ("the engine model passed its pre-registered 2025 test; on one game (DAL @ GB, research/reports/sd_worlds.md) the "
+                "board's top-20 figures held on fresh games (shown/fresh 0.92-1.00); its sampled field is flatter than the real "
+                "one (research/reports/sd_dup.md: pair collision 2.07e-4 against 5.05e-4)")
+    else:
+        text = ("the engine model passed its pre-registered 2025 test; the board's own win and EV figures are 2-4x too high "
+                "(selection inflation, research/reports/cl_worlds.md; money_gate says so), top 1% and money barely inflated")
     return meta("tourney", f"DFS tournament board ({b.get('model')})", f"board v{b.get('version')} engine {b.get('engine')}",
                 b.get("built_ts"), inp.get("built_ts"), "built on the PC (worlds from the pool cache); inputs as of the weekly build", a,
-                "partly", "the engine model passed its pre-registered 2025 test; the board's own first-place and EV figures read "
-                "2-4x high in-sample (money_gate says so)", also={"simulator": sim.get("model") if isinstance(sim, dict) else None})
+                "partly", text, also={"simulator": sim.get("model") if isinstance(sim, dict) else None})
 
 
 # ---- the viewer, Matchups, the props log, the rest -----------------------------------------------------------------
@@ -207,13 +229,19 @@ def viewer(piece, now=None):
                 "its blend weight awaits the registered read")
 
 
+def _tuned(tun):
+    """True when some stat's tuning was ADOPTED: mx_record.apply_tuning writes an entry for every fitted stat, and only a
+    platt family with b > 0 moves a line (its own `live` test)."""
+    return any(isinstance(t, dict) and t.get("family") == "platt" and (t.get("b") or 0) > 0 for t in (tun or {}).values())
+
+
 def matchups(payload):
     """/api/matchups?sport=nfl (index and game pieces)."""
     p = payload or {}
     a = [adj("sleeper_line", True, "Sleeper's frozen line is the level; nothing about the defense beat it out of sample"),
          adj("game_script", True, "only a game-script term on passing TDs ships (weak evidence)"),
          adj("rushing_model", None, "the rushing model's board hook is inert until its coefficients file exists; no group passed its 2025 gate"),
-         adj("tuning", bool(p.get("tuning")), "a per-stat Platt only where the live record earned it (mx_record); the engine's figure stays as p_raw")]
+         adj("tuning", _tuned(p.get("tuning")), "a per-stat Platt only where the live record earned it (mx_record); the engine's figure stays as p_raw")]
     return meta("matchups", "nfl_matchup", f"payload season {p.get('season')} week {p.get('week')}", p.get("built_ts"),
                 None, p.get("as_of") or "nflverse play-by-play through the last played week", a, "negative",
                 "market better on record: Kalshi's pre-game price beat the engine on 2026 frozen lines; low-threshold rushing "

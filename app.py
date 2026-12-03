@@ -5853,7 +5853,11 @@ def api_pick6_quote():
         res = pick6_ledger.quote(body)
         if isinstance(body, dict) and str(body.get("sport") or "").lower() == "nfl":
             import nfl_projection
-            res = nfl_projection.attach(res, nfl_projection.safe(nfl_projection.pick6))
+            try:
+                wk = int(body.get("week")) if body.get("week") not in (None, "") else None
+            except (TypeError, ValueError):
+                wk = None
+            res = nfl_projection.attach(res, nfl_projection.safe(nfl_projection.pick6, wk))
         return jsonify(res)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
