@@ -1537,6 +1537,12 @@ body.nv-lock { overflow: hidden; }
 .nd-msg { margin: 6px 0; color: var(--muted); }
 .nd-msg.neg, .nd-out { color: var(--no); }
 .nd-q { color: var(--hold); }
+.nd-owner-chip { display: inline-block; padding: 0 5px; border-radius: 4px; border: 1px solid var(--yes); color: var(--yes);
+  font-size: 11px; white-space: nowrap; }
+.nd-owner { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line, rgba(127,127,127,.25)); }
+.nd-changes { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--yes); background: var(--card2); }
+.nd-changes ul { margin: 4px 0 6px 16px; padding: 0; }
+.nd-changes li { margin: 2px 0; overflow-wrap: anywhere; }
 .nd-ok { color: var(--yes); }
 .nd-warn { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--hold); background: var(--card2);
   border-radius: 4px; font-size: 0.84rem; }

@@ -190,6 +190,14 @@ try:
         mx_record.start()
 except Exception as _e:
     errlog.note("APP-mod-mx", _e)
+# The NBA DFS injury watch (nba_dfs_live): ESPN's listing every 5 minutes from 90 minutes before each tip, the
+# night's projections recalculated in a niced child when it moves. The owner only; VIGIL_NBA_LIVE=off stops it.
+try:
+    import nba_dfs_live
+    if _BG_OWNER:
+        nba_dfs_live.start()
+except Exception as _e:
+    errlog.note("APP-mod-nbalive", _e)
 
 
 @app.after_request
@@ -4409,13 +4417,16 @@ def _nba_dfs_input(d):
 
 
 def _nba_dfs_proj(slate):
+    """The file's projections (nba_dfs.load_projections: read only here) with the injury watch's newest reads and
+    the owner's overrides laid on (nba_dfs.live_overlay, per request)."""
     import nba_dfs
     try:
-        return nba_dfs.load_projections(slate)
+        pj = nba_dfs.load_projections(slate)
     except Exception as e:                     # the projection model is another workstream's: say so, build nothing
         errlog.note("NBADFS-proj-route", e, path=slate.get("signature"))
-        return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
-                "why": f"projections failed to load ({type(e).__name__}); nothing is built"}
+        pj = {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
+              "why": f"projections failed to load ({type(e).__name__}); nothing is built"}
+    return nba_dfs.live_overlay(slate, pj)
 
 
 @app.route("/api/nba/dfs/pool")
@@ -4459,12 +4470,18 @@ def api_nba_dfs_slate():
     except nba_dfs.SlateError as e:
         return jsonify({"error": str(e)}), 400
     pj = _nba_dfs_proj(slate)
+    try:                                       # the night's recalculation projects every file the owner loads
+        import nba_dfs_live
+        nba_dfs_live.register_pool(nba_dfs.slate_date(slate), slate["players"])
+    except Exception as e:
+        errlog.note("NBADFS-live-pool", e, path=slate.get("signature"))
     return jsonify({"mode": slate["mode"], "signature": slate["signature"], "games": slate["games"],
                     "first_start_ts": slate["first_start_ts"], "notes": slate["notes"],
                     "players": nba_dfs.pool_view(slate, pj),
                     "projections": {"available": pj.get("available"), "why": pj.get("why"),
                                     "counts": pj.get("counts"), "meta": pj.get("meta"),
-                                    "n_worlds": pj.get("n_worlds"), "outside_file": pj.get("outside_file")},
+                                    "n_worlds": pj.get("n_worlds"), "outside_file": pj.get("outside_file"),
+                                    "live": pj.get("live")},
                     "rules": {"slots": slate["slots"], "cap": nba_dfs.CAP, "game_type_id": slate["game_type_id"],
                               "min_teams": nba_dfs.MIN_TEAMS,
                               "min_games": nba_dfs.CLASSIC_MIN_GAMES if slate["mode"] == "classic" else None,
@@ -4574,6 +4591,51 @@ def api_nba_dfs_lateswap():
         return jsonify({"error": str(e)}), 400
     res["signature"] = slate["signature"]
     return jsonify(res), (200 if not res.get("error") else 422)
+
+
+@app.route("/api/nba/dfs/override", methods=["POST"])
+def api_nba_dfs_override():
+    """The owner's word on one player of the file (nba_dfs_live.set_override): kind "starting" | "out" |
+    "minutes" (with `minutes`) | "clear" | "clear_minutes". Stamped with its time, labelled OWNER-CONFIRMED, kept
+    server-side (a small JSON beside the boards) and expiring at his game's tip. Nothing is rebuilt here."""
+    import nba_dfs
+    import nba_dfs_live
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, _text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    pid = nba_dfs._pid_of(slate, d.get("id") or "")
+    if pid is None:
+        return jsonify({"error": "id: that player is not in this file"}), 400
+    try:
+        ov = nba_dfs_live.set_override(slate["players"][pid], str(d.get("kind") or ""), d.get("minutes"))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"override": ov, "live": nba_dfs_live.view(slate)})
+
+
+@app.route("/api/nba/dfs/live", methods=["POST"])
+def api_nba_dfs_live():
+    """The injury watch for the file (nba_dfs_live.view): each game's window and last read, the changes since
+    `since` (the owner's last build), the overrides in force and when the projections were last recalculated.
+    Reads two small files; nothing is fetched or computed here."""
+    import nba_dfs
+    import nba_dfs_live
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        slate, _text = _nba_dfs_input(d)
+    except nba_dfs.SlateError as e:
+        return jsonify({"error": str(e)}), 400
+    since = d.get("since")
+    since = float(since) if isinstance(since, (int, float)) and not isinstance(since, bool) else None
+    return jsonify(nba_dfs_live.view(slate, since=since))
 
 
 @app.route("/api/nhl/slate")

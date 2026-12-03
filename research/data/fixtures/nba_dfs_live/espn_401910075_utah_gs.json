@@ -1,0 +1,297 @@
+{
+ "event": "401910075",
+ "source": "ESPN site API game summary (site.api.espn.com .../basketball/nba/summary?event=401910075), read 2026-12-02 22:57 UTC after the game; trimmed to the facts below",
+ "tip": "2026-12-02T03:00Z",
+ "home": "GS",
+ "away": "UTAH",
+ "box": {
+  "UTAH": [
+   {
+    "id": "3102530",
+    "name": "Jusuf Nurkic",
+    "starter": true,
+    "dnp": false,
+    "minutes": 20
+   },
+   {
+    "id": "4432811",
+    "name": "Josh Green",
+    "starter": true,
+    "dnp": false,
+    "minutes": 3
+   },
+   {
+    "id": "4433627",
+    "name": "Keyonte George",
+    "starter": true,
+    "dnp": false,
+    "minutes": 40
+   },
+   {
+    "id": "4873138",
+    "name": "Ace Bailey",
+    "starter": true,
+    "dnp": false,
+    "minutes": 34
+   },
+   {
+    "id": "5041955",
+    "name": "Darryn Peterson",
+    "starter": true,
+    "dnp": false,
+    "minutes": 40
+   },
+   {
+    "id": "4684793",
+    "name": "Kyle Filipowski",
+    "starter": false,
+    "dnp": false,
+    "minutes": 9
+   },
+   {
+    "id": "5105839",
+    "name": "Brice Sensabaugh",
+    "starter": false,
+    "dnp": false,
+    "minutes": 34
+   },
+   {
+    "id": "4397077",
+    "name": "Jaxson Hayes",
+    "starter": false,
+    "dnp": false,
+    "minutes": 28
+   },
+   {
+    "id": "4065663",
+    "name": "Josh Okogie",
+    "starter": false,
+    "dnp": false,
+    "minutes": 16
+   },
+   {
+    "id": "4432174",
+    "name": "Cam Thomas",
+    "starter": false,
+    "dnp": false,
+    "minutes": 16
+   },
+   {
+    "id": "4277919",
+    "name": "Mo Bamba",
+    "starter": false,
+    "dnp": true,
+    "minutes": null
+   },
+   {
+    "id": "4683766",
+    "name": "Isaiah Collier",
+    "starter": false,
+    "dnp": true,
+    "minutes": null
+   }
+  ],
+  "GS": [
+   {
+    "id": "6589",
+    "name": "Draymond Green",
+    "starter": true,
+    "dnp": false,
+    "minutes": 24
+   },
+   {
+    "id": "5175737",
+    "name": "Yaxel Lendeborg",
+    "starter": true,
+    "dnp": false,
+    "minutes": 34
+   },
+   {
+    "id": "4397886",
+    "name": "Charles Bassey",
+    "starter": true,
+    "dnp": false,
+    "minutes": 22
+   },
+   {
+    "id": "4066436",
+    "name": "De'Anthony Melton",
+    "starter": true,
+    "dnp": false,
+    "minutes": 24
+   },
+   {
+    "id": "4709138",
+    "name": "Brandin Podziemski",
+    "starter": true,
+    "dnp": false,
+    "minutes": 36
+   },
+   {
+    "id": "2990969",
+    "name": "Georges Niang",
+    "starter": false,
+    "dnp": false,
+    "minutes": 14
+   },
+   {
+    "id": "4997536",
+    "name": "Gui Santos",
+    "starter": false,
+    "dnp": false,
+    "minutes": 25
+   },
+   {
+    "id": "3213",
+    "name": "Al Horford",
+    "starter": false,
+    "dnp": false,
+    "minutes": 16
+   },
+   {
+    "id": "3134903",
+    "name": "Gary Payton II",
+    "starter": false,
+    "dnp": false,
+    "minutes": 14
+   },
+   {
+    "id": "4397040",
+    "name": "Brandon Williams",
+    "starter": false,
+    "dnp": false,
+    "minutes": 18
+   },
+   {
+    "id": "4897262",
+    "name": "Will Richard",
+    "starter": false,
+    "dnp": false,
+    "minutes": 12
+   },
+   {
+    "id": "4897449",
+    "name": "Malevy Leons",
+    "starter": false,
+    "dnp": true,
+    "minutes": null
+   },
+   {
+    "id": "4433149",
+    "name": "LJ Cryer",
+    "starter": false,
+    "dnp": true,
+    "minutes": null
+   }
+  ]
+ },
+ "injuries_after_the_game": {
+  "GS": [
+   {
+    "name": "Stephen Curry",
+    "id": "3975",
+    "status": "Out",
+    "date": "2026-11-30T20:31Z"
+   },
+   {
+    "name": "Kristaps Porzingis",
+    "id": "3102531",
+    "status": "Out",
+    "date": "2026-11-06T21:26Z"
+   },
+   {
+    "name": "Moses Moody",
+    "id": "4432171",
+    "status": "Out",
+    "date": "2026-10-16T16:14Z"
+   },
+   {
+    "name": "Jimmy Butler III",
+    "id": "6430",
+    "status": "Out",
+    "date": "2026-10-16T16:11Z"
+   }
+  ],
+  "UTAH": [
+   {
+    "name": "Svi Mykhailiuk",
+    "id": "3133602",
+    "status": "Day-To-Day",
+    "date": "2026-12-02T14:59Z"
+   },
+   {
+    "name": "Josh Green",
+    "id": "4432811",
+    "status": "Day-To-Day",
+    "date": "2026-12-02T14:57Z"
+   },
+   {
+    "name": "Lauri Markkanen",
+    "id": "4066336",
+    "status": "Out",
+    "date": "2026-11-11T18:22Z"
+   },
+   {
+    "name": "Jaren Jackson Jr.",
+    "id": "4277961",
+    "status": "Out",
+    "date": "2026-10-27T19:25Z"
+   }
+  ]
+ },
+ "synthetic_pregame_reads": {
+  "note": "SYNTHETIC. ESPN keeps only the CURRENT listing, so the pre-game Day-To-Day listings of Podziemski and Melton were not captured; these two reads are shaped after the owner's account of 2026-12-01 (both questionable before the game, both cleared and started). The four Golden State Outs are the listing as served after the game.",
+  "T-90": {
+   "GS": [
+    {
+     "name": "Stephen Curry",
+     "status": "Out"
+    },
+    {
+     "name": "Kristaps Porzingis",
+     "status": "Out"
+    },
+    {
+     "name": "Moses Moody",
+     "status": "Out"
+    },
+    {
+     "name": "Jimmy Butler III",
+     "status": "Out"
+    },
+    {
+     "name": "Brandin Podziemski",
+     "status": "Day-To-Day"
+    },
+    {
+     "name": "De'Anthony Melton",
+     "status": "Day-To-Day"
+    }
+   ]
+  },
+  "T-30": {
+   "GS": [
+    {
+     "name": "Stephen Curry",
+     "status": "Out"
+    },
+    {
+     "name": "Kristaps Porzingis",
+     "status": "Out"
+    },
+    {
+     "name": "Moses Moody",
+     "status": "Out"
+    },
+    {
+     "name": "Jimmy Butler III",
+     "status": "Out"
+    }
+   ]
+  }
+ },
+ "owner_example": {
+  "note": "the owner, 2026-12-01: Brandon Williams at $4,100 was the value play; Podziemski and Melton were questionable, then cleared and started",
+  "williams_salary": 4100
+ }
+}

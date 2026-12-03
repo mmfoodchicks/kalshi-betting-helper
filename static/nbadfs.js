@@ -7,10 +7,16 @@
 // Availability is nba_availability's gate (the server's word on every player): OUT never; doubtful, questionable,
 // unknown, stale or unread players only once the owner CONFIRMS each one here (_ND.confirmed, upload ids), and every
 // build, check, export and late swap sends those confirmations -- nothing is available as a group.
+// The injury watch (nba_dfs_live): the card polls /api/nba/dfs/live once a minute while it is on screen and shows
+// what changed since the owner's last build, with a one-tap Rebuild -- it never rebuilds, enters or changes a lineup
+// by itself. The owner's own words on a player ("confirmed starting", "confirmed out", a minutes limit) are typed in
+// his breakdown, kept on the server labelled OWNER-CONFIRMED, and expire at his game's tip.
+const _ND_POLL_MS = 60000;
 const _ND = {
   csv: "", source: "", dg: "", slate: null, slates: null, sort: { key: "salary", dir: -1 },
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
   locks: [], excludes: [], captains: [], exposure: {}, confirmed: [], busy: false, msg: "", bad: false, swap: {},
+  live: null, builtTs: null, ovMin: {}, poll: null,
 };
 const _ND_KEY = "vigil.nbadfs.settings";
 const _ND_SET = ["objective", "n", "min_unique", "max_exposure", "salary_min", "salary_max", "q_max",
@@ -79,7 +85,69 @@ function nbaDfsShow(el) {
     el.addEventListener("input", (ev) => _ndInput(el, ev));
     _ndDraw(el);
     _ndLoadSlates(el);
+    _ND.poll = setInterval(() => _ndPoll(el), _ND_POLL_MS);
   }
+}
+
+// ---- the injury watch ---------------------------------------------------------------------------------------------
+function _ndSince() { return _ND.builtTs || (_ND.slate && _ND.slate.read_ts) || null; }
+
+async function _ndPoll(el) {
+  if (!_ND.slate || _ND.busy || document.hidden || !el.offsetParent) return;
+  const d = await _ndJSON("/api/nba/dfs/live", { csv: _ND.csv, since: _ndSince() }).catch(() => null);
+  if (!d || d.error) return;
+  _ND.live = d;
+  const box = el.querySelector(".nd-livebox");
+  if (box) box.innerHTML = _ndLive();
+}
+
+async function _ndOverride(el, id, kind) {
+  const body = { csv: _ND.csv, id, kind };
+  if (kind === "minutes") body.minutes = Number(_ND.ovMin[id]);
+  _ND.busy = true; _ndDraw(el);
+  const d = await _ndJSON("/api/nba/dfs/override", body).catch(() => ({ error: "network error" }));
+  _ND.busy = false;
+  if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
+  _ND.live = d.live || _ND.live;
+  const open = Object.assign({}, _ND.open);
+  await _ndReadSlate(el);                  // the gate and the chips are the server's: read the file again
+  _ND.open = open; _ndDraw(el);
+}
+
+function _ndChangeLine(c) {
+  if (c.kind === "status") {
+    return `<b>${_ndEsc(c.name)}</b>: ${_ndEsc(c.from)} → ${_ndEsc(c.to)} (${_ndEsc(c.from_word)} → ${_ndEsc(c.to_word)}), read ${_ndMT(c.ts)}`;
+  }
+  const pts = c.mean_from == null || c.mean_to == null ? (c.mean_to == null ? "no longer projected" : `now projected ${_ndNum(c.mean_to)}`)
+    : `${_ndNum(c.mean_from)} → ${_ndNum(c.mean_to)} pts`;
+  const mins = c.minutes_from != null && c.minutes_to != null ? ` · minutes ${_ndNum(c.minutes_from)} → ${_ndNum(c.minutes_to)}` : "";
+  return `<b>${_ndEsc(c.name)}</b>: ${pts}${mins} (recalculated ${_ndMT(c.ts)})`;
+}
+
+function _ndLive() {
+  const v = _ND.live;
+  if (!v) return "";
+  const games = (v.games || []).map((g) => `${_ndEsc(g.game)} ${_ndMT(g.tip_ts)}: ${g.tipped ? "tipped" : g.in_window
+    ? (g.read_ts ? `ESPN read ${_ndMT(g.read_ts)}${g.ok === false ? " (the last read failed)" : ""}` : "first read due")
+    : `watch opens ${_ndMT(g.window_open_ts)}`}`).join(" · ");
+  const pm = (_ND.slate && _ND.slate.projections && _ND.slate.projections.meta) || {};
+  const newer = v.recalc_ts && (!pm.live_recalc_ts || v.recalc_ts > pm.live_recalc_ts);
+  const ch = (v.changes || []).slice().reverse();
+  let h = `<div class="small nd-head">Injury watch: ESPN's listing every ${Math.round((v.every_s || 300) / 60)} min from ${Math.round((v.window_s || 5400) / 60)} min before each tip${v.recalc_ts ? ` · projections recalculated ${_ndMT(v.recalc_ts)}` : ""}</div>`;
+  if (games) h += `<p class="small nd-muted">${games}</p>`;
+  if (ch.length || newer) {
+    h += `<div class="nd-changes small"><b>${ch.length ? `${v.n_changes} change${v.n_changes === 1 ? "" : "s"} since your ${_ND.builtTs ? "last build" : "file was read"}` : "New projections"}</b>${newer ? " · the card's projections are older than the newest recalculation" : ""}
+      <ul>${ch.slice(0, 12).map((c) => `<li>${_ndChangeLine(c)}</li>`).join("")}</ul>${ch.length > 12 ? `<p class="nd-muted">and ${ch.length - 12} more</p>` : ""}
+      <button type="button" class="primary" data-nd="rebuild"${_ND.busy ? " disabled" : ""}>Rebuild with the newest projections</button>
+      <span class="nd-muted">Nothing is rebuilt, entered or changed until you tap it.</span></div>`;
+  }
+  h += `<p class="small nd-muted">${_ndEsc(v.starters || "")}</p>`;
+  return h;
+}
+
+async function _ndRebuild(el) {
+  await _ndReadSlate(el);
+  if (_ND.slate && _ND.slate.projections && _ND.slate.projections.available) await _ndBuild(el);
 }
 
 async function _ndJSON(url, body) {
@@ -114,10 +182,11 @@ async function _ndReadSlate(el) {
   if (d.error) { _ND.slate = null; _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   if (_ND.slate && _ND.slate.signature !== d.signature) {
     _ND.res = null; _ND.lineups = []; _ND.checks = []; _ND.locks = []; _ND.excludes = []; _ND.captains = []; _ND.exposure = {};
-    _ND.confirmed = [];
+    _ND.confirmed = []; _ND.builtTs = null; _ND.live = null;
   }
   _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60;
   _ndDraw(el);
+  _ndPoll(el);
 }
 
 function _ndSettingsBody() {
@@ -145,6 +214,7 @@ async function _ndBuild(el) {
   _ND.busy = false;
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   _ND.res = d;
+  _ND.builtTs = Date.now() / 1000;
   _ND.lineups = (d.export_ids || []).map((x) => x.slice());
   _ND.checks = (d.lineups || []).map(() => null);
   _ND.edit = null; _ND.swap = {};
@@ -238,6 +308,10 @@ function _ndClick(el, ev) {
     return;
   } else if (act === "reslates") {
     _ndLoadSlates(el); return;
+  } else if (act === "ov") {
+    _ndOverride(el, id, b.dataset.kind); return;
+  } else if (act === "rebuild") {
+    _ndRebuild(el); return;
   } else return;
   _ndDraw(el);
 }
@@ -270,6 +344,7 @@ function _ndChange(el, ev) {
     }
     return;
   }
+  if (t.dataset.nd === "ovmin") { _ND.ovMin[t.dataset.id] = t.value; return; }
   if (t.dataset.nd === "expo") {
     const id = t.dataset.id, side = t.dataset.side;
     const cur = _ND.exposure[id] || { min: "", max: "" };
@@ -312,6 +387,7 @@ function _ndDraw(el) {
       h += _ndValidation(pm);
     }
     if (s.notes && s.notes.length) h += `<p class="small nd-muted">${s.notes.map(_ndEsc).join(" · ")}</p>`;
+    h += `<div class="nd-livebox">${_ndLive()}</div>`;
     h += _ndSettingsForm(pj.available, s);
     h += _ndPicks(s);
     h += `<div class="nd-filters nd-ctl"><input type="search" data-nd="q" placeholder="player or team" value="${_ndEsc(_ND.filter.q)}"/>
@@ -406,7 +482,7 @@ function _ndPoolTable() {
     const g = p.gate || {}, conf = _ND.confirmed.includes(p.id);
     const stCls = p.avail === "out" ? "nd-out" : p.avail === "confirm" ? (conf ? "nd-ok" : "nd-q") : "";
     const usable = p.avail === "ok" || (p.avail === "confirm" && conf);
-    h += `<tr class="${excl ? "nd-excl" : ""}"><td><button type="button" class="nd-name" data-nd="open" data-id="${_ndEsc(p.id)}">${_ndEsc(p.name)}</button><span class="nd-pos">${_ndEsc((p.positions || []).join("/"))}${p.uncertain ? " · role?" : ""}${p.avail !== "ok" ? ` · <span class="${stCls}">${_ndEsc(g.flag || (p.avail === "out" ? "OUT" : "held"))}${p.avail === "confirm" && conf ? " ✓" : ""}</span>` : ""}</span></td>
+    h += `<tr class="${excl ? "nd-excl" : ""}"><td><button type="button" class="nd-name" data-nd="open" data-id="${_ndEsc(p.id)}">${_ndEsc(p.name)}</button><span class="nd-pos">${_ndEsc((p.positions || []).join("/"))}${p.uncertain ? " · role?" : ""}${p.avail !== "ok" ? ` · <span class="${stCls}">${_ndEsc(g.flag || (p.avail === "out" ? "OUT" : "held"))}${p.avail === "confirm" && conf ? " ✓" : ""}</span>` : ""}${p.owner ? ` · <span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(p.owner))}</span>` : ""}</span></td>
       <td>${_ndEsc(p.team)} <span class="nd-muted">v ${_ndEsc(p.opp)}</span></td><td>${_ndMoney(p.salary)}${p.cpt_salary ? `<span class="nd-pos">CPT ${_ndMoney(p.cpt_salary)}</span>` : ""}</td>
       <td class="${stCls}" title="${_ndEsc(g.reason || "")}">${_ndEsc(g.flag || (p.avail === "ok" ? "✓" : ""))}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}</td><td>${p.starter === true ? "yes" : p.starter === false ? "no" : "–"}</td>
       <td>${_ndNum(p.minutes ? p.minutes.mean : null)}</td><td><b>${_ndNum(p.mean)}</b></td><td>${_ndNum(p.median)}</td><td>${_ndNum(p.floor)}</td><td>${_ndNum(p.ceiling)}</td>
@@ -433,8 +509,33 @@ function _ndDetail(p) {
     <div>Double-double ${p.dd_prob == null ? "–" : _ndNum(100 * p.dd_prob, 0) + "%"} · triple-double ${p.td_prob == null ? "–" : _ndNum(100 * p.td_prob, 0) + "%"}${p.uncertain ? " · rotation role uncertain" : ""}</div>
     ${(p.flags || []).length ? `<div>Flags: ${p.flags.map(_ndEsc).join(", ")}</div>` : ""}` : `<div>No projection for him: he is shown and never built.</div>`}
     <div>DraftKings' season average ${_ndNum(p.hist_fppg)} (historical; not tonight's projection) · ownership not modelled yet</div>
+    ${_ndOwnerControls(p)}
     <div class="nd-ctl">exposure <label class="small">min % <input type="number" min="0" max="100" data-nd="expo" data-side="min" data-id="${_ndEsc(p.id)}" value="${_ndEsc(ex.min)}"/></label>
       <label class="small">max % <input type="number" min="0" max="100" data-nd="expo" data-side="max" data-id="${_ndEsc(p.id)}" value="${_ndEsc(ex.max)}"/></label></div>
+  </div>`;
+}
+
+// The owner's word on one player: OWNER-CONFIRMED, time-stamped, until his game's tip. A minutes limit is recorded
+// and shown NOT YET APPLIED while the projection model takes no minutes cap (the server's minutes_caps says which).
+function _ndOwnerWord(o) {
+  const parts = [o.label || "OWNER-CONFIRMED"];
+  if (o.status) parts.push(o.status.kind === "out" ? "out" : "starting");
+  if (o.minutes) parts.push(`≤${_ndNum(o.minutes.limit)} min`);
+  return parts.join(" ");
+}
+function _ndOwnerControls(p) {
+  if (p.start_ts && Date.now() / 1000 >= p.start_ts) return `<div class="nd-muted">His game has tipped: no more overrides.</div>`;
+  const o = p.owner, caps = ((_ND.slate.projections || {}).live || {}).minutes_caps || [];
+  const cap = caps.find((c) => c.id === p.id);
+  const mv = _ND.ovMin[p.id] != null ? _ND.ovMin[p.id] : (o && o.minutes ? o.minutes.limit : "");
+  return `<div class="nd-owner">
+    ${o ? `<div><span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(o))}</span> typed ${_ndMT((o.status || o.minutes || {}).ts)}, until the tip (${_ndMT(o.tip_ts)})${o.minutes ? (cap && cap.applied ? " · the minutes limit is applied" : " · the minutes limit is NOT YET APPLIED: the projection model takes no minutes cap") : ""}</div>` : ""}
+    <div class="nd-ctl">Your word: <button type="button" class="pk-btn${o && o.status && o.status.kind === "starting" ? " pk-on" : ""}" data-nd="ov" data-kind="starting" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed starting</button>
+      <button type="button" class="pk-btn${o && o.status && o.status.kind === "out" ? " pk-on" : ""}" data-nd="ov" data-kind="out" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed out</button>
+      <label class="small">minutes limit <input type="number" min="1" max="48" step="0.5" data-nd="ovmin" data-id="${_ndEsc(p.id)}" value="${_ndEsc(mv)}"/></label>
+      <button type="button" class="pk-btn" data-nd="ov" data-kind="minutes" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Set</button>
+      ${o ? `<button type="button" class="pk-btn" data-nd="ov" data-kind="clear" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Clear</button>` : ""}</div>
+    <div class="nd-muted">Only what you type here is OWNER-CONFIRMED; no automatic source confirms a starter.</div>
   </div>`;
 }
 

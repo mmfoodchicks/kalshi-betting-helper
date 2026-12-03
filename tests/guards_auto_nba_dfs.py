@@ -1337,7 +1337,7 @@ def _limit_checks(ck, N):
         else:
             sys.modules["nba_dfs_proj"] = saved_mod
         N._PROJ_CACHE.clear()
-    after = N.build(slate, J, {"n": 1})
+    after = N.build(slate, J, {"n": 1}, now=now)          # the fixture night's clock, never the day it runs
     ck("ND T2: one lineup search a process (nba_dfs._SEARCH, never waited on): while one runs, build and late swap "
        "raise Busy and the build and late-swap routes answer 429 'busy, try again' at once; released, the next build "
        "runs",
@@ -1622,7 +1622,23 @@ def _real_proj_checks(ck, N):
 
 
 def run(ck):
+    import shutil
+    import tempfile
+    import boardshare
     import nba_dfs as N
+    # the slate route registers the file's pool for the injury watch (nba_dfs_live): every file this run writes goes
+    # to a temporary boardshare directory, never the instance's
+    saved_dir = boardshare._DIR
+    tmp = tempfile.mkdtemp(prefix="nbadfs_guard_run_")
+    boardshare._DIR = os.path.join(tmp, "boards")
+    try:
+        _run(ck, N)
+    finally:
+        boardshare._DIR = saved_dir
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _run(ck, N):
     _guarded(ck, "rules", _rules_checks, ck, N)
     _guarded(ck, "the salary file", _file_checks, ck, N)
     _guarded(ck, "exactness", _exact_checks, ck, N)

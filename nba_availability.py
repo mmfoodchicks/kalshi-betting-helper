@@ -26,10 +26,19 @@ word, the source, ESPN's date on the listing and `read_ts`, when the build read 
 
 Historical snapshots are never rewritten here: these functions read a status and return a new dict.
 Pure standard library (safe in a web worker); the stale limit is nba_matchup.STATUS_STALE_S (guarded equal).
+
+THE STALE LIMIT NEAR THE TIP (2026-12-02, research/reports/nba_lineup_sources.md section 3.3; the NBA DFS card's
+injury watch, nba_dfs_live). Teams submit their starters 30 minutes before the tip, and a scratch inside that half
+hour is exactly what a lineup decision must not miss, so for a player whose game tips within NEAR_TIP_S (and after
+it) a read older than NEAR_TIP_STALE_S (10 minutes) is stale; otherwise the hour stands. stale_limit(tip_ts, now)
+gives the limit; filter_pool and check_lineup take `stale_s` as a number (every player alike, the default) or a
+function of the player record (each player his own game's limit).
 """
 import time
 
 STATUS_STALE_S = 3600
+NEAR_TIP_S = 1800          # lineups are submitted 30 minutes before the scheduled start (the league's rule)
+NEAR_TIP_STALE_S = 600     # inside that half hour a read older than 10 minutes is stale for a lineup decision
 LEVELS = ("out", "doubtful", "questionable", "probable", "active", "unknown")
 _FLAG = {"out": "OUT", "doubtful": "DOUBTFUL", "questionable": "QUESTIONABLE", "probable": "PROBABLE",
          "unknown": "STATUS UNKNOWN", "active": None}
@@ -105,15 +114,30 @@ def gate(status, now=None, confirmed=False, accept_stale=False, stale_s=STATUS_S
     return {"decision": decision, "allowed": allowed, "level": lv, "stale": c["stale"], "reason": reason}
 
 
+def stale_limit(tip_ts, now=None):
+    """The stale limit, in seconds, for a status read about a player whose game tips at `tip_ts` (epoch):
+    NEAR_TIP_STALE_S from NEAR_TIP_S before the tip on (the tip passed included), STATUS_STALE_S before that or
+    when the tip is unknown."""
+    now = time.time() if now is None else now
+    if isinstance(tip_ts, bool) or not isinstance(tip_ts, (int, float)):
+        return STATUS_STALE_S
+    return NEAR_TIP_STALE_S if now >= tip_ts - NEAR_TIP_S else STATUS_STALE_S
+
+
+def _limit(stale_s, p):
+    return stale_s(p) if callable(stale_s) else stale_s
+
+
 def filter_pool(players, now=None, confirmed=(), accept_stale=False, id_key="player_id", stale_s=STATUS_STALE_S):
     """(eligible, excluded) for a pool of {id_key, "status", ...}: eligible = every player the gate allows (a
     confirm-level player only when his id is in `confirmed`), each copied with "availability" added; excluded =
-    [{"player": ..., "gate": ...}] with the gate's reason. The input dicts are not changed."""
+    [{"player": ..., "gate": ...}] with the gate's reason. The input dicts are not changed. `stale_s`: a number, or
+    a function of the player record giving his own limit (stale_limit of his game's tip)."""
     conf = {str(x) for x in confirmed or ()}
     ok, out = [], []
     for p in players or []:
         g = gate(p.get("status"), now=now, confirmed=str(p.get(id_key)) in conf, accept_stale=accept_stale,
-                 stale_s=stale_s)
+                 stale_s=_limit(stale_s, p))
         if g["allowed"]:
             ok.append(dict(p, availability=g))
         else:
@@ -130,4 +154,4 @@ def check_lineup(lineup, now=None, confirmed=(), accept_stale=False, id_key="pla
         raise LineupBlocked("; ".join(f"{(b['player'].get('name') or b['player'].get(id_key))}: "
                                       f"{b['gate']['decision']} ({b['gate']['reason']})" for b in bad))
     return [gate(p.get("status"), now=now, confirmed=str(p.get(id_key)) in {str(x) for x in confirmed or ()},
-                 accept_stale=accept_stale, stale_s=stale_s) for p in lineup or []]
+                 accept_stale=accept_stale, stale_s=_limit(stale_s, p)) for p in lineup or []]

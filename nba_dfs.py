@@ -508,10 +508,13 @@ def load_projections(slate, builder=None, reader=None):
     simulated) or read_only=True -- and a build() that takes neither is refused (it could compute inside the
     request). On the PC build() runs as it is. `builder` / `reader` are for the guards (stand-ins for the module's
     two)."""
-    key = slate["signature"]
     now = time.time()
     server = not on_pc()
-    if builder is None and reader is None:
+    date = slate_date(slate)
+    live = builder is None and reader is None
+    # a new recalculation by the injury watch (nba_dfs_live) is a new projection: the cache is keyed on its file
+    key = f"{slate['signature']}|{_recalc_mtime(date) if live else None}"
+    if live:
         hit = _PROJ_CACHE.get(key)
         if hit and now - hit[0] < _PROJ_TTL_S:
             return hit[1]
@@ -534,12 +537,67 @@ def load_projections(slate, builder=None, reader=None):
         errlog.note("NBADFS-proj", e, path=key)
         return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
                 "why": f"the projection model failed ({type(e).__name__}); nothing was built"}
+    if live:
+        out = with_recalc(slate, out, date)
     joined = join_projections(slate, out)
     if joined.get("available"):
         _PROJ_CACHE[key] = (now, joined)
         while len(_PROJ_CACHE) > 2:
             _PROJ_CACHE.popitem(last=False)
     return joined
+
+
+def slate_date(slate):
+    """The projection's date for a file: the owner's Mountain-time date of its first tip (nba_dfs_proj's game_date)."""
+    import clock
+    first = slate.get("first_start_ts")
+    return clock.mt_date(first).isoformat() if first else None
+
+
+def _recalc_mtime(date):
+    if not date:
+        return None
+    try:
+        import nba_dfs_live
+        return nba_dfs_live.recalc_mtime(date)
+    except Exception as e:
+        errlog.note("NBADFS-live", e, path=date)
+        return None
+
+
+def with_recalc(slate, out, date):
+    """The projection to join for this file: the injury watch's recalculation (nba_dfs_live.published -- the same
+    model, simulate=True, on the watch's newer status read) when it is newer than the read projection's simulation
+    store and covers EVERY player of the file; otherwise the read projection as it came."""
+    try:
+        import nba_dfs_live as L
+        rc = L.published(date) if date else None
+    except Exception as e:
+        errlog.note("NBADFS-live", e, path=date)
+        return out
+    if not rc or not isinstance(rc.get("out"), dict) or not isinstance(rc.get("ts"), (int, float)):
+        return out
+    st = ((out or {}).get("meta") or {}).get("store") or {}
+    if isinstance(st.get("built_ts"), (int, float)) and st["built_ts"] >= rc["ts"]:
+        return out
+    keys = set(rc.get("keys") or ())
+    if any(L.key_of(p["name"], p["team"]) not in keys for p in slate["players"]):
+        return out                       # a file loaded since: its players wait for the next recalculation
+    o = dict(rc["out"])
+    o["meta"] = dict(o.get("meta") or {}, live_recalc_ts=rc["ts"], live_status_read_ts=rc.get("status_read_ts"),
+                     path="the injury watch's recalculation (nba_dfs_live: nba_dfs_proj on the newest injury read)")
+    return o
+
+
+def live_overlay(slate, joined, now=None):
+    """The injury watch's newest reads and the owner's overrides laid on a joined projection (nba_dfs_live.overlay;
+    per request, never cached). A failure leaves the projection as it was and says so."""
+    try:
+        import nba_dfs_live as L
+        return L.overlay(slate, joined, now=now)
+    except Exception as e:
+        errlog.note("NBADFS-live", e, path=slate.get("signature"))
+        return dict(joined or {}, live={"error": f"the injury watch could not be read ({type(e).__name__})"})
 
 
 def _clean_proj(x):
@@ -629,7 +687,8 @@ def join_projections(slate, out):
             # nba_dfs_proj's read-only path gives worlds only to the men its store holds (None for a man projected
             # off the canonical record alone): those men have worlds, the rest none, and a lineup holding one of
             # them shows no simulated spread (_lineup_sims). Lengths that disagree keep no worlds at all.
-            have = {pid: W[i] for pid, i in idx_of.items() if isinstance(W[i], (list, tuple)) and len(W[i])}
+            have = {pid: W[i] for pid, i in idx_of.items()
+                    if isinstance(W[i], (list, tuple, array.array)) and len(W[i])}
             lens = {len(w) for w in have.values()}
             if len(lens) == 1:
                 n_given = lens.pop()
@@ -723,11 +782,22 @@ def status_record(player, proj_joined=None):
     word = (player.get("status") or "").strip().upper()
     dk = "active" if word in _HEALTHY else _DK_LEVEL.get(word, "unknown")
     lv = AV.level_of(rec)
+    if rec.get("owner") and lv == "active":
+        # the owner's OWNER-CONFIRMED "starting" (nba_dfs_live.merge_status) is newer than the file he downloaded
+        if dk != "active":
+            rec["source"] = f"{rec.get('source')}; DraftKings' file (older) lists {word}"
+        return rec
     if dk != "active" and _STRICT.index(dk) < _STRICT.index(lv):
         rec["level"] = dk
         rec["value"] = "out" if dk == "out" else "questionable" if dk in ("doubtful", "questionable") else dk
         rec["source"] = f"{rec.get('source') or 'no source'}; DraftKings' file lists {word}"
     return rec
+
+
+def _stale_of(now):
+    """Each player's stale limit: an hour, or 10 minutes from 30 minutes before his game's tip
+    (nba_availability.stale_limit; the league's starters are submitted then, research/reports/nba_lineup_sources.md)."""
+    return lambda p: AV.stale_limit(p.get("start_ts"), now)
 
 
 def confirmed_ids(slate, idents):
@@ -748,9 +818,9 @@ def gate_pool(slate, proj_joined, now=None, confirmed=()):
     each gate {decision ok | confirm | blocked, allowed, level, stale, reason} plus the flag, the source, the read
     time and whether the owner confirmed him. `confirmed`: upload ids (confirmed_ids)."""
     now = time.time() if now is None else now
-    pool = [{"player_id": p["id"], "name": p["name"], "pid": p["pid"], "status": status_record(p, proj_joined)}
-            for p in slate["players"]]
-    ok, out = AV.filter_pool(pool, now=now, confirmed=confirmed, id_key="player_id")
+    pool = [{"player_id": p["id"], "name": p["name"], "pid": p["pid"], "status": status_record(p, proj_joined),
+             "start_ts": p["start_ts"]} for p in slate["players"]]
+    ok, out = AV.filter_pool(pool, now=now, confirmed=confirmed, id_key="player_id", stale_s=_stale_of(now))
     gates = {}
     for x in ok:
         gates[x["pid"]] = dict(x["availability"], _rec=x["status"])
@@ -759,7 +829,7 @@ def gate_pool(slate, proj_joined, now=None, confirmed=()):
     conf = {str(c) for c in confirmed or ()}
     for pid, g in gates.items():
         rec = g.pop("_rec")
-        c = AV.classify(rec, now=now)
+        c = AV.classify(rec, now=now, stale_s=AV.stale_limit(slate["players"][pid]["start_ts"], now))
         g.update(flag=("STALE" if c["stale"] and g["decision"] != "blocked" else c["flag"]), source=c["source"],
                  read_ts=c["read_ts"], confirmed=slate["players"][pid]["id"] in conf)
     return gates
@@ -1796,10 +1866,11 @@ def validate(slate, lineups, now=None, gate=None):
             errs.append("DraftKings needs players from at least two games")
         if gate is not None:
             live = [P[pid] for pid in seen if P[pid]["start_ts"] is None or P[pid]["start_ts"] > now]
-            recs = [{"player_id": p["id"], "name": p["name"], "status": status_record(p, gate.get("proj"))}
-                    for p in live]
+            recs = [{"player_id": p["id"], "name": p["name"], "status": status_record(p, gate.get("proj")),
+                     "start_ts": p["start_ts"]} for p in live]
             try:
-                AV.check_lineup(recs, now=now, confirmed=gate.get("confirmed") or (), id_key="player_id")
+                AV.check_lineup(recs, now=now, confirmed=gate.get("confirmed") or (), id_key="player_id",
+                                stale_s=_stale_of(now))
             except AV.LineupBlocked as e:
                 errs.append(f"availability: {e}")
         res.append({"errors": errs, "warnings": warns, "salary": sal})
@@ -1842,6 +1913,7 @@ def pool_view(slate, proj_joined, gates=None):
     gate's word on him (gate_pool with no confirmations: the screen holds the owner's)."""
     proj = (proj_joined or {}).get("players") or {}
     gates = gates if gates is not None else gate_pool(slate, proj_joined)
+    owner = {o.get("pid"): o for o in (((proj_joined or {}).get("live") or {}).get("overrides") or [])}
     out = []
     for p in slate["players"]:
         pr = proj.get(p["pid"])
@@ -1864,5 +1936,8 @@ def pool_view(slate, proj_joined, gates=None):
                     "uncertain": uncertain_rotation(pr), "flags": (pr or {}).get("flags") or [],
                     "stats": (pr or {}).get("stats") or {}, "dd_prob": (pr or {}).get("dd_prob"),
                     "td_prob": (pr or {}).get("td_prob"), "fp_per_min": (pr or {}).get("fp_per_min"),
-                    "ownership": None})
+                    "ownership": None,
+                    # the owner's OWNER-CONFIRMED words on him (nba_dfs_live), never an automatic source's
+                    "owner": ({k: owner[p["pid"]].get(k) for k in ("label", "status", "minutes", "tip_ts")}
+                              if p["pid"] in owner else None)})
     return out
