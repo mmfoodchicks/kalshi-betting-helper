@@ -1268,11 +1268,18 @@ def apply(pairs, season, week, coefs=None, ctx=None, lines=None):
         return stamp
 
 
-def game_lines(team_pairs):
+def game_lines(team_pairs, suffix_of=None):
     """{nflverse team: {"margin", "total"}} from Kalshi's own de-vigged ladders
     (kalshi_nfl.implied) -- the pre-game market line, standing in for the
     closing spread / total the model was fit on. Missing -> margin 0, total
-    league (the features read 0)."""
+    league (the features read 0).
+
+    `suffix_of` ({frozenset of the two Kalshi codes: event suffix}) is the
+    board's own dated match (kalshi_nfl.match_suffix); a pair it does not name
+    gets no line. Without it (a caller that holds no dates) a pair is read only
+    when Kalshi lists it once: a pair is not a game -- division rivals meet
+    twice, and the first match found handed the slate board a rematch's ticker
+    (2026-12-04)."""
     import kalshi_nfl
     out = {}
     try:
@@ -1286,8 +1293,8 @@ def game_lines(team_pairs):
         if key in seen or len(key) != 2:
             continue
         seen.add(key)
-        sfx = next((k for k, e in idx.items() if e.get("pair") == key), None)
-        if not sfx:
+        sfx = (suffix_of.get(key) if suffix_of is not None else kalshi_nfl.unique_suffix(idx, t, o))
+        if not sfx or sfx not in idx:
             continue
         try:
             imp = kalshi_nfl.implied(sfx) or {}
@@ -1926,11 +1933,10 @@ def _board(out, season, week, rows, kalshi_idx, schedule, ctx, coefs, lines, wit
         sg = sched.get(key) or {}
         home = kalshi_nfl._canon(sg.get("home")) if sg else None
         away = kalshi_nfl._canon(sg.get("away")) if sg else None
-        suffix = None
-        for sfx, e in (kalshi_idx or {}).items():
-            if e.get("pair") == key:
-                suffix = sfx
-                break
+        # the pair on THIS game's date (ESPN's kickoff, else Sleeper's game
+        # date): the first event of the pair found was the 2026-12-04 slate
+        # bug's join, and a rematch's prop ladders would price this week's men
+        suffix = kalshi_nfl.match_suffix(kalshi_idx, t, o, sg.get("date") or r.get("date"))
         start = None
         if sg.get("date"):
             try:
@@ -1962,7 +1968,8 @@ def _board(out, season, week, rows, kalshi_idx, schedule, ctx, coefs, lines, wit
     out["games"] = [{k: v for k, v in g.items() if k not in ("suffix", "_approx")} for g in games.values()]
     # game lines (the team's expected margin and the total): Kalshi's own, de-vigged
     if lines is None:
-        lines = game_lines([tuple(k) for k in games]) if with_market else {}
+        lines = (game_lines([tuple(k) for k in games], suffix_of={k: g.get("suffix") for k, g in games.items()})
+                 if with_market else {})
     out["notes"].extend(line_fallback_notes(games.values(), lines, coefs))
     # the as-of pieces
     defs, ranks, vecs, dh = {}, {}, {}, {}

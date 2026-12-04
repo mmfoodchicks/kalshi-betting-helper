@@ -188,6 +188,9 @@ def week_games(season, week):
             th, ta = teams[h], teams[a]
             th["home"], ta["home"] = True, False
             th["date"], ta["date"] = g.get("date"), g.get("date")
+            # the Kalshi-derived schedule's 23:00Z is a placeholder, not a kickoff: the board never logs a
+            # pre-game row against it (nfl_game_sim.pregame_loggable)
+            th["date_approx"] = ta["date_approx"] = bool(g.get("date_approx"))
             th["name"], ta["name"] = g.get("home_name") or h, g.get("away_name") or a
             th["state"], ta["state"] = g.get("state"), g.get("state")
             th["book"], ta["book"] = g.get("book"), g.get("book")

@@ -59,6 +59,17 @@ ESPN_PAGE, ESPN_PAGES, PROJ_FLOOR = 50, 10, 0.5
 _espn_last = [0.0]
 
 
+def _other_meeting(suffix, kickoff):
+    """Is `suffix` ANOTHER meeting of this pair than the game kicking off at `kickoff` (an epoch)? The index is
+    every open event and this week's games are matched to it by pair; a division rematch listed weeks ahead
+    shares the pair (2026-12-04: the slate board logged a played game against its 11-29 rematch's ticker, the
+    same join). True only when the suffix's own date is readable and sits more than kalshi_nfl.DAY_SLACK from the
+    kickoff's Eastern date: every suffix Kalshi lists leads with its date, and one that does not proves nothing
+    either way, so it is matched by its pair as before."""
+    import kalshi_nfl
+    return kalshi_nfl.suffix_date(suffix) is not None and not kalshi_nfl.same_game_day(suffix, kickoff)
+
+
 def espn_games(payload):
     """(season, week, {frozenset of the two team codes: {"kickoff", "state",
     "id", "home", "away", "venue"}}) from ESPN's NFL scoreboard payload, the
@@ -134,7 +145,7 @@ def snapshot(now=None, payload=None, index=None, ladders=None, sleeper=None, for
     espn_n = _espn(store, payload, live, now, int(season), int(week), espn) if live else 0
     for suffix, e in (idx or {}).items():
         g = games.get(e.get("pair"))
-        if not g or not g.get("kickoff"):
+        if not g or not g.get("kickoff") or _other_meeting(suffix, g["kickoff"]):
             continue
         if g.get("state") != "pre" or g["kickoff"] - now < LEAD_S:
             frozen += 1
@@ -285,6 +296,8 @@ def _model_rungs(store, games, idx, now, season, week, sims=None):
         gm = games.get((e or {}).get("pair")) if e else None
         if not gm or gm.get("state") != "pre" or not gm.get("kickoff") or gm["kickoff"] - now < LEAD_S:
             continue                                   # frozen: its "last" is the close
+        if _other_meeting(suf, gm["kickoff"]):
+            continue                                   # this week's pair, another meeting's market
         rec = mstore.setdefault(suf, {"rungs": {}})
         rec.update({"ts": round(now), "kickoff": gm["kickoff"], "sims_n": g.get("n"), "home": gm.get("home")})
         for c in g.get("cands") or []:

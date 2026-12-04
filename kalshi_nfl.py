@@ -32,9 +32,17 @@ The middle segment is an opaque code (CARKPICKETT12, ARICBECKQB) with no stable
 shape to match on, while "Carson Beck: 150+ passing yards" and floor_strike=149.5
 are exactly the name and the line.
 
-Games are matched by the PAIR of team abbreviations in the event suffix, so no
-date math is needed. All lookups degrade gracefully to None.
+Games are matched by the PAIR of team abbreviations in the event suffix AND the
+date the suffix leads with (Kalshi's Eastern game date, 26NOV29). This said "so
+no date math is needed" until 2026-12-04: a pair is not a game, because division
+rivals meet twice. The week-11 board, rebuilt 2026-11-19 after the 11-15 meeting
+of the two clubs had been played and had settled out of the index, found the
+11-29 TEN @ JAX rematch by its pair and logged the first meeting's simulation
+(home field reversed) to predlog under KXNFLGAME-26NOV29TENJAC -- write-once,
+so it stuck. A lookup with no date, or a date with no listed event, is unpriced:
+None, never a guess. All lookups degrade gracefully to None.
 """
+import datetime
 import re
 import time
 import unicodedata
@@ -258,8 +266,8 @@ def _build():
 
     Keyed by the event suffix (26AUG06CARARI) rather than by team pair, because
     the spread and total series carry no team pair of their own -- and a suffix
-    is what a leg's kref is resolved against anyway. `pair` keeps the old
-    frozenset lookup working for game_prices."""
+    is what a leg's kref is resolved against anyway. `pair` is what
+    match_suffix reads beside the suffix's own date (a pair alone is not a game)."""
     idx = {}
 
     def ent(suffix):
@@ -521,18 +529,107 @@ def index():
     return _cache["data"]
 
 
-def game_prices(home_ab, away_ab):
-    """{'home_cents', 'away_cents', 'home_ticker', 'away_ticker', 'close'} for a
-    matchup, or None when Kalshi hasn't listed it."""
-    h, a = _canon(home_ab), _canon(away_ab)
-    want = frozenset({h, a})
-    e = next((v for v in index().values() if v.get("pair") == want), None)
+# The date a suffix leads with: "26NOV29TENJAC" -> 2026-11-29. Months by name, so the parse never depends on
+# the process's locale (strptime's %b does).
+_SUFFIX_DATE_RE = re.compile(r"^(\d{2})([A-Z]{3})(\d{2})")
+_MONTHS = {m: i + 1 for i, m in enumerate(("JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                                          "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"))}
+# How far a suffix's date may sit from the game's own Eastern date and still be that game. Kalshi writes the
+# Eastern date, so 0 is the normal case; one day of slack covers a game moved a day after Kalshi listed it (a
+# week-18 Saturday flex, a weather postponement) and any reading of a midnight-crossing kickoff. Two meetings
+# of one pair are never within three days of each other (a division rematch is weeks later; the closest pair
+# is week 18 then a wild-card game, six days), so the slack can never reach the other meeting.
+DAY_SLACK = 1
+
+
+def suffix_date(suffix):
+    """The Eastern game date an event suffix leads with, as a datetime.date, or None."""
+    m = _SUFFIX_DATE_RE.match(suffix or "")
+    if not m or m.group(2) not in _MONTHS:
+        return None
+    try:
+        return datetime.date(2000 + int(m.group(1)), _MONTHS[m.group(2)], int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def kick_date(kickoff):
+    """The EASTERN calendar date of a kickoff, or None when it cannot be read.
+
+    Takes what the callers hold: ESPN's UTC ISO string ('2026-11-29T18:00Z'), an epoch, a datetime (naive is
+    read as UTC, as ESPN's strings are), a date, or a bare 'YYYY-MM-DD' (Sleeper's game date, already a day).
+    Eastern because Kalshi's suffix is: Monday night's 8:15 pm ET kickoff is 01:15Z Tuesday."""
+    import clock
+    if kickoff is None or kickoff == "" or isinstance(kickoff, bool):
+        return None
+    try:
+        if isinstance(kickoff, datetime.datetime):
+            dt = kickoff if kickoff.tzinfo else kickoff.replace(tzinfo=datetime.timezone.utc)
+            return dt.astimezone(clock.ET).date()
+        if isinstance(kickoff, datetime.date):
+            return kickoff
+        if isinstance(kickoff, (int, float)):
+            return datetime.datetime.fromtimestamp(float(kickoff), clock.ET).date()
+        s = str(kickoff).strip()
+        if len(s) == 10:
+            return datetime.date.fromisoformat(s)
+        dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt.astimezone(clock.ET).date()
+    except (ValueError, OverflowError, OSError, TypeError):
+        return None
+
+
+def same_game_day(suffix, kickoff):
+    """Is `suffix`'s own date within DAY_SLACK of this kickoff's Eastern date? False when either is unreadable."""
+    sd, kd = suffix_date(suffix), kick_date(kickoff)
+    return sd is not None and kd is not None and abs((sd - kd).days) <= DAY_SLACK
+
+
+def match_suffix(idx, home, away, kickoff):
+    """The event suffix for THIS game: the two teams' pair AND the kickoff's date (the nearest within
+    DAY_SLACK). None when the kickoff is unknown or no listed event of the pair sits on its date -- a rematch
+    two weeks on is another game, and an unpriced card beats the wrong game's price (the module note)."""
+    d = kick_date(kickoff)
+    if d is None:
+        return None
+    want = frozenset({_canon(home), _canon(away)})
+    best = None
+    for suffix, e in (idx or {}).items():
+        if e.get("pair") != want:
+            continue
+        sd = suffix_date(suffix)
+        if sd is None:
+            continue
+        gap = abs((sd - d).days)
+        if gap <= DAY_SLACK and (best is None or gap < best[0]):
+            best = (gap, suffix)
+    return best[1] if best else None
+
+
+def unique_suffix(idx, home, away):
+    """The suffix of the ONLY listed event between these two teams, for a caller that holds no date (frozen
+    code: nfl_dfs_sim's preseason pool); None when the pair is listed twice. Weaker than match_suffix -- a
+    lone listing can still be the other meeting -- so every caller that holds a kickoff uses that instead."""
+    want = frozenset({_canon(home), _canon(away)})
+    hits = [k for k, e in (idx or {}).items() if e.get("pair") == want]
+    return hits[0] if len(hits) == 1 else None
+
+
+def game_prices(home_ab, away_ab, kickoff):
+    """{'home_cents', 'away_cents', 'home_ticker', 'away_ticker', 'close', 'suffix'} for THIS game -- the pair
+    on the kickoff's Eastern date (match_suffix) -- or None when Kalshi has not listed it or the kickoff is
+    unknown. The kickoff is required: the pair alone priced a played game off its rematch's ticker."""
+    idx = index()
+    suffix = match_suffix(idx, home_ab, away_ab, kickoff)
+    e = (idx or {}).get(suffix) if suffix else None
     if not e:
         return None
+    h, a = _canon(home_ab), _canon(away_ab)
     return {"home_cents": e["ml"].get(h), "away_cents": e["ml"].get(a),
             "home_ticker": e["ticker"].get(h), "away_ticker": e["ticker"].get(a),
-            "close": e["close"], "suffix": next(
-                (k for k, v in index().items() if v is e), None)}
+            "close": e["close"], "suffix": suffix}
 
 
 def implied(suffix):
