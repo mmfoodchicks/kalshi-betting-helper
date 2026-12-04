@@ -4489,9 +4489,9 @@
    "close_mkt_ts": 1796346474,
    "close_time": 1796519700,
    "event_ts": 1796346900,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.5346534653465347,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.3954,
    "shadow": {
     "nfl_book": {
@@ -4513,9 +4513,9 @@
    "close_mkt_ts": 1796346474,
    "close_time": 1796519700,
    "event_ts": 1796346900,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.46534653465346537,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.6046,
    "shadow": {
     "nfl_book": {
