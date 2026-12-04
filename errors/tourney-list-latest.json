@@ -1,7 +1,7 @@
 {
  "boards": [
   {
-   "age_s": 21523,
+   "age_s": 40738,
    "built_ts": 1796349255,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (DAL @ SEA)",
    "dg": 157416,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 21928,
+   "age_s": 41143,
    "built_ts": 1796348853,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (HOU @ PIT)",
    "dg": 157415,
@@ -37,7 +37,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 26697,
+   "age_s": 45912,
    "built_ts": 1796344080,
    "contest": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
    "dg": 157403,
@@ -55,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 286289,
+   "age_s": 305504,
    "built_ts": 1796084492,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
    "dg": 157087,
@@ -73,7 +73,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 289686,
+   "age_s": 308901,
    "built_ts": 1796081094,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
    "dg": 157087,
@@ -91,7 +91,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 371151,
+   "age_s": 390366,
    "built_ts": 1795999631,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
    "dg": 157086,
@@ -109,7 +109,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 397912,
+   "age_s": 417127,
    "built_ts": 1795972867,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157066,
@@ -125,7 +125,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 561517,
+   "age_s": 580731,
    "built_ts": 1795809262,
    "contest": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
    "dg": 157076,
@@ -143,7 +143,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 631770,
+   "age_s": 650985,
    "built_ts": 1795739009,
    "contest": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
    "dg": 157075,
