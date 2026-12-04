@@ -1,6 +1,17 @@
 {
  "errors": [
   {
+   "code": "NFL-DRIFT",
+   "id": 3385,
+   "last_ts": 1796417646.3781722,
+   "msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 117 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 137,
+   "tb": "",
+   "ts": 1796417646.3781722
+  },
+  {
    "code": "UFCP-market-map",
    "id": 3384,
    "last_ts": 1796416716.0070343,
@@ -5268,26 +5279,15 @@
    "pid": 8,
    "tb": "",
    "ts": 1795813573.747743
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2905,
-   "last_ts": 1795812402.895,
-   "msg": "Total: the model sits +4.7 points off Kalshi's mid over 93 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 8,
-   "tb": "",
-   "ts": 1795812402.895
   }
  ],
- "generated_at": 1796417194.2994454,
+ "generated_at": 1796417769.3804662,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795812402.895,
-   "last_msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 116 rungs in 13 games",
-   "last_ts": 1796415829.139035,
+   "first_ts": 1795813573.747743,
+   "last_msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 117 rungs in 13 games",
+   "last_ts": 1796417646.3781722,
    "n": 387,
    "variants": 250
   },

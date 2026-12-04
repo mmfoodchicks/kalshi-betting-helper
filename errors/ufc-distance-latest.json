@@ -1,5 +1,5 @@
 {
- "n": 391,
+ "n": 392,
  "rows": [
   {
    "ask": 41.0,
@@ -5083,6 +5083,19 @@
    "ticker": "KXUFCDISTANCE-26DEC05RILSAN-DIST",
    "ts": 1796417033,
    "vol": 88.82
+  },
+  {
+   "ask": 43.0,
+   "bid": 41.0,
+   "event_key": "26DEC05ADEKOP",
+   "fight": "Israel Adesanya vs Roman Kopylov",
+   "mid": 42.0,
+   "oi": 286.44,
+   "sim_dec": 47.0,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05ADEKOP-DIST",
+   "ts": 1796417634,
+   "vol": 286.44
   }
  ]
 }

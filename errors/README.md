@@ -2,7 +2,7 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 387 | 12-04 20:23 | Pass Yds: the model sits +6.0 points off Kalshi's mid over 116 rungs in 13 games |
+| `NFL-DRIFT` | 387 | 12-04 20:54 | Pass Yds: the model sits +6.0 points off Kalshi's mid over 117 rungs in 13 games |
 | `CRYPTO-log` | 84 | 12-04 19:55 | Paced: cooling down after a 429 |
 | `CRYPTO-429` | 69 | 12-04 20:35 | Kalshi answered 429 to 2 of 21 crypto reads since the last note; page reads paused 15 s |
 | `FIELDCAP-dk` | 42 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |

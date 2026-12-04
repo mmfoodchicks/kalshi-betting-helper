@@ -1,7 +1,7 @@
 {
  "boards": [
   {
-   "age_s": 185,
+   "age_s": 760,
    "built_ts": 1796417007,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st]",
    "dg": 157298,
@@ -17,7 +17,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 67935,
+   "age_s": 68510,
    "built_ts": 1796349255,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (DAL @ SEA)",
    "dg": 157416,
@@ -35,7 +35,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 68340,
+   "age_s": 68915,
    "built_ts": 1796348853,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (HOU @ PIT)",
    "dg": 157415,
@@ -53,7 +53,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 73109,
+   "age_s": 73684,
    "built_ts": 1796344080,
    "contest": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
    "dg": 157403,
@@ -71,7 +71,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 332701,
+   "age_s": 333276,
    "built_ts": 1796084492,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
    "dg": 157087,
@@ -89,7 +89,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 336098,
+   "age_s": 336673,
    "built_ts": 1796081094,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
    "dg": 157087,
@@ -107,7 +107,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 417563,
+   "age_s": 418138,
    "built_ts": 1795999631,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (LV @ CLE)",
    "dg": 157086,
@@ -125,7 +125,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 444324,
+   "age_s": 444899,
    "built_ts": 1795972867,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157066,
@@ -141,7 +141,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 607929,
+   "age_s": 608504,
    "built_ts": 1795809262,
    "contest": "NFL Showdown $1M Black Friday Showdown [$250K to 1st] (DEN @ PIT)",
    "dg": 157076,
@@ -159,7 +159,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 678182,
+   "age_s": 678757,
    "built_ts": 1795739009,
    "contest": "NFL Showdown $800K Thanksgiving Night Showdown [$200K to 1st] (KC @ BUF)",
    "dg": 157075,
