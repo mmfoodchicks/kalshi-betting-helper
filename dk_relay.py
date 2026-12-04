@@ -215,6 +215,15 @@ def put(url, body, now=None):
     return True, "ok"
 
 
+def refused(url, window_s=900, now=None):
+    """Whether THIS url was refused in the last `window_s` with no usable copy: the contest route's honest
+    message (2026-12-04: the UFC picker said "DraftKings has no such contest (or it has closed)" for an open
+    $300K Throwdown the owner was looking at, because DraftKings had refused the server's read)."""
+    now = time.time() if now is None else now
+    return any(w["url"] == url and not w["pre"] and now - w["want_ts"] <= window_s
+               and (w["relay_age"] is None or w["relay_age"] > MAX_AGE_S) for w in wanted(now))
+
+
 def refused_recently(window_s=900, now=None):
     """Whether the server was refused in the last `window_s` and holds no usable copy for that url: the
     route's honest message instead of "no slate posted"."""

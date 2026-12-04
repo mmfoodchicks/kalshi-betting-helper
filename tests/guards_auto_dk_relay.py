@@ -210,6 +210,35 @@ def run(ck):
                and "no DraftKings slate posted" not in (r_slate.get_json() or {}).get("error", ""),
                f"{r_noauth.status_code} {r_ok.status_code} {r_bad.status_code} {r_want.status_code} "
                f"{r_want_no.status_code} {r_slate.status_code} {r_slate.get_json()}")
+
+            # 9) the contest route (2026-12-04: the UFC picker said "DraftKings has no such contest (or it has
+            # closed)" over an open $300K Throwdown, because DraftKings had refused the server's read)
+            import dk as shared_dk
+            cid_ref, cid_none = 991234561, 991234562
+            ckeys = [("dk_contest", cid_ref), ("dk_contest", cid_none)]
+            for k in ckeys:
+                racing._form_cache.pop(k, None)
+            try:
+                refuse["on"] = True
+                with _patched((A, "_pc_status", lambda: {"state": "on"})):
+                    r_on = client.get(f"/api/dfs/contest?id={cid_ref}")
+                with _patched((A, "_pc_status", lambda: {"state": "off"})):
+                    r_off = client.get(f"/api/dfs/contest?id={cid_ref}")
+                refuse["on"] = False         # DraftKings answers, with no contest by that id
+                r_none = client.get(f"/api/dfs/contest?id={cid_none}")
+            finally:
+                for k in ckeys:
+                    racing._form_cache.pop(k, None)
+            j_on, j_off, j_none = (r_on.get_json() or {}), (r_off.get_json() or {}), (r_none.get_json() or {})
+            ck("RL10 the contest route says DraftKings REFUSED the server -- never \"no such contest (or it has "
+               "closed)\" over a refusal -- with the PC's relay in the message when it is on and the typed-in "
+               "fallback when it is off; a contest DraftKings itself does not return still reads as no such contest",
+               r_on.status_code == 503 and j_on.get("refused") is True and "refused" in j_on.get("error", "")
+               and "no such contest" not in j_on.get("error", "") and "5 minutes" in j_on.get("error", "")
+               and r_off.status_code == 503 and "when it is on" in j_off.get("error", "")
+               and shared_dk._CONTEST.format(cid=cid_ref) in [w["url"] for w in R.wanted()]
+               and r_none.status_code == 404 and "no such contest" in j_none.get("error", ""),
+               f"{r_on.status_code} {j_on} {r_off.status_code} {j_off} {r_none.status_code} {j_none}")
     finally:
         for k, v in old_cache.items():
             if v is None:

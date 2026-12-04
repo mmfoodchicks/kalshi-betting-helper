@@ -2269,6 +2269,18 @@ def api_dfs_contest():
     except Exception as e:
         return jsonify({"error": f"dk contest failed: {e}"}), 502
     if not c:
+        import dk_relay
+        if dk_relay.refused(dk._CONTEST.format(cid=cid)):
+            # a refused read is not a closed contest (2026-12-04: the UFC picker told the owner an open $300K
+            # Throwdown did not exist); say what happened, and that the PC relays it, as the slate route does
+            pc = _pc_status()
+            return jsonify({"error": "DraftKings refused this server's request for the contest (it did not say the "
+                                     "contest is closed). "
+                                     + ("Your PC fetches it for the server within about 5 minutes; pick the contest "
+                                        "again then." if (pc or {}).get("state") not in (None, "off") else
+                                        "Your PC relays it when it is on; until then type the entries, fee and "
+                                        "prizes in."),
+                            "refused": True}), 503
         return jsonify({"error": "DraftKings has no such contest (or it has closed)"}), 404
     return jsonify(c)
 
