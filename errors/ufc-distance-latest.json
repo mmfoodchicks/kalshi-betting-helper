@@ -1,5 +1,5 @@
 {
- "n": 293,
+ "n": 302,
  "rows": [
   {
    "ask": 41.0,
@@ -3809,6 +3809,123 @@
    "ticker": "KXUFCDISTANCE-26DEC05TUCCUT-DIST",
    "ts": 1796397568,
    "vol": 4.31
+  },
+  {
+   "ask": 38.0,
+   "bid": 32.0,
+   "event_key": "26DEC05TUCCUT",
+   "fight": "Ion Cutelaba vs Magomed Tuchalov",
+   "mid": 35.0,
+   "oi": 4.31,
+   "sim_dec": 55.4,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05TUCCUT-DIST",
+   "ts": 1796398207,
+   "vol": 4.31
+  },
+  {
+   "ask": 61.0,
+   "bid": 58.0,
+   "event_key": "26DEC05MGIAMO",
+   "fight": "Yaroslav Amosov vs Ian Machado Garry",
+   "mid": 59.5,
+   "oi": 425.58,
+   "sim_dec": 69.2,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05MGIAMO-DIST",
+   "ts": 1796398808,
+   "vol": 563.33
+  },
+  {
+   "ask": 38.0,
+   "bid": 31.0,
+   "event_key": "26DEC05SANABD",
+   "fight": "Mairon Santos vs Akbar Abdullaev",
+   "mid": 34.5,
+   "oi": 13.72,
+   "sim_dec": 26.7,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05SANABD-DIST",
+   "ts": 1796398808,
+   "vol": 13.72
+  },
+  {
+   "ask": 40.0,
+   "bid": 36.0,
+   "event_key": "26DEC05ADEKOP",
+   "fight": "Israel Adesanya vs Roman Kopylov",
+   "mid": 38.0,
+   "oi": 259.54,
+   "sim_dec": 46.4,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05ADEKOP-DIST",
+   "ts": 1796399409,
+   "vol": 259.54
+  },
+  {
+   "ask": 50.0,
+   "bid": 42.0,
+   "event_key": "26DEC05ANDOSM",
+   "fight": "Mehemmedeli Osmanli vs Pavel Andrusca",
+   "mid": 46.0,
+   "oi": 0.0,
+   "sim_dec": 59.4,
+   "start_ts": 1796482800,
+   "ticker": "KXUFCDISTANCE-26DEC05ANDOSM-DIST",
+   "ts": 1796399409,
+   "vol": 0.0
+  },
+  {
+   "ask": 22.0,
+   "bid": 20.0,
+   "event_key": "26DEC05CHODUL",
+   "fight": "Levan Chokheli vs Islam Dulatov",
+   "mid": 21.0,
+   "oi": 219.14,
+   "sim_dec": 21.1,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05CHODUL-DIST",
+   "ts": 1796399409,
+   "vol": 222.59
+  },
+  {
+   "ask": 56.0,
+   "bid": 51.0,
+   "event_key": "26DEC05HUSSOS",
+   "fight": "Abdul Hussein vs Hecher Sosa",
+   "mid": 53.5,
+   "oi": 906.08,
+   "sim_dec": 59.0,
+   "start_ts": 1796482800,
+   "ticker": "KXUFCDISTANCE-26DEC05HUSSOS-DIST",
+   "ts": 1796399409,
+   "vol": 964.08
+  },
+  {
+   "ask": 45.0,
+   "bid": 43.0,
+   "event_key": "26DEC05REBBRE",
+   "fight": "Mateusz R\u0119becki vs Elves Brener",
+   "mid": 44.0,
+   "oi": 179.78,
+   "sim_dec": 52.9,
+   "start_ts": 1796482800,
+   "ticker": "KXUFCDISTANCE-26DEC05REBBRE-DIST",
+   "ts": 1796399409,
+   "vol": 179.78
+  },
+  {
+   "ask": 45.0,
+   "bid": 42.0,
+   "event_key": "26DEC05SILFIL",
+   "fight": "Bruno Silva vs Jafel Filho",
+   "mid": 43.5,
+   "oi": 0.0,
+   "sim_dec": 49.0,
+   "start_ts": 1796482800,
+   "ticker": "KXUFCDISTANCE-26DEC05SILFIL-DIST",
+   "ts": 1796399409,
+   "vol": 0.0
   }
  ]
 }

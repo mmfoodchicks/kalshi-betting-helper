@@ -53,7 +53,7 @@
    292
   ]
  },
- "commit": "1d93d6f8cd13",
+ "commit": "a239dbb2815d",
  "models": {
   "cfb": [
    0.9,
@@ -161,7 +161,7 @@
    0.68,
    0.5,
    0.0,
-   50286
+   50378
   ],
   "ufc": [
    1.0,
@@ -177,7 +177,7 @@
   ]
  },
  "mx": {
-  "fitted_ts": 1796376490,
+  "fitted_ts": 1796399179,
   "nba": {
    "ast": {
     "a": 0.0,
@@ -190,7 +190,7 @@
     },
     "days": 32,
     "family": "identity",
-    "fitted_ts": 1796376490,
+    "fitted_ts": 1796399179,
     "gain": 0.0001051560298524247,
     "n": 9290,
     "n_eff": 2681.0,
@@ -208,7 +208,7 @@
     },
     "days": 32,
     "family": "identity",
-    "fitted_ts": 1796376492,
+    "fitted_ts": 1796399180,
     "gain": -0.0005178483202655224,
     "n": 12621,
     "n_eff": 2684.0,
@@ -226,7 +226,7 @@
     },
     "days": 32,
     "family": "identity",
-    "fitted_ts": 1796376493,
+    "fitted_ts": 1796399182,
     "gain": -0.00023034611563036033,
     "n": 7641,
     "n_eff": 2577.0,
@@ -244,7 +244,7 @@
     },
     "days": 32,
     "family": "identity",
-    "fitted_ts": 1796376494,
+    "fitted_ts": 1796399183,
     "gain": -0.0011437837339952435,
     "n": 10449,
     "n_eff": 3126.0,
@@ -262,7 +262,7 @@
     },
     "days": 32,
     "family": "identity",
-    "fitted_ts": 1796376495,
+    "fitted_ts": 1796399184,
     "gain": -0.00020958854191342128,
     "n": 12381,
     "n_eff": 3032.0,
@@ -276,7 +276,7 @@
     "b": 1.0,
     "days": 18,
     "family": "identity",
-    "fitted_ts": 1796376496,
+    "fitted_ts": 1796399185,
     "gain": null,
     "n": 1283,
     "n_eff": 146.0,
@@ -294,7 +294,7 @@
     },
     "days": 18,
     "family": "identity",
-    "fitted_ts": 1796376496,
+    "fitted_ts": 1796399186,
     "gain": null,
     "n": 5877,
     "n_eff": 939.0,
@@ -312,7 +312,7 @@
     },
     "days": 18,
     "family": "identity",
-    "fitted_ts": 1796376497,
+    "fitted_ts": 1796399187,
     "gain": null,
     "n": 9096,
     "n_eff": 946.0,
@@ -330,7 +330,7 @@
     },
     "days": 18,
     "family": "identity",
-    "fitted_ts": 1796376499,
+    "fitted_ts": 1796399188,
     "gain": null,
     "n": 3851,
     "n_eff": 447.0,
@@ -348,7 +348,7 @@
     },
     "days": 18,
     "family": "identity",
-    "fitted_ts": 1796376500,
+    "fitted_ts": 1796399189,
     "gain": null,
     "n": 2492,
     "n_eff": 1389.0,
@@ -461,9 +461,9 @@
  },
  "schema": 1,
  "took_s": {
-  "blend": 1.97,
-  "models": 1200.72,
-  "mx": 9.54,
+  "blend": 2.25,
+  "models": 993.65,
+  "mx": 10.8,
   "trust": 0.0
  },
  "trust": {
@@ -493,5 +493,5 @@
    "weight": 0.05
   }
  },
- "ts": 1796376490.9342742
+ "ts": 1796399179.276138
 }
