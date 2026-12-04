@@ -6,6 +6,7 @@ UD3  one field per contest: its floor reads the slate's projection optimum, neve
      is drawn under DraftKings' rules (a house rule binds our entries only).
 UD4  simulate.ufc_compare: the builders on one set of inputs, deterministic, chosen on half the fights.
 UD5  the look-back grades UFC lineups off ESPN's box (dfslog.actuals_ufc), never a card still in progress.
+UD9  the builder's four dropdown buttons are frozen beside the comparison, each exactly as its button builds it.
 UD6  ufc_dfs_cmp: frozen once inside the pre-lock window, every version logged for grading.
 
 Hermetic: ESPN, DraftKings, boardshare and the look-back's table are stand-ins.
@@ -165,7 +166,7 @@ def run(ck):
     ck("UD4a ufc_compare freezes four versions on one set of inputs -- the builder as it is (no bout twice), the same "
        "under DraftKings' rules, and the six chosen together for the cash line and the top 1% -- every one a legal "
        "six under $50,000, deterministic on its seed, and the pool's values untouched",
-       c1 == c2 and set(v) == {"house_proj", "dk_proj", "joint_cash", "joint_top1"}
+       c1 == c2 and {"house_proj", "dk_proj", "joint_cash", "joint_top1"} <= set(v)
        and v["house_proj"]["same_bout_pairs"] == 0 and all(len(x["names"]) == 6 and x["salary"] <= 50000 for x in v.values())
        and all(0 <= x["fresh"]["cash_pct"] <= 100 and 0 <= x["fresh"]["top1_pct"] <= 100 for x in v.values())
        and not any("_cmp_v" in p for p in pool) and c1["field_n"] >= 50 and c1["worlds"] == 1000,
@@ -207,6 +208,59 @@ def run(ck):
        str((disjoint, paired, share, blend)))
     ck("UD4c with no simulated fights there is nothing to compare (None, never a guess)",
        simulate.ufc_compare([dict(p, arr=None) for p in pool]) is None)
+
+    # ================= UD9: the builder's four buttons, frozen beside the comparison =================
+    # (an outside review, 2026-12-04: the comparison held only Cash of the owner's four dropdown choices). A card of
+    # its own where the four buttons MUST disagree -- the Cash six carry low ceilings and a market that fades them,
+    # the Ceiling six are the field's chalk -- so a button built down the wrong path cannot pass by coincidence.
+    pool9 = [dict(p, value=-7.0, fair_win=55.0) for p in pool]
+    cash6 = {p["name"] for p in simulate.dfs_optimize([dict(p) for p in pool9], 6, 50000, key="proj",
+                                                       exclusive_group=grp)}
+    for p in pool9:
+        p["ceil_proj"] = p["proj"] * (1.05 if p["name"] in cash6 else 1.9)
+        p["fades_market"] = p["name"] in cash6
+    ceil6 = {p["name"] for p in simulate.dfs_optimize([dict(p) for p in pool9], 6, 50000, key="ceil_proj",
+                                                       exclusive_group=grp)}
+    for p in pool9:
+        p["own"] = 70.0 if p["name"] in ceil6 else 1.0
+    st0 = random.getstate()
+    c3 = simulate.ufc_compare(pool9)
+    global_untouched = random.getstate() == st0      # leverage drew on its own seeded generator, never the module's
+    v3 = (c3 or {}).get("versions") or {}
+
+    def button(obj, seed):
+        pc = [dict(p) for p in pool9]
+        if obj == "leverage":
+            lu = simulate._leverage_lineup(pc, 6, 50000, 0.6, grp, rng=random.Random(seed))
+        else:
+            simulate._set_values(pc, obj, 0.6)
+            lu = simulate.dfs_optimize(pc, 6, 50000, exclusive_group=grp)
+        return sorted(p["name"] for p in lu)
+    want = {f"btn_{k}": button(obj, (c3 or {}).get("button_leverage_seed")) for k, obj in
+            (("cash", "projection"), ("ceiling", "ceiling"), ("leverage", "leverage"), ("confident", "confidence"))}
+    distinct = len({tuple(w) for w in want.values()}) == 4
+    src_b = inspect.getsource(simulate.dfs_build)
+    ck("UD9a the comparison also freezes the builder's four dropdown buttons -- Cash, GPP (max ceiling), GPP leverage, "
+       "Most confident -- each exactly the six that button's own path builds on the same players (dfs_build: "
+       "_set_values then the one-fighter-a-bout optimizer; leverage's jittered restarts), on a card where the four "
+       "disagree, every one read on the same evaluation fights, legal under $50,000 with no bout twice",
+       distinct and all(v3.get(k, {}).get("names") == w for k, w in want.items())
+       and all(len(v3[k]["names"]) == 6 and v3[k]["salary"] <= 50000 and v3[k]["same_bout_pairs"] == 0
+               and 0 <= v3[k]["fresh"]["top1_pct"] <= 100 for k in want)
+       and "_set_values(players, objective, cv)" in src_b
+       and "lu = dfs_optimize(players, roster, cap, exclusive_group=exclusive)" in src_b
+       and "lu = _leverage_lineup(players, roster, cap, cv, exclusive)" in src_b
+       and '"ufc": 0.6' in src_b and simulate.UFC_CMP_CV == 0.6
+       and 'exclusive = (lambda p: p.get("game")) if sport == "ufc" else None' in src_b,
+       str((distinct, {k: (v3.get(k, {}).get("names"), w) for k, w in want.items()})))
+    ck("UD9b leverage is rebuilt exactly from its saved seed (its restarts draw on that seeded generator and never the "
+       "module's, two captures agree, the seed is stamped), the button "
+       "itself still draws on the module's generator (its call passes no rng), and building the buttons writes "
+       "nothing into the players passed in (every value still the sentinel), so the first four versions see the "
+       "pool exactly as before",
+       c3 is not None and global_untouched and c3 == simulate.ufc_compare(pool9)
+       and c3["button_leverage_seed"] == c3["seed"] + 2 and all(p["value"] == -7.0 for p in pool9),
+       str(((c3 or {}).get("button_leverage_seed"), sorted({p["value"] for p in pool9}))))
 
     # ================= UD5: the look-back grades UFC off ESPN's box =================
     ev_ref = "http://x/events/600099?lang=en"
@@ -294,13 +348,16 @@ def run(ck):
     early = dict(board_in, bouts=[{"start_ts": now + 3 * 3600}])
     calls_before = len(slate_calls)
     p3 = run_capture(early)
-    objs = sorted(a[6] for a, _k in logged[:4])
-    ck("UD6a inside the window (45 to 10 minutes before the first bell) the four versions are frozen once, kept as "
+    NV = len((p1 or {}).get("versions") or {})                # the comparison's four and the builder's four buttons
+    objs = sorted(a[6] for a, _k in logged[:NV])
+    ck("UD6a inside the window (45 to 10 minutes before the first bell) the eight versions (the comparison's four, the builder's four buttons) are frozen once, kept as "
        "ufc_dfs_cmp_<draft group> and each logged into the look-back as cmp:<version>; a second look changes "
        "nothing (it re-offers the SAME four rows, which the look-back's INSERT OR IGNORE keeps once); three hours "
        "out nothing is read at all",
-       p1 and "ufc_dfs_cmp_4242" in store and n1 == 4 and len(logged) == 8 and logged[:4] == logged[4:] and p2 == p1
-       and objs == ["cmp:dk_proj", "cmp:house_proj", "cmp:joint_cash", "cmp:joint_top1"]
+       p1 and "ufc_dfs_cmp_4242" in store and NV == 8 and n1 == NV and len(logged) == 2 * NV
+       and logged[:NV] == logged[NV:] and p2 == p1
+       and objs == ["cmp:btn_cash", "cmp:btn_ceiling", "cmp:btn_confident", "cmp:btn_leverage", "cmp:dk_proj",
+                    "cmp:house_proj", "cmp:joint_cash", "cmp:joint_top1"]
        and p3 is None and len(slate_calls) == calls_before
        and ufc_dfs_cmp.in_window(now + 11 * 60, now) and not ufc_dfs_cmp.in_window(now + 9 * 60, now)
        and not ufc_dfs_cmp.in_window(now + 46 * 60, now), str((objs, n1, len(store))))
@@ -318,7 +375,7 @@ def run(ck):
     p5 = run_capture(board_in)
     ck("UD6c a capture stored but not logged (the look-back write failed) is logged on the next look, from the "
        "stored payload's own rows -- the write-once board never strands the four versions",
-       "ufc_dfs_cmp_4242" in store and n_after_fail == 0 and len(logged) == 4 and p5 == store["ufc_dfs_cmp_4242"],
+       "ufc_dfs_cmp_4242" in store and n_after_fail == 0 and len(logged) == NV and p5 == store["ufc_dfs_cmp_4242"],
        str((n_after_fail, len(logged))))
     store.clear()
     logged.clear()
@@ -337,7 +394,7 @@ def run(ck):
     p7 = run_capture(late_espn)
     ck("UD6e a DraftKings slate that locks well before ESPN's first bell is still captured: inside 150 minutes of "
        "ESPN's bell the slate is read and the window runs off the EARLIER lock",
-       p7 and "ufc_dfs_cmp_4242" in store and len(logged) == 4, str((bool(p7), len(logged))))
+       p7 and "ufc_dfs_cmp_4242" in store and len(logged) == NV, str((bool(p7), len(logged))))
     rec = inspect.getsource(__import__("mlb_recorder")._loop)
     import app
     ck("UD6b the recorder runs it every pass, the capture is kept a week, the route reads it, and nothing builds a "

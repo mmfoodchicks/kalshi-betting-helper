@@ -12,6 +12,10 @@ projections, the same simulated fights, the same field (simulate.ufc_compare):
   joint_cash   the six fighters chosen TOGETHER for the field's cash line (top 45%)
   joint_top1   the same for the field's top 1%
 
+and, since 2026-12-04 (an outside review: the comparison held only Cash of the owner's four dropdown choices), the
+builder's four buttons as each builds one lineup -- btn_cash, btn_ceiling, btn_leverage (its jittered restarts on a
+saved seed, `button_leverage_seed`), btn_confident -- read on the same evaluation fights against the same field.
+
 Each version is logged into the DFS look-back (objective "cmp:<version>"), graded off ESPN's box like any other
 lineup (dfslog.actuals_ufc), and the whole capture is kept as the board `ufc_dfs_cmp_<draft group>` for the
 standings export, when the owner sends it. Write once: the first capture in the window stands. Nothing here

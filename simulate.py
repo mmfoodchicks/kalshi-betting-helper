@@ -840,17 +840,18 @@ def _field_lineup(players, roster, cap, rng, exclusive_group=None, tries=12):
     return None
 
 
-def _leverage_lineup(players, roster, cap, cv, exclusive_group):
+def _leverage_lineup(players, roster, cap, cv, exclusive_group, rng=None):
     """The large-field GPP build: generate a spread of near-ceiling lineups
     (value-jittered knapsack restarts), then pick the one with the best
     ceiling x ownership-leverage tradeoff AT THE LINEUP LEVEL. A per-player
     value discount often just re-picks the chalk (the chalk IS the ceiling);
     choosing between whole builds is how you actually end up different-and-right
     in a 100k field. Falls back to the straight ceiling lineup if nothing
-    lower-owned comes close."""
+    lower-owned comes close. `rng` (a random.Random) makes the jittered restarts
+    reproducible; None is the module's own generator, as the button has always used."""
     cands = _portfolio(players, roster, cap, "ceiling", cv,
                        n_lineups=20, max_exposure=100.0, min_uniq=1,
-                       exclusive_group=exclusive_group)
+                       exclusive_group=exclusive_group, rng=rng)
     if not cands:
         return None
 
@@ -862,7 +863,7 @@ def _leverage_lineup(players, roster, cap, cv, exclusive_group):
 
 
 def _portfolio(players, roster, cap, objective, cv, n_lineups, max_exposure,
-               min_uniq, exclusive_group):
+               min_uniq, exclusive_group, rng=None):
     """Build up to `n_lineups` diverse lineups: value-perturbed knapsack restarts,
     an exposure cap (no player in more than max_exposure% of lineups) and a
     uniqueness floor (each lineup differs from the others by >= min_uniq)."""
@@ -875,7 +876,7 @@ def _portfolio(players, roster, cap, objective, cv, n_lineups, max_exposure,
             break
         pool = [p for p in players if exposure.get(p["name"], 0) < max_count]
         for p in pool:                       # perturb values to force diversity
-            jitter = 1.0 if attempt == 0 else (0.80 + 0.40 * random.random())
+            jitter = 1.0 if attempt == 0 else (0.80 + 0.40 * (rng or random).random())
             p["value"] = base[p["name"]] * jitter
         lu = dfs_optimize(pool, roster, cap, exclusive_group=exclusive_group)
         if not lu:
@@ -1094,6 +1095,10 @@ def _cmp_worlds(players, seed):
     return out
 
 
+# dfs_build's cv for UFC ({"nascar": 0.5, "f1": 0.5, "ufc": 0.6}): the buttons' ceiling fallback, held equal by UD9
+UFC_CMP_CV = 0.6
+
+
 def ufc_compare(players, roster=6, cap=50000, seed=1234, field_n=None, n_cands=None):
     """The UFC classic builders side by side on ONE set of inputs.
 
@@ -1103,6 +1108,9 @@ def ufc_compare(players, roster=6, cap=50000, seed=1234, field_n=None, n_cands=N
                  beats the field's cash line (its top 45%) in the most simulated
                  fights -- the six fighters scored TOGETHER, fight by fight
     joint_top1   the same for the field's top 1%
+    btn_*        the builder's four dropdown buttons -- Cash, GPP (max ceiling),
+                 GPP leverage, Most confident -- each built exactly as dfs_build
+                 builds one lineup (leverage on a saved seed)
 
     The worlds are the board's simulated fights (each fighter's `arr`: a bout's
     two fighters share a draw, bouts are independent). The field is drawn once,
@@ -1169,10 +1177,28 @@ def ufc_compare(players, roster=6, cap=50000, seed=1234, field_n=None, n_cands=N
                           "mean": round(sum(sc) / len(sc), 1)}}
     sig = hashlib.sha256(json.dumps(sorted((p["name"], p["salary"], round(float(p["proj"]), 2), p.get("game"))
                                            for p in players)).encode()).hexdigest()[:16]
-    return {"versions": {"house_proj": report([p["name"] for p in a]),
-                         "dk_proj": report([p["name"] for p in b]),
-                         "joint_cash": report(best_cash[0]),
-                         "joint_top1": report(best_top[0])},
+    versions = {"house_proj": report([p["name"] for p in a]),
+                "dk_proj": report([p["name"] for p in b]),
+                "joint_cash": report(best_cash[0]),
+                "joint_top1": report(best_top[0])}
+    # The builder's own four buttons (an outside review, 2026-12-04: the comparison held only Cash of the owner's
+    # four dropdown choices, so it could not say how the buttons do head to head). Each is built by the very path
+    # dfs_build takes for ONE lineup -- the same cv (0.6, dfs_build's UFC figure), the same one-fighter-a-bout
+    # group -- on COPIES of the same players (their values never touch the four above), and read on the same
+    # evaluation fights against the same field. Leverage's jittered restarts run on their own seeded generator,
+    # saved, so its lineup can be rebuilt exactly; the button itself keeps the module's generator.
+    lev_seed = seed + 2
+    for ver, obj in (("btn_cash", "projection"), ("btn_ceiling", "ceiling"),
+                     ("btn_leverage", "leverage"), ("btn_confident", "confidence")):
+        pc = [dict(p) for p in players]
+        if obj == "leverage":
+            lu = _leverage_lineup(pc, roster, cap, UFC_CMP_CV, house, rng=random.Random(lev_seed))
+        else:
+            _set_values(pc, obj, UFC_CMP_CV)
+            lu = dfs_optimize(pc, roster, cap, exclusive_group=house)
+        if lu:
+            versions[ver] = report([p["name"] for p in lu])
+    return {"versions": versions, "button_leverage_seed": lev_seed,
             "field_hash": _field_hash(field), "field_n": nf, "worlds": len(cash_sel) + len(cash_ev),
             "worlds_select": len(cash_sel), "worlds_eval": len(cash_ev), "candidates": len(cands),
             "inputs_sig": sig, "seed": seed,

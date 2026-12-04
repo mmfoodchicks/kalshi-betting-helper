@@ -1484,6 +1484,10 @@ data-only `sim-history` branch (which never deploys):
       before each card's first bell, on one set of inputs (`simulate.ufc_compare`: house_proj, dk_proj, and the
       six chosen together for the cash line and the top 1%, chosen on the even simulated fights and read on the
       odd ones). They are logged as `cmp:<version>` and kept as `ufc_dfs_cmp_<dg>`.
+    - The capture also freezes the builder's four dropdown buttons (`btn_cash`, `btn_ceiling`, `btn_leverage`,
+      `btn_confident`; 2026-12-04, an outside review: the four-way test held only Cash of the owner's choices), each
+      exactly as `dfs_build` builds one lineup, on copies of the same players, leverage on a saved seed
+      (`button_leverage_seed`); graded as `cmp:btn_*` like the others (UD9).
     - UFC 331 replayed (`research/ufc_dfs_cmp_331.py`): Van 136.99 + Pantoja 102.73; the house-rule lineup 262.97
       vs the DraftKings-legal one 467.07, to the cent. One card.
     - **The comparison's two halves never share a fight** (the reviewer's third pass): the board's `blend_arr`
