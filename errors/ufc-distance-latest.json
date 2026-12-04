@@ -1,5 +1,5 @@
 {
- "n": 52,
+ "n": 54,
  "rows": [
   {
    "ask": 41.0,
@@ -639,42 +639,68 @@
    "vol": 4.31
   },
   {
+   "ask": 39.0,
+   "bid": 34.0,
+   "event_key": "26DEC05ADEKOP",
+   "fight": "Israel Adesanya vs Roman Kopylov",
+   "mid": 36.5,
+   "oi": 1.44,
+   "sim_dec": 46.7,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05ADEKOP-DIST",
+   "ts": 1796345343,
+   "vol": 1.44
+  },
+  {
    "ask": 38.0,
-   "bid": 27.0,
+   "bid": 23.0,
    "event_key": "26DEC05DANBRY",
    "fight": "Robert Bryczek vs Anvarbek Daniyalbekov",
-   "mid": 32.5,
+   "mid": 30.5,
    "oi": 0.0,
    "sim_dec": 55.2,
    "start_ts": 1796482800,
    "ticker": "KXUFCDISTANCE-26DEC05DANBRY-DIST",
-   "ts": 1796344725,
+   "ts": 1796345944,
    "vol": 0.0
   },
   {
    "ask": 36.0,
-   "bid": 32.0,
+   "bid": 33.0,
    "event_key": "26DEC05SANABD",
    "fight": "Mairon Santos vs Akbar Abdullaev",
-   "mid": 34.0,
+   "mid": 34.5,
    "oi": 13.72,
    "sim_dec": 25.8,
    "start_ts": 1796493600,
    "ticker": "KXUFCDISTANCE-26DEC05SANABD-DIST",
-   "ts": 1796344725,
+   "ts": 1796345944,
    "vol": 13.72
   },
   {
-   "ask": 36.0,
-   "bid": 33.0,
+   "ask": 27.0,
+   "bid": 23.0,
+   "event_key": "26DEC05SATGNI",
+   "fight": "Uran Satybaldiev vs Ivan Gnizditskiy",
+   "mid": 25.0,
+   "oi": 0.0,
+   "sim_dec": 55.4,
+   "start_ts": 1796482800,
+   "ticker": "KXUFCDISTANCE-26DEC05SATGNI-DIST",
+   "ts": 1796345944,
+   "vol": 0.0
+  },
+  {
+   "ask": 38.0,
+   "bid": 32.0,
    "event_key": "26DEC05TUCCUT",
    "fight": "Ion Cutelaba vs Magomed Tuchalov",
-   "mid": 34.5,
+   "mid": 35.0,
    "oi": 4.31,
    "sim_dec": 55.7,
    "start_ts": 1796493600,
    "ticker": "KXUFCDISTANCE-26DEC05TUCCUT-DIST",
-   "ts": 1796344725,
+   "ts": 1796345944,
    "vol": 4.31
   }
  ]

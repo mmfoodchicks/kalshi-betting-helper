@@ -4157,28 +4157,17 @@
    "pid": 7,
    "tb": "",
    "ts": 1795742614.771143
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2855,
-   "last_ts": 1795740798.8129182,
-   "msg": "Receptions: the model sits -8.0 points off Kalshi's mid over 106 rungs in 9 games",
-   "n": 1,
-   "path": "Receptions",
-   "pid": 7,
-   "tb": "",
-   "ts": 1795740798.8129182
   }
  ],
- "generated_at": 1796344861.624174,
+ "generated_at": 1796346517.6926382,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795740798.8129182,
+   "first_ts": 1795742614.771143,
    "last_msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 99 rungs in 13 games",
    "last_ts": 1796344737.5513825,
-   "n": 387,
-   "variants": 251
+   "n": 386,
+   "variants": 250
   },
   {
    "code": "FIELDCAP-dk",
