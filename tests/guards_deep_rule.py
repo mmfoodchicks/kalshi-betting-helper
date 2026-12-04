@@ -14,6 +14,7 @@ registers, so the code cannot drift from the text without a logged reason.
     from tests.guards_deep_rule import run  # run(ck) inside the main suite
 """
 import hashlib
+import json
 import math
 import os
 import random
@@ -51,9 +52,18 @@ def run(ck):
     import nfl_deep_weight_read as R
     src_game = open(os.path.join(_ROOT, "nfl_game_sim.py")).read()
     m = re.search(r"^_DEEP_WEIGHT = ([0-9.]+)", src_game, re.M)
-    ck("DR1 the read's weight is production's frozen weight (nfl_game_sim._DEEP_WEIGHT 0.30): the read judges the "
-       "number the headline uses, and moving either without the other fails here",
-       m is not None and float(m.group(1)) == R.WEIGHT == 0.30, f"{m and m.group(1)} {R.WEIGHT}")
+    # 2026-12-04: the read triggered (research/data/nfl_deep_weight_read.json, INCONCLUSIVE_TO_ZERO). Before it,
+    # production held the frozen 0.30 the read judged; after it, production holds the read's own weight_after --
+    # read from the committed result, so neither can move without the other.
+    _res = os.path.join(_ROOT, "research", "data", "nfl_deep_weight_read.json")
+    _done = json.load(open(_res)) if os.path.exists(_res) else None
+    _want = _done["weight_after"] if _done and _done.get("triggered") else R.WEIGHT
+    ck("DR1 production's weight (nfl_game_sim._DEEP_WEIGHT) is the read's: the frozen 0.30 until the read, then the "
+       "committed result's weight_after (the 100-game read, 2026-12-04: INCONCLUSIVE, 0) -- moving either without the "
+       "other fails here",
+       m is not None and R.WEIGHT == 0.30 and float(m.group(1)) == _want
+       and (_done is None or (_done.get("triggered") and _done["weight_after"] == R.WEIGHT_AFTER[_done["decision"]])),
+       f"{m and m.group(1)} {R.WEIGHT} {_want}")
     import predlog
     import inspect
     ck("DR2 the unit, the bar and the clip are the report's: 100 GAMES (200 rows), 2 SE one-sided, and the record's "

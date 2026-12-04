@@ -264,3 +264,29 @@ Only DraftKings' and Kalshi's figures were computed for this check.
   - The decision rule, boundaries, looks and effect size are unchanged.
 - Any later edit to the read script: a dated line here giving the reason and the new hash, BEFORE the
   trigger. After the trigger: none.
+
+## 9. The read (2026-12-04)
+
+Run once, from a clean tree, on the data branch at `1772d18` (the error-log snapshot of 2026-12-04 15:20 UTC):
+`python3 research/nfl_deep_weight_read.py --write`, result `research/data/nfl_deep_weight_read.json`, read script
+sha256 unchanged since the last line of section 8. The 100th game was KC @ LAR (2026-12-03).
+
+- **Data.** 100 games, 200 rows, 8 weeks (2026-10-18 to 12-03), 88 calibration snapshots, no game split
+  across builds.
+- **The registered comparison** (raw drive, clustered by week):
+  - `blend_vs_drive` +0.0077 nats a game, SE 0.0081 (z 0.95): the blend ahead on its point estimate, so not
+    `WEIGHT_TO_ZERO`'s clause.
+  - `deep_vs_drive` +0.0132 nats a game, SE 0.0281 (z 0.47): not above 2 SE, so not `STAYS_EARNED`.
+- **Decision: `INCONCLUSIVE_TO_ZERO`. `nfl_game_sim._DEEP_WEIGHT` goes to 0** (one commit, guard DR1 holding
+  it to this result). Improvement NOT ESTABLISHED: the data still allow an improvement up to **0.0666 nats a
+  game** (one-sided 95% upper bound, t on 7 df). That is not evidence that there is none: the bound is far
+  above the 0.005 that would say "no improvement" (section 6).
+- **The production comparison** (calibrated drive) agrees: blend +0.0083 +/- 0.0083, deep +0.0152 +/- 0.0279.
+- **Context, deciding nothing.** Mean log loss on the 100 games: drive 0.6138, deep 0.6006, blend 0.6061,
+  calibrated drive 0.6157, calibrated blend 0.6075; Kalshi's de-vigged price 0.5800 on the same games.
+  DraftKings' line on 73 of them 0.5368 against the drive sim's 0.5839.
+- **The prospective test** starts on the games after KC @ LAR. 13 were logged and pending when the read ran,
+  none graded. Shadow rows are write-once (`INSERT OR IGNORE`), so those 13 carry the deep engine as it stood
+  before the anchor and fumble-return-TD flip, which lands right after this read (`fumble_td_fix.md` H). Every
+  later game is the flipped engine's. Section 6's data rule (every game after the read's last) is unchanged;
+  the mix is reported here, not corrected.

@@ -104,8 +104,11 @@ def slate(data, season=None, week=None, preseason=False):
              f"and _FG_CAL_PRE {g._FG_CAL_PRE}"),
          adj("kalshi_ladders", True, "where Kalshi lists the game its spread, total and player ladders set the level"),
          adj("calibration", True, "the win probability goes through the 'nfl' calibrator (calibrate.apply)"),
-         adj("deep_blend", not pre, f"the deep engine enters the headline at weight {g._DEEP_WEIGHT}" if not pre else
-             "preseason: no deep figure (the deep profiles are the regular season's)"),
+         adj("deep_blend", not pre and g._DEEP_WEIGHT > 0,
+             ("preseason: no deep figure (the deep profiles are the regular season's)" if pre else
+              f"the deep engine enters the headline at weight {g._DEEP_WEIGHT}" if g._DEEP_WEIGHT > 0 else
+              f"not applied: weight {g._DEEP_WEIGHT} since the registered 100-game read (2026-12-04) did not establish "
+              "an improvement; the deep figure is shown beside the headline and graded on its own (shadow nfl_deep)")),
          adj("usage_resplit", False, "not applied here: this board reads Sleeper through nfl_data, not the week "
              "board's weekly_games (which re-splits targets and carries by recent usage)"),
          adj("availability", True, "a leg whose player is in doubt is removed in the combo maker (nfl_game_sim.availability)")]

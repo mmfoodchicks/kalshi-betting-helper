@@ -291,7 +291,9 @@ def _review_checks(ck):
     ck("NJ11 R6: a preseason slate says what the code does -- no defence factor, no deep blend, the _PRE trims; the regular season "
        "keeps its three as applied", pre["defence_factor"]["applied"] is False and pre["deep_blend"]["applied"] is False
        and str(G._TD_CAL_PRE) in pre["td_fg_trims"]["note"] and reg["defence_factor"]["applied"] is True
-       and reg["deep_blend"]["applied"] is True and str(G._TD_CAL) in reg["td_fg_trims"]["note"], "")
+       and reg["deep_blend"]["applied"] is (G._DEEP_WEIGHT > 0) and str(G._TD_CAL) in reg["td_fg_trims"]["note"]
+       # since the 2026-12-04 read the weight is 0: "not applied", and the note says why rather than "weight 0.0"
+       and (G._DEEP_WEIGHT > 0 or "100-game read" in reg["deep_blend"]["note"]), "")
     wb = {a["name"]: a for a in NP._usage_adj({"usage": {"applied": None, "reason": "no weekly build of this week in this process"}})}
     ck("NJ12 R7: the week-stamp fallback reads 'not recorded on this board (built in another process)', not as if the re-split "
        "were skipped; its applied stays None (unknown)", "not recorded on this board" in wb["usage_resplit"]["note"]

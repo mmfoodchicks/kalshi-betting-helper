@@ -989,7 +989,18 @@ _BOARD_TTL = 1800
 # the SHADOW bucket "nfl_deep" (predlog.log_shadow), graded apart from the drive
 # model's, so this weight can be earned or cut from a real record. Baseball's
 # deep engine entered its headline at 35 on the same reasoning.
-_DEEP_WEIGHT = 0.30
+# THE REGISTERED READ (2026-12-04, research/data/nfl_deep_weight_read.json; the
+# rule research/reports/nfl_deep_weight_rule.md): on the first 100 graded games
+# (2026-10-18 to 12-03, 8 weeks) the deep engine led the drive sim on its point
+# estimate (+0.0132 nats a game) but not by the 2 SE the rule asked (SE 0.0281,
+# clustered by week): INCONCLUSIVE, which the owner's 2026-11-26 resolution
+# sends to 0. Improvement NOT ESTABLISHED -- the data still allow up to 0.0666
+# nats a game (one-sided 95% bound) -- never "no improvement". The deep figure
+# stays on the card and keeps logging to shadow "nfl_deep"; only the registered
+# prospective test (the rule's section 6: fresh games, 0.30, three looks) can
+# bring the weight back. The DFS engine's own 0.30 (nfl_dfs_engine.DEEP_WEIGHT)
+# is a separate, tested constant and does not move.
+_DEEP_WEIGHT = 0.0
 # Games per matchup for the deep layer. The board builds in a thread inside a
 # web worker on a one-core quota, so this is CPU the worker pays: measured
 # 2026-10-16 at ~1.0 ms a game, 600 x 14 games is ~8 s per half-hourly

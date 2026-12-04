@@ -18534,8 +18534,8 @@ ck("the routes: /api/nfl/deep/status answers with ready / running / queued / las
    and 'os.stat(deep_cache._path("nfl_deep")).st_mtime' in _app_src_nd)
 import nfl_game_sim as _ngs_nd
 _bb_src_nd = _insp.getsource(_ngs_nd._build_board)
-ck("the weekly slate's deep layer: every regular-season game also runs the play-by-play engine on this week's profiles (the nightly run's when fresh, else built; roster factor folded in), the card gets BOTH models for BOTH sides (p_home_model/p_away_model, p_home_deep/p_away_deep, the tie), the headline blends at the stated 0.30 with the 2025 walk-forward figures in the comment (0.673 engine alone, 0.690 constant, 0.637 ratings), the deep raw probability is logged to its own predlog bucket, and a failure anywhere in the layer costs the deep figures and never the board",
-   _ngs_nd._DEEP_WEIGHT == 0.30 and 400 <= _ngs_nd._DEEP_N <= 1000 and "~8 s per half-hourly" in _insp.getsource(_ngs_nd)
+ck("the weekly slate's deep layer: every regular-season game also runs the play-by-play engine on this week's profiles (the nightly run's when fresh, else built; roster factor folded in), the card gets BOTH models for BOTH sides (p_home_model/p_away_model, p_home_deep/p_away_deep, the tie), the headline blends at the stated weight (0.30 until the registered 100-game read, 0 since it: 2026-12-04, INCONCLUSIVE; guard DR1 holds it to the committed result) with the 2025 walk-forward figures in the comment (0.673 engine alone, 0.690 constant, 0.637 ratings), the deep raw probability is logged to its own predlog bucket, and a failure anywhere in the layer costs the deep figures and never the board",
+   _ngs_nd._DEEP_WEIGHT == 0.0 and 400 <= _ngs_nd._DEEP_N <= 1000 and "~8 s per half-hourly" in _insp.getsource(_ngs_nd)
    and 'ph = (1 - _DEEP_WEIGHT) * ph + _DEEP_WEIGHT * deep["p_home"]' in _bb_src_nd
    and 'g["p_home_deep"], g["p_away_deep"], g["p_tie_deep"]' in _bb_src_nd and 'g["p_home_model"]' in _bb_src_nd
    and 'predlog.log_shadow("nfl_deep", deep_rows)' in _bb_src_nd and "-0.0015 +/- 0.0013" in " ".join(_insp.getsource(_ngs_nd).split())
@@ -19011,9 +19011,10 @@ if _Gde.available():
        and int(_Gde.off_points(_op, _me)[0]) == 17)
     # (4) the level: the drive model and the deep engine, at the slate's weight
     import nfl_game_sim as _ngsde
-    ck("each team's points target is the Sleeper drive model's and the deep engine's at the slate's own deep weight (0.30), either alone when the other is missing",
+    ck("each team's points target is the Sleeper drive model's and the deep engine's at the DFS engine's own deep weight (0.30, the weight its 2025 test passed at -- the slate headline's went to 0 at the 2026-12-04 read and this one does not follow it), either alone when the other is missing",
        _Gde.blend_targets((20.0, 24.0), (30.0, 14.0)) == (0.7 * 20 + 0.3 * 30, 0.7 * 24 + 0.3 * 14)
-       and _Gde.blend_targets((None, 24.0), (30.0, 14.0))[0] == 30.0 and _ngsde._DEEP_WEIGHT == 0.30)
+       and _Gde.blend_targets((None, 24.0), (30.0, 14.0))[0] == 30.0 and _Gde.DEEP_WEIGHT == 0.30
+       and _ngsde._DEEP_WEIGHT == 0.0)
     _hp_de, _ap_de, _rep_de = _Gde.anchor(_Lde, dict(_Lde, abbr="B"), (27.0, 19.0), _rde.Random(2), _Tde, n=600, iters=2)
     _land = _Gde.play_worlds(_hp_de, _ap_de, 3000, _rde.Random(8), _Tde)
     ck("the anchor re-levels each OFFENCE until the deep engine plays at its target (league-average sides asked for 27 and 19: lands within a point on 3,000 fresh games) and leaves both defences where the opponent has always seen them",

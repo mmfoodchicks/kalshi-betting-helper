@@ -127,8 +127,8 @@ data-only `sim-history` branch (which never deploys):
   ladder includes banked wins); `nfl_deep_season.py` plays the rest of the
   season and the bracket with the NFL tiebreakers (deep job `nfl_deep`,
   PC-first, HEAVY_BUILD, quality gate incl. a full 17-game schedule). The weekly
-  slate blends the deep engine into the headline at `nfl_game_sim._DEEP_WEIGHT`
-  (0.30) and logs its raw probability with `predlog.log_shadow` to bucket
+  slate blended the deep engine into the headline at `nfl_game_sim._DEEP_WEIGHT`
+  (0.30; **0 since the registered read, 2026-12-04**) and logs its raw probability with `predlog.log_shadow` to bucket
   `nfl_deep` -- `predictions` is keyed on the ticker alone, so a second model
   can only be graded through the shadow table. Validation:
   `research/reports/nfl_deep_validation.md` (OUT-OF-SAMPLE walk-forward,
@@ -1190,7 +1190,12 @@ data-only `sim-history` branch (which never deploys):
     less 6 x td_def and the safeties this defense scored (`SIM_MODEL_VERSION` 2). The effect is -0.08
     D/ST points a game, 3.9% of worlds moved. Guards C2b/C2c in `tests/guards_conservation.py`.
     Still open: safeties (not in the owner's table), and Sleeper's `pts_allow` on the actuals side.
-  - The NFL deep weight stays 0.30 until its registered read. 200 rows = 100 games, paired per game,
+  - **The read (2026-12-04, `research/data/nfl_deep_weight_read.json`): INCONCLUSIVE -> 0.** 100 games, 8 weeks
+    (10-18 to 12-03): deep vs drive +0.0132 +/- 0.0281 nats a game (z 0.47), blend vs drive +0.0077 +/- 0.0081;
+    improvement NOT ESTABLISHED, one-sided 95% upper bound 0.0666. `_DEEP_WEIGHT` 0 (guard DR1 holds it to the
+    result); the prospective test (section 6) runs on the games after KC @ LAR 12-03 -- the 13 already logged when the read
+    ran (shadow rows are write-once) came from the engine BEFORE the anchor/fumble flip, every later game after it.
+  - The NFL deep weight stayed 0.30 until its registered read. 200 rows = 100 games, paired per game,
     clustered by week, both the registered comparison and the production blend; an inconclusive result
     is insufficient evidence; any replacement protocol uses fresh data. **Settled the same day (owner):
     inconclusive -> 0** ("a null sends it to 0"; only deep > drive by 2 SE keeps 0.30, which 100 games
