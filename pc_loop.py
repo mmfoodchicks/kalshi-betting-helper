@@ -17,6 +17,11 @@ Three speeds:
   - every BOARDS_S (300s), on a thread of its own: one boards pass
     (pc_worker.py --boards) in a subprocess, beside the cycle, so the boards
     never wait behind a tournament or deep build (see BOARDS_S).
+  - and as things come, three lanes kept running beside them: the lineup
+    evaluator (--eval), the crypto book recorder (--book) and the watcher
+    (--watch: a standings file within ~30 s, a refused DraftKings read within
+    ~15 s). Every piece of work prints a banner saying why it ran
+    (pcstamp.banner: Code update, Site refresh, Schedule build, File entry...).
 
 The loop WAITS on the worker, so "within about a minute" held only between
 cycles: a cycle that rebuilds every board runs for hours, and on 2026-10-16
@@ -33,6 +38,8 @@ import subprocess
 import sys
 import threading
 import time
+
+import pcstamp
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK_S = 60
@@ -82,8 +89,18 @@ def _update_available():
     return rc2 == 0 and local and remote and local != remote
 
 
+def _head():
+    """(short commit, its subject) of the code checked out here, for the banners; ("?", "") when git cannot say."""
+    rc, out = _git("log", "-1", "--format=%h%x09%s")
+    if rc != 0 or "\t" not in out:
+        return "?", ""
+    sha, subj = out.split("\t", 1)
+    return sha, subj[:90]
+
+
 def _apply_update():
     print("[vigil-pc] update found - pulling")
+    old, _ = _head()
     rc, out = _git("pull", "--ff-only")
     print(out or "(pulled)")
     if rc != 0:
@@ -91,6 +108,8 @@ def _apply_update():
         print("[vigil-pc] pull failed - will retry next check; building on the current code meanwhile")
         return False
     _PULL_ERR[0] = ""
+    new, subj = _head()
+    pcstamp.banner("update", [f"{old} -> {new}: {subj}", "restarting on the new code"])
     # requirements-pc.txt is the PC-only extras (numpy for the DFS
     # tournament); the server's requirements.txt stays lean on purpose.
     for fn in ("requirements.txt", "requirements-pc.txt"):
@@ -261,6 +280,39 @@ def _stop_book():
         p.kill()
 
 
+_WATCH_PROC = [None]            # the watcher (pc_worker.py --watch)
+
+
+def _watch_lane():
+    """Keep one `pc_worker.py --watch` running: a standings file dropped in pc-standings is summarized and
+    uploaded within ~30 s, and a DraftKings read the server was just refused is fetched within ~15 s, instead
+    of waiting for the cycle (hours behind a tournament build) or the 5-minute boards pass. Restarted if it
+    exits, stopped by an update (_stop_watch); `"watch": false` in vigil-pc.cfg makes it exit at once."""
+    while True:
+        try:
+            p = subprocess.Popen([sys.executable, os.path.join(_HERE, "pc_worker.py"), "--watch"], cwd=_HERE)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"[vigil-pc] watcher could not start ({type(e).__name__}: {e})")
+            time.sleep(60)
+            continue
+        _WATCH_PROC[0] = p
+        rc = p.wait()
+        _WATCH_PROC[0] = None
+        # 0 is the switched-off exit: do not respawn it every minute
+        time.sleep(3600 if rc == 0 else 30)
+
+
+def _stop_watch():
+    p = _WATCH_PROC[0]
+    if p is None or p.poll() is not None:
+        return
+    p.terminate()
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+
+
 def _boards_loop():
     """A boards pass every BOARDS_S, start to start, on a daemon thread: the
     main loop's exit-to-restart after an update does not wait on it -- it stops
@@ -273,13 +325,17 @@ def _boards_loop():
 
 
 def main():
-    print(f"[vigil-pc] loop up - git check every {CHECK_S}s, sim cycle every "
-          f"{CYCLE_S // 60} min (or immediately after an update), boards every {BOARDS_S // 60} min")
+    sha, subj = _head()
+    pcstamp.banner("start", [f"code {sha}: {subj}",
+                             f"git check every {CHECK_S}s, sim cycle every {CYCLE_S // 60} min (or right after an "
+                             f"update), site refresh every {BOARDS_S // 60} min, standings files and DraftKings "
+                             "relays as they come"])
     _ping_server()
     threading.Thread(target=_heartbeat, daemon=True).start()
     threading.Thread(target=_boards_loop, daemon=True).start()
     threading.Thread(target=_eval_loop, daemon=True).start()
     threading.Thread(target=_book_lane, daemon=True).start()
+    threading.Thread(target=_watch_lane, daemon=True).start()
     rc = _run_cycle()                              # fresh start = fresh cycle
     last_cycle = time.time()
     while True:
@@ -293,6 +349,7 @@ def main():
                 _stop_boards()
                 _stop_eval()
                 _stop_book()
+                _stop_watch()
                 sys.exit(0)                   # the .bat loop restarts us fresh
         # a cycle that stopped early for an update the pull could not take
         # runs again now, on the current code with yielding off (_run_cycle)
@@ -302,6 +359,5 @@ def main():
 
 
 if __name__ == "__main__":
-    import pcstamp
     pcstamp.install()                 # the local date and time on every console line (the owner, 2026-11-28)
     main()

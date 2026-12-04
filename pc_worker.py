@@ -34,6 +34,8 @@ import sys
 import time
 import urllib.request
 
+import pcstamp
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
@@ -122,6 +124,11 @@ def _ram_gb():
         return None
 
 
+# The GPU must beat the CPU pool by this much before a tournament's scoring pass moves to it: a pass that only
+# ties the CPU buys nothing and still holds ~5.7 GB of VRAM and a first-chunk CPU recheck.
+GPU_SCORE_MIN_SPEEDUP = 1.1
+
+
 def _apply_limits(env=None):
     """Where the worker RUNS (never at import: the guard suite imports this
     module and must build its boards the old way): the checkpoint directory
@@ -151,17 +158,29 @@ def _apply_limits(env=None):
     # vigil-pc.cfg does not say "gpu": false, and this PC's own bench compared the GPU path with the CPU's on a
     # real classic slate, every figure equal, for the scoring code that is running now (_task_gpu_bench,
     # "score_exact"). Each pass still checks its first chunk against the CPU and falls back on any difference.
+    # And FASTER (2026-12-04): the PC's real-slate bench on 12-02 found the GPU pass exact on all 320,000
+    # figures but 1,331 s against the CPU pool's 714 s (speedup 0.54 -- the per-world tables and gathers stay in
+    # the CPU's own arithmetic on one process, so the device sat at ~2%), and the switch, which asked only
+    # "exact?", would have scored the 12-05 Millionaire at half speed, ten minutes of the 85-40-minute
+    # pre-lock rebuild. A bench with no speed figure counts as not faster.
     import importlib.util
     sdir_b = env.get("VIGIL_SIM_CACHE_DIR") or os.path.join(_HERE, "pc-simcache")
     try:
         with open(os.path.join(sdir_b, "gpu_bench_state.json")) as fh:
-            ok = (json.load(fh).get("score_exact") or {}).get("sig")
+            se = json.load(fh).get("score_exact") or {}
+        ok, speed = se.get("sig"), se.get("speedup")
     except (OSError, ValueError, AttributeError):
-        ok = None                                # no bench state yet: the CPU scores
+        ok, speed = None, None                   # no bench state yet: the CPU scores
     if (ok and _cfg_value("gpu") is not False and importlib.util.find_spec("cupy") is not None
             and ok == _score_sig()):
-        env["VIGIL_TOURNEY_GPU"] = "1"
-        notes.append("tournament scoring on the GPU (validated on this PC against the CPU, every figure equal)")
+        if isinstance(speed, (int, float)) and speed >= GPU_SCORE_MIN_SPEEDUP:
+            env["VIGIL_TOURNEY_GPU"] = "1"
+            notes.append(f"tournament scoring on the GPU (validated on this PC against the CPU, every figure "
+                         f"equal, {speed:.2f}x its speed)")
+        else:
+            notes.append("tournament scoring stays on the CPU: the GPU matched every figure on this PC but "
+                         + (f"ran at {speed:.2f}x the CPU's speed" if isinstance(speed, (int, float))
+                            else "its speed was not measured"))
     mk = _cfg_value("makeit_ram_gb")
     ram = _ram_gb()
     try:
@@ -721,6 +740,7 @@ def _task_deep(url, tok):
         if not _due(key):
             continue
         _yield_point(f"deep {key}")
+        pcstamp.banner("nightly", f"{key}: the season sim the server would otherwise run itself")
         try:
             fn()
         except Exception as e:
@@ -1060,6 +1080,22 @@ def _cl_rebuild_reason(board, req, state, dg, window):
     return None
 
 
+def _slate_label(sl, dg):
+    """A slate as the terminal's banner names it: "KC @ LAR showdown", "Sunday main (9 games)", or the id."""
+    sl = sl or {}
+    if sl.get("matchup"):
+        return f"{sl['matchup']} showdown (draft group {dg})"
+    g = sl.get("games")
+    return f"{sl.get('tag') or 'classic'} slate, {g} games (draft group {dg})" if g else f"draft group {dg}"
+
+
+def _build_banner(why, what, sl, dg):
+    """The terminal's banner over a tournament build: "Requested build" for a Build pressed on the tab,
+    "Schedule build" for one the PC's own rules started (pcstamp.KINDS), the slate and the reason under it."""
+    pcstamp.banner("request" if _requested_by(why) == "PC request" else "schedule",
+                   [f"{what}: {_slate_label(sl, dg)}", f"why: {why}"])
+
+
 def _requested_by(why):
     """Who asked for a build, as the tab says it: the owner's Build on the PC
     ("PC request") or the PC's own rules ("Schedule"). The owner,
@@ -1302,7 +1338,7 @@ def _picked_builds(url, tok, kind, picked, listed):
         pick = _attach_pref_shares(pick, plain_pref)
         why = "queued from the tab with the player picker" + (f" (eligibility: {elig}, experimental)" if elig else "")
         _yield_point(f"{kind} board {dg} (your picks) - requested by PC request: {why}")
-        print(f"[vigil-pc] tourney {dg}: building the picked {kind} board - {why}...")
+        pcstamp.banner("request", [f"{kind} board with your picks: {_slate_label(listed.get(dg), dg)}", f"why: {why}"])
         t0 = time.time()
         mem = _mem_watch()
         try:
@@ -1408,7 +1444,7 @@ def _task_classic_tourney(url, tok):
             _report_attempt(url, tok, dg, wanted.get(dg), "DraftKings has no player pool posted for this slate yet")
             continue
         _yield_point(f"classic board {dg} ({sl.get('games')} games) - requested by {_requested_by(why)}: {why}")
-        print(f"[vigil-pc] classic tourney {dg} ({sl.get('games')} games): building - {why}...")
+        _build_banner(why, "classic board", sl, dg)
         t0 = time.time()
         mem = _mem_watch()              # what the build really holds, stamped beside the estimate
         prof = None
@@ -1564,7 +1600,7 @@ def _task_showdown_tourney(url, tok):
             continue
         _yield_point(f"showdown board {dg} {sl.get('tag') or ''}".strip()
                      + f" - requested by {_requested_by(why)}: {why}")
-        print(f"[vigil-pc] tourney {dg} {sl.get('tag') or ''}: building (60,000 worlds) - {why}...")
+        _build_banner(why, "showdown board (60,000 worlds)", sl, dg)
         t0 = time.time()
         try:
             art = dfs_tourney.build_nfl_showdown(dg, n_sims=60000, log=print)
@@ -1591,16 +1627,67 @@ def _task_showdown_tourney(url, tok):
         _ship_boards(url, tok)
 
 
+# One standings pass at a time on this PC: the cycle's and the watcher's (watch_main) both read the deep
+# store's index, add to it and write it back, so two at once could drop a contest. A lock older than this is a
+# pass that died (a 170 MB export reads in about a minute) and is taken over.
+_STAND_LOCK_STALE_S = 10_800                 # three hours, in seconds
+
+
+def _standings_lock():
+    """Take the standings lock; its path, or None while another pass holds it."""
+    path = os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR") or os.path.join(_HERE, "pc-simcache"), "standings.lock")
+    for _attempt in range(2):
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return path
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(path) < _STAND_LOCK_STALE_S:
+                    return None
+                os.remove(path)                  # a dead pass's: take it over
+            except OSError:
+                return None
+        except OSError as e:
+            print(f"[vigil-pc] standings lock not taken ({e}) - skipping this pass")
+            return None
+    return None
+
+
 def _task_standings():
-    """The owner's DraftKings standings exports (pc-standings/, gitignored):
-    each new one summarized once into the deep store (dk_standings) -- the
-    real field, ownership and score lines the DFS tab shows beside the
-    model's -- and shipped by the cycle's deep sync. Nothing new is a stat per
-    file."""
+    """The owner's DraftKings standings exports (pc-standings/, gitignored), under the standings lock: each
+    new one summarized once (_standings_pass). Returns the contest ids summarized ([] when another pass holds
+    the folder: it reads the same files)."""
+    lock = _standings_lock()
+    if lock is None:
+        print("[vigil-pc] standings: another pass is reading pc-standings now - skipped")
+        return []
+    try:
+        return _standings_pass()
+    finally:
+        try:
+            os.remove(lock)
+        except OSError as e:
+            print(f"[vigil-pc] standings lock not released ({e}); it lapses in {_STAND_LOCK_STALE_S // 3600} h")
+
+
+def _standings_pass():
+    """Each new export summarized once into the deep store (dk_standings) -- the real field, ownership and
+    score lines the DFS tab shows beside the model's -- and shipped by the deep sync (the cycle's, or the
+    watcher's at once). Nothing new is a stat per file. Each contest summarized gets a "File entry" banner."""
+    import deep_cache
     import dk_standings
     wrote = dk_standings.intake()
     if wrote:
         print(f"[vigil-pc] standings: {len(wrote)} contest(s) summarized")
+        idx = deep_cache.load(dk_standings.INDEX)[0] or {}
+        for cid in wrote:
+            e = idx.get(str(cid)) or {}
+            pcstamp.banner("file", [f"{e.get('file') or cid} -> {e.get('name') or f'contest {cid}'}",
+                                    f"{int(e.get('entries') or 0):,} entries ({e.get('kind') or '?'}); "
+                                    "the field summary goes to the site with the next upload"])
     # the postgame of each summarized contest, once (dk_postgame: the board served against the field that
     # entered); a failure there is ledgered per file and never costs the summaries above
     import dk_postgame
@@ -1610,24 +1697,31 @@ def _task_standings():
     # username (vigil-pc.cfg's "dk_username", else OWNER_DK_USERNAME). Its own code: never costs the above.
     try:
         import dfs_learn
-        dfs_learn.tick_pc(username=_cfg_value("dk_username") or OWNER_DK_USERNAME)
+        learned = dfs_learn.tick_pc(username=_cfg_value("dk_username") or OWNER_DK_USERNAME)
+        if learned:
+            print(f"[vigil-pc] standings: graded (with your own entries, where you played) for contest(s) "
+                  f"{', '.join(str(c) for c in learned)}")
     except Exception as e:
         import errlog
         errlog.note("LEARN-pc", e)
     # NBA (2026-12-02): the owner's NBA exports in pc-standings-nba/ (gitignored), summarized the same way
     # (dk_standings_nba: names and counts, never an entrant) and their postgames (dk_postgame_nba). After
     # football's and apart from it: an NBA failure is ledgered and never costs the football summaries.
+    wrote_nba = []
     try:
         import dk_standings_nba
-        wrote_nba = dk_standings_nba.intake()
+        wrote_nba = dk_standings_nba.intake() or []
         if wrote_nba:
             print(f"[vigil-pc] NBA standings: {len(wrote_nba)} contest(s) summarized")
+            for cid in wrote_nba:
+                pcstamp.banner("file", f"NBA contest {cid}: the field summary goes to the site with the next upload")
         import dk_postgame_nba
         dk_postgame_nba.tick()
     except Exception as e:
         import errlog
         errlog.note("STANDNBA-task", e)
         print(f"[vigil-pc] NBA standings failed ({type(e).__name__}: {e}) - football's are unaffected")
+    return list(wrote or []) + list(wrote_nba)
 
 
 def _ship_boards(url, tok):
@@ -1831,6 +1925,7 @@ def _task_gpu_bench(url, tok, run=None, now_left=None):
     if not todo:
         return "waiting" if held else "done"
     _task_note("GPU benchmark on real cached data")
+    pcstamp.banner("bench", "configurations: " + ", ".join(c["name"] for c, _s, _f in todo))
     results, real = [], True
     for cfg, sig, fails in todo:
         if run is None:
@@ -2184,7 +2279,7 @@ def _task_sd_capture(url, tok, now=None):
         if time.time() >= lock - sd_capture.MIN_LEAD_S:
             continue                          # its window closed while an earlier capture ran: never after lock
         _yield_point(f"showdown capture {dg} ({label})")
-        print(f"[vigil-pc] showdown capture {dg} ({label}, {int((lock - time.time()) / 60)} min before lock)...")
+        pcstamp.banner("capture", f"draft group {dg}: the {label} look, {int((lock - time.time()) / 60)} min before lock")
         row = sd_capture.capture(dg, label, lock)
         print(f"[vigil-pc] showdown capture {dg}: {row.get('status')}, replay {row.get('replay')}")
         rows.append(row)
@@ -2455,12 +2550,91 @@ def eval_main():
             print(f"[vigil-pc] eval poll failed ({type(e).__name__})")
             reqs = []
         for r in reqs:
-            print(f"[vigil-pc] evaluating {len(r.get('lineups') or [])} lineup(s) on slate {r.get('dg')}...")
+            pcstamp.banner("eval", f"{len(r.get('lineups') or [])} lineup(s) on draft group {r.get('dg')}")
             _eval_one(url, tok, r)
         time.sleep(EVAL_POLL_S)
 
 
-def _task_dk_relay(url, tok, fetch=None, post=None):
+# The watcher (2026-12-04; the owner: "is there a way to make the batch file automatically pull and refresh so I
+# dont have to wait"). A standings export used to wait for the cycle, which runs after the tournament builds and
+# the nightly deep jobs (minutes, or a couple of hours on a Saturday), and a DraftKings read the server was
+# refused for the 5-minute boards pass. pc_loop keeps one `pc_worker.py --watch` beside them; every WATCH_POLL_S
+# it asks the server what it was refused and looks at pc-standings. A file runs a standings pass once it has
+# held still for one look (a download or a copy in progress keeps growing), and the summaries upload at once.
+WATCH_POLL_S = 15
+WATCH_QUIET_S = 600                         # a failing look is reported at most this often
+
+
+def _standings_snapshot():
+    """{relative name: (size, mtime)} of every export in both drop folders, for the watcher's change test."""
+    import dk_standings
+    import dk_standings_nba
+    out = {}
+    for d in (dk_standings.DROP_DIR, dk_standings_nba.DROP_DIR):
+        for fn in dk_standings.export_names(d):
+            try:
+                st = os.stat(os.path.join(d, fn))
+            except OSError:
+                continue
+            out[os.path.join(d, fn)] = (st.st_size, int(st.st_mtime))
+    return out
+
+
+def watch_step(state, snapshot=None, standings=None, relay=None, sync=None):
+    """One look: the relay, then the standings folders. `state` carries "prev" (the last look) and "done" (the
+    look the last pass ran on) between calls. A pass runs when the folders differ from the last pass's look AND
+    match the look before this one (unchanged for a whole interval); so the watcher's first two looks run one
+    pass (a file dropped while it was down), and a download still growing waits. Returns what ran."""
+    ran = {"relay": 0, "standings": None}
+    if relay is not None:
+        ran["relay"] = relay()
+    cur = (snapshot or _standings_snapshot)()
+    if cur != state.get("done") and cur == state.get("prev"):
+        state["done"] = cur
+        wrote = (standings or _task_standings)()
+        ran["standings"] = wrote
+        if wrote and sync is not None:
+            sync()
+    state["prev"] = cur
+    return ran
+
+
+def watch_main():
+    """The watcher's loop (pc_loop._watch_lane). `"watch": false` in vigil-pc.cfg exits at once (0)."""
+    if _cfg_value("watch") is False:
+        print("[vigil-pc] watcher off (vigil-pc.cfg)")
+        return 0
+    url, tok = _config()
+    try:
+        os.nice(10)
+    except (AttributeError, OSError):
+        pass                                     # Windows: the loop's process priority stands
+    relay_on = _cfg_value("dk_relay") is not False
+    print(f"[vigil-pc] watcher: pc-standings and the DraftKings relay every {WATCH_POLL_S} s"
+          + ("" if relay_on else " (relay off in vigil-pc.cfg)"))
+    state, said = {}, 0.0
+
+    def _sync():
+        try:
+            n = _sync_kind(url, tok, "deep")
+            print(f"[vigil-pc] watcher: {n} summary file(s) sent to the site")
+        except Exception as e:
+            print(f"[vigil-pc] watcher: upload failed ({type(e).__name__}: {e}) - the cycle's sync sends it later")
+
+    while True:
+        try:
+            watch_step(state, relay=(lambda: _task_dk_relay(url, tok, quiet=True)) if relay_on else None,
+                       sync=_sync)
+        except Exception as e:
+            import errlog
+            errlog.note("WATCH-step", e)
+            if time.time() - said > WATCH_QUIET_S:
+                print(f"[vigil-pc] watcher: a look failed ({type(e).__name__}: {e}) - it keeps looking")
+                said = time.time()
+        time.sleep(WATCH_POLL_S)
+
+
+def _task_dk_relay(url, tok, fetch=None, post=None, quiet=False):
     """DraftKings refuses the server's address on api.draftkings.com (2026-11-28, dk_relay): fetch, from
     this PC, each read the server was refused in the last two days (dk_relay.WANT_TTL_S) and post it gzipped through the token
     door. Only urls dk_relay allows are fetched, whatever the server's list says; a copy the server already
@@ -2477,10 +2651,11 @@ def _task_dk_relay(url, tok, fetch=None, post=None):
     try:
         got = _api(url, tok, "/api/dk/relay/wanted", timeout=30)
     except Exception as e:
-        print(f"[vigil-pc] DraftKings relay: the server's list could not be read ({type(e).__name__})")
+        if not quiet:                       # the watcher asks every 15 s: it says so itself, at most every 10 min
+            print(f"[vigil-pc] DraftKings relay: the server's list could not be read ({type(e).__name__})")
         return 0
     refresh = float(got.get("refresh_s") or dk_relay.REFRESH_S)
-    sent = 0
+    sent, sent_urls = 0, []
     for w in (got.get("wanted") or [])[:dk_relay.MAX_WANTED]:
         u = (w or {}).get("url")
         if not dk_relay.allowed(u):
@@ -2495,11 +2670,23 @@ def _task_dk_relay(url, tok, fetch=None, post=None):
                 continue
             post(u, body)
             sent += 1
+            sent_urls.append(u)
         except Exception as e:
             print(f"[vigil-pc] DraftKings relay: {u[-50:]} failed ({type(e).__name__}: {e})")
     if sent:
-        print(f"[vigil-pc] DraftKings relay: {sent} read(s) the server was refused, sent from this PC")
+        pcstamp.banner("relay", [f"{sent} DraftKings page(s) the server was refused, fetched here and sent to it: "
+                                 + ", ".join(_relay_what(u) for u in sent_urls)])
     return sent
+
+
+def _relay_what(u):
+    """A relayed url as the banner names it: "contest 198136696" / "draft group 157215"."""
+    import re
+    m = re.search(r"/contests/(\d+)", u or "")
+    if m:
+        return f"contest {m.group(1)}"
+    m = re.search(r"/draftgroups/(\d+)", u or "")
+    return f"draft group {m.group(1)}" if m else (u or "")[-40:]
 
 
 def boards_main():
@@ -2508,6 +2695,7 @@ def boards_main():
     main cycle); the builds still running are waited for up to _BOARDS_JOIN_S
     and uploaded too. Returns 0; a failure is printed and the next pass retries."""
     import boardshare
+    pcstamp.banner("refresh", "every board the site serves, uploaded as each finishes; the next pass in 5 min")
     url, tok = _config()
     t0 = time.time()
     _fetch_params(url, tok)                 # the server's calibration, before anything builds
@@ -2531,19 +2719,22 @@ def boards_main():
 
 
 if __name__ == "__main__":
-    import pcstamp
     pcstamp.install()                 # the local date and time on every console line (the owner, 2026-11-28)
     # This process and every child it starts (deep_cache.run_child passes the
     # environment on) is the PC: a builder that plays more games here than the
     # server can afford reads it (nfl_game_sim.deep_n). Set where the worker
     # RUNS, never at import: the guard suite imports this module.
     os.environ["VIGIL_PC_WORKER"] = "1"
+    _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch"))
     for _note in _apply_limits():
-        print(f"[vigil-pc] vigil-pc.cfg: {_note}")
+        if not _lane:                 # once a cycle, not with every 5-minute boards pass and every lane
+            print(f"[vigil-pc] vigil-pc.cfg: {_note}")
     if "--boards" in sys.argv[1:]:
         sys.exit(boards_main() or 0)
     if "--eval" in sys.argv[1:]:
         sys.exit(eval_main() or 0)
     if "--book" in sys.argv[1:]:
         sys.exit(book_main() or 0)
+    if "--watch" in sys.argv[1:]:
+        sys.exit(watch_main() or 0)
     sys.exit(main() or 0)

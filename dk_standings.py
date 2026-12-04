@@ -279,6 +279,33 @@ def contest_id(path):
     return int(m.group(1)) if m else None
 
 
+def export_names(drop_dir):
+    """Every standings export in the drop folder, as paths relative to it, sorted: the files at the top and
+    those ONE folder down -- Windows' "Extract All" puts DraftKings' CSV in a folder named after the zip, and
+    the owner's pc-standings held five such folders the intake had never looked inside (2026-12-04). A file
+    counts when its name carries a contest id and ends .csv or .zip; nothing deeper is read. [] when the
+    folder cannot be listed. Every reader of the drop folder (intake, the postgame, the learning record, the
+    watcher) lists it through here, so they agree on what is in it."""
+    out = []
+    try:
+        top = sorted(os.listdir(drop_dir))
+    except OSError:
+        return []
+    for fn in top:
+        path = os.path.join(drop_dir, fn)
+        if os.path.isdir(path):
+            try:
+                inner = sorted(os.listdir(path))
+            except OSError:
+                continue
+            out.extend(os.path.join(fn, f) for f in inner
+                       if contest_id(f) and f.lower().endswith((".csv", ".zip"))
+                       and os.path.isfile(os.path.join(path, f)))
+        elif contest_id(fn) and fn.lower().endswith((".csv", ".zip")):
+            out.append(fn)
+    return sorted(out)
+
+
 def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
     """The PC's pass: every export in the drop folder not summarized yet (by
     sha256) is read, summarized and saved as dk_field_<cid>, and the index
@@ -304,7 +331,7 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
     bad, _ts = deep_cache.load(BAD)
     bad = dict(bad or {})
     wrote = []
-    for fn in sorted(os.listdir(drop_dir)):
+    for fn in export_names(drop_dir):
         path = os.path.join(drop_dir, fn)
         cid = contest_id(fn)
         if not cid or not fn.lower().endswith((".csv", ".zip")):

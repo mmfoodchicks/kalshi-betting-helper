@@ -156,7 +156,7 @@ def _worker_checks(ck):
         out = cmd[cmd.index("--out") + 1]
         if "--kernel" in cmd and not classic[0]:
             return subprocess.CompletedProcess(cmd, 1, "", "RuntimeError: no real slate to benchmark: no classic slate")
-        rep = {"inputs": "cache: 1 (500 players)", "agreement": {"exact": True}}
+        rep = {"inputs": "cache: 1 (500 players)", "agreement": {"exact": True}, "speedup": 1.8}
         with open(out, "w") as fh:
             json.dump(rep, fh)
         return subprocess.CompletedProcess(cmd, 0, "", "")
@@ -190,6 +190,19 @@ def _worker_checks(ck):
         env_off = dict(VIGIL_SIM_CACHE_DIR=sdir)
         W._apply_limits(env_off)
         W._cfg_value = lambda key: None
+        # exact but SLOWER: the PC's own 12-02 bench (1,331 s on the GPU against the CPU pool's 714 s)
+        st_slow = dict(st2, score_exact=dict(st2["score_exact"], speedup=0.54))
+        json.dump(st_slow, open(os.path.join(sdir, "gpu_bench_state.json"), "w"))
+        env_slow = dict(VIGIL_SIM_CACHE_DIR=sdir)
+        notes_slow = W._apply_limits(env_slow)
+        st_none = dict(st2, score_exact={k: v for k, v in st2["score_exact"].items() if k != "speedup"})
+        json.dump(st_none, open(os.path.join(sdir, "gpu_bench_state.json"), "w"))
+        env_nospeed = dict(VIGIL_SIM_CACHE_DIR=sdir)
+        W._apply_limits(env_nospeed)
+        st_edge = dict(st2, score_exact=dict(st2["score_exact"], speedup=W.GPU_SCORE_MIN_SPEEDUP))
+        json.dump(st_edge, open(os.path.join(sdir, "gpu_bench_state.json"), "w"))
+        env_edge = dict(VIGIL_SIM_CACHE_DIR=sdir)
+        W._apply_limits(env_edge)
         st2["score_exact"]["sig"] = "someoldcode"
         json.dump(st2, open(os.path.join(sdir, "gpu_bench_state.json"), "w"))
         env_stale = dict(VIGIL_SIM_CACHE_DIR=sdir)
@@ -211,6 +224,14 @@ def _worker_checks(ck):
        and second == "reported" and n2 == 1 and st2.get("done") and sig2 == W._score_sig()
        and env.get("VIGIL_TOURNEY_GPU") == "1" and "VIGIL_TOURNEY_GPU" not in env_off
        and "VIGIL_TOURNEY_GPU" not in env_stale, f"{first} {n1} {still} {n_still} {len(posts)} {second} {n2} {env} {st1.get('done_configs')}")
+    ck("GS6 an EXACT GPU pass that is not faster keeps the tournament's scoring on the CPU (the PC's 12-02 "
+       "real-slate bench: every one of 320,000 figures equal, 1,331 s against the CPU pool's 714 s, speedup "
+       "0.54 -- the switch asked only 'exact?' and would have scored the Millionaire at half speed): 0.54 and "
+       "a bench with no speed figure stay on the CPU, and the note says why; GPU_SCORE_MIN_SPEEDUP itself moves it",
+       W.GPU_SCORE_MIN_SPEEDUP > 1.0 and "VIGIL_TOURNEY_GPU" not in env_slow
+       and any("stays on the CPU" in n and "0.54x" in n for n in notes_slow)
+       and "VIGIL_TOURNEY_GPU" not in env_nospeed and env_edge.get("VIGIL_TOURNEY_GPU") == "1",
+       f"{notes_slow} {env_slow} {env_nospeed} {env_edge}")
 
 
 if __name__ == "__main__":

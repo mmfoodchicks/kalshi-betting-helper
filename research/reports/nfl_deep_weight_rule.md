@@ -271,8 +271,17 @@ Run once, from a clean tree, on the data branch at `1772d18` (the error-log snap
 `python3 research/nfl_deep_weight_read.py --write`, result `research/data/nfl_deep_weight_read.json`, read script
 sha256 unchanged since the last line of section 8. The 100th game was KC @ LAR (2026-12-03).
 
-- **Data.** 100 games, 200 rows, 8 weeks (2026-10-18 to 12-03), 88 calibration snapshots, no game split
-  across builds.
+- **Data.** 100 games, 200 rows, 8 weeks (logged for games 2026-10-18 to 12-03), 88 calibration snapshots, no
+  game split across builds.
+- **One row is not a pre-game forecast of the game it is graded on** (found by the Fable review the same day;
+  reported, not corrected -- the read is run once). `KXNFLGAME-26NOV29TENJAC` (both sides) was logged 2026-11-19
+  16:33 UTC with the event start 2026-11-15 18:00, the kickoff of the FIRST TEN/JAC meeting, four days after it was
+  played: `kalshi_nfl.game_prices` matched the board's played 11-15 game to the 11-29 rematch's ticker by the team
+  pair alone, and the row is write-once. It sits in the 2026-11-10 week cluster instead of 2026-11-24.
+  Sensitivity, for information only: with its week corrected deep vs drive reads z 0.471 and the bound 0.0665; with
+  the game dropped +0.0126, SE 0.0283, z 0.44. The decision is `INCONCLUSIVE_TO_ZERO` either way. The match is
+  fixed on the logging side (by date, and no row once a game has started) so the prospective test's rematches
+  cannot repeat it; this script is untouched.
 - **The registered comparison** (raw drive, clustered by week):
   - `blend_vs_drive` +0.0077 nats a game, SE 0.0081 (z 0.95): the blend ahead on its point estimate, so not
     `WEIGHT_TO_ZERO`'s clause.

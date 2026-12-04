@@ -137,7 +137,8 @@ data-only `sim-history` branch (which never deploys):
   `research/reports/nfl_deep_plan.md` §9.
 - **The DFS boards' worlds** (2026-10-16): `nfl_dfs_engine.py` plays every
   tournament world as one game in the deep engine, its scoring level the
-  drive model's and the deep engine's blended at `_DEEP_WEIGHT`, the box
+  drive model's and the deep engine's blended at `nfl_dfs_engine.DEEP_WEIGHT` (0.30, its own tested constant;
+  the slate headline's `nfl_game_sim._DEEP_WEIGHT` went to 0 at the 2026-12-04 read and this one did not), the box
   dealt to the players by Sleeper usage with the constrained model's fitted
   allocation noise, defenses and kickers scored off the same game. One added
   engine term, the shared passing environment (`ENV_SD` 0.14, chosen on 2024
@@ -994,12 +995,13 @@ data-only `sim-history` branch (which never deploys):
   games, read not before 2028-01-12. **The fix, staged 2026-11-27 and FLIPPED 2026-12-04** (`research/reports/deep_anchor_fix.md`,
   guards DA1-DA7): the constant measured on 24 real seasons (2002-2025, real wins shrunk halfway, production's
   `apply_anchor`) -- K* 1.8635 (95% 1.8385-1.8865), shipped as 1.86, fresh-seed slope 1.0002 +/- 0.0064 (tolerance
-  1 +/- 0.03, stated first). `nfl_deep_data.py` stays byte-frozen for the deep-weight read (four coaching guards pin
+  1 +/- 0.03, stated first). `nfl_deep_data.py` stayed byte-frozen for the deep-weight read (four coaching guards pinned
   it), so the fix was `research/data/deep_anchor_flip.patch`, applied by `git apply` once
   `research/data/nfl_deep_weight_read.json` was committed (DA2 refuses the patched file without it; the pins accept
   the flipped bytes through `registered_pins.live_ok`, no pin edited). `nfl_deep_data.py` is in `pool_cache._CODE_FILES` (a flip is a new worlds key; frozen inputs then hit
   `PinMiss` and restart fresh), `nfl_game_sim._deep_profiles` refuses a nightly payload of the other anchor
-  version (unstamped = version 1, served as today), the deep season payload stamps it. Downstream (v1 -> v2, shared
+  version (an unstamped one counts as version 1, so since the flip it is refused and the board builds its own
+  profiles until the next nightly run), the deep season payload stamps it. Downstream (v1 -> v2, shared
   seeds, weeks 12 and 9): 17+ blowouts 32.4 -> 30.0% / 28.5 -> 26.4%, totals unchanged, deep home-win figures 2.5-2.8
   points on average, playoff odds 1-2, DFS projections hundredths, correlations unchanged; the classic board moves
   less than its own seed-to-seed spread at reduced size. The OWNER'S CALL: flip right after the read or after the
@@ -1520,7 +1522,10 @@ data-only `sim-history` branch (which never deploys):
       and depth for every bout provably ahead, timestamped beside the sim's P(decision), in `ufc_dist_log` (SQL
       reads, `/api/ufc/distance`, pulled as `errors/ufc-distance-latest.json`). The first sighting goes to the
       record as bucket `ufc_dist`. Nothing reads it to move a number: a duration term is a registered test on
-      cards logged here.
+      cards logged here. Paced since 2026-12-04 (UD10): the series is a LIST read (50 of the IP's 600 Kalshi
+      tokens) and drew 14 refusals in its first day beside 8 of the UFC page's market map, so it is read every pass
+      only within `NEAR_S` (6 h) of the next first bell, every `FAR_EVERY_S` (30 min) before that, and not for
+      `COOL_S` (30 min) after a 429.
 - **The site's layout** (2026-12-03; the owner: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs
   should be in both NFL and NBA ... reopen the MLB tab BUT ONLY for data"). One page per sport, grouped Sports /
   Markets / Tools (a sidebar on a desktop, a swipeable bar on a phone), each with the same views in one order (Games,
@@ -1637,6 +1642,29 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
   GlobalMemoryStatusEx's argtypes on ctypes.windll's SHARED kernel32 and pc_worker._ram_gb's own structure then
   raised ArgumentError, killing the main slate's classic build before its first world -- memprobe now calls only its
   own WinDLL instances (`tests/guards_auto_memprobe_win.py`).
+- **The console says why it moved, and the watcher** (2026-12-04, `pcstamp.banner`/`KINDS`, `pc_worker.watch_main`,
+  guards `tests/guards_auto_pc_console.py` PCC1-PCC11). The owner: "something that tells me and differentiates between
+  why the terminal pulled ... a standard pull for updating the site, a code update, or a file entry".
+  - **Banners.** Every piece of work the PC starts prints one: the reason and the PC's clock right-aligned over a rule
+    of `=`, the detail under it -- Started (the commit), Code update (old -> new commit, after the pull succeeded),
+    Site refresh (each boards pass), Schedule build / Requested build (a tournament board, told apart by
+    `_requested_by`, the board's own stamp), File entry (each contest a standings pass summarized), DraftKings relay
+    (only when a page was sent), Lineup check, Nightly sims, Showdown capture, GPU benchmark. The vigil-pc.cfg notes
+    print once a cycle, not with every lane.
+  - **The watcher** (`pc_worker.py --watch`, a pc_loop lane beside `--eval`/`--book`; `"watch": false` stops it). Every
+    `WATCH_POLL_S` (15 s) it relays what the server was just refused (the boards pass still does too) and looks at
+    pc-standings and pc-standings-nba; a change that has held still for a whole look (a download or copy in progress
+    keeps growing) runs one standings pass and uploads the deep store at once -- a file used to wait for the cycle,
+    behind the tournament builds and the nightly jobs. The cycle's pass and the watcher's share a lock
+    (`_standings_lock`; one older than 3 h is a dead pass's). The banner and watcher live in Python; the .bat stays
+    frozen.
+  - **The drop folders are read one folder deep** (`dk_standings.export_names`, every reader: intake, postgame,
+    learning record, NBA intake): Windows' Extract All puts DraftKings' CSV in a folder named after the zip, and the
+    owner's pc-standings held five such folders nothing had opened. Nothing deeper.
+  - **GPU tournament scoring needs SPEED as well as exactness** (`GPU_SCORE_MIN_SPEEDUP` 1.1, guard GS6): the PC's 12-02
+    real-slate bench matched all 320,000 figures but ran 1,331 s against the CPU pool's 714 s (0.54x), and the switch
+    asked only "exact?" -- the 12-05 Millionaire would have scored at half speed. A bench with no speed figure counts
+    as not faster.
 - **Resumable builds** (2026-11-26, `build_ckpt.py`; the owner closes `vigil-pc.bat` whenever he
   needs the PC). On the PC only (`VIGIL_CKPT_DIR`, set where the worker RUNS, inside pc-simcache;
   `"checkpoints": false` in vigil-pc.cfg switches it off; the server and the suite never have it).

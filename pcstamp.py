@@ -42,3 +42,49 @@ def install():
         cur = getattr(sys, name)
         if cur is not None and not isinstance(cur, _Stamped):
             setattr(sys, name, _Stamped(cur))
+
+
+# The banner over each piece of work the PC starts, so the window says WHY it moved (2026-12-04; the owner:
+# "something that tells me and differentiates between why the terminal pulled. If it was just a standard pull
+# for updating the site, a code update, or a file entry"). One label per reason, kept here so every lane --
+# the loop, the cycle, the boards pass, the evaluator, the watcher -- says the same thing the same way.
+KINDS = {
+    "start": "Started",                     # pc_loop came up (after an update, a reboot or a closed window)
+    "update": "Code update",                # pc_loop pulled newer code from git and restarts on it
+    "refresh": "Site refresh",              # the 5-minute boards pass: every board the site serves
+    "schedule": "Schedule build",           # a tournament board the PC's own rules asked for
+    "request": "Requested build",           # a tournament board you asked for (Build on the tab)
+    "file": "File entry",                   # a standings export dropped in pc-standings
+    "relay": "DraftKings relay",            # DraftKings refused the server; this PC fetched the page for it
+    "eval": "Lineup check",                 # "Evaluate your own lineup" from the tab
+    "nightly": "Nightly sims",              # the deep season jobs the server would otherwise run
+    "capture": "Showdown capture",          # a frozen pre-lock snapshot of a showdown (sd_capture)
+    "bench": "GPU benchmark",               # the unattended GPU-vs-CPU check
+}
+WIDTH = 72
+
+
+def banner(kind, detail=None, when=None, out=None):
+    """A blank line, the reason and the PC's local clock right-aligned, a rule, then the detail lines:
+
+                                                            Code update  12:04 PM
+        ========================================================================
+          9fe3f8e -> 1a2b3c4: Deep engine flip ...
+
+    `kind` is a KINDS key (an unknown one prints as given). The time is the PC's own clock, the owner's
+    local time, as the line stamps are. Returns the text written."""
+    label = KINDS.get(kind, str(kind))
+    t = time.localtime(time.time() if when is None else when)
+    clock = time.strftime("%I:%M %p", t).lstrip("0")
+    lines = ["", f"{label}  {clock}".rjust(WIDTH), "=" * WIDTH]
+    for d in ([detail] if isinstance(detail, str) else list(detail or [])):
+        if d:
+            lines.append("  " + str(d))
+    text = "\n".join(lines) + "\n"
+    stream = out or sys.stdout
+    stream.write(text)
+    try:
+        stream.flush()
+    except (AttributeError, OSError, ValueError):
+        pass                                # a closed or odd console: the banner is cosmetic
+    return text

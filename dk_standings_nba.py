@@ -359,7 +359,7 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
     bad, _ts = deep_cache.load(BAD)
     bad = dict(bad or {})
     wrote = []
-    for fn in sorted(os.listdir(drop_dir)):
+    for fn in S.export_names(drop_dir):               # the top of the folder and one folder down, as football's
         path = os.path.join(drop_dir, fn)
         cid = S.contest_id(fn)
         if not cid or not fn.lower().endswith((".csv", ".zip")):

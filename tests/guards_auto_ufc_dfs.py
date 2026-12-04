@@ -498,7 +498,8 @@ def run(ck):
     try:
         with _patched((__import__("ufc_combo"), "_board", lambda: dboard),
                       (__import__("ufc_combo"), "_series", lambda name: mkts if name == "KXUFCDISTANCE" else []),
-                      (_pl, "log_many", lambda model, rows: logged8.append((model, list(rows))) or len(rows))):
+                      (_pl, "log_many", lambda model, rows: logged8.append((model, list(rows))) or len(rows)),
+                      (UDL, "_due", lambda board, t: True)):      # storage alone here; the pacing is UD10
             n8 = UDL.tick(now=now)
             n8b = UDL.tick(now=now + 600)                         # unchanged ten minutes on: not stored again
             n8c = UDL.tick(now=now + 600 + UDL.HEARTBEAT_S)      # an hour on: the heartbeat
@@ -526,6 +527,41 @@ def run(ck):
        and abs(logged8[0][1][0][3] - 0.565) < 1e-9
        and "ufc_distance_log.tick()" in inspect.getsource(__import__("mlb_recorder")._loop),
        str((n8, n8b, n8c, n8d, n_old, n_all, rec8[:1], logged8[:1])))
+    # ================= UD10: the distance series is read at a pace Kalshi's budget allows =================
+    reads10, keep10 = [], dict(UDL._PACE)
+    far = {"bouts": [{"start_ts": now + 3 * 86400}]}
+    near = {"bouts": [{"start_ts": now + 2 * 3600}, {"start_ts": now - 600}]}
+
+    class _E429(Exception):
+        code = 429
+    fail = [False]
+
+    def _series10(name):
+        reads10.append(name)
+        if fail[0]:
+            raise _E429("Too Many Requests")
+        return []
+    try:
+        UDL._PACE.update(read=0.0, cool_until=0.0)
+        with _patched((__import__("ufc_combo"), "_series", _series10)):
+            for k, (b10, dt) in enumerate([(far, 0), (far, 600), (far, 1800), (near, 1900), (near, 2500)]):
+                with _patched((__import__("ufc_combo"), "_board", lambda b10=b10: b10)):
+                    UDL.tick(now=now + dt)
+            n_before = len(reads10)
+            fail[0] = True
+            with _patched((__import__("ufc_combo"), "_board", lambda: near)):
+                UDL.tick(now=now + 3000)                              # refused: cool down
+                fail[0] = False
+                UDL.tick(now=now + 3600)                              # inside the cooldown: not read
+                UDL.tick(now=now + 3000 + UDL.COOL_S + 1)             # after it: read
+    finally:
+        UDL._PACE.clear()
+        UDL._PACE.update(keep10)
+    ck("UD10 Kalshi's distance series (a LIST read, 50 of the IP's 600 tokens) is read every pass only within six hours "
+       "of the card's next first bell, at most every 30 minutes before that, and not at all for 30 minutes after a 429 "
+       "(its first day: 14 refusals of its own and 8 of the UFC page's market map beside it)",
+       n_before == 4 and len(reads10) == 6 and UDL.NEAR_S == 6 * 3600 and UDL.FAR_EVERY_S == 1800
+       and UDL.COOL_S == 1800, str((n_before, len(reads10))))
     ck("UD7d a board that keeps coming back degraded is rebuilt on a doubling clock (10, 20, 40, 80 minutes ... never "
        "past the clean board's six hours), not a full card simulation every ten minutes",
        ttls == [600, 1200, 2400, 4800, 6 * 3600] and "_degraded_ttl()" in inspect.getsource(ufc_sim.board), str(ttls))

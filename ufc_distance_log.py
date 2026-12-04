@@ -24,6 +24,27 @@ SERIES = "KXUFCDISTANCE"
 # year in the main store (Fable's review): the crypto recorder's lesson, a read that grows with a table.
 HEARTBEAT_S = 3600
 KEEP_DAYS = 60
+# Kalshi's budget (2026-12-04). The series read is a LIST read -- 50 of the IP's 600 tokens (research/reports/
+# crypto_rate.md) -- shared with every board this server reads, and in its first day it was refused 429 fourteen
+# times (UFCDIST-tick) while the UFC page's market map was refused eight (UFCP-market-map). A quote read every ten
+# minutes days before a card buys nothing the hourly heartbeat does not, so: every pass from NEAR_S before the
+# card's next first bell, at most every FAR_EVERY_S before that, and nothing for COOL_S after a 429.
+NEAR_S = 6 * 3600
+FAR_EVERY_S = 1800
+COOL_S = 1800
+_PACE = {"read": 0.0, "cool_until": 0.0}
+
+
+def _due(board, now):
+    """Whether this pass reads Kalshi's distance series (see NEAR_S): never while cooling down from a 429; every
+    pass when a bout still ahead starts within NEAR_S; else once FAR_EVERY_S has passed since the last read."""
+    if now < _PACE["cool_until"]:
+        return False
+    ahead = [bt.get("start_ts") for bt in (board or {}).get("bouts") or []
+             if isinstance(bt.get("start_ts"), (int, float)) and bt["start_ts"] > now]
+    if ahead and min(ahead) - now <= NEAR_S:
+        return True
+    return now - _PACE["read"] >= FAR_EVERY_S
 
 
 def _ensure():
@@ -78,7 +99,17 @@ def tick(now=None):
         board = ufc_combo._board()
         if not board:
             return 0
-        rows = rows_for(board, ufc_combo._series(SERIES), now=now)
+        t_pass = time.time() if now is None else now
+        if not _due(board, t_pass):
+            return 0
+        _PACE["read"] = t_pass
+        try:
+            markets = ufc_combo._series(SERIES)
+        except Exception as e:
+            if getattr(e, "code", None) == 429:          # kalshi._get_json already retried twice: stand back
+                _PACE["cool_until"] = t_pass + COOL_S
+            raise
+        rows = rows_for(board, markets, now=now)
         if not rows:
             return 0
         _ensure()

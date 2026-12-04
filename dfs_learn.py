@@ -1503,10 +1503,7 @@ def tick_pc(drop_dir=None, username=None, detail_fn=None, board_fn=None, log=pri
     import deep_cache
     import dk_standings
     drop_dir = drop_dir or dk_standings.DROP_DIR
-    try:
-        names = sorted(os.listdir(drop_dir))
-    except OSError:
-        return []
+    names = dk_standings.export_names(drop_dir)      # the top of the folder and one folder down
     if detail_fn is None:
         import dk
         detail_fn = dk.contest_detail

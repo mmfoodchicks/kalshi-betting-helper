@@ -115,7 +115,8 @@ def slate(data, season=None, week=None, preseason=False):
     return meta("slate", "drive sim (nfl_game_sim) + deep engine", f"engine {(data or {}).get('engine') or 'drive'}",
                 ts, ts, "Sleeper (cached an hour) and Kalshi's index (120 s) read while the board was built", a, "negative",
                 "the drive sim trailed Kalshi's closing favourite 65.0% to 67.6% over 2024-26 and no tuning closed it; "
-                "the market anchor failed its own rule; the deep blend awaits its registered read")
+                "the market anchor failed its own rule; the deep blend's registered 100-game read (2026-12-04) did "
+                "not establish an improvement, so its weight is 0")
 
 
 def combo(data, week=None):
