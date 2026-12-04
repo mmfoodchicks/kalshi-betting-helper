@@ -1079,7 +1079,8 @@ data-only `sim-history` branch (which never deploys):
     - The owner's real entries are private, in the PC's deep store `dfs_mine`, never tracked.
     - His DraftKings username is `pc_worker.OWNER_DK_USERNAME` (the owner, 2026-12-03: "Idc if git has my username
       my git username is mmfoodchicks"); vigil-pc.cfg's `dk_username` overrides it.
-    - Verified record: 1 contest. NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
+    - Verified record: 2 contests (Thanksgiving's Millionaire; KC @ LAR 2026-12-03, its board first pulled from the
+      server 34 minutes before lock). NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
       entries are not.
   - **NFL projection map** (`nfl_projection.py`, `static/nflproj.js`, `research/reports/nfl_projection_map.md`, guards
     `tests/guards_auto_nfl_projection.py`): every NFL payload (slate, combo, presets, week board, Pick 6, DFS sheet,

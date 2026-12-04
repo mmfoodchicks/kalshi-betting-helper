@@ -100,7 +100,7 @@ def run(ck):
        and sn["top1"]["verified"]["text"] == "cannot be judged yet (6 contests)"
        and sn["cash"]["verified"]["short"] == f"{sc['observed_over_claimed']:.2f}x ±{sc['ratio_se_by_contest']:.2f} (6)"
        and sn["portfolio_top1"]["verified"]["contests"] == 6
-       and notes["showdown"]["top1"]["verified"]["text"] == "no verified showdown contest yet"
+       and notes["showdown"]["top1"]["verified"]["text"] == "cannot be judged yet (1 contest)"     # KC @ LAR 12-03
        and notes["showdown"]["top1"]["pc_clock"]["judged"] is True,
        str(bad[:4]))
 

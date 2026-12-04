@@ -606,14 +606,14 @@ def run(ck):
     ck("LN10 the committed record (research/data/dfs_learn) is exactly what its files say: every committed contest "
        "has a graded file and a kit, every retro snapshot's sha256 recomputes and was built BEFORE its lock (the PC's "
        "stamp), every grade re-grades identically from its committed kit and summary; the VERIFIED record pools only "
-       "snapshots the data branch's workflow pulled from the server before lock (Thanksgiving's, alone) and the rest "
+       "snapshots the data branch's workflow pulled from the server before lock (Thanksgiving's, and KC @ LAR's of 2026-12-03: its 00:28 UTC board first pulled at 00:41, 34 minutes before lock) and the rest "
        "re-pool, apart, as the PC-clock tier -- claims, EV and copies equal to the files'; the week-7 Millionaire "
        "(built 115 s after lock) and CIN @ WAS (the board priced another contest) are excluded with their reasons; "
        "first place cannot be judged in either; no entrant column anywhere",
        set(docs) == set(idx_f) and all(f"kit_{c}.json" in files for c in idx_f) and sha_ok and regrade_ok
        and n_graded >= 12 and again["claims"] == rec_c["claims"] and again["ev"] == rec_c["ev"]
-       and again["copies"] == rec_c["copies"] and rec_c["contests"] == again["contests"] == len(seen_ids) == 1
-       and seen_ids == {197897298} and seen_how and seen_true
+       and again["copies"] == rec_c["copies"] and rec_c["contests"] == again["contests"] == len(seen_ids) == 2
+       and seen_ids == {197897298, 198416490} and seen_how and seen_true
        and again_pc["claims"] == pc_c["claims"] and again_pc["ev"] == pc_c["ev"] and again_pc["copies"] == pc_c["copies"]
        and again["portfolio_top1"] == rec_c["portfolio_top1"] and again_pc["portfolio_top1"] == pc_c["portfolio_top1"]
        and pc_c["portfolio_top1"]["by_kind"]["showdown"]["contests"] == 8
