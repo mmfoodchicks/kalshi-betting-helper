@@ -228,7 +228,8 @@ def run(ck):
     import deep_cache as DC
     d13 = tempfile.mkdtemp()
     for rel, body in (("contest-standings-500.zip", b"zip bytes"), ("contest-standings-500 (1).zip", b"zip bytes"),
-                      (os.path.join("contest-standings-500", "contest-standings-500.csv"), b"csv bytes")):
+                      (os.path.join("contest-standings-500", "contest-standings-500.csv"), b"csv bytes"),
+                      ("contest-standings-600.csv", b"csv bytes")):           # same bytes, ANOTHER contest
         p13 = os.path.join(d13, rel)
         os.makedirs(os.path.dirname(p13), exist_ok=True)
         open(p13, "wb").write(body)
@@ -248,10 +249,11 @@ def run(ck):
         DC.load, DC.save, DS.read_text, DS.parse, DS.summarize = saved13
     ck("PCC13 every file a contest is read from is remembered: a zip and the CSV extracted from it (different bytes, "
        "one contest) are each read ONCE -- keyed on the last file alone they re-read each other every pass, for ever "
-       "-- and an identical copy under another name ('(1)') is hashed once and then skipped by name, size and mtime",
-       passes13[0] == [500, 500] and passes13[1] == [] and passes13[2] == [] and len(reads) == 3
+       "-- and an identical copy under another name ('(1)') is hashed once and then skipped by name, size and mtime; "
+       "identical bytes under ANOTHER contest's number are that contest's own file (summarized, never a duplicate)",
+       passes13[0] == [500, 500, 600] and passes13[1] == [] and passes13[2] == [] and len(reads) == 4
        and sorted(reads) == sorted(["contest-standings-500.zip", "contest-standings-500 (1).zip",
-                                    "contest-standings-500.csv"]), f"{passes13} {reads}")
+                                    "contest-standings-500.csv", "contest-standings-600.csv"]), f"{passes13} {reads}")
 
     # ---- PCC10 the lane is wired and can be switched off --------------------------------------------------
     saved_cfg = W._cfg_value

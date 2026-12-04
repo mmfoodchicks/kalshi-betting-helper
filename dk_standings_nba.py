@@ -354,7 +354,9 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
         players_fn = players_fn or dk.players
     index, _ts = deep_cache.load(INDEX)
     index = dict(index or {})
-    done = {v.get("sha256") for v in index.values()}
+    # {sha256: contest id} of every summary held: identical bytes are a duplicate only for the SAME contest (a
+    # "(1)" re-download, a CSV beside its zip); another contest's id on them is that contest's own file to judge
+    done = {v.get("sha256"): str(k) for k, v in index.items()}
     seen = {(v.get("file"), v.get("size"), v.get("mtime")) for v in index.values()}
     # every file a contest was read from (football's rule, dk_standings._seen_files): a zip and its extracted CSV
     # would otherwise re-read each other every pass now the folders are read one level down
@@ -372,7 +374,7 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
             if (fn, st.st_size, int(st.st_mtime)) in seen or bad.get(fn) == [st.st_size, int(st.st_mtime)]:
                 continue
             text, sha = S.read_text(path)
-            if sha in done:
+            if done.get(sha) == str(cid):
                 continue
             summ, detail = build_summary(text, sha, cid, detail_fn, players_fn)
             del text
@@ -382,7 +384,7 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
             index[str(cid)]["seen_files"] = S._seen_files(prev, fn, st)
             deep_cache.save(INDEX, index)
             wrote.append(cid)
-            done.add(sha)                   # an identical copy later in this pass is a duplicate
+            done[sha] = str(cid)            # an identical copy later in this pass is a duplicate
             log(f"[vigil-pc] NBA standings: {fn} -> {summ['entries']:,} entries ({summ['kind']})")
         except Exception as e:
             errlog.note("STANDNBA-intake", e, path=fn)
