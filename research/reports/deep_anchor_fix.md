@@ -235,3 +235,14 @@ file the read grades (DA1, and the coaching pins).
 
 One thing changes today: `pool_cache.py` (including its new `nfl_deep_data.py` entry) is in the pool cache's
 code signature, so the PC refiles its cached worlds once. The worlds are the same; only their key changes.
+
+## 6. Applied (2026-12-04)
+
+The patch was applied in commit `70e983c` (2026-12-04 15:28:32 UTC), together with the fumble-return-TD patch,
+right after the registered deep-weight read was committed (`09f1f59`, `research/data/nfl_deep_weight_read.json`:
+INCONCLUSIVE, the headline weight to 0 in `8ad4abf`). The older plan in section 2's checklist, step 2 (moving
+four coaching pins), was not needed: `registered_pins.live_ok` accepts exactly the flipped bytes once the read is
+committed, and no pin was edited. Checked before the commit: with the read result untracked, exactly the gate's
+28 checks failed; with it tracked, none did. Step 4 (an `nfl_deep` rerun) needs the owner's login to queue it
+early. Otherwise the job reruns at its next daily slot, and until then the weekly slate refuses the v1 payload
+and builds its own profiles.

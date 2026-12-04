@@ -337,3 +337,18 @@ In short:
   - `registered_pins.py prepare` built R6's read tree. The read, with git's real dirty check, said it would
     run after R1's read, and the tree was removed.
   - The viewer guards pass on the patched engine (36/36).
+
+## J. The flip (2026-12-04)
+
+Done by the section H checklist in commit `70e983c` (2026-12-04 15:28:32 UTC), with the anchor's patch:
+1. The read's result was committed first (`09f1f59`; INCONCLUSIVE, so the headline weight went to 0 in
+   `8ad4abf`).
+2. The owner's timing was right after the read.
+3. Both patches were applied with no pin edit.
+4. The versions are `ENGINE_VERSION` 2, `ANCHOR_VERSION` 2 and `SIM_MODEL_VERSION` 3.
+5. The full suite gates the push. CLAUDE.md carries section F's "after the flip" column and the two-engines note.
+
+The prospective deep-weight test's first 13 games were logged before the flip (shadow rows are write-once), so its
+window holds both engines; its registered data rule is unchanged and the mix is reported in the rule report's
+section 9. On the server, the flip took effect when the push carrying this commit deployed. On the PC, it took
+effect at the PC's next pull between builds.
