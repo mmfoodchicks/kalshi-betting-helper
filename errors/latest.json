@@ -2,6 +2,50 @@
  "errors": [
   {
    "code": "NFL-DRIFT",
+   "id": 3233,
+   "last_ts": 1796344737.5513825,
+   "msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 99 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 191,
+   "tb": "",
+   "ts": 1796344737.5513825
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3232,
+   "last_ts": 1796342917.8702984,
+   "msg": "Pass Yds: the model sits +5.8 points off Kalshi's mid over 98 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 191,
+   "tb": "",
+   "ts": 1796342917.8702984
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3231,
+   "last_ts": 1796342673.0925207,
+   "msg": "Pass Yds: the model sits +5.8 points off Kalshi's mid over 97 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 134,
+   "tb": "",
+   "ts": 1796342673.0925207
+  },
+  {
+   "code": "UFCDIST-tick",
+   "id": 3230,
+   "last_ts": 1796342056.5282156,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 134,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_distance_log.py\", line 81, in tick\n    rows = rows_for(board, ufc_combo._series(SERIES), now=now)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/ufc_combo.py\", line 66, in _series\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796342056.5282156
+  },
+  {
+   "code": "NFL-DRIFT",
    "id": 3229,
    "last_ts": 1796340849.7868488,
    "msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 96 rungs in 13 games",
@@ -4124,39 +4168,17 @@
    "pid": 7,
    "tb": "",
    "ts": 1795740798.8129182
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2854,
-   "last_ts": 1795739018.5436475,
-   "msg": "Receptions: the model sits -8.0 points off Kalshi's mid over 101 rungs in 9 games",
-   "n": 1,
-   "path": "Receptions",
-   "pid": 9,
-   "tb": "",
-   "ts": 1795739018.5436475
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2853,
-   "last_ts": 1795737204.8371725,
-   "msg": "Receptions: the model sits -8.1 points off Kalshi's mid over 100 rungs in 9 games",
-   "n": 1,
-   "path": "Receptions",
-   "pid": 9,
-   "tb": "",
-   "ts": 1795737204.8371725
   }
  ],
- "generated_at": 1796341249.8724246,
+ "generated_at": 1796344861.624174,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795737204.8371725,
-   "last_msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 96 rungs in 13 games",
-   "last_ts": 1796340849.7868488,
-   "n": 386,
-   "variants": 250
+   "first_ts": 1795740798.8129182,
+   "last_msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 99 rungs in 13 games",
+   "last_ts": 1796344737.5513825,
+   "n": 387,
+   "variants": 251
   },
   {
    "code": "FIELDCAP-dk",
@@ -4207,20 +4229,20 @@
    "variants": 3
   },
   {
+   "code": "UFCDIST-tick",
+   "first_ts": 1796314174.702844,
+   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "last_ts": 1796342056.5282156,
+   "n": 5,
+   "variants": 4
+  },
+  {
    "code": "KAL-candles",
    "first_ts": 1795883226.5872896,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
    "last_ts": 1795999672.9853098,
    "n": 4,
    "variants": 4
-  },
-  {
-   "code": "UFCDIST-tick",
-   "first_ts": 1796314174.702844,
-   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796323998.0848567,
-   "n": 4,
-   "variants": 3
   },
   {
    "code": "NFLDFS-board-build",
