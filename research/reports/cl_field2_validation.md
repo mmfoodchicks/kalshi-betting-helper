@@ -3,6 +3,13 @@
 The protocol (`research/reports/cl_field2_protocol.md`, registered in 3d9194f) is never edited; this file
 records its reads as they fall, and beside them, kept apart, a hindsight look at the same Sunday's boards.
 
+**Read 2 (the 2026-12-06 Millionaire) will score a board built on a DIFFERENT deep engine.** The deep engine's
+market anchor and fumble-return touchdowns were flipped on 2026-12-04, right after the registered deep-weight
+read (the owner's timing; `deep_anchor_fix.md`, `fumble_td_fix.md` H; `nfl_deep_sim.ENGINE_VERSION` 2,
+`nfl_deep_data.ANCHOR_VERSION` 2, the DFS boards' `SIM_MODEL_VERSION` 3). Read 1's board (11-29) is v1 and read
+2's is v2. The two contests are not the same engine, and read 2 must say so beside its verdict. The protocol
+itself is unchanged.
+
 ## 1. Read 1 of 2: contest 198107824 (2026-11-29, week 12, the $2.5M Millionaire)
 
 Run once, 2026-11-30 04:40 UTC, in the live tree (the harness, sampler and protocol clean; the protocol's

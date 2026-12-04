@@ -989,24 +989,23 @@ data-only `sim-history` branch (which never deploys):
   `nfl_season._PTS_PER_WIN` 2.25, the drive engine's constant (set to undo ITS compression; the drive season sim
   returns the market's wins at slope 1.04), but the deep engine does not compress (realized vs anchored 1.007),
   so a deep season seeded from the market returns its wins at slope 1.206 +/- 0.031. An implementation error
-  against `market_margins`' own contract. NOT fixed yet: the registered NFL deep-weight read is grading the
-  deep engine as it stands; the owner's call on timing (proposed: its own constant, ~1.84, measured at higher n,
-  with a slope-1 guard, right after that read). C3-N (the analytic resolution at 1.842) is registered on fresh
-  games, read not before 2028-01-12. **The fix is STAGED OFF** (2026-11-27, `research/reports/deep_anchor_fix.md`,
+  against `market_margins`' own contract. **FIXED 2026-12-04**, right after the registered NFL deep-weight read
+  (which graded the deep engine as it stood), the owner's timing: its own constant, measured, with a slope-1 guard. C3-N (the analytic resolution at 1.842) is registered on fresh
+  games, read not before 2028-01-12. **The fix, staged 2026-11-27 and FLIPPED 2026-12-04** (`research/reports/deep_anchor_fix.md`,
   guards DA1-DA7): the constant measured on 24 real seasons (2002-2025, real wins shrunk halfway, production's
   `apply_anchor`) -- K* 1.8635 (95% 1.8385-1.8865), shipped as 1.86, fresh-seed slope 1.0002 +/- 0.0064 (tolerance
   1 +/- 0.03, stated first). `nfl_deep_data.py` stays byte-frozen for the deep-weight read (four coaching guards pin
-  it), so the fix is `research/data/deep_anchor_flip.patch`: the flip is `git apply` plus moving those four pins to
-  its sha256 in the SAME commit, and DA2 fails the patched file until `research/data/nfl_deep_weight_read.json` is
-  committed. `nfl_deep_data.py` is in `pool_cache._CODE_FILES` (a flip is a new worlds key; frozen inputs then hit
+  it), so the fix was `research/data/deep_anchor_flip.patch`, applied by `git apply` once
+  `research/data/nfl_deep_weight_read.json` was committed (DA2 refuses the patched file without it; the pins accept
+  the flipped bytes through `registered_pins.live_ok`, no pin edited). `nfl_deep_data.py` is in `pool_cache._CODE_FILES` (a flip is a new worlds key; frozen inputs then hit
   `PinMiss` and restart fresh), `nfl_game_sim._deep_profiles` refuses a nightly payload of the other anchor
   version (unstamped = version 1, served as today), the deep season payload stamps it. Downstream (v1 -> v2, shared
   seeds, weeks 12 and 9): 17+ blowouts 32.4 -> 30.0% / 28.5 -> 26.4%, totals unchanged, deep home-win figures 2.5-2.8
   points on average, playoff odds 1-2, DFS projections hundredths, correlations unchanged; the classic board moves
   less than its own seed-to-seed spread at reduced size. The OWNER'S CALL: flip right after the read or after the
-  12-06 Millionaire locks (cl_field2's second registered contest would otherwise be a v2 board) -- he chose right
-  after the read, outside any slate build.
-- **Fumble-return touchdowns, STAGED OFF with the anchor** (2026-11-28, `research/reports/fumble_td_fix.md`, guards
+  12-06 Millionaire locks -- he chose right after the read, outside any slate build, so cl_field2's second
+  registered contest (12-06) is a v2 board.
+- **Fumble-return touchdowns, FLIPPED with the anchor on 2026-12-04** (staged 2026-11-28, `research/reports/fumble_td_fix.md`, guards
   FT1-FT13). Real seasons return 0.040 lost fumbles a team-game for a TD (2016-25; 8.6% of lost fumbles from
   scrimmage); the engine played none (`nfl_deep_fit` kept them in the lost-fumble RATE, dropped them from the spot
   table). The patch (`research/data/fumble_td_flip.patch`) returns a lost fumble for a TD by play kind (a
@@ -1019,9 +1018,17 @@ data-only `sim-history` branch (which never deploys):
   anchor's 1.86 at slope 0.9934 +/- 0.0065 (within 1 +/- 0.03). **Option (c), approved by the owner**: the nine
   registrations that pin the engine each run from their own REGISTRATION COMMIT (`research/reports/
   registered_reads_runbook.md`, `registered_pins.py prepare`); the guards check the pins there, every read refuses
-  the patched live tree (FT12), and no registration file changed. The flip is one commit with the anchor's (the
-  section H checklist); until `nfl_deep_weight_read.json` is committed exactly the gate's 28 checks fail on a
-  patched tree.
+  the patched live tree (FT12), and no registration file changed. The flip was ONE commit with the anchor's (the
+  section H checklist; before `nfl_deep_weight_read.json` was committed exactly the gate's 28 checks failed on the
+  patched tree, after it none): `nfl_deep_sim.ENGINE_VERSION` 2, `nfl_deep_data.ANCHOR_VERSION` 2, the DFS boards'
+  `SIM_MODEL_VERSION` 3, one cache invalidation. **The 2026 season's deep figures before and after the flip are
+  different engines**: every deep number logged or stamped before it -- the 100 games the read graded, the 13 games
+  already logged for the deep weight's prospective test (shadow rows are write-once), cl_field2's 11-29 board, every
+  capture taken before it -- is v1; everything after is v2. After the flip (report section F): the coaching reads
+  run at their registration commits and live-tree coaching development compares against a v2 control (say so); the
+  12-06 Millionaire is a v2 board (cl_field2 read 2 notes it); a showdown capture taken before the flip replays
+  exact only from its stamped commit; S7 / sd_dup contests are noted per contest; the drive-only, C3-N, accuracy
+  13.2, rushing and week-board registrations are unaffected.
 - **Classic field, second pass** (2026-11-27, `research/reports/cl_field2.md`, development weeks 10-11):
   the served field's 15-29 point deficit is per-player ownership (one chalk back carries most of it);
   steering onto a noisy-optimizer share of Sleeper's line moved by Kalshi's prop means (F1c) closed it to

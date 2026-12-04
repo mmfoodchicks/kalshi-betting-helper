@@ -64,7 +64,10 @@ SIM_MODEL = "engine-deep"
 # version a board's `simulator` stamp carries, so a board built after the fix
 # says so; it is not ENGINE, so no board is rebuilt for it (-0.08 D/ST points a
 # game on average, 3.9% of worlds moved, measured on 20,000 league games).
-SIM_MODEL_VERSION = 2
+# 3: the deep engine plays fumble-return touchdowns (nfl_deep_sim.ENGINE_VERSION 2,
+# research/reports/fumble_td_fix.md); they count in td_def, so off_points leaves
+# their six out of points allowed as DraftKings does.
+SIM_MODEL_VERSION = 3
 
 # Anchoring the deep engine to the blended level: one measuring pass at the
 # profiles' own level (which IS the deep engine's expectation for the
@@ -482,8 +485,9 @@ def off_points(box, opp_box):
     kick and punt returns and their tries too), so a D/ST that gave up a
     kickoff-return touchdown was paid as though it had not. Safeties stay
     out as before: the owner's table does not list them, an open question.
-    Not played by the engine at all: fumble-return and blocked-kick return
-    touchdowns, defensive two-point returns."""
+    A fumble returned for a touchdown is a defensive touchdown too (td_def,
+    since nfl_deep_sim.ENGINE_VERSION 2). Not played by the engine at all:
+    blocked-kick return touchdowns, defensive two-point returns."""
     return box["pts"] - 6 * box["td_def"] - 2 * opp_box["safety_conceded"]
 
 
