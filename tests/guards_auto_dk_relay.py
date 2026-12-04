@@ -318,7 +318,7 @@ def run(ck):
                "closed)\" over a refusal -- with the PC's relay in the message when it is on and the typed-in "
                "fallback when it is off; a contest DraftKings itself does not return still reads as no such contest",
                r_on.status_code == 503 and j_on.get("refused") is True and "refused" in j_on.get("error", "")
-               and "no such contest" not in j_on.get("error", "") and "5 minutes" in j_on.get("error", "")
+               and "no such contest" not in j_on.get("error", "") and "within about a minute" in j_on.get("error", "")
                and r_off.status_code == 503 and "when it is on" in j_off.get("error", "")
                and shared_dk._CONTEST.format(cid=cid_ref) in [w["url"] for w in R.wanted()]
                and r_none.status_code == 404 and "no such contest" in j_none.get("error", ""),

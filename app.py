@@ -2160,10 +2160,11 @@ def api_dfs_slate():
         import dk_relay
         if dk_relay.refused_recently():
             # "no slate posted" over a slate DraftKings was showing the owner was the old answer to a refusal
-            # (2026-11-28): say what happened, and that the PC relays the pool (dk_relay) within its 5-minute pass
+            # (2026-11-28): say what happened, and that the PC relays the pool (dk_relay): its watcher asks every 15 s
+            # (pc_worker.watch_main, 2026-12-04; the 5-minute boards pass before that)
             pc = _pc_status()
             return jsonify({"error": "DraftKings refused this server's request for the player pool. "
-                                     + ("Your PC fetches it for the server within about 5 minutes; try again then."
+                                     + ("Your PC fetches it for the server within about a minute; try again then."
                                         if (pc or {}).get("state") not in (None, "off") else
                                         "Your PC relays it when it is on; until then paste DraftKings' salary CSV.")}), 503
         # a timeout or a 5xx is no refusal (it records nothing for the PC since 2026-12-04, dk.read_failure_kind)
@@ -2287,7 +2288,7 @@ def api_dfs_contest():
             pc = _pc_status()
             return jsonify({"error": "DraftKings refused this server's request for the contest (it did not say the "
                                      "contest is closed). "
-                                     + ("Your PC fetches it for the server within about 5 minutes; pick the contest "
+                                     + ("Your PC fetches it for the server within about a minute; pick the contest "
                                         "again then." if (pc or {}).get("state") not in (None, "off") else
                                         "Your PC relays it when it is on; until then type the entries, fee and "
                                         "prizes in."),
@@ -4637,8 +4638,8 @@ def api_nba_dfs_pool():
         import dk_relay
         # a timeout or a 5xx is no refusal since 2026-12-04 (dk.read_failure_kind): say DraftKings did not answer
         last = dk.last_failure(dk._DRAFTABLES.format(dg=dg)) or {}
-        msg = ("DraftKings refused this server's request for the player pool; your PC relays it within about 5 "
-               "minutes when it is on -- or load the salary file you downloaded" if dk_relay.refused_recently()
+        msg = ("DraftKings refused this server's request for the player pool; your PC relays it within about a "
+               "minute when it is on -- or load the salary file you downloaded" if dk_relay.refused_recently()
                else f"DraftKings did not answer this server's request for the player pool ({last['why']}); try "
                     f"again in a minute" if last.get("kind") == "unanswered"
                else "DraftKings returned no players for that slate")

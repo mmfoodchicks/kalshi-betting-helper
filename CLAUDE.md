@@ -410,6 +410,14 @@ data-only `sim-history` branch (which never deploys):
   (`_model_rungs`, read from the shared slate sim, never run there), and
   ledgers `NFL-DRIFT` when a leg type sits 4+ points one way across 4+
   games (`drift`) -- the record totals, spreads and props never had.
+  **A Kalshi game is its pair AND its date** (2026-12-04, `kalshi_nfl.match_suffix` / `unique_suffix`, guards
+  `tests/guards_auto_nfl_rematch.py` RM1-RM8): `game_prices` matched by the team pair alone, so a board still holding
+  the played 11-15 JAC @ TEN game logged its simulation onto the 11-29 rematch's ticker (write-once, inside the
+  deep-weight read's 100 games: reported in the rule report's section 9, not corrected). Every NFL join now needs the
+  game's Eastern date (one day's slack), an undated call takes a pair only when Kalshi lists it once (the frozen
+  `nfl_dfs_sim` preseason path), and `nfl_game_sim._build_board` logs model, `nfl_deep` and `nfl_book` rows only for
+  a game provably pre-game (`pregame_loggable`: ESPN "pre", a real kickoff -- not the Kalshi-built schedule's 23:00Z
+  placeholder, `date_approx` -- still ahead). A game in play still shows its price on the card; nothing is logged.
 - **The NBA / NHL seasons** (2026-10-17, `pro_season.py` rules + Monte
   Carlo, `pro_season_job.py` the job and the board): NHL three per division +
   two wildcards, the division bracket, points then RW, ROW, W, head-to-head,
@@ -1642,6 +1650,11 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
   GlobalMemoryStatusEx's argtypes on ctypes.windll's SHARED kernel32 and pc_worker._ram_gb's own structure then
   raised ArgumentError, killing the main slate's classic build before its first world -- memprobe now calls only its
   own WinDLL instances (`tests/guards_auto_memprobe_win.py`).
+  **Only a 403/429 is a refusal** (2026-12-04, guard RL11): `dk._get` records a want for the PC on those alone; a
+  DraftKings 4xx (a closed or unknown contest) raises with no want and no relayed copy (a copy would bring a closed
+  contest back), and a timeout / 5xx records no want but still serves a fresh relayed copy. `dk.last_failure` keeps
+  each url's last failure in-process, so the routes say "no such contest" on DraftKings' own 404, "refused" (503) on a
+  refusal and "did not answer" (502) on a timeout. With the watcher the PC relays within about a minute.
 - **The console says why it moved, and the watcher** (2026-12-04, `pcstamp.banner`/`KINDS`, `pc_worker.watch_main`,
   guards `tests/guards_auto_pc_console.py` PCC1-PCC11). The owner: "something that tells me and differentiates between
   why the terminal pulled ... a standard pull for updating the site, a code update, or a file entry".
