@@ -166,5 +166,17 @@
   "sha256": "404ad4f64bdcd6510fb66e09552c7c58bf6b8bd46e9e56bb5630e149fbcfc298",
   "source": "the owner's final export, sent 2026-12-02, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
   "starts": "2026-12-01T01:15:00.0000000Z"
+ },
+ "198416490": {
+  "cash_line": 74.6,
+  "draft_group_id": 157403,
+  "entries": 70349,
+  "final": true,
+  "first": 96.700005,
+  "kind": "showdown",
+  "name": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
+  "sha256": "0d59a161f26767d466aa735cad53d40ffe727e4f08d0c72e650df89f5ccda8e5",
+  "source": "the owner's final export, sent 2026-12-04, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-04T01:15:00.0000000Z"
  }
 }

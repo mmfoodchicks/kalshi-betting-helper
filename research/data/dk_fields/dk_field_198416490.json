@@ -1,0 +1,1112 @@
+{
+ "contest": {
+  "draft_group_id": 157403,
+  "entry_fee": 20.0,
+  "first_prize": 300000.0,
+  "max_entries": 70588,
+  "name": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
+  "places_paid": 15073,
+  "prize_pool": 1200000.0,
+  "starts": "2026-12-04T01:15:00.0000000Z"
+ },
+ "contest_id": 198416490,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 8692,
+   "10": 148,
+   "100": 1,
+   "104": 1,
+   "107": 1,
+   "11": 167,
+   "112": 1,
+   "116": 1,
+   "119": 1,
+   "12": 128,
+   "120": 1,
+   "121": 1,
+   "13": 114,
+   "135": 1,
+   "14": 71,
+   "143": 1,
+   "147": 1,
+   "15": 70,
+   "156": 1,
+   "16": 72,
+   "163": 2,
+   "165": 1,
+   "168": 1,
+   "169": 1,
+   "17": 54,
+   "179": 1,
+   "18": 63,
+   "19": 47,
+   "195": 1,
+   "196": 1,
+   "2": 2786,
+   "20": 50,
+   "201": 1,
+   "21": 26,
+   "218": 1,
+   "22": 40,
+   "23": 36,
+   "24": 33,
+   "25": 23,
+   "251": 1,
+   "26": 18,
+   "27": 24,
+   "28": 23,
+   "29": 18,
+   "296": 1,
+   "3": 1425,
+   "30": 23,
+   "31": 14,
+   "32": 10,
+   "33": 15,
+   "34": 8,
+   "35": 7,
+   "36": 14,
+   "37": 9,
+   "374": 1,
+   "38": 10,
+   "39": 6,
+   "4": 856,
+   "40": 6,
+   "41": 14,
+   "42": 11,
+   "43": 6,
+   "44": 11,
+   "45": 3,
+   "46": 3,
+   "47": 4,
+   "48": 8,
+   "49": 5,
+   "5": 636,
+   "50": 7,
+   "51": 3,
+   "52": 1,
+   "53": 4,
+   "54": 2,
+   "55": 7,
+   "56": 3,
+   "57": 5,
+   "58": 7,
+   "59": 2,
+   "6": 417,
+   "60": 3,
+   "61": 2,
+   "62": 3,
+   "63": 1,
+   "64": 5,
+   "65": 4,
+   "66": 2,
+   "67": 2,
+   "68": 1,
+   "69": 2,
+   "7": 351,
+   "70": 3,
+   "71": 1,
+   "72": 1,
+   "76": 1,
+   "78": 1,
+   "79": 1,
+   "8": 254,
+   "81": 1,
+   "83": 1,
+   "84": 2,
+   "87": 1,
+   "89": 1,
+   "9": 197,
+   "91": 1,
+   "93": 1,
+   "94": 1,
+   "95": 1,
+   "99": 2
+  },
+  "distinct_lineups": 17137,
+  "distinct_pair_collision": 0.00037560817179165196,
+  "entries_in_duplicated_lineups_pct": 87.59,
+  "max_copies": 374,
+  "most_copied": [
+   {
+    "copies": 374,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Josh Downs",
+     "Konata Mumpfield",
+     "Kyren Williams",
+     "Patrick Mahomes"
+    ]
+   },
+   {
+    "copies": 296,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Justin Tucker",
+     "Kenneth Walker III",
+     "Konata Mumpfield",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 251,
+    "lineup": [
+     "Blake Corum",
+     "Josh Downs",
+     "Kyren Williams",
+     "Patrick Mahomes",
+     "Rams",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 218,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Josh Downs",
+     "Kenneth Walker III",
+     "Patrick Mahomes",
+     "Rams"
+    ]
+   },
+   {
+    "copies": 201,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Kyren Williams",
+     "Patrick Mahomes",
+     "Rams",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 196,
+    "lineup": [
+     "Patrick Mahomes",
+     "Blake Corum",
+     "Brandon McManus",
+     "Justin Tucker",
+     "Rashee Rice",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 195,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Kenneth Walker III",
+     "Konata Mumpfield",
+     "Noah Gray",
+     "Patrick Mahomes"
+    ]
+   },
+   {
+    "copies": 179,
+    "lineup": [
+     "Rams",
+     "Blake Corum",
+     "Chiefs",
+     "Emmett Johnson",
+     "Kenneth Walker III",
+     "Kyren Williams"
+    ]
+   },
+   {
+    "copies": 169,
+    "lineup": [
+     "Blake Corum",
+     "Brennan Presley",
+     "Josh Downs",
+     "Kenneth Walker III",
+     "Kyren Williams",
+     "Patrick Mahomes"
+    ]
+   },
+   {
+    "copies": 168,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Josh Downs",
+     "Konata Mumpfield",
+     "Patrick Mahomes",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 165,
+    "lineup": [
+     "Patrick Mahomes",
+     "Blake Corum",
+     "Brandon McManus",
+     "Josh Downs",
+     "Konata Mumpfield",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 163,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Justin Tucker",
+     "Patrick Mahomes",
+     "Rashee Rice",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 163,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Kenneth Walker III",
+     "Konata Mumpfield",
+     "Kyren Williams",
+     "Rams"
+    ]
+   },
+   {
+    "copies": 156,
+    "lineup": [
+     "Konata Mumpfield",
+     "Blake Corum",
+     "Brandon McManus",
+     "Josh Downs",
+     "Matthew Stafford",
+     "Patrick Mahomes"
+    ]
+   },
+   {
+    "copies": 147,
+    "lineup": [
+     "Patrick Mahomes",
+     "Blake Corum",
+     "Chiefs",
+     "Josh Downs",
+     "Rashee Rice",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 143,
+    "lineup": [
+     "Blake Corum",
+     "Brandon McManus",
+     "Kyren Williams",
+     "Patrick Mahomes",
+     "Rams",
+     "Rashee Rice"
+    ]
+   },
+   {
+    "copies": 135,
+    "lineup": [
+     "Blake Corum",
+     "Chiefs",
+     "Kenneth Walker III",
+     "Kyren Williams",
+     "Rams",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 121,
+    "lineup": [
+     "Kyren Williams",
+     "Blake Corum",
+     "Brandon McManus",
+     "Justin Tucker",
+     "Patrick Mahomes",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 120,
+    "lineup": [
+     "Josh Downs",
+     "Blake Corum",
+     "Brandon McManus",
+     "Kyren Williams",
+     "Patrick Mahomes",
+     "Travis Kelce"
+    ]
+   },
+   {
+    "copies": 119,
+    "lineup": [
+     "Josh Downs",
+     "Blake Corum",
+     "CJ Daniels",
+     "Kenneth Walker III",
+     "Kyren Williams",
+     "Patrick Mahomes"
+    ]
+   }
+  ]
+ },
+ "entries": 70349,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 25.59,
+ "ownership": [
+  {
+   "cpt_pct": 14.41,
+   "dk_pct": {
+    "CPT": 14.34,
+    "FLEX": 53.49
+   },
+   "fpts": 18.2,
+   "name": "Patrick Mahomes",
+   "pct": 68.14,
+   "pos": "QB",
+   "salary": 10000,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 22.37,
+   "dk_pct": {
+    "CPT": 22.27,
+    "FLEX": 43.4
+   },
+   "fpts": 16.0,
+   "name": "Blake Corum",
+   "pct": 65.97,
+   "pos": "RB",
+   "salary": 9400,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 11.21,
+   "dk_pct": {
+    "CPT": 11.16,
+    "FLEX": 38.22
+   },
+   "fpts": 19.0,
+   "name": "Kenneth Walker III",
+   "pct": 49.6,
+   "pos": "RB",
+   "salary": 11400,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 10.12,
+   "dk_pct": {
+    "CPT": 10.07,
+    "FLEX": 36.69
+   },
+   "fpts": 2.5,
+   "name": "Kyren Williams",
+   "pct": 46.98,
+   "pos": "RB",
+   "salary": 8400,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 6.36,
+   "dk_pct": {
+    "CPT": 6.33,
+    "FLEX": 33.02
+   },
+   "fpts": 6.4,
+   "name": "Travis Kelce",
+   "pct": 39.54,
+   "pos": "TE",
+   "salary": 7800,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 2.19,
+   "dk_pct": {
+    "CPT": 2.18,
+    "FLEX": 32.27
+   },
+   "fpts": 4.0,
+   "name": "Brandon McManus",
+   "pct": 34.61,
+   "pos": "K",
+   "salary": 4800,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 5.88,
+   "dk_pct": {
+    "CPT": 5.86,
+    "FLEX": 27.79
+   },
+   "fpts": 6.3,
+   "name": "Konata Mumpfield",
+   "pct": 33.81,
+   "pos": "WR",
+   "salary": 6800,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 3.34,
+   "dk_pct": {
+    "CPT": 3.33,
+    "FLEX": 29.72
+   },
+   "fpts": 10.24,
+   "name": "Matthew Stafford",
+   "pct": 33.2,
+   "pos": "QB",
+   "salary": 9800,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 5.28,
+   "dk_pct": {
+    "CPT": 5.26,
+    "FLEX": 26.6
+   },
+   "fpts": 16.6,
+   "name": "Josh Downs",
+   "pct": 32.01,
+   "pos": "WR",
+   "salary": 5800,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 4.76,
+   "dk_pct": {
+    "CPT": 4.74,
+    "FLEX": 21.7
+   },
+   "fpts": 9.2,
+   "name": "Rashee Rice",
+   "pct": 26.57,
+   "pos": "WR",
+   "salary": 8000,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 1.39,
+   "dk_pct": {
+    "CPT": 1.38,
+    "FLEX": 23.83
+   },
+   "fpts": 10.0,
+   "name": "Justin Tucker",
+   "pct": 25.33,
+   "pos": "K",
+   "salary": 5000,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 2.29,
+   "dk_pct": {
+    "CPT": 2.28,
+    "FLEX": 19.35
+   },
+   "fpts": 5.0,
+   "name": "Rams",
+   "pct": 21.73,
+   "pos": "DST",
+   "salary": 3800,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 2.14,
+   "dk_pct": {
+    "CPT": 2.13,
+    "FLEX": 17.11
+   },
+   "fpts": 7.0,
+   "name": "Chiefs",
+   "pct": 19.33,
+   "pos": "DST",
+   "salary": 4000,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 2.29,
+   "dk_pct": {
+    "CPT": 2.28,
+    "FLEX": 14.84
+   },
+   "fpts": 5.3,
+   "name": "Tyler Higbee",
+   "pct": 17.2,
+   "pos": "TE",
+   "salary": 7000,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 1.72,
+   "dk_pct": {
+    "CPT": 1.71,
+    "FLEX": 11.82
+   },
+   "fpts": 6.0,
+   "name": "Emmett Johnson",
+   "pct": 13.59,
+   "pos": "RB",
+   "salary": 10400,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.39,
+   "dk_pct": {
+    "CPT": 0.39,
+    "FLEX": 11.29
+   },
+   "fpts": 4.1,
+   "name": "Noah Gray",
+   "pct": 11.74,
+   "pos": "TE",
+   "salary": 2800,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 1.18,
+   "dk_pct": {
+    "CPT": 1.17,
+    "FLEX": 9.46
+   },
+   "fpts": 6.9,
+   "name": "Colby Parkinson",
+   "pct": 10.68,
+   "pos": "TE",
+   "salary": 6400,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.33,
+   "dk_pct": {
+    "CPT": 0.33,
+    "FLEX": 9.86
+   },
+   "fpts": 3.5,
+   "name": "Cyrus Allen",
+   "pct": 10.23,
+   "pos": "WR",
+   "salary": 2200,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.87,
+   "dk_pct": {
+    "CPT": 0.87,
+    "FLEX": 8.79
+   },
+   "fpts": 8.5,
+   "name": "Xavier Worthy",
+   "pct": 9.7,
+   "pos": "WR",
+   "salary": 5400,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.47,
+   "dk_pct": {
+    "CPT": 0.47,
+    "FLEX": 8.4
+   },
+   "fpts": 0.0,
+   "name": "CJ Daniels",
+   "pct": 8.91,
+   "pos": "WR",
+   "salary": 2000,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.39,
+   "dk_pct": {
+    "CPT": 0.39,
+    "FLEX": 7.58
+   },
+   "fpts": 0.3,
+   "name": "Xavier Smith",
+   "pct": 8.01,
+   "pos": "WR",
+   "salary": 3200,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.28,
+   "dk_pct": {
+    "CPT": 0.27,
+    "FLEX": 4.4
+   },
+   "fpts": 2.1,
+   "name": "Tutu Atwell",
+   "pct": 4.7,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.22,
+   "dk_pct": {
+    "CPT": 0.22,
+    "FLEX": 2.11
+   },
+   "fpts": 8.6,
+   "name": "Max Klare",
+   "pct": 2.34,
+   "pos": "TE",
+   "salary": 4400,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 1.39
+   },
+   "fpts": 0.0,
+   "name": "Andrew Armstrong",
+   "pct": 1.41,
+   "pos": "WR",
+   "salary": 1200,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 1.18
+   },
+   "fpts": 0.0,
+   "name": "Jake Briningstool",
+   "pct": 1.19,
+   "pos": "TE",
+   "salary": 800,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.77
+   },
+   "fpts": 0.0,
+   "name": "Brennan Presley",
+   "pct": 0.79,
+   "pos": "WR",
+   "salary": 200,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.03,
+   "dk_pct": {
+    "CPT": 0.03,
+    "FLEX": 0.67
+   },
+   "fpts": 0.0,
+   "name": "Harrison Butker",
+   "pct": 0.7,
+   "pos": "K",
+   "salary": 5000,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.6
+   },
+   "fpts": 0.0,
+   "name": "Jack Stoll",
+   "pct": 0.62,
+   "pos": "TE",
+   "salary": 600,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.27
+   },
+   "fpts": 0.0,
+   "name": "Ronnie Rivers",
+   "pct": 0.28,
+   "pos": "RB",
+   "salary": 2400,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.21
+   },
+   "fpts": 0.0,
+   "name": "John FitzPatrick",
+   "pct": 0.22,
+   "pos": "TE",
+   "salary": 200,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.18
+   },
+   "fpts": 0.0,
+   "name": "Justin Watson",
+   "pct": 0.18,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.16
+   },
+   "fpts": 0.0,
+   "name": "Joshua Karty",
+   "pct": 0.17,
+   "pos": "K",
+   "salary": 4800,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.13
+   },
+   "fpts": 0.0,
+   "name": "Jaydn Ott",
+   "pct": 0.13,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 0.08
+   },
+   "fpts": 0.0,
+   "name": "Justin Fields",
+   "pct": 0.11,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.08
+   },
+   "fpts": 0.0,
+   "name": "Nate Carter",
+   "pct": 0.08,
+   "pos": "RB",
+   "salary": 400,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.05
+   },
+   "fpts": 0.0,
+   "name": "Jordan Waters",
+   "pct": 0.05,
+   "pos": "RB",
+   "salary": 200,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Stetson Bennett IV",
+   "pct": 0.03,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Davante Adams",
+   "pct": 0.02,
+   "pos": "WR",
+   "salary": 9600,
+   "team": "LAR"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Cameron Ross",
+   "pct": 0.02,
+   "pos": "WR",
+   "salary": 200,
+   "team": "KC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Dan Villari",
+   "pct": 0.01,
+   "pos": "TE",
+   "salary": 200,
+   "team": "LAR"
+  }
+ ],
+ "points": {
+  "cash_line": 74.6,
+  "first": 96.700005,
+  "median": 66.05,
+  "top_0_1pct": 94.5,
+  "top_10pct": 79.600006,
+  "top_1pct": 89.0
+ },
+ "rank_points": [
+  [
+   1,
+   96.700005
+  ],
+  [
+   2,
+   96.700005
+  ],
+  [
+   5,
+   96.6
+  ],
+  [
+   10,
+   96.6
+  ],
+  [
+   20,
+   96.6
+  ],
+  [
+   50,
+   95.1
+  ],
+  [
+   100,
+   93.0
+  ],
+  [
+   200,
+   92.1
+  ],
+  [
+   500,
+   90.4
+  ],
+  [
+   1000,
+   87.8
+  ],
+  [
+   2000,
+   85.6
+  ],
+  [
+   5000,
+   81.3
+  ],
+  [
+   10000,
+   77.3
+  ],
+  [
+   20000,
+   72.2
+  ],
+  [
+   50000,
+   60.04
+  ],
+  [
+   70349,
+   0.0
+  ]
+ ],
+ "sha256": "0d59a161f26767d466aa735cad53d40ffe727e4f08d0c72e650df89f5ccda8e5",
+ "shape": {
+  "resolved": 70024,
+  "salary_mean": 49142.8,
+  "salary_median": 49500.0,
+  "team_split_pct": {
+   "3-3": 36.77,
+   "4-2": 46.27,
+   "5-1": 16.96
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Downs"
+    ],
+    [
+     "FLEX",
+     "Kenneth Walker III"
+    ],
+    [
+     "FLEX",
+     "Patrick Mahomes"
+    ],
+    [
+     "FLEX",
+     "Blake Corum"
+    ],
+    [
+     "FLEX",
+     "Justin Tucker"
+    ],
+    [
+     "FLEX",
+     "Max Klare"
+    ]
+   ],
+   "points": 96.700005,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Downs"
+    ],
+    [
+     "FLEX",
+     "Kenneth Walker III"
+    ],
+    [
+     "FLEX",
+     "Patrick Mahomes"
+    ],
+    [
+     "FLEX",
+     "Blake Corum"
+    ],
+    [
+     "FLEX",
+     "Justin Tucker"
+    ],
+    [
+     "FLEX",
+     "Max Klare"
+    ]
+   ],
+   "points": 96.700005,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Downs"
+    ],
+    [
+     "FLEX",
+     "Kenneth Walker III"
+    ],
+    [
+     "FLEX",
+     "Patrick Mahomes"
+    ],
+    [
+     "FLEX",
+     "Blake Corum"
+    ],
+    [
+     "FLEX",
+     "Justin Tucker"
+    ],
+    [
+     "FLEX",
+     "Max Klare"
+    ]
+   ],
+   "points": 96.700005,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Downs"
+    ],
+    [
+     "FLEX",
+     "Kenneth Walker III"
+    ],
+    [
+     "FLEX",
+     "Patrick Mahomes"
+    ],
+    [
+     "FLEX",
+     "Blake Corum"
+    ],
+    [
+     "FLEX",
+     "Justin Tucker"
+    ],
+    [
+     "FLEX",
+     "Max Klare"
+    ]
+   ],
+   "points": 96.700005,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Downs"
+    ],
+    [
+     "FLEX",
+     "Kenneth Walker III"
+    ],
+    [
+     "FLEX",
+     "Patrick Mahomes"
+    ],
+    [
+     "FLEX",
+     "Blake Corum"
+    ],
+    [
+     "FLEX",
+     "Xavier Worthy"
+    ],
+    [
+     "FLEX",
+     "Justin Tucker"
+    ]
+   ],
+   "points": 96.6,
+   "rank": 5
+  }
+ ],
+ "with_lineup": 70024
+}

@@ -1,0 +1,1348 @@
+{
+ "best": {
+  "captain": {
+   "name": "Josh Downs",
+   "points": 24.9,
+   "team": "KC"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 70349,
+   "prize": 200000.0,
+   "rank": 2,
+   "tied": {
+    "from": 1,
+    "to_at_least": 2
+   },
+   "top_pct": 0.003
+  },
+  "flex": [
+   {
+    "name": "Kenneth Walker III",
+    "points": 19.0,
+    "team": "KC"
+   },
+   {
+    "name": "Patrick Mahomes",
+    "points": 18.2,
+    "team": "KC"
+   },
+   {
+    "name": "Blake Corum",
+    "points": 16.0,
+    "team": "LAR"
+   },
+   {
+    "name": "Justin Tucker",
+    "points": 10.0,
+    "team": "KC"
+   },
+   {
+    "name": "Max Klare",
+    "points": 8.6,
+    "team": "LAR"
+   }
+  ],
+  "points": 96.7,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 48900,
+  "unknown": 5
+ },
+ "board": {
+  "built_ts": 1796344080,
+  "draft_group_id": 157403,
+  "mins_before_lock": 47,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1796357569,
+ "contest_id": 198416490,
+ "duplication": {
+  "board_pair_collision": 0.00019433424850189235,
+  "distinct_lineups": 17137,
+  "entries": 70024,
+  "max_copies": 374,
+  "most_copied": {
+   "copies": 374,
+   "lineup": [
+    "Blake Corum (CPT)",
+    "Brandon McManus",
+    "Josh Downs",
+    "Konata Mumpfield",
+    "Kyren Williams",
+    "Patrick Mahomes"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 218,
+    "expected_copies": 14.8,
+    "lineup": [
+     "Blake Corum (CPT)",
+     "Brandon McManus",
+     "Josh Downs",
+     "Kenneth Walker III",
+     "Patrick Mahomes",
+     "Rams"
+    ],
+    "list": "portfolio"
+   },
+   {
+    "copies": 201,
+    "expected_copies": 24.7,
+    "lineup": [
+     "Blake Corum (CPT)",
+     "Brandon McManus",
+     "Kyren Williams",
+     "Patrick Mahomes",
+     "Rams",
+     "Travis Kelce"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 196,
+    "expected_copies": 109.3,
+    "lineup": [
+     "Patrick Mahomes (CPT)",
+     "Blake Corum",
+     "Brandon McManus",
+     "Justin Tucker",
+     "Rashee Rice",
+     "Travis Kelce"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 163,
+    "expected_copies": 53.3,
+    "lineup": [
+     "Blake Corum (CPT)",
+     "Brandon McManus",
+     "Justin Tucker",
+     "Patrick Mahomes",
+     "Rashee Rice",
+     "Travis Kelce"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 163,
+    "expected_copies": 2.2,
+    "lineup": [
+     "Blake Corum (CPT)",
+     "Brandon McManus",
+     "Kenneth Walker III",
+     "Konata Mumpfield",
+     "Kyren Williams",
+     "Rams"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 143,
+    "expected_copies": 39.2,
+    "lineup": [
+     "Blake Corum (CPT)",
+     "Brandon McManus",
+     "Kyren Williams",
+     "Patrick Mahomes",
+     "Rams",
+     "Rashee Rice"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 121,
+    "expected_copies": 50.7,
+    "lineup": [
+     "Kyren Williams (CPT)",
+     "Blake Corum",
+     "Brandon McManus",
+     "Justin Tucker",
+     "Patrick Mahomes",
+     "Travis Kelce"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.00037560817179165196,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.064,
+   "in_universe": 19,
+   "rows": [
+    {
+     "copies": 374,
+     "expected_copies": 9.76,
+     "field_rank": 1296,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Josh Downs",
+      "Konata Mumpfield",
+      "Kyren Williams",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 296,
+     "expected_copies": 3.0,
+     "field_rank": 4782,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Justin Tucker",
+      "Kenneth Walker III",
+      "Konata Mumpfield",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 251,
+     "expected_copies": 28.61,
+     "field_rank": 224,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Josh Downs",
+      "Kyren Williams",
+      "Patrick Mahomes",
+      "Rams",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 218,
+     "expected_copies": 14.7,
+     "field_rank": 745,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Josh Downs",
+      "Kenneth Walker III",
+      "Patrick Mahomes",
+      "Rams"
+     ]
+    },
+    {
+     "copies": 201,
+     "expected_copies": 24.54,
+     "field_rank": 324,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Kyren Williams",
+      "Patrick Mahomes",
+      "Rams",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 196,
+     "expected_copies": 108.4,
+     "field_rank": 5,
+     "lineup": [
+      "Patrick Mahomes (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "Justin Tucker",
+      "Rashee Rice",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 195,
+     "expected_copies": 6.48,
+     "field_rank": 2182,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Kenneth Walker III",
+      "Konata Mumpfield",
+      "Noah Gray",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 179,
+     "expected_copies": 0.3,
+     "field_rank": 24921,
+     "lineup": [
+      "Rams (CPT)",
+      "Blake Corum",
+      "Chiefs",
+      "Emmett Johnson",
+      "Kenneth Walker III",
+      "Kyren Williams"
+     ]
+    },
+    {
+     "copies": 169,
+     "expected_copies": 0.0,
+     "field_rank": null,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brennan Presley",
+      "Josh Downs",
+      "Kenneth Walker III",
+      "Kyren Williams",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 168,
+     "expected_copies": 4.53,
+     "field_rank": 3142,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Josh Downs",
+      "Konata Mumpfield",
+      "Patrick Mahomes",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 165,
+     "expected_copies": 9.27,
+     "field_rank": 1366,
+     "lineup": [
+      "Patrick Mahomes (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "Josh Downs",
+      "Konata Mumpfield",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 163,
+     "expected_copies": 52.91,
+     "field_rank": 48,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Justin Tucker",
+      "Patrick Mahomes",
+      "Rashee Rice",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 163,
+     "expected_copies": 2.21,
+     "field_rank": 6134,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Kenneth Walker III",
+      "Konata Mumpfield",
+      "Kyren Williams",
+      "Rams"
+     ]
+    },
+    {
+     "copies": 156,
+     "expected_copies": 2.05,
+     "field_rank": 6649,
+     "lineup": [
+      "Konata Mumpfield (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "Josh Downs",
+      "Matthew Stafford",
+      "Patrick Mahomes"
+     ]
+    },
+    {
+     "copies": 147,
+     "expected_copies": 50.27,
+     "field_rank": 54,
+     "lineup": [
+      "Patrick Mahomes (CPT)",
+      "Blake Corum",
+      "Chiefs",
+      "Josh Downs",
+      "Rashee Rice",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 143,
+     "expected_copies": 38.91,
+     "field_rank": 114,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Kyren Williams",
+      "Patrick Mahomes",
+      "Rams",
+      "Rashee Rice"
+     ]
+    },
+    {
+     "copies": 135,
+     "expected_copies": 7.55,
+     "field_rank": 1791,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Chiefs",
+      "Kenneth Walker III",
+      "Kyren Williams",
+      "Rams",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 121,
+     "expected_copies": 50.27,
+     "field_rank": 56,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "Justin Tucker",
+      "Patrick Mahomes",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 120,
+     "expected_copies": 9.76,
+     "field_rank": 1303,
+     "lineup": [
+      "Josh Downs (CPT)",
+      "Blake Corum",
+      "Brandon McManus",
+      "Kyren Williams",
+      "Patrick Mahomes",
+      "Travis Kelce"
+     ]
+    },
+    {
+     "copies": 119,
+     "expected_copies": 21.04,
+     "field_rank": 416,
+     "lineup": [
+      "Josh Downs (CPT)",
+      "Blake Corum",
+      "CJ Daniels",
+      "Kenneth Walker III",
+      "Kyren Williams",
+      "Patrick Mahomes"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 12.41
+ },
+ "entries": 70349,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 86.8,
+   "best_rank": 1455,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Kenneth Walker III",
+      "Patrick Mahomes",
+      "Josh Downs"
+     ],
+     "points": 86.8,
+     "prize": 60.0,
+     "proj": 76.2,
+     "rank": 1455,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Kenneth Walker III (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "Kyren Williams",
+      "Xavier Worthy"
+     ],
+     "points": 74.7,
+     "prize": 30.0,
+     "proj": 74.7,
+     "rank": 15098,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Josh Downs",
+      "Tyler Higbee",
+      "Xavier Smith"
+     ],
+     "points": 74.64,
+     "prize": 30.0,
+     "proj": 73.0,
+     "rank": 15216,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Rashee Rice (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Kenneth Walker III",
+      "Patrick Mahomes",
+      "Konata Mumpfield"
+     ],
+     "points": 74.3,
+     "prize": 0.0,
+     "proj": 74.8,
+     "rank": 15882,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kenneth Walker III (CPT)",
+      "Justin Tucker",
+      "Patrick Mahomes",
+      "Rashee Rice",
+      "Travis Kelce",
+      "CJ Daniels"
+     ],
+     "points": 72.3,
+     "prize": 0.0,
+     "proj": 78.1,
+     "rank": 19804,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes (CPT)",
+      "Justin Tucker",
+      "Kyren Williams",
+      "Rashee Rice",
+      "Josh Downs",
+      "Travis Kelce"
+     ],
+     "points": 72.0,
+     "prize": 0.0,
+     "proj": 79.1,
+     "rank": 20493,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Justin Tucker",
+      "Brandon McManus",
+      "Patrick Mahomes",
+      "Rashee Rice",
+      "Travis Kelce"
+     ],
+     "points": 71.8,
+     "prize": 0.0,
+     "proj": 78.8,
+     "rank": 20987,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kenneth Walker III (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Emmett Johnson",
+      "Patrick Mahomes",
+      "Xavier Smith"
+     ],
+     "points": 70.0,
+     "prize": 0.0,
+     "proj": 70.7,
+     "rank": 25428,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kenneth Walker III (CPT)",
+      "Brandon McManus",
+      "Matthew Stafford",
+      "Blake Corum",
+      "Konata Mumpfield",
+      "CJ Daniels"
+     ],
+     "points": 65.04,
+     "prize": 0.0,
+     "proj": 71.8,
+     "rank": 37664,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Rashee Rice (CPT)",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Blake Corum",
+      "Konata Mumpfield",
+      "CJ Daniels"
+     ],
+     "points": 64.54,
+     "prize": 0.0,
+     "proj": 76.5,
+     "rank": 38898,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Justin Tucker",
+      "Patrick Mahomes",
+      "Blake Corum",
+      "Rashee Rice",
+      "CJ Daniels"
+     ],
+     "points": 62.4,
+     "prize": 0.0,
+     "proj": 71.2,
+     "rank": 44178,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Travis Kelce (CPT)",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Blake Corum",
+      "Tyler Higbee",
+      "CJ Daniels"
+     ],
+     "points": 59.34,
+     "prize": 0.0,
+     "proj": 74.7,
+     "rank": 50237,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Josh Downs",
+      "Konata Mumpfield"
+     ],
+     "points": 59.09,
+     "prize": 0.0,
+     "proj": 73.4,
+     "rank": 50322,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Matthew Stafford",
+      "Kyren Williams",
+      "Rashee Rice"
+     ],
+     "points": 54.94,
+     "prize": 0.0,
+     "proj": 74.0,
+     "rank": 51729,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Kenneth Walker III",
+      "Patrick Mahomes",
+      "Rashee Rice",
+      "Xavier Smith"
+     ],
+     "points": 54.45,
+     "prize": 0.0,
+     "proj": 78.2,
+     "rank": 51895,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Kenneth Walker III",
+      "Blake Corum",
+      "Travis Kelce"
+     ],
+     "points": 54.15,
+     "prize": 0.0,
+     "proj": 75.2,
+     "rank": 51996,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Travis Kelce (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Emmett Johnson",
+      "Patrick Mahomes",
+      "Kyren Williams"
+     ],
+     "points": 53.3,
+     "prize": 0.0,
+     "proj": 71.9,
+     "rank": 52284,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Stafford (CPT)",
+      "Justin Tucker",
+      "Kenneth Walker III",
+      "Kyren Williams",
+      "Tyler Higbee",
+      "Xavier Smith"
+     ],
+     "points": 52.46,
+     "prize": 0.0,
+     "proj": 70.2,
+     "rank": 52569,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Travis Kelce (CPT)",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Kyren Williams",
+      "Konata Mumpfield",
+      "Xavier Smith"
+     ],
+     "points": 47.14,
+     "prize": 0.0,
+     "proj": 74.5,
+     "rank": 54372,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kyren Williams (CPT)",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Rashee Rice",
+      "Tyler Higbee",
+      "CJ Daniels"
+     ],
+     "points": 46.69,
+     "prize": 0.0,
+     "proj": 74.9,
+     "rank": 54525,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 63.47,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 120.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 76.8,
+   "best_rank": 10980,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "Blake Corum",
+      "Josh Downs"
+     ],
+     "points": 76.8,
+     "prize": 30.0,
+     "proj": 68.3,
+     "rank": 10980,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Kenneth Walker III (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Emmett Johnson",
+      "Patrick Mahomes",
+      "Xavier Smith"
+     ],
+     "points": 70.0,
+     "prize": 0.0,
+     "proj": 70.7,
+     "rank": 25428,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Kenneth Walker III",
+      "Patrick Mahomes",
+      "Xavier Smith"
+     ],
+     "points": 63.5,
+     "prize": 0.0,
+     "proj": 67.5,
+     "rank": 41464,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 55.92,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 30.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 72.9,
+   "best_rank": 18627,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes (CPT)",
+      "Justin Tucker",
+      "Brandon McManus",
+      "Blake Corum",
+      "Rashee Rice",
+      "Travis Kelce"
+     ],
+     "points": 72.9,
+     "prize": 0.0,
+     "proj": 80.2,
+     "rank": 18627,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Justin Tucker",
+      "Brandon McManus",
+      "Patrick Mahomes",
+      "Rashee Rice",
+      "Travis Kelce"
+     ],
+     "points": 71.8,
+     "prize": 0.0,
+     "proj": 78.8,
+     "rank": 20987,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Patrick Mahomes (CPT)",
+      "Justin Tucker",
+      "Kenneth Walker III",
+      "Kyren Williams",
+      "Rashee Rice",
+      "CJ Daniels"
+     ],
+     "points": 68.0,
+     "prize": 0.0,
+     "proj": 80.2,
+     "rank": 30362,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 59.72,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 70.0,
+   "best_rank": 25428,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Kenneth Walker III (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Emmett Johnson",
+      "Patrick Mahomes",
+      "Xavier Smith"
+     ],
+     "points": 70.0,
+     "prize": 0.0,
+     "proj": 70.7,
+     "rank": 25428,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Konata Mumpfield"
+     ],
+     "points": 67.74,
+     "prize": 0.0,
+     "proj": 74.0,
+     "rank": 31003,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Blake Corum (CPT)",
+      "Brandon McManus",
+      "Rams",
+      "Patrick Mahomes",
+      "Matthew Stafford",
+      "Tyler Higbee"
+     ],
+     "points": 66.74,
+     "prize": 0.0,
+     "proj": 73.5,
+     "rank": 33470,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 56.5,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 63.3,
+   "best_rank": 41957,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "Kyren Williams",
+      "Josh Downs"
+     ],
+     "points": 63.3,
+     "prize": 0.0,
+     "proj": 67.0,
+     "rank": 41957,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "Rashee Rice",
+      "Konata Mumpfield"
+     ],
+     "points": 59.7,
+     "prize": 0.0,
+     "proj": 66.8,
+     "rank": 50115,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Emmett Johnson (CPT)",
+      "Justin Tucker",
+      "Chiefs",
+      "Patrick Mahomes",
+      "Rashee Rice",
+      "Tyler Higbee"
+     ],
+     "points": 58.7,
+     "prize": 0.0,
+     "proj": 66.5,
+     "rank": 50454,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 53.77,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 31.9,
+     "name": "Patrick Mahomes",
+     "on_board": true,
+     "opt": 11.47,
+     "real": 14.41
+    },
+    {
+     "field": 9.5,
+     "name": "Rashee Rice",
+     "on_board": true,
+     "opt": 9.15,
+     "real": 4.76
+    },
+    {
+     "field": 3.8,
+     "name": "Justin Tucker",
+     "on_board": true,
+     "opt": 1.94,
+     "real": 1.39
+    },
+    {
+     "field": 1.3,
+     "name": "Xavier Smith",
+     "on_board": true,
+     "opt": 1.62,
+     "real": 0.39
+    },
+    {
+     "field": 4.2,
+     "name": "Matthew Stafford",
+     "on_board": true,
+     "opt": 3.56,
+     "real": 3.34
+    },
+    {
+     "field": 1.3,
+     "name": "CJ Daniels",
+     "on_board": true,
+     "opt": 1.1,
+     "real": 0.47
+    },
+    {
+     "field": 1.0,
+     "name": "Tutu Atwell",
+     "on_board": true,
+     "opt": 1.35,
+     "real": 0.28
+    },
+    {
+     "field": 2.7,
+     "name": "Brandon McManus",
+     "on_board": true,
+     "opt": 1.82,
+     "real": 2.19
+    },
+    {
+     "field": 0.6,
+     "name": "Noah Gray",
+     "on_board": true,
+     "opt": 0.45,
+     "real": 0.39
+    },
+    {
+     "field": 10.3,
+     "name": "Kyren Williams",
+     "on_board": true,
+     "opt": 13.09,
+     "real": 10.12
+    }
+   ],
+   "board_under": [
+    {
+     "field": 11.4,
+     "name": "Blake Corum",
+     "on_board": true,
+     "opt": 15.1,
+     "real": 22.37
+    },
+    {
+     "field": 1.3,
+     "name": "Konata Mumpfield",
+     "on_board": true,
+     "opt": 4.82,
+     "real": 5.88
+    },
+    {
+     "field": 7.1,
+     "name": "Kenneth Walker III",
+     "on_board": true,
+     "opt": 12.32,
+     "real": 11.21
+    },
+    {
+     "field": 1.7,
+     "name": "Josh Downs",
+     "on_board": true,
+     "opt": 2.57,
+     "real": 5.28
+    },
+    {
+     "field": 0.2,
+     "name": "Emmett Johnson",
+     "on_board": true,
+     "opt": 3.55,
+     "real": 1.72
+    },
+    {
+     "field": 0.8,
+     "name": "Tyler Higbee",
+     "on_board": true,
+     "opt": 3.1,
+     "real": 2.29
+    },
+    {
+     "field": 0.3,
+     "name": "Colby Parkinson",
+     "on_board": true,
+     "opt": 1.27,
+     "real": 1.18
+    },
+    {
+     "field": 1.8,
+     "name": "Rams",
+     "on_board": true,
+     "opt": 1.39,
+     "real": 2.29
+    },
+    {
+     "field": 5.9,
+     "name": "Travis Kelce",
+     "on_board": true,
+     "opt": 7.42,
+     "real": 6.36
+    },
+    {
+     "field": 0.5,
+     "name": "Xavier Worthy",
+     "on_board": true,
+     "opt": 0.98,
+     "real": 0.87
+    }
+   ],
+   "field_mae": 1.45,
+   "opt_mae": 0.81,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 39.9,
+     "name": "Rashee Rice",
+     "on_board": true,
+     "opt": 30.82,
+     "real": 21.81
+    },
+    {
+     "field": 20.5,
+     "name": "CJ Daniels",
+     "on_board": true,
+     "opt": 16.64,
+     "real": 8.44
+    },
+    {
+     "field": 15.3,
+     "name": "Tutu Atwell",
+     "on_board": true,
+     "opt": 15.34,
+     "real": 4.42
+    },
+    {
+     "field": 17.8,
+     "name": "Xavier Smith",
+     "on_board": true,
+     "opt": 18.12,
+     "real": 7.62
+    },
+    {
+     "field": 41.7,
+     "name": "Kyren Williams",
+     "on_board": true,
+     "opt": 32.46,
+     "real": 36.86
+    },
+    {
+     "field": 27.7,
+     "name": "Justin Tucker",
+     "on_board": true,
+     "opt": 28.1,
+     "real": 23.94
+    },
+    {
+     "field": 20.2,
+     "name": "Chiefs",
+     "on_board": true,
+     "opt": 18.34,
+     "real": 17.19
+    },
+    {
+     "field": 3.1,
+     "name": "Ronnie Rivers",
+     "on_board": true,
+     "opt": 1.09,
+     "real": 0.28
+    },
+    {
+     "field": 46.0,
+     "name": "Blake Corum",
+     "on_board": true,
+     "opt": 30.61,
+     "real": 43.6
+    },
+    {
+     "field": 39.7,
+     "name": "Kenneth Walker III",
+     "on_board": true,
+     "opt": 32.43,
+     "real": 38.39
+    }
+   ],
+   "board_under": [
+    {
+     "field": 12.7,
+     "name": "Konata Mumpfield",
+     "on_board": true,
+     "opt": 21.21,
+     "real": 27.93
+    },
+    {
+     "field": 15.7,
+     "name": "Josh Downs",
+     "on_board": true,
+     "opt": 18.92,
+     "real": 26.73
+    },
+    {
+     "field": 22.0,
+     "name": "Brandon McManus",
+     "on_board": true,
+     "opt": 27.27,
+     "real": 32.42
+    },
+    {
+     "field": 3.3,
+     "name": "Emmett Johnson",
+     "on_board": true,
+     "opt": 16.52,
+     "real": 11.87
+    },
+    {
+     "field": 9.6,
+     "name": "Tyler Higbee",
+     "on_board": true,
+     "opt": 19.37,
+     "real": 14.91
+    },
+    {
+     "field": 4.9,
+     "name": "Colby Parkinson",
+     "on_board": true,
+     "opt": 11.65,
+     "real": 9.5
+    },
+    {
+     "field": 27.0,
+     "name": "Matthew Stafford",
+     "on_board": true,
+     "opt": 37.61,
+     "real": 29.86
+    },
+    {
+     "field": 0.0,
+     "name": "Max Klare",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 2.12
+    },
+    {
+     "field": 8.5,
+     "name": "Cyrus Allen",
+     "on_board": true,
+     "opt": 6.53,
+     "real": 9.9
+    },
+    {
+     "field": 0.0,
+     "name": "Andrew Armstrong",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.4
+    }
+   ],
+   "field_mae": 3.48,
+   "opt_mae": 3.3,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 74.6,
+  "first": 96.700005,
+  "first_prize": 300000.0,
+  "median": 66.05,
+  "places_paid": 15073,
+  "top_1pct": 89.0,
+  "winner": {
+   "lineup": [
+    "Josh Downs (CPT)",
+    "Kenneth Walker III",
+    "Patrick Mahomes",
+    "Blake Corum",
+    "Justin Tucker",
+    "Max Klare"
+   ],
+   "points": 96.700005
+  }
+ },
+ "starts_mt": "Thu Dec 3, 6:15 PM MT",
+ "starts_utc": "2026-12-04T01:15:00.0000000Z",
+ "version": 1
+}
