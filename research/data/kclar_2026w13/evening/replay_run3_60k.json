@@ -1,0 +1,1727 @@
+{
+ "n": 60000,
+ "game_id": "202611332",
+ "built_utc": "2026-12-04 00:02:37",
+ "kalshi_read_utc": "2026-12-04 00:02:39",
+ "profiles_src": {
+  "src": "built",
+  "src_ts": null,
+  "t": 1796342530.5579643
+ },
+ "drive": {
+  "LAR": 21.6,
+  "KC": 21.5
+ },
+ "anchor": {
+  "deep": [
+   21.66,
+   23.86
+  ],
+  "target": [
+   21.62,
+   22.21
+  ],
+  "landed": [
+   21.53,
+   22.36
+  ],
+  "level_off": [
+   0.94208,
+   0.93223
+  ],
+  "n": 800,
+  "iters": 2,
+  "att_deep": [
+   34.08,
+   33.78
+  ],
+  "att_target": [
+   32.01,
+   34.16
+  ],
+  "att_landed": [
+   32.17,
+   34.27
+  ],
+  "call_shift": [
+   -0.16304,
+   0.04361
+  ],
+  "att_weight": 1.0,
+  "home": "LAR",
+  "away": "KC",
+  "neutral": false,
+  "seed": 1684053085,
+  "corr_pts": 0.133
+ },
+ "box": {
+  "LAR": {
+   "pts": 21.2,
+   "pass_att": 32.09,
+   "comp": 21.07,
+   "pass_yds": 216.59,
+   "td_pass": 1.28,
+   "rush_att": 29.46,
+   "rush_yds": 125.15,
+   "td_rush": 0.91,
+   "int": 0.74,
+   "fum_lost": 0.33,
+   "sacks": 1.69,
+   "fg_made": 1.76,
+   "xp_made": 1.97,
+   "td_ret": 0.1
+  },
+  "KC": {
+   "pts": 22.13,
+   "pass_att": 34.35,
+   "comp": 22.4,
+   "pass_yds": 236.32,
+   "td_pass": 1.49,
+   "rush_att": 25.95,
+   "rush_yds": 108.88,
+   "td_rush": 0.84,
+   "int": 0.74,
+   "fum_lost": 0.33,
+   "sacks": 1.82,
+   "fg_made": 1.75,
+   "xp_made": 2.11,
+   "td_ret": 0.1
+  }
+ },
+ "seconds": {
+  "inputs": 14.5,
+  "sim": 26.5
+ },
+ "kalshi_game": {
+  "Los Angeles R": {
+   "ask": 51.0,
+   "bid": 50.0,
+   "mid": 50.5,
+   "spread": 1.0,
+   "size": 2010480.05,
+   "vol": 8485124.85,
+   "oi": 8307034.72
+  },
+  "Kansas City": {
+   "ask": 50.0,
+   "bid": 49.0,
+   "mid": 49.5,
+   "spread": 1.0,
+   "size": 6256180.85,
+   "vol": 5113937.9,
+   "oi": 4531154.33
+  }
+ },
+ "players": {
+  "Xavier Smith": {
+   "proj_pts_board_input": 5.35,
+   "dk_mean": 5.74,
+   "dk_median": 4.5,
+   "line_means": {
+    "rec_tgt": 2.82,
+    "rec": 2.05,
+    "rec_yd": 24.86,
+    "rush_att": 0.0,
+    "rush_yd": 0.0
+   },
+   "rec_yd": {
+    "mean": 26.08,
+    "median": 21.0,
+    "p_zero": 0.1326,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.7234,
+      "kalshi_bid": 50.0,
+      "kalshi_ask": 51.0,
+      "kalshi_mid": 50.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.622,
+      "kalshi_bid": 38.0,
+      "kalshi_ask": 39.0,
+      "kalshi_mid": 38.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.5258,
+      "kalshi_bid": 30.0,
+      "kalshi_ask": 31.0,
+      "kalshi_mid": 30.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.4362,
+      "kalshi_bid": 21.0,
+      "kalshi_ask": 22.0,
+      "kalshi_mid": 21.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.3582,
+      "kalshi_bid": 17.0,
+      "kalshi_ask": 18.0,
+      "kalshi_mid": 17.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.2357,
+      "kalshi_bid": 9.0,
+      "kalshi_ask": 10.0,
+      "kalshi_mid": 9.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.1484,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 6.0,
+      "kalshi_mid": 5.0
+     }
+    ]
+   },
+   "rec": {
+    "mean": 2.18,
+    "median": 2.0,
+    "p_zero": 0.1326,
+    "thresholds": [
+     {
+      "at_least": 1,
+      "vigil": 0.8675,
+      "kalshi_bid": 69.0,
+      "kalshi_ask": 71.0,
+      "kalshi_mid": 70.0
+     },
+     {
+      "at_least": 2,
+      "vigil": 0.6191,
+      "kalshi_bid": 35.0,
+      "kalshi_ask": 36.0,
+      "kalshi_mid": 35.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.3684,
+      "kalshi_bid": 12.0,
+      "kalshi_ask": 13.0,
+      "kalshi_mid": 12.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.1875,
+      "kalshi_bid": 3.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.0
+     }
+    ]
+   }
+  },
+  "CJ Daniels": {
+   "proj_pts_board_input": 4.47,
+   "dk_mean": 4.78,
+   "dk_median": 3.6,
+   "line_means": {
+    "rec_tgt": 2.87,
+    "rec": 1.63,
+    "rec_yd": 20.94,
+    "rush_att": 0.0,
+    "rush_yd": 0.0
+   },
+   "rec_yd": {
+    "mean": 21.9,
+    "median": 17.0,
+    "p_zero": 0.1935,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.6515,
+      "kalshi_bid": 48.0,
+      "kalshi_ask": 49.0,
+      "kalshi_mid": 48.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.5418,
+      "kalshi_bid": 40.0,
+      "kalshi_ask": 41.0,
+      "kalshi_mid": 40.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.4435,
+      "kalshi_bid": 31.0,
+      "kalshi_ask": 32.0,
+      "kalshi_mid": 31.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.3578,
+      "kalshi_bid": 22.0,
+      "kalshi_ask": 23.0,
+      "kalshi_mid": 22.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.2862,
+      "kalshi_bid": 20.0,
+      "kalshi_ask": 21.0,
+      "kalshi_mid": 20.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.1795,
+      "kalshi_bid": 12.0,
+      "kalshi_ask": 13.0,
+      "kalshi_mid": 12.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.1084,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 7.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.0661,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     }
+    ]
+   },
+   "rec": {
+    "mean": 1.74,
+    "median": 2.0,
+    "p_zero": 0.1935,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.504,
+      "kalshi_bid": 33.0,
+      "kalshi_ask": 34.0,
+      "kalshi_mid": 33.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.253,
+      "kalshi_bid": 14.0,
+      "kalshi_ask": 15.0,
+      "kalshi_mid": 14.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.1093,
+      "kalshi_bid": 5.0,
+      "kalshi_ask": 6.0,
+      "kalshi_mid": 5.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.0421,
+      "kalshi_bid": 2.0,
+      "kalshi_ask": 4.0,
+      "kalshi_mid": 3.0
+     },
+     {
+      "at_least": 6,
+      "vigil": 0.0149,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 4.0,
+      "kalshi_mid": 2.0
+     }
+    ]
+   }
+  },
+  "Tutu Atwell": {
+   "proj_pts_board_input": 4.81,
+   "dk_mean": 5.13,
+   "dk_median": 3.9,
+   "line_means": {
+    "rec_tgt": 3.31,
+    "rec": 1.62,
+    "rec_yd": 26.35,
+    "rush_att": 0.05,
+    "rush_yd": 0.1
+   },
+   "rec_yd": {
+    "mean": 26.85,
+    "median": 21.0,
+    "p_zero": 0.197,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.6928,
+      "kalshi_bid": 45.0,
+      "kalshi_ask": 46.0,
+      "kalshi_mid": 45.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.6031,
+      "kalshi_bid": 36.0,
+      "kalshi_ask": 37.0,
+      "kalshi_mid": 36.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.519,
+      "kalshi_bid": 28.0,
+      "kalshi_ask": 29.0,
+      "kalshi_mid": 28.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.4416,
+      "kalshi_bid": 21.0,
+      "kalshi_ask": 22.0,
+      "kalshi_mid": 21.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.3735,
+      "kalshi_bid": 17.0,
+      "kalshi_ask": 18.0,
+      "kalshi_mid": 17.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.2585,
+      "kalshi_bid": 11.0,
+      "kalshi_ask": 12.0,
+      "kalshi_mid": 11.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.1742,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 7.0,
+      "kalshi_mid": 6.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.1155,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.0732,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 3.0,
+      "kalshi_mid": 1.5
+     }
+    ]
+   },
+   "rec": {
+    "mean": 1.72,
+    "median": 1.0,
+    "p_zero": 0.197,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.4971,
+      "kalshi_bid": 25.0,
+      "kalshi_ask": 26.0,
+      "kalshi_mid": 25.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.2516,
+      "kalshi_bid": 8.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 8.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.1084,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.0409,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 2.0,
+      "kalshi_mid": 1.0
+     }
+    ]
+   },
+   "rush_yd": {
+    "mean": 0.03,
+    "median": 0.0,
+    "p_zero": 0.9755,
+    "thresholds": []
+   }
+  },
+  "Konata Mumpfield": {
+   "proj_pts_board_input": 8.22,
+   "dk_mean": 8.78,
+   "dk_median": 7.3,
+   "line_means": {
+    "rec_tgt": 5.58,
+    "rec": 2.63,
+    "rec_yd": 42.64,
+    "rush_att": 0.0,
+    "rush_yd": 0.0
+   },
+   "rec_yd": {
+    "mean": 43.26,
+    "median": 38.0,
+    "p_zero": 0.078,
+    "thresholds": [
+     {
+      "at_least": 20,
+      "vigil": 0.7338,
+      "kalshi_bid": 80.0,
+      "kalshi_ask": 81.0,
+      "kalshi_mid": 80.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.6689,
+      "kalshi_bid": 73.0,
+      "kalshi_ask": 74.0,
+      "kalshi_mid": 73.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.6033,
+      "kalshi_bid": 68.0,
+      "kalshi_ask": 69.0,
+      "kalshi_mid": 68.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.476,
+      "kalshi_bid": 56.0,
+      "kalshi_ask": 57.0,
+      "kalshi_mid": 56.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.3623,
+      "kalshi_bid": 44.0,
+      "kalshi_ask": 45.0,
+      "kalshi_mid": 44.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.2678,
+      "kalshi_bid": 35.0,
+      "kalshi_ask": 36.0,
+      "kalshi_mid": 35.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.1933,
+      "kalshi_bid": 26.0,
+      "kalshi_ask": 27.0,
+      "kalshi_mid": 26.5
+     },
+     {
+      "at_least": 80,
+      "vigil": 0.136,
+      "kalshi_bid": 18.0,
+      "kalshi_ask": 19.0,
+      "kalshi_mid": 18.5
+     },
+     {
+      "at_least": 90,
+      "vigil": 0.0946,
+      "kalshi_bid": 13.0,
+      "kalshi_ask": 14.0,
+      "kalshi_mid": 13.5
+     },
+     {
+      "at_least": 100,
+      "vigil": 0.0644,
+      "kalshi_bid": 9.0,
+      "kalshi_ask": 10.0,
+      "kalshi_mid": 9.5
+     },
+     {
+      "at_least": 110,
+      "vigil": 0.0428,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 7.0,
+      "kalshi_mid": 6.5
+     },
+     {
+      "at_least": 120,
+      "vigil": 0.0278,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     }
+    ]
+   },
+   "rec": {
+    "mean": 2.79,
+    "median": 3.0,
+    "p_zero": 0.078,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.7399,
+      "kalshi_bid": 86.0,
+      "kalshi_ask": 87.0,
+      "kalshi_mid": 86.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.5111,
+      "kalshi_bid": 67.0,
+      "kalshi_ask": 68.0,
+      "kalshi_mid": 67.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.3091,
+      "kalshi_bid": 46.0,
+      "kalshi_ask": 47.0,
+      "kalshi_mid": 46.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.1678,
+      "kalshi_bid": 31.0,
+      "kalshi_ask": 32.0,
+      "kalshi_mid": 31.5
+     },
+     {
+      "at_least": 6,
+      "vigil": 0.0808,
+      "kalshi_bid": 17.0,
+      "kalshi_ask": 18.0,
+      "kalshi_mid": 17.5
+     },
+     {
+      "at_least": 7,
+      "vigil": 0.0369,
+      "kalshi_bid": 9.0,
+      "kalshi_ask": 10.0,
+      "kalshi_mid": 9.5
+     },
+     {
+      "at_least": 8,
+      "vigil": 0.0149,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     },
+     {
+      "at_least": 9,
+      "vigil": 0.0067,
+      "kalshi_bid": 2.0,
+      "kalshi_ask": 3.0,
+      "kalshi_mid": 2.5
+     },
+     {
+      "at_least": 10,
+      "vigil": 0.0022,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 2.0,
+      "kalshi_mid": 1.0
+     },
+     {
+      "at_least": 11,
+      "vigil": 0.0009,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 1.0,
+      "kalshi_mid": 0.5
+     }
+    ]
+   }
+  },
+  "Tyler Higbee": {
+   "proj_pts_board_input": 7.85,
+   "dk_mean": 8.48,
+   "dk_median": 7.2,
+   "line_means": {
+    "rec_tgt": 4.82,
+    "rec": 3.38,
+    "rec_yd": 33.58,
+    "rush_att": 0.0,
+    "rush_yd": 0.0
+   },
+   "rec_yd": {
+    "mean": 35.45,
+    "median": 30.0,
+    "p_zero": 0.0394,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.8591,
+      "kalshi_bid": 83.0,
+      "kalshi_ask": 84.0,
+      "kalshi_mid": 83.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.7765,
+      "kalshi_bid": 74.0,
+      "kalshi_ask": 75.0,
+      "kalshi_mid": 74.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.6864,
+      "kalshi_bid": 65.0,
+      "kalshi_ask": 66.0,
+      "kalshi_mid": 65.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.5983,
+      "kalshi_bid": 57.0,
+      "kalshi_ask": 58.0,
+      "kalshi_mid": 57.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.5132,
+      "kalshi_bid": 48.0,
+      "kalshi_ask": 49.0,
+      "kalshi_mid": 48.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.3629,
+      "kalshi_bid": 34.0,
+      "kalshi_ask": 35.0,
+      "kalshi_mid": 34.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.2482,
+      "kalshi_bid": 22.0,
+      "kalshi_ask": 23.0,
+      "kalshi_mid": 22.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.164,
+      "kalshi_bid": 14.0,
+      "kalshi_ask": 15.0,
+      "kalshi_mid": 14.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.1061,
+      "kalshi_bid": 8.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 8.5
+     },
+     {
+      "at_least": 80,
+      "vigil": 0.0667,
+      "kalshi_bid": 5.0,
+      "kalshi_ask": 6.0,
+      "kalshi_mid": 5.5
+     },
+     {
+      "at_least": 90,
+      "vigil": 0.0404,
+      "kalshi_bid": 1.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 3.0
+     }
+    ]
+   },
+   "rec": {
+    "mean": 3.57,
+    "median": 3.0,
+    "p_zero": 0.0394,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.8452,
+      "kalshi_bid": 81.0,
+      "kalshi_ask": 83.0,
+      "kalshi_mid": 82.0
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.6652,
+      "kalshi_bid": 63.0,
+      "kalshi_ask": 64.0,
+      "kalshi_mid": 63.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.4652,
+      "kalshi_bid": 43.0,
+      "kalshi_ask": 44.0,
+      "kalshi_mid": 43.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.2953,
+      "kalshi_bid": 25.0,
+      "kalshi_ask": 26.0,
+      "kalshi_mid": 25.5
+     },
+     {
+      "at_least": 6,
+      "vigil": 0.17,
+      "kalshi_bid": 14.0,
+      "kalshi_ask": 15.0,
+      "kalshi_mid": 14.5
+     },
+     {
+      "at_least": 7,
+      "vigil": 0.0907,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 7.0,
+      "kalshi_mid": 6.5
+     },
+     {
+      "at_least": 8,
+      "vigil": 0.0448,
+      "kalshi_bid": 1.0,
+      "kalshi_ask": 4.0,
+      "kalshi_mid": 2.5
+     },
+     {
+      "at_least": 9,
+      "vigil": 0.0216,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 4.0,
+      "kalshi_mid": 2.0
+     }
+    ]
+   }
+  },
+  "Colby Parkinson": {
+   "proj_pts_board_input": 5.82,
+   "dk_mean": 6.32,
+   "dk_median": 5.2,
+   "line_means": {
+    "rec_tgt": 3.75,
+    "rec": 2.85,
+    "rec_yd": 21.98,
+    "rush_att": 0.0,
+    "rush_yd": 0.0
+   },
+   "rec_yd": {
+    "mean": 23.63,
+    "median": 19.0,
+    "p_zero": 0.0638,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.7464,
+      "kalshi_bid": 74.0,
+      "kalshi_ask": 75.0,
+      "kalshi_mid": 74.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.6178,
+      "kalshi_bid": 65.0,
+      "kalshi_ask": 66.0,
+      "kalshi_mid": 65.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.4983,
+      "kalshi_bid": 52.0,
+      "kalshi_ask": 53.0,
+      "kalshi_mid": 52.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.3932,
+      "kalshi_bid": 44.0,
+      "kalshi_ask": 45.0,
+      "kalshi_mid": 44.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.3069,
+      "kalshi_bid": 34.0,
+      "kalshi_ask": 35.0,
+      "kalshi_mid": 34.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.1768,
+      "kalshi_bid": 21.0,
+      "kalshi_ask": 22.0,
+      "kalshi_mid": 21.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.0987,
+      "kalshi_bid": 12.0,
+      "kalshi_ask": 13.0,
+      "kalshi_mid": 12.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.0537,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 7.0,
+      "kalshi_mid": 6.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.0291,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     },
+     {
+      "at_least": 80,
+      "vigil": 0.0158,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 2.0,
+      "kalshi_mid": 1.0
+     }
+    ]
+   },
+   "rec": {
+    "mean": 3.03,
+    "median": 3.0,
+    "p_zero": 0.0637,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.7792,
+      "kalshi_bid": 76.0,
+      "kalshi_ask": 77.0,
+      "kalshi_mid": 76.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.5607,
+      "kalshi_bid": 54.0,
+      "kalshi_ask": 55.0,
+      "kalshi_mid": 54.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.358,
+      "kalshi_bid": 34.0,
+      "kalshi_ask": 35.0,
+      "kalshi_mid": 34.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.2033,
+      "kalshi_bid": 18.0,
+      "kalshi_ask": 19.0,
+      "kalshi_mid": 18.5
+     },
+     {
+      "at_least": 6,
+      "vigil": 0.1034,
+      "kalshi_bid": 8.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 8.5
+     },
+     {
+      "at_least": 7,
+      "vigil": 0.0492,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     },
+     {
+      "at_least": 8,
+      "vigil": 0.0218,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 3.0,
+      "kalshi_mid": 1.5
+     }
+    ]
+   }
+  },
+  "Kenneth Walker III": {
+   "proj_pts_board_input": 16.03,
+   "dk_mean": 15.23,
+   "dk_median": 13.7,
+   "line_means": {
+    "rec_tgt": 3.64,
+    "rec": 2.75,
+    "rec_yd": 16.68,
+    "rush_att": 14.58,
+    "rush_yd": 69.64
+   },
+   "rec_yd": {
+    "mean": 16.05,
+    "median": 13.0,
+    "p_zero": 0.0764,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.6134,
+      "kalshi_bid": 64.0,
+      "kalshi_ask": 66.0,
+      "kalshi_mid": 65.0
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.447,
+      "kalshi_bid": 53.0,
+      "kalshi_ask": 54.0,
+      "kalshi_mid": 53.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.3152,
+      "kalshi_bid": 42.0,
+      "kalshi_ask": 43.0,
+      "kalshi_mid": 42.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.217,
+      "kalshi_bid": 32.0,
+      "kalshi_ask": 33.0,
+      "kalshi_mid": 32.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.1469,
+      "kalshi_bid": 26.0,
+      "kalshi_ask": 27.0,
+      "kalshi_mid": 26.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.0667,
+      "kalshi_bid": 14.0,
+      "kalshi_ask": 15.0,
+      "kalshi_mid": 14.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.0292,
+      "kalshi_bid": 8.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 8.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.0129,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 6.0,
+      "kalshi_mid": 5.0
+     }
+    ]
+   },
+   "rec": {
+    "mean": 2.81,
+    "median": 3.0,
+    "p_zero": 0.0756,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.7436,
+      "kalshi_bid": 74.0,
+      "kalshi_ask": 75.0,
+      "kalshi_mid": 74.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.5152,
+      "kalshi_bid": 52.0,
+      "kalshi_ask": 53.0,
+      "kalshi_mid": 52.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.3125,
+      "kalshi_bid": 33.0,
+      "kalshi_ask": 34.0,
+      "kalshi_mid": 33.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.1687,
+      "kalshi_bid": 17.0,
+      "kalshi_ask": 18.0,
+      "kalshi_mid": 17.5
+     },
+     {
+      "at_least": 6,
+      "vigil": 0.0831,
+      "kalshi_bid": 7.0,
+      "kalshi_ask": 8.0,
+      "kalshi_mid": 7.5
+     },
+     {
+      "at_least": 7,
+      "vigil": 0.0376,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     }
+    ]
+   },
+   "rush_yd": {
+    "mean": 59.89,
+    "median": 54.0,
+    "p_zero": 0.0027,
+    "thresholds": [
+     {
+      "at_least": 40,
+      "vigil": 0.6703,
+      "kalshi_bid": 75.0,
+      "kalshi_ask": 76.0,
+      "kalshi_mid": 75.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.5515,
+      "kalshi_bid": 63.0,
+      "kalshi_ask": 64.0,
+      "kalshi_mid": 63.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.4407,
+      "kalshi_bid": 51.0,
+      "kalshi_ask": 52.0,
+      "kalshi_mid": 51.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.3419,
+      "kalshi_bid": 41.0,
+      "kalshi_ask": 42.0,
+      "kalshi_mid": 41.5
+     },
+     {
+      "at_least": 80,
+      "vigil": 0.2593,
+      "kalshi_bid": 32.0,
+      "kalshi_ask": 33.0,
+      "kalshi_mid": 32.5
+     },
+     {
+      "at_least": 90,
+      "vigil": 0.1911,
+      "kalshi_bid": 23.0,
+      "kalshi_ask": 24.0,
+      "kalshi_mid": 23.5
+     },
+     {
+      "at_least": 100,
+      "vigil": 0.1384,
+      "kalshi_bid": 17.0,
+      "kalshi_ask": 18.0,
+      "kalshi_mid": 17.5
+     },
+     {
+      "at_least": 110,
+      "vigil": 0.0987,
+      "kalshi_bid": 12.0,
+      "kalshi_ask": 13.0,
+      "kalshi_mid": 12.5
+     },
+     {
+      "at_least": 120,
+      "vigil": 0.0682,
+      "kalshi_bid": 9.0,
+      "kalshi_ask": 10.0,
+      "kalshi_mid": 9.5
+     },
+     {
+      "at_least": 130,
+      "vigil": 0.0459,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 7.0,
+      "kalshi_mid": 6.5
+     },
+     {
+      "at_least": 140,
+      "vigil": 0.0311,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 6.0,
+      "kalshi_mid": 5.0
+     }
+    ]
+   }
+  },
+  "Emmett Johnson": {
+   "proj_pts_board_input": 9.51,
+   "dk_mean": 9.6,
+   "dk_median": 8.1,
+   "line_means": {
+    "rec_tgt": 2.49,
+    "rec": 2.1,
+    "rec_yd": 24.42,
+    "rush_att": 7.91,
+    "rush_yd": 31.51
+   },
+   "rec_yd": {
+    "mean": 22.65,
+    "median": 18.0,
+    "p_zero": 0.1376,
+    "thresholds": [
+     {
+      "at_least": 15,
+      "vigil": 0.569,
+      "kalshi_bid": 53.0,
+      "kalshi_ask": 54.0,
+      "kalshi_mid": 53.5
+     }
+    ]
+   },
+   "rec": {
+    "mean": 2.14,
+    "median": 2.0,
+    "p_zero": 0.1376,
+    "thresholds": [
+     {
+      "at_least": 3,
+      "vigil": 0.3594,
+      "kalshi_bid": 38.0,
+      "kalshi_ask": 39.0,
+      "kalshi_mid": 38.5
+     }
+    ]
+   },
+   "rush_yd": {
+    "mean": 30.91,
+    "median": 24.0,
+    "p_zero": 0.0289,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.7901,
+      "kalshi_bid": 79.0,
+      "kalshi_ask": 80.0,
+      "kalshi_mid": 79.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.6824,
+      "kalshi_bid": 64.0,
+      "kalshi_ask": 65.0,
+      "kalshi_mid": 64.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.5839,
+      "kalshi_bid": 54.0,
+      "kalshi_ask": 55.0,
+      "kalshi_mid": 54.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.495,
+      "kalshi_bid": 42.0,
+      "kalshi_ask": 43.0,
+      "kalshi_mid": 42.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.4174,
+      "kalshi_bid": 33.0,
+      "kalshi_ask": 35.0,
+      "kalshi_mid": 34.0
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.2898,
+      "kalshi_bid": 21.0,
+      "kalshi_ask": 22.0,
+      "kalshi_mid": 21.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.1968,
+      "kalshi_bid": 13.0,
+      "kalshi_ask": 14.0,
+      "kalshi_mid": 13.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.1318,
+      "kalshi_bid": 8.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 8.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.0871,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     },
+     {
+      "at_least": 80,
+      "vigil": 0.0584,
+      "kalshi_bid": 2.0,
+      "kalshi_ask": 3.0,
+      "kalshi_mid": 2.5
+     },
+     {
+      "at_least": 90,
+      "vigil": 0.0381,
+      "kalshi_bid": 1.0,
+      "kalshi_ask": 2.0,
+      "kalshi_mid": 1.5
+     },
+     {
+      "at_least": 100,
+      "vigil": 0.025,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 2.0,
+      "kalshi_mid": 1.0
+     },
+     {
+      "at_least": 110,
+      "vigil": 0.0159,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 1.0,
+      "kalshi_mid": 0.5
+     },
+     {
+      "at_least": 120,
+      "vigil": 0.01,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 2.0,
+      "kalshi_mid": 1.0
+     }
+    ]
+   }
+  },
+  "Blake Corum": {
+   "proj_pts_board_input": 14.52,
+   "dk_mean": 14.53,
+   "dk_median": 12.9,
+   "line_means": {
+    "rec_tgt": 2.65,
+    "rec": 1.74,
+    "rec_yd": 14.3,
+    "rush_att": 15.76,
+    "rush_yd": 72.04
+   },
+   "rec_yd": {
+    "mean": 15.33,
+    "median": 11.0,
+    "p_zero": 0.1791,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.5526,
+      "kalshi_bid": 66.0,
+      "kalshi_ask": 67.0,
+      "kalshi_mid": 66.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.4145,
+      "kalshi_bid": 52.0,
+      "kalshi_ask": 53.0,
+      "kalshi_mid": 52.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.3049,
+      "kalshi_bid": 42.0,
+      "kalshi_ask": 43.0,
+      "kalshi_mid": 42.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.2195,
+      "kalshi_bid": 31.0,
+      "kalshi_ask": 32.0,
+      "kalshi_mid": 31.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.1563,
+      "kalshi_bid": 24.0,
+      "kalshi_ask": 25.0,
+      "kalshi_mid": 24.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.0767,
+      "kalshi_bid": 15.0,
+      "kalshi_ask": 16.0,
+      "kalshi_mid": 15.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.0382,
+      "kalshi_bid": 7.0,
+      "kalshi_ask": 8.0,
+      "kalshi_mid": 7.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.0185,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     }
+    ]
+   },
+   "rec": {
+    "mean": 1.85,
+    "median": 2.0,
+    "p_zero": 0.1789,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.5377,
+      "kalshi_bid": 68.0,
+      "kalshi_ask": 69.0,
+      "kalshi_mid": 68.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.2863,
+      "kalshi_bid": 47.0,
+      "kalshi_ask": 48.0,
+      "kalshi_mid": 47.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.1288,
+      "kalshi_bid": 25.0,
+      "kalshi_ask": 26.0,
+      "kalshi_mid": 25.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.0511,
+      "kalshi_bid": 13.0,
+      "kalshi_ask": 14.0,
+      "kalshi_mid": 13.5
+     },
+     {
+      "at_least": 6,
+      "vigil": 0.0182,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 7.0,
+      "kalshi_mid": 6.5
+     },
+     {
+      "at_least": 7,
+      "vigil": 0.006,
+      "kalshi_bid": 3.0,
+      "kalshi_ask": 4.0,
+      "kalshi_mid": 3.5
+     }
+    ]
+   },
+   "rush_yd": {
+    "mean": 69.48,
+    "median": 64.0,
+    "p_zero": 0.0026,
+    "thresholds": [
+     {
+      "at_least": 40,
+      "vigil": 0.7498,
+      "kalshi_bid": 83.0,
+      "kalshi_ask": 84.0,
+      "kalshi_mid": 83.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.6458,
+      "kalshi_bid": 72.0,
+      "kalshi_ask": 73.0,
+      "kalshi_mid": 72.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.5415,
+      "kalshi_bid": 62.0,
+      "kalshi_ask": 63.0,
+      "kalshi_mid": 62.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.4416,
+      "kalshi_bid": 50.0,
+      "kalshi_ask": 51.0,
+      "kalshi_mid": 50.5
+     },
+     {
+      "at_least": 80,
+      "vigil": 0.351,
+      "kalshi_bid": 39.0,
+      "kalshi_ask": 40.0,
+      "kalshi_mid": 39.5
+     },
+     {
+      "at_least": 90,
+      "vigil": 0.2748,
+      "kalshi_bid": 29.0,
+      "kalshi_ask": 30.0,
+      "kalshi_mid": 29.5
+     },
+     {
+      "at_least": 100,
+      "vigil": 0.2101,
+      "kalshi_bid": 22.0,
+      "kalshi_ask": 23.0,
+      "kalshi_mid": 22.5
+     },
+     {
+      "at_least": 110,
+      "vigil": 0.1578,
+      "kalshi_bid": 16.0,
+      "kalshi_ask": 17.0,
+      "kalshi_mid": 16.5
+     },
+     {
+      "at_least": 120,
+      "vigil": 0.1154,
+      "kalshi_bid": 11.0,
+      "kalshi_ask": 12.0,
+      "kalshi_mid": 11.5
+     },
+     {
+      "at_least": 130,
+      "vigil": 0.0849,
+      "kalshi_bid": 8.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 8.5
+     },
+     {
+      "at_least": 140,
+      "vigil": 0.0604,
+      "kalshi_bid": 5.0,
+      "kalshi_ask": 6.0,
+      "kalshi_mid": 5.5
+     },
+     {
+      "at_least": 150,
+      "vigil": 0.0426,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     }
+    ]
+   }
+  },
+  "Kyren Williams": {
+   "proj_pts_board_input": 13.09,
+   "dk_mean": 13.62,
+   "dk_median": 12.1,
+   "line_means": {
+    "rec_tgt": 4.65,
+    "rec": 3.62,
+    "rec_yd": 20.78,
+    "rush_att": 10.53,
+    "rush_yd": 41.2
+   },
+   "rec_yd": {
+    "mean": 22.61,
+    "median": 19.0,
+    "p_zero": 0.0324,
+    "thresholds": [
+     {
+      "at_least": 10,
+      "vigil": 0.7633,
+      "kalshi_bid": 75.0,
+      "kalshi_ask": 76.0,
+      "kalshi_mid": 75.5
+     },
+     {
+      "at_least": 15,
+      "vigil": 0.6154,
+      "kalshi_bid": 65.0,
+      "kalshi_ask": 66.0,
+      "kalshi_mid": 65.5
+     },
+     {
+      "at_least": 20,
+      "vigil": 0.4827,
+      "kalshi_bid": 54.0,
+      "kalshi_ask": 55.0,
+      "kalshi_mid": 54.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.3674,
+      "kalshi_bid": 43.0,
+      "kalshi_ask": 44.0,
+      "kalshi_mid": 43.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.2764,
+      "kalshi_bid": 34.0,
+      "kalshi_ask": 35.0,
+      "kalshi_mid": 34.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.1474,
+      "kalshi_bid": 22.0,
+      "kalshi_ask": 23.0,
+      "kalshi_mid": 22.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.0769,
+      "kalshi_bid": 12.0,
+      "kalshi_ask": 13.0,
+      "kalshi_mid": 12.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.0399,
+      "kalshi_bid": 8.0,
+      "kalshi_ask": 9.0,
+      "kalshi_mid": 8.5
+     }
+    ]
+   },
+   "rec": {
+    "mean": 3.81,
+    "median": 4.0,
+    "p_zero": 0.032,
+    "thresholds": [
+     {
+      "at_least": 2,
+      "vigil": 0.8673,
+      "kalshi_bid": 83.0,
+      "kalshi_ask": 84.0,
+      "kalshi_mid": 83.5
+     },
+     {
+      "at_least": 3,
+      "vigil": 0.7028,
+      "kalshi_bid": 67.0,
+      "kalshi_ask": 68.0,
+      "kalshi_mid": 67.5
+     },
+     {
+      "at_least": 4,
+      "vigil": 0.5115,
+      "kalshi_bid": 49.0,
+      "kalshi_ask": 50.0,
+      "kalshi_mid": 49.5
+     },
+     {
+      "at_least": 5,
+      "vigil": 0.3357,
+      "kalshi_bid": 30.0,
+      "kalshi_ask": 31.0,
+      "kalshi_mid": 30.5
+     },
+     {
+      "at_least": 6,
+      "vigil": 0.2038,
+      "kalshi_bid": 17.0,
+      "kalshi_ask": 18.0,
+      "kalshi_mid": 17.5
+     },
+     {
+      "at_least": 7,
+      "vigil": 0.1128,
+      "kalshi_bid": 9.0,
+      "kalshi_ask": 10.0,
+      "kalshi_mid": 9.5
+     },
+     {
+      "at_least": 8,
+      "vigil": 0.0593,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     },
+     {
+      "at_least": 9,
+      "vigil": 0.0286,
+      "kalshi_bid": 0.0,
+      "kalshi_ask": 4.0,
+      "kalshi_mid": 2.0
+     }
+    ]
+   },
+   "rush_yd": {
+    "mean": 43.94,
+    "median": 36.0,
+    "p_zero": 0.0128,
+    "thresholds": [
+     {
+      "at_least": 20,
+      "vigil": 0.7388,
+      "kalshi_bid": 81.0,
+      "kalshi_ask": 82.0,
+      "kalshi_mid": 81.5
+     },
+     {
+      "at_least": 25,
+      "vigil": 0.6638,
+      "kalshi_bid": 73.0,
+      "kalshi_ask": 74.0,
+      "kalshi_mid": 73.5
+     },
+     {
+      "at_least": 30,
+      "vigil": 0.592,
+      "kalshi_bid": 64.0,
+      "kalshi_ask": 65.0,
+      "kalshi_mid": 64.5
+     },
+     {
+      "at_least": 40,
+      "vigil": 0.4615,
+      "kalshi_bid": 47.0,
+      "kalshi_ask": 48.0,
+      "kalshi_mid": 47.5
+     },
+     {
+      "at_least": 50,
+      "vigil": 0.3526,
+      "kalshi_bid": 33.0,
+      "kalshi_ask": 34.0,
+      "kalshi_mid": 33.5
+     },
+     {
+      "at_least": 60,
+      "vigil": 0.2645,
+      "kalshi_bid": 22.0,
+      "kalshi_ask": 23.0,
+      "kalshi_mid": 22.5
+     },
+     {
+      "at_least": 70,
+      "vigil": 0.1954,
+      "kalshi_bid": 14.0,
+      "kalshi_ask": 15.0,
+      "kalshi_mid": 14.5
+     },
+     {
+      "at_least": 80,
+      "vigil": 0.1409,
+      "kalshi_bid": 9.0,
+      "kalshi_ask": 10.0,
+      "kalshi_mid": 9.5
+     },
+     {
+      "at_least": 90,
+      "vigil": 0.1009,
+      "kalshi_bid": 6.0,
+      "kalshi_ask": 7.0,
+      "kalshi_mid": 6.5
+     },
+     {
+      "at_least": 100,
+      "vigil": 0.0709,
+      "kalshi_bid": 4.0,
+      "kalshi_ask": 5.0,
+      "kalshi_mid": 4.5
+     }
+    ]
+   }
+  }
+ }
+}

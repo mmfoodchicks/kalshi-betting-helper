@@ -1,0 +1,73 @@
+{
+ "event": "KC @ LAR, NFL 2026 week 13, DraftKings showdown draft group 157403",
+ "lock_utc": "2026-12-04T01:15:00Z (6:15 PM MT)",
+ "written_utc": "2026-12-04T01:13:26Z",
+ "note": "The pre-kickoff evening evidence that may be public: Kalshi snapshots 2-4, the touchdown book and engine replays 3-4, each file byte-identical to the one written before lock (sha256 and mtime below). The complete pregame bundle -- these files, the served boards as pulled, and the owner's private lineup runs, which never enter this public repository -- is the archive kclar_2026w13_pregame_evening.tar.gz (sha256 757f66f06a4759651c7e0450ed8b62218ab9c0fcf3d5f21299f24cf968408ed9) the owner holds. The boards are on sim-history (a2ab806, 4705e2a, 80f7673). Morning evidence: commit 1d93d6f. No postgame information is in this commit.",
+ "all_before_lock": true,
+ "files": [
+  {
+   "path": "kalshi_kclar_backups_20261204T000156Z.json",
+   "sha256": "231a831466a54f5ab140edf7c2757d2bdd18ad7bb87c4e3a777a93df7ee2c14d",
+   "bytes": 228489,
+   "mtime_utc": "2026-12-04T00:01:56Z",
+   "before_lock": true,
+   "what": "Kalshi snapshot 2: every KXNFLRECYDS / KXNFLREC market for Smith, Daniels, Atwell, whole API records + orderbooks, read 00:01:25-00:01:56 UTC"
+  },
+  {
+   "path": "kalshi_kclar_backups_20261204T004114Z.json",
+   "sha256": "0f0ace5506256db9e2cb5560a28be1416c16a1979e618046c9bfa86e0b2c50dd",
+   "bytes": 226120,
+   "mtime_utc": "2026-12-04T00:41:14Z",
+   "before_lock": true,
+   "what": "Kalshi snapshot 3, read 00:40:46-00:41:14 UTC"
+  },
+  {
+   "path": "kalshi_kclar_backups_20261204T010757Z.json",
+   "sha256": "1dc56fa311c0e554c4e62632134d02528ace3b6180c576a52acf477904c93e15",
+   "bytes": 230643,
+   "mtime_utc": "2026-12-04T01:07:57Z",
+   "before_lock": true,
+   "what": "Kalshi snapshot 4 (final), read 01:07:31-01:07:57 UTC"
+  },
+  {
+   "path": "kalshi_kclar_td_20261204T004116Z.json",
+   "sha256": "7fdfcfdf703b709a78a741702836fb21a1df09d088bec92d34c822ce77c77f3b",
+   "bytes": 126005,
+   "mtime_utc": "2026-12-04T00:41:38Z",
+   "before_lock": true,
+   "what": "Kalshi KXNFLTD (anytime / 2+ / 3+ touchdowns), all 47 markets on the event, read 00:41:16 UTC"
+  },
+  {
+   "path": "replay_run3_60k.json",
+   "sha256": "834c7b1e4c0c161f288919c7d3f93c0a3572b0788cc55107bdcb6149abeebc99",
+   "bytes": 32120,
+   "mtime_utc": "2026-12-04T00:02:53Z",
+   "before_lock": true,
+   "what": "Engine replay run 3 (60,000 games, simulated 00:02:37 UTC; Kalshi rungs read 00:02:39): receivers' and backs' yards / receptions / rushing at every Kalshi rung"
+  },
+  {
+   "path": "replay_run4_60k.json",
+   "sha256": "d04ea54ee14a273874c7764f0ecf6209eac0115c212ee5a18cf8c42039a151d2",
+   "bytes": 32112,
+   "mtime_utc": "2026-12-04T00:46:52Z",
+   "before_lock": true,
+   "what": "Engine replay run 4 (60,000 games, simulated 00:46:00 UTC; Kalshi read 00:46:02)"
+  },
+  {
+   "path": "scripts_as_run/kclar_quotes.py",
+   "sha256": "5af130aa965e57ae708ac31f6851571e9f00431f59dae68ddb2ff0ebe507a49b",
+   "bytes": 3406,
+   "mtime_utc": "2026-12-03T17:14:24Z",
+   "before_lock": true,
+   "what": "the script that wrote the Kalshi backups snapshots"
+  },
+  {
+   "path": "scripts_as_run/kclar_replay.py",
+   "sha256": "fc7e91ad3f8c5a58bf506059ffae3cc6e087a9d9db6fb55322b63c696e165176",
+   "bytes": 6820,
+   "mtime_utc": "2026-12-03T17:29:23Z",
+   "before_lock": true,
+   "what": "the script that wrote the replay runs"
+  }
+ ]
+}
