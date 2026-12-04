@@ -1,6 +1,182 @@
 {
  "errors": [
   {
+   "code": "NFL-DRIFT",
+   "id": 3360,
+   "last_ts": 1796404501.1864853,
+   "msg": "Pass Yds: the model sits +6.1 points off Kalshi's mid over 104 rungs in 13 games",
+   "n": 2,
+   "path": "Pass Yds",
+   "pid": 60,
+   "tb": "",
+   "ts": 1796404501.1864853
+  },
+  {
+   "code": "CRYPTO-grade",
+   "id": 3359,
+   "last_ts": 1796404215.4424524,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": "KXETHD-26DEC0412-T1539.99",
+   "pid": 60,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1576, in grade_tick\n    ms = (_kalshi(\"/markets?tickers=\" + \",\".join(part)) or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796404215.4424524
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3358,
+   "last_ts": 1796404207.7258353,
+   "msg": "Kalshi answered 429 to 1 of 14 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 60,
+   "tb": "",
+   "ts": 1796404207.7258353
+  },
+  {
+   "code": "UFCDIST-tick",
+   "id": 3356,
+   "last_ts": 1796403888.6614525,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 2,
+   "path": null,
+   "pid": 60,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_distance_log.py\", line 81, in tick\n    rows = rows_for(board, ufc_combo._series(SERIES), now=now)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/ufc_combo.py\", line 66, in _series\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796403279.3365495
+  },
+  {
+   "code": "UFCP-market-map",
+   "id": 3357,
+   "last_ts": 1796403885.7470798,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 2,
+   "path": null,
+   "pid": 60,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_prices.py\", line 47, in _market_map\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796403882.8119264
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3355,
+   "last_ts": 1796403008.115562,
+   "msg": "Kalshi answered 429 to 1 of 7 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 60,
+   "tb": "",
+   "ts": 1796403008.115562
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3354,
+   "last_ts": 1796402670.812812,
+   "msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 103 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 60,
+   "tb": "",
+   "ts": 1796402670.812812
+  },
+  {
+   "code": "CRYPTO-src",
+   "id": 3353,
+   "last_ts": 1796402594.0763993,
+   "msg": "TimeoutError: The read operation timed out",
+   "n": 1,
+   "path": "bitstamp:dogeusd",
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 406, in _proxy_now\n    q = fn(sym)\n        ^^^^^^^\n  File \"/app/crypto_terminal.py\", line 384, in _src_bitstamp\n    d = _get(f\"https://www.bitstamp.net/api/v2/ticker/{sym}/\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 519, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 536, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1404, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1365, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1443, in getresponse\n    response.begin()\n  File \"/usr/local/lib/python3.11/http/client.py\", line 337, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 298, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/socket.py\", line 718, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1327, in recv_into\n    return self.read(nbytes, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1179, in read\n    return self._sslobj.read(len, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+   "ts": 1796402594.0763993
+  },
+  {
+   "code": "CRYPTO-grade",
+   "id": 3352,
+   "last_ts": 1796402115.8829072,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": "KXBTC15M-26DEC041130-30",
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1576, in grade_tick\n    ms = (_kalshi(\"/markets?tickers=\" + \",\".join(part)) or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796402115.8829072
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3351,
+   "last_ts": 1796402108.1724658,
+   "msg": "Kalshi answered 429 to 2 of 19 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 7,
+   "tb": "",
+   "ts": 1796402108.1724658
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3350,
+   "last_ts": 1796401719.6871095,
+   "msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 102 rungs in 13 games",
+   "n": 2,
+   "path": "Pass Yds",
+   "pid": 7,
+   "tb": "",
+   "ts": 1796401719.6871095
+  },
+  {
+   "code": "UFCDIST-tick",
+   "id": 3349,
+   "last_ts": 1796401696.7362149,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_distance_log.py\", line 81, in tick\n    rows = rows_for(board, ufc_combo._series(SERIES), now=now)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/ufc_combo.py\", line 66, in _series\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796401696.7362149
+  },
+  {
+   "code": "UFCP-market-map",
+   "id": 3348,
+   "last_ts": 1796401090.2485561,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_prices.py\", line 47, in _market_map\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796401090.2485561
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3347,
+   "last_ts": 1796400246.1667159,
+   "msg": "Kalshi answered 429 to 1 of 3 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 7,
+   "tb": "",
+   "ts": 1796400246.1667159
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3346,
+   "last_ts": 1796399881.0150876,
+   "msg": "Pass Yds: the model sits +6.1 points off Kalshi's mid over 101 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 7,
+   "tb": "",
+   "ts": 1796399881.0150876
+  },
+  {
+   "code": "UFCDIST-tick",
+   "id": 3345,
+   "last_ts": 1796399863.516848,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_distance_log.py\", line 81, in tick\n    rows = rows_for(board, ufc_combo._series(SERIES), now=now)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/ufc_combo.py\", line 66, in _series\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796399863.516848
+  },
+  {
    "code": "CRYPTO-429",
    "id": 3344,
    "last_ts": 1796399701.6399148,
@@ -4927,59 +5103,15 @@
    "pid": 77,
    "tb": "Traceback (most recent call last):\n  File \"/app/mx_record.py\", line 770, in tick\n    deep_cache.run_child(\"calibrate\", \"write_params\", timeout=1800)\n  File \"/app/deep_cache.py\", line 142, in run_child\n    out = subprocess.run(\n          ^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/local/lib/python3.11/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/usr/local/bin/python3.11', '-c', \"import os\\ntry:\\n    os.nice(10)\\nexcept (AttributeError, OSError):\\n    pass\\nimport sys, pickle, importlib\\n_out = os.fdopen(os.dup(1), 'wb')\\nos.dup2(2, 1)\\nsys.stdout = sys.stderr\\na, kw = pickle.loads(sys.stdin.buffer.read())\\n_out.write(pickle.dumps(getattr(importlib.import_module('calibrate'), 'write_params')(*a, **kw)))\\n_out.flush()\"]' timed out after 1800 seconds\n",
    "ts": 1795802390.648922
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2896,
-   "last_ts": 1795800583.6550539,
-   "msg": "Rush Yds: the model sits -4.3 points off Kalshi's mid over 121 rungs in 12 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 77,
-   "tb": "",
-   "ts": 1795800583.6550539
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2895,
-   "last_ts": 1795799247.8268628,
-   "msg": "Rush Yds: the model sits -4.6 points off Kalshi's mid over 112 rungs in 12 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 8,
-   "tb": "",
-   "ts": 1795799247.8268628
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2894,
-   "last_ts": 1795797429.4384663,
-   "msg": "Total: the model sits +4.1 points off Kalshi's mid over 103 rungs in 12 games",
-   "n": 2,
-   "path": "Total",
-   "pid": 8,
-   "tb": "",
-   "ts": 1795797429.4384663
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2893,
-   "last_ts": 1795795608.7886128,
-   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 105 rungs in 12 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 8,
-   "tb": "",
-   "ts": 1795795608.7886128
   }
  ],
- "generated_at": 1796399753.1104355,
+ "generated_at": 1796405395.4497497,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795795608.7886128,
-   "last_msg": "Pass Yds: the model sits +6.3 points off Kalshi's mid over 97 rungs in 13 games",
-   "last_ts": 1796399416.6137087,
+   "first_ts": 1795802425.3328063,
+   "last_msg": "Pass Yds: the model sits +6.1 points off Kalshi's mid over 104 rungs in 13 games",
+   "last_ts": 1796404501.1864853,
    "n": 389,
    "variants": 249
   },
@@ -4995,9 +5127,9 @@
    "code": "CRYPTO-429",
    "first_ts": 1796297708.5497017,
    "last_msg": "Kalshi answered 429 to 1 of 14 crypto reads since the last note; page reads paused 15 s",
-   "last_ts": 1796399701.6399148,
-   "n": 58,
-   "variants": 58
+   "last_ts": 1796404207.7258353,
+   "n": 62,
+   "variants": 62
   },
   {
    "code": "FIELDCAP-dk",
@@ -5011,9 +5143,9 @@
    "code": "CRYPTO-grade",
    "first_ts": 1795939450.8337488,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796397616.9104567,
-   "n": 22,
-   "variants": 17
+   "last_ts": 1796404215.4424524,
+   "n": 24,
+   "variants": 19
   },
   {
    "code": "DK-refused",
@@ -5027,25 +5159,25 @@
    "code": "UFCDIST-tick",
    "first_ts": 1796314174.702844,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796394094.9990458,
-   "n": 14,
-   "variants": 13
+   "last_ts": 1796403888.6614525,
+   "n": 18,
+   "variants": 16
   },
   {
    "code": "CRYPTO-src",
    "first_ts": 1795839247.0903575,
    "last_msg": "TimeoutError: The read operation timed out",
-   "last_ts": 1796399410.5882168,
-   "n": 11,
-   "variants": 5
+   "last_ts": 1796402594.0763993,
+   "n": 12,
+   "variants": 6
   },
   {
    "code": "UFCP-market-map",
    "first_ts": 1796362422.6075766,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796389745.8549469,
-   "n": 8,
-   "variants": 6
+   "last_ts": 1796403885.7470798,
+   "n": 11,
+   "variants": 8
   },
   {
    "code": "CRYPTO-pred-grade",

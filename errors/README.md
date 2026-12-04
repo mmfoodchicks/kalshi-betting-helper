@@ -2,15 +2,15 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 389 | 12-04 15:50 | Pass Yds: the model sits +6.3 points off Kalshi's mid over 97 rungs in 13 games |
+| `NFL-DRIFT` | 389 | 12-04 17:15 | Pass Yds: the model sits +6.1 points off Kalshi's mid over 104 rungs in 13 games |
 | `CRYPTO-log` | 74 | 12-04 15:30 | Paced: cooling down after a 429 |
-| `CRYPTO-429` | 58 | 12-04 15:55 | Kalshi answered 429 to 1 of 14 crypto reads since the last note; page reads paused 15 s |
+| `CRYPTO-429` | 62 | 12-04 17:10 | Kalshi answered 429 to 1 of 14 crypto reads since the last note; page reads paused 15 s |
 | `FIELDCAP-dk` | 42 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |
-| `CRYPTO-grade` | 22 | 12-04 15:20 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-grade` | 24 | 12-04 17:10 | HTTPError: HTTP Error 429: Too Many Requests |
 | `DK-refused` | 19 | 12-04 13:09 | HTTPError: HTTP Error 403: Forbidden |
-| `UFCDIST-tick` | 14 | 12-04 14:21 | HTTPError: HTTP Error 429: Too Many Requests |
-| `CRYPTO-src` | 11 | 12-04 15:50 | TimeoutError: The read operation timed out |
-| `UFCP-market-map` | 8 | 12-04 13:09 | HTTPError: HTTP Error 429: Too Many Requests |
+| `UFCDIST-tick` | 18 | 12-04 17:04 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-src` | 12 | 12-04 16:43 | TimeoutError: The read operation timed out |
+| `UFCP-market-map` | 11 | 12-04 17:04 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-pred-grade` | 4 | 12-04 10:36 | TimeoutError: The read operation timed out |
 | `KAL-candles` | 4 | 11-30 00:47 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-pred` | 3 | 12-04 10:36 | TimeoutError: The read operation timed out |
