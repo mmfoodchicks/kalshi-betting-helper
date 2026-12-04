@@ -2,10 +2,10 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 386 | 12-04 00:38 | Pass Yds: the model sits +6.0 points off Kalshi's mid over 99 rungs in 13 games |
+| `NFL-DRIFT` | 384 | 12-04 03:53 | Pass Yds: the model sits +6.1 points off Kalshi's mid over 91 rungs in 13 games |
 | `FIELDCAP-dk` | 42 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-log` | 32 | 12-03 19:30 | HTTPError: HTTP Error 429: Too Many Requests |
-| `CRYPTO-429` | 26 | 12-03 23:30 | Kalshi answered 429 to 2 of 13 crypto reads since the last note; page reads paused 15 s |
+| `CRYPTO-429` | 29 | 12-04 04:05 | Kalshi answered 429 to 1 of 31 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-grade` | 18 | 12-03 16:50 | HTTPError: HTTP Error 429: Too Many Requests |
 | `DK-refused` | 17 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-src` | 5 | 12-02 11:13 | TimeoutError: The read operation timed out |

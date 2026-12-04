@@ -1,6 +1,116 @@
 {
  "errors": [
   {
+   "code": "CRYPTO-429",
+   "id": 3243,
+   "last_ts": 1796357101.097585,
+   "msg": "Kalshi answered 429 to 1 of 31 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 262,
+   "tb": "",
+   "ts": 1796357101.097585
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3242,
+   "last_ts": 1796356392.8724868,
+   "msg": "Pass Yds: the model sits +6.1 points off Kalshi's mid over 91 rungs in 13 games",
+   "n": 2,
+   "path": "Pass Yds",
+   "pid": 262,
+   "tb": "",
+   "ts": 1796356392.8724868
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3241,
+   "last_ts": 1796354567.0732665,
+   "msg": "Pass Yds: the model sits +6.3 points off Kalshi's mid over 88 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 262,
+   "tb": "",
+   "ts": 1796354567.0732665
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3240,
+   "last_ts": 1796352948.5991929,
+   "msg": "Pass Yds: the model sits +6.3 points off Kalshi's mid over 86 rungs in 13 games",
+   "n": 2,
+   "path": "Pass Yds",
+   "pid": 229,
+   "tb": "",
+   "ts": 1796352948.5991929
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3239,
+   "last_ts": 1796351128.3122633,
+   "msg": "Pass Yds: the model sits +6.4 points off Kalshi's mid over 85 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 229,
+   "tb": "",
+   "ts": 1796351128.3122633
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3238,
+   "last_ts": 1796349901.1154318,
+   "msg": "Kalshi answered 429 to 1 of 11 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 229,
+   "tb": "",
+   "ts": 1796349901.1154318
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3237,
+   "last_ts": 1796349307.3137443,
+   "msg": "Pass Yds: the model sits +6.5 points off Kalshi's mid over 84 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 229,
+   "tb": "",
+   "ts": 1796349307.3137443
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3236,
+   "last_ts": 1796348373.1295855,
+   "msg": "Pass Yds: the model sits +6.6 points off Kalshi's mid over 82 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 191,
+   "tb": "",
+   "ts": 1796348373.1295855
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3235,
+   "last_ts": 1796348108.9997184,
+   "msg": "Kalshi answered 429 to 1 of 51 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 191,
+   "tb": "",
+   "ts": 1796348108.9997184
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3234,
+   "last_ts": 1796346555.1808486,
+   "msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 97 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 191,
+   "tb": "",
+   "ts": 1796346555.1808486
+  },
+  {
    "code": "NFL-DRIFT",
    "id": 3233,
    "last_ts": 1796344737.5513825,
@@ -4080,93 +4190,16 @@
    "pid": 85,
    "tb": "",
    "ts": 1795752619.4288552
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2862,
-   "last_ts": 1795750795.907918,
-   "msg": "Rush Yds: the model sits -5.3 points off Kalshi's mid over 88 rungs in 12 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 85,
-   "tb": "",
-   "ts": 1795750795.907918
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2861,
-   "last_ts": 1795750550.0578032,
-   "msg": "Rush Yds: the model sits -5.4 points off Kalshi's mid over 88 rungs in 12 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 54,
-   "tb": "",
-   "ts": 1795750550.0578032
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2860,
-   "last_ts": 1795748729.9368134,
-   "msg": "Rush Yds: the model sits -5.4 points off Kalshi's mid over 90 rungs in 12 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 54,
-   "tb": "",
-   "ts": 1795748729.9368134
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2859,
-   "last_ts": 1795746911.3164053,
-   "msg": "Rush Yds: the model sits -5.3 points off Kalshi's mid over 90 rungs in 12 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 54,
-   "tb": "",
-   "ts": 1795746911.3164053
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2858,
-   "last_ts": 1795745096.0183156,
-   "msg": "Rush Yds: the model sits -5.5 points off Kalshi's mid over 87 rungs in 12 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 54,
-   "tb": "",
-   "ts": 1795745096.0183156
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2857,
-   "last_ts": 1795744440.964294,
-   "msg": "Rush Yds: the model sits -5.5 points off Kalshi's mid over 89 rungs in 12 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 7,
-   "tb": "",
-   "ts": 1795744440.964294
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2856,
-   "last_ts": 1795742614.771143,
-   "msg": "Rush Yds: the model sits -5.5 points off Kalshi's mid over 89 rungs in 12 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 7,
-   "tb": "",
-   "ts": 1795742614.771143
   }
  ],
- "generated_at": 1796346517.6926382,
+ "generated_at": 1796357309.9866264,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795742614.771143,
-   "last_msg": "Pass Yds: the model sits +6.0 points off Kalshi's mid over 99 rungs in 13 games",
-   "last_ts": 1796344737.5513825,
-   "n": 386,
+   "first_ts": 1795752619.4288552,
+   "last_msg": "Pass Yds: the model sits +6.1 points off Kalshi's mid over 91 rungs in 13 games",
+   "last_ts": 1796356392.8724868,
+   "n": 384,
    "variants": 250
   },
   {
@@ -4188,10 +4221,10 @@
   {
    "code": "CRYPTO-429",
    "first_ts": 1796297708.5497017,
-   "last_msg": "Kalshi answered 429 to 2 of 13 crypto reads since the last note; page reads paused 15 s",
-   "last_ts": 1796340604.434274,
-   "n": 26,
-   "variants": 26
+   "last_msg": "Kalshi answered 429 to 1 of 31 crypto reads since the last note; page reads paused 15 s",
+   "last_ts": 1796357101.097585,
+   "n": 29,
+   "variants": 29
   },
   {
    "code": "CRYPTO-grade",
