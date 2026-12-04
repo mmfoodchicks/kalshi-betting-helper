@@ -53,6 +53,90 @@ def _fresh_dk():
     return m
 
 
+def rl11_check(ck, R, A, client, racing, notes):
+    """RL11: a 404 records no want and the contest route says DraftKings has no such contest; a 403 (and a 429)
+    records a want and the route says refused (503); a timeout -- urllib's URLError around socket.timeout, or a
+    bare TimeoutError from a read -- records no want and the route says DraftKings did not answer (502). A fresh
+    relayed copy is never served over DraftKings' own 404, and is served (wanting nothing) over a timeout. Run
+    inside run()'s patched block: R._DIR is a temporary disk and errlog.note appends its code to `notes`."""
+    import socket
+    import dk as shared_dk
+    cid_404, cid_403, cid_429, cid_to, cid_flip, cid_tocopy, cid_404copy = (991234571, 991234572, 991234573,
+                                                                             991234574, 991234575, 991234576,
+                                                                             991234577)
+    url = {c: shared_dk._CONTEST.format(cid=c) for c in (cid_404, cid_403, cid_429, cid_to, cid_flip, cid_tocopy,
+                                                         cid_404copy)}
+    answer = {cid_404: 404, cid_403: 403, cid_429: 429, cid_to: "timeout", cid_flip: 403, cid_tocopy: "read",
+              cid_404copy: 404}
+
+    def fake(u, timeout=12, headers=None):
+        how = next(answer[c] for c, x in url.items() if x == u)
+        if how == "timeout":
+            raise urllib.error.URLError(socket.timeout("timed out"))
+        if how == "read":
+            raise TimeoutError("The read operation timed out")
+        raise urllib.error.HTTPError(u, how, "status", None, None)
+
+    def wanted_urls():
+        return [w["url"] for w in R.wanted() if not w["pre"]]
+
+    def refused_notes():
+        return notes.count("DK-refused")
+    ckeys = [("dk_contest", c) for c in url]
+    for k in ckeys:
+        racing._form_cache.pop(k, None)
+    try:
+        with _patched((racing, "_get_json", fake), (A, "_pc_status", lambda: {"state": "on"})):
+            n0 = refused_notes()
+            r404 = client.get(f"/api/dfs/contest?id={cid_404}")
+            n404 = refused_notes()
+            r403 = client.get(f"/api/dfs/contest?id={cid_403}")
+            n403 = refused_notes()
+            r429 = client.get(f"/api/dfs/contest?id={cid_429}")
+            rto = client.get(f"/api/dfs/contest?id={cid_to}")
+            nto = refused_notes()
+            # a standing refusal, then DraftKings' own 404 for the same contest: its newest word wins
+            rflip1 = client.get(f"/api/dfs/contest?id={cid_flip}")
+            racing._form_cache.pop(("dk_contest", cid_flip), None)
+            answer[cid_flip] = 404
+            rflip2 = client.get(f"/api/dfs/contest?id={cid_flip}")
+            # a fresh relayed copy beside a timeout is served and wants nothing; beside a 404 it is not served
+            copy = gzip.compress(json.dumps({"contestDetail": {"name": "Copy"}}).encode())
+            R.put(url[cid_tocopy], copy)
+            R.put(url[cid_404copy], copy)
+            meta = {}
+            got_to = shared_dk._get(url[cid_tocopy], meta=meta)
+            try:
+                shared_dk._get(url[cid_404copy])
+                raised_404 = False
+            except urllib.error.HTTPError as e:
+                raised_404 = e.code == 404
+    finally:
+        for k in ckeys:
+            racing._form_cache.pop(k, None)
+    w = wanted_urls()
+    j404, j403, j429, jto = ((r.get_json() or {}) for r in (r404, r403, r429, rto))
+    jf1, jf2 = (rflip1.get_json() or {}), (rflip2.get_json() or {})
+    ck("RL11 only HTTP 403/429 is a refusal: a 404 wants nothing and the contest route says DraftKings has no such "
+       "contest (or it has closed); a 403 and a 429 want the url, are ledgered DK-refused and answer 503 \"refused\"; "
+       "a timeout wants nothing, is no DK-refused and answers 502 \"did not answer\" (never \"refused\", never \"no "
+       "such contest\"); DraftKings' 404 after a standing refusal reads as no such contest; a fresh relayed copy is "
+       "served over a timeout (source pc-relay, nothing wanted) and never over DraftKings' own 404",
+       r404.status_code == 404 and "no such contest" in j404.get("error", "") and "refused" not in j404.get("error", "")
+       and url[cid_404] not in w and n404 == n0
+       and r403.status_code == 503 and j403.get("refused") is True and url[cid_403] in w and n403 == n404 + 1
+       and r429.status_code == 503 and url[cid_429] in w
+       and rto.status_code == 502 and "did not answer" in jto.get("error", "")
+       and "refused" not in jto.get("error", "") and "no such contest" not in jto.get("error", "")
+       and url[cid_to] not in w and nto == n403 + 1
+       and rflip1.status_code == 503 and rflip2.status_code == 404 and "no such contest" in jf2.get("error", "")
+       and got_to == {"contestDetail": {"name": "Copy"}} and meta.get("source") == "pc-relay"
+       and url[cid_tocopy] not in w and raised_404 and url[cid_404copy] not in w,
+       f"404 {r404.status_code} {j404} | 403 {r403.status_code} {j403} | 429 {r429.status_code} {j429} | "
+       f"timeout {rto.status_code} {jto} | flip {rflip1.status_code} {jf1} -> {rflip2.status_code} {jf2} | "
+       f"copy {got_to} {meta} raised_404={raised_404} | notes {n0} {n404} {n403} {nto} | wanted {w}")
+
+
 def run(ck):
     import dk_relay as R
     import errlog
@@ -239,6 +323,12 @@ def run(ck):
                and shared_dk._CONTEST.format(cid=cid_ref) in [w["url"] for w in R.wanted()]
                and r_none.status_code == 404 and "no such contest" in j_none.get("error", ""),
                f"{r_on.status_code} {j_on} {r_off.status_code} {j_off} {r_none.status_code} {j_none}")
+
+            # 10) only a REAL refusal is a refusal (2026-12-04): dk._get wanted the url on ANY exception, so a 404
+            # for a closed contest or a timeout read on the contest route as "DraftKings refused this server's
+            # request ... (it did not say the contest is closed)" and the PC re-fetched the url every 5 minutes
+            # for 48 hours. HTTP 403/429 want; DraftKings' own 4xx stands; no answer is said so and wants nothing.
+            rl11_check(ck, R, A, client, racing, notes)
     finally:
         for k, v in old_cache.items():
             if v is None:

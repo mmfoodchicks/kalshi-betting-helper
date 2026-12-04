@@ -1213,7 +1213,9 @@ def _preseason_sims(season, week, n):
     out = []
     for gm in sched:
         h, a = gm.get("home"), gm.get("away")
-        suffix = _suffix_for(idx, h, a)
+        # by the date too: an exhibition's two clubs can also meet in the
+        # regular season, whose games Kalshi lists weeks ahead
+        suffix = _suffix_for(idx, h, a, gm.get("date"))
         imp, lad = None, None
         if suffix:
             try:
@@ -1240,6 +1242,7 @@ def _preseason_sims(season, week, n):
                                  props=(lad or {}).get("props"))
         sim["date"] = gm.get("date")
         sim["state"] = gm.get("state")
+        sim["_date_approx"] = bool(gm.get("date_approx"))   # a placeholder kickoff is never logged (pregame_loggable)
         sim["implied"] = imp
         out.append((sim, suffix))
     return out
@@ -1297,10 +1300,13 @@ def _build_board(season, week, n=2400, preseason=False):
             except Exception as _e:
                 errlog.note("NFLG-deep-children", _e)
         for h, a in games:
-            lad = _game_ladders(idx, h["abbr"], a["abbr"])
+            # this game's ladders: the pair on ITS date (a rematch's lines
+            # would seed the sim with the other meeting's market)
+            lad = _game_ladders(idx, h["abbr"], a["abbr"], h.get("date"))
             sim = simulate_game(h, a, n=n, ladders=lad,
                                 prop_lad=(lad or {}).get("props"))
             sim["_book"] = h.get("book")       # the book's line, for nfl_book only
+            sim["_date_approx"] = bool(h.get("date_approx"))
             if profs and h["abbr"] in profs and a["abbr"] in profs:
                 pre = deep_pre.get((h["abbr"], a["abbr"]))
                 if pre is not None:
@@ -1350,9 +1356,17 @@ def _build_board(season, week, n=2400, preseason=False):
         # Kalshi moneyline + edge (net of the calibrated prob).
         if kx:
             try:
-                px = kalshi_nfl.game_prices(sim["home"], sim["away"])
-            except Exception:
+                # THIS game's market: the pair on the kickoff's date. The pair
+                # alone handed the played 11-15 meeting the 11-29 rematch's
+                # ticker (kalshi_nfl's module note).
+                px = kalshi_nfl.game_prices(sim["home"], sim["away"], sim.get("date"))
+            except Exception as _e:
+                errlog.note("NFLG-board-prices", _e, path=f"{sim.get('away')}@{sim.get('home')}")
                 px = None
+            # Nothing is written to the record for a game in play, over, or of
+            # unknown kickoff (pregame_loggable): the rows claim to be pre-game
+            # and are write-once.
+            _pre = pregame_loggable(sim)
             if px:
                 # The tickers ride along so the pick recorder can file each
                 # straight-up pick as the Kalshi ticket it is and grade it off
@@ -1372,7 +1386,7 @@ def _build_board(season, week, n=2400, preseason=False):
                 for side, tk, p, own, opp in (
                         ("home", px.get("home_ticker"), raw_ph, _hc, _ac),
                         ("away", px.get("away_ticker"), 1 - raw_ph, _ac, _hc)):
-                    if tk:
+                    if tk and _pre:
                         # The kickoff rides along: NFL tickers carry only the
                         # DAY, and predlog's closing-line snapshot would
                         # otherwise stop at midnight -- up to 20 hours early.
@@ -2004,7 +2018,9 @@ def _slate_sims(week, preseason, n_sims):
             idx = {}
         for gm in sched:
             h, a = gm.get("home"), gm.get("away")
-            suffix = _suffix_for(idx, h, a)
+            # the pair on the game's date: every leg's kref, ticker and kickoff
+            # (the presets, the props log's model rungs) hang off this suffix
+            suffix = _suffix_for(idx, h, a, gm.get("date"))
             imp = lad = None
             if suffix:
                 try:
@@ -2067,11 +2083,11 @@ def kalshi_index():
     return kalshi_nfl.index()
 
 
-def _game_ladders(idx, home, away):
-    """kalshi_nfl.ladders() for a matchup, or None when Kalshi has not listed
-    it (or the read failed -- logged, never raised: an unpriced sim beats no
-    sim)."""
-    suffix = _suffix_for(idx, home, away)
+def _game_ladders(idx, home, away, kickoff):
+    """kalshi_nfl.ladders() for THIS game (its pair on its kickoff's date), or
+    None when Kalshi has not listed it (or the read failed -- logged, never
+    raised: an unpriced sim beats no sim)."""
+    suffix = _suffix_for(idx, home, away, kickoff)
     if not suffix:
         return None
     try:
@@ -2082,11 +2098,39 @@ def _game_ladders(idx, home, away):
         return None
 
 
-def _suffix_for(idx, home, away):
-    """Kalshi event suffix for a matchup, matched on the team pair."""
+_UNDATED = object()
+
+
+def _suffix_for(idx, home, away, kickoff=_UNDATED):
+    """Kalshi event suffix for a game: its team pair on its kickoff's Eastern
+    date (kalshi_nfl.match_suffix; a kickoff of None is unpriced).
+
+    The pair alone was the match until 2026-12-04, and a pair is not a game:
+    division rivals meet twice, and the week-11 board priced a played JAX @ TEN
+    off the 11-29 rematch's ticker. Called WITHOUT a kickoff -- only frozen
+    nfl_dfs_sim's preseason pool does, which may not be edited -- it takes the
+    pair only when Kalshi lists that pair once (kalshi_nfl.unique_suffix):
+    two listings were a coin flip by index order."""
     import kalshi_nfl
-    want = frozenset({kalshi_nfl._canon(home), kalshi_nfl._canon(away)})
-    for suffix, e in (idx or {}).items():
-        if e.get("pair") == want:
-            return suffix
-    return None
+    if kickoff is _UNDATED:
+        return kalshi_nfl.unique_suffix(idx, home, away)
+    return kalshi_nfl.match_suffix(idx, home, away, kickoff)
+
+
+def pregame_loggable(g, now=None):
+    """May a PRE-GAME number for this slate game be written to the record now?
+    Only while ESPN still calls it "pre", its kickoff is ESPN's own (never the
+    Kalshi-derived schedule's 23:00Z placeholder, `date_approx`, which can sit
+    hours after the real kickoff) and that kickoff is still ahead.
+
+    predlog's rows are write-once and claim to be pre-game: the row for
+    KXNFLGAME-26NOV29TENJAC was written 2026-11-19 with an event time four days
+    in the past, a played game's simulation that no later build could replace.
+    A game in play or over shows on the card; it is never logged."""
+    import time as _t6
+    if (g.get("state") or "").lower() != "pre":
+        return False
+    if g.get("date_approx") or g.get("_date_approx"):
+        return False
+    ko = _iso_ts(g.get("date"))
+    return ko is not None and ko > (_t6.time() if now is None else now)

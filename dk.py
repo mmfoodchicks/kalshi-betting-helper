@@ -26,6 +26,8 @@ What we take from DK, and what we deliberately don't:
 import csv
 import re
 import io
+import time
+import urllib.error
 
 import errlog
 import racing
@@ -94,10 +96,55 @@ _BULK_ATTR = 136             # MLB: "PLR" badge -- the probable long reliever
 _UNAVAILABLE = {"IL", "IR", "OUT", "O", "PUP", "NFI", "NA", "SUSP", "SUS"}
 
 
+# What a failed DraftKings read was, for the relay and for the routes' wording (2026-12-04). Every failure used
+# to be a "refusal": dk_relay.want ran on ANY exception, so a 404 for a closed contest or a timeout was reported
+# by /api/dfs/contest as "DraftKings refused this server's request ... (it did not say the contest is closed)" --
+# when it had said exactly that -- and the PC re-fetched the url every 5 minutes for 48 hours.
+#   "refused"    HTTP 403 or 429: DraftKings will not serve THIS address (2026-11-28 on, 403 on every draftables
+#                read) or is rate-limiting it. The only failure the PC can fix by reading from its own address, so
+#                the only one that records a want.
+#   "answered"   any other 4xx: DraftKings' own answer (no such contest, a closed one, a bad id). It stands: no
+#                want, and no relayed copy -- a copy from the last half hour would bring a closed contest back.
+#   "unanswered" a timeout, a dropped connection, a 5xx, an unreadable body: DraftKings said nothing. No want
+#                (one slow answer is not a reason to relay a url for two days), but a relayed copy that already
+#                arrived inside dk_relay.MAX_AGE_S is served: it is the same copy a refusal would get, never older,
+#                and it beats an error for a read that is not DraftKings' answer.
+_FAILURES_MAX = 64          # urls remembered (oldest out): numeric ids that never repeat must not grow a cache
+_last_failure = {}            # {url: (ts, kind, why)}, this process only, beside its own read cache
+
+
+def read_failure_kind(e):
+    if isinstance(e, urllib.error.HTTPError):
+        if e.code in (403, 429):
+            return "refused"
+        if 400 <= e.code < 500:
+            return "answered"
+    return "unanswered"
+
+
+def _note_failure(url, kind, e):
+    _last_failure.pop(url, None)
+    _last_failure[url] = (time.time(), kind, f"{type(e).__name__}: {e}"[:160])
+    while len(_last_failure) > _FAILURES_MAX:
+        _last_failure.pop(next(iter(_last_failure)))
+
+
+def last_failure(url, window_s=900, now=None):
+    """{"kind", "why", "ts"} for `url`'s last read when it FAILED inside `window_s` (a read that answered since
+    clears it), else None. The routes say what happened: a refusal, DraftKings' own no, or no answer at all."""
+    hit = _last_failure.get(url)
+    now = time.time() if now is None else now
+    if not hit or now - hit[0] > window_s:
+        return None
+    return {"ts": hit[0], "kind": hit[1], "why": hit[2]}
+
+
 def _get(url, timeout=25, meta=None):
-    """DraftKings' JSON. A refused read of an api.draftkings.com url the relay allows (draftables, contest
-    detail) falls back to the copy the PC relayed (dk_relay: DraftKings refused the server's address from
-    2026-11-28 while it answered the PC) and asks the PC for a fresh one; with no copy the error stands.
+    """DraftKings' JSON. A REFUSED read (HTTP 403/429, read_failure_kind) of an api.draftkings.com url the relay
+    allows (draftables, contest detail) falls back to the copy the PC relayed (dk_relay: DraftKings refused the
+    server's address from 2026-11-28 while it answered the PC) and asks the PC for a fresh one; an unanswered
+    read (timeout, 5xx) takes a copy already here but asks for none; DraftKings' own answer (404, 400) stands.
+    With no copy the error stands.
 
     `meta` (a dict) is told where the answer came from: {"source": "draftkings", "age_s": 0.0} for a direct
     read, {"source": "pc-relay", "age_s": seconds since that copy reached this server} for a relayed one --
@@ -105,21 +152,26 @@ def _get(url, timeout=25, meta=None):
     arrival, never by the moment it was read back off the disk."""
     try:
         d = racing._get_json(url, timeout=timeout)
+        _last_failure.pop(url, None)
         if meta is not None:
             meta.update(source="draftkings", age_s=0.0)
         return d
     except Exception as e:
         import dk_relay
-        if not (dk_relay.enabled() and dk_relay.allowed(url)):
+        kind = read_failure_kind(e)
+        _note_failure(url, kind, e)
+        if kind == "answered" or not (dk_relay.enabled() and dk_relay.allowed(url)):
             raise
         try:
-            dk_relay.want(url)
+            if kind == "refused":
+                dk_relay.want(url)
             got, aged = dk_relay.get_aged(url)
         except OSError as e2:
             errlog.note("DK-relay", e2, path=url[-60:])
             got, aged = None, None
         if got is None:
-            errlog.note("DK-refused", e, path=url[-60:])
+            if kind == "refused":
+                errlog.note("DK-refused", e, path=url[-60:])
             raise
         if meta is not None:
             meta.update(source="pc-relay", age_s=float(aged))

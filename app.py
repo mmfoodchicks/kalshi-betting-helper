@@ -2166,6 +2166,12 @@ def api_dfs_slate():
                                      + ("Your PC fetches it for the server within about 5 minutes; try again then."
                                         if (pc or {}).get("state") not in (None, "off") else
                                         "Your PC relays it when it is on; until then paste DraftKings' salary CSV.")}), 503
+        # a timeout or a 5xx is no refusal (it records nothing for the PC since 2026-12-04, dk.read_failure_kind)
+        # and no "nothing posted" either: DraftKings said nothing
+        last = dk.last_failure(dk._DRAFTABLES.format(dg=int(dg))) if dg else None
+        if (last or {}).get("kind") == "unanswered":
+            return jsonify({"error": f"DraftKings did not answer this server's request for the player pool "
+                                     f"({last['why']}); try again in a minute.", "unanswered": True}), 502
         return jsonify({"error": f"no DraftKings slate posted for {sport} right now"}), 404
     return jsonify(s)
 
@@ -2270,7 +2276,12 @@ def api_dfs_contest():
         return jsonify({"error": f"dk contest failed: {e}"}), 502
     if not c:
         import dk_relay
-        if dk_relay.refused(dk._CONTEST.format(cid=cid)):
+        url = dk._CONTEST.format(cid=cid)
+        # Three different failures, three answers (2026-12-04: every failure was a "refusal", so a contest
+        # DraftKings had closed read as refused). DraftKings' own 4xx is the newest word on this url and wins over
+        # an older standing refusal; only a 403/429 is a refusal (dk.read_failure_kind); no answer is said so.
+        last = dk.last_failure(url) or {}
+        if last.get("kind") != "answered" and dk_relay.refused(url):
             # a refused read is not a closed contest (2026-12-04: the UFC picker told the owner an open $300K
             # Throwdown did not exist); say what happened, and that the PC relays it, as the slate route does
             pc = _pc_status()
@@ -2281,6 +2292,10 @@ def api_dfs_contest():
                                         "Your PC relays it when it is on; until then type the entries, fee and "
                                         "prizes in."),
                             "refused": True}), 503
+        if last.get("kind") == "unanswered":
+            return jsonify({"error": f"DraftKings did not answer this server's request for the contest "
+                                     f"({last['why']}); pick the contest again in a minute.",
+                            "unanswered": True}), 502
         return jsonify({"error": "DraftKings has no such contest (or it has closed)"}), 404
     return jsonify(c)
 
@@ -4618,9 +4633,14 @@ def api_nba_dfs_pool():
         return jsonify({"error": "dg (draft group) required"}), 400
     got = nba_dfs.fetch_pool(dg)
     if not got:
+        import dk
         import dk_relay
+        # a timeout or a 5xx is no refusal since 2026-12-04 (dk.read_failure_kind): say DraftKings did not answer
+        last = dk.last_failure(dk._DRAFTABLES.format(dg=dg)) or {}
         msg = ("DraftKings refused this server's request for the player pool; your PC relays it within about 5 "
                "minutes when it is on -- or load the salary file you downloaded" if dk_relay.refused_recently()
+               else f"DraftKings did not answer this server's request for the player pool ({last['why']}); try "
+                    f"again in a minute" if last.get("kind") == "unanswered"
                else "DraftKings returned no players for that slate")
         return jsonify({"error": msg}), 503
     if got.get("error"):
