@@ -1005,6 +1005,21 @@ def _norm_name(n):
     return NP._norm(n)
 
 
+def _store_pid(store, name, team):
+    """The ESPN id the simulation store filed a pool name under, or None. A store keyed before the initials fix
+    (nba_projection._norm, 2026-12-04) holds "p j washington|DAL" where the key is now "pj washington|DAL": its keys
+    are re-normalized the same way when the direct one misses, so a store built earlier the same day still answers."""
+    names = store.get("names") or {}
+    key = f"{_norm_name(name)}|{_espn_team(team)}"
+    if key in names:
+        return names[key]
+    for k, v in names.items():
+        nm, _, tm = k.rpartition("|")
+        if f"{_norm_name(nm)}|{tm}" == key:
+            return v
+    return None
+
+
 def _espn_team(code):
     import nba_projection as NP
     c = str(code or "").upper()
@@ -1922,7 +1937,7 @@ def _web_build(players, game_date, now, boards, records, keep_worlds, fill, t0):
         rec = recs[j] if j < len(recs) else None
         pid = str(rec["player_id"]) if rec and rec.get("player_id") is not None else None
         if pid is None and store:
-            pid = (store.get("names") or {}).get(f"{_norm_name(pl.get('name'))}|{_espn_team(pl.get('team'))}")
+            pid = _store_pid(store, pl.get("name"), pl.get("team"))
         pid_of[j] = pid
     dk_of_pid = {}
     for j, pid in pid_of.items():

@@ -168,11 +168,27 @@ def load(date, now=None, boards=None):
 
 
 def _norm(n):
+    """The name key both sides of every NBA join use: letters only, accents and Jr/II-style suffixes dropped, and a
+    run of single letters joined -- initials. DraftKings writes "PJ Washington", ESPN "P.J. Washington"; before
+    2026-12-04 the periods split ESPN's into "p j washington" against DraftKings' "pj washington", so on that night's
+    two-game slate Washington (a $5,000 starter) had no projection and no injury read ("status unknown, no read
+    time") and the optimizer never saw him (guards NN1-NN3)."""
     import unicodedata
     import re
     s = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
     s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", " ", s)
-    return " ".join(re.sub(r"[^a-z ]", " ", s).split())
+    out, run = [], ""
+    for t in re.sub(r"[^a-z ]", " ", s).split():
+        if len(t) == 1:
+            run += t                                # "p", "j" -> "pj"
+            continue
+        if run:
+            out.append(run)
+            run = ""
+        out.append(t)
+    if run:
+        out.append(run)
+    return " ".join(out)
 
 
 # DraftKings' club codes where ESPN's (the board's) differ -- nba_matchup._DK_TEAM, copied so a reader of the board
