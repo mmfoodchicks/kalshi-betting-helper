@@ -1650,7 +1650,8 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
   GlobalMemoryStatusEx's argtypes on ctypes.windll's SHARED kernel32 and pc_worker._ram_gb's own structure then
   raised ArgumentError, killing the main slate's classic build before its first world -- memprobe now calls only its
   own WinDLL instances (`tests/guards_auto_memprobe_win.py`).
-  **Only a 403/429 is a refusal** (2026-12-04, guard RL11): `dk._get` records a want for the PC on those alone; a
+  **Only a 403/429/451 is a refusal** (2026-12-04, guards RL11-RL12; 451 a geo-block the PC reads past, never a
+  401): `dk._get` records a want for the PC on those alone; a
   DraftKings 4xx (a closed or unknown contest) raises with no want and no relayed copy (a copy would bring a closed
   contest back), and a timeout / 5xx records no want but still serves a fresh relayed copy. `dk.last_failure` keeps
   each url's last failure in-process, so the routes say "no such contest" on DraftKings' own 404, "refused" (503) on a
@@ -1668,12 +1669,18 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
     `WATCH_POLL_S` (15 s) it relays what the server was just refused (the boards pass still does too) and looks at
     pc-standings and pc-standings-nba; a change that has held still for a whole look (a download or copy in progress
     keeps growing) runs one standings pass and uploads the deep store at once -- a file used to wait for the cycle,
-    behind the tournament builds and the nightly jobs. The cycle's pass and the watcher's share a lock
-    (`_standings_lock`; one older than 3 h is a dead pass's). The banner and watcher live in Python; the .bat stays
-    frozen.
+    behind the tournament builds and the nightly jobs. The cycle's pass and the watcher's share the OPERATING
+    SYSTEM's lock on an open handle (`_standings_lock`: msvcrt / flock), so a pass killed mid-read (an update's
+    terminate, a closed window) releases it with its process; a look skipped because the other pass held the folder
+    is looked at again, never marked read. A url the PC cannot fetch or send waits `RELAY_FAIL_BACKOFF_S` (5 min)
+    before it is tried again from that process (Fable: without it, four DraftKings reads a minute from the owner's
+    home address for up to two days). The banner and watcher live in Python; the .bat stays frozen.
   - **The drop folders are read one folder deep** (`dk_standings.export_names`, every reader: intake, postgame,
     learning record, NBA intake): Windows' Extract All puts DraftKings' CSV in a folder named after the zip, and the
-    owner's pc-standings held five such folders nothing had opened. Nothing deeper.
+    owner's pc-standings held five such folders nothing had opened. Nothing deeper. Each contest's index entry keeps
+    every file it was read from (`seen_files`: a zip and its extracted CSV are different bytes of one contest and
+    would otherwise re-read each other every pass), and an identical copy under another name is remembered
+    (`dk_field_dupes`) and never hashed again.
   - **GPU tournament scoring needs SPEED as well as exactness** (`GPU_SCORE_MIN_SPEEDUP` 1.1, guard GS6): the PC's 12-02
     real-slate bench matched all 320,000 figures but ran 1,331 s against the CPU pool's 714 s (0.54x), and the switch
     asked only "exact?" -- the 12-05 Millionaire would have scored at half speed. A bench with no speed figure counts

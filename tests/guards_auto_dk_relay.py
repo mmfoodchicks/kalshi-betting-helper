@@ -329,6 +329,16 @@ def run(ck):
             # request ... (it did not say the contest is closed)" and the PC re-fetched the url every 5 minutes
             # for 48 hours. HTTP 403/429 want; DraftKings' own 4xx stands; no answer is said so and wants nothing.
             rl11_check(ck, R, A, client, racing, notes)
+
+            # 11) 451 is a refusal of this ADDRESS as well (a geo-block the PC, in the owner's state, reads past);
+            # a 401 is not (the PC holds no DraftKings login either) -- Fable's review, 2026-12-04
+            import urllib.error as _ue
+            import dk as _dk12
+            kinds12 = {c: _dk12.read_failure_kind(_ue.HTTPError("u", c, "x", {}, None)) for c in (401, 403, 404, 429, 451)}
+            ck("RL12 DraftKings' 451 counts as a refusal (the PC relays it) beside 403 and 429; a 401 or 404 is "
+               "DraftKings' own answer and stands",
+               kinds12 == {401: "answered", 403: "refused", 404: "answered", 429: "refused", 451: "refused"},
+               str(kinds12))
     finally:
         for k, v in old_cache.items():
             if v is None:

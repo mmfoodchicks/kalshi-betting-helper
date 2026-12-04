@@ -1628,49 +1628,63 @@ def _task_showdown_tourney(url, tok):
 
 
 # One standings pass at a time on this PC: the cycle's and the watcher's (watch_main) both read the deep
-# store's index, add to it and write it back, so two at once could drop a contest. A lock older than this is a
-# pass that died (a 170 MB export reads in about a minute) and is taken over.
-_STAND_LOCK_STALE_S = 10_800                 # three hours, in seconds
+# store's index, add to it and write it back, so two at once could drop a contest. The lock is the OPERATING
+# SYSTEM's, held on an open handle (msvcrt on Windows, flock elsewhere): a pass killed mid-run -- an update's
+# terminate() or a closed vigil-pc.bat window, neither of which runs a `finally` -- releases it with its process.
+# (Fable's review of the first version, a lock FILE that lapsed after three hours: every watcher start reads the
+# folder within 30 s, and an update landing inside that read would have stopped all intake for three hours.)
+def _standings_lock_path():
+    return os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR") or os.path.join(_HERE, "pc-simcache"), "standings.lock")
 
 
 def _standings_lock():
-    """Take the standings lock; its path, or None while another pass holds it."""
-    path = os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR") or os.path.join(_HERE, "pc-simcache"), "standings.lock")
-    for _attempt in range(2):
-        try:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, str(os.getpid()).encode())
-            os.close(fd)
-            return path
-        except FileExistsError:
-            try:
-                if time.time() - os.path.getmtime(path) < _STAND_LOCK_STALE_S:
-                    return None
-                os.remove(path)                  # a dead pass's: take it over
-            except OSError:
-                return None
-        except OSError as e:
-            print(f"[vigil-pc] standings lock not taken ({e}) - skipping this pass")
-            return None
-    return None
+    """Take the standings lock: the open handle that holds it, or None while another pass holds it."""
+    path = _standings_lock_path()
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        fh = open(path, "a+b")
+    except OSError as e:
+        print(f"[vigil-pc] standings lock not taken ({e}) - skipping this pass")
+        return None
+    try:
+        if os.name == "nt":
+            import msvcrt
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)     # one byte; Windows may lock past the end
+        else:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return fh
+    except OSError:
+        fh.close()                               # held by another pass (or another process of ours)
+        return None
+
+
+def _standings_unlock(fh):
+    """Release the lock (closing the handle releases it too; the unlock first is Windows' good manners)."""
+    try:
+        if os.name == "nt":
+            import msvcrt
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    except OSError as e:
+        print(f"[vigil-pc] standings lock: unlock said {e}; closing the handle releases it")
+    finally:
+        fh.close()
 
 
 def _task_standings():
     """The owner's DraftKings standings exports (pc-standings/, gitignored), under the standings lock: each
-    new one summarized once (_standings_pass). Returns the contest ids summarized ([] when another pass holds
-    the folder: it reads the same files)."""
+    new one summarized once (_standings_pass). Returns the contest ids summarized, or None when another pass
+    holds the folder (the watcher then looks again rather than marking the folder read)."""
     lock = _standings_lock()
     if lock is None:
         print("[vigil-pc] standings: another pass is reading pc-standings now - skipped")
-        return []
+        return None
     try:
         return _standings_pass()
     finally:
-        try:
-            os.remove(lock)
-        except OSError as e:
-            print(f"[vigil-pc] standings lock not released ({e}); it lapses in {_STAND_LOCK_STALE_S // 3600} h")
+        _standings_unlock(lock)
 
 
 def _standings_pass():
@@ -2590,11 +2604,14 @@ def watch_step(state, snapshot=None, standings=None, relay=None, sync=None):
         ran["relay"] = relay()
     cur = (snapshot or _standings_snapshot)()
     if cur != state.get("done") and cur == state.get("prev"):
-        state["done"] = cur
         wrote = (standings or _task_standings)()
         ran["standings"] = wrote
-        if wrote and sync is not None:
-            sync()
+        # None: another pass held the folder and may have listed it before this file arrived -- look again on
+        # the next look instead of marking it read (it would otherwise wait for the cycle, hours behind a build)
+        if wrote is not None:
+            state["done"] = cur
+            if wrote and sync is not None:
+                sync()
     state["prev"] = cur
     return ran
 
@@ -2634,7 +2651,15 @@ def watch_main():
         time.sleep(WATCH_POLL_S)
 
 
-def _task_dk_relay(url, tok, fetch=None, post=None, quiet=False):
+# A wanted url the PC could not fetch or send (DraftKings refused the PC too, a contest closed since, a body over
+# dk_relay.MAX_BODY) waits this long before it is tried again from this process. The watcher asks every 15 s, and
+# without it a url failing here was fetched from the owner's home address four times a minute for up to two days
+# (dk_relay.WANT_TTL_S) -- Fable's review, 2026-12-04. The boards pass's own five minutes stays the floor.
+RELAY_FAIL_BACKOFF_S = 300
+_RELAY_FAILED = {}                  # {url: when it last failed}, this process only
+
+
+def _task_dk_relay(url, tok, fetch=None, post=None, quiet=False, now=None):
     """DraftKings refuses the server's address on api.draftkings.com (2026-11-28, dk_relay): fetch, from
     this PC, each read the server was refused in the last two days (dk_relay.WANT_TTL_S) and post it gzipped through the token
     door. Only urls dk_relay allows are fetched, whatever the server's list says; a copy the server already
@@ -2656,6 +2681,7 @@ def _task_dk_relay(url, tok, fetch=None, post=None, quiet=False):
         return 0
     refresh = float(got.get("refresh_s") or dk_relay.REFRESH_S)
     sent, sent_urls = 0, []
+    t = time.time() if now is None else now
     for w in (got.get("wanted") or [])[:dk_relay.MAX_WANTED]:
         u = (w or {}).get("url")
         if not dk_relay.allowed(u):
@@ -2663,16 +2689,23 @@ def _task_dk_relay(url, tok, fetch=None, post=None, quiet=False):
         a = w.get("relay_age")
         if a is not None and a < refresh:
             continue
+        if t - _RELAY_FAILED.get(u, float("-inf")) < RELAY_FAIL_BACKOFF_S:
+            continue                                    # it failed here a moment ago: not four times a minute
         try:
             body = gzip.compress(json.dumps(fetch(u), separators=(",", ":")).encode("utf-8"))
             if len(body) > dk_relay.MAX_BODY:
-                print(f"[vigil-pc] DraftKings relay: {u[-50:]} is {len(body)} bytes gzipped; not sent")
+                _RELAY_FAILED[u] = t
+                print(f"[vigil-pc] DraftKings relay: {u[-50:]} is {len(body)} bytes gzipped; not sent "
+                      f"(tried again in {RELAY_FAIL_BACKOFF_S // 60} min)")
                 continue
             post(u, body)
+            _RELAY_FAILED.pop(u, None)
             sent += 1
             sent_urls.append(u)
         except Exception as e:
-            print(f"[vigil-pc] DraftKings relay: {u[-50:]} failed ({type(e).__name__}: {e})")
+            _RELAY_FAILED[u] = t
+            print(f"[vigil-pc] DraftKings relay: {u[-50:]} failed ({type(e).__name__}: {e}); "
+                  f"tried again in {RELAY_FAIL_BACKOFF_S // 60} min")
     if sent:
         pcstamp.banner("relay", [f"{sent} DraftKings page(s) the server was refused, fetched here and sent to it: "
                                  + ", ".join(_relay_what(u) for u in sent_urls)])

@@ -100,7 +100,7 @@ _UNAVAILABLE = {"IL", "IR", "OUT", "O", "PUP", "NFI", "NA", "SUSP", "SUS"}
 # to be a "refusal": dk_relay.want ran on ANY exception, so a 404 for a closed contest or a timeout was reported
 # by /api/dfs/contest as "DraftKings refused this server's request ... (it did not say the contest is closed)" --
 # when it had said exactly that -- and the PC re-fetched the url every 5 minutes for 48 hours.
-#   "refused"    HTTP 403 or 429: DraftKings will not serve THIS address (2026-11-28 on, 403 on every draftables
+#   "refused"    HTTP 403, 429 or 451: DraftKings will not serve THIS address (2026-11-28 on, 403 on every draftables
 #                read) or is rate-limiting it. The only failure the PC can fix by reading from its own address, so
 #                the only one that records a want.
 #   "answered"   any other 4xx: DraftKings' own answer (no such contest, a closed one, a bad id). It stands: no
@@ -115,7 +115,9 @@ _last_failure = {}            # {url: (ts, kind, why)}, this process only, besid
 
 def read_failure_kind(e):
     if isinstance(e, urllib.error.HTTPError):
-        if e.code in (403, 429):
+        # 451 (unavailable for legal reasons) is a refusal of THIS address too -- a geo-block the PC, in the
+        # owner's own state, can read past; a 401 is not (the PC holds no DraftKings login either)
+        if e.code in (403, 429, 451):
             return "refused"
         if 400 <= e.code < 500:
             return "answered"

@@ -41,6 +41,10 @@ DROP_DIR = os.environ.get("VIGIL_STANDINGS_DIR") or os.path.join(
 KEY = "dk_field_{cid}"
 INDEX = "dk_field_index"
 BAD = "dk_field_bad"        # files that could not be read: reported once, not every cycle
+# Files whose bytes are a contest already summarized under another name -- DraftKings' "(1)" re-download, or a CSV
+# beside the zip it came from -- by name, size and mtime, so each is hashed once rather than every pass (a classic
+# export is ~170 MB; the watcher looks every time the folder changes; Fable's review, 2026-12-04).
+DUPES = "dk_field_dupes"
 CAP = 50000
 CLASSIC_NEED = collections.Counter({"QB": 1, "RB": 2, "WR": 3, "TE": 1, "FLEX": 1, "DST": 1})
 SHOWDOWN_NEED = collections.Counter({"CPT": 1, "FLEX": 5})
@@ -306,6 +310,17 @@ def export_names(drop_dir):
     return sorted(out)
 
 
+def _seen_files(prev, fn, st, keep=10):
+    """The files a contest has been read from, this one last: the previous entry's list (or, for an entry made
+    before the list existed, its own file), less this name, plus [fn, size, mtime]; the newest `keep`."""
+    prev = prev or {}
+    files = [list(f) for f in (prev.get("seen_files") or []) if len(f) == 3]
+    if not files and prev.get("file"):
+        files = [[prev.get("file"), prev.get("size"), prev.get("mtime")]]
+    files = [f for f in files if f[0] != fn]
+    return (files + [[fn, st.st_size, int(st.st_mtime)]])[-keep:]
+
+
 def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
     """The PC's pass: every export in the drop folder not summarized yet (by
     sha256) is read, summarized and saved as dk_field_<cid>, and the index
@@ -328,6 +343,11 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
     # a file already read is skipped by name, size and mtime before it is
     # hashed (a 170 MB export costs a second to hash, every cycle)
     seen = {(v.get("file"), v.get("size"), v.get("mtime")) for v in index.values()}
+    # every file a contest was ever read from, not just the last: a zip and the CSV extracted from it are different
+    # bytes of ONE contest, and keyed on the last file alone the two re-read each other every pass, for ever
+    seen |= {tuple(f) for v in index.values() for f in (v.get("seen_files") or []) if len(f) == 3}
+    dupes, _ts = deep_cache.load(DUPES)
+    dupes = dict(dupes or {})
     bad, _ts = deep_cache.load(BAD)
     bad = dict(bad or {})
     wrote = []
@@ -338,10 +358,13 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
             continue
         try:
             st = os.stat(path)
-            if (fn, st.st_size, int(st.st_mtime)) in seen or bad.get(fn) == [st.st_size, int(st.st_mtime)]:
+            if ((fn, st.st_size, int(st.st_mtime)) in seen or bad.get(fn) == [st.st_size, int(st.st_mtime)]
+                    or dupes.get(fn) == [st.st_size, int(st.st_mtime)]):
                 continue
             text, sha = read_text(path)
             if sha in done:
+                dupes[fn] = [st.st_size, int(st.st_mtime)]
+                deep_cache.save(DUPES, dupes)
                 continue
             parsed = parse(text)
             detail = detail_fn(cid) or {}
@@ -353,9 +376,11 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
                                "draft_group_id": (detail or {}).get("draft_group_id"),
                                "entries": summ["entries"], "starts": (detail or {}).get("starts"),
                                "first": summ["points"]["first"], "cash_line": summ["points"].get("cash_line"),
-                               "file": fn, "size": st.st_size, "mtime": int(st.st_mtime)}
+                               "file": fn, "size": st.st_size, "mtime": int(st.st_mtime),
+                               "seen_files": _seen_files(index.get(str(cid)), fn, st)}
             deep_cache.save(INDEX, index)
             wrote.append(cid)
+            done.add(sha)                   # an identical copy later in this pass is a duplicate
             log(f"[vigil-pc] standings: {fn} -> {summ['entries']:,} entries ({summ['kind']})")
         except Exception as e:
             errlog.note("STAND-intake", e, path=fn)

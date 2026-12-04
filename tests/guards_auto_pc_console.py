@@ -139,34 +139,119 @@ def run(ck):
        and [o is None for o in out] == [True, False, True, True, False, True, True, False] and len(syncs) == 2,
        f"{out} passes={len(passes)} syncs={len(syncs)}")
 
-    # ---- PCC9 one standings pass at a time ----------------------------------------------------------------
+    # ---- PCC8b a pass skipped because another holds the folder is NOT marked read -----------------------
+    looks_b = iter([{"a": (1, 1)}, {"a": (1, 1)}, {"a": (1, 1)}, {"a": (1, 1)}])
+    answers = iter([None, [5], [5]])
+    calls_b, out_b = [], []
+    state_b = {}
+    for i in range(4):
+        r = W.watch_step(state_b, snapshot=lambda: next(looks_b),
+                         standings=lambda: (calls_b.append(1), next(answers))[1])
+        out_b.append(r["standings"])
+    ck("PCC8b a look whose pass was skipped because another pass held pc-standings (None) is not marked read: the "
+       "next look runs it (the cycle's pass may have listed the folder before the file arrived; marked read, the file "
+       "waited for the next cycle -- Fable's review)",
+       len(calls_b) == 2 and out_b[1] is None and out_b[2] == [5] and out_b[3] is None, f"{out_b} {len(calls_b)}")
+
+    # ---- PCC9 one standings pass at a time, and a killed pass releases the folder -------------------------
+    import subprocess
     sdir = tempfile.mkdtemp()
     saved_env = os.environ.get("VIGIL_SIM_CACHE_DIR")
     saved_pass = W._standings_pass
     ran = []
+    child_said, after_kill = "", "?"
     try:
         os.environ["VIGIL_SIM_CACHE_DIR"] = sdir
         W._standings_pass = lambda: ran.append(1) or [7]
         held = W._standings_lock()
         busy = W._task_standings()
-        if held and os.path.exists(held):
-            os.remove(held)
+        W._standings_unlock(held)
         free = W._task_standings()
-        lock = os.path.join(sdir, "standings.lock")
-        open(lock, "w").write("1")
-        os.utime(lock, (time.time() - W._STAND_LOCK_STALE_S - 60,) * 2)
-        stale = W._task_standings()
-        left = os.path.exists(lock)
+        open(W._standings_lock_path(), "w").write("left behind")      # a file with no holder: free
+        leftover = W._task_standings()
+        # a pass in ANOTHER process holds it, then is killed (no finally runs: an update's terminate, a closed window)
+        child = subprocess.Popen(
+            [sys.executable, "-c", "import sys, time; sys.path.insert(0, sys.argv[1]); import pc_worker as W; "
+             "fh = W._standings_lock(); print('held' if fh else 'no', flush=True); time.sleep(120)", _ROOT],
+            stdout=subprocess.PIPE, text=True, env=dict(os.environ, VIGIL_SIM_CACHE_DIR=sdir, VIGIL_NO_BG="1"))
+        try:
+            child_said = child.stdout.readline().strip()
+            during = W._task_standings()
+        finally:
+            child.kill()
+            child.wait(timeout=30)
+        after_kill = W._task_standings()
     finally:
         W._standings_pass = saved_pass
         if saved_env is None:
             os.environ.pop("VIGIL_SIM_CACHE_DIR", None)
         else:
             os.environ["VIGIL_SIM_CACHE_DIR"] = saved_env
-    ck("PCC9 the cycle's standings pass and the watcher's never run at once (both rewrite the deep store's index): "
-       "a held lock skips the pass, a free one runs it and is released, a lock older than _STAND_LOCK_STALE_S is a "
-       "dead pass's and is taken over",
-       held and busy == [] and free == [7] and stale == [7] and len(ran) == 2 and not left, f"{busy} {free} {stale}")
+    ck("PCC9 the cycle's standings pass and the watcher's never run at once (both rewrite the deep store's index), "
+       "by the OPERATING SYSTEM's lock on an open handle: a held lock skips the pass (None), a released one runs it, "
+       "a lock file left with no holder is free, and a pass in another process that is KILLED mid-run releases it "
+       "with its process -- the first version's lock file blocked all intake for three hours after one",
+       held is not None and busy is None and free == [7] and leftover == [7] and child_said == "held"
+       and during is None and after_kill == [7] and len(ran) == 3,
+       f"{busy} {free} {leftover} {child_said!r} {after_kill}")
+
+    # ---- PCC12 the relay backs off a url that fails on the PC ----------------------------------------------
+    url_f = "https://api.draftkings.com/contests/v1/contests/198999999?format=json"
+    saved = (W._api, W._cfg_value)
+    fetched = []
+
+    def _boom(u):
+        fetched.append(u)
+        raise OSError("refused here too")
+    try:
+        W._cfg_value = lambda key: None
+        W._api = lambda u, t, path, **kw: {"wanted": [{"url": url_f, "relay_age": None}], "refresh_s": 240}
+        W._RELAY_FAILED.pop(url_f, None)
+        t0 = 1_000_000.0
+        for k in range(20):                                      # the watcher's 15-s looks for five minutes
+            W._task_dk_relay("u", "t", fetch=_boom, post=lambda u, b: None, quiet=True, now=t0 + 15 * k)
+        n_inside = len(fetched)
+        W._task_dk_relay("u", "t", fetch=_boom, post=lambda u, b: None, quiet=True, now=t0 + W.RELAY_FAIL_BACKOFF_S)
+        n_after = len(fetched)
+        W._task_dk_relay("u", "t", fetch=lambda u: {"ok": 1}, post=lambda u, b: None, quiet=True,
+                         now=t0 + 2 * W.RELAY_FAIL_BACKOFF_S)
+        cleared = url_f not in W._RELAY_FAILED
+    finally:
+        W._api, W._cfg_value = saved
+        W._RELAY_FAILED.pop(url_f, None)
+    ck("PCC12 a wanted url the PC cannot fetch (or send) is tried again only after RELAY_FAIL_BACKOFF_S, not on every "
+       "15-s look -- without it a url failing here was read from the owner's home address four times a minute for "
+       "up to two days (Fable's review); a success clears it",
+       W.RELAY_FAIL_BACKOFF_S >= 300 and n_inside == 1 and n_after == 2 and cleared, f"{n_inside} {n_after} {cleared}")
+
+    # ---- PCC13 the intake reads each file of a contest once (duplicates, a zip beside its CSV) ---------------
+    import deep_cache as DC
+    d13 = tempfile.mkdtemp()
+    for rel, body in (("contest-standings-500.zip", b"zip bytes"), ("contest-standings-500 (1).zip", b"zip bytes"),
+                      (os.path.join("contest-standings-500", "contest-standings-500.csv"), b"csv bytes")):
+        p13 = os.path.join(d13, rel)
+        os.makedirs(os.path.dirname(p13), exist_ok=True)
+        open(p13, "wb").write(body)
+    mem, reads = {}, []
+    saved13 = (DC.load, DC.save, DS.read_text, DS.parse, DS.summarize)
+    try:
+        DC.load = lambda key: (mem.get(key), 1.0)
+        DC.save = lambda key, val: mem.__setitem__(key, val)
+        DS.read_text = lambda path: (reads.append(os.path.basename(path)),
+                                     (open(path, "rb").read().decode(), __import__("hashlib").sha256(
+                                         open(path, "rb").read()).hexdigest()))[1]
+        DS.parse = lambda text: {"entries": []}
+        DS.summarize = lambda parsed, **kw: {"kind": "showdown", "entries": 1, "points": {"first": 1.0}}
+        passes13 = [DS.intake(drop_dir=d13, detail_fn=lambda cid: {"name": "c"}, players_fn=lambda dg: [], log=lambda m: None)
+                    for _ in range(3)]
+    finally:
+        DC.load, DC.save, DS.read_text, DS.parse, DS.summarize = saved13
+    ck("PCC13 every file a contest is read from is remembered: a zip and the CSV extracted from it (different bytes, "
+       "one contest) are each read ONCE -- keyed on the last file alone they re-read each other every pass, for ever "
+       "-- and an identical copy under another name ('(1)') is hashed once and then skipped by name, size and mtime",
+       passes13[0] == [500, 500] and passes13[1] == [] and passes13[2] == [] and len(reads) == 3
+       and sorted(reads) == sorted(["contest-standings-500.zip", "contest-standings-500 (1).zip",
+                                    "contest-standings-500.csv"]), f"{passes13} {reads}")
 
     # ---- PCC10 the lane is wired and can be switched off --------------------------------------------------
     saved_cfg = W._cfg_value

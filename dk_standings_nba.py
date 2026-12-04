@@ -356,6 +356,9 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
     index = dict(index or {})
     done = {v.get("sha256") for v in index.values()}
     seen = {(v.get("file"), v.get("size"), v.get("mtime")) for v in index.values()}
+    # every file a contest was read from (football's rule, dk_standings._seen_files): a zip and its extracted CSV
+    # would otherwise re-read each other every pass now the folders are read one level down
+    seen |= {tuple(f) for v in index.values() for f in (v.get("seen_files") or []) if len(f) == 3}
     bad, _ts = deep_cache.load(BAD)
     bad = dict(bad or {})
     wrote = []
@@ -374,9 +377,12 @@ def intake(drop_dir=None, detail_fn=None, players_fn=None, log=print):
             summ, detail = build_summary(text, sha, cid, detail_fn, players_fn)
             del text
             deep_cache.save(KEY.format(cid=cid), summ)
+            prev = index.get(str(cid))
             index[str(cid)] = index_row(summ, detail, fn, st)
+            index[str(cid)]["seen_files"] = S._seen_files(prev, fn, st)
             deep_cache.save(INDEX, index)
             wrote.append(cid)
+            done.add(sha)                   # an identical copy later in this pass is a duplicate
             log(f"[vigil-pc] NBA standings: {fn} -> {summ['entries']:,} entries ({summ['kind']})")
         except Exception as e:
             errlog.note("STANDNBA-intake", e, path=fn)
