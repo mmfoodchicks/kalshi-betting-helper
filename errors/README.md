@@ -2,15 +2,15 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 333 | 12-05 16:44 | Pass Yds: the model sits +4.3 points off Kalshi's mid over 149 rungs in 13 games |
+| `NFL-DRIFT` | 333 | 12-05 20:18 | Pass Yds: the model sits +4.5 points off Kalshi's mid over 161 rungs in 13 games |
 | `CRYPTO-429` | 100 | 12-05 16:45 | Kalshi answered 429 to 1 of 18 crypto reads since the last note; page reads paused 15 s |
-| `CRYPTO-log` | 88 | 12-05 05:55 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-log` | 86 | 12-05 05:55 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-grade` | 27 | 12-05 05:35 | Paced: cooling down after a 429 |
 | `DK-refused` | 20 | 12-04 22:16 | HTTPError: HTTP Error 403: Forbidden |
 | `UFCDIST-tick` | 19 | 12-04 18:44 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-src` | 15 | 12-05 18:58 | TimeoutError: The read operation timed out |
 | `UFCP-market-map` | 15 | 12-05 04:57 | HTTPError: HTTP Error 429: Too Many Requests |
-| `FIELDCAP-dk` | 14 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |
-| `CRYPTO-src` | 13 | 12-05 11:43 | TimeoutError: The read operation timed out |
+| `FIELDCAP-dk` | 6 | 12-02 05:18 | HTTPError: HTTP Error 403: Forbidden |
 | `CRYPTO-pred-grade` | 4 | 12-04 10:36 | TimeoutError: The read operation timed out |
 | `CRYPTO-pred` | 3 | 12-04 10:36 | TimeoutError: The read operation timed out |
 | `KAL-candles` | 3 | 11-30 00:47 | HTTPError: HTTP Error 429: Too Many Requests |
@@ -25,4 +25,3 @@
 | `KNFL-markets-fetch` | 1 | 11-29 02:23 | HTTPError: HTTP Error 429: Too Many Requests |
 | `LEARN-unseen` | 1 | 12-03 04:09 | a tournament board older than 48 h was never staged or frozen (the recorder did not run while it was current) |
 | `NBADFS-pool` | 1 | 12-04 22:16 | HTTPError: HTTP Error 403: Forbidden |
-| `TOURN-attempt` | 1 | 11-28 16:51 | dg 157066 (Build from the tab): the build failed (ArgumentError: argument 1: TypeError: expected LP__MS instance instead |
