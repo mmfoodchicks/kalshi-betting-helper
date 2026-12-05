@@ -390,8 +390,8 @@
  "market": {
   "close": {
    "avg_capture_c": 0.28,
-   "flat_pct": 3.6,
-   "n": 896,
+   "flat_pct": 3.5,
+   "n": 904,
    "ready": true,
    "toward_pct": 47.9
   },
