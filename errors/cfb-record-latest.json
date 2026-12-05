@@ -192,8 +192,8 @@
     "wins": 283
    },
    "regular": {
-    "accuracy_pct": 73.1,
-    "brier": 0.1906,
+    "accuracy_pct": 73.2,
+    "brier": 0.1905,
     "brier_baseline": 0.25,
     "calibration": [
      {
@@ -203,8 +203,8 @@
       "range": "50-60%"
      },
      {
-      "actual": 70.1,
-      "n": 177,
+      "actual": 70.2,
+      "n": 178,
       "predicted": 64.8,
       "range": "60-70%"
      },
@@ -222,16 +222,16 @@
      }
     ],
     "clv_avg": -0.3,
-    "clv_n": 689,
+    "clv_n": 690,
     "clv_note": "pre-game closes only",
-    "clv_positive_pct": 33.1,
+    "clv_positive_pct": 33.0,
     "edge_bets": 16,
     "edge_threshold": 3.0,
     "fees_included": true,
-    "graded": 689,
+    "graded": 690,
     "losses": 185,
-    "pending": 6,
-    "roi_bets": 689,
+    "pending": 5,
+    "roi_bets": 690,
     "roi_edge_pct": -12.8,
     "roi_pct": -1.6,
     "totals_accuracy": {
@@ -241,7 +241,7 @@
      "n": 427,
      "predicted_avg": 56.64
     },
-    "wins": 504
+    "wins": 505
    },
    "totals": {
     "accuracy_pct": null,
@@ -389,9 +389,9 @@
  },
  "market": {
   "close": {
-   "avg_capture_c": 0.26,
+   "avg_capture_c": 0.27,
    "flat_pct": 3.5,
-   "n": 918,
+   "n": 922,
    "ready": true,
    "toward_pct": 47.8
   },
@@ -418,8 +418,8 @@
     "range": "50-60%"
    },
    {
-    "actual": 67.9,
-    "n": 240,
+    "actual": 68.0,
+    "n": 241,
     "predicted": 64.8,
     "range": "60-70%"
    },
@@ -437,16 +437,16 @@
    }
   ],
   "clv_avg": -0.43,
-  "clv_n": 1010,
+  "clv_n": 1011,
   "clv_note": "pre-game closes only",
-  "clv_positive_pct": 34.6,
+  "clv_positive_pct": 34.5,
   "edge_bets": 16,
   "edge_threshold": 3.0,
   "fees_included": true,
-  "graded": 1010,
+  "graded": 1011,
   "losses": 255,
-  "pending": 334,
-  "roi_bets": 1010,
+  "pending": 333,
+  "roi_bets": 1011,
   "roi_edge_pct": -12.8,
   "roi_pct": -1.4,
   "totals_accuracy": {
@@ -456,7 +456,7 @@
    "n": 502,
    "predicted_avg": 56.24
   },
-  "wins": 755
+  "wins": 756
  },
  "totals": {
   "accuracy_pct": null,

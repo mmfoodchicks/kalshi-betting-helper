@@ -1,6 +1,72 @@
 {
  "errors": [
   {
+   "code": "UFCP-market-map",
+   "id": 3488,
+   "last_ts": 1796507766.4146836,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_prices.py\", line 47, in _market_map\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796507766.4146836
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3485,
+   "last_ts": 1796506894.0675435,
+   "msg": "Pass Yds: the model sits +4.9 points off Kalshi's mid over 164 rungs in 13 games",
+   "n": 2,
+   "path": "Pass Yds",
+   "pid": 7,
+   "tb": "",
+   "ts": 1796506336.8740048
+  },
+  {
+   "code": "KNFL-index-build",
+   "id": 3487,
+   "last_ts": 1796506890.565284,
+   "msg": "RuntimeError: KXNFLRECYDS: page 1 failed after 0 markets -- a partial series is not an index",
+   "n": 1,
+   "path": null,
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi_nfl.py\", line 514, in index\n    built = _build()\n            ^^^^^^^^\n  File \"/app/kalshi_nfl.py\", line 330, in _build\n    _add_props(ent, _fetch(series), stat)\n                    ^^^^^^^^^^^^^^\n  File \"/app/kalshi_nfl.py\", line 143, in _fetch\n    raise RuntimeError(f\"{series}: page {page + 1} failed after {len(out)} markets \"\nRuntimeError: KXNFLRECYDS: page 1 failed after 0 markets -- a partial series is not an index\n",
+   "ts": 1796506890.565284
+  },
+  {
+   "code": "KNFL-markets-fetch",
+   "id": 3486,
+   "last_ts": 1796506890.5538917,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 7,
+   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi_nfl.py\", line 131, in _fetch\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796506890.5538917
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3484,
+   "last_ts": 1796504520.0473306,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 162 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 638,
+   "tb": "",
+   "ts": 1796504520.0473306
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3483,
+   "last_ts": 1796502699.392237,
+   "msg": "Pass Yds: the model sits +4.7 points off Kalshi's mid over 161 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 638,
+   "tb": "",
+   "ts": 1796502699.392237
+  },
+  {
    "code": "NFL-DRIFT",
    "id": 3482,
    "last_ts": 1796501937.6233075,
@@ -5323,126 +5389,16 @@
    "pid": 8,
    "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1260, in log_tick\n    q = m15_market(coin, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 483, in m15_market\n    return _cached((\"m15\", coin), 5, fetch, fresh=fresh)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 480, in fetch\n    ms = (_kalshi(f\"/markets?series_ticker={series}&status=open&limit=5\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
    "ts": 1795904403.933632
-  },
-  {
-   "code": "FIELDCAP-dk",
-   "id": 2997,
-   "last_ts": 1795902571.2526853,
-   "msg": "HTTPError: HTTP Error 403: Forbidden",
-   "n": 3,
-   "path": null,
-   "pid": 8,
-   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 97, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
-   "ts": 1795901789.8477569
-  },
-  {
-   "code": "DK-refused",
-   "id": 2998,
-   "last_ts": 1795902571.2426271,
-   "msg": "HTTPError: HTTP Error 403: Forbidden",
-   "n": 1,
-   "path": "com/draftgroups/v1/draftgroups/157066/draftables?format=json",
-   "pid": 8,
-   "tb": "Traceback (most recent call last):\n  File \"/app/dk.py\", line 97, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
-   "ts": 1795902571.2426271
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2996,
-   "last_ts": 1795902568.402843,
-   "msg": "Total: the model sits +4.2 points off Kalshi's mid over 129 rungs in 11 games",
-   "n": 4,
-   "path": "Total",
-   "pid": 8,
-   "tb": "",
-   "ts": 1795901787.7329216
-  },
-  {
-   "code": "NFLDFS-board-build",
-   "id": 2995,
-   "last_ts": 1795900906.4629173,
-   "msg": "IndexError: tuple index out of range",
-   "n": 3,
-   "path": "s2026 w12 pre=0",
-   "pid": 97,
-   "tb": "Traceback (most recent call last):\n  File \"/app/nfl_dfs_sim.py\", line 1500, in _bg\n    val = _build_board(season, week, preseason=preseason, with_dists=pc)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/nfl_dfs_sim.py\", line 1541, in _build_board\n    else weekly_games(str(season), week))\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/nfl_dfs_sim.py\", line 181, in weekly_games\n    return _cached((\"nfl_sleeper\", season, week), 3600, build)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/nfl_dfs_sim.py\", line 53, in _cached\n    for k in [k for k, v in _cache.items() if now - v[0] >= v[2]]:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/nfl_dfs_sim.py\", line 53, in <listcomp>\n    for k in [k for k, v in _cache.items() if now - v[0] >= v[2]]:\n                                                            ~^^^\nIndexError: tuple index out of range\n",
-   "ts": 1795900781.808415
-  },
-  {
-   "code": "FIELDCAP-dk",
-   "id": 2994,
-   "last_ts": 1795899968.2495425,
-   "msg": "HTTPError: HTTP Error 403: Forbidden",
-   "n": 1,
-   "path": null,
-   "pid": 79,
-   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
-   "ts": 1795899968.2495425
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2993,
-   "last_ts": 1795899965.6160758,
-   "msg": "Total: the model sits +4.1 points off Kalshi's mid over 128 rungs in 11 games",
-   "n": 2,
-   "path": "Total",
-   "pid": 79,
-   "tb": "",
-   "ts": 1795899965.6160758
-  },
-  {
-   "code": "CRYPTO-log",
-   "id": 2992,
-   "last_ts": 1795899548.1186,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 1,
-   "path": "XRP",
-   "pid": 79,
-   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1260, in log_tick\n    q = m15_market(coin, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 483, in m15_market\n    return _cached((\"m15\", coin), 5, fetch, fresh=fresh)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 480, in fetch\n    ms = (_kalshi(f\"/markets?series_ticker={series}&status=open&limit=5\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795899548.1186
-  },
-  {
-   "code": "FIELDCAP-dk",
-   "id": 2991,
-   "last_ts": 1795898124.3707407,
-   "msg": "HTTPError: HTTP Error 403: Forbidden",
-   "n": 1,
-   "path": null,
-   "pid": 79,
-   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
-   "ts": 1795898124.3707407
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2990,
-   "last_ts": 1795898122.307199,
-   "msg": "Total: the model sits +4.4 points off Kalshi's mid over 128 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 79,
-   "tb": "",
-   "ts": 1795898122.307199
-  },
-  {
-   "code": "CRYPTO-log",
-   "id": 2989,
-   "last_ts": 1795897688.831263,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 2,
-   "path": "DOGE",
-   "pid": 79,
-   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1260, in log_tick\n    q = m15_market(coin, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 483, in m15_market\n    return _cached((\"m15\", coin), 5, fetch, fresh=fresh)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 480, in fetch\n    ms = (_kalshi(f\"/markets?series_ticker={series}&status=open&limit=5\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795897207.8908565
   }
  ],
- "generated_at": 1796502385.5707169,
+ "generated_at": 1796507924.249202,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795898122.307199,
-   "last_msg": "Pass Yds: the model sits +4.5 points off Kalshi's mid over 161 rungs in 13 games",
-   "last_ts": 1796501937.6233075,
-   "n": 333,
+   "first_ts": 1795904416.7059016,
+   "last_msg": "Pass Yds: the model sits +4.9 points off Kalshi's mid over 164 rungs in 13 games",
+   "last_ts": 1796506894.0675435,
+   "n": 330,
    "variants": 251
   },
   {
@@ -5455,11 +5411,11 @@
   },
   {
    "code": "CRYPTO-log",
-   "first_ts": 1795897207.8908565,
+   "first_ts": 1795904403.933632,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
    "last_ts": 1796450119.7355242,
-   "n": 86,
-   "variants": 50
+   "n": 83,
+   "variants": 48
   },
   {
    "code": "CRYPTO-grade",
@@ -5471,11 +5427,11 @@
   },
   {
    "code": "DK-refused",
-   "first_ts": 1795902571.2426271,
+   "first_ts": 1795912370.336964,
    "last_msg": "HTTPError: HTTP Error 403: Forbidden",
    "last_ts": 1796422595.2513664,
-   "n": 20,
-   "variants": 11
+   "n": 19,
+   "variants": 10
   },
   {
    "code": "UFCDIST-tick",
@@ -5486,28 +5442,20 @@
    "variants": 17
   },
   {
+   "code": "UFCP-market-map",
+   "first_ts": 1796362422.6075766,
+   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "last_ts": 1796507766.4146836,
+   "n": 16,
+   "variants": 13
+  },
+  {
    "code": "CRYPTO-src",
    "first_ts": 1796202793.6420166,
    "last_msg": "TimeoutError: The read operation timed out",
    "last_ts": 1796497088.3467734,
    "n": 15,
    "variants": 10
-  },
-  {
-   "code": "UFCP-market-map",
-   "first_ts": 1796362422.6075766,
-   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796446622.9184985,
-   "n": 15,
-   "variants": 12
-  },
-  {
-   "code": "FIELDCAP-dk",
-   "first_ts": 1795898124.3707407,
-   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1796188730.142197,
-   "n": 6,
-   "variants": 4
   },
   {
    "code": "CRYPTO-pred-grade",
@@ -5534,12 +5482,20 @@
    "variants": 3
   },
   {
-   "code": "NFLDFS-board-build",
-   "first_ts": 1795900781.808415,
-   "last_msg": "IndexError: tuple index out of range",
-   "last_ts": 1795900906.4629173,
-   "n": 3,
-   "variants": 1
+   "code": "KNFL-index-build",
+   "first_ts": 1795919006.776251,
+   "last_msg": "RuntimeError: KXNFLRECYDS: page 1 failed after 0 markets -- a partial series is not an index",
+   "last_ts": 1796506890.565284,
+   "n": 2,
+   "variants": 2
+  },
+  {
+   "code": "KNFL-markets-fetch",
+   "first_ts": 1795919006.7689018,
+   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "last_ts": 1796506890.5538917,
+   "n": 2,
+   "variants": 2
   },
   {
    "code": "MXR-grade-fetch",
@@ -5590,18 +5546,10 @@
    "variants": 1
   },
   {
-   "code": "KNFL-index-build",
-   "first_ts": 1795919006.776251,
-   "last_msg": "RuntimeError: KXNFLRSHYDS: page 2 failed after 200 markets -- a partial series is not an index",
-   "last_ts": 1795919006.776251,
-   "n": 1,
-   "variants": 1
-  },
-  {
-   "code": "KNFL-markets-fetch",
-   "first_ts": 1795919006.7689018,
-   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1795919006.7689018,
+   "code": "FIELDCAP-dk",
+   "first_ts": 1796188730.142197,
+   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
+   "last_ts": 1796188730.142197,
    "n": 1,
    "variants": 1
   },
