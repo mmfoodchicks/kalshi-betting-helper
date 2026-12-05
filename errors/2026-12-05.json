@@ -1,6 +1,39 @@
 {
  "errors": [
   {
+   "code": "CRYPTO-429",
+   "id": 3472,
+   "last_ts": 1796489102.2526715,
+   "msg": "Kalshi answered 429 to 1 of 18 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 517,
+   "tb": "",
+   "ts": 1796489102.2526715
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3471,
+   "last_ts": 1796489092.716238,
+   "msg": "Pass Yds: the model sits +4.3 points off Kalshi's mid over 149 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 517,
+   "tb": "",
+   "ts": 1796489092.716238
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3470,
+   "last_ts": 1796487262.7939806,
+   "msg": "Pass Yds: the model sits +4.4 points off Kalshi's mid over 147 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 517,
+   "tb": "",
+   "ts": 1796487262.7939806
+  },
+  {
    "code": "NFL-DRIFT",
    "id": 3469,
    "last_ts": 1796485921.1103516,
@@ -5466,91 +5499,25 @@
    "pid": 345,
    "tb": "",
    "ts": 1795884713.9182842
-  },
-  {
-   "code": "FIELDCAP-dk",
-   "id": 2972,
-   "last_ts": 1795884324.941487,
-   "msg": "HTTPError: HTTP Error 403: Forbidden",
-   "n": 1,
-   "path": null,
-   "pid": 311,
-   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
-   "ts": 1795884324.941487
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2971,
-   "last_ts": 1795884322.621313,
-   "msg": "Total: the model sits +4.1 points off Kalshi's mid over 129 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 311,
-   "tb": "",
-   "ts": 1795884322.621313
-  },
-  {
-   "code": "KAL-candles",
-   "id": 2970,
-   "last_ts": 1795883226.5872896,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 1,
-   "path": null,
-   "pid": 324,
-   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi.py\", line 219, in build\n    d = _get_json(f\"{BASE}/series/{series}/markets/{ticker}/candlesticks\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795883226.5872896
-  },
-  {
-   "code": "FIELDCAP-dk",
-   "id": 2968,
-   "last_ts": 1795882493.7624114,
-   "msg": "HTTPError: HTTP Error 403: Forbidden",
-   "n": 2,
-   "path": null,
-   "pid": 311,
-   "tb": "Traceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 155, in snapshot\n    draftables = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 93, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
-   "ts": 1795882296.0127504
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2969,
-   "last_ts": 1795882491.8775835,
-   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 129 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 311,
-   "tb": "",
-   "ts": 1795882491.8775835
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 2967,
-   "last_ts": 1795882294.087552,
-   "msg": "Total: the model sits +4.3 points off Kalshi's mid over 128 rungs in 11 games",
-   "n": 2,
-   "path": "Total",
-   "pid": 298,
-   "tb": "",
-   "ts": 1795882294.087552
   }
  ],
- "generated_at": 1796487026.2143106,
+ "generated_at": 1796489362.427524,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795882294.087552,
-   "last_msg": "Pass Yds: the model sits +4.4 points off Kalshi's mid over 147 rungs in 13 games",
-   "last_ts": 1796485921.1103516,
-   "n": 335,
-   "variants": 250
+   "first_ts": 1795886158.94043,
+   "last_msg": "Pass Yds: the model sits +4.3 points off Kalshi's mid over 149 rungs in 13 games",
+   "last_ts": 1796489092.716238,
+   "n": 333,
+   "variants": 249
   },
   {
    "code": "CRYPTO-429",
    "first_ts": 1796297708.5497017,
-   "last_msg": "Kalshi answered 429 to 4 of 12 crypto reads since the last note; page reads paused 60 s",
-   "last_ts": 1796453113.3695781,
-   "n": 99,
-   "variants": 99
+   "last_msg": "Kalshi answered 429 to 1 of 18 crypto reads since the last note; page reads paused 15 s",
+   "last_ts": 1796489102.2526715,
+   "n": 100,
+   "variants": 100
   },
   {
    "code": "CRYPTO-log",
@@ -5585,20 +5552,20 @@
    "variants": 17
   },
   {
-   "code": "FIELDCAP-dk",
-   "first_ts": 1795882296.0127504,
-   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1796188730.142197,
-   "n": 17,
-   "variants": 13
-  },
-  {
    "code": "UFCP-market-map",
    "first_ts": 1796362422.6075766,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
    "last_ts": 1796446622.9184985,
    "n": 15,
    "variants": 12
+  },
+  {
+   "code": "FIELDCAP-dk",
+   "first_ts": 1795886161.0550547,
+   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
+   "last_ts": 1796188730.142197,
+   "n": 14,
+   "variants": 11
   },
   {
    "code": "CRYPTO-src",
@@ -5617,20 +5584,20 @@
    "variants": 1
   },
   {
-   "code": "KAL-candles",
-   "first_ts": 1795883226.5872896,
-   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1795999672.9853098,
-   "n": 4,
-   "variants": 4
-  },
-  {
    "code": "CRYPTO-pred",
    "first_ts": 1796380528.6263342,
    "last_msg": "TimeoutError: The read operation timed out",
    "last_ts": 1796380584.4214497,
    "n": 3,
    "variants": 1
+  },
+  {
+   "code": "KAL-candles",
+   "first_ts": 1795976266.14399,
+   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "last_ts": 1795999672.9853098,
+   "n": 3,
+   "variants": 3
   },
   {
    "code": "NFLDFS-board-build",

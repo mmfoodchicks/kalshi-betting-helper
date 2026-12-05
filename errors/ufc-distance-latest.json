@@ -1,5 +1,5 @@
 {
- "n": 661,
+ "n": 667,
  "rows": [
   {
    "ask": 41.0,
@@ -8569,19 +8569,6 @@
    "vol": 1071.35
   },
   {
-   "ask": 40.0,
-   "bid": 39.0,
-   "event_key": "26DEC05ADEKOP",
-   "fight": "Israel Adesanya vs Roman Kopylov",
-   "mid": 39.5,
-   "oi": 8382.9,
-   "sim_dec": 46.3,
-   "start_ts": 1796493600,
-   "ticker": "KXUFCDISTANCE-26DEC05ADEKOP-DIST",
-   "ts": 1796486524,
-   "vol": 8626.11
-  },
-  {
    "ask": 39.0,
    "bid": 37.0,
    "event_key": "26DEC05SANABD",
@@ -8593,6 +8580,97 @@
    "ticker": "KXUFCDISTANCE-26DEC05SANABD-DIST",
    "ts": 1796486524,
    "vol": 1373.43
+  },
+  {
+   "ask": 61.0,
+   "bid": 60.0,
+   "event_key": "26DEC05MGIAMO",
+   "fight": "Yaroslav Amosov vs Ian Machado Garry",
+   "mid": 60.5,
+   "oi": 4207.05,
+   "sim_dec": 68.7,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05MGIAMO-DIST",
+   "ts": 1796487125,
+   "vol": 4692.06
+  },
+  {
+   "ask": 41.0,
+   "bid": 40.0,
+   "event_key": "26DEC05ADEKOP",
+   "fight": "Israel Adesanya vs Roman Kopylov",
+   "mid": 40.5,
+   "oi": 8813.56,
+   "sim_dec": 46.0,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05ADEKOP-DIST",
+   "ts": 1796487867,
+   "vol": 9073.14
+  },
+  {
+   "ask": 34.0,
+   "bid": 33.0,
+   "event_key": "26DEC05TUCCUT",
+   "fight": "Ion Cutelaba vs Magomed Tuchalov",
+   "mid": 33.5,
+   "oi": 1969.14,
+   "sim_dec": 56.2,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05TUCCUT-DIST",
+   "ts": 1796487867,
+   "vol": 1995.14
+  },
+  {
+   "ask": 38.0,
+   "bid": 37.0,
+   "event_key": "26DEC05SANABD",
+   "fight": "Mairon Santos vs Akbar Abdullaev",
+   "mid": 37.5,
+   "oi": 920.99,
+   "sim_dec": 26.5,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05SANABD-DIST",
+   "ts": 1796488469,
+   "vol": 1466.25
+  },
+  {
+   "ask": 21.0,
+   "bid": 20.0,
+   "event_key": "26DEC05CHODUL",
+   "fight": "Levan Chokheli vs Islam Dulatov",
+   "mid": 20.5,
+   "oi": 1728.18,
+   "sim_dec": 21.8,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05CHODUL-DIST",
+   "ts": 1796489069,
+   "vol": 1837.83
+  },
+  {
+   "ask": 60.0,
+   "bid": 59.0,
+   "event_key": "26DEC05MGIAMO",
+   "fight": "Yaroslav Amosov vs Ian Machado Garry",
+   "mid": 59.5,
+   "oi": 11624.48,
+   "sim_dec": 69.6,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05MGIAMO-DIST",
+   "ts": 1796489069,
+   "vol": 12109.49
+  },
+  {
+   "ask": 41.0,
+   "bid": 40.0,
+   "event_key": "26DEC05RILSAN",
+   "fight": "Gabriel Santos vs Luke Riley",
+   "mid": 40.5,
+   "oi": 972.12,
+   "sim_dec": 57.3,
+   "start_ts": 1796493600,
+   "ticker": "KXUFCDISTANCE-26DEC05RILSAN-DIST",
+   "ts": 1796489069,
+   "vol": 1139.19
   }
  ]
 }

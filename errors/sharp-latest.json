@@ -26,7 +26,7 @@
    "abandoned": 0,
    "close": {
     "avg_capture_c": 0.11,
-    "flat_pct": 10.6,
+    "flat_pct": 10.3,
     "n": 445,
     "ready": true,
     "toward_pct": 44.9
@@ -551,12 +551,12 @@
    "close": {
     "avg_capture_c": 0.45,
     "flat_pct": 6.5,
-    "n": 5390,
+    "n": 5396,
     "ready": true,
     "toward_pct": 48.3
    },
    "graded": 8259,
-   "logged": 9663,
+   "logged": 9666,
    "vs_market": {
     "beats_market": false,
     "edge": -0.0401,
@@ -573,12 +573,12 @@
    "close": {
     "avg_capture_c": 0.46,
     "flat_pct": 9.5,
-    "n": 1892,
+    "n": 1894,
     "ready": true,
     "toward_pct": 51.1
    },
    "graded": 2222,
-   "logged": 2526,
+   "logged": 2538,
    "vs_market": {
     "beats_market": false,
     "edge": -0.0092,
