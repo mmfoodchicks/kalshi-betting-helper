@@ -60,6 +60,7 @@ KINDS = {
     "nightly": "Nightly sims",              # the deep season jobs the server would otherwise run
     "capture": "Showdown capture",          # a frozen pre-lock snapshot of a showdown (sd_capture)
     "bench": "GPU benchmark",               # the unattended GPU-vs-CPU check
+    "nba": "NBA recalculation",             # the injury watch saw a change: the night re-simulated (50,000 worlds)
 }
 WIDTH = 72
 

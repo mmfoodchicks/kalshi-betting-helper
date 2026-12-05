@@ -1540,14 +1540,14 @@ def _real_proj_checks(ck, N):
         Jn = N.join_projections(slate, bare)
         names_ok = (set(Jn["players"]) == set(J["players"])
                     and all(Jn["players"][k]["fp"] == J["players"][k]["fp"] for k in J["players"]))
-        # worlds: the store's None rows (OUT, the debut) have none, every projected man the store holds has the
-        # store's first 250 as float32; one projected man's worlds removed (the shape of a man the store lacks,
-        # projected off the canonical record) leaves him without and the rest with theirs
+        # worlds: the store's None rows (OUT, the debut) have none; every projected man the store holds keeps ALL
+        # the store's worlds as its quarter-point int16 array, uncopied (2026-12-05: 50,000 worlds; the float cap
+        # -- 250 here -- binds only float lists); one projected man's worlds removed (the shape of a man the store
+        # lacks, projected off the canonical record) leaves him without and the rest with theirs
         ws = J["worlds"] or {}
         none_rows = [j for j, w in enumerate(W) if w is None]
-        w_ok = (none_rows and J["n_worlds"] == 250 and J["worlds_given"] == pre.get("n_worlds", 300)
-                and all(isinstance(ws[pid_of[str(r["dk_id"])]], array.array)
-                        and ws[pid_of[str(r["dk_id"])]] == array.array("f", W[j][:250])
+        w_ok = (none_rows and J["n_worlds"] == pre.get("n_worlds", 300) == J["worlds_given"]
+                and all(ws[pid_of[str(r["dk_id"])]] is W[j] and W[j].typecode in ("h", "i")
                         for j, r in proj_rows if W[j] is not None)
                 and all(pid_of[str(rows[j]["dk_id"])] not in ws for j in none_rows))
         holed = copy.deepcopy(out)
@@ -1602,14 +1602,15 @@ def _real_proj_checks(ck, N):
         ck("ND PJ1: the core on the REAL nba_dfs_proj.build (its read-only web path; a fixture store from its own "
            "precompute): called with the owner's Mountain-time board date and simulate=False, nothing simulated and no "
            "book loaded; every projected row joins by its upload id AND by name + team alone; the store's worlds are "
-           "kept as float32 copies under the server's cap (250 here, of 300), None rows (OUT, the debut, a man the "
+           "kept whole as its quarter-point int16 arrays (all 300 here; the float cap of 250 does not bind them), "
+           "None rows (OUT, the debut, a man the "
            "store lacks) have none and the rest keep theirs; the canonical status records pass through unchanged and "
            "the gate reads them (Out blocked, Doubtful waits for a confirmation, a fresh read is ok with its read "
            "time); the module's flags pass through and minutes_fill_far is never a role doubt; the validation label "
            "and its caveats reach the slate route and the card; a lineup builds with its simulated spread",
            seen.get("date") == G.DATE == "2024-11-16" and seen.get("simulate") is False and not boom and ids_ok
            and names_ok and w_ok and st_ok and gate_ok and fl_ok and role_ok and val_ok and J["available"]
-           and lu["lineups"] and sim.get("n_worlds") == 250 and sim.get("label") == "simulated" and rs.status_code == 200,
+           and lu["lineups"] and sim.get("n_worlds") == 300 and sim.get("label") == "simulated" and rs.status_code == 200,
            str(detail)[:900])
     finally:
         X.simulate, NM.load_book, NM.dfs_projections, X.build = saved_fns

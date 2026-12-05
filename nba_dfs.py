@@ -126,7 +126,12 @@ MAX_SERVER_LINEUPS = 20        # the server's web worker builds up to this many;
 # x 10,000 worlds as Python lists retained the builder's ~80 MB a slate in a cache of two slates a worker (the
 # review's estimate, ~480 MB over three workers); 2,000 is 2 MB a slate. The worlds feed only the lineup's
 # simulated spread, which is labelled with the count it used.
+# Since 2026-12-05 the projections' own worlds come as INTEGER arrays of quarter points (nba_dfs_proj's store and the
+# injury watch's recalculation, 50,000 worlds, int16: 100 KB a man): those are kept WHOLE and uncopied -- the cap
+# below bounds only float lists, which no production path gives any more -- and an integer-typed array is always
+# read as quarter points (x QUARTER).
 WORLDS_SERVER_MAX = 2000
+QUARTER = 0.25
 _EPS = 1e-9
 
 
@@ -441,7 +446,10 @@ def fetch_pool(draft_group_id):
 
 
 # ---- projections (nba_dfs_proj) --------------------------------------------------------------------------------
-_PROJ_CACHE = collections.OrderedDict()       # signature -> (ts, joined); two entries, ten minutes
+_PROJ_CACHE = collections.OrderedDict()       # signature -> (ts, joined); one entry, ten minutes
+# one file a worker (was two): at 50,000 worlds a nine-game file's quarter-point worlds are ~20 MB, and the owner
+# works one file at a time -- a second file costs a ~0.2 s re-read, not another 20 MB in each of three web workers
+_PROJ_KEEP = 1
 _PROJ_TTL_S = 600
 _FP_KEYS = ("mean", "median", "p10", "p25", "p75", "p90", "p95", "sd")
 
@@ -542,7 +550,7 @@ def load_projections(slate, builder=None, reader=None):
     joined = join_projections(slate, out)
     if joined.get("available"):
         _PROJ_CACHE[key] = (now, joined)
-        while len(_PROJ_CACHE) > 2:
+        while len(_PROJ_CACHE) > _PROJ_KEEP:
             _PROJ_CACHE.popitem(last=False)
     return joined
 
@@ -699,8 +707,14 @@ def join_projections(slate, out):
             lens = {len(w) for w in have.values()}
             if len(lens) == 1:
                 n_given = lens.pop()
-                n_worlds = n_given if keep is None else min(n_given, keep)
-                worlds = {pid: array.array("f", w[:n_worlds]) for pid, w in have.items()}
+                if all(_quarter(w) for w in have.values()):
+                    # the store's / the recalculation's compact quarter points: kept whole, no copy (int16, 100 KB a
+                    # man at 50,000; the file they came from is read per version, so nothing is shared with a builder)
+                    n_worlds = n_given
+                    worlds = dict(have)
+                else:
+                    n_worlds = n_given if keep is None else min(n_given, keep)
+                    worlds = {pid: array.array("f", w[:n_worlds]) for pid, w in have.items()}
             elif len(lens) > 1:
                 errlog.note("NBADFS-worlds", ValueError(f"worlds of {len(lens)} different lengths"))
         elif W is not None and hasattr(W, "shape"):            # a numpy matrix (the PC)
@@ -1351,15 +1365,21 @@ def _r2(v, mult=1.0):
     return None if v is None else round(v * mult, 2)
 
 
+def _quarter(w):
+    """An integer-typed array of worlds is in quarter points (nba_dfs_proj.WORLDS_SCALE)."""
+    return isinstance(w, array.array) and w.typecode in ("h", "i", "l")
+
+
 def _lineup_sims(placed, worlds, n):
-    """The lineup's own simulated distribution off the projection's worlds (the captain at 1.5x)."""
+    """The lineup's own simulated distribution off the projection's worlds (the captain at 1.5x; an integer array is
+    in quarter points)."""
     tot = [0.0] * n
     for slot, r in placed:
         w = worlds.get(r.pid)
         if w is None or len(w) != n:
             return None
-        m = CPT_MULT if slot == "CPT" else 1.0
-        tot = [a + m * float(b) for a, b in zip(tot, w)]
+        m = (CPT_MULT if slot == "CPT" else 1.0) * (QUARTER if _quarter(w) else 1.0)
+        tot = [a + m * b for a, b in zip(tot, w)]
     tot.sort()
 
     def q(x):

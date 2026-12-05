@@ -487,7 +487,11 @@ def run(ck):
         joined = core_join(core, web)
         by_name_only = core_join([dict(p, dk_id=-1 - k, cpt_id=-1000 - k) for k, p in enumerate(core)], web)
         unchanged = all(r["status"] == rc["status"] for r, rc in zip(wr, recs_w) if rc)
-        stored_ok = all(web["worlds"][j] == X.unpack_worlds(store["worlds"][r["player_id"]])
+        # the web path keeps the store's worlds as quarter-point arrays (unpack_worlds_q, meta worlds_scale): the
+        # store's own points once scaled (2026-12-05, 50,000 worlds: Python floats were ~320 MB a nine-game file)
+        stored_ok = all(web["worlds"][j].typecode in ("h", "i")
+                        and [x * web["meta"]["worlds_scale"] for x in web["worlds"][j]]
+                        == X.unpack_worlds(store["worlds"][r["player_id"]])
                         for j, r in enumerate(wr) if web["worlds"] and web["worlds"][j] is not None)
         same_fp = all(r["fp"]["mean"] == store["rows"][r["player_id"]]["fp"]["mean"] for r in wr
                       if r["fp"] and r["meta"].get("path") == "store")
@@ -548,7 +552,8 @@ def run(ck):
 
         def _rows(p):
             return json.dumps([{k: v for k, v in r.items() if k != "meta"} for r in p["players"]], sort_keys=True,
-                              default=str) + json.dumps(p["worlds"])
+                              default=str) + json.dumps(None if p["worlds"] is None else
+                                                        [None if w is None else list(w) for w in p["worlds"]])
         # a 7:30 PM ET tip on G.DATE is 00:30 UTC the next day and 5:30 PM MT on G.DATE
         d0 = _dt.date.fromisoformat(G.DATE)
         tip = _dt.datetime(d0.year, d0.month, d0.day, 0, 30, tzinfo=_dt.timezone.utc).timestamp() + 86400

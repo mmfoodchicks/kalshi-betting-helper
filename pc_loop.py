@@ -20,7 +20,8 @@ Three speeds:
   - and as things come, three lanes kept running beside them: the lineup
     evaluator (--eval), the crypto book recorder (--book) and the watcher
     (--watch: a standings file within ~30 s, a refused DraftKings read within
-    ~15 s). Every piece of work prints a banner saying why it ran
+    ~15 s), and the NBA lane (--nba: the injury watch's recalculations, 50,000
+    worlds over several processes, never on the server). Every piece of work prints a banner saying why it ran
     (pcstamp.banner: Code update, Site refresh, Schedule build, File entry...).
 
 The loop WAITS on the worker, so "within about a minute" held only between
@@ -313,6 +314,38 @@ def _stop_watch():
         p.kill()
 
 
+_NBA_PROC = [None]              # the NBA lane (pc_worker.py --nba)
+
+
+def _nba_lane():
+    """Keep one `pc_worker.py --nba` running: the NBA injury watch's recalculations (50,000 worlds, the night's
+    games over several processes) are played here within ~20 s of the server asking, never on the server
+    (2026-12-05). Restarted if it exits, stopped by an update (_stop_nba); `"nba_recalc": false` in vigil-pc.cfg
+    makes it exit at once."""
+    while True:
+        try:
+            p = subprocess.Popen([sys.executable, os.path.join(_HERE, "pc_worker.py"), "--nba"], cwd=_HERE)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"[vigil-pc] NBA lane could not start ({type(e).__name__}: {e})")
+            time.sleep(60)
+            continue
+        _NBA_PROC[0] = p
+        rc = p.wait()
+        _NBA_PROC[0] = None
+        time.sleep(3600 if rc == 0 else 30)
+
+
+def _stop_nba():
+    p = _NBA_PROC[0]
+    if p is None or p.poll() is not None:
+        return
+    p.terminate()
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+
+
 def _boards_loop():
     """A boards pass every BOARDS_S, start to start, on a daemon thread: the
     main loop's exit-to-restart after an update does not wait on it -- it stops
@@ -336,6 +369,7 @@ def main():
     threading.Thread(target=_eval_loop, daemon=True).start()
     threading.Thread(target=_book_lane, daemon=True).start()
     threading.Thread(target=_watch_lane, daemon=True).start()
+    threading.Thread(target=_nba_lane, daemon=True).start()
     rc = _run_cycle()                              # fresh start = fresh cycle
     last_cycle = time.time()
     while True:
@@ -350,6 +384,7 @@ def main():
                 _stop_eval()
                 _stop_book()
                 _stop_watch()
+                _stop_nba()
                 sys.exit(0)                   # the .bat loop restarts us fresh
         # a cycle that stopped early for an update the pull could not take
         # runs again now, on the current code with yielding off (_run_cycle)

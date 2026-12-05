@@ -16,10 +16,15 @@ starters 30 minutes before the tip; nba.com's terms bar gambling and fantasy use
              the watch last read -- so teammates-out is applied ONCE, inside the model (rung 6 re-derived through
              claim_injury when the absence set is not the board's); nothing here multiplies a figure for an injury.
              One seed a date: a game whose inputs did not move draws the same worlds, so only real changes show.
-             It runs in a niced child (deep_cache.run_child) under the heavy-build gate (deep_cache.HEAVY_BUILD,
-             never blocking: a busy gate waits for the next pass), and only on a night the owner loaded a file. The
-             result is written beside the boards (published) and diffed into the change log (the first one of a
-             night against the same simulation on the board's own read, later ones against the last).
+             Since 2026-12-05 it runs ON THE PC ONLY, at 50,000 worlds (the owner: "I'd rather have everything run on
+             the computer and not render"): the server's pass writes a REQUEST (the payload and its content
+             signature, REQ_FILE), the PC's NBA lane (pc_worker.py --nba) fetches it through the token door, plays
+             it on several processes and uploads the result and a small summary (RES_PREFIX); a later pass applies
+             the summary. A change made while the PC works is a new signature, so the date stays owed and the next
+             request carries it. With the PC off nothing is recalculated and the card says so (the reads, the change
+             log and the gate still run here: a few small ESPN requests, no simulation). Only on a night the owner
+             loaded a file. The result is diffed into the change log (the first one of a night against the same
+             simulation on the board's own read, later ones against the last).
   OVERRIDES  The owner types, per player: "confirmed starting", "confirmed out", "minutes limit N". Each is stamped
              with its time, labelled OWNER-CONFIRMED (never "confirmed" from an automatic source), kept server-side
              in a small JSON, and expires at that game's tip. "out" is OUT in the gate and in the engine's
@@ -54,11 +59,10 @@ MAX_READS_PER_TICK = 12    # a pass reads at most this many games (a full NBA ni
 PACE_S = 1.0               # between two ESPN reads in one pass
 TICK_S = 60
 SCHEDULE_TTL_S = 1800      # the night's schedule (one ESPN scoreboard call a date) is re-read every 30 minutes
-RECALC_MIN_S = 300         # one recalculation a date per five minutes at most (a pass is ~12-25 s of a child)
-RECALC_TIMEOUT_S = 300
+RECALC_MIN_S = 300         # the guards' synchronous path only: one recalculation a date per five minutes
 # A projection change is logged at 0.5 points or 0.5 minutes: one seed a date leaves a game whose inputs did not
-# move bit for bit the same, but the AFFECTED game redraws its opponents too (one random stream a game), and a
-# 2,000-world mean moves ~0.2-0.3 points by that alone (sd ~10 / sqrt(2,000), twice over).
+# move bit for bit the same, but the AFFECTED game redraws its opponents too (one random stream a game): a 2,000-world
+# mean moved ~0.2-0.3 points by that alone (sd ~10 / sqrt(2,000), twice over); at 50,000 worlds ~0.06.
 CHANGE_MIN = 0.5
 CHANGES_KEPT = 400
 POOL_MAX = 700             # players kept a date from the owner's loaded files (a 15-game night's file is ~450)
@@ -363,8 +367,8 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
     """One pass of the watch: read every in-window game that is due (bounded, paced), log what changed, and
     recalculate each date with a registered pool whose listing, owner status words or pool changed. Injectable for
     the guards: `games` (a list or a function of now), `read(game_ids) -> (statuses, reads)` (default
-    nba_matchup.fetch_statuses_read), `recalc(date, payload) -> result` (default the niced child under the
-    heavy-build gate)."""
+    nba_matchup.fetch_statuses_read), `recalc(date, payload) -> result` (the guards' synchronous stand-in; with
+    none -- production -- the PC recalculates: _pc_step asks it and applies its answer)."""
     now = time.time() if now is None else now
     gl = games(now) if callable(games) else (games if games is not None else _schedule(now))
     if read is None:
@@ -428,9 +432,21 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
     for d, rc in (live.get("recalc") or {}).items():
         if rc.get("pending") and any(g.get("date") == d and (g.get("start_ts") or 0) > now for g in gl):
             dates.add(d)
+    if recalc is None:
+        # an answer the PC uploaded is applied whenever it lands, due or not (never left sitting unapplied)
+        for d in pools:
+            if answer_waiting(d, live["recalc"].get(d)):
+                dates.add(d)
     done = []
     for d in sorted(x for x in dates if x and (pools.get(x) or {}).get("players")):
         rc = live["recalc"].get(d) or {}
+        if recalc is None:
+            # production: the PC recalculates (50,000 worlds); the server only asks and applies (_pc_step)
+            payload = _payload(d, live, gl, ovs, now, pools.get(d) or {})
+            live["recalc"][d] = _pc_step(d, rc, payload, {
+                str(g["game_id"]): _ov_sig(ovs, {espn_team(g.get("home")), espn_team(g.get("away"))})
+                for g in gl if g.get("date") == d}, now, live, done)
+            continue
         if now - (rc.get("try_ts") or 0) < RECALC_MIN_S and (rc.get("ts") or rc.get("pending_why") not in (None, "busy")):
             # a TRY (a child that ran) within 5 minutes; "busy" never ran one. The date is OWED, not dropped: a second
             # game's change one pass after the first's recalculation was skipped here and never asked again (the
@@ -441,7 +457,7 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
             continue
         payload = _payload(d, live, gl, ovs, now, pools.get(d) or {})
         try:
-            res = (recalc or _recalc_child)(d, payload)
+            res = recalc(d, payload)
         except Exception as ex:
             errlog.note("NBALIVE-recalc", ex, path=d)
             res = None
@@ -491,19 +507,128 @@ def _payload(date, live, games, ovs, now, pool):
                       if g.get("date") == date]}
 
 
-def _recalc_child(date, payload):
-    """The recalculation in a niced child under the heavy-build gate (never blocking: 'busy' waits a pass)."""
-    import deep_cache
-    if not deep_cache.HEAVY_BUILD.acquire(blocking=False):
-        return "busy"
-    try:
-        return deep_cache.run_child("nba_dfs_live", "recalc", date, payload, timeout=RECALC_TIMEOUT_S)
-    finally:
-        deep_cache.HEAVY_BUILD.release()
-
-
 # ---- the recalculation ------------------------------------------------------------------------------------------
-N_WORLDS = 2000            # the projection store's own count (nba_dfs_proj.N_WORLDS_DEFAULT); the server keeps 2,000
+N_WORLDS = 50_000          # the projection store's own count (nba_dfs_proj.N_WORLDS_DEFAULT, guard NW1): one standard
+REQ_FILE = "nbadfs_recalc_req"      # {date: {"sig", "req_ts", "payload", "pool_sig", "ov_sigs"}}: what the PC owes
+RES_PREFIX = "nbadfs_recalc_res_"   # the PC's small answer a date (boardshare pickle): the tick reads only this
+PC_WAIT_WHY = "waiting for the PC to recalculate (50,000 worlds; the PC's NBA lane, about a minute)"
+PC_OFF_WHY = ("the PC is off: the injury watch still reads ESPN and gates the lineups, but nothing is recalculated "
+              "until the PC is back (the projections never simulate on the server)")
+
+
+def req_sig(payload):
+    """What a recalculation's FIGURES depend on: the pool, each game's listing (not when it was read), the owner's
+    words and the games -- never `now`, the read times or the last result (`prev`), which change every pass and
+    would ask the PC again for the same answer."""
+    import hashlib
+    reads = {gid: sorted((str(k), (v or {}).get("value"), (v or {}).get("level"), (v or {}).get("espn"))
+                         for k, v in ((e or {}).get("listed") or {}).items())
+             for gid, e in (payload.get("reads") or {}).items()}
+    blob = json.dumps([payload.get("date"), payload.get("pool_sig"), reads, payload.get("overrides") or {},
+                       payload.get("games") or []], sort_keys=True, default=str)
+    return hashlib.sha256(blob.encode()).hexdigest()[:20]
+
+
+def pc_result(date):
+    """The PC's newest answer for `date` (its small summary), or None."""
+    import boardshare
+    res, _age = boardshare.get(RES_PREFIX + str(date), None)
+    return res if isinstance(res, dict) else None
+
+
+def pending_requests(now=None):
+    """The requests the PC still owes (the token route /api/pc/nba/recalc): each date's newest request whose answer
+    has not landed -- an answer counts only for the very request it answers (its signature AND its time: a request
+    asked again after a failure, or to undo a superseded answer, is owed again) -- for a night with a game still
+    ahead (an old date is never served to a restarted lane). Each payload's `prev` is the live record's last applied
+    answer at the time of asking (not at the time of the request: two requests in flight would diff the second
+    against the board and log the first's changes twice)."""
+    now = time.time() if now is None else now
+    live = _load(LIVE_FILE)
+    out = []
+    for d, r in sorted(_load(REQ_FILE).items()):
+        if not isinstance(r, dict) or not r.get("sig") or not isinstance(r.get("payload"), dict):
+            continue
+        if not any(isinstance(g, dict) and (g.get("start_ts") or 0) > now for g in r["payload"].get("games") or []):
+            continue
+        res = pc_result(d)
+        if res and res.get("sig") == r["sig"] and (res.get("req_ts") or 0) >= (r.get("req_ts") or 0):
+            continue
+        payload = dict(r["payload"])
+        last = ((live.get("recalc") or {}).get(d) or {}).get("players")
+        if last:
+            payload["prev"] = last
+        out.append({"date": d, "sig": r["sig"], "req_ts": r.get("req_ts"), "payload": payload,
+                    "pool_sig": r.get("pool_sig"), "ov_sigs": r.get("ov_sigs")})
+    return out
+
+
+# A failed answer for the current inputs is asked again after this long: the PC answers "no Matchups NBA board" in the
+# first minute after it starts (its boards pass has not built the board yet), and a book or a write can fail once.
+# Before (Fable's review of this change, 2026-12-05) a failure stood for those inputs until a listing or a word changed
+# -- possibly never that night.
+FAIL_RETRY_S = 300
+
+
+def _ask(d, payload, sig, ov_sigs, now):
+    """Write the request the PC reads for date `d` (a new request time: owed again even under the same signature)."""
+    reqs = _load(REQ_FILE)
+    reqs[d] = {"sig": sig, "req_ts": now, "payload": payload, "pool_sig": payload.get("pool_sig"), "ov_sigs": ov_sigs}
+    cut = board_date(now - 2 * 86400)
+    _save(REQ_FILE, {k: v for k, v in reqs.items() if k >= cut})
+
+
+def answer_waiting(d, rc):
+    """True when the PC's answer for `d` is newer than the last one this record applied (or failed): the tick must
+    look at the date even when nothing else makes it due, so an answer never sits unapplied."""
+    res = pc_result(d)
+    return bool(res) and (res.get("req_ts") or 0) > max((rc or {}).get("applied_req_ts") or 0,
+                                                        (rc or {}).get("failed_req_ts") or 0)
+
+
+def _pc_step(d, rc, payload, ov_sigs, now, live, done):
+    """The PC path of one owed date (tick): apply an answer that landed, then make sure the PC is asked for the
+    current inputs. Returns the date's new recalc entry.
+
+    Converges whatever the order: the request on file is always for the CURRENT inputs. When the inputs go back to
+    ones already applied (the owner types "out" and clears it; ESPN flips and flips back) while the PC still holds
+    the newer request, the applied inputs are asked again -- else the PC played the superseded request, its file was
+    served (with_recalc serves whatever was published) and nothing was owed (Fable's review). A failure for the
+    current inputs is asked again after FAIL_RETRY_S."""
+    import boardshare
+    sig = req_sig(payload)
+    res = pc_result(d)
+    if res and (res.get("req_ts") or 0) > max(rc.get("applied_req_ts") or 0, rc.get("failed_req_ts") or 0):
+        if isinstance(res.get("players"), dict):
+            rc = {k: v for k, v in rc.items() if k not in ("pending", "pending_why", "pending_ts", "failed_req_ts",
+                                                           "failed_sig", "failed_why", "failed_ts")}
+            rc.update(try_ts=now, ts=res.get("ts") or now, players=res["players"],
+                      status_read_ts=res.get("status_read_ts"), source=res.get("source"), n=len(res["players"]),
+                      pool_sig=res.get("pool_sig"), ov_sigs=res.get("ov_sigs") or {}, applied_req_ts=res["req_ts"],
+                      applied_sig=res.get("sig"), by="PC")
+            live["changes"].extend(res.get("changes") or [])
+            done.append(d)
+        else:
+            rc = dict(rc, failed_req_ts=res.get("req_ts"), failed_sig=res.get("sig"), failed_ts=now,
+                      failed_why=res.get("why") or "the PC's recalculation failed")
+    on_file = _load(REQ_FILE).get(d) or {}
+    if rc.get("applied_sig") == sig and (rc.get("applied_req_ts") or 0) >= (on_file.get("req_ts") or 0):
+        # the newest request on file IS the applied one: nothing owed
+        return {k: v for k, v in rc.items() if k not in ("pending", "pending_why", "pending_ts")}
+    on = boardshare.pc_status().get("state") in ("on", "behind")
+    if rc.get("failed_sig") == sig and (rc.get("failed_req_ts") or 0) >= (on_file.get("req_ts") or 0):
+        if now - (rc.get("failed_ts") or now) < FAIL_RETRY_S:
+            return dict(rc, pending=True, pending_why=f"{rc.get('failed_why')} (asked again within 5 minutes)",
+                        pending_ts=rc.get("pending_ts") or now)
+        _ask(d, payload, sig, ov_sigs, now)
+        return dict(rc, pending=True, pending_why=PC_WAIT_WHY if on else PC_OFF_WHY,
+                    pending_ts=rc.get("pending_ts") or now, req_sig=sig)
+    if on_file.get("sig") != sig:
+        # new inputs -- or the inputs went back to the applied ones while a newer request was on file (the request on
+        # file is not these inputs, so a new one is written ONCE; the next pass finds it on file and waits)
+        _ask(d, payload, sig, ov_sigs, now)
+    return dict(rc, pending=True, pending_why=PC_WAIT_WHY if on else PC_OFF_WHY,
+                pending_ts=rc.get("pending_ts") or now, req_sig=sig)
 
 
 def _watch_status(rec_st, gid, name, team, live_reads):
@@ -538,7 +663,7 @@ def _figs(out):
     return res
 
 
-def recalc(date, payload, state=None, boards=None, entries=None):
+def recalc(date, payload, state=None, boards=None, entries=None, workers=1, req=None):
     """The night recalculated with the newest status read, through the projection model itself:
     nba_dfs_proj.build(simulate=True) over the owner's registered pool, its canonical records
     (nba_projection.for_pool) carrying each player's status as the watch last read it (and the owner's "out" /
@@ -548,15 +673,16 @@ def recalc(date, payload, state=None, boards=None, entries=None):
     The first recalculation of a date is diffed against the same simulation on the board's own statuses (a paired
     baseline), later ones against the last. Writes the result where nba_dfs reads it (published) and returns the
     small part: {"players": {key: [mean, minutes, level]}, "changes", "status_read_ts", "ts", "source"}.
-    Heavy (the season's book, a Monte Carlo): a child or the PC, never a web worker."""
+    Heavy (the season's book, a Monte Carlo): the PC (pc_worker.py --nba, `workers` processes), never the server.
+    `req` (the PC's request: date, sig, req_ts, pool_sig, ov_sigs) is stamped on the small summary the server's
+    tick applies (RES_PREFIX); the worlds are kept as quarter-point int16 arrays (meta worlds_scale)."""
     import zlib
-    import array
     import nba_dfs_proj as X
     import nba_projection as NP
     now = payload.get("now") or time.time()
     players = [dict(p) for p in payload.get("pool") or []]
     if not players:
-        return {"players": None, "why": "no pool registered for this date"}
+        return _answer(date, req, {"players": None, "why": "no pool registered for this date"})
     if state is None:
         import nba_matchup as NM
         import nba_matchup_data as D
@@ -594,10 +720,11 @@ def recalc(date, payload, state=None, boards=None, entries=None):
                                "source": st.get("source")})
         recs.append(dict(rec, status=st) if rec is not None and st else rec)
     seed = zlib.crc32(("nba_dfs_live|" + date).encode()) & 0x7FFFFFFF
-    kw = dict(now=now, n_worlds=N_WORLDS, seed=seed, simulate=True, state=state, boards=boards, entries=entries)
+    kw = dict(now=now, n_worlds=N_WORLDS, seed=seed, simulate=True, state=state, boards=boards, entries=entries,
+              workers=workers)
     after = X.build(players, date, records=recs, minutes_caps=caps or None, **kw)
     if (after.get("meta") or {}).get("error"):
-        return {"players": None, "why": after["meta"]["error"]}
+        return _answer(date, req, {"players": None, "why": after["meta"]["error"]})
     # the limits the model APPLIED, by player key: what overlay() holds the owner's limits against
     served_caps = {key_of(players[int(j)]["name"], players[int(j)]["team"]): float(v)
                    for j, v in (((after.get("meta") or {}).get("minutes_caps") or {}).get("applied") or {}).items()}
@@ -628,16 +755,31 @@ def recalc(date, payload, state=None, boards=None, entries=None):
                             "source": "nba_dfs_proj with the injury watch's status read (teammates out applied once)"})
     W = after.get("worlds")
     if W:
-        after["worlds"] = [array.array("f", w) if w is not None else None for w in W]
+        # quarter points, int16: exact (every DraftKings NBA score is a multiple of 0.25) and half of float32 --
+        # 100 KB a man at 50,000 worlds in the file the web workers read
+        after["worlds"] = [X.pack_worlds_q(w) if w is not None else None for w in W]
+        after["meta"] = dict(after.get("meta") or {}, worlds_scale=X.WORLDS_SCALE)
     after["meta"] = dict(after.get("meta") or {}, live_recalc=True)
     rec = {"ts": now, "date": date, "seed": seed, "status_read_ts": max(rts) if rts else None, "out": after,
            "keys": sorted(new), "minutes_caps": served_caps}
     if not _save_pickle(RECALC_FILE + date, rec):
         # the card reads only what was saved: reporting success here recorded the new signatures, so nothing asked
         # again and the old projection stood (the review of 698dd0a)
-        return {"players": None, "why": "the recalculated projections could not be saved (NBALIVE-write)"}
-    return {"players": new, "changes": changes, "status_read_ts": rec["status_read_ts"], "ts": now,
-            "source": "nba_dfs_proj.build(simulate=True) with the injury watch's status read (nba_dfs_live)"}
+        return _answer(date, req, {"players": None,
+                                   "why": "the recalculated projections could not be saved (NBALIVE-write)"})
+    return _answer(date, req, {"players": new, "changes": changes, "status_read_ts": rec["status_read_ts"], "ts": now,
+                               "source": "nba_dfs_proj.build(simulate=True) with the injury watch's status read "
+                                         "(nba_dfs_live, the PC, 50,000 worlds)"})
+
+
+def _answer(date, req, res):
+    """The small summary the server's tick applies (RES_PREFIX + date), stamped with the request it answers; only
+    for a PC request (`req`). Returns `res`."""
+    if req:
+        import boardshare
+        boardshare.put(RES_PREFIX + str(date), dict(res, sig=req.get("sig"), req_ts=req.get("req_ts"),
+                                                    pool_sig=req.get("pool_sig"), ov_sigs=req.get("ov_sigs") or {}))
+    return res
 
 
 RECALC_FILE = "nbadfs_recalc_"

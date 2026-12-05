@@ -1851,20 +1851,16 @@ def _register_deep_sims():
 
     def run_nba_dfs_proj():
         """The NBA DFS projections' simulation store for the owner's MT today (nba_dfs_proj.precompute: every man
-        of the Matchups board's games, 2,000 seeded worlds; ~12 s of CPU and ~215 MB in its own process on a
-        9-game night, measured). The DFS tab's web route only READS it (nba_dfs_proj.build, ~0.1 s). Rebuilt only
-        when the board's inputs change (nba_dfs_proj.due: its book, fit, games or any status). The PC's boards
-        pass builds it first (nba_dfs_proj.pc_build); here one niced child under the heavy-build gate."""
+        of the Matchups board's games, 50,000 seeded worlds). The DFS tab's web route only READS it
+        (nba_dfs_proj.build). Rebuilt only when the board's inputs change (nba_dfs_proj.due). ONLY the PC builds
+        it (its boards pass, nba_dfs_proj.pc_build; the owner 2026-12-05: everything on the PC, and 50,000 worlds
+        are ~1.2 GB and minutes of CPU on a nine-game night): here a look, never a build (run_job simulates
+        nothing)."""
         import pro_sim
         if not pro_sim.in_season("nba"):
             return None
         import nba_dfs_proj
-        if not nba_dfs_proj.due():
-            return {"fresh": True, "built": time.time()}
-        if _deep_pc_first("nba_dfs_proj"):
-            return deep_cache.DEFERRED
-        with deep_cache.HEAVY_BUILD:
-            return nba_dfs_proj.run_job()
+        return nba_dfs_proj.run_job()
 
     def run_nfl_br():
         """The NFL Battle Royale draft table (nfl_br.build_table): the week's QB / RB / WR / TE DraftKings-points
@@ -2175,6 +2171,17 @@ def api_dfs_slate():
                                      f"({last['why']}); try again in a minute.", "unanswered": True}), 502
         return jsonify({"error": f"no DraftKings slate posted for {sport} right now"}), 404
     return jsonify(s)
+
+
+@app.route("/api/pc/nba/recalc")
+def api_pc_nba_recalc():
+    """The NBA injury watch's recalculations the PC owes (nba_dfs_live.pending_requests: each date's newest request,
+    its payload and signature). The PC's NBA lane plays them at 50,000 worlds and uploads the result and a small
+    summary through /api/art/upload; the server never simulates them (2026-12-05). Token door only."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import nba_dfs_live
+    return jsonify({"requests": nba_dfs_live.pending_requests()})
 
 
 @app.route("/api/dk/relay/wanted")

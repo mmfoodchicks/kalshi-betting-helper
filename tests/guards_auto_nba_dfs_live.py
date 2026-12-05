@@ -175,11 +175,13 @@ def _recalc_checks(ck, L):
     import nba_matchup as NM
     import guards_auto_nba_projection as G
     import guards_auto_nba_dfs as T
-    saved = (NM._PARAMS, os.environ.pop("VIGIL_PC_WORKER", None))
+    saved = (NM._PARAMS, os.environ.pop("VIGIL_PC_WORKER", None), L.N_WORLDS)
     with _Tmp():
         try:
             P = G._params()
             NM._PARAMS = P
+            # the guard's count: production plays 50,000 (guard NW1); 2,000 keeps this file to seconds
+            L.N_WORLDS = 2000
             now = time.time()
             state, entries = G._state(P), G._league()
             st = {1000: G._st("out", "Out", "AAA", now - 60), 1003: G._st("doubtful", "Doubtful", "AAA", now - 60)}
@@ -247,6 +249,7 @@ def _recalc_checks(ck, L):
                                 now=t2 + 5, overrides=L.active_overrides(t2 + 5))
         finally:
             NM._PARAMS = saved[0]
+            L.N_WORLDS = saved[2]
             if saved[1] is not None:
                 os.environ["VIGIL_PC_WORKER"] = saved[1]
             N._PROJ_CACHE.clear()
@@ -262,13 +265,14 @@ def _recalc_checks(ck, L):
        "unprojected and his teammates' means and minutes EQUAL nba_dfs_proj.build's own answer for that absence (the "
        "pool marking him out, the same seed) -- teammates-out applied once, inside the model; the other game (BBB, "
        "CCC) is bit for bit unchanged and logs nothing; the change log names him (active -> out) and his "
-       "teammates' moves; the card serves the recalculation (newer than the store, covering the file; 2,000 float32 "
-       "worlds) and a file it does not cover gets the store's projection",
+       "teammates' moves; the card serves the recalculation (newer than the store, covering the file; every world "
+       "it played, kept as quarter-point int16 -- the guard plays 2,000, production 50,000) and a file it does not "
+       "cover gets the store's projection",
        grew and n_reg == 25 and res["recalc"] == [G.DATE] and a[G._nm(1002)]["fp"] is None and same and once
        and moved_teams <= {"AAA", "DDD"} and "AAA" in moved_teams
        and any(c["kind"] == "status" and c["name"] == G._nm(1002) and c["to"] == "out" for c in ch)
        and "recalculation" in (J["meta"].get("path") or "") and J["n_worlds"] == 2000
-       and all(isinstance(w, array.array) and w.typecode == "f" for w in ws.values())
+       and all(isinstance(w, array.array) and w.typecode in ("h", "i") for w in ws.values())
        and "recalculation" not in (Je["meta"].get("path") or "") and Je["available"],
        str((res, moved_teams, same, J["meta"].get("path"), Je["meta"].get("path")))[:600])
 
@@ -489,7 +493,6 @@ def _override_checks(ck, L):
 
 # ---- NL6: never in a web request ---------------------------------------------------------------------------------
 def _placement_checks(ck, L):
-    import deep_cache
     src = _read(_ROOT, "app.py")
     bodies = []
     for n in ("pool", "slate", "build", "validate", "lateswap", "override", "live"):
@@ -501,14 +504,6 @@ def _placement_checks(ck, L):
     no_fetch = not any(x in web for x in ("tick(", "recalc(", "_recalc_child", "fetch_statuses", "nba_matchup"))
     start_at = src.index("nba_dfs_live.start()")
     owner_only = "if _BG_OWNER:" in src[start_at - 80:start_at]
-    held = deep_cache.HEAVY_BUILD.acquire(blocking=False)
-    try:
-        t = time.time()
-        busy = L._recalc_child("2099-01-01", {"pool": []})
-        waited = time.time() - t
-    finally:
-        if held:
-            deep_cache.HEAVY_BUILD.release()
     saved = (L._started, os.environ.get("VIGIL_NBA_LIVE"))
     try:
         L._started = False
@@ -526,14 +521,14 @@ def _placement_checks(ck, L):
         else:
             os.environ["VIGIL_NBA_LIVE"] = saved[1]
     lsrc = _read(_ROOT, "nba_dfs_live.py")
-    child = lsrc[lsrc.index("def _recalc_child("):lsrc.index("def recalc(") if "def recalc(" in lsrc else None]
-    ck("NL6 never in a web request: no NBA DFS route reads ESPN or recalculates (they read two small files and the "
-       "published projection); the loop starts only in the background owner (`if _BG_OWNER:`), never under "
-       "VIGIL_NO_BG or VIGIL_NBA_LIVE=off; the recalculation is a niced child (deep_cache.run_child) under the "
-       "heavy-build gate, and with the gate held it answers 'busy' at once instead of waiting",
-       no_fetch and owner_only and held and busy == "busy" and waited < 1 and no_bg and off
-       and "run_child" in child and "acquire(blocking=False)" in child,
-       str((no_fetch, owner_only, busy, round(waited, 3), no_bg, off)))
+    step = lsrc[lsrc.index("def _pc_step("):lsrc.index("\n\n\n", lsrc.index("def _pc_step("))]
+    ck("NL6 never in a web request and never on the server: no NBA DFS route reads ESPN or recalculates (they read "
+       "two small files and the published projection); the loop starts only in the background owner (`if "
+       "_BG_OWNER:`), never under VIGIL_NO_BG or VIGIL_NBA_LIVE=off; since 2026-12-05 the server's pass only ASKS the "
+       "PC (_pc_step: no build, no child, no heavy-build gate -- the old niced child is gone)",
+       no_fetch and owner_only and no_bg and off and not hasattr(L, "_recalc_child") and "run_child" not in lsrc
+       and "build(" not in step and "HEAVY_BUILD" not in lsrc,
+       str((no_fetch, owner_only, no_bg, off, hasattr(L, "_recalc_child"))))
 
 
 # ---- NL7: the card --------------------------------------------------------------------------------------------------

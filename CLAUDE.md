@@ -1115,15 +1115,34 @@ data-only `sim-history` branch (which never deploys):
     reports `research/reports/nba_dfs_proj.md`; guards `tests/guards_auto_nba_dfs{,_proj,_live}.py`). DraftKings' NBA
     Classic and Showdown (`dk._LINEUP_TYPES["nba"]` {70, 81}), CSV or draftables import, an exact optimizer (held to a
     brute force; dominance pruning guarded by mutation), CSV export. On the server: a search capped at 4 s, one at a time
-    a process (a second answers 429), projections READ only (never simulated in a web worker), worlds float32 capped at
-    2,000 a player. **The projection engine** (`nba_dfs_proj`): minutes dealt to 240 a team, full stat lines, DraftKings
+    a process (a second answers 429), projections READ only (never simulated in a web worker). **50,000 worlds, the
+    one fixed count, simulated ONLY on the PC** (the owner, 2026-12-05: "I like the 50,000 worlds just make that the
+    standard I don't want it customizable" / "I'd rather have everything run on the computer and not render"; guards
+    `tests/guards_auto_nba_worlds.py` NW1-NW6): `nba_dfs_proj.N_WORLDS_DEFAULT` = `nba_dfs_live.N_WORLDS` = 50,000, no
+    route or control takes another; measured 34 s and +122 MB a TWO-game night on one core (2,000: 1.9 s, +10 MB), so
+    the PC plays the night's games on `pc_workers()` spawned processes (`build(workers=)`, `_build_parallel`: each game
+    on its own seed, the records read once over the pool -- the one-process answer row for row and world for world,
+    NW4); the server's `nba_dfs_proj` job only looks (`run_job`). The worlds stay int16 QUARTER points end to end
+    (`pack_worlds_q` / `unpack_worlds_q`, meta `worlds_scale`; an integer array in `nba_dfs` is always quarter points):
+    100 KB a man, kept whole and uncopied in a web worker (`_PROJ_KEEP` 1 file a worker); the float cap
+    `WORLDS_SERVER_MAX` binds only float lists, which no production path gives. **The projection engine** (`nba_dfs_proj`): minutes dealt to 240 a team, full stat lines, DraftKings
     points with simulated bonuses, correlated worlds; pre-registered walk-forward test (registered cff5f70 -- the
     held-out rows were BUILT 25 minutes before it, unsimulated; every payload carries `CAVEATS`) labelled `validated`
     on 2025-26 and 2026-27 (mean beats every baseline at z >= 2, p10/p90 tails in [0.07, 0.13]); the 240 fill
     over-deals a depleted team's stars (`minutes_fill_far`), `fill="headroom"` is registered (PREREG 2). **The injury
     watch** (`nba_dfs_live`, background owner only, `VIGIL_NBA_LIVE=off` stops it): ESPN's listing per game every 5
     minutes from T-90 to the tip (12 games a pass, 1 s apart); a change recalculates the night's loaded files through
-    `nba_dfs_proj.build(simulate=True)` in a niced child under HEAVY_BUILD (one a date per 5 min). Owner overrides by
+    `nba_dfs_proj.build(simulate=True)` ON THE PC: the server's pass writes a request (`REQ_FILE`, its content
+    signature `req_sig` -- never the read times or the clock), the PC's NBA lane (`pc_worker.py --nba`, a pc_loop lane,
+    every 20 s, `"nba_recalc": false` stops it) fetches `/api/pc/nba/recalc`, plays it and uploads the result then
+    its small summary (`RES_PREFIX`), and the next pass applies it (`_pc_step`; an answer that lands is applied due or
+    not, `answer_waiting`); a change while the PC works is a new signature, still owed; inputs that go BACK to the
+    applied ones while a newer request is on file are asked again once (else the superseded file was served with
+    nothing owed -- Fable's review); a failure is asked again after `FAIL_RETRY_S` (300 s: the PC's first minute has
+    no Matchups board yet); an answer counts for its (signature, request time) only; a night whose games all tipped
+    is never served; a file the server refuses (400, the 64 MB cap) is ledgered `PCNBA-size`, never resent. With the
+    PC off the card says so and nothing is recalculated (the reads, the change log and the gate still run on the
+    server). Owner overrides by
     upload id (OWNER-CONFIRMED, expire at the tip): "out" is OUT; "starting" lifts Day-To-Day and DraftKings' Q but
     **never an OUT** -- ESPN's of any age, kept through failed reads, or DraftKings' own (NL9); a minutes limit is shown
     NOT YET APPLIED. The 10-minute near-tip stale rule applies only where the watch is READING the game (`watching`),

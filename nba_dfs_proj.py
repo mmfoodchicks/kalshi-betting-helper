@@ -67,11 +67,13 @@ engine's figures held out (nba_matchup.md); nothing here is an edge.
 
 WHERE IT RUNS. build(players, game_date) -- what the DFS tab's web routes
 call -- SIMULATES NOTHING: it reads the canonical records and the date's
-precomputed store (0.10-0.12 s and ~55 MB on a real 9-game night,
-measured). The store is precompute(): the PC's boards pass (pc_build) or
-the server's `nba_dfs_proj` deep job, in a niced child under
-deep_cache.HEAVY_BUILD (~12 s, ~215 MB on 9 games). build(simulate=True)
-is the pool-aware Monte Carlo, never in a gunicorn worker.
+precomputed store (0.10-0.12 s and ~55 MB on a real 9-game night at
+2,000 worlds, measured; the worlds now stay int16 quarter points,
+unpack_worlds_q). The store is precompute() at 50,000 worlds, built ONLY
+by the PC's boards pass (pc_build, a niced child playing the games on
+pc_workers() processes); the server's `nba_dfs_proj` job only looks
+(run_job, 2026-12-05). build(simulate=True) is the pool-aware Monte Carlo,
+never in a gunicorn worker and never on the server.
 """
 import bisect
 import json
@@ -90,7 +92,19 @@ STATS = ("pts", "reb", "ast", "tpm", "stl", "blk", "tov")
 # so a line's points can never fall below three times its threes
 SIM = ("tpm", "oth", "reb", "ast", "stl", "blk", "tov")
 _SI = {k: i for i, k in enumerate(SIM)}
-N_WORLDS_DEFAULT = 2000
+# The one world count (the owner, 2026-12-05: "I like the 50,000 worlds just make that the standard I don't want it
+# customizable"). Every production build -- the date's store, the injury watch's recalculation -- plays 50,000 seeded
+# worlds, and ONLY on the PC (the owner the same day: "I'd rather have everything run on the computer and not
+# render"): measured on the guards' two-game league, 2,000 worlds 1.9 s and +10 MB, 50,000 worlds 34 s and +122 MB,
+# so a nine-game night is ~1.2 GB and minutes of one core serially -- past what the server's one core and 2 GB can
+# carry beside its web workers. The PC plays the games on several processes (build(workers=), identical to one).
+# The n_worlds parameters stay for the guards and research (a small n runs in seconds); nothing in production passes
+# another count (guard NW1).
+N_WORLDS_DEFAULT = 50_000
+# The store and the recalculation keep each man's worlds as int16 quarter points (every DraftKings NBA score is a
+# multiple of 0.25): the web path keeps them that way (unpack_worlds_q, meta["worlds_scale"]) -- 100 KB a man at
+# 50,000 worlds, where Python floats were 1.6 MB and a nine-game file ~320 MB in one web worker.
+WORLDS_SCALE = 0.25
 REG_MINUTES = 240.0
 MAX_REG = 48.0
 OT_TEAM_MINUTES = 25.0        # five men x five minutes a period
@@ -1122,7 +1136,7 @@ def board_date(game_date=None, players=(), tip_ts=None, date_basis="mt"):
 
 def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *, simulate=False, state=None,
           questionable="play", keep_worlds=True, entries=None, boards=None, records=None, fill="proportional",
-          date_basis="mt", tip_ts=None, minutes_caps=None):
+          date_basis="mt", tip_ts=None, minutes_caps=None, workers=1):
     """The projections for one DraftKings NBA pool on the Matchups board's date.
     `game_date` is the owner's Mountain-time date of the slate (date_basis="mt",
     the default) or the Eastern date of its first tip (date_basis="et", what the
@@ -1175,7 +1189,12 @@ def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=Non
     (nba_projection.for_pool, no engine fill); a man the store does not hold
     gets the canonical record's own figures (conditional on playing, no
     worlds) or fp None, each saying so. simulate=True runs the Monte Carlo
-    in this process: the PC, the niced child, research and the guards only."""
+    in this process: the PC, the niced child, research and the guards only.
+
+    workers (simulate=True only): play the games on this many processes (_build_parallel). Every game draws on its
+    own seed (_game_seed), so a game's rows and worlds do not depend on which process plays it or on the other
+    games: the answer is the one-process answer, row for row and world for world (guard NW4). The PC passes
+    pc_workers(); one (the default) is the old path."""
     t0 = time.time()
     now = time.time() if now is None else now
     date_note = {"game_date_in": game_date, "date_basis": date_basis}
@@ -1188,6 +1207,10 @@ def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=Non
             if minutes_caps:
                 out["meta"]["minutes_caps"] = {"applied": {}, "note": "minutes limits are applied only by a simulated "
                                                "build (simulate=True); this read of the store applied none"}
+        elif workers and int(workers) > 1:
+            out = _build_parallel(players or [], game_date, now, int(n_worlds), seed, state, questionable,
+                                  keep_worlds, entries, boards, records, t0, fill,
+                                  _clean_caps(minutes_caps, len(players or [])), int(workers))
         else:
             out = _build(players or [], game_date, now, int(n_worlds), seed, state, questionable, keep_worlds,
                          entries, boards, records, t0, fill, minutes_caps=_clean_caps(minutes_caps, len(players or [])))
@@ -1702,6 +1725,129 @@ def _row(pl, pid, status, inp, sm, ti, hist, season_dn, started, scen, players, 
                                     else "unproven")}}
 
 
+# ---- the games on several processes (the PC) ------------------------------------------------------------------
+def _chunk_build(task):
+    """One process's share of _build_parallel: _build over the players of its games, with the parent's book,
+    history, records and matchup parameters (a spawned process starts from nothing, and the guards' fixtures live
+    only in the parent). Module level so a spawned process can import it."""
+    import boardshare
+    import nba_matchup as NM
+    if task.get("boards_dir"):
+        boardshare._DIR = task["boards_dir"]
+    if task.get("nm_params") is not None:
+        NM._PARAMS = task["nm_params"]
+    out = _build(task["players"], task["game_date"], task["now"], task["n"], task["seed"], task["state"],
+                 task["questionable"], task["keep_worlds"], task["entries"], None, task["records"], time.time(),
+                 task["fill"], minutes_caps=task["caps"] or None)
+    import array
+    # doubles cross the process boundary as one buffer a man, not 50,000 pickled floats
+    out["worlds"] = ([None if w is None else array.array("d", w) for w in out["worlds"]]
+                     if out.get("worlds") is not None else None)
+    return out
+
+
+def _pool_run(fn, tasks, workers):
+    """fn over tasks on `workers` spawned processes (spawn everywhere: the PC is Windows, and one start method keeps
+    the guards' run the PC's), results in task order."""
+    import concurrent.futures as cf
+    import multiprocessing as mp
+    with cf.ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn")) as ex:
+        return list(ex.map(fn, tasks))
+
+
+def _build_parallel(players, game_date, now, n, seed, state, questionable, keep_worlds, entries, boards, records,
+                    t0, fill, minutes_caps, workers, runner=None):
+    """_build with the games split over processes. Exact: each game draws on its own seed (_game_seed of the build's
+    seed and the matchup), a team's inputs read only its own game's players, and the records are computed ONCE over
+    the whole pool as _build computes them, then split -- so every row and every world is the one-process build's
+    (guard NW4). Anything this cannot split exactly (no fixed seed, an injected `boards` reader, a refusal _build
+    itself would give, a single game) runs as one process; a pool that fails runs again as one (NBADFS-pool).
+    `runner(fn, tasks, workers)` is for the guards (default _pool_run)."""
+    import nba_matchup as NM
+    import nba_matchup_data as D
+    import nba_projection as NP
+
+    def serial():
+        return _build(players, game_date, now, n, seed, state, questionable, keep_worlds, entries, boards, records,
+                      t0, fill, minutes_caps=minutes_caps)
+    if seed is None or boards is not None:
+        return serial()
+    X = params()
+    P = NM.params()
+    if not P.get("coefs") or not X.get("_LT"):
+        return serial()
+    idx, _age, _piece = NP._board(game_date, boards)
+    if not idx or not idx.get("players"):
+        return serial()
+    season = D.season_of(game_date)
+    state = state or NM.load_book(season)
+    if not state or not state.get("book") or (state.get("through") and game_date <= state["through"]):
+        return serial()
+    if fill == "headroom" and not fill_params():
+        return serial()
+    gid_of = {}
+    for g in idx.get("games") or []:
+        gid_of[g["home"]] = str(g["game_id"])
+        gid_of[g["away"]] = str(g["game_id"])
+    by_game = {}
+    for j, pl in enumerate(players):
+        by_game.setdefault(gid_of.get(_espn_team(pl.get("team"))), []).append(j)
+    games = sorted((k for k in by_game if k is not None), key=lambda k: -len(by_game[k]))
+    if len(games) < 2:
+        return serial()
+    recs = records if records is not None else NP.for_pool(game_date, players, now=now, engine_fill=True,
+                                                             boards=boards, state=state)
+    if entries is None:
+        entries = _season_entries(season, game_date)
+    k = min(int(workers), len(games))
+    chunks = [[] for _ in range(k)]
+    for gid in games:                                  # the largest game to the lightest chunk
+        min(chunks, key=len).extend(by_game[gid])
+    chunks[0].extend(by_game.get(None, []))            # men with no game tonight: unprojected rows, cheap
+    chunks = [sorted(c) for c in chunks if c]
+    import boardshare
+    tasks = []
+    for c in chunks:
+        local = {j: i for i, j in enumerate(c)}
+        tasks.append({"players": [players[j] for j in c], "records": [recs[j] if j < len(recs) else None for j in c],
+                      "caps": {local[j]: v for j, v in (minutes_caps or {}).items() if j in local},
+                      "game_date": game_date, "now": now, "n": n, "seed": seed, "state": state,
+                      "questionable": questionable, "keep_worlds": keep_worlds, "entries": entries, "fill": fill,
+                      "boards_dir": boardshare._DIR, "nm_params": P})
+    try:
+        outs = (runner or _pool_run)(_chunk_build, tasks, len(tasks))
+    except Exception as e:
+        errlog.note("NBADFS-pool", e, msg=f"{len(tasks)} processes for {game_date}: playing the games in one instead")
+        return serial()
+    if any((o.get("meta") or {}).get("error") for o in outs):
+        return serial()
+    rows, worlds = [None] * len(players), [None] * len(players)
+    applied, not_applied = {}, {}
+    for c, o in zip(chunks, outs):
+        W = o.get("worlds")
+        for i, j in enumerate(c):
+            rows[j] = o["players"][i]
+            if W is not None and W[i] is not None:
+                worlds[j] = list(W[i])
+        mc = (o.get("meta") or {}).get("minutes_caps") or {}
+        applied.update({str(c[int(i)]): v for i, v in (mc.get("applied") or {}).items()})
+        not_applied.update({str(c[int(i)]): v for i, v in (mc.get("not_applied") or {}).items()})
+    meta = dict(outs[0]["meta"])
+    if minutes_caps:
+        # the note from whichever chunk played a limited man (chunk 0 may hold none)
+        base = next(((o.get("meta") or {}).get("minutes_caps") for o in outs
+                     if (o.get("meta") or {}).get("minutes_caps")),
+                    None) or {"note": CAPS_NOTE + "; his if-out scenario figures are played without the limit"}
+        meta["minutes_caps"] = dict(base,
+                                    applied=dict(sorted(applied.items(), key=lambda t: int(t[0]))),
+                                    not_applied=dict(sorted(not_applied.items(), key=lambda t: int(t[0]))))
+    meta["timing_s"] = round(time.time() - t0, 2)
+    meta["worlds_index"] = [j for j in range(len(players)) if worlds[j] is not None]
+    meta["parallel"] = {"processes": len(tasks), "games": len(games),
+                        "note": "each game on its own seed: the same rows and worlds as one process"}
+    return {"players": rows, "worlds": worlds if keep_worlds else None, "meta": meta}
+
+
 # ---- the precomputed store (the web path reads it; the PC or a niced child writes it) -------------------------
 STORE_PREFIX = "nbadfs_"
 STORE_VERSION = 1
@@ -1728,6 +1874,37 @@ def unpack_worlds(b):
     a = array.array(b[:1].decode())
     a.frombytes(b[1:])
     return [x / 4.0 for x in a]
+
+
+def unpack_worlds_q(b):
+    """A row's packed worlds as the compact array of QUARTER points (int16 / int32, one memory copy, no Python
+    floats): the web path's form. x WORLDS_SCALE gives DraftKings points."""
+    import array
+    a = array.array(b[:1].decode())
+    a.frombytes(b[1:])
+    return a
+
+
+def pack_worlds_q(w):
+    """A row's worlds (DraftKings points) as the compact quarter-point array (int16 when it fits): exact, since
+    every score is a multiple of 0.25."""
+    import array
+    v = [int(round(x * 4)) for x in w]
+    return array.array("h" if all(-32768 <= x <= 32767 for x in v) else "i", v)
+
+
+def pc_workers():
+    """How many processes a simulated build plays its games on: one off the PC (the server never simulates; the
+    guards and research run one), else the PC's cores less two, at most eight -- and never more than vigil-pc.cfg's
+    "workers" (the profile's VIGIL_TOURNEY_WORKERS, which the tournament builds share)."""
+    if not os.environ.get("VIGIL_PC_WORKER"):
+        return 1
+    n = max(1, min(8, (os.cpu_count() or 2) - 2))
+    try:
+        cap = int(os.environ.get("VIGIL_TOURNEY_WORKERS") or 0)
+    except ValueError:
+        cap = 0
+    return min(n, cap) if cap > 0 else n
 
 
 def _inputs_sig(idx):
@@ -1771,7 +1948,7 @@ def due(game_date=None, boards=None):
 
 
 def precompute(game_date, n_worlds=N_WORLDS_DEFAULT, seed=None, boards=None, state=None, entries=None, now=None,
-               publish=True):
+               publish=True, workers=None):
     """The Monte Carlo for a whole date (PC or a niced child ONLY): every man of the published board's games --
     the board's players (ruled-out ones included) and every man the book holds for those teams, so the bench
     has rows -- simulated together (build(simulate=True)), stored by ESPN player id with each row's worlds packed
@@ -1815,7 +1992,7 @@ def precompute(game_date, n_worlds=N_WORLDS_DEFAULT, seed=None, boards=None, sta
                 pool.append({"dk_id": str(pid), "name": p.name, "team": team, "opp": opp})
     seed = STORE_SEED if seed is None else seed
     out = build(pool, game_date, now=now, n_worlds=n_worlds, seed=seed, simulate=True, state=state,
-                entries=entries, boards=boards)
+                entries=entries, boards=boards, workers=pc_workers() if workers is None else workers)
     rows, names, worlds = {}, {}, {}
     for p, r, w in zip(pool, out["players"], out.get("worlds") or [None] * len(pool)):
         if r.get("player_id") is None:
@@ -1853,8 +2030,8 @@ def _stderr_tail(raw, keep=400):
 
 
 def precompute_isolated(game_date, n_worlds=N_WORLDS_DEFAULT, timeout=900):
-    """precompute() in a niced child (the server's placement; the caller holds deep_cache.HEAVY_BUILD). A failed
-    child returns {"skipped": why} (ledgered NBADFS-pre-child), never an exception."""
+    """precompute() in a niced child (the PC's boards pass, pc_build; its games over pc_workers() processes). A
+    failed child returns {"skipped": why} (ledgered NBADFS-pre-child), never an exception."""
     import pickle
     import subprocess
     import sys
@@ -1891,13 +2068,14 @@ def pc_build():
 
 
 def run_job():
-    """The server's fallback (app.py's `nba_dfs_proj` job, PC-first, the caller holds HEAVY_BUILD): same rule as
-    pc_build. Returns a small summary for the deep store's freshness marker."""
+    """The server's look (app.py's `nba_dfs_proj` job). Since 2026-12-05 the server NEVER simulates (the owner:
+    everything on the PC; 50,000 worlds do not fit its core and memory): it reports whether the store is current
+    and leaves the build to the PC's boards pass (pc_build). Returns a small summary for the freshness marker."""
     d = due()
     if not d:
         return {"fresh": True, "built": time.time()}
-    out = precompute_isolated(d["date"])
-    return dict(out, built=time.time())
+    return {"fresh": False, "built": time.time(), "skipped": f"{d['why']}: the PC builds the store (50,000 worlds); "
+                                                             "the server never simulates"}
 
 
 # ---- the web path ---------------------------------------------------------------------------------------------
@@ -1925,8 +2103,8 @@ def _web_build(players, game_date, now, boards, records, keep_worlds, fill, t0):
                  "n_worlds": (store or {}).get("n_worlds")})
     if store is None:
         meta["notes"] = meta.get("notes", []) + [
-            "no simulation store for this date yet (the PC's boards pass or the server's nba_dfs_proj job builds "
-            "it): rows carry the canonical figures, conditional on playing, and no worlds"]
+            "no simulation store for this date yet (only the PC builds it -- 50,000 worlds -- in its boards pass; "
+            "with the PC off there is none): rows carry the canonical figures, conditional on playing, and no worlds"]
     elif stale:
         meta["notes"] = meta.get("notes", []) + [
             "the simulation store was built before the board's latest inputs (a status or the book changed): its "
@@ -1980,7 +2158,7 @@ def _web_build(players, game_date, now, boards, records, keep_worlds, fill, t0):
             r["meta"] = dict(srow.get("meta") or {}, path="store")
             rows[j] = r
             if keep_worlds and pid in ((store or {}).get("worlds") or {}):
-                worlds[j] = unpack_worlds(store["worlds"][pid])
+                worlds[j] = unpack_worlds_q(store["worlds"][pid])
             continue
         if rec and rec.get("projection"):
             rows[j] = _canonical_row(pl, rec, cst, now, store is None)
@@ -1991,8 +2169,11 @@ def _web_build(players, game_date, now, boards, records, keep_worlds, fill, t0):
                                flags=["unmatched"] if rec is None else [])
     meta["timing_s"] = round(time.time() - t0, 3)
     meta["worlds_index"] = [j for j in range(len(players)) if worlds[j] is not None]
-    meta["worlds_note"] = ("worlds[j] is row j's n DraftKings points from the date's store (one seeded draw of the "
-                           "whole date, shared by every row); None where the store does not hold him")
+    meta["worlds_note"] = ("worlds[j] is row j's n draws from the date's store (one seeded draw of the whole date, "
+                           "shared by every row) in QUARTER points (x worlds_scale = DraftKings points); None where "
+                           "the store does not hold him")
+    if any(w is not None for w in worlds):
+        meta["worlds_scale"] = WORLDS_SCALE
     return {"players": rows, "worlds": worlds if keep_worlds and any(w is not None for w in worlds) else None,
             "meta": meta}
 

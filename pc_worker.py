@@ -535,10 +535,6 @@ def _task_boards():
     # LAST, because they build inline (~25 s each): every board above has been
     # started once before they take the loop's 300 s.
     _add("matchups-nba", lambda: __import__("matchups").pc_board("nba"))
-    # The NBA DFS projections' simulation store (nba_dfs_proj.precompute, a niced child, ~12 s on a 9-game
-    # night): right after the board it reads, and only when that board's inputs changed. The server's DFS tab
-    # reads it through the boards sync and never simulates in a web worker.
-    _add("nba-dfs-proj", lambda: __import__("nba_dfs_proj").pc_build())
     _add("matchups-nfl", lambda: __import__("matchups").pc_board("nfl"))
     # The NFL game viewer's pieces (nfl_viewer): every upcoming game of the week
     # whose piece is missing or 12 h old, 5,000 deep-engine games each, in a
@@ -552,6 +548,11 @@ def _task_boards():
     # 6 h, or when the server's copy came from the weaker legacy simulator; last, because it builds inline; never
     # inside a slate build window or with "nfl_br": false in vigil-pc.cfg (_br_gate).
     _add("nfl-br", _br_build)
+    # The NBA DFS projections' simulation store (nba_dfs_proj.precompute: 50,000 worlds since 2026-12-05, a niced
+    # child playing the night's games over nba_dfs_proj.pc_workers() processes -- a minute or more where 2,000 worlds
+    # were ~12 s on a 9-game night): only when the Matchups NBA board's inputs changed, and LAST, so the boards above
+    # have each started before it takes the pass's 300 s. Only the PC builds it; the server never simulates.
+    _add("nba-dfs-proj", lambda: __import__("nba_dfs_proj").pc_build())
 
     deadline = time.time() + 300
     pending = dict(builders)
@@ -2651,6 +2652,133 @@ def watch_main():
         time.sleep(WATCH_POLL_S)
 
 
+# ---- the NBA lane (pc_worker.py --nba): the injury watch's recalculations, played here ---------------------------
+# The server's injury watch (nba_dfs_live) reads ESPN and decides WHAT changed; since 2026-12-05 the PC alone plays
+# the night again (the owner: "I'd rather have everything run on the computer and not render"; 50,000 worlds --
+# measured 34 s and +122 MB a TWO-game night on one core -- do not fit the server). Every NBA_POLL_S the lane asks
+# the token door for the requests it owes, plays each new one on nba_dfs_proj.pc_workers() processes (identical to
+# one) and uploads the result, then its small summary (the server's watch applies the summary on its next pass).
+NBA_POLL_S = 20
+
+
+def _nba_recalc(date, req):
+    import nba_dfs_live
+    import nba_dfs_proj
+    return nba_dfs_live.recalc(date, req["payload"], workers=nba_dfs_proj.pc_workers(), req=req)
+
+
+def _upload_nba(url, tok, date):
+    """The night's recalculation, then its summary (in that order: the summary is what the server's watch applies,
+    and the card reads the result it points to). Raises on a failed upload, so the lane sends it again."""
+    import gzip
+    import artifacts
+    import nba_dfs_live
+    import boardshare
+    for name in (nba_dfs_live.RECALC_FILE + date, nba_dfs_live.RES_PREFIX + date):
+        fn = os.path.basename(boardshare._path(name, "pkl"))
+        path = os.path.join(boardshare._DIR, fn)
+        if name.startswith(nba_dfs_live.RECALC_FILE) and not name.startswith(nba_dfs_live.RES_PREFIX) \
+                and not os.path.exists(path):
+            continue                            # a failure's answer: no result was written, the summary says why
+        with open(path, "rb") as fh:
+            body = gzip.compress(fh.read())
+        try:
+            res = _api(url, tok, f"/api/art/upload?kind=boards&name={fn}&schema={artifacts.SCHEMA}", data=body,
+                       headers={"Content-Encoding": "gzip", "Content-Type": "application/octet-stream"}, timeout=300)
+        except urllib.error.HTTPError as e:
+            if e.code == 400:
+                # the server refuses it for good (its 64 MB cap on the inflated file): sending it every 20 s cannot
+                # help -- said and ledgered. A refused RESULT turns its summary into a failure for these inputs, so
+                # the card says why instead of "waiting for the PC" all night (Fable's re-review); the card keeps the
+                # last projection it had
+                import errlog
+                errlog.note("PCNBA-size", e, path=fn, msg=f"{len(body) // 1024} KB gzipped refused by the server")
+                print(f"[vigil-pc] NBA lane: {fn} refused by the server ({e}) - not sent again")
+                if name == nba_dfs_live.RECALC_FILE + date:
+                    summ, _age = boardshare.get(nba_dfs_live.RES_PREFIX + date, None)
+                    if isinstance(summ, dict):
+                        boardshare.put(nba_dfs_live.RES_PREFIX + date, dict(
+                            summ, players=None, changes=[],
+                            why="the recalculated night was too large for the server to accept (PCNBA-size)"))
+                    continue
+                return
+            raise
+        if not res.get("adopted"):
+            raise RuntimeError(f"{fn} not adopted: {res}")
+
+
+def nba_step(url, tok, done, unsent, api=None, run=None, upload=None):
+    """One look of the NBA lane: send any answer a failed upload left behind, then play each request the server
+    owes that this process has not answered (`done`: {date: (sig, req_ts)} -- the same inputs asked again, after a
+    failure or to undo a superseded answer, are a new request). Returns the dates
+    recalculated. `api` / `run` / `upload` are for the guards."""
+    import pcstamp
+    api = api or (lambda path: _api(url, tok, path, timeout=60))
+    run = run or _nba_recalc
+    upload = upload or _upload_nba
+    for d in list(unsent):
+        try:
+            upload(url, tok, d)
+            unsent.discard(d)
+        except Exception as e:
+            print(f"[vigil-pc] NBA lane: {d} upload failed again ({type(e).__name__}: {e}) - retrying")
+    got = api("/api/pc/nba/recalc")
+    out = []
+    for r in got.get("requests") or []:
+        d, sig = r.get("date"), r.get("sig")
+        key = (sig, r.get("req_ts"))
+        if not d or not sig or done.get(d) == key or not isinstance(r.get("payload"), dict):
+            continue
+        n_pool = len(r["payload"].get("pool") or [])
+        pcstamp.banner("nba", [f"{d}: the injury watch saw a change -- {n_pool} players, 50,000 worlds"])
+        t = time.time()
+        try:
+            res = run(d, r)
+        except Exception as e:
+            import errlog
+            import nba_dfs_live
+            errlog.note("PCNBA-recalc", e, path=d)
+            res = nba_dfs_live._answer(d, r, {"players": None,
+                                              "why": f"the PC's recalculation failed ({type(e).__name__})"})
+        ok = isinstance(res, dict) and res.get("players") is not None
+        print(f"[vigil-pc] NBA lane: {d} " + (f"recalculated in {time.time() - t:.0f} s" if ok else
+                                               f"not recalculated: {(res or {}).get('why')}"))
+        done[d] = key
+        try:
+            upload(url, tok, d)
+        except Exception as e:
+            unsent.add(d)
+            print(f"[vigil-pc] NBA lane: {d} upload failed ({type(e).__name__}: {e}) - sending it again")
+        out.append(d)
+    return out
+
+
+def nba_main():
+    """The NBA lane's loop (pc_loop._nba_lane). `"nba_recalc": false` in vigil-pc.cfg exits at once (0)."""
+    if _cfg_value("nba_recalc") is False:
+        print("[vigil-pc] NBA lane off (vigil-pc.cfg)")
+        return 0
+    url, tok = _config()
+    try:
+        os.nice(10)
+    except (AttributeError, OSError):
+        pass                                     # Windows: the loop's process priority stands
+    import nba_dfs_proj
+    print(f"[vigil-pc] NBA lane: the injury watch's recalculations every {NBA_POLL_S} s, 50,000 worlds on "
+          f"{nba_dfs_proj.pc_workers()} processes")
+    done, unsent, said = {}, set(), 0.0
+    while True:
+        try:
+            nba_step(url, tok, done, unsent)
+        except Exception as e:
+            import errlog
+            errlog.note("PCNBA-step", e)
+            if time.time() - said > WATCH_QUIET_S:
+                print(f"[vigil-pc] NBA lane: a look failed ({type(e).__name__}: {e}) - it keeps looking")
+                said = time.time()
+        time.sleep(NBA_POLL_S)
+
+
 # A wanted url the PC could not fetch or send (DraftKings refused the PC too, a contest closed since, a body over
 # dk_relay.MAX_BODY) waits this long before it is tried again from this process. The watcher asks every 15 s, and
 # without it a url failing here was fetched from the owner's home address four times a minute for up to two days
@@ -2758,7 +2886,7 @@ if __name__ == "__main__":
     # server can afford reads it (nfl_game_sim.deep_n). Set where the worker
     # RUNS, never at import: the guard suite imports this module.
     os.environ["VIGIL_PC_WORKER"] = "1"
-    _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch"))
+    _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba"))
     for _note in _apply_limits():
         if not _lane:                 # once a cycle, not with every 5-minute boards pass and every lane
             print(f"[vigil-pc] vigil-pc.cfg: {_note}")
@@ -2770,4 +2898,6 @@ if __name__ == "__main__":
         sys.exit(book_main() or 0)
     if "--watch" in sys.argv[1:]:
         sys.exit(watch_main() or 0)
+    if "--nba" in sys.argv[1:]:
+        sys.exit(nba_main() or 0)
     sys.exit(main() or 0)

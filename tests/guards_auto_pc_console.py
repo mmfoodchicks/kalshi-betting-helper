@@ -272,7 +272,7 @@ def run(ck):
        str(off))
     ck("PCC11 the vigil-pc.cfg notes print once a cycle, not with every 5-minute boards pass or lane start (the "
        "banners are what the owner reads in that window)",
-       '_lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch"))' in pw_src
+       '_lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba"))' in pw_src
        and "if not _lane:" in pw_src, "")
 
 
