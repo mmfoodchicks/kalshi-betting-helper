@@ -220,14 +220,17 @@ jobs:
           # registered deep-weight read (nfl_deep_weight_rule.md); and since
           # 2026-12-02 the crypto terminal's paper record, whose "lean" block is
           # what the registered direction-lean read (research/crypto_lean_read.py)
-          # takes -- counts only until its read date. Volatile stamps are
+          # takes -- counts only until its read date; and since 2026-12-05 the
+          # newest UFC pre-lock comparison (ufc_dfs_cmp), so whether a card was
+          # captured is read here, not inferred from an empty error ledger (its
+          # out-of-window paths log nothing). Volatile stamps are
           # dropped so an unchanged record is not a new commit. Best-effort.
           for spec in "sharp:/api/sharp" "nfl-record:/api/nfl/record" "cfb-record:/api/cfb/record" \
                       "mx-record-nba:/api/matchups/record?sport=nba" "mx-record-nfl:/api/matchups/record?sport=nfl" \
                       "calib-params:/api/calibration/params" \
                       "nfl-deep-pairs:/api/predlog/paired?owner=nfl&shadow=nfl_deep,nfl_book" \
                       "ufc-reg-pairs:/api/predlog/paired?owner=ufc&shadow=ufc_reg" \
-                      "ufc-distance:/api/ufc/distance" \
+                      "ufc-distance:/api/ufc/distance" "ufc-dfs-compare:/api/ufc/dfs/compare" \
                       "pc-bench:/api/pc/bench" "sd-captures:/api/pc/captures" \
                       "crypto-record:/api/crypto/record"; do
             curl -sS -o /tmp/rec.json --max-time 60 "${AUTH[@]}" "$APP_URL${spec#*:}" || true

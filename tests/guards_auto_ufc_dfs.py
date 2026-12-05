@@ -562,6 +562,13 @@ def run(ck):
        "(its first day: 14 refusals of its own and 8 of the UFC page's market map beside it)",
        n_before == 4 and len(reads10) == 6 and UDL.NEAR_S == 6 * 3600 and UDL.FAR_EVERY_S == 1800
        and UDL.COOL_S == 1800, str((n_before, len(reads10))))
+    wf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows",
+                           "error-log.yml")).read()
+    ck("UD11 the error-log workflow pulls the newest UFC pre-lock comparison (/api/ufc/dfs/compare) to sim-history: the "
+       "capture's quiet paths (no board, no first bell, outside the window) log nothing, so an empty ledger never "
+       "proved a card was captured (2026-12-05)",
+       '"ufc-dfs-compare:/api/ufc/dfs/compare"' in wf and '@app.route("/api/ufc/dfs/compare")' in open(
+           os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app.py")).read(), "")
     ck("UD7d a board that keeps coming back degraded is rebuilt on a doubling clock (10, 20, 40, 80 minutes ... never "
        "past the clean board's six hours), not a full card simulation every ten minutes",
        ttls == [600, 1200, 2400, 4800, 6 * 3600] and "_degraded_ttl()" in inspect.getsource(ufc_sim.board), str(ttls))
