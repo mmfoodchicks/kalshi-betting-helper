@@ -1761,7 +1761,7 @@ def _build_parallel(players, game_date, now, n, seed, state, questionable, keep_
     seed and the matchup), a team's inputs read only its own game's players, and the records are computed ONCE over
     the whole pool as _build computes them, then split -- so every row and every world is the one-process build's
     (guard NW4). Anything this cannot split exactly (no fixed seed, an injected `boards` reader, a refusal _build
-    itself would give, a single game) runs as one process; a pool that fails runs again as one (NBADFS-pool).
+    itself would give, a single game) runs as one process; a pool that fails runs again as one (NBADFS-procs).
     `runner(fn, tasks, workers)` is for the guards (default _pool_run)."""
     import nba_matchup as NM
     import nba_matchup_data as D
@@ -1817,7 +1817,7 @@ def _build_parallel(players, game_date, now, n, seed, state, questionable, keep_
     try:
         outs = (runner or _pool_run)(_chunk_build, tasks, len(tasks))
     except Exception as e:
-        errlog.note("NBADFS-pool", e, msg=f"{len(tasks)} processes for {game_date}: playing the games in one instead")
+        errlog.note("NBADFS-procs", e, msg=f"{len(tasks)} processes for {game_date}: playing the games in one instead")
         return serial()
     if any((o.get("meta") or {}).get("error") for o in outs):
         return serial()
@@ -1930,7 +1930,8 @@ def load_store(game_date, boards=None):
 
 
 def due(game_date=None, boards=None):
-    """{"date", "why", "sig"} when the date's store is missing or older than its board's inputs, else None."""
+    """{"date", "why", "sig"} when the date's store is missing, older than its board's inputs or played at another
+    world count than N_WORLDS_DEFAULT, else None."""
     import nba_projection as NP
     if game_date is None:
         import matchups
@@ -1944,6 +1945,11 @@ def due(game_date=None, boards=None):
         return {"date": game_date, "why": "no store for the date", "sig": sig}
     if st.get("inputs_sig") != sig:
         return {"date": game_date, "why": "the board's inputs changed since the store was built", "sig": sig}
+    if st.get("n_worlds") != N_WORLDS_DEFAULT:
+        # a store played at another count is out of date too: on 2026-12-05 the night's 2,000-world store matched its
+        # board's inputs, so nothing asked the PC for the new 50,000 until a status moved
+        return {"date": game_date, "why": f"the store holds {st.get('n_worlds')} worlds, the standard is "
+                                          f"{N_WORLDS_DEFAULT:,}", "sig": sig}
     return None
 
 

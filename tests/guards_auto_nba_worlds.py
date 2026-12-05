@@ -108,6 +108,29 @@ def _server_checks(ck):
        str((r, r2, hits)))
 
 
+def _due_checks(ck):
+    """A store at another count is due (2026-12-05: the night's 2,000-world store matched its board's inputs, so the
+    PC never rebuilt it at 50,000 and the tab kept reading "2,000 simulated worlds")."""
+    import nba_dfs_proj as X
+    import nba_projection as NP
+    idx = {"players": [{"name": "x"}], "games": [{"game_id": "1", "home": "AAA", "away": "BBB"}],
+           "projection_meta": {"data_through": "2026-12-04", "fit_id": "f"}}
+    sig = X._inputs_sig(idx)
+    saved = (NP._board, X.load_store)
+    out = {}
+    try:
+        NP._board = lambda d, boards=None: (idx, 10, None)
+        for n in (2000, 50_000):
+            X.load_store = (lambda n: lambda d, boards=None: ({"inputs_sig": sig, "n_worlds": n, "version": 1}, 5))(n)
+            out[n] = X.due("2026-12-05")
+    finally:
+        NP._board, X.load_store = saved
+    ck("NW2b a store played at another count than 50,000 is due for the PC's rebuild, its inputs current or not (the "
+       "night's 2,000-world store was 'current' and the tab kept 2,000 worlds after the change shipped); a 50,000 "
+       "store on current inputs is not",
+       out.get(2000) and "50,000" in out[2000]["why"] and out.get(50_000) is None, str(out))
+
+
 def _handshake_checks(ck):
     import boardshare
     import nba_dfs_live as L
@@ -355,7 +378,7 @@ def _parallel_probe():
             "applied": sorted((one["meta"].get("minutes_caps") or {}).get("applied") or {}),
             "not_applied_25": "25" in ((one["meta"].get("minutes_caps") or {}).get("not_applied") or {}),
             "caps_same": caps_same, "fell": fell["players"] == one["players"] and fell["worlds"] == one["worlds"],
-            "pool_noted": "NBADFS-pool" in notes, "no_seed_whole": "parallel" not in no_seed["meta"],
+            "pool_noted": "NBADFS-procs" in notes, "no_seed_whole": "parallel" not in no_seed["meta"],
             "one_process_off_pc": X.pc_workers() == 1}
 
 
@@ -379,7 +402,7 @@ def _parallel_checks(ck):
        "limits in both processes and on a man with no game, a questionable man, a man with no game and a man listed "
        "twice in the pool -- each game draws on its own seed and the records are read once over the whole pool), the "
        "meta the same but for its clock (a limit only on a man with no game too); a pool that will not start plays as "
-       "one (NBADFS-pool) with the same answer; a build with no fixed seed is never split",
+       "one (NBADFS-procs; NBADFS-pool is the DraftKings pool read) with the same answer; a build with no fixed seed is never split",
        all(got.get(k) for k in ("rows", "worlds", "meta", "not_applied_25", "caps_same", "fell", "pool_noted",
                                 "no_seed_whole", "one_process_off_pc"))
        and got.get("processes") == 2 and got.get("applied") == ["3", "8"], str(got)[:900])
@@ -517,6 +540,7 @@ def _lane_checks(ck):
 def run(ck):
     _count_checks(ck)
     _server_checks(ck)
+    _due_checks(ck)
     _handshake_checks(ck)
     _review_sequences(ck)
     _parallel_checks(ck)
