@@ -1131,7 +1131,13 @@ data-only `sim-history` branch (which never deploys):
     on 2025-26 and 2026-27 (mean beats every baseline at z >= 2, p10/p90 tails in [0.07, 0.13]); the 240 fill
     over-deals a depleted team's stars (`minutes_fill_far`), `fill="headroom"` is registered (PREREG 2). **The injury
     watch** (`nba_dfs_live`, background owner only, `VIGIL_NBA_LIVE=off` stops it): ESPN's listing per game every 5
-    minutes from T-90 to the tip (12 games a pass, 1 s apart); a change recalculates the night's loaded files through
+    minutes from 90 minutes before the NIGHT's first tip (the slate's lock) to the game's own tip (12 games a pass,
+    1 s apart; since 2026-12-05 -- the 5:30 + 8 PM slate that night: the late game was read only from its own T-90, so
+    at the first lock its players carried the board's hours-old read and all needed the owner's confirmation; the
+    10-minute near-tip rule still starts at a game's own T-90; guards `tests/guards_auto_nba_slate_lock.py` SL1-SL3).
+    The builder refuses AT ONCE, naming the game, when the usable players cover fewer games or teams than DraftKings
+    needs (`nba_dfs.solve`'s exact pre-check; the server's 4 s had run out proving it: "the time limit stopped the
+    search" on a default build). A change recalculates the night's loaded files through
     `nba_dfs_proj.build(simulate=True)` ON THE PC: the server's pass writes a request (`REQ_FILE`, its content
     signature `req_sig` -- never the read times or the clock), the PC's NBA lane (`pc_worker.py --nba`, a pc_loop lane,
     every 20 s, `"nba_recalc": false` stops it) fetches `/api/pc/nba/recalc`, plays it and uploads the result then

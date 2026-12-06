@@ -1070,6 +1070,15 @@ def solve(P):
     classic = "CPT" not in P.slots and not any(r.kind == "CPT" for r in P.fixed)
     fixed_pids = {r.pid for r in P.fixed}
     rows = [r for r in P.rows if r.pid not in fixed_pids]
+    # DraftKings' minimums can only be met by players there to pick: when the usable players (and the fixed ones)
+    # cover fewer games or teams than the rules need, no lineup exists -- said at once. On 2026-12-05 the 8 PM game's
+    # players were all held for a confirmation, the 5:30 game alone was left, and the server's 4 s ran out before
+    # the search could PROVE there was no lineup: "the time limit stopped the search" on the owner's default build
+    # (2.7 s here to prove it; the server's one core is slower). Exact: a lineup's players come from these rows.
+    have_g = {r.game for r in rows} | {r.game for r in P.fixed}
+    have_t = {r.team for r in rows} | {r.team for r in P.fixed}
+    if (P.min_games and len(have_g) < P.min_games) or len(have_t) < P.min_teams:
+        return None
     # the strict order dominance ranks by: value, then cheaper, then the row's stable id
     rows.sort(key=lambda r: (-r.val, r.sal, r.uid))
     dropped = _dominated(P, rows, classic) if P.prune else set()
@@ -1690,7 +1699,7 @@ def _solve_one(slate, proj, S, opts, excl, force, cpt_pids, team_caps, game_caps
         sol = solve(_problem(slate, rows, S, force, cpt_pids, team_caps, game_caps, prev, time_s, fixed, slots,
                              prune))
         if sol is None:
-            return None, _why_none(slate, rows, force, S)
+            return None, _why_none(slate, rows, force, S, fixed)
         return (sol, None) if sol["rows"] is not None else (None, _stopped_why())
     # Dinkelbach: lam is the best ratio found so far; an exact solve of sum(mean - lam*salary) either finds a
     # lineup above 0 (a better ratio: lam moves up to it) or proves none exists (lam is the optimum).
@@ -1710,7 +1719,7 @@ def _solve_one(slate, proj, S, opts, excl, force, cpt_pids, team_caps, game_caps
             if sol_best is not None:          # only the time limit can end a later step this way
                 sol_best["proven"] = False
                 return sol_best, None
-            return (None, _why_none(slate, rows, force, S)) if sol is None else (None, _stopped_why())
+            return (None, _why_none(slate, rows, force, S, fixed)) if sol is None else (None, _stopped_why())
         pts = fixed_mean + sum(_mean_of(r, proj) for r in sol["rows"])
         sal = sum(r.sal for r in fx) + sum(r.sal for r in sol["rows"])
         obj = sol["value"] + sum(r.val for r in fx)
@@ -1743,9 +1752,18 @@ def _mean_of(r, proj):
     return m * CPT_MULT if r.kind == "CPT" else m
 
 
-def _why_none(slate, rows, force, S):
+def _why_none(slate, rows, force, S, fixed=()):
     if not rows:
         return "no player can be used (every one is out, excluded, unprojected or held out by a setting)"
+    # the fixed rows count: a late swap's started players are fixed and never in `rows`, and a swap that failed for
+    # another reason must not blame their game (Fable's review)
+    games = sorted({r.game for r in rows} | {r.game for r in fixed or ()})
+    if slate["mode"] != "showdown" and len(games) < CLASSIC_MIN_GAMES:
+        others = sorted({p["game"] for p in slate["players"]} - set(games))
+        return (f"no legal lineup: DraftKings needs players from {CLASSIC_MIN_GAMES}+ games and only "
+                f"{', '.join(games)} has players you can use -- every {', '.join(others) or 'other'} player is out, "
+                "unprojected or held for your confirmation (an injury read older than an hour needs it; confirm the "
+                "ones you want, then build)")
     if force:
         return ("no legal lineup holds every locked player under the cap and your rules: " +
                 ", ".join(slate["players"][p]["name"] for p in force))

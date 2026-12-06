@@ -118,7 +118,11 @@ def _watch_checks(ck, L):
         for g in gids:
             per_game.setdefault(g, []).append(ts)
     tip = {g["game_id"]: g["start_ts"] for g in games}
-    in_win = all(tip[g] - L.WINDOW_S <= ts < tip[g] for g, tss in per_game.items() for ts in tss)
+    # since 2026-12-05 every game of a night is read from 90 minutes before the NIGHT's first tip (the slate's lock;
+    # section SL), each until its own tip
+    opens = min(tip.values()) - L.WINDOW_S
+    in_win = all(opens <= ts < tip[g] for g, tss in per_game.items() for ts in tss)
+    full = all(len(per_game.get(g, [])) >= (tip[g] - opens - 180) // L.READ_EVERY_S for g in tip)
     cadence = all(b - a >= L.READ_EVERY_S for tss in per_game.values() for a, b in zip(tss, tss[1:]))
     counts = {g: len(tss) for g, tss in per_game.items()}
     bounded = all(len(r["read"]) <= L.MAX_READS_PER_TICK for r in log)
@@ -141,10 +145,11 @@ def _watch_checks(ck, L):
         kept = L._load(L.LIVE_FILE)["games"]["1"]
         L.tick(now=t0 + 500, games=g1, read=lambda gids: (fails.append(2) or ({}, {"1": {"ok": False}})),
                recalc=lambda d, p: None, sleep=lambda s: None)
-    ck("NL1 the watch reads a game only from 90 minutes before its tip until the tip, at most every 5 minutes (18 "
-       "reads a game over its window), at most 12 games a pass, 1 s apart; a failed read keeps the last listing "
-       "(and its read time, which ages) and waits the cadence before the next try",
-       in_win and cadence and set(counts.values()) == {18} and len(counts) == 14 and bounded and paced
+    ck("NL1 the watch reads a game only from 90 minutes before the night's first tip until its own tip (since "
+       "2026-12-05; section SL), at most every 5 minutes, every 5 minutes over its whole window, at most 12 games a "
+       "pass, 1 s apart; a failed read keeps the last listing (and its read time, which ages) and waits the cadence "
+       "before the next try",
+       in_win and cadence and full and len(counts) == 14 and bounded and paced
        and len(r1["read"]) == L.MAX_READS_PER_TICK and len(r2["read"]) == 14 - L.MAX_READS_PER_TICK
        and kept.get("ok") is False and len(kept.get("listed") or {}) == 1 and kept.get("read_ts") == t0 + 10
        and fails == [1], str((counts, r1["read"][:2], len(r2["read"]), fails)))
@@ -722,14 +727,22 @@ def _pending_checks(ck, L):
     def read_e(ts):
         def rd(gids):
             if gids == ["8"]:
-                return _listing([("LAL", "Other Man", "Out")], "8", ts)
+                # since 2026-12-05 both games of the night are read from its first tip's T-90 (section SL), so the
+                # second game's change is made to land one pass after the first's recalculation: not listed at t0,
+                # OUT from t0 + 60, read every pass (READ_EVERY_S 60 for this sequence)
+                return _listing([("LAL", "Other Man", "Out")] if ts >= t0 + 60 else [], "8", ts)
             return _listing([("GS", "Some One", "Out")], "7", ts)
         return rd
+    saved_every = L.READ_EVERY_S
     with _Tmp():
-        L.register_pool(date, pool2, now=t0)
-        for ts in (t0, t0 + 60, t0 + 120, t0 + 300, t0 + 360):
-            L.tick(now=ts, games=g2, read=read_e(ts), recalc=rc_e, sleep=lambda s: None)
-            st_e.append(dict((L._load(L.LIVE_FILE).get("recalc") or {}).get(date) or {}))
+        try:
+            L.READ_EVERY_S = 60
+            L.register_pool(date, pool2, now=t0)
+            for ts in (t0, t0 + 60, t0 + 120, t0 + 300, t0 + 360):
+                L.tick(now=ts, games=g2, read=read_e(ts), recalc=rc_e, sleep=lambda s: None)
+                st_e.append(dict((L._load(L.LIVE_FILE).get("recalc") or {}).get(date) or {}))
+        finally:
+            L.READ_EVERY_S = saved_every
     # D: the real recalc with its write failing reports a FAILURE (no new signatures), and the tick keeps it pending
     saved = (L._save_pickle, X.build, NP.for_pool)
     try:

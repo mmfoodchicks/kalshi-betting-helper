@@ -6,7 +6,8 @@ tip ("Out", "Day-To-Day", each with its own date) and NO starters (measured 76 m
 starters 30 minutes before the tip; nba.com's terms bar gambling and fantasy use and its robots.txt disallows
 /api/* -- nothing here reads nba.com; no lawful free automatic source of CONFIRMED starters exists. So:
 
-  THE WATCH  From WINDOW_S (90 minutes) before each game's tip until the tip, its ESPN summary is read every
+  THE WATCH  From WINDOW_S (90 minutes) before the NIGHT's first tip (since 2026-12-05; was each game's own tip)
+             until the game's own tip, its ESPN summary is read every
              READ_EVERY_S (5 minutes) -- one request a game, at most MAX_READS_PER_TICK a pass, PACE_S apart --
              by the server's background owner (start(); never in a web request). Each read is diffed against the
              last one for that game into the change log ("Brandin Podziemski: questionable -> active").
@@ -53,7 +54,7 @@ import time
 
 import errlog
 
-WINDOW_S = 5400            # from 90 minutes before each game's tip (the research's T-90)
+WINDOW_S = 5400            # from 90 minutes before the NIGHT's first tip (in_window; the research's T-90)
 READ_EVERY_S = 300         # ... every 5 minutes until the tip
 MAX_READS_PER_TICK = 12    # a pass reads at most this many games (a full NBA night is 15)
 PACE_S = 1.0               # between two ESPN reads in one pass
@@ -339,9 +340,29 @@ def _schedule(now):
     return out
 
 
-def in_window(g, now):
+def in_window(g, now, first_tip=None):
+    """True from WINDOW_S before the NIGHT's first tip (`first_tip`, the earliest tip of the game's date) until this
+    game's own tip. A slate locks at its first game, so every game of it is read from then: until 2026-12-05 a game
+    was read only from its OWN T-90, and on a 5:30 + 8:00 PM two-game slate the late game's players carried the
+    Matchups board's hours-old read at the first lock -- every one held for the owner's confirmation, and the
+    builder had only the early game (no legal lineup). The 10-minute near-tip rule still starts at a game's own
+    T-90 (`watching`)."""
     tip = g.get("start_ts")
-    return isinstance(tip, (int, float)) and tip - WINDOW_S <= now < tip
+    if not isinstance(tip, (int, float)):
+        return False
+    start = min(tip, first_tip) if isinstance(first_tip, (int, float)) else tip
+    return start - WINDOW_S <= now < tip
+
+
+def first_tips(games):
+    """{date: the earliest tip that date} over a schedule's games."""
+    out = {}
+    for g in games or []:
+        tip = g.get("start_ts")
+        if isinstance(tip, (int, float)):
+            d = g.get("date")
+            out[d] = min(tip, out.get(d, tip))
+    return out
 
 
 def _diff(old, new, read_ts, g):
@@ -381,7 +402,8 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
     live.setdefault("games", {})
     live.setdefault("changes", [])
     live.setdefault("recalc", {})
-    win = [g for g in gl if in_window(g, now)]
+    first = first_tips(gl)
+    win = [g for g in gl if in_window(g, now, first.get(g.get("date")))]
     due = [g for g in win
            if now - max((live["games"].get(str(g["game_id"])) or {}).get("read_ts") or 0,
                         (live["games"].get(str(g["game_id"])) or {}).get("try_ts") or 0) >= READ_EVERY_S]
@@ -963,13 +985,18 @@ def view(slate, now=None, since=None, live=None, overrides=None):
                   if {espn_team(v.get("home")), espn_team(v.get("away"))} == {espn_team(g["home"]),
                                                                               espn_team(g["away"])}
                   and abs((v.get("tip_ts") or 0) - (tip or 0)) < 6 * 3600), None)
-        games.append({"game": gk, "tip_ts": tip, "window_open_ts": (tip - WINDOW_S) if tip else None,
-                      "in_window": bool(tip and tip - WINDOW_S <= now < tip), "tipped": bool(tip and now >= tip),
+        first = slate.get("first_start_ts")
+        opens = (min(tip, first) if first else tip) - WINDOW_S if tip else None
+        games.append({"game": gk, "tip_ts": tip, "window_open_ts": opens,
+                      "in_window": bool(tip and opens <= now < tip), "tipped": bool(tip and now >= tip),
                       "read_ts": (e or {}).get("read_ts"), "ok": (e or {}).get("ok"),
                       "age_s": round(now - e["read_ts"]) if e and e.get("read_ts") else None,
                       "listed": len((e or {}).get("listed") or {}), "every_s": READ_EVERY_S,
                       "watching": watching(e, tip),
                       "near_tip_rule": ("10-minute reads (the watch is reading this game)" if watching(e, tip) else
+                                        ("the hour rule: the watch reads this game every 5 minutes; its 10-minute "
+                                         "rule starts 90 minutes before its own tip")
+                                        if e and e.get("ok") is not False and e.get("read_ts") else
                                         "the hour rule: the injury watch is not reading this game")})
     ch = [c for c in live.get("changes") or [] if (c.get("key") in keys or (c.get("team") in teams and
                                                                               c.get("kind") == "status"))
