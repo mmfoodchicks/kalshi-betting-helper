@@ -1,6 +1,523 @@
 {
  "errors": [
   {
+   "code": "MXR-grade-fetch",
+   "id": 3549,
+   "last_ts": 1796540483.6792986,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": "KXNBAREB-26DEC05MEMPOR",
+   "pid": 162,
+   "tb": "Traceback (most recent call last):\n  File \"/app/mx_record.py\", line 297, in grade_due\n    d = fetch(ev) or {}\n        ^^^^^^^^^\n  File \"/app/mx_record.py\", line 283, in <lambda>\n    fetch = fetch or (lambda ev: kalshi._get_json(f\"{kalshi.BASE}/markets?event_ticker={ev}&limit=1000\"))\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796540483.6792986
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3548,
+   "last_ts": 1796540462.6031113,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 178 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 162,
+   "tb": "",
+   "ts": 1796540462.6031113
+  },
+  {
+   "code": "CRYPTO-log",
+   "id": 3547,
+   "last_ts": 1796539511.4196262,
+   "msg": "Paced: cooling down after a 429",
+   "n": 3,
+   "path": "XRP",
+   "pid": 119,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1536, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 763, in hourly_markets\n    return _kcached((\"hourly\", coin), ttl, fetch, fresh=fresh, ok=lambda v: v.get(\"event\") == ev, shared=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 322, in _kcached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 756, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 232, in _kalshi\n    raise Paced(\"cooling down after a 429\")\ncrypto_terminal.Paced: cooling down after a 429\n",
+   "ts": 1796539511.4196262
+  },
+  {
+   "code": "CRYPTO-log",
+   "id": 3546,
+   "last_ts": 1796539509.2315357,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": "BTC",
+   "pid": 119,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1536, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 763, in hourly_markets\n    return _kcached((\"hourly\", coin), ttl, fetch, fresh=fresh, ok=lambda v: v.get(\"event\") == ev, shared=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 322, in _kcached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 756, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796539509.2315357
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3545,
+   "last_ts": 1796539501.5250087,
+   "msg": "Kalshi answered 429 to 1 of 16 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 119,
+   "tb": "",
+   "ts": 1796539501.5250087
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3544,
+   "last_ts": 1796539238.897986,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 178 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 119,
+   "tb": "",
+   "ts": 1796539238.897986
+  },
+  {
+   "code": "UFCP-market-map",
+   "id": 3543,
+   "last_ts": 1796538022.6484797,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 3,
+   "path": null,
+   "pid": 119,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_prices.py\", line 47, in _market_map\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796538017.3258836
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3542,
+   "last_ts": 1796537948.2751026,
+   "msg": "Kalshi answered 429 to 2 of 10 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 119,
+   "tb": "",
+   "ts": 1796537948.2751026
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3541,
+   "last_ts": 1796537411.9974113,
+   "msg": "Pass Yds: the model sits +4.9 points off Kalshi's mid over 180 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 119,
+   "tb": "",
+   "ts": 1796537411.9974113
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3540,
+   "last_ts": 1796537046.0922978,
+   "msg": "Kalshi answered 429 to 5 of 21 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 119,
+   "tb": "",
+   "ts": 1796537046.0922978
+  },
+  {
+   "code": "CRYPTO-log",
+   "id": 3539,
+   "last_ts": 1796535788.8141446,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": "m15-batch",
+   "pid": 119,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1513, in log_tick\n    batch = m15_batch(now, fresh=True)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 698, in m15_batch\n    return _kcached((\"m15all\",), KX_CDN_S, fetch, fresh=fresh, ok=lambda v: v.get(\"close\") == close)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 322, in _kcached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 691, in fetch\n    ms = (_kalshi(\"/markets?tickers=\" + \",\".join(tickers)) or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796535788.8141446
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3538,
+   "last_ts": 1796535781.0995238,
+   "msg": "Kalshi answered 429 to 1 of 2 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 119,
+   "tb": "",
+   "ts": 1796535781.0995238
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3537,
+   "last_ts": 1796535591.0139894,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 176 rungs in 13 games",
+   "n": 2,
+   "path": "Pass Yds",
+   "pid": 119,
+   "tb": "",
+   "ts": 1796535390.9302864
+  },
+  {
+   "code": "NBADFS-pool",
+   "id": 3536,
+   "last_ts": 1796534601.3411372,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": "157893",
+   "pid": 83,
+   "tb": "Traceback (most recent call last):\n  File \"/app/nba_dfs.py\", line 434, in build\n    d = dk._get(dk._DRAFTABLES.format(dg=dg), timeout=30, meta=meta)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/dk.py\", line 156, in _get\n    d = racing._get_json(url, timeout=timeout)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1796534601.3411372
+  },
+  {
+   "code": "DK-refused",
+   "id": 3535,
+   "last_ts": 1796534601.3332007,
+   "msg": "HTTPError: HTTP Error 403: Forbidden",
+   "n": 1,
+   "path": "com/draftgroups/v1/draftgroups/157893/draftables?format=json",
+   "pid": 83,
+   "tb": "Traceback (most recent call last):\n  File \"/app/dk.py\", line 156, in _get\n    d = racing._get_json(url, timeout=timeout)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
+   "ts": 1796534601.3332007
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3534,
+   "last_ts": 1796533801.1521068,
+   "msg": "Kalshi answered 429 to 1 of 1 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 88,
+   "tb": "",
+   "ts": 1796533801.1521068
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3533,
+   "last_ts": 1796533574.1897585,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 175 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 88,
+   "tb": "",
+   "ts": 1796533574.1897585
+  },
+  {
+   "code": "CRYPTO-grade",
+   "id": 3532,
+   "last_ts": 1796533457.726882,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": "KXETHD-26DEC0600-T1404.99",
+   "pid": 58,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1576, in grade_tick\n    ms = (_kalshi(\"/markets?tickers=\" + \",\".join(part)) or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796533457.726882
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3531,
+   "last_ts": 1796533446.8814008,
+   "msg": "Kalshi answered 429 to 2 of 19 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 58,
+   "tb": "",
+   "ts": 1796533446.8814008
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3530,
+   "last_ts": 1796532192.9911137,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 174 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 58,
+   "tb": "",
+   "ts": 1796532192.9911137
+  },
+  {
+   "code": "UFCDIST-tick",
+   "id": 3529,
+   "last_ts": 1796532182.8205519,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 58,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_distance_log.py\", line 107, in tick\n    markets = ufc_combo._series(SERIES)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/ufc_combo.py\", line 66, in _series\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796532182.8205519
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3528,
+   "last_ts": 1796532181.0913856,
+   "msg": "Kalshi answered 429 to 1 of 15 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 58,
+   "tb": "",
+   "ts": 1796532181.0913856
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3527,
+   "last_ts": 1796530441.1070771,
+   "msg": "Kalshi answered 429 to 1 of 2 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 58,
+   "tb": "",
+   "ts": 1796530441.1070771
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3526,
+   "last_ts": 1796530372.695375,
+   "msg": "Pass Yds: the model sits +4.9 points off Kalshi's mid over 178 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 58,
+   "tb": "",
+   "ts": 1796530372.695375
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3525,
+   "last_ts": 1796529695.3174257,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 175 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 9,
+   "tb": "",
+   "ts": 1796529695.3174257
+  },
+  {
+   "code": "KNFL-index-build",
+   "id": 3524,
+   "last_ts": 1796529693.7756588,
+   "msg": "RuntimeError: KXNFLRECYDS: page 2 failed after 200 markets -- a partial series is not an index",
+   "n": 1,
+   "path": null,
+   "pid": 9,
+   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi_nfl.py\", line 514, in index\n    built = _build()\n            ^^^^^^^^\n  File \"/app/kalshi_nfl.py\", line 330, in _build\n    _add_props(ent, _fetch(series), stat)\n                    ^^^^^^^^^^^^^^\n  File \"/app/kalshi_nfl.py\", line 143, in _fetch\n    raise RuntimeError(f\"{series}: page {page + 1} failed after {len(out)} markets \"\nRuntimeError: KXNFLRECYDS: page 2 failed after 200 markets -- a partial series is not an index\n",
+   "ts": 1796529693.7756588
+  },
+  {
+   "code": "KNFL-markets-fetch",
+   "id": 3523,
+   "last_ts": 1796529693.7663066,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 9,
+   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi_nfl.py\", line 131, in _fetch\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796529693.7663066
+  },
+  {
+   "code": "CRYPTO-log",
+   "id": 3522,
+   "last_ts": 1796529311.4324358,
+   "msg": "Paced: cooling down after a 429",
+   "n": 4,
+   "path": "DOGE",
+   "pid": 9,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1536, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 763, in hourly_markets\n    return _kcached((\"hourly\", coin), ttl, fetch, fresh=fresh, ok=lambda v: v.get(\"event\") == ev, shared=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 322, in _kcached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 756, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 232, in _kalshi\n    raise Paced(\"cooling down after a 429\")\ncrypto_terminal.Paced: cooling down after a 429\n",
+   "ts": 1796529311.4324358
+  },
+  {
+   "code": "CRYPTO-log",
+   "id": 3521,
+   "last_ts": 1796529309.3123064,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": "BTC",
+   "pid": 9,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1536, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 763, in hourly_markets\n    return _kcached((\"hourly\", coin), ttl, fetch, fresh=fresh, ok=lambda v: v.get(\"event\") == ev, shared=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 322, in _kcached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 756, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796529309.3123064
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3520,
+   "last_ts": 1796529301.5966196,
+   "msg": "Kalshi answered 429 to 1 of 14 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 9,
+   "tb": "",
+   "ts": 1796529301.5966196
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3519,
+   "last_ts": 1796527859.6312165,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 174 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 9,
+   "tb": "",
+   "ts": 1796527859.6312165
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3518,
+   "last_ts": 1796526971.686148,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 174 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 101,
+   "tb": "",
+   "ts": 1796526971.686148
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3517,
+   "last_ts": 1796526841.0979297,
+   "msg": "Kalshi answered 429 to 6 of 26 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 66,
+   "tb": "",
+   "ts": 1796526841.0979297
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3516,
+   "last_ts": 1796526676.2597184,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 174 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 66,
+   "tb": "",
+   "ts": 1796526676.2597184
+  },
+  {
+   "code": "CRYPTO-grade",
+   "id": 3515,
+   "last_ts": 1796525409.6116636,
+   "msg": "Paced: cooling down after a 429",
+   "n": 1,
+   "path": "KXBTC15M-26DEC052145-45",
+   "pid": 66,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1576, in grade_tick\n    ms = (_kalshi(\"/markets?tickers=\" + \",\".join(part)) or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 232, in _kalshi\n    raise Paced(\"cooling down after a 429\")\ncrypto_terminal.Paced: cooling down after a 429\n",
+   "ts": 1796525409.6116636
+  },
+  {
+   "code": "CRYPTO-log",
+   "id": 3514,
+   "last_ts": 1796525408.780439,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 2,
+   "path": "m15-batch",
+   "pid": 66,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1513, in log_tick\n    batch = m15_batch(now, fresh=True)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 698, in m15_batch\n    return _kcached((\"m15all\",), KX_CDN_S, fetch, fresh=fresh, ok=lambda v: v.get(\"close\") == close)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 322, in _kcached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 691, in fetch\n    ms = (_kalshi(\"/markets?tickers=\" + \",\".join(tickers)) or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796525048.8119643
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3513,
+   "last_ts": 1796525041.0940435,
+   "msg": "Kalshi answered 429 to 1 of 20 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 66,
+   "tb": "",
+   "ts": 1796525041.0940435
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3512,
+   "last_ts": 1796524853.3923655,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 175 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 66,
+   "tb": "",
+   "ts": 1796524853.3923655
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3511,
+   "last_ts": 1796523015.6391184,
+   "msg": "Pass Yds: the model sits +4.9 points off Kalshi's mid over 173 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 66,
+   "tb": "",
+   "ts": 1796523015.6391184
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3510,
+   "last_ts": 1796522656.6085002,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 172 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 8,
+   "tb": "",
+   "ts": 1796522656.6085002
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3509,
+   "last_ts": 1796520838.1945827,
+   "msg": "Pass Yds: the model sits +5.0 points off Kalshi's mid over 173 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 8,
+   "tb": "",
+   "ts": 1796520838.1945827
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3508,
+   "last_ts": 1796519007.356851,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 172 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 8,
+   "tb": "",
+   "ts": 1796519007.356851
+  },
+  {
+   "code": "UFCDIST-tick",
+   "id": 3507,
+   "last_ts": 1796518988.9329982,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 1,
+   "path": null,
+   "pid": 8,
+   "tb": "Traceback (most recent call last):\n  File \"/app/ufc_distance_log.py\", line 107, in tick\n    markets = ufc_combo._series(SERIES)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/ufc_combo.py\", line 66, in _series\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796518988.9329982
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3506,
+   "last_ts": 1796517901.303449,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 172 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 117,
+   "tb": "",
+   "ts": 1796517901.303449
+  },
+  {
+   "code": "CRYPTO-log",
+   "id": 3504,
+   "last_ts": 1796517012.7975209,
+   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "n": 2,
+   "path": "m15-batch",
+   "pid": 90,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1536, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 763, in hourly_markets\n    return _kcached((\"hourly\", coin), ttl, fetch, fresh=fresh, ok=lambda v: v.get(\"event\") == ev, shared=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 322, in _kcached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 756, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 240, in _kalshi\n    d = _get(kalshi.BASE + path, timeout=10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
+   "ts": 1796516708.7998958
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 3505,
+   "last_ts": 1796516876.4434078,
+   "msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 170 rungs in 13 games",
+   "n": 1,
+   "path": "Pass Yds",
+   "pid": 90,
+   "tb": "",
+   "ts": 1796516876.4434078
+  },
+  {
+   "code": "CRYPTO-429",
+   "id": 3503,
+   "last_ts": 1796516701.0946424,
+   "msg": "Kalshi answered 429 to 4 of 11 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 90,
+   "tb": "",
+   "ts": 1796516701.0946424
+  },
+  {
    "code": "CRYPTO-429",
    "id": 3502,
    "last_ts": 1796515801.091586,
@@ -5191,340 +5708,65 @@
    "pid": 143,
    "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1260, in log_tick\n    q = m15_market(coin, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 483, in m15_market\n    return _cached((\"m15\", coin), 5, fetch, fresh=fresh)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 480, in fetch\n    ms = (_kalshi(f\"/markets?series_ticker={series}&status=open&limit=5\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
    "ts": 1795937348.1837761
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3030,
-   "last_ts": 1795936953.7987926,
-   "msg": "Total: the model sits +4.0 points off Kalshi's mid over 156 rungs in 11 games",
-   "n": 2,
-   "path": "Total",
-   "pid": 143,
-   "tb": "",
-   "ts": 1795936953.7987926
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3029,
-   "last_ts": 1795935134.3049617,
-   "msg": "Total: the model sits +4.4 points off Kalshi's mid over 153 rungs in 11 games",
-   "n": 2,
-   "path": "Total",
-   "pid": 143,
-   "tb": "",
-   "ts": 1795935134.3049617
-  },
-  {
-   "code": "CRYPTO-log",
-   "id": 3028,
-   "last_ts": 1795934707.116094,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 1,
-   "path": "DOGE",
-   "pid": 143,
-   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1274, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 520, in hourly_markets\n    val = _cached((\"hourly\", coin), 15, fetch, fresh=fresh)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 513, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795934707.116094
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3027,
-   "last_ts": 1795933309.5346692,
-   "msg": "Total: the model sits +4.1 points off Kalshi's mid over 153 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 143,
-   "tb": "",
-   "ts": 1795933309.5346692
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3026,
-   "last_ts": 1795931488.6723425,
-   "msg": "Rush Yds: the model sits -4.5 points off Kalshi's mid over 270 rungs in 11 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 143,
-   "tb": "",
-   "ts": 1795931488.6723425
-  },
-  {
-   "code": "CRYPTO-log",
-   "id": 3025,
-   "last_ts": 1795931107.855018,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 1,
-   "path": "DOGE",
-   "pid": 102,
-   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1274, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 520, in hourly_markets\n    val = _cached((\"hourly\", coin), 15, fetch, fresh=fresh)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 513, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795931107.855018
-  },
-  {
-   "code": "CRYPTO-log",
-   "id": 3024,
-   "last_ts": 1795930206.2687588,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 1,
-   "path": "XRP",
-   "pid": 102,
-   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1274, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 520, in hourly_markets\n    val = _cached((\"hourly\", coin), 15, fetch, fresh=fresh)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 513, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795930206.2687588
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3023,
-   "last_ts": 1795930167.6663983,
-   "msg": "Total: the model sits +4.0 points off Kalshi's mid over 147 rungs in 11 games",
-   "n": 2,
-   "path": "Total",
-   "pid": 102,
-   "tb": "",
-   "ts": 1795930167.6663983
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3022,
-   "last_ts": 1795928345.3141296,
-   "msg": "Total: the model sits +4.2 points off Kalshi's mid over 140 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 102,
-   "tb": "",
-   "ts": 1795928345.3141296
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3021,
-   "last_ts": 1795926529.2020996,
-   "msg": "Rush Yds: the model sits -4.6 points off Kalshi's mid over 263 rungs in 11 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 102,
-   "tb": "",
-   "ts": 1795926529.2020996
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3019,
-   "last_ts": 1795924709.8452995,
-   "msg": "Rush Yds: the model sits -4.4 points off Kalshi's mid over 257 rungs in 11 games",
-   "n": 3,
-   "path": "Rush Yds",
-   "pid": 102,
-   "tb": "",
-   "ts": 1795924469.2647357
-  },
-  {
-   "code": "CRYPTO-log",
-   "id": 3020,
-   "last_ts": 1795924513.0543513,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 1,
-   "path": "DOGE",
-   "pid": 72,
-   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 1274, in log_tick\n    h = hourly_markets(coin, now, fresh=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 520, in hourly_markets\n    val = _cached((\"hourly\", coin), 15, fetch, fresh=fresh)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 138, in _cached\n    val = fn()\n          ^^^^\n  File \"/app/crypto_terminal.py\", line 513, in fetch\n    ms = (_kalshi(f\"/markets?event_ticker={ev}&limit=400\") or {}).get(\"markets\") or []\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 125, in _kalshi\n    return kalshi._get_json(kalshi.BASE + path, timeout=10)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795924513.0543513
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3018,
-   "last_ts": 1795922649.1938138,
-   "msg": "Total: the model sits +4.0 points off Kalshi's mid over 136 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 72,
-   "tb": "",
-   "ts": 1795922649.1938138
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3017,
-   "last_ts": 1795920830.9191804,
-   "msg": "Rush Yds: the model sits -4.4 points off Kalshi's mid over 252 rungs in 11 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 72,
-   "tb": "",
-   "ts": 1795920830.9191804
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3016,
-   "last_ts": 1795919010.6672242,
-   "msg": "Total: the model sits +4.4 points off Kalshi's mid over 136 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 72,
-   "tb": "",
-   "ts": 1795919010.6672242
-  },
-  {
-   "code": "KNFL-index-build",
-   "id": 3015,
-   "last_ts": 1795919006.776251,
-   "msg": "RuntimeError: KXNFLRSHYDS: page 2 failed after 200 markets -- a partial series is not an index",
-   "n": 1,
-   "path": null,
-   "pid": 72,
-   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi_nfl.py\", line 487, in index\n    built = _build()\n            ^^^^^^^^\n  File \"/app/kalshi_nfl.py\", line 303, in _build\n    _add_props(ent, _fetch(series), stat)\n                    ^^^^^^^^^^^^^^\n  File \"/app/kalshi_nfl.py\", line 115, in _fetch\n    raise RuntimeError(f\"{series}: page {page + 1} failed after {len(out)} markets \"\nRuntimeError: KXNFLRSHYDS: page 2 failed after 200 markets -- a partial series is not an index\n",
-   "ts": 1795919006.776251
-  },
-  {
-   "code": "KNFL-markets-fetch",
-   "id": 3014,
-   "last_ts": 1795919006.7689018,
-   "msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "n": 1,
-   "path": null,
-   "pid": 72,
-   "tb": "Traceback (most recent call last):\n  File \"/app/kalshi_nfl.py\", line 108, in _fetch\n    d = kalshi._get_json(url)\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/kalshi.py\", line 37, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n",
-   "ts": 1795919006.7689018
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3013,
-   "last_ts": 1795917727.2813299,
-   "msg": "Total: the model sits +4.4 points off Kalshi's mid over 136 rungs in 11 games",
-   "n": 2,
-   "path": "Total",
-   "pid": 7,
-   "tb": "",
-   "ts": 1795917727.2813299
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3012,
-   "last_ts": 1795915908.252072,
-   "msg": "Total: the model sits +4.6 points off Kalshi's mid over 136 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 7,
-   "tb": "",
-   "ts": 1795915908.252072
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3011,
-   "last_ts": 1795915499.3901496,
-   "msg": "Total: the model sits +4.5 points off Kalshi's mid over 137 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 8,
-   "tb": "",
-   "ts": 1795915499.3901496
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3010,
-   "last_ts": 1795914923.955895,
-   "msg": "Total: the model sits +4.4 points off Kalshi's mid over 137 rungs in 11 games",
-   "n": 3,
-   "path": "Total",
-   "pid": 9,
-   "tb": "",
-   "ts": 1795914237.8717978
-  },
-  {
-   "code": "DK-refused",
-   "id": 3006,
-   "last_ts": 1795912478.3431358,
-   "msg": "HTTPError: HTTP Error 403: Forbidden",
-   "n": 4,
-   "path": "com/draftgroups/v1/draftgroups/157120/draftables?format=json",
-   "pid": 8,
-   "tb": "Traceback (most recent call last):\n  File \"/app/dk.py\", line 97, in _get\n    return racing._get_json(url, timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 49, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 525, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 634, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 563, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 643, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden\n",
-   "ts": 1795912370.336964
-  },
-  {
-   "code": "DK-contests-empty",
-   "id": 3009,
-   "last_ts": 1795912477.3618999,
-   "msg": "lol: lobby answered with no contests",
-   "n": 1,
-   "path": null,
-   "pid": 68,
-   "tb": "",
-   "ts": 1795912477.3618999
-  },
-  {
-   "code": "DK-lobby-empty",
-   "id": 3008,
-   "last_ts": 1795912476.8535755,
-   "msg": "lol: lobby answered with no draft groups",
-   "n": 1,
-   "path": null,
-   "pid": 68,
-   "tb": "",
-   "ts": 1795912476.8535755
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 3007,
-   "last_ts": 1795912416.0303516,
-   "msg": "Total: the model sits +4.0 points off Kalshi's mid over 133 rungs in 11 games",
-   "n": 1,
-   "path": "Total",
-   "pid": 68,
-   "tb": "",
-   "ts": 1795912416.0303516
   }
  ],
- "generated_at": 1796516140.9552293,
+ "generated_at": 1796542037.39707,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1795912416.0303516,
-   "last_msg": "Pass Yds: the model sits +5.2 points off Kalshi's mid over 171 rungs in 13 games",
-   "last_ts": 1796515053.4066064,
-   "n": 328,
-   "variants": 251
+   "first_ts": 1795938205.071181,
+   "last_msg": "Pass Yds: the model sits +5.1 points off Kalshi's mid over 178 rungs in 13 games",
+   "last_ts": 1796540462.6031113,
+   "n": 322,
+   "variants": 253
   },
   {
    "code": "CRYPTO-429",
    "first_ts": 1796297708.5497017,
-   "last_msg": "Kalshi answered 429 to 1 of 6 crypto reads since the last note; page reads paused 15 s",
-   "last_ts": 1796515801.091586,
-   "n": 106,
-   "variants": 106
+   "last_msg": "Kalshi answered 429 to 1 of 16 crypto reads since the last note; page reads paused 15 s",
+   "last_ts": 1796539501.5250087,
+   "n": 118,
+   "variants": 118
   },
   {
    "code": "CRYPTO-log",
-   "first_ts": 1795924513.0543513,
-   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796514188.7999222,
-   "n": 83,
-   "variants": 48
+   "first_ts": 1795937348.1837761,
+   "last_msg": "Paced: cooling down after a 429",
+   "last_ts": 1796539511.4196262,
+   "n": 93,
+   "variants": 51
   },
   {
    "code": "CRYPTO-grade",
    "first_ts": 1795939450.8337488,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796512761.6259778,
-   "n": 30,
-   "variants": 23
-  },
-  {
-   "code": "DK-refused",
-   "first_ts": 1795912370.336964,
-   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1796422595.2513664,
-   "n": 19,
-   "variants": 10
+   "last_ts": 1796533457.726882,
+   "n": 32,
+   "variants": 25
   },
   {
    "code": "UFCDIST-tick",
    "first_ts": 1796314174.702844,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796409877.827496,
-   "n": 19,
-   "variants": 17
+   "last_ts": 1796532182.8205519,
+   "n": 21,
+   "variants": 19
   },
   {
    "code": "UFCP-market-map",
    "first_ts": 1796362422.6075766,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796515665.5327682,
-   "n": 18,
-   "variants": 14
+   "last_ts": 1796538022.6484797,
+   "n": 21,
+   "variants": 15
+  },
+  {
+   "code": "DK-refused",
+   "first_ts": 1795972874.8804955,
+   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
+   "last_ts": 1796534601.3332007,
+   "n": 16,
+   "variants": 10
   },
   {
    "code": "CRYPTO-src",
@@ -5559,26 +5801,34 @@
    "variants": 3
   },
   {
+   "code": "MXR-grade-fetch",
+   "first_ts": 1796000602.8796175,
+   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
+   "last_ts": 1796540483.6792986,
+   "n": 3,
+   "variants": 3
+  },
+  {
    "code": "KNFL-index-build",
-   "first_ts": 1795919006.776251,
-   "last_msg": "RuntimeError: KXNFLRECYDS: page 1 failed after 0 markets -- a partial series is not an index",
-   "last_ts": 1796506890.565284,
+   "first_ts": 1796506890.565284,
+   "last_msg": "RuntimeError: KXNFLRECYDS: page 2 failed after 200 markets -- a partial series is not an index",
+   "last_ts": 1796529693.7756588,
    "n": 2,
    "variants": 2
   },
   {
    "code": "KNFL-markets-fetch",
-   "first_ts": 1795919006.7689018,
+   "first_ts": 1796506890.5538917,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796506890.5538917,
+   "last_ts": 1796529693.7663066,
    "n": 2,
    "variants": 2
   },
   {
-   "code": "MXR-grade-fetch",
-   "first_ts": 1796000602.8796175,
-   "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
-   "last_ts": 1796365380.1893094,
+   "code": "NBADFS-pool",
+   "first_ts": 1796422595.2619724,
+   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
+   "last_ts": 1796534601.3411372,
    "n": 2,
    "variants": 2
   },
@@ -5587,22 +5837,6 @@
    "first_ts": 1796389772.2221758,
    "last_msg": "HTTPError: HTTP Error 403: Forbidden",
    "last_ts": 1796389772.2221758,
-   "n": 1,
-   "variants": 1
-  },
-  {
-   "code": "DK-contests-empty",
-   "first_ts": 1795912477.3618999,
-   "last_msg": "lol: lobby answered with no contests",
-   "last_ts": 1795912477.3618999,
-   "n": 1,
-   "variants": 1
-  },
-  {
-   "code": "DK-lobby-empty",
-   "first_ts": 1795912476.8535755,
-   "last_msg": "lol: lobby answered with no draft groups",
-   "last_ts": 1795912476.8535755,
    "n": 1,
    "variants": 1
   },
@@ -5627,14 +5861,6 @@
    "first_ts": 1796270965.7904882,
    "last_msg": "a tournament board older than 48 h was never staged or frozen (the recorder did not run while it was current)",
    "last_ts": 1796270965.7904882,
-   "n": 1,
-   "variants": 1
-  },
-  {
-   "code": "NBADFS-pool",
-   "first_ts": 1796422595.2619724,
-   "last_msg": "HTTPError: HTTP Error 403: Forbidden",
-   "last_ts": 1796422595.2619724,
    "n": 1,
    "variants": 1
   }
