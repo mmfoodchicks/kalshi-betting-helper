@@ -3,5 +3,11 @@
   "sim_token": "PASTE-YOUR-SIM_TOKEN-HERE",
   "gpu": false,
   "gpu_hist_batch": 50,
-  "profile": "standard"
+  "profile": "standard",
+  "email": {
+    "to": "YOUR-ADDRESS@gmail.com",
+    "app_pass": "PASTE-THE-16-CHARACTER-GOOGLE-CODE-HERE",
+    "events": ["tourney", "failed", "nba", "eval", "nightly"],
+    "message": "Your PC finished a simulation for the {sim}."
+  }
 }

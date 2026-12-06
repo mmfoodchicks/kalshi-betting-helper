@@ -568,7 +568,7 @@ def _task_boards():
     # child playing the night's games over nba_dfs_proj.pc_workers() processes -- a minute or more where 2,000 worlds
     # were ~12 s on a 9-game night): only when the Matchups NBA board's inputs changed, and LAST, so the boards above
     # have each started before it takes the pass's 300 s. Only the PC builds it; the server never simulates.
-    _add("nba-dfs-proj", lambda: __import__("nba_dfs_proj").pc_build())
+    _add("nba-dfs-proj", lambda: _nba_store_notify(__import__("nba_dfs_proj").pc_build()))
 
     deadline = time.time() + 300
     pending = dict(builders)
@@ -650,7 +650,7 @@ def _task_deep(url, tok):
             print(f"[vigil-pc] deep mlb: REJECTED by the quality gate "
                   f"(career coverage {100*q.get('career_frac', 0):.0f}%) - "
                   "not shipping; the server keeps its previous board")
-            return
+            return False
         deep_cache.save("mlb_deep", {"agg": agg, "season": season})
         try:
             import deep_history
@@ -660,6 +660,7 @@ def _task_deep(url, tok):
                   f"({type(e).__name__}: {e}) - the run itself still ships")
         print(f"[vigil-pc] deep mlb: done in {(time.time()-t0)/60:.1f} min "
               f"({q.get('teams_ok', '?')}/{q.get('teams', '?')} teams clean)")
+        return True
 
     def _nfl_deep():
         """The play-by-play NFL season, same pipeline as the server's
@@ -678,10 +679,11 @@ def _task_deep(url, tok):
         if not nfl_deep_season.publishable(agg):
             print(f"[vigil-pc] deep nfl_deep: REJECTED by the quality gate {agg.get('quality')} - "
                   "not shipping; the server keeps its previous board")
-            return
+            return False
         deep_cache.save("nfl_deep", agg)
         print(f"[vigil-pc] deep nfl_deep: done in {(time.time()-t0)/60:.1f} min "
               f"({agg.get('n')} seasons, {agg.get('n_games_left')} games left)")
+        return True
 
     def _mt():
         """Full-sample model-trust backtests -- the server only ever runs the
@@ -693,6 +695,8 @@ def _task_deep(url, tok):
         import model_trust
         done = model_trust.refresh(quick=False)
         print(f"[vigil-pc] deep model_trust: fitted {sorted(done)}")
+        # nothing refitted ({}) is a skip, never a failure: False mailed "model_trust failed" daily (Fable's review)
+        return True if done else None
 
     def _season(league):
         import pro_season_job
@@ -706,17 +710,19 @@ def _task_deep(url, tok):
         if not pro_season_job.publishable(payload):
             print(f"[vigil-pc] deep {league}_season: REJECTED by the quality gate {payload.get('quality')} - "
                   "the server keeps its own")
-            return
+            return False
         deep_cache.save(f"{league}_season", payload)
         print(f"[vigil-pc] deep {league}_season: done in {(time.time()-t0)/60:.1f} min ({payload['n']} seasons)")
+        return True
 
     def _plain(key, fn):
         ret = fn()
         if ret is not None:
             deep_cache.save(key, ret)
             print(f"[vigil-pc] deep {key}: done")
-        else:
-            print(f"[vigil-pc] deep {key}: nothing to run (out of season?)")
+            return True
+        print(f"[vigil-pc] deep {key}: nothing to run (out of season?)")
+        return None
 
     jobs = [
         ("mlb_deep", _mlb),
@@ -753,16 +759,24 @@ def _task_deep(url, tok):
         ("nhl_season", lambda: _season("nhl")),
         ("model_trust", lambda: _mt()),
     ]
+    # (job, shipped?) for the owner's email: True shipped, False failed or refused by its quality gate, None (a skip:
+    # out of season, paused, nothing to run) not listed
+    ran = []
     for key, fn in jobs:
         if not _due(key):
             continue
         _yield_point(f"deep {key}")
         pcstamp.banner("nightly", f"{key}: the season sim the server would otherwise run itself")
         try:
-            fn()
+            got = fn()
+            if got is not None:
+                ran.append((key, bool(got)))
         except Exception as e:
+            ran.append((key, False))
             print(f"[vigil-pc] deep {key}: failed ({type(e).__name__}: {e}) - "
                   "the server's own nightly still covers it")
+    if ran:
+        _notify(lambda N: N.nightly(ran))
 
 
 _SD_MIN_POOL = 500_000
@@ -832,6 +846,57 @@ def _tourney_requests(url, tok):
     return out
 
 
+def _notify(fn):
+    """Email the owner that a simulation landed (notify.py: his own Gmail, from vigil-pc.cfg's "email" block; off
+    without one). `fn(notify)` sends; nothing here ever raises into a build or prints his sign-in code."""
+    try:
+        import notify
+        got = fn(notify)
+        if got in ("sent", "failed", "capped"):
+            print(f"[vigil-pc] email: {got}" + (" (ledgered NOTIFY-send)" if got == "failed" else ""))
+        return got
+    except Exception as e:
+        print(f"[vigil-pc] email: skipped ({type(e).__name__})")
+        return "failed"
+
+
+_NBA_STORE_DONE = []      # the boards pass's simulated NBA stores, emailed after the sync that uploads them
+
+
+def _nba_store_notify(res):
+    """The boards pass's NBA store build: kept for its email when it actually simulated (a skip says why and sends
+    nothing). The email goes from boards_main AFTER the boards sync uploads the store (`_mail_nba_stores`): sent from
+    the builder it said "ready" for a store the server did not have yet, and an SMTP stall held every board's upload
+    (Fable's review)."""
+    if isinstance(res, dict) and not res.get("skipped"):
+        _NBA_STORE_DONE.append(res)
+    return res
+
+
+def _mail_nba_stores():
+    """Email each NBA store the last boards sync uploaded (called after `_sync_boards`)."""
+    while _NBA_STORE_DONE:
+        res = _NBA_STORE_DONE.pop(0)
+        _notify(lambda N: N.nba_store(res))
+
+
+def email_test():
+    """`python3 pc_worker.py --email-test`: one test email through vigil-pc.cfg's "email" block, and what happened."""
+    import notify
+    c = notify.config()
+    if c is None:
+        print('[vigil-pc] email: off -- add an "email" block to vigil-pc.cfg (see vigil-pc.cfg.example): your Gmail '
+              'address as "to" and the 16-character code from Google (Security > 2-Step Verification > app-specific '
+              'codes) as "app_pass"')
+        return 1
+    got = notify.send("tourney", f"test:{time.time()}", "test email",
+                      ["This is a test from your PC. Simulation emails are on."], cfg=c, sim="email test")
+    # the reason, on the console: the PC's error ledger is local and nothing shows it (Fable's review). Gmail's
+    # refusal names the account at most, never the code.
+    print(f"[vigil-pc] email test: {got}" + (f" -- {notify.LAST_ERROR[0]}" if got == "failed" else ""))
+    return 0 if got == "sent" else 1
+
+
 def _report_attempt(url, tok, dg, req, why, kind="classic"):
     """Tell the server why a slate was not built this cycle
     (/api/dfs/tourney/attempt): one the owner queued (`req`, the request it
@@ -849,6 +914,10 @@ def _report_attempt(url, tok, dg, req, why, kind="classic"):
              headers={"Content-Type": "application/json"}, timeout=30)
     except Exception as e:
         print(f"[vigil-pc] tourney {dg}: that report did not reach the server ({type(e).__name__}: {e})")
+    if req or str(why).startswith("the build failed"):
+        # the owner's own Build, or a crash: worth an email (after the report reached the server). A scheduled
+        # slate's routine "nothing to build" is not.
+        _notify(lambda N: N.build_failed(dg, why, req, kind))
 
 
 def _tourney_state_path():
@@ -1400,6 +1469,7 @@ def _picked_builds(url, tok, kind, picked, listed):
         _ckpt_landed(art)
         print(f"[vigil-pc] tourney {dg}: picked {kind} board done in {time.time() - t0:.0f}s")
         _ship_boards(url, tok)
+        _notify(lambda N: N.board_ready(art, dg, secs=time.time() - t0, picked=True))
 
 
 def _task_classic_tourney(url, tok):
@@ -1506,6 +1576,7 @@ def _task_classic_tourney(url, tok):
               f"{art['candidates']:,} candidates x {art['worlds']:,} worlds, "
               f"{len(art['contests'])} contest(s)")
         _ship_boards(url, tok)
+        _notify(lambda N: N.board_ready(art, dg, secs=time.time() - t0))
 
 
 def _task_showdown_tourney(url, tok):
@@ -1642,6 +1713,7 @@ def _task_showdown_tourney(url, tok):
               + ("" if art.get("mins_before_lock") is None
                  else f", {art['mins_before_lock']} min before lock"))
         _ship_boards(url, tok)
+        _notify(lambda N: N.board_ready(art, dg, secs=time.time() - t0))
 
 
 # One standings pass at a time on this PC: the cycle's and the watcher's (watch_main) both read the deep
@@ -2449,6 +2521,7 @@ def _eval_one(url, tok, r, log=print):
              headers={"Content-Type": "application/json"}, timeout=60)
     except Exception as e:
         errlog.note("EVAL-post", e, path=str(rid))
+    _notify(lambda N: N.eval_ready(rid, dg, len(r.get("lineups") or []), out.get("error")))
 
 
 def _eval_final_worlds(board):
@@ -2759,12 +2832,15 @@ def nba_step(url, tok, done, unsent, api=None, run=None, upload=None):
         ok = isinstance(res, dict) and res.get("players") is not None
         print(f"[vigil-pc] NBA lane: {d} " + (f"recalculated in {time.time() - t:.0f} s" if ok else
                                                f"not recalculated: {(res or {}).get('why')}"))
+        secs = time.time() - t
         done[d] = key
         try:
             upload(url, tok, d)
         except Exception as e:
             unsent.add(d)
             print(f"[vigil-pc] NBA lane: {d} upload failed ({type(e).__name__}: {e}) - sending it again")
+        # after the upload: an SMTP stall must never hold a time-critical injury recalculation off the site
+        _notify(lambda N: N.nba_recalc(d, n_pool, secs, ok, (res or {}).get("why")))
         out.append(d)
     return out
 
@@ -2881,6 +2957,7 @@ def boards_main():
         _task_boards()
     finally:
         _sync_boards(url, tok)
+    _mail_nba_stores()                      # after the upload (a store still building is mailed after the next sync)
     if not boardshare.held_claims():
         return 0
     while boardshare.held_claims() and time.time() - t0 < _BOARDS_JOIN_S:
@@ -2892,6 +2969,7 @@ def boards_main():
         print(f"[vigil-pc] boards still building after {_BOARDS_JOIN_S // 60} min, "
               f"left to the next pass: {', '.join(left)}")
     _sync_boards(url, tok)
+    _mail_nba_stores()
     return 0
 
 
@@ -2902,6 +2980,8 @@ if __name__ == "__main__":
     # server can afford reads it (nfl_game_sim.deep_n). Set where the worker
     # RUNS, never at import: the guard suite imports this module.
     os.environ["VIGIL_PC_WORKER"] = "1"
+    if "--email-test" in sys.argv[1:]:
+        sys.exit(email_test())
     _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba"))
     for _note in _apply_limits():
         if not _lane:                 # once a cycle, not with every 5-minute boards pass and every lane

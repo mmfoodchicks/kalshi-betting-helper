@@ -1734,6 +1734,23 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
     real-slate bench matched all 320,000 figures but ran 1,331 s against the CPU pool's 714 s (0.54x), and the switch
     asked only "exact?" -- the 12-05 Millionaire would have scored at half speed. A bench with no speed figure counts
     as not faster.
+- **Simulation emails** (2026-12-06, `notify.py`, guards `tests/guards_auto_notify.py` NT1-NT8; the owner: "send me an
+  email when a simulation has been ran ... the mega million, showdown, NBA, and any other simulation"). From the PC
+  only, through the owner's OWN Gmail (SMTP STARTTLS, a Google app-specific code, key `app_pass` -- the secret scan
+  flags the longer word) in vigil-pc.cfg's `"email"` block -- gitignored, so neither reaches git; the file is read
+  only inside the PC worker and never in a test run (`VIGIL_PC_WORKER`, `VIGIL_NO_BG`), and the server never sends.
+  Off without the block. Events: `tourney` (every classic, showdown and picked board that lands), `failed` (a queued
+  Build that did not land, any crash, a nightly job that failed or was refused by its quality gate -- once per thing
+  and reason a Mountain-time DAY: a job raising every 10-minute cycle had mailed hourly), `nba` (the night's store,
+  keyed on its inputs; each successful injury recalculation, one a date per 15 min; a failed one on its own key so it
+  never hides the next success), `eval`, `nightly` (the jobs that SHIPPED, once a day a set: each job returns True,
+  False, or None for a skip). Every email goes AFTER its upload (the NBA store's from `boards_main`, after the boards
+  sync that ships it, `_mail_nba_stores`). Each key once (a board's is its draft group and build time), 40 a
+  Mountain-time day at most -- held in-process too, per state file, so an unwritable `notify_state.json` still dedupes
+  and caps (`NOTIFY-state`); a failed send is ledgered `NOTIFY-send` and never raises into a build. Not emailed (volume):
+  the 5-minute boards-pass sims (viewer, Battle Royale table, Matchups, soccer refit), captures, the GPU bench, probes.
+  `"message"`: the owner's own opening line, `{sim}` replaced by what finished, on finished simulations only -- it is
+  personal and stays in the private config, never in this public repo. `python3 pc_worker.py --email-test` checks it.
 - **Resumable builds** (2026-11-26, `build_ckpt.py`; the owner closes `vigil-pc.bat` whenever he
   needs the PC). On the PC only (`VIGIL_CKPT_DIR`, set where the worker RUNS, inside pc-simcache;
   `"checkpoints": false` in vigil-pc.cfg switches it off; the server and the suite never have it).
