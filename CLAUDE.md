@@ -1166,11 +1166,23 @@ data-only `sim-history` branch (which never deploys):
     NOT YET APPLIED. The 10-minute near-tip stale rule applies only where the watch is READING the game (`watching`),
     else the hour; a broken overlay fails CLOSED (NL4b/NL4c). Nothing auto-builds or touches DraftKings.
   - **NFL Battle Royale draft board** (`nfl_br.py`, `static/nflbr.js`, `/api/nfl/br/table`,
-    `research/reports/dk_battle_royale_build.md`, guards BR1-BR10): the owner TYPES every pick of his pod; the board
+    `research/reports/dk_battle_royale_build.md`, guards BR1-BR13): the owner TYPES every pick of his pod; the board
     recommends from a weekly table of QB/RB/WR/TE with 2,000 joint worlds (the tournament engine's on the PC, else the
     week board's labelled WEAKER SOURCE); best six exact against a brute force; the rest of the draft by a STATED rule
-    (not an opponent model); no win probability. PC build gated out of every slate window (`"nfl_br": false` stops
-    it); a failed engine attempt retries hourly (`ENGINE_RETRY_S`). Never contacts DraftKings.
+    (not an opponent model); no win probability. **Game by game from the PC's worlds cache** (2026-12-06, the owner:
+    "build off of a deep sim if its there"; report section 8, BR11): each game from the newest current-code engine
+    entry holding it (the main slate's build, its post-inactives pre-lock rebuild, a showdown's), only uncovered games
+    simulated, never two runs of one game pooled; a newer entry makes the table due; inside every slate window the PC
+    still refreshes it CACHE-ONLY (no simulation, `_br_gate(cache_only=True)`: only the switch and a board build hold
+    it; BR7b) -- it used to freeze 4 h 15 min before the first lock. `pool_cache.py` is never edited for this (its
+    source is in every cache key). **The draft's grade** (BR12, the owner: "who picked best"): every seat's best six on
+    the same joint worlds, share of simulated weeks first / last in the pod (ties split), average finish, each seat's
+    pick of "least value at the time" (least added to its own average best six against the best choice left, judged
+    at that moment -- by the player's mean alone it named a quarterback for teams that had one; an unlisted man is
+    never named, his team flagged understated). Kicked-off games start unticked, the games list opens until the first
+    pick and a cleared draft forgets its games (BR13). Fable's open items (report 8.3): a covered game is never
+    re-simulated however old its entry; a resumed build's entry carries `created` = now on older frozen inputs. `"nfl_br": false` stops the PC's builds; a failed engine attempt
+    retries hourly (`ENGINE_RETRY_S`). Never contacts DraftKings.
   - **Engine calibration audit** (`research/reports/nfl_engine_calibration.md`, research only, 2026 weeks 2-12): the
     tournament engine's quantiles are close to calibrated (80% interval 78.2%); the tails read real scores LOW at every
     quantile (a level shift ~0.3 points, not a spread defect; p95 overstated, 2.3 SE); RB2 and TE means about a point

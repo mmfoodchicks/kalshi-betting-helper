@@ -7,13 +7,14 @@
 // pick of his pod -- his and the others' -- and the page fetches only Vigil's own /api/nfl/br/ route. Every
 // number is computed HERE, from the week's table of JOINT simulated worlds (a 30-second clock does not fit a server
 // round trip). No inline handlers; every table string escaped.
-const _br = { table: null, pool: [], byName: new Map(), n: 0, scale: 50, st: null, key: "", reco: null, ms: 0,
+const _br = { table: null, pool: [], byName: new Map(), n: 0, scale: 50, st: null, key: "", reco: null, grade: null, ms: 0,
   loading: false, err: "", posF: "", unlisted: null, msg: "" };
 const BR_POS = ["QB", "RB", "WR", "TE"];
 const BR_ROUNDS = 7;
 const BR_K = 12;          // candidates rolled out past the immediate screen (plus the 3 best by mean a position)
 const BR_SUB = 500;       // worlds the simulated later picks of yours are chosen on
 const BR_MINE_TOP = 12;   // ... among the 12 best by mean left who fit
+const BR_GRADE_TOP = 40;  // the grader's best choice left: of the 40 best by mean who fit (the best gain sits there)
 const _BR_SPOTS = [["QB"], ["RB"], ["WR"], ["WR"], ["TE"], ["RB", "WR", "TE"], ["QB", "RB", "WR", "TE"]];
 
 function brEsc(x) {
@@ -202,6 +203,70 @@ function brRosterSummary(R, n, scale) {
     fits: brFits(R.map((p) => p.pos)) };
 }
 
+// The draft's grade (the owner, 2026-12-06: "a quick grader -- who picked best"). Every seat's best six is scored on
+// the SAME joint worlds -- each world is one simulated week for every team at once -- so each team's finish in the
+// pod is read world by world: the share of simulated weeks it scored most (a tie split evenly), its average finish
+// and the share it scored least. Beside it each seat's COSTLIEST PICK: the one that added least to that team's own
+// best six (its mean, over BR_SUB worlds) against the best choice still on the board in the ticked games -- of the
+// BR_GRADE_TOP best by mean who fitted the roster -- at that moment. Judged at the moment, not over the rest of the
+// draft. A first version ranked picks by the player's mean alone, and nearly every "reach" read "a quarterback was
+// left" (quarterbacks score the most) even for a team that already had one, where a second adds only bench value.
+// MODELED: the real ranking is the games'. o: {picks (objects: name, pos, team, mean, w), pod, n, scale, pool (the
+// contest's players sorted by mean)}.
+function brGrade(o) {
+  const R = {}, vecs = {};
+  for (let s = 1; s <= o.pod; s++) R[s] = [];
+  o.picks.forEach((p, k) => R[brSeat(k, o.pod)].push(p));
+  for (let s = 1; s <= o.pod; s++) vecs[s] = brBestSixVec(R[s], o.n);
+  const first = new Array(o.pod + 1).fill(0), fin = new Array(o.pod + 1).fill(0), last = new Array(o.pod + 1).fill(0);
+  for (let i = 0; i < o.n; i++) {
+    for (let s = 1; s <= o.pod; s++) {
+      const v = vecs[s][i];
+      let above = 0, below = 0, tied = 0;
+      for (let t = 1; t <= o.pod; t++) {
+        if (t === s) continue;
+        const u = vecs[t][i];
+        if (u > v) above++; else if (u < v) below++; else tied++;
+      }
+      fin[s] += 1 + above + tied / 2;
+      if (!above) first[s] += 1 / (tied + 1);
+      if (!below) last[s] += 1 / (tied + 1);
+    }
+  }
+  const reach = {}, built = {}, taken = new Set();
+  const sub = Math.min(o.sub || BR_SUB, o.n);
+  for (let s = 1; s <= o.pod; s++) built[s] = [];
+  o.picks.forEach((p, k) => {
+    const s = brSeat(k, o.pod), mine = built[s];
+    const base = brStats(brBestSixVec(mine, sub), o.scale).mean || 0;
+    const gainOf = (q) => brStats(brBestSixVec(mine.concat([q]), sub), o.scale).mean - base;
+    let best = null, bg = -Infinity, seen = 0;
+    for (const q of o.pool) {
+      if (taken.has(q.name) || !brCanAdd(mine, q)) continue;
+      const v = gainOf(q);
+      if (v > bg) { bg = v; best = q; }
+      if (++seen >= (o.top || BR_GRADE_TOP)) break;
+    }
+    if (best && p.w) {       // an unlisted man has no worlds (0 in every one): his "gain" says nothing about the pick
+      const gap = bg - gainOf(p);
+      if (gap > 0.05 && (!reach[s] || gap > reach[s].gap)) {
+        reach[s] = { pick: k + 1, name: p.name, best: best.name, gap };
+      }
+    }
+    taken.add(p.name);
+    mine.push(p);
+  });
+  const seats = [];
+  for (let s = 1; s <= o.pod; s++) {
+    seats.push({ seat: s, n: R[s].length, names: R[s].map((p) => p.name), stats: brStats(vecs[s], o.scale),
+      unlisted: R[s].filter((p) => !p.w).length,
+      first: o.n ? first[s] / o.n : 0, finish: o.n ? fin[s] / o.n : 0, last: o.n ? last[s] / o.n : 0,
+      valid: R[s].length < BR_ROUNDS || brTwoTeams(R[s].map((p) => p.team)), fits: brFits(R[s].map((p) => p.pos)),
+      reach: reach[s] || null });
+  }
+  return { seats, n: o.n, picks: o.picks.length };
+}
+
 // ---- the page ------------------------------------------------------------------------------------------------
 function _brNorm(s) { return String(s || "").toLowerCase().replace(/[.'’,]/g, "").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "").replace(/\s+/g, " ").trim(); }
 function _brSave() {
@@ -219,9 +284,19 @@ function _brPickObj(rec) {
   const p = _br.byName.get(rec.name);
   return p ? p : { name: rec.name, pos: rec.pos, team: rec.team || null, game: null, mean: 0, w: null, unlisted: true };
 }
+function _brAllGames() { return [...new Set(_br.pool.map((p) => p.game || "?"))].sort(); }
+// With no choice saved, a game already kicked off starts unticked: a contest still drafting cannot hold it. The
+// list opens itself until the first pick (2026-12-06: the owner did not find it, and the board recommended a man
+// from a night game his contest did not hold at his first two picks).
+function brDefaultGames(pool, now) {
+  const kick = new Map();
+  for (const p of pool) if (p.game && p.kickoff) kick.set(p.game, Date.parse(p.kickoff));
+  return [...new Set(pool.map((p) => p.game || "?"))].sort().filter((g) => !(kick.get(g) <= now));
+}
+function _brDefaultGames() { return brDefaultGames(_br.pool, Date.now()); }
 function _brContestPool() {
-  const games = _br.st.games;
-  return _br.pool.filter((p) => !games || games.includes(p.game || "?"));
+  const games = _br.st.games || _brDefaultGames();
+  return _br.pool.filter((p) => games.includes(p.game || "?"));
 }
 function nflBrMount() {
   const box = document.getElementById("nflBrBox");
@@ -267,6 +342,8 @@ function _brRecompute() {
   const picks = _br.st.picks.map(_brPickObj);
   _br.reco = brRecommend({ pool: _brContestPool(), picks, pod: _br.st.pod, seat: _br.st.seat, n: _br.n,
     scale: _br.scale, objective: _br.st.obj });
+  _br.grade = picks.length >= _br.st.pod
+    ? brGrade({ picks, pod: _br.st.pod, n: _br.n, scale: _br.scale, pool: _brContestPool() }) : null;
   _br.ms = Math.round(performance.now() - t0);
   _brDraw();
 }
@@ -308,7 +385,7 @@ function _brOnClick(e) {
   const a = t.dataset.br;
   if (a === "record") _brRecord();
   else if (a === "undo") { if (_br.st.picks.length) { const x = _br.st.picks.pop(); _br.msg = `Undid ${x.name}.`; _brSave(); _brRecompute(); } }
-  else if (a === "reset") { if (window.confirm("Clear every pick of this draft?")) { _br.st.picks = []; _br.msg = "Cleared."; _brSave(); _brRecompute(); } }
+  else if (a === "reset") { if (window.confirm("Clear every pick of this draft?")) { _br.st.picks = []; _br.st.games = null; _br.msg = "Cleared."; _brSave(); _brRecompute(); } }
   else if (a === "fill") { const inp = document.getElementById("nflBrPick"); if (inp) { inp.value = t.dataset.name; inp.focus(); } }
   else if (a === "unlisted") {
     const pos = (document.getElementById("nflBrUlPos") || {}).value, team = ((document.getElementById("nflBrUlTeam") || {}).value || "").trim().toUpperCase();
@@ -323,10 +400,9 @@ function _brOnChange(e) {
   else if (id === "nflBrSeat") _br.st.seat = Math.max(1, Math.min(_br.st.pod, parseInt(e.target.value, 10) || 1));
   else if (id === "nflBrObj") _br.st.obj = e.target.value === "mean" ? "mean" : "p90";
   else if (e.target.dataset.brgame != null) {
-    const all = [...new Set(_br.pool.map((p) => p.game || "?"))];
-    const on = new Set(_br.st.games || all);
+    const on = new Set(_br.st.games || _brDefaultGames());
     if (e.target.checked) on.add(e.target.dataset.brgame); else on.delete(e.target.dataset.brgame);
-    _br.st.games = on.size === all.length ? null : [...on];
+    _br.st.games = [...on];
   } else return;
   _brSave();
   _brRecompute();
@@ -341,15 +417,16 @@ function _brDraw() {
   const src = t.source === "engine"
     ? `Worlds: ${brEsc(t.source_note)} -- joint, so a quarterback and his receivers rise and fall together.`
     : `<b style="color:var(--warn,#b45309)">⚠ ${brEsc(t.source_note)}.</b> The PC replaces it with the tournament engine's worlds when it is on.`;
-  const games = [...new Set(_br.pool.map((p) => p.game || "?"))].sort();
-  const on = new Set(st.games || games);
-  const gameBox = games.map((g) => `<label class="small" style="margin-right:8px"><input type="checkbox" data-brgame="${brEsc(g)}" ${on.has(g) ? "checked" : ""}/> ${brEsc(g)}</label>`).join("");
+  const games = _brAllGames();
+  const on = new Set(st.games || _brDefaultGames());
+  const kicked = new Set(_br.pool.filter((p) => p.game && p.kickoff && Date.parse(p.kickoff) <= Date.now()).map((p) => p.game));
+  const gameBox = games.map((g) => `<label class="small" style="margin-right:8px"><input type="checkbox" data-brgame="${brEsc(g)}" ${on.has(g) ? "checked" : ""}/> ${brEsc(g)}${kicked.has(g) ? " <i>(kicked off)</i>" : ""}</label>`).join("");
   const setup = `<div class="ctl-row small" style="margin:6px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
     <label>pod size <input id="nflBrPod" type="number" min="2" max="12" value="${st.pod}" style="width:64px"/></label>
     <label>your seat <input id="nflBrSeat" type="number" min="1" max="${st.pod}" value="${st.seat}" style="width:64px"/></label>
     <label>rank by <select id="nflBrObj"><option value="p90" ${st.obj === "p90" ? "selected" : ""}>upside (90th pct of your best six)</option><option value="mean" ${st.obj === "mean" ? "selected" : ""}>mean of your best six</option></select></label>
     <label>week <input id="nflBrWeek" type="number" min="1" max="22" value="${t.week}" style="width:64px"/></label> <button data-br="reload">load</button></div>
-    <details class="small"><summary>contest games (${on.size} of ${games.length} ticked) -- tick the slate DraftKings lists</summary><div style="margin:4px 0">${gameBox}</div></details>`;
+    <details class="small"${st.picks.length ? "" : " open"}><summary><b>contest games</b> (${on.size} of ${games.length} ticked) -- untick every game your contest does not include (night games, Thursday's): the board recommends only from the ticked ones</summary><div style="margin:4px 0">${gameBox}</div></details>`;
   const onClock = k < total ? brSeat(k, st.pod) : null;
   const status = k >= total ? `<b>Draft complete</b> (${total} picks).`
     : `Pick <b>${k + 1}</b> of ${total} · round ${Math.floor(k / st.pod) + 1} · seat <b>${onClock}</b> on the clock${onClock === st.seat ? " -- <b>your pick</b>" : ""}`;
@@ -361,7 +438,8 @@ function _brDraw() {
     <button data-br="record">record pick</button> <button data-br="undo">undo</button> <button data-br="reset">clear draft</button></div>
     ${_br.msg ? `<div class="small" style="margin:4px 0">${brEsc(_br.msg)}</div>` : ""}${ul}`;
   body.innerHTML = intro + `<div class="small">${src} Week ${t.week} · ${_br.n.toLocaleString()} joint worlds in the browser (summaries over ${(t.n_worlds_summary || 0).toLocaleString()}) · built ${Math.round((t.age_s || 0) / 60)} min ago.</div>`
-    + setup + entry + _brRecoHtml() + _brRosterHtml() + _brBoardHtml() + _brLeftHtml(remaining) + _brFootHtml();
+    + setup + entry + _brRecoHtml() + _brRosterHtml() + _brGradeHtml() + _brBoardHtml() + _brLeftHtml(remaining)
+    + _brFootHtml();
 }
 function _brRecoHtml() {
   const r = _br.reco, st = _br.st;
@@ -395,6 +473,28 @@ function _brRosterHtml() {
     <div class="scroller" style="overflow-x:auto"><table class="small" style="border-collapse:collapse;min-width:100%"><thead><tr><th style="text-align:left">player</th><th></th><th>mean</th><th title="the share of worlds in which he is one of the six who count">in the six</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="sub" style="margin:4px 0;font-size:0.76rem">No win probability: every pod's lineups are ranked on one tournament leaderboard and Vigil has no model of that field or of the payouts -- the distribution above is your roster's, not your finish.</p></div>`;
 }
+function _brGradeHtml() {
+  const g = _br.grade, st = _br.st;
+  if (!g) return "";
+  const key = st.obj === "mean" ? "mean" : "p90";
+  const ranked = g.seats.slice().sort((a, b) => b.stats[key] - a.stats[key] || b.stats.mean - a.stats.mean);
+  const who = (s) => (s === st.seat ? "<b>you</b>" : "seat " + s);
+  const pct = (x) => `${Math.round(100 * x)}%`;
+  const rows = ranked.map((x, i) => {
+    const r = x.reach ? `${brEsc(x.reach.name)} (pick ${x.reach.pick}): ${brEsc(x.reach.best)} would have added ${_brF(x.reach.gap)} more` : "none";
+    const flag = (!x.valid ? ` <b style="color:var(--bad,#b91c1c)">VOID: one team</b>` : "")
+      + (x.fits ? "" : ` <span style="color:var(--bad,#b91c1c)">roster does not fit</span>`)
+      + (x.n < BR_ROUNDS ? ` <i>(${x.n} of ${BR_ROUNDS})</i>` : "")
+      + (x.unlisted ? ` <i>(${x.unlisted} unlisted, scored 0: understated)</i>` : "");
+    return `<tr${x.seat === st.seat ? ' style="background:var(--accent-bg,#eef)"' : ""}><td>${i + 1}</td><td title="${brEsc(x.names.join(", "))}">${who(x.seat)}${flag}</td><td style="text-align:right">${_brF(x.stats.mean)}</td><td style="text-align:right">${_brF(x.stats.median)}</td><td style="text-align:right">${_brF(x.stats.p90)}</td><td style="text-align:right">${pct(x.first)}</td><td style="text-align:right">${_brF(x.finish, 2)}</td><td style="text-align:right">${pct(x.last)}</td><td class="small">${r}</td></tr>`;
+  }).join("");
+  const done = g.picks >= st.pod * BR_ROUNDS;
+  const lead = `<b>Best:</b> ${who(ranked[0].seat)} · <b>worst:</b> ${who(ranked[ranked.length - 1].seat)} -- ranked by the ${key === "p90" ? "90th percentile (upside)" : "mean"} of each team's best six${done ? "" : ` after ${g.picks} of ${st.pod * BR_ROUNDS} picks`}`;
+  return `<details class="small" style="margin-top:8px"${done ? " open" : ""}><summary><b>Grade the draft</b> (every team in your pod)</summary>
+    <div class="small" style="margin:4px 0">${lead}</div>
+    <div class="scroller" style="overflow-x:auto"><table class="small" style="border-collapse:collapse;min-width:100%"><thead><tr><th>#</th><th style="text-align:left">team</th><th>mean</th><th>median</th><th>p90</th><th title="the share of simulated weeks this team scored the most in the pod (a tie split)">1st in pod</th><th title="its average place in the pod over the simulated weeks (1 = first)">avg finish</th><th title="the share of simulated weeks it scored the least">last</th><th style="text-align:left" title="the pick that added least to this team's average best six against the best choice still left, judged at that moment">least value at the time</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="sub" style="margin:4px 0;font-size:0.76rem"><b>Modeled</b>, from the same ${g.n.toLocaleString()} simulated weeks as the board: every team is scored on the same simulated week, so "1st in pod" is how often that team scored most. DraftKings pays on the whole tournament's leaderboard, not the pod, and the real ranking is the games'. "Least value at the time": the pick that added least to that team's average best six against the best choice still left, judged at that moment -- not the rest of the draft, and on the mean, so a pick the board recommended (it ranks by the end of the draft, by upside) can show here. Hover a team for its players.</p></details>`;
+}
 function _brBoardHtml() {
   const st = _br.st;
   if (!st.picks.length) return "";
@@ -425,5 +525,5 @@ function _brFootHtml() {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { brDecode, brSeat, brFits, brTwoTeams, brCanAdd, brBestSixAt, brBestSixVec, brChosenAt, brStats,
-    brRulePick, brRecommend, brRosterSummary, BR_ROUNDS };
+    brRulePick, brRecommend, brRosterSummary, brGrade, brDefaultGames, BR_ROUNDS, BR_SUB, BR_GRADE_TOP };
 }

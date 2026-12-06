@@ -11,7 +11,7 @@ JOINT simulated worlds in the browser and never reads or drives DraftKings' draf
        draft never takes a man twice
   BR5  the table's definition: summaries over EVERY source world (numpy's quantiles), the shipped worlds the first
        N_BROWSER of each man in the same order (joint), int16 x 50 exact on the engine's 0.02 lattice, depth a
-       team, the weaker source said so, the worlds cache's whole-week ENGINE entry preferred to a slate's
+       team, the weaker source said so, the worlds cache read game by game (only uncovered games simulated)
   BR6  never contacts DraftKings: no dk / dk_relay / draftkings url in nfl_br.py or the route, every fetch in
        nflbr.js to /api/nfl/br/, a table built with every socket refused, the route reads only
   BR7  the PC: off from vigil-pc.cfg ("nfl_br": false), never in the Saturday window, within 4 h 15 min of any NFL
@@ -21,6 +21,13 @@ JOINT simulated worlds in the browser and never reads or drives DraftKings' draf
        final roster is the roster you end with
   BR10 the post-draft read: the roster's best-six distribution equals Python's over the same worlds, six men count
        in every world of a full roster, and the page says there is no win probability
+  BR12 the draft's grade: every seat's best six on the same joint worlds, pod finish shares, the costliest pick
+  BR13 the contest's games: a kicked-off game unticked by default, the list open until the first pick, a cleared draft
+       forgets the games chosen for it
+  BR11b an entry naming a game it does not hold covers nothing; a damaged entry removed; one filed mid-build is newer
+  BR11 each game from the NEWEST current-code engine entry of the PC's worlds cache that holds it (the owner,
+       2026-12-06: "build off of a deep sim if its there"); a rebuild when newer worlds land
+  BR7b inside a slate window the table still refreshes from the cache alone (no simulation)
 
     python3 tests/guards_auto_nfl_br.py      # exits 1 on any failed check
 """
@@ -213,7 +220,15 @@ out.kFits = B.brCanAdd([], { pos: "K", team: "AAA" }) || B.brCanAdd([], { pos: "
   const S = B.brRosterSummary(mine, D.table.n_worlds, D.table.scale);
   out.br10 = { stats: S.stats, inSixSum: S.inSix.reduce((a, b) => a + b, 0), valid: S.valid, fits: S.fits,
     vec: Array.from(B.brBestSixVec(mine, D.table.n_worlds)) };
+  // BR12: the whole pod's draft graded
+  out.br12 = { picks: picks.map((p) => p.name), grade: B.brGrade({ picks, pod, n, scale, pool }),
+    sub: B.BR_SUB, top: B.BR_GRADE_TOP };
+  // two seats holding only unlisted men (0 in every world) tie in every world: the shares must split, not double
+  const U = (nm, t) => ({ name: nm, pos: "WR", team: t, mean: 0, w: null, unlisted: true });
+  out.br12tie = B.brGrade({ picks: [pool[0], U("U1", "XXX"), U("U2", "YYY")], pod: 3, n, scale, pool }).seats;
 }
+out.defGames = B.brDefaultGames([{ game: "A-B", kickoff: "2026-12-06T18:00Z" }, { game: "C-D", kickoff: "2026-12-07T01:20Z" },
+  { game: "E-F", kickoff: null }, { game: "C-D", kickoff: "2026-12-07T01:20Z" }], Date.parse("2026-12-06T20:00Z"));
 out.seats = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => B.brSeat(k, 4));
 console.log(JSON.stringify(out));
 """
@@ -247,7 +262,7 @@ def run(ck):
 
     def fake_pool(week, n=3000, preseason=False, season=None, teams=None, model="legacy", seed=None, xside=0.0,
                   discrete=False, workers=1, compact=False, pin=None, on_pin=None):
-        calls.append((model, n, season, week))
+        calls.append((model, n, season, week, tuple(teams) if teams else None))
         return eng_pool if model == "engine" else leg_pool
 
     games = {"g1": {"teams": ["AAA", "BBB"], "label": "AAA-BBB", "kickoff": "2026-12-06T18:00Z"},
@@ -301,31 +316,44 @@ def run(ck):
         labels = (t_eng["source"] == "engine" and t_leg["source"] == "legacy" and "WEAKER SOURCE" in t_leg["source_note"]
                   and t_def["source"] == "legacy" and all(c[0] != "engine" for c in calls[2:])
                   and t_eng["players"][0]["game"] in ("AAA-BBB", "CCC-DDD") and t_eng["players"][0]["kickoff"])
-        # the worlds cache: a whole-week ENGINE entry is read, a showdown's (teams named) never
+        # the worlds cache, GAME BY GAME (2026-12-06; guard BR11 below): a showdown's entry holds its game
         import pool_cache
-        os.environ["VIGIL_POOL_CACHE_DIR"] = os.path.join(tmp, "cache")
-        sd_pool = {k: v for k, v in eng_pool.items() if v["team"] in ("AAA", "BBB")}
+        cdir = os.path.join(tmp, "cache")
+        os.environ["VIGIL_POOL_CACHE_DIR"] = cdir
         call_sd = {"season": "2026", "week": 14, "n": n_src, "preseason": False, "teams": ["AAA", "BBB"],
                    "model": "engine", "seed": None, "xside": 0.0, "discrete": False}
+        sd_pool = {k: v for k, v in eng_pool.items() if v["team"] in ("AAA", "BBB")}
         pool_cache.save(pool_cache.key(call_sd, "sd"), sd_pool, call_sd)
-        only_sd = BR._engine_cached("2026", 14)
+        calls.clear()
+        t_part = BR.build_table(source="engine", allow_simulate=False, cache_only=True)
+        # the PC's own call names no source: a cache-only build must never fall back to the weaker legacy table
+        t_part2 = BR.build_table(allow_simulate=False, cache_only=True)
+        part_none = t_part["status"] == "none" and "cache" in t_part["why"] and not calls \
+            and t_part2["status"] == "none" and not BR.cache_complete("2026", 14)
+        t_mix = BR.build_table(source="engine")
+        mix_calls = list(calls)
         call_wk = dict(call_sd, teams=[])
         pool_cache.save(pool_cache.key(call_wk, "wk"), eng_pool, call_wk)
-        got = BR._engine_cached("2026", 14)
         calls.clear()
         t_cache = BR.build_table(source="engine")
-        cache_ok = (only_sd is None and got is not None and len(got[0]) == len(eng_pool) and not calls
-                    and "worlds cache" in t_cache["source_note"]
-                    and {r["name"]: r["w"] for r in t_cache["players"]} == {r["name"]: r["w"] for r in t_eng["players"]})
+        cache_ok = (part_none and t_mix["status"] == "ok"
+                    and [c[4] for c in mix_calls] == [("CCC", "DDD")]               # only the uncovered game simulated
+                    and [x["kind"] for x in t_mix["sources"]] == ["cache", "simulated"]
+                    and {r["name"]: r["w"] for r in t_mix["players"]} == {r["name"]: r["w"] for r in t_eng["players"]}
+                    and not calls and "cache" in t_cache["source_note"] and BR.cache_complete("2026", 14)
+                    and {r["name"]: r["w"] for r in t_cache["players"]} == {r["name"]: r["w"] for r in t_eng["players"]}
+                    and all([r["mean"], r["median"], r["p90"], r["p95"], r["sd"]] == _np_sum(eng_pool[r["name"]]["arr"])
+                            for r in t_cache["players"]))
         os.environ["VIGIL_POOL_CACHE_DIR"] = ""
         ck("BR5 the table: every man's mean / median / p90 / p95 / SD are numpy's over ALL the source's worlds (3,000 "
            "here), the shipped worlds are each man's first 2,000 in the same order (joint), int16 of 50 x points exact on "
            "the engine's 0.02 lattice (a continuous legacy draw rounds within 0.01), depth capped a team and position "
            "with men under 0.5 dropped, the legacy table labelled the WEAKER SOURCE and the server's path never asks "
-           "for the engine; the PC's worlds cache serves a whole-week engine entry (nothing simulated) and never a "
-           "showdown's",
+           "for the engine; the PC's worlds cache serves each game from an entry that holds it (a showdown's for its "
+           "game, a whole week's), simulating only the games none holds, and a cache-only build with a game uncovered "
+           "publishes nothing",
            summ_ok and summ_leg and exact and leg_round and depth_ok and joint and labels and cache_ok,
-           str([summ_ok, summ_leg, exact, leg_round, depth_ok, joint, labels, cache_ok, only_sd is None, calls[:3]]))
+           str([summ_ok, summ_leg, exact, leg_round, depth_ok, joint, labels, cache_ok, part_none, mix_calls[:3]]))
 
         # ---- BR3 no DST, no K -----------------------------------------------------------------------------------
         no_dk = all(r["pos"] in ("QB", "RB", "WR", "TE") for t in (t_eng, t_leg) for r in t["players"]) \
@@ -402,6 +430,99 @@ def run(ck):
                and "No win probability" in js and "<b>modeled</b>" in js and "not a model of your opponents" in js,
                str([same, out["br10"]["inSixSum"], st]))
 
+            # ---- BR12 the draft's grade, held to Python ------------------------------------------------------
+            g12 = out["br12"]["grade"]
+            pod12, nw = 5, t_eng["n_worlds"]
+            byname = {r["name"]: r for r in t_eng["players"]}
+            order = sorted(t_eng["players"], key=lambda r: -r["mean"])             # the harness's pool (a stable sort)
+            pk = out["br12"]["picks"]
+
+            def seat_of(k):
+                r, i = divmod(k, pod12)
+                return i + 1 if r % 2 == 0 else pod12 - i
+            R12 = {s: [nm for k, nm in enumerate(pk) if seat_of(k) == s] for s in range(1, pod12 + 1)}
+            V = {s: [BR.best_six([(pos[nm], dec[nm][i]) for nm in R12[s]]) for i in range(nw)] for s in R12}
+            first = {s: 0.0 for s in R12}
+            last = {s: 0.0 for s in R12}
+            fin = {s: 0.0 for s in R12}
+            for i in range(nw):
+                for s in R12:
+                    v = V[s][i]
+                    above = sum(1 for t in R12 if t != s and V[t][i] > v)
+                    below = sum(1 for t in R12 if t != s and V[t][i] < v)
+                    tied = pod12 - 1 - above - below
+                    fin[s] += 1 + above + tied / 2
+                    first[s] += 0 if above else 1 / (tied + 1)
+                    last[s] += 0 if below else 1 / (tied + 1)
+            sub = min(out["br12"]["sub"], nw)
+
+            def can_add(roster, nm):
+                ps = [pos[x] for x in roster] + [pos[nm]]
+                if len(roster) >= 7 or not BR.roster_fits(ps):
+                    return False
+                return len(roster) != 6 or BR.lineup_valid([byname[x]["team"] for x in roster] + [byname[nm]["team"]])
+
+            def mean6(roster):
+                return sum(BR.best_six([(pos[x], dec[x][i]) for x in roster]) for i in range(sub)) / sub / 50
+            costly, built, taken = {}, {s: [] for s in R12}, set()
+            for k, nm in enumerate(pk):
+                s = seat_of(k)
+                mine = built[s]
+                base = mean6(mine)
+                best, bg, seen = None, -1e18, 0
+                for r in order:
+                    if r["name"] in taken or not can_add(mine, r["name"]):
+                        continue
+                    v = mean6(mine + [r["name"]]) - base
+                    if v > bg:
+                        bg, best = v, r["name"]
+                    seen += 1
+                    if seen >= out["br12"]["top"]:
+                        break
+                if best is not None:
+                    gap = bg - (mean6(mine + [nm]) - base)
+                    if gap > 0.05 and (s not in costly or gap > costly[s][3]):
+                        costly[s] = (k + 1, nm, best, gap)
+                taken.add(nm)
+                mine.append(nm)
+            g_ok = len(g12["seats"]) == pod12 and all(
+                abs(x["stats"]["mean"] - sum(V[x["seat"]]) / nw / 50) < 1e-9
+                and abs(x["first"] - first[x["seat"]] / nw) < 1e-9 and abs(x["last"] - last[x["seat"]] / nw) < 1e-9
+                and abs(x["finish"] - fin[x["seat"]] / nw) < 1e-9 and x["names"] == R12[x["seat"]]
+                and ((x["reach"] is None and x["seat"] not in costly) or (
+                    x["reach"] is not None and x["seat"] in costly
+                    and (x["reach"]["pick"], x["reach"]["name"], x["reach"]["best"]) == costly[x["seat"]][:3]
+                    and abs(x["reach"]["gap"] - costly[x["seat"]][3]) < 1e-9))
+                for x in g12["seats"])
+            tie = out["br12tie"]
+            unl_ok = (tie[1]["reach"] is None and tie[2]["reach"] is None and tie[1]["unlisted"] == 1
+                      and tie[0]["unlisted"] == 0 and "unlisted, scored 0: understated" in js
+                      and "if (best && p.w)" in js)
+            sums = unl_ok and (abs(sum(x["first"] for x in tie) - 1) < 1e-9 and abs(sum(x["last"] for x in tie) - 1) < 1e-9
+                    and abs(sum(x["finish"] for x in tie) - 6) < 1e-9 and tie[1]["first"] == tie[2]["first"]
+                    and tie[1]["last"] == tie[2]["last"] and tie[0]["first"] > 0.5
+                    and abs(sum(x["first"] for x in g12["seats"]) - 1) < 1e-9
+                    and abs(sum(x["last"] for x in g12["seats"]) - 1) < 1e-9
+                    and abs(sum(x["finish"] for x in g12["seats"]) - pod12 * (pod12 + 1) / 2) < 1e-9)
+            ck("BR12 the draft's grade (the owner, 2026-12-06: 'a quick grader -- who picked best'): every seat's "
+               "best six over the SAME joint worlds equals Python's best_six, its share of simulated weeks first and "
+               "last in the pod and its average finish are counted world by world with ties split (the shares sum to "
+               "1, the finishes to the pod's), and each seat's costliest pick is the one that added least to its own "
+               "average best six against the best choice still left that fitted (of the 40 best by mean, over the "
+               "board's 500 worlds) -- never the player's mean alone, which named a quarterback for teams that had one; "
+               "the page says it is modeled and that DraftKings pays on the whole tournament",
+               g_ok and sums and any(x["reach"] for x in g12["seats"]) and out["br12"]["sub"] == 500
+               and "brGrade(" in js and "<b>Modeled</b>" in js and "not the pod" in js,
+               str([g_ok, sums, [(x["seat"], x["reach"]) for x in g12["seats"]][:3], costly]))
+            ck("BR13 the contest's games: with no choice saved a game already kicked off starts unticked (a contest "
+               "still drafting cannot hold it) and a game with no kickoff stays ticked; the list opens itself until the "
+               "first pick and tells the owner to untick the games his contest does not include (2026-12-06: he did not "
+               "find it, and the board recommended a night game's receiver at his first two picks)",
+               out["defGames"] == ["C-D", "E-F"] and "_brContestPool() {\n  const games = _br.st.games || _brDefaultGames();" in js
+               and '${st.picks.length ? "" : " open"}' in js and "untick every game your contest does not include" in js
+               and "_br.st.picks = []; _br.st.games = null;" in js,
+               str(out["defGames"]))
+
         # ---- BR6 never contacts DraftKings ----------------------------------------------------------------------
         src = open(os.path.join(_ROOT, "nfl_br.py")).read()
         app_src = open(os.path.join(_ROOT, "app.py")).read()
@@ -474,6 +595,92 @@ def run(ck):
            BR.ENGINE_RETRY_S == 3600 and a7 == (None, None) and a8 == ("2026", 14) and a4[0] == ("2026", 14)
            and t_leg.get("engine_tried") is False, str([a7, a8, a4, t_leg.get("engine_tried")]))
 
+        # ---- BR11 the table game by game from the worlds cache ------------------------------------------------
+        cdir = os.path.join(tmp, "cache11")
+        os.environ["VIGIL_POOL_CACHE_DIR"] = cdir
+        base = {"season": "2026", "week": 14, "n": n_src, "preseason": False, "teams": [], "model": "engine",
+                "seed": None, "xside": 0.0, "discrete": False}
+
+        def shifted(d, teams=None):
+            return {k: dict(v, arr=np.asarray(v["arr"], dtype=np.float64) + d) for k, v in eng_pool.items()
+                    if teams is None or v["team"] in teams}
+
+        def filed(call, tag, pool, created, code_sig=None):
+            k = pool_cache.key(call, tag)
+            pool_cache.save(k, pool, call)
+            mp = os.path.join(cdir, k, "manifest.json")
+            with open(mp) as fh:
+                meta = json.load(fh)
+            meta["created"] = created
+            if code_sig is not None:
+                meta["code_sig"] = code_sig
+            with open(mp, "w") as fh:
+                json.dump(meta, fh)
+        filed(base, "W", shifted(0.02), 1000.0)                                   # the whole week, older
+        filed(dict(base, teams=["AAA", "BBB"]), "S2", shifted(0.04, ("AAA", "BBB")), 2000.0)   # AAA-BBB, newer
+        filed(base, "X", shifted(0.06), 3000.0, code_sig="an older simulator")    # another engine: never read
+        filed(dict(base, xside=0.3), "Y", shifted(0.08), 4000.0)                  # a csim knob: never read
+        filed(dict(base, week=13), "Z", shifted(0.10), 5000.0)                    # another week: never read
+        calls.clear()
+        t11 = BR.build_table(source="engine", allow_simulate=False)
+
+        def want(d, nm):
+            a = np.asarray(np.asarray(eng_pool[nm]["arr"], dtype=np.float64) + d, dtype=np.float32)
+            return _np_sum(a)
+        per_game = all([r["mean"], r["median"], r["p90"], r["p95"], r["sd"]]
+                       == want(0.04 if r["team"] in ("AAA", "BBB") else 0.02, r["name"]) for r in t11["players"])
+        srcs = [(x["kind"], x["created"], x["games"]) for x in t11.get("sources") or []]
+        due_none = None
+        boardshare.put(name, dict(t11, built_ts=time.time()))
+        due_none = BR.due(want_engine=True)
+        filed(dict(base, teams=["CCC", "DDD"]), "late", shifted(0.12, ("CCC", "DDD")), time.time() + 60)
+        due_new = (BR.due(want_engine=True), BR.due(), BR.server_due())
+        shutil.rmtree(cdir, ignore_errors=True)
+        filed(dict(base, teams=["AAA", "BBB"]), "S3", shifted(0.04, ("AAA", "BBB")), time.time() + 120)
+        import pro_sim
+        saved_season = pro_sim.in_season
+        pro_sim.in_season = lambda sport: True
+        try:
+            pc_skip = BR.pc_build(cache_only=True)
+        finally:
+            pro_sim.in_season = saved_season
+        # Fable's review: an entry that names a game without holding its players covers nothing; a damaged entry is
+        # removed and its games count as uncovered (a cache-only build then publishes nothing); an entry filed while
+        # the table was building is newer than the table
+        shutil.rmtree(cdir, ignore_errors=True)
+        filed(dict(base, teams=["AAA", "BBB", "CCC", "DDD"]), "short", shifted(0.04, ("AAA", "BBB")), 100.0)
+        short_cov = BR.cache_complete("2026", 14)
+        filed(base, "dmg", shifted(0.02), 200.0)
+        dpath = os.path.join(cdir, pool_cache.key(base, "dmg"))
+        with open(os.path.join(dpath, "arrays.npy"), "r+b") as fh:
+            fh.seek(-8, 2)
+            fh.write(b"\x00\x01\x02\x03\x04\x05\x06\x07")
+        t_dmg = BR.build_table(source="engine", allow_simulate=False, cache_only=True)
+        dmg_ok = t_dmg["status"] == "none" and not os.path.isdir(dpath) and short_cov is False
+        shutil.rmtree(cdir, ignore_errors=True)
+        t_s = time.time() + 1000
+        filed(base, "mid", shifted(0.02), t_s + 50)
+        boardshare.put(name, dict(t11, started_ts=t_s, built_ts=t_s + 100))
+        mid_due = BR.due(want_engine=True)
+        os.environ["VIGIL_POOL_CACHE_DIR"] = ""
+        ck("BR11b (Fable's review) an entry naming a game whose players it does not hold covers nothing; a damaged "
+           "entry is removed (as pool_cache.load removes one) and its games count as uncovered, so a cache-only build "
+           "publishes nothing and the next pass does not hash it again; an entry filed while the table was building "
+           "(after its start, before its stamp) makes it due",
+           dmg_ok and mid_due == ("2026", 14), str([short_cov, t_dmg.get("status"), os.path.isdir(dpath), mid_due]))
+        ck("BR11 the table reads each game from the NEWEST entry of the PC's worlds cache that holds it (the owner, "
+           "2026-12-06: build off the deep simulation when it is there) -- a newer AAA-BBB entry over an older whole "
+           "week's, the whole week's for CCC-DDD, every summary over that entry's own worlds -- never an entry filed by "
+           "other simulator code, with a csim knob or for another week, newest by the manifest's `created` (a load "
+           "moves the mtime); the PC rebuilds when worlds newer than the table land (the server's test never looks), "
+           "and a cache-only build with a game uncovered is skipped before any child starts",
+           t11["status"] == "ok" and per_game and not calls
+           and srcs == [("cache", 2000.0, ["AAA-BBB"]), ("cache", 1000.0, ["CCC-DDD"])]
+           and t11["n_worlds_summary"] == n_src and due_none is None
+           and due_new == (("2026", 14), None, None)
+           and pc_skip.get("skipped", "").startswith("inside a slate window"),
+           str([t11.get("status"), per_game, calls[:2], srcs, due_none, due_new, pc_skip]))
+
         # ---- BR7 the PC's gate -----------------------------------------------------------------------------------
         import pc_worker as PW
         import datetime
@@ -500,13 +707,34 @@ def run(ck):
                 g_lobby = PW._br_gate(now=wed, task="")
             finally:
                 PW._next_nfl_start_s = saved_next
+            # the cache-only build inside a window: only the switch and the cycle's own board builds hold it
+            c_win = PW._br_gate(now=sat, next_start_s=3600, task="", cache_only=True)
+            c_busy = PW._br_gate(now=sat, next_start_s=3600, task="classic board 1234 (11 games)", cache_only=True)
+            got_args = []
+            saved_pcb, saved_next2, saved_busy = BR.pc_build, PW._next_nfl_start_s, PW._br_busy
+            try:
+                BR.pc_build = lambda cache_only=False: got_args.append(cache_only) or {"status": "ok"}
+                PW._next_nfl_start_s = lambda: 3600.0                    # a slate starts within the hour
+                PW._br_busy = lambda task=None: None
+                b_win = PW._br_build()
+                PW._br_busy = lambda task=None: "the cycle is building (classic board 1)"
+                b_busy = PW._br_build()
+            finally:
+                BR.pc_build, PW._next_nfl_start_s, PW._br_busy = saved_pcb, saved_next2, saved_busy
             cfg["nfl_br"] = False
             g_off = PW._br_gate(now=wed, next_start_s=30 * 3600, task="")
+            c_off = PW._br_gate(now=sat, next_start_s=3600, task="", cache_only=True)
             b_off = PW._br_build()
             cfg["nfl_br"] = True
             g_on = PW._br_gate(now=wed, next_start_s=30 * 3600, task="")
         finally:
             PW._cfg_value = saved_cfg
+        ck("BR7b inside a slate window the PC still refreshes the table from the worlds cache alone (no simulation: "
+           "seconds), so the post-inactives pre-lock rebuild reaches the draft board -- until 2026-12-06 it froze 4 h "
+           "15 min before the first lock; the cycle building a board or the vigil-pc.cfg switch still hold even that",
+           c_win is None and c_busy and got_args == [True] and b_win.get("held") and "slate" in b_win["held"]
+           and b_busy.get("skipped") and c_off and "vigil-pc.cfg" in c_off,
+           str([c_win, c_busy, got_args, b_win, b_busy, c_off]))
         pcw = open(os.path.join(_ROOT, "pc_worker.py")).read()
         ck("BR7 the PC builds the table only outside every slate build window: off with \"nfl_br\": false in "
            "vigil-pc.cfg (the builder answers {'skipped'}, never None), never in or running into the Saturday-night "

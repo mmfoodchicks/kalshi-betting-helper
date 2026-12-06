@@ -211,3 +211,79 @@ Three things block it today:
   projection plus noise. Either is a stated assumption until the owner's own drafts measure it.
 - **Not measured on the PC.** The engine table's build time and memory on the owner's machine, and whether the
   4 h 15 min clearance leaves a fresh enough table before Sunday drafts.
+
+## 8. 2026-12-06: the table game by game from the worlds cache, the draft's grade
+
+The owner's first real draft (a 6-seat pod, week 13's 11 Sunday-afternoon games; KC @ LAR had played
+Thursday, HOU @ PIT and DAL @ SEA were the night games his contest did not hold). Two requests came out of it.
+
+### 8.1 "Could the engine also build off of a deep sim if its there?"
+
+**Before.** The table read the PC's worlds cache only for an entry covering the WHOLE week. The main slate's
+tournament build (160,000+ worlds, the Saturday-night window) and its post-inactives pre-lock rebuild hold only some
+games, so the PC simulated the week again at 4,000 worlds -- and on a game day the gate (`_br_gate`) froze the table
+from 4 h 15 min before the first slate, before the inactives.
+
+**Now** (`nfl_br._engine_assembled`, guard BR11):
+
+- Each game comes from the NEWEST entry of the cache that holds it, by the manifest's `created` (a load moves an
+  entry's mtime). Only entries of the engine model, this season and week, no csim knob, filed by the simulator code
+  now running (`pool_cache.code_sig()`: an entry from before an engine change is another engine's worlds).
+- This is sound because the engine plays every game on its own (`nfl_dfs_engine.play_worlds`: the passing
+  environment is drawn per game), so one game's worlds can come from one run and another game's from another.
+- Two runs of ONE game are never pooled. They are two moments' inputs, and the newest is the better read; pooling
+  the same inputs would only cut noise the board's paired comparisons barely feel.
+- Only games no entry holds are simulated (4,000 worlds), and filed in the cache like any engine call.
+- Each man's summary reads ALL of his entry's worlds, one row at a time off the memory-mapped matrix; the browser
+  still gets his first 2,000.
+- `pool_cache.py` is NOT edited: its source is part of every cache key (`_CODE_FILES`), and an edit would orphan
+  every entry on the PC, the deep run included. The entry's arrays are sha256-checked as `pool_cache.load` checks them.
+- **The table follows fresher worlds**: `due()` on the PC fires when an entry newer than the table lands.
+- **Inside every slate window the PC still refreshes it, cache-only** (`_br_gate(cache_only=True)`, guard BR7b): no
+  simulation, seconds, held only by the vigil-pc.cfg switch and the cycle's own board builds. A game the cache does not
+  hold yet means no build (checked off the manifests before any child starts) and the old table stands; a cache-only
+  build never falls back to the weaker legacy source.
+
+### 8.2 "A quick grader -- who picked best"
+
+`brGrade` (guard BR12), drawn under the roster as **Grade the draft** once every seat has a pick:
+
+- every seat's best six on the SAME joint worlds (one simulated week for every team at once): mean, median, p90;
+- the share of simulated weeks each team scored most and least in the pod (ties split evenly), and its average finish;
+- each seat's pick of **least value at the time**: the pick that added least to that team's own average best six
+  (over the board's 500-world subset) against the best choice still left that fitted (of the 40 best by mean), judged
+  at that moment. A first version ranked picks by the player's mean alone; nearly every "reach" then read "a
+  quarterback was left" (quarterbacks score the most) even for teams that already had one, where a second adds only
+  bench value. It is myopic and on the mean, where the board ranks by the end of the draft and by upside, so a pick
+  the board recommended can show here (Fable found 5 of 6 seats flagged for a recommended quarterback on a synthetic
+  pool); the column and the note say so. An unlisted man (no worlds, 0 in every one) is never named, and his team's
+  row says it is understated.
+- Modeled, said so; DraftKings pays on the whole tournament's leaderboard, not the pod.
+
+**Checked on a real draft** (a 6-seat pod on week 13's engine table, the 11 contest games): the grader's figures
+equal a Python recomputation over the same 2,000 worlds (ties aside: the page splits them), and the costliest picks
+it named were each a pick made while a better immediate fit for that team's own best six was still on the board. The draft
+itself is NOT recorded here: it is the owner's DraftKings entry, and this repository is public. Replayed through
+`brRecommend` with the right games ticked, the board's first choice at his first pick was the man he took; with every
+game of the week ticked it was a receiver from a night game his contest did not hold. The games list now opens itself
+until the first pick, and a game already kicked off starts unticked (BR13).
+
+### 8.3 Fable's review (2026-12-06): fixed in the same commit, and open
+
+Fixed: an unlisted pick named a team's weakest pick (his 0 in every world is no measure of it); "clear draft" kept the
+games chosen for the last draft, so a second draft that day could recommend from games already started; an entry
+that NAMES a game without holding its players (filed while the week's games lacked one) counted as covering it and the
+table silently lacked the game -- coverage now needs both teams among the entry's players; an entry filed while the
+table was building was older than its stamp and waited for the 6 h rule -- `newer_worlds` reads the build's START; a
+damaged entry was hashed again every boards pass of a slate window -- it is removed, as `pool_cache.load` removes one;
+on a name shared across games the OLDER entry's row won -- the newest now does. Guards BR11b, BR12, BR13.
+
+Open (not regressions; the old whole-week read did the same):
+- **A covered game is never re-simulated however old its entry.** The cache has no clock: a game whose newest entry is
+  Tuesday's stays on Tuesday's inputs until a build files it again (in season the Saturday-night main slate and the
+  showdowns do). Each source's filing time is printed on the table. A fix must not replace a 160,000-world run with a
+  4,000-world one of the SAME inputs (`player_pool` keys on n, so it would not be a cache hit).
+- **A resumed build** (`build_ckpt`, frozen inputs up to 6 h old) files its entry with `created` = now, so it can
+  outrank an entry filed in between on fresher inputs.
+- On Windows a prune during a read can leave a locked `arrays.npy` behind (`pool_cache.load` has the same exposure).
+- `brGrade` recomputes from scratch after every typed pick: ~100 ms a 6-seat draft, ~220 ms a 12-seat one under node.

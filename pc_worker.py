@@ -433,15 +433,19 @@ _BR_CLEAR_S = 4 * 3600 + _BR_BUDGET_S   # the showdown pre-lock refreshes start 
 _BR_BUSY = ("classic board", "showdown board", "deep profile probe", "GPU benchmark", "showdown capture")
 
 
-def _br_gate(now=None, next_start_s=None, task=None):
+def _br_gate(now=None, next_start_s=None, task=None, cache_only=False):
     """Why the Battle Royale table must not build now, or None. Off when vigil-pc.cfg says "nfl_br": false; never
     inside the Saturday-night main-slate window (_CL_WEEK_WINDOWS), never within _BR_CLEAR_S of any NFL DraftKings
     slate's start (every pre-lock rebuild window, classic and showdown) or with the lobby unreadable, never while
     the cycle's own note (pc_task.json) says it is building a board. `next_start_s` / `task` let a guard stand in
     for the lobby and the note. Checked once, at the start: a cycle build that begins seconds after the table's
-    child started runs beside it until the child ends (two workers at nice 10, about two minutes -- accepted)."""
+    child started runs beside it until the child ends (two workers at nice 10, about two minutes -- accepted).
+    `cache_only`: a table read from the worlds cache alone simulates nothing, so only the switch and the cycle's
+    own board builds hold it -- the windows and the lobby are about a SIMULATION competing with a slate's build."""
     if _cfg_value("nfl_br") is False:
         return 'switched off in vigil-pc.cfg ("nfl_br": false)'
+    if cache_only:
+        return _br_busy(task)
     now = time.time() if now is None else now
     if _overlaps_window(now, now + _BR_BUDGET_S):
         return "the Saturday-night main-slate window"
@@ -452,6 +456,11 @@ def _br_gate(now=None, next_start_s=None, task=None):
             return f"the DraftKings lobby is unreadable ({type(e).__name__}: {e})"
     if next_start_s is not None and next_start_s < _BR_CLEAR_S:
         return f"an NFL slate starts in {int(next_start_s // 60)} min (its pre-lock builds come first)"
+    return _br_busy(task)
+
+
+def _br_busy(task=None):
+    """Why the cycle's own note (pc_task.json) holds the table, or None."""
     if task is None:
         try:
             with open(_task_path()) as fh:
@@ -464,11 +473,18 @@ def _br_gate(now=None, next_start_s=None, task=None):
 
 
 def _br_build():
-    """The boards pass's Battle Royale builder: {"skipped": why} while _br_gate holds it, else nfl_br.pc_build()."""
+    """The boards pass's Battle Royale builder: nfl_br.pc_build() when _br_gate is clear; inside a slate window (or
+    the lobby unreadable) the cache-only build -- the table read game by game from the worlds the cycle's own builds
+    filed, seconds and no simulation, so the post-inactives pre-lock rebuild reaches the draft board (the owner drafts
+    in the hours before the lock; until 2026-12-06 the table froze 4 h 15 min before it); {"skipped": why} while the
+    switch or a board build holds even that."""
     why = _br_gate()
-    if why:
+    if not why:
+        return __import__("nfl_br").pc_build()
+    if _br_gate(cache_only=True):
         return {"skipped": why}
-    return __import__("nfl_br").pc_build()
+    out = __import__("nfl_br").pc_build(cache_only=True)
+    return dict(out, held=why) if isinstance(out, dict) else {"skipped": why}
 
 
 def _task_boards():
