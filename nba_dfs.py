@@ -445,6 +445,154 @@ def fetch_pool(draft_group_id):
     return dk._lobby_cached(("nba_dfs_pool", dg), 600, build)
 
 
+# ---- a classic slate after its first tip (late swap) ------------------------------------------------------------
+# DraftKings' lobby lists a draft group only while its contests take entries, so a classic slate left the tab's
+# picker at its FIRST tip and took late swap for the later games with it (2026-12-05, 7:45 PM MT: the 5:30 PM BOS @
+# DET + 8:00 PM MEM @ POR classic was gone fifteen minutes before the game the owner still had to swap). Every
+# classic slate the lobby lists is remembered (the picker's route, and the injury watch's background pass while a
+# night's games are in its window); one the lobby has dropped is listed again, marked in progress, from its first tip
+# until its LAST game starts. Showdown is never kept: DraftKings allows it no late swap (game type 81).
+SEEN_FILE = "nbadfs_slates_seen"
+SEEN_KEEP_S = 36 * 3600           # an NBA night's slates all tip inside a day; older memories are dropped
+SEEN_REFRESH_S = 600              # a listed slate's seen time is rewritten at most this often (one small JSON file)
+# A slate a successful lobby read was missing more than this before its first tip was WITHDRAWN, never in progress.
+# DraftKings closes entry at the first game's scheduled tip; the margin covers a lobby that drops it a little early.
+WITHDRAWN_MARGIN_S = 600
+# The most pools one call reads to learn a dropped slate's starts, and only for a slate whose lobby start has passed:
+# a failed lobby read answers [] and would otherwise send every remembered slate (tomorrow's too) to DraftKings in one
+# web request, 30 s a timeout (Fable's review). The rest are read on later calls.
+MAX_POOL_READS = 2
+# A slate whose lobby start is further past than this is over (an NBA night's last tip comes ~10.5 h after its first,
+# noon to 10:30 PM ET on Christmas): its pool is never read. The reads go nearest-first, so last night's slates -- kept
+# 36 h, their starts never learned when the tab was not opened -- cannot take tonight's reads (Fable's second review).
+OVER_AFTER_S = 12 * 3600
+_SEEN_FIELDS = ("draft_group_id", "sport", "starts", "games", "contest_type", "tag", "matchup")
+
+
+def _seen_load():
+    import nba_dfs_live as L
+    return L._load(SEEN_FILE)
+
+
+def remember_slates(rows, now=None):
+    """Records every classic slate in `rows` (dk.slates rows: the lobby's) in the shared memory, so a slate the
+    lobby drops at its first tip can still be listed for late swap (late_swap_slates), and stamps `gone_ts` on a
+    remembered slate the first time a lobby read is missing it. Only a NON-EMPTY read counts as missing anything:
+    dk.slates answers [] for a failed or throttled read, which says nothing about any slate."""
+    import nba_dfs_live as L
+    now = time.time() if now is None else now
+    rows = [r for r in rows or [] if not r.get("in_progress")]
+    keep = [r for r in rows if r.get("contest_type") == GAME_TYPES["classic"]
+            and isinstance(r.get("draft_group_id"), int)]
+    with L._FileLock(SEEN_FILE):
+        d = _seen_load()
+        changed = False
+        for r in keep:
+            k = str(r["draft_group_id"])
+            e = d.get(k) or {}
+            row = {f: r.get(f) for f in _SEEN_FIELDS}
+            if e.get("row") != row or "gone_ts" in e or now - (e.get("seen_ts") or 0) >= SEEN_REFRESH_S:
+                d[k] = dict({f: v for f, v in e.items() if f != "gone_ts"}, row=row, seen_ts=now)
+                changed = True
+        if rows:
+            have = {str(r.get("draft_group_id")) for r in rows}
+            for k, e in d.items():
+                if k not in have and isinstance(e, dict) and e.get("gone_ts") is None:
+                    e["gone_ts"] = now
+                    changed = True
+        for k in list(d):
+            if not isinstance(d[k], dict) or now - (d[k].get("seen_ts") or 0) > SEEN_KEEP_S:
+                d.pop(k)
+                changed = True
+        if changed:
+            L._save(SEEN_FILE, d)
+
+
+def _lobby_ts(starts):
+    """The lobby's StartDateEst ("2026-12-05T19:30:00.0000000": Eastern wall-clock time, no zone) as epoch seconds,
+    or None. Only gates which pools are read; the kept window is the pool's own UTC starts."""
+    import datetime
+    m = re.match(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})", str(starts or ""))
+    if not m:
+        return None
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.fromisoformat(m.group(1)).replace(tzinfo=ZoneInfo("America/New_York")).timestamp()
+    except Exception as e:                      # no tz database: read the pool (the old behaviour), but say so
+        errlog.note("NBADFS-seen-tz", e)
+        return None
+
+
+def _pool_starts(dg):
+    """(first tip, last tip) of a draft group off its pool (fetch_pool: cached, relay-aware), or None when the pool
+    cannot be read or gives no start. A game with no start in the file is locked for late swap, so only the starts
+    it gives count."""
+    got = fetch_pool(dg)
+    if not got or got.get("error"):
+        return None
+    try:
+        slate = parse_csv(got["csv"])
+    except SlateError as e:
+        errlog.note("NBADFS-seen-pool", e, path=str(dg))
+        return None
+    starts = [g["start_ts"] for g in (slate.get("games") or {}).values() if g.get("start_ts")]
+    return (min(starts), max(starts)) if starts else None
+
+
+def late_swap_slates(listed, now=None, starts=None):
+    """The classic slates the lobby no longer lists (`listed`: dk.slates rows) whose first game has started and last
+    has not, each as a lobby row marked `in_progress` with `first_start_ts` / `last_start_ts` (no contests: DraftKings
+    takes no new entries; its late swap moves an entered lineup's players whose games have not started). The starts
+    are read once per draft group off its pool (`starts(dg)`, default _pool_starts) and kept in the memory; a pool
+    that cannot be read is tried again on a later call and its slate is not listed meanwhile -- it could not be
+    loaded either. A slate a lobby read was missing more than WITHDRAWN_MARGIN_S before its first tip (withdrawn) is
+    never listed; one nobody saw go is given the benefit (the background pass looks from the lock - 90 min, so a
+    slate there was a chance to see go almost always was)."""
+    import nba_dfs_live as L
+    now = time.time() if now is None else now
+    remember_slates(listed, now)
+    have = {str(r.get("draft_group_id")) for r in listed or []}
+    d = _seen_load()
+    out, learned, reads = [], {}, 0
+
+    def latest_first(kv):
+        e = kv[1] if isinstance(kv[1], dict) else {}
+        row = e.get("row") if isinstance(e.get("row"), dict) else {}
+        return -(e.get("first_start_ts") or _lobby_ts(row.get("starts")) or 0)
+    for k, e in sorted(d.items(), key=latest_first):
+        row = e.get("row") if isinstance(e, dict) else None
+        if k in have or not isinstance(row, dict) or now - (e.get("seen_ts") or 0) > SEEN_KEEP_S:
+            continue
+        first, last = e.get("first_start_ts"), e.get("last_start_ts")
+        if first is None or last is None:
+            lobby_first = _lobby_ts(row.get("starts"))
+            if lobby_first is not None and not (lobby_first - WITHDRAWN_MARGIN_S <= now <= lobby_first + OVER_AFTER_S):
+                continue                        # not started by the lobby's clock, or long over
+            if reads >= MAX_POOL_READS:
+                continue                        # this call's reads are spent; a later call reads the rest
+            reads += 1
+            got = (starts or _pool_starts)(row["draft_group_id"])
+            if not got:
+                continue
+            first, last = float(got[0]), float(got[1])
+            learned[k] = (first, last)
+        gone = e.get("gone_ts")
+        if gone is not None and gone < first - WITHDRAWN_MARGIN_S:
+            continue
+        if first <= now < last:
+            out.append(dict(row, in_progress=True, first_start_ts=first, last_start_ts=last, n_contests=0,
+                            top_pool=0.0, top_name=""))
+    if learned:
+        with L._FileLock(SEEN_FILE):
+            d = _seen_load()
+            for k, (first, last) in learned.items():
+                if isinstance(d.get(k), dict):
+                    d[k].update(first_start_ts=first, last_start_ts=last)
+            L._save(SEEN_FILE, d)
+    out.sort(key=lambda r: (r["last_start_ts"], -(r.get("games") or 0)))
+    return out
+
+
 # ---- projections (nba_dfs_proj) --------------------------------------------------------------------------------
 _PROJ_CACHE = collections.OrderedDict()       # signature -> (ts, joined); one entry, ten minutes
 # one file a worker (was two): at 50,000 worlds a nine-game file's quarter-point worlds are ~20 MB, and the owner

@@ -165,7 +165,9 @@ async function _ndJSON(url, body) {
 }
 
 async function _ndLoadSlates(el) {
-  const d = await _ndJSON("/api/dfs/slates?sport=nba").catch(() => ({ error: "DraftKings' lobby could not be read" }));
+  // late=1: the server keeps a classic slate the lobby dropped at its first tip, in progress, until its last game
+  // starts (late swap; nba_dfs.late_swap_slates)
+  const d = await _ndJSON("/api/dfs/slates?sport=nba&late=1").catch(() => ({ error: "DraftKings' lobby could not be read" }));
   _ND.slates = d.error ? { error: d.error } : (d.slates || []);
   _ndDraw(el);
 }
@@ -382,6 +384,9 @@ function _ndDraw(el) {
     h += `<div class="nd-rules small">DraftKings' rules: ${(r.slots || []).map(_ndEsc).join(" ")} · ${_ndMoney(r.cap)} cap ·
       players from ${r.min_teams}+ teams${r.min_games ? ` and ${r.min_games}+ games` : ""}${r.captain_mult ? ` · the captain scores and costs ${r.captain_mult}x` : ""} ·
       late swap ${r.late_swap ? "allowed" : "not allowed"}</div>`;
+    if (r.late_swap && s.first_start_ts && s.first_start_ts * 1000 <= Date.now()) {
+      h += `<p class="nd-warn small">In progress: the first game tipped ${_ndMT(s.first_start_ts)}. DraftKings takes no new entries on this slate; late swap changes an entered lineup's players whose games have not started. Put your lineup in (Start a lineup by hand, or one built here before the lock) and press Late swap on it.</p>`;
+    }
     if (!pj.available) {
       h += `<p class="nd-warn">Projections unavailable: ${_ndEsc(pj.why || "no projection model answered")}. The pool, DraftKings' rules, hand-built lineups and the export work; nothing is built from DraftKings' historical average.</p>`;
     } else {
@@ -412,7 +417,8 @@ function _ndSlatePicker() {
   const opts = sl.map((x) => {
     const kind = x.contest_type === 81 ? `${x.matchup || "one game"} showdown` : `Classic, ${x.games} games`;
     const tag = x.tag && x.contest_type !== 81 ? ` ${x.tag}` : "";
-    return `<option value="${_ndEsc(x.draft_group_id)}"${String(x.draft_group_id) === _ND.dg ? " selected" : ""}>${_ndEsc(_ndLobbyMT(x.starts))} · ${_ndEsc(kind + tag)} · ${Number(x.n_contests || 0)} contests</option>`;
+    const tail = x.in_progress ? `in progress · late swap until ${_ndMT(x.last_start_ts)}` : `${Number(x.n_contests || 0)} contests`;
+    return `<option value="${_ndEsc(x.draft_group_id)}"${String(x.draft_group_id) === _ND.dg ? " selected" : ""}>${_ndEsc(_ndLobbyMT(x.starts))} · ${_ndEsc(kind + tag)} · ${_ndEsc(tail)}</option>`;
   }).join("");
   return `<label class="small nd-slate">DraftKings slate <select data-nd="slate"><option value="">pick a slate</option>${opts}</select></label>`;
 }
@@ -624,9 +630,14 @@ function _ndLineups() {
 function _ndReplaceSelect(slot, ids) {
   const s = _ND.slate;
   const opts = [];
+  const nowS = Date.now() / 1000;
   for (const p of (s.players || []).slice().sort((a, b) => b.salary - a.salary)) {
-    if (p.avail === "out") continue;           // OUT never enters a lineup (nba_availability)
-    const tag = p.avail === "confirm" && !_ND.confirmed.includes(p.id) ? " (needs your confirm)" : "";
+    // OUT never enters a lineup (nba_availability) -- except a classic player whose game has started: he can only be a
+    // LOCKED slot of a lineup already entered, typed in for late swap, which keeps him where he is (a player scratched
+    // before his game's tip would otherwise leave the owner unable to enter his own lineup; Fable's review, 2026-12-05)
+    const started = s.mode !== "showdown" && p.start_ts != null && p.start_ts <= nowS;
+    if (p.avail === "out" && !started) continue;
+    const tag = started ? " (game started: locked)" : p.avail === "confirm" && !_ND.confirmed.includes(p.id) ? " (needs your confirm)" : "";
     if (s.mode === "showdown") {
       const id = slot === "CPT" ? p.cpt_id : p.id;
       if (ids.includes(p.id) || ids.includes(p.cpt_id)) continue;

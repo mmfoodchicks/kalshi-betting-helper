@@ -1137,7 +1137,19 @@ data-only `sim-history` branch (which never deploys):
     10-minute near-tip rule still starts at a game's own T-90; guards `tests/guards_auto_nba_slate_lock.py` SL1-SL3).
     The builder refuses AT ONCE, naming the game, when the usable players cover fewer games or teams than DraftKings
     needs (`nba_dfs.solve`'s exact pre-check; the server's 4 s had run out proving it: "the time limit stopped the
-    search" on a default build). A change recalculates the night's loaded files through
+    search" on a default build). **A classic slate stays in the tab's picker until its LAST game starts**
+    (`nba_dfs.late_swap_slates`, guards SL4-SL6): DraftKings' lobby drops a draft group at its first tip, and at
+    7:45 PM MT the same night the two-game classic was gone with the 8 PM game still to swap. Every classic slate the
+    lobby lists is remembered (`nbadfs_slates_seen`: the picker's route, and the injury watch's background pass while a
+    night is in its window); one the lobby dropped comes back, "in progress · late swap until", only from
+    `/api/dfs/slates?sport=nba&late=1` (the DFS card's picker never sees it), from its first tip to its last off its
+    pool's starts (read once; at most `MAX_POOL_READS` 2 a call, nearest lobby start first, none for a slate the
+    lobby has not started or started 12+ h ago (`OVER_AFTER_S`) -- an empty lobby read had sent every remembered slate
+    to DraftKings in one request, and oldest-first let last night's slates take tonight's reads). Never a showdown, never a slate a
+    NON-EMPTY lobby read was missing 10+ minutes before its first tip (withdrawn). On a started slate the card says how
+    late swap works, and a started player DraftKings lists OUT can be typed into a hand-built lineup (he can only be a
+    locked slot; DraftKings leaves `isDisabled` false on started players, checked on a live group). A change
+    recalculates the night's loaded files through
     `nba_dfs_proj.build(simulate=True)` ON THE PC: the server's pass writes a request (`REQ_FILE`, its content
     signature `req_sig` -- never the read times or the clock), the PC's NBA lane (`pc_worker.py --nba`, a pc_loop lane,
     every 20 s, `"nba_recalc": false` stops it) fetches `/api/pc/nba/recalc`, plays it and uploads the result then

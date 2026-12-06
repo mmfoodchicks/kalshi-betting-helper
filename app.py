@@ -2240,6 +2240,19 @@ def api_dfs_slates():
     auto = _tourney_auto(rows) if sport == "nfl" else {}
     for r in rows:
         r["auto"] = auto.get(r["draft_group_id"])
+    if sport == "nba":
+        # the lobby drops a classic slate at its first tip; the NBA tab's picker (late=1) keeps it, in progress, until
+        # its last game starts so late swap stays reachable (nba_dfs.late_swap_slates, 2026-12-05). Every NBA read
+        # remembers the lobby's classic slates; only the NBA tab asks for the kept ones (the DFS card's contest picker
+        # has nothing to enter on a started slate).
+        try:
+            import nba_dfs
+            if request.args.get("late"):
+                rows = nba_dfs.late_swap_slates(rows) + rows
+            else:
+                nba_dfs.remember_slates(rows)
+        except Exception as e:
+            errlog.note("NBADFS-seen", e)
     return jsonify({"sport": sport, "slates": rows})
 
 

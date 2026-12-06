@@ -1025,7 +1025,19 @@ def start():
         while True:
             time.sleep(TICK_S)
             try:
-                tick()
+                res = tick()
             except Exception as e:
                 errlog.note("NBALIVE-tick", e)
+                res = None
+            if res and res.get("window"):
+                # while a night's games are in the window (the slate's lock - 90 min to the last tip), remember the
+                # lobby's classic slates so one the lobby drops at its first tip stays in the tab's picker for late
+                # swap even if the owner never opened the tab before the lock (nba_dfs.late_swap_slates). One lobby
+                # read per 15 minutes at most (dk.slates' cache).
+                try:
+                    import dk
+                    import nba_dfs
+                    nba_dfs.remember_slates(dk.slates("nba"))
+                except Exception as e:
+                    errlog.note("NBALIVE-slates", e)
     threading.Thread(target=_loop, daemon=True, name="nba-dfs-live").start()
