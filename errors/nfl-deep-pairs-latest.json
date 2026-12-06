@@ -4533,8 +4533,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.755,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4557,8 +4557,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.245,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4581,8 +4581,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.265,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4605,8 +4605,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.735,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4629,8 +4629,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.735,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4653,8 +4653,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.265,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4677,8 +4677,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.605,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4701,8 +4701,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.395,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4725,8 +4725,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.285,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4749,8 +4749,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.715,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4773,8 +4773,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.245,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4797,8 +4797,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.765,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4821,8 +4821,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.345,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4845,8 +4845,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.655,
+   "close_mkt_ts": 1796579748,
    "close_time": 1796752800,
    "event_ts": 1796580000,
    "graded": 0,
@@ -4869,8 +4869,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.915,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796763900,
    "event_ts": 1796591100,
    "graded": 0,
@@ -4893,8 +4893,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.085,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796763900,
    "event_ts": 1796591100,
    "graded": 0,
@@ -4917,8 +4917,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.345,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796763900,
    "event_ts": 1796591100,
    "graded": 0,
@@ -4941,8 +4941,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.655,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796763900,
    "event_ts": 1796591100,
    "graded": 0,
@@ -4965,8 +4965,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.795,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796765100,
    "event_ts": 1796592300,
    "graded": 0,
@@ -4989,8 +4989,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.205,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796765100,
    "event_ts": 1796592300,
    "graded": 0,
@@ -5013,8 +5013,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.275,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796765100,
    "event_ts": 1796592300,
    "graded": 0,
@@ -5037,8 +5037,8 @@
    "ts": 1795990536
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.725,
+   "close_mkt_ts": 1796588026,
    "close_time": 1796765100,
    "event_ts": 1796592300,
    "graded": 0,

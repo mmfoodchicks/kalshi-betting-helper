@@ -4,29 +4,6 @@
    "commit": "719ca0567fafb7d4ee3e052f70e38237c8654f9f",
    "key": "775b910d62d096ea",
    "real_data": false,
-   "received_ts": 1795917037.6411226,
-   "results": [
-    {
-     "config": {
-      "batches": "250",
-      "cands": 20000,
-      "field": 300000,
-      "kernel": "score",
-      "name": "score",
-      "require_kind": "classic",
-      "worlds": 160000
-     },
-     "error": "Traceback (most recent call last):\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 537, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 410, in main\n    X, idx, w, label = inputs(args, np)\n                       ~~~~~~^^^^^^^^^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 198, in inputs\n    raise RuntimeError(\"no real slate to benchmark: a board built since 2026-11-26 leaves both its \"\n                       \"cached worlds and its evaluator artifact\")\nRuntimeError: no real slate to benchmark: a board built since 2026-11-26 leaves both its cached worlds and its evaluator artifact\n[bench] no cached worlds hold this artifact's slate\n",
-     "report": null,
-     "wall_s": 5.0
-    }
-   ],
-   "ts": 1795917036.8351862
-  },
-  {
-   "commit": "719ca0567fafb7d4ee3e052f70e38237c8654f9f",
-   "key": "775b910d62d096ea",
-   "real_data": false,
    "received_ts": 1795939154.2357025,
    "results": [
     {
@@ -793,6 +770,65 @@
      "tree_scope": "this process and every descendant alive at a sample (the build's pool workers), from the process list, not the machine's counters. tree_peak_gb sums working sets: memory several workers map (the shared score matrix) is counted once per worker -- an upper bound. tree_private_peak_gb counts private memory only, no shared mapping -- a lower bound",
      "tree_unreadable_samples": 0,
      "ts": 1796522719,
+     "worlds": 180000
+    }
+   ]
+  },
+  {
+   "kind": "build_memory",
+   "real_data": true,
+   "received_ts": 1796579110.3244526,
+   "results": [
+    {
+     "build": "classic",
+     "build_added_gb": null,
+     "dg": 157298,
+     "error": null,
+     "estimate_gb": 6.1,
+     "players": 243,
+     "process_peak_gb": 3.3,
+     "process_scope": "this process only; the build's pool workers are child processes",
+     "process_start_gb": 0.07,
+     "profile": "standard",
+     "sample_s": 1.0,
+     "seconds": 3860.1,
+     "system_peak_used_gb": null,
+     "system_readers": {
+      "GetPerformanceInfo": {
+       "CommitLimit": 20913155,
+       "CommitTotal": 11591779,
+       "PageSize": 4096,
+       "PhysicalAvailable": 88509312,
+       "PhysicalTotal": 88509312,
+       "cb": 104,
+       "refused": "in use not above 0 (available equals or exceeds the total)",
+       "total_gb": 337.636,
+       "used_gb": 0.0
+      },
+      "GetPhysicallyInstalledSystemMemory": {
+       "error": "OSError: GetPhysicallyInstalledSystemMemory returned FALSE (GetLastError 13)"
+      },
+      "GlobalMemoryStatusEx": {
+       "dwLength": 64,
+       "dwMemoryLoad": 0,
+       "refused": "in use not above 0 (available equals or exceeds the total)",
+       "total_gb": 337.636,
+       "ullAvailPageFile": 38180356096,
+       "ullAvailPhys": 362534146048,
+       "ullTotalPageFile": 85660282880,
+       "ullTotalPhys": 362534146048,
+       "used_gb": 0.0
+      }
+     },
+     "system_start_used_gb": null,
+     "system_total_gb": null,
+     "system_unreadable_samples": 3207,
+     "tree_peak_gb": 14.75,
+     "tree_peak_processes": 21,
+     "tree_private_peak_gb": 13.9,
+     "tree_scope": "this process and every descendant alive at a sample (the build's pool workers), from the process list, not the machine's counters. tree_peak_gb sums working sets: memory several workers map (the shared score matrix) is counted once per worker -- an upper bound. tree_private_peak_gb counts private memory only, no shared mapping -- a lower bound",
+     "tree_unreadable_samples": 0,
+     "ts": 1796579110,
      "worlds": 180000
     }
    ]
