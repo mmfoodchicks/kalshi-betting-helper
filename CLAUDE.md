@@ -736,7 +736,11 @@ data-only `sim-history` branch (which never deploys):
     - The PC builds in its boards pass (`pc_build`, a niced child, 150 s a pass); a piece is rebuilt at 12 h.
     - The route reads only. A missing upcoming game is built in a niced child under HEAVY_BUILD.
     - Nothing within ten minutes of kickoff is built. After kickoff a piece is the pre-game simulation, marked
-      as such and refused at +4 h.
+      as such for a week (`SHOW_AFTER_KO_S`; it closed at +4 h until 2026-12-07, before a night game had even
+      ended -- the owner wanted a finished game's player means), then refused; the card keeps its button on games
+      in play and on final games for 7 days ("The pre-game simulation: typical game and player means"), and a
+      started game's header reads only the piece's own pre-game build (`h.board`): the card's deep figure is
+      recomputed after the game from profiles that hold it.
     - One boardshare piece a game (`nflview_<season>_wNN_<AWAY>_<HOME>`, in `_KEEP_LONG`), with the games inside
       as JSON text; the route sends one.
   - **Engine findings** (the report's section 6).
@@ -1384,6 +1388,16 @@ data-only `sim-history` branch (which never deploys):
   between that table's bins, its own side. More on receptions and yards ran far under its figure (a 75% receiving
   yards More hit 55%), Less near or above it (70%), passing yards about right. Display only, with a "sort by tested
   hit rate" option: the figure never moves, nothing is refitted, the registered test (`nfl_wb_dist`) is untouched.
+  **The deep sim beside each NFL row** (2026-12-07, guards `tests/guards_auto_p6deep.py` PD1-PD5; the owner, shown the
+  viewer's Darnold median ~254 beside "Less 244.5": "Show me what the simulator says ... what this mega deep Sim says
+  over sleeper"): each viewer build files every player's count of passing / rushing / receiving yards and receptions
+  over its 5,000 pre-game games (`PlayerDeal.p6`, dense counts) APART from the piece (`nfl_viewer.publish`,
+  `nflview_p6_<season>_wNN_<AWAY>_<HOME>`, under the viewer's 8-day keep); `/api/nfl/sim` reads them (`p6_rows`, a
+  worker cache keyed on the file's time) and each row carries the deep engine's chance of its own side at its own line
+  (the games strictly past it), median, mean and when the simulation was built -- "Deep sim: Less 41% · median 253 ·
+  mean 254.3 · sim built Sun 9:12 AM MT", amber when the shown figure is under 50. A rebuild always REPLACES the file
+  (one naming nobody too), so an older roster's figures never sit beside a newer piece. Display only, the row's figure never moves; labelled untested (the viewer's player numbers have no
+  test against real games). A game whose viewer was built before this has no file until its next rebuild.
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece

@@ -31,11 +31,11 @@ WITH CHANGES**: three MAJOR, nine MINOR, six NIT. Each item and what the build d
 | m1 | Every word must come from a logged field. | Kickoffs and punts are told as spots, blocks and return touchdowns. A penalty is "no play" plus its yards. The "Not modelled" tab lists the rest. |
 | m2 | Pass length must be conditioned on the yards gained. | `_DEEP_CMP` (measured, section 3). |
 | m3 | One coordinate list, pinned, with a non-tautological guard. | `DIMS`. The guard checks a brute-force argmin and a second process. |
-| m4 | Mark what is drawn by share and what is pre-game. | The section is tagged "names by share", and the header reads "Simulated before kickoff · built (MT)". After kickoff the piece is marked as the pre-game simulation, and it is refused after kickoff + 4 h. |
+| m4 | Mark what is drawn by share and what is pre-game. | The section is tagged "names by share", and the header reads "Simulated before kickoff · built (MT)". After kickoff the piece is marked as the pre-game simulation, and it is refused after kickoff + 4 h (a week since 2026-12-07, its header then reading only the piece's own pre-game build). |
 | m5 | A provenance stamp. | `provenance`: the profiles' source and time, the roster factors, the tables' and engine's sha256, the kickoff era, the seed schemes. |
 | m6 | Log the drawn yards AND the resulting spot. Name a tackler only on an in-bounds, non-scoring play. | Done. The text says "Ball at the 1" when a loss held at the goal line. |
 | m7 | The owner's literal sentence: each down's typical play. | `_Downs` over all 5,000 games: the "By down" tab. |
-| m8 | Lifetime and retries. | Pieces sit in `boardshare._KEEP_LONG`. They are rebuilt when 12 h old and kept to kickoff + 4 h. A missing piece of an upcoming game is built on request in a niced child. |
+| m8 | Lifetime and retries. | Pieces sit in `boardshare._KEEP_LONG`. They are rebuilt when 12 h old and kept to kickoff + 4 h (a week since 2026-12-07). A missing piece of an upcoming game is built on request in a niced child. |
 | m9 | A stock formation keyed by down and the shotgun flag. | 11 personnel against a 4-2-5 nickel. The shotgun is drawn by the team's measured rate. The formation is labelled illustrative. |
 | n1-n6 | The two-minute warning, the OT rules, `is not None`, the footnote, the name scheme, the first event being a kickoff. | All done. The guard checks that the first event is a kickoff and the last is the final. |
 | Open question | Pass breakups. | No. A defender is named only on an event the engine made certain. |

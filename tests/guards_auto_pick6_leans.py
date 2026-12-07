@@ -358,6 +358,8 @@ const code = [
   pick(/let _nflP6Stat = "";\n/),
   pick(/let _nflP6Sort = "vigil";\n/),
   pick(/const _NFL_P6_TESTED_NOTE = [^\n]*\n/),
+  pick(/const _NFL_P6_DEEP_NOTE = [^\n]*\n/),
+  pick(/function _nflP6Deep\(p\) \{[\s\S]*?\n\}\n/),
   pick(/function renderNFLPick6\(d\) \{[\s\S]*?\n\}\n/),
 ].join('\n');
 const els = {};

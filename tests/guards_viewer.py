@@ -587,6 +587,10 @@ def run(ck):
             j1 = json.loads(b1)
             b2, c2 = V.serve(9, "GB", "CAR", 0, now=ko + 3600)
             j2 = json.loads(b2)
+            # the owner's case (2026-12-07): the game is over and he wants a player's simulated mean
+            b2b, c2b = V.serve(9, "GB", "CAR", 0, now=ko + 6 * 3600)
+            j2b = json.loads(b2b)
+            c2c = V.serve(9, "GB", "CAR", 0, now=ko + 6 * 86400)[1]
             c3 = V.serve(9, "GB", "CAR", 0, now=ko + V.SHOW_AFTER_KO_S + 60)[1]
             fresh_builds = len(built)
             # Sunday's inactives: a piece built 3 h before kickoff is rebuilt once kickoff is 60 min away
@@ -682,12 +686,18 @@ def run(ck):
            and flask["ok"][2]["head"]["k"] == 2 and "events" in flask["ok"][2]["game"]
            and flask.get("bad", (0,))[0] == 400 and flask["bad"][1] == "application/json",
            str((c1, fresh_builds, {k_: v_[:2] for k_, v_ in flask.items()})))
-        ck("after kickoff the piece is the PRE-GAME simulation: served marked started until kickoff + 4 h, never "
-           "rebuilt, then refused; a stale piece of an upcoming game is served while its rebuild is handed off; a "
-           "piece of another schema is a missing one",
+        ck("after kickoff the piece is the PRE-GAME simulation: served marked started for a week (the owner, "
+           "2026-12-07: a finished game's player means stay readable; it used to close at kickoff + 4 h, before the "
+           "game had ended), never rebuilt, then refused -- inside boardshare's 8-day keep; a stale piece of an "
+           "upcoming game is served while its rebuild is handed off; a piece of another schema is a missing one",
            worker_built is None and c2 == 200 and j2["head"]["started"] is True and c3 == 410 and c4 == 200
+           and c2b == 200 and j2b["head"]["started"] is True and "players" in json.dumps(j2b["head"]) and c2c == 200
+           and V.SHOW_AFTER_KO_S == 7 * 86400 and V.SHOW_AFTER_KO_S < boardshare._KEEP_LONG_S
+           # a started game's header never reads the card's deep figure (rebuilt after the game from profiles that
+           # hold it): only the piece's own pre-game build (an Opus review, 2026-12-07)
+           and "const card = h.started ? {} : (g || {});" in open(os.path.join(_ROOT, "static", "nflview.js")).read()
            and stale_builds == 1 and c5 == 200 and started_builds == 1 and c6 == 202,
-           str((c2, c3, c4, stale_builds, c5, started_builds, c6)))
+           str((c2, c2b, c2c, c3, c4, stale_builds, c5, started_builds, c6)))
         ck("a piece built before Sunday's inactives is rebuilt once kickoff is within 75 minutes (never before, never "
            "for a fresh one); with the PC on, a piece just past 12 h is the PC's to rebuild and the server waits the "
            "PC's real lag -- the next pass, two passes 340-400 s apart, the budget and the upload slack (1,670 s; the "

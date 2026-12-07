@@ -1604,6 +1604,10 @@ body.nv-lock { overflow: hidden; }
 .p6stat .p6rec { color: var(--text); }
 /* the week board's tested hit rate beside its figure on the NFL Pick 6 list */
 .p6prob .p6tested { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+/* the deep sim's own read of the row's line (nfl_viewer.p6_rows), under the player; amber when it leans the other
+   side of the week board's call */
+.p6name .p6deep { display: block; font-size: 0.75rem; color: var(--muted); white-space: normal; }
+.p6name .p6deep.p6deep-against { color: #e0a040; }
 
 /* NBA DFS on the NBA tab (static/nbadfs.js, 2026-12-02). Mobile first: the controls wrap, and the pool and lineup
    tables scroll sideways inside their own box -- never the page. */

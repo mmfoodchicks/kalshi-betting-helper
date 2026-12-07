@@ -52,6 +52,9 @@ import re
 #    one game's typical and ten other simulated games, play by play, names
 #    drawn, the per-down table), and nfl_deep_sim's sack clamp changes what
 #    the deep engine plays (a sack that nets yards stops short of the goal).
+#    2026-12-07, no bump (additive, its own P6_VERSION check): the boards store
+#    gains nflview_p6_<season>_wNN_<AWAY>_<HOME>.pkl (nfl_viewer.publish: each
+#    player's Pick 6 stat counts over the viewer's games, read by the Pick 6 list).
 SCHEMA = 8
 
 _NAME_RE = re.compile(r"^[\w.,@=+-]{1,140}\.pkl$")

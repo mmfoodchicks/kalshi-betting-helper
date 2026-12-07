@@ -5746,9 +5746,21 @@ def _nfl_props_started(data, now=None):
         tested = [pick6_ledger.tested_rate(p.get("stat"), p.get("side"), p.get("prob")) for p in props]
     except Exception as e:
         errlog.note("NFLSIM-tested", e)
+    # the deep engine's own figures at each row's line (the game viewer's 5,000 pre-game games of the matchup,
+    # nfl_viewer.p6_rows: filed distributions, read only) -- shown beside the row, never in its figure (the owner,
+    # 2026-12-07: "Show me what the simulator says")
+    deep = [None] * len(props)
+    if not data.get("preseason"):
+        try:
+            import nfl_viewer
+            deep = nfl_viewer.p6_rows(props, int(data.get("season") or nfl_dfs_sim._season()),
+                                      int(data.get("week") or 1))
+        except Exception as e:
+            errlog.note("NFLSIM-deep", e)
     out = dict(data)
-    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")), rec=r, tested=t)
-                    for p, r, t in zip(props, recs, tested)]
+    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")), rec=r, tested=t,
+                         deep=dp)
+                    for p, r, t, dp in zip(props, recs, tested, deep)]
     return out
 
 

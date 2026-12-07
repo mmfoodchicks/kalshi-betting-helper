@@ -293,9 +293,14 @@ def run(ck):
             return {"splits": {"categories": [{"stats": [{"abbreviation": k, "value": v_} for k, v_ in zip(keys, s_)]}]}}
         raise AssertionError(u)
     saved = dict(racing._form_cache)
+    # the grader's own clock pinned to the card's next day: actuals_ufc calls a bout still open two ET days after its
+    # card off (stale), and with the real clock this check flipped at midnight ET 2026-12-07 -- the fixture's card
+    # (2026-12-06T01:00Z, ET 12-05) turned two days old and its in-progress main event read as called off
+    import clock as _clock_ud5
+    import datetime as _dt_ud5
     try:
         racing._form_cache.clear()
-        with _patched((ufc_data, "_get", fake_get)):
+        with _patched((ufc_data, "_get", fake_get), (_clock_ud5, "today_et", lambda: _dt_ud5.date(2026, 12, 6))):
             got = dfslog.actuals_ufc("ufc:2026-12-05:999")
             racing._form_cache.clear()
             state["st"] = "STATUS_IN_PROGRESS"            # the main event still going, the prelim final

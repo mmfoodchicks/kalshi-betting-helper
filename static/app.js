@@ -3593,7 +3593,7 @@ function nflSlateCard(g) {
     <div class="nfl-pls">${players}</div>
     ${props ? `<details class="simdetail"><summary>📊 Top props</summary><ul class="legs">${props}</ul></details>` : ""}
     ${sgp}
-    ${g.p_home_deep != null && g.state !== "post" ? `<button type="button" class="nv-open" data-nv="open" data-nv-home="${escapeHtml(g.home)}" data-nv-away="${escapeHtml(g.away)}">▶ Watch the typical game, play by play</button>` : ""}
+    ${(g.p_home_deep != null && g.state !== "post") || g.state === "in" || (g.state === "post" && g.date && Date.now() - Date.parse(g.date) < 7 * 86400e3) ? `<button type="button" class="nv-open" data-nv="open" data-nv-home="${escapeHtml(g.home)}" data-nv-away="${escapeHtml(g.away)}">${g.state === "in" || g.state === "post" ? "▶ The pre-game simulation: typical game and player means" : "▶ Watch the typical game, play by play"}</button>` : ""}
   </div>`;
 }
 function renderNFLWeek() {
@@ -4781,6 +4781,21 @@ let _nflP6Stat = "";
 // the route's `tested`); the owner can sort by it -- the figure itself never moves (2026-11-29)
 let _nflP6Sort = "vigil";
 const _NFL_P6_TESTED_NOTE = "Tested = how often the week board's calls like this one hit in a 257-game test (2025-26): Higher picks on receptions and yards ran well under their figure, Lower picks near or above it, passing yards about right. Your figure is unchanged.";
+// The deep sim beside a row (2026-12-07, the owner: "Show me what the simulator says ... what this mega deep Sim says
+// over sleeper"): the game viewer's 5,000 pre-game games of the matchup, read at the row's own line -- its chance of
+// the row's side, its median and mean. Shown beside the figure, never in it: its player numbers are untested.
+const _NFL_P6_DEEP_NOTE = "Deep sim = the play-by-play engine's 5,000 pre-game simulations of the matchup (the game viewer's), read at each row's line: its chance of the row's side, its median and its mean. A second opinion, not the figure: its player numbers have never been tested against real games, and they can disagree with the week board (Sleeper's line) by a lot.";
+function _nflP6Deep(p) {
+  const dp = p.deep;
+  if (!dp || dp.p_side == null) return "";
+  // the shown figure decides the colour: 49.6 reads "50%", never "50% · leans the other side"
+  const pct = Math.round(Number(dp.p_side));
+  const against = pct < 50;
+  // when the simulation was built: with the PC off a file refreshes only when the game's viewer is opened, so a
+  // Sunday list can read a Wednesday simulation (an Opus review)
+  const built = dp.built_ts ? mtStamp(dp.built_ts) : "";
+  return `<span class="p6deep${against ? " p6deep-against" : ""}" title="the deep engine's ${Number(dp.n || 0).toLocaleString()} pre-game simulations of this game, read at ${escapeHtml(p.line)}${built ? `, built ${escapeHtml(built)}` : ""}">Deep sim: ${escapeHtml(p.side)} ${pct}% · median ${escapeHtml(dp.median)} · mean ${escapeHtml(dp.mean)}${against ? " · leans the other side" : ""}${built ? ` · sim built ${escapeHtml(built)}` : ""}</span>`;
+}
 function renderNFLPick6(d) {
   const all = d.props || [];
   if (!all.length) { $("nflSimResults").innerHTML = `<div class="empty">No prop leans this week.</div>`; return; }
@@ -4796,7 +4811,7 @@ function renderNFLPick6(d) {
     .filter((p) => { const k = p.player + "|" + p.team; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 50);
   const rows = shown.map((p) => `<div class="p6row p6row-nfl" style="cursor:default">
       <span class="p6side ${p.side === "More" ? "more" : "less"}">${escapeHtml(p.side)} ${escapeHtml(p.line)}</span>
-      <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}${p.rec && p.rec.n && typeof p6qRecText === "function" ? ` · <span class="p6rec">${escapeHtml(p6qRecText(p.side, p.line, p.rec))}</span>` : ""}</span></span>
+      <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}${p.rec && p.rec.n && typeof p6qRecText === "function" ? ` · <span class="p6rec">${escapeHtml(p6qRecText(p.side, p.line, p.rec))}</span>` : ""}</span>${_nflP6Deep(p)}</span>
       <span class="p6game">${escapeHtml(p.matchup)}</span>
       <span class="p6prob"><b>${p.prob}%</b>${p.tested != null ? `<span class="p6tested" title="how often calls like this hit in the 257-game test">tested ${Number(p.tested).toFixed(0)}%</span>` : ""}<span class="p6proj">proj ${escapeHtml(p.proj)}</span></span></div>`).join("");
   const pick = `<select id="nflP6Stat" aria-label="prop type"><option value="">Every prop</option>${stats.map((s) =>
@@ -4806,6 +4821,7 @@ function renderNFLPick6(d) {
      ${_nflWeekCaveat(NFL_WEEK_PROP_CAVEAT)}
      <div class="row" style="gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap">${pick}<select id="nflP6Sort" aria-label="sort"><option value="vigil"${_nflP6Sort === "vigil" ? " selected" : ""}>Sort: Vigil's %</option><option value="tested"${_nflP6Sort === "tested" ? " selected" : ""}>Sort: tested hit rate</option></select><span class="small">${_nflP6Sort === "tested" ? "Highest tested hit rate first" : "Highest modeled chance first"}, one pick a player (his best: Pick6 takes one), the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}</span></div>
      <div class="small" style="color:var(--muted);margin:0 0 6px">${escapeHtml(_NFL_P6_TESTED_NOTE)}</div>
+     ${shown.some((p) => p.deep) ? `<div class="small" style="color:var(--muted);margin:0 0 6px">${escapeHtml(_NFL_P6_DEEP_NOTE)}</div>` : ""}
      <div class="p6list">${rows}</div>`;
   $("nflP6Stat").addEventListener("change", (ev) => { _nflP6Stat = ev.target.value; renderNFLPick6(d); });
   $("nflP6Sort").addEventListener("change", (ev) => { _nflP6Sort = ev.target.value; renderNFLPick6(d); });

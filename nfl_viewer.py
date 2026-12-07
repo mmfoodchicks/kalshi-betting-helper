@@ -80,6 +80,14 @@ import errlog
 
 SCHEMA = 1                  # the piece's shape; serve() refuses any other
 PREFIX = "nflview_"
+# The Pick 6 list's stats as the deal counts them (pick6_ledger.LIST_STAT's labels -> PD_STATS keys). Each game's
+# build files every player's count of each over the N_SIMS games beside its piece (P6_PREFIX, inside boardshare's
+# "nflview_" keep): the list shows the deep engine's median, mean and chance of the row's own line beside the week
+# board's figure (the owner, 2026-12-07: "Show me what the simulator says. I want to see what this mega deep Sim says
+# over sleeper sometimes"). Display only: nothing reads it to move a figure, and its player numbers are untested.
+P6_STATS = {"pass yds": "py", "rush yds": "ry", "rec yds": "rcy", "receptions": "rc"}
+P6_PREFIX = PREFIX + "p6_"
+P6_VERSION = 1
 N_SIMS = 5000               # medians move ~0.2 points at this N (Fable's check); 9.6 s a matchup (8.8-11.6)
 K_RANDOM = 10
 DIMS = ("margin", "total", "pass_home", "pass_away", "rush_home", "rush_away",
@@ -88,9 +96,15 @@ DIMS = ("margin", "total", "pass_home", "pass_away", "rush_home", "rush_away",
 # roster inside a day, and Friday's ruled-out starter must leave Sunday's game).
 REBUILD_S = 12 * 3600
 # Served after kickoff (marked as the pre-game simulation) for this long, then
-# refused; boardshare keeps the files (_KEEP_LONG) so a game-day build failure
-# never leaves a hole after the day-old sweep.
-SHOW_AFTER_KO_S = 4 * 3600
+# refused; boardshare keeps the files (_KEEP_LONG, 8 days) so a game-day build
+# failure never leaves a hole after the day-old sweep. A week since 2026-12-07
+# (the owner, after Sunday night's game: "change the games to not get rid of their
+# typical Sim view after the game started? I want to see what Dalton Schultz was
+# mean for in receptions"): four hours closed it before the game had even ended.
+# Nothing is rebuilt after kickoff, so what is served is the pre-game simulation
+# exactly as it stood, never a hindsight one; under the 8-day keep so a file is
+# never served past its retention.
+SHOW_AFTER_KO_S = 7 * 86400
 # Measured on week 8's fourteen games (the typical game and ten others, ~170
 # events each, names and text): 400-433 KB a piece pickled, 36-39 KB a game as
 # JSON. build_week refuses to publish a bigger one (ledgered NFLV-size). The
@@ -141,6 +155,10 @@ _MIN_SHARE = 0.02
 
 def piece_name(season, week, home, away):
     return f"{PREFIX}{int(season)}_w{int(week):02d}_{away}_{home}"
+
+
+def p6_name(season, week, home, away):
+    return f"{P6_PREFIX}{int(season)}_w{int(week):02d}_{away}_{home}"
 
 
 def game_seed(season, week, home, away, i):
@@ -1312,6 +1330,31 @@ class PlayerDeal:
             s = self._srt[pi] = sorted(self.fp[pi])
         return s
 
+    def p6(self):
+        """Every active player's count of each Pick 6 stat over the deal's games, dense from its lowest value:
+        {"v", "n", "players": [{"f", "p", "t", "s": {key: [lo, count of lo, count of lo + 1, ...]}}]} -- the whole
+        distribution, so any line's chance is the deal's own count (p6_figures), never a fitted curve. A stat the
+        player was never credited is absent (every game 0)."""
+        keys = sorted(set(P6_STATS.values()))
+        out = []
+        for pi in self.keep:
+            if not self._active(pi):
+                continue
+            dist = {}
+            for k in keys:
+                a = self.st[pi].get(k)
+                if a is None:
+                    continue
+                lo = min(a)
+                c = [0] * (max(a) - lo + 1)
+                for v in a:
+                    c[v - lo] += 1
+                dist[k] = [lo] + c
+            if dist:
+                p = self.players[pi]
+                out.append({"f": p.get("f"), "p": p.get("p"), "t": self.teams[p["t"]], "s": dist})
+        return {"v": P6_VERSION, "n": self.n, "players": out}
+
     def line(self, pi, i):
         """Player pi's line in game i as the deal stored it (nonzero stats)."""
         return {k: a[i] for k, a in self.st.get(pi, {}).items() if a[i]}
@@ -1481,6 +1524,7 @@ def build_game(season, week, home, away, kickoff_ts=None, home_name=None, away_n
                   "exp_home": board["exp_home"], "exp_away": board["exp_away"], "n": board["n_sims"]},
         "per_down": downs.table(len(sums)),
         "players": players, "sims": sims, "games": games, "pdist": pdist,
+        "p6": deal.p6(),             # filed apart by publish(), never served with the piece
         "names": {"source": f"Sleeper's week {int(week)} projections", "missing": missing},
         "flavor": {"source": (f"nflverse {int(season)}, {flav_n:,} plays, each team shrunk toward the league"
                               if flav_n else "the league's 2025 mix (no store for this season)")},
@@ -1493,6 +1537,104 @@ def build_game(season, week, home, away, kickoff_ts=None, home_name=None, away_n
             "seed_scheme": "crc32('season|week|home|away|i'), random.Random per game",
             "board_seed_scheme": "nfl_game_sim.board: crc32('season|week|home|away'), n=deep_n()"},
     }
+
+
+def publish(season, week, home, away, piece, p6=None):
+    """The piece, then its Pick 6 distributions beside it (the same build, so the same pre-game moment). The
+    distributions never ride in the piece: serve() sends the piece's head on every tap."""
+    import boardshare
+    boardshare.put(piece_name(season, week, home, away), piece)
+    # written even when it names nobody (a Sleeper fetch that failed): a rebuild must REPLACE the last build's file,
+    # or the list would read an older roster's figures beside a newer piece -- and a write reaches the server through
+    # the PC's sync where a delete would not (an Opus review)
+    if p6 is not None:
+        boardshare.put(p6_name(season, week, home, away),
+                       dict(p6, season=int(season), week=int(week), home=home, away=away,
+                            kickoff_ts=piece.get("kickoff_ts"), built_ts=piece.get("built_ts")))
+
+
+def p6_figures(dist, line):
+    """{"mean", "median", "p_more", "p_less"} of a dense count list [lo, c_lo, c_lo+1, ...] at `line`: the share
+    of the games strictly above it and strictly below it (a whole-number line's exact value is neither, as
+    pick6_ledger.side_count reads a game), the median as statistics.median reads the same games."""
+    lo, counts = int(dist[0]), dist[1:]
+    n = sum(counts)
+    if n <= 0:
+        return None
+    L = float(line)
+    tot = more = less = 0
+    for j, c in enumerate(counts):
+        v = lo + j
+        tot += v * c
+        if v > L:
+            more += c
+        elif v < L:
+            less += c
+
+    def kth(k):                              # the k-th smallest game's value, 0-based
+        run = 0
+        for j, c in enumerate(counts):
+            run += c
+            if run > k:
+                return lo + j
+        return lo + len(counts) - 1
+    med = kth(n // 2) if n % 2 else (kth(n // 2 - 1) + kth(n // 2)) / 2
+    return {"mean": round(tot / n, 1), "median": med, "p_more": round(100.0 * more / n, 1),
+            "p_less": round(100.0 * less / n, 1), "n": n}
+
+
+_P6_CACHE = {}           # {name: (mtime, {(team, name key): {key: dist}}, head)} -- this worker's, small
+_P6_CACHE_MAX = 48
+
+
+def _p6_piece(name):
+    import boardshare
+    mt = boardshare.mtime(name)
+    if mt is None:
+        return None
+    hit = _P6_CACHE.get(name)
+    if hit and hit[0] == mt:
+        return hit[1:]
+    d, _age = boardshare.get(name, None)
+    if not isinstance(d, dict) or d.get("v") != P6_VERSION:
+        return None
+    import pick6_ledger
+    idx = {(str(p.get("t") or ""), pick6_ledger._norm(p.get("f"))): p.get("s") or {} for p in d.get("players") or []}
+    head = {"n": d.get("n"), "built_ts": d.get("built_ts"), "kickoff_ts": d.get("kickoff_ts")}
+    if len(_P6_CACHE) >= _P6_CACHE_MAX:
+        _P6_CACHE.clear()
+    _P6_CACHE[name] = (mt, idx, head)
+    return idx, head
+
+
+def p6_rows(props, season, week):
+    """Each week-board prop's deep-engine figures at its own line and side, or None: {"median", "mean", "p_side",
+    "p_more", "p_less", "n", "built_ts"}. Read from the viewer's filed distributions (reads only; a game whose
+    viewer was never built, a player the deal never credited, or a stat the list does not carry is None)."""
+    import nfl_data
+    import pick6_ledger
+    if not props:
+        return []
+    found = {}
+    for g in week_schedule(season, week):
+        got = _p6_piece(p6_name(season, week, g[0], g[1]))
+        if got:
+            for t in (g[0], g[1]):
+                found[t] = got
+    out = []
+    for p in props:
+        key = P6_STATS.get(p.get("stat"))
+        team = nfl_data._canon(p.get("team")) if p.get("team") else None
+        got = found.get(team) if key and team else None
+        dist = got[0].get((team, pick6_ledger._norm(p.get("player")))) if got else None
+        fig = p6_figures(dist[key], p["line"]) if dist and dist.get(key) else None
+        if fig is None:
+            out.append(None)
+            continue
+        fig["p_side"] = fig["p_more"] if p.get("side") == "More" else fig["p_less"]
+        fig["built_ts"] = got[1].get("built_ts")
+        out.append(fig)
+    return out
 
 
 def week_schedule(season, week):
@@ -1523,7 +1665,6 @@ def build_week(season, week, games, by="server", budget_s=None, log=None):
     """Build and publish the pieces for `games` (week_schedule rows), the shared
     inputs fetched once; stops starting new games past `budget_s`. Returns
     {"built": [...], "failed": [...], "left": [...]}."""
-    import boardshare
     import nfl_deep_sim as E
     import nfl_game_sim
     t0 = time.time()
@@ -1558,12 +1699,13 @@ def build_week(season, week, games, by="server", budget_s=None, log=None):
             if not upcoming(g):              # the build ran past the cutoff: a pre-game piece only
                 res["failed"].append(f"{tag}: kicked off during the build")
                 continue
+            p6 = piece.pop("p6", None)
             size = len(pickle.dumps(piece, protocol=pickle.HIGHEST_PROTOCOL))
             if size > PIECE_MAX:
                 errlog.note("NFLV-size", msg=f"{tag}: {size:,} bytes over PIECE_MAX {PIECE_MAX:,}")
                 res["failed"].append(f"{tag}: {size:,} bytes, over PIECE_MAX")
                 continue
-            boardshare.put(piece_name(season, week, home, away), piece)
+            publish(season, week, home, away, piece, p6)
             res["built"].append(tag)
             if log:
                 log(f"[nfl-viewer] {tag}: typical game {piece['sims'][0]['summary'][:2]} in {piece['sim_s']} s")
@@ -1730,7 +1872,7 @@ def serve(week, home, away, k=0, now=None):
     its games (k: 0 the typical game, 1..K_RANDOM the others). A missing piece
     is built here (in a child) while the game is upcoming; a stale one is served
     while its rebuild runs; after kickoff the piece is served marked as the
-    pre-game simulation until SHOW_AFTER_KO_S, then refused."""
+    pre-game simulation for SHOW_AFTER_KO_S (a week), then refused."""
     import boardshare
     import nfl_game_sim
     import nfl_season
@@ -1764,7 +1906,8 @@ def serve(week, home, away, k=0, now=None):
         if sched is None:
             return json.dumps({"error": "This game is not on the week's schedule."}), 404
         if not upcoming(sched, now):
-            return json.dumps({"error": "This game has kicked off; its pre-game simulation was never built."}), 410
+            return json.dumps({"error": "This game has kicked off and no pre-game simulation of it is on file "
+                                        "(it was never built, or its file has expired)."}), 410
         if too_far:
             return json.dumps({"error": "Only this week's and next week's games are simulated."}), 404
         note = (f"Simulating {N_SIMS:,} games of this matchup -- about a minute. This page checks again on its own."

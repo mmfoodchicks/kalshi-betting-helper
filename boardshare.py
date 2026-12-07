@@ -35,7 +35,8 @@ CLAIM_TIMEOUT = 300
 # 2026-10-22, by Friday night, so the tab said "not built yet" all weekend.
 # About 1-5 MB a board, a handful a week.
 # The game viewer's pieces (nfl_viewer) too: built up to a week ahead, served
-# to kickoff + 4 h, and a game-day build that fails must not leave a hole.
+# to kickoff + 7 days (nfl_viewer.SHOW_AFTER_KO_S; 4 h until 2026-12-07), and a
+# game-day build that fails must not leave a hole.
 # The Battle Royale draft table (nflbr_, ~1.8 MB a week) too: the PC holds its rebuild through every slate
 # build window, all of a game day, and the server keeps an engine table 36 h (nfl_br.ENGINE_KEEP_S).
 _KEEP_LONG = ("cl_tourney_", "sd_tourney_", "tourney_requests.", "tourney_attempts.", "nflview_", "pcbench_",

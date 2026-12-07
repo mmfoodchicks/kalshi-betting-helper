@@ -155,7 +155,10 @@ function _nvLoad() {
 function _nvRender() {
   const h = _NV.head, g = _NV.g;
   const teams = [h.home, h.away];
-  const card = g || {};
+  // After kickoff the card's deep figure is NOT pre-game: the slate board recomputes it on every rebuild, from the
+  // nightly deep profiles that take in the finished game. Since the piece is served for a week after kickoff
+  // (2026-12-07), a started game's header reads only the piece's own pre-game build (h.board) -- an Opus review.
+  const card = h.started ? {} : (g || {});
   // The header's probability is the BOARD's deep figure (the card's), never a
   // rate of the viewer's own games: one model, one number (Fable's M1).
   const ph = card.p_home_deep != null ? card.p_home_deep : (h.board || {}).p_home;
