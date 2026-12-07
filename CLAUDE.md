@@ -1408,6 +1408,12 @@ data-only `sim-history` branch (which never deploys):
   mean 254.3 · sim built Sun 9:12 AM MT", amber when the shown figure is under 50. A rebuild always REPLACES the file
   (one naming nobody too), so an older roster's figures never sit beside a newer piece. Display only, the row's figure never moves; labelled untested (the viewer's player numbers have no
   test against real games). A game whose viewer was built before this has no file until its next rebuild.
+  The quick picker's box shows the same at the owner's typed line (2026-12-07, PD6/PD7; `nfl_viewer.p6_quote`,
+  attached by `/api/pick6/quote` for an NFL pre-game date): both sides' shares, the share exactly on a whole-number
+  line (a void), median, mean, the game, "untested second opinion". Only games kicking off on the picker's date
+  (Eastern; after week 18 `current_week` answers 18, so wild-card weekend would read week 18's files) and not yet
+  started (the files live 8 days). The picker sends no team, so the name must match ONE player there (two is no
+  answer, never a guess); passing / rushing / receiving yards and receptions only; otherwise it says why.
   **Any line** (NFL): the PC's week board also files one integer histogram a player and stat on the whole-yard
   lattice (`nfl_dfs_sim.stat_hist`, comparisons only, so P(stat > L) at every half-point L is the board's own
   world count bit for bit; 387 players / 210 KB on week 13, +1.8 s) as boardshare piece

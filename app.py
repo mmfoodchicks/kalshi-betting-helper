@@ -6394,6 +6394,20 @@ def api_pick6_quote():
             except (TypeError, ValueError):
                 wk = None
             res = nfl_projection.attach(res, nfl_projection.safe(nfl_projection.pick6, wk))
+            # the deep engine's own figures at the owner's line, beside Vigil's (2026-12-07, the owner: the searchable
+            # box showed no deep sim); pre-game dates only, read from the viewer's filed distributions, never built here
+            res["deep"], res["deep_why"] = None, None
+            if not res.get("historical"):
+                try:
+                    import nfl_dfs_sim
+                    import nfl_game_sim
+                    import nfl_viewer
+                    res["deep"], res["deep_why"] = nfl_viewer.p6_quote(
+                        nfl_dfs_sim._season(), nfl_game_sim.current_week(day=res.get("game_date")),
+                        res.get("player"), res.get("stat"), res.get("line"), day=res.get("game_date"))
+                except Exception as e:
+                    errlog.note("P6Q-deep", e)
+                    res["deep_why"] = "the deep sim could not be read"
         return jsonify(res)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400

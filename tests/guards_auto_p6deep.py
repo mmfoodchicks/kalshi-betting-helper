@@ -21,10 +21,12 @@ figure never moves.
 
     python3 tests/guards_auto_p6deep.py      # exits 1 on any failed check
 """
+import json
 import os
 import random
 import shutil
 import statistics
+import subprocess
 import sys
 import tempfile
 
@@ -177,6 +179,53 @@ def run(ck):
            r0_ok and r2_ok and rows[3] is not None and nones and alias_ok and again[0]["median"] == 400 and gone == [None]
            and V.p6_rows([], 2026, 14) == [],
            str((rows, again, gone)))
+
+        # ---- PD6: the quick picker's box (no team sent: the name must be ONE player across the week's files) -------
+        T0 = 1796500000            # before every fixture kickoff (SEA/DAL 2026-12-06 ET, WSH/PHI and PIT/HOU 12-05)
+        only, why1 = V.p6_quote(2026, 14, "Sam Darnold", "pass_yd", 244.5, now=T0)   # the WSH/PHI file alone is left
+        V.publish(2026, 14, "SEA", "DAL", piece, _deal(V).p6())
+        V._P6_CACHE.clear()
+        twice, why2 = V.p6_quote(2026, 14, "Sam Darnold", "pass_yd", 244.5, now=T0)
+        # the picker's date picks the game: the same name on another day is not his
+        on_day, _w = V.p6_quote(2026, 14, "SAM  DARNOLD Jr.", "pass_yd", 244.5, day="2026-12-06", now=T0)
+        lamb, _w = V.p6_quote(2026, 14, "CeeDee Lamb", "rec", 7, day="2026-12-06", now=T0)          # an AWAY player
+        lamb_py, why6 = V.p6_quote(2026, 14, "CeeDee Lamb", "pass_yd", 244.5, day="2026-12-06", now=T0)
+        kicked, why7 = V.p6_quote(2026, 14, "Sam Darnold", "pass_yd", 244.5, day="2026-12-06", now=1796606100 + 60)
+        V.week_schedule = lambda season, week: [("SEA", "DAL", 1796606100, "in", "Seahawks", "Cowboys")]
+        in_play, why8 = V.p6_quote(2026, 14, "Sam Darnold", "pass_yd", 244.5, now=T0)   # ESPN says in play: refused
+        V.week_schedule = lambda season, week: []
+        no_sched, why9 = V.p6_quote(2026, 14, "Sam Darnold", "pass_yd", 244.5, now=T0)
+        V.week_schedule = lambda season, week: [("SEA", "DAL", 1796606100, "pre", "Seahawks", "Cowboys"),
+                                                ("WSH", "PHI", 1796520000, "pre", "Commanders", "Eagles")]
+        td, why3 = V.p6_quote(2026, 14, "Sam Darnold", "pass_td", 1.5, now=T0)
+        nob, why4 = V.p6_quote(2026, 14, "Nobody Here", "pass_yd", 244.5, now=T0)
+        for nm in (V.p6_name(2026, 14, "SEA", "DAL"), V.p6_name(2026, 14, "WSH", "PHI")):
+            os.remove(os.path.join(boardshare._DIR, nm + ".pkl"))
+        V._P6_CACHE.clear()
+        none_filed, why5 = V.p6_quote(2026, 14, "Sam Darnold", "pass_yd", 244.5, now=T0)
+        import pick6_ledger
+        ck("PD6 the quick picker's box reads the deep sim at the owner's own line (the owner, 2026-12-07: the "
+           "searchable box showed no deep sim): Higher the share strictly over, Lower strictly under, exactly-on "
+           "apart, the median and n the deal's, the game named; with no team sent a name in two simulated games is "
+           "no answer (never a guess) unless the picker's date picks one (names normalised as the ledger does, an "
+           "away player found); PRE-GAME only (past the kickoff, or in play by ESPN, refused); a combined or "
+           "uncounted stat, a player with none of it, a player in no file, no file and no schedule each say why",
+           only is not None and why1 is None and only["p_less"] == round(100 * 3 / 7, 1)
+           and only["p_more"] == round(100 * 4 / 7, 1) and only["median"] == 253 and only["n"] == 7
+           and only["game"] == "PHI @ WSH" and only["built_ts"] == 1796500000.5 and only["p_at"] == 0.0
+           and twice is None and "more than one" in why2
+           and on_day is not None and on_day["game"] == "DAL @ SEA" and on_day["p_less"] == round(100 * 3 / 7, 1)
+           and lamb is not None and (lamb["p_more"], lamb["p_less"], lamb["p_at"]) == (round(100 * 2 / 7, 1),
+                                                                                     round(100 * 3 / 7, 1),
+                                                                                     round(100 * 2 / 7, 1))
+           and lamb_py is None and "credited him with none" in why6
+           and kicked is None and "has started" in why7 and in_play is None and "has started" in why8
+           and no_sched is None and "schedule could not be read" in why9
+           and td is None and "counts passing" in why3
+           and nob is None and "not in it" in why4 and none_filed is None and "the PC builds them" in why5
+           and all(k in pick6_ledger._NFL for k in V.P6_QUOTE_KEYS)
+           and set(V.P6_QUOTE_KEYS.values()) == set(V.P6_STATS.values()),
+           str((only, why1, why2, on_day, lamb, why6, why7, why8, why9, why3, why4, why5)))
     finally:
         V.week_schedule = saved_sched
         boardshare._DIR = saved_dir
@@ -217,6 +266,78 @@ def run(ck):
        and "sim built ${escapeHtml(built)}" in fn and "mtStamp(dp.built_ts)" in fn
        and "${_nflP6Deep(p)}" in js and "never been tested against real games" in js and "A second opinion" in js,
        str((served["props"][0].get("deep"), pre["props"][0].get("deep"), broken["props"][0].get("deep"))))
+    _route_checks(ck)
+
+
+def _route_checks(ck):
+    """PD7: the quote route attaches the deep figures (NFL, a pre-game date), says why when there are none, ledgers a
+    failed read, and the box renders both sides, the median and mean, the game and an untested label."""
+    import app as A
+    import nfl_game_sim
+    import nfl_viewer as V
+    import pick6_ledger
+    stub = {"sport": "nfl", "game_date": "2026-12-07", "player": "Dak Prescott", "stat": "pass_yd", "line": 251.5,
+            "historical": False, "sides": {}, "verdict": {}}
+    marker = {"p_more": 41.0, "p_less": 59.0, "median": 238, "mean": 240.2, "n": 5000, "built_ts": None,
+              "game": "DAL @ SEA"}
+    seen = []
+    saved = (pick6_ledger.quote, V.p6_quote, nfl_game_sim.current_week, A._SIM_TOKEN)
+    pick6_ledger.quote = lambda body, **k: dict(stub, historical=bool(body.get("past")))
+    nfl_game_sim.current_week = lambda preseason=False, day=None: seen.append(day) or 13
+    A._SIM_TOKEN = "guard-token"
+    try:
+        c = A.app.test_client()
+        h = {"X-Sim-Token": "guard-token"}
+        V.p6_quote = lambda season, week, player, stat, line, day=None: (
+            seen.append((week, player, stat, line, day)) or (dict(marker), None))
+        r = c.post("/api/pick6/quote", json={"sport": "nfl"}, headers=h).get_json()
+        past = c.post("/api/pick6/quote", json={"sport": "nfl", "past": 1}, headers=h).get_json()
+
+        def boom(*a, **k):
+            raise RuntimeError("no store")
+        V.p6_quote = boom
+        import errlog
+        noted, saved_note = [], errlog.note
+        errlog.note = lambda code, *a, **k: noted.append(code)
+        try:
+            broken = c.post("/api/pick6/quote", json={"sport": "nfl"}, headers=h).get_json()
+        finally:
+            errlog.note = saved_note
+    finally:
+        pick6_ledger.quote, V.p6_quote, nfl_game_sim.current_week, A._SIM_TOKEN = saved
+    rendered = {"skipped": True}
+    node = shutil.which("node")
+    if node:
+        js = open(os.path.join(_ROOT, "static", "pick6quick.js")).read()
+        fn = js[js.index("function _p6qEsc("):]
+        fn = fn[:fn.index("\n}\n") + 3]
+        deep = js[js.index("function _p6qDeep(q) {"):js.index("// His own record at this line this season")]
+        code = (fn + deep + "const q = " + json.dumps(dict(stub, deep=marker)) + ";"
+                "const n = " + json.dumps(dict(stub, deep=None, deep_why="no deep simulation of his game on file yet")) + ";"
+                "const w = " + json.dumps(dict(stub, line=7, deep=dict(marker, p_more=40.0, p_less=42.0, p_at=18.0))) + ";"
+                "console.log(JSON.stringify([_p6qDeep(q), _p6qDeep(n), _p6qDeep(Object.assign({}, q, {sport: 'nba'})),"
+                " _p6qDeep(w)]));")
+        try:
+            out = json.loads(subprocess.run([node, "-e", code], capture_output=True, text=True, timeout=30).stdout.strip())
+            rendered = {"out": out}
+        except Exception as e:
+            rendered = {"error": repr(e)}
+    ro = rendered.get("out") or ["", "", "x", ""]
+    ck("PD7 the quick picker's quote route attaches the deep figures at the owner's line for an NFL pre-game date "
+       "(the week and the day from the game's own date), none for a past date, and a failed read is said and "
+       "ledgered P6Q-deep, never an error; the box shows both sides (the likelier bold), the share exactly on a "
+       "whole-number line (a void), the median, the mean, the game and an untested label, says why when there is "
+       "none, and shows nothing on NBA",
+       r.get("deep") == marker and r.get("deep_why") is None
+       and (13, "Dak Prescott", "pass_yd", 251.5, "2026-12-07") in seen and noted == ["P6Q-deep"]
+       and "2026-12-07" in seen and past.get("deep") is None and past.get("deep_why") is None
+       and broken.get("deep") is None and broken.get("deep_why") == "the deep sim could not be read"
+       and (rendered.get("skipped") or (
+           "<b>Lower 59.0%</b>" in ro[0] and "Higher 41.0%" in ro[0] and "<b>Higher" not in ro[0]
+           and "median 238" in ro[0] and "mean 240.2" in ro[0] and "5,000 games of DAL @ SEA" in ro[0]
+           and "untested second opinion" in ro[0] and "no deep simulation of his game on file yet" in ro[1]
+           and ro[2] == "" and "exactly 251.5" not in ro[0] and "exactly 7: 18.0% (a void)" in ro[3])),
+       str((r.get("deep"), r.get("deep_why"), past.get("deep"), broken.get("deep_why"), seen, rendered)))
 
 
 if __name__ == "__main__":

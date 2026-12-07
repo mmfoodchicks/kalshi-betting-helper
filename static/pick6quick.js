@@ -178,6 +178,7 @@ function _p6qResult(id, s) {
     <div class="p6q-head">${_p6qEsc(q.player)} · ${_p6qEsc(q.stat_label)}${q.historical ? " · <i>a past date: no pre-game figure</i>" : ""}</div>
     ${sideRows}
     <div class="p6q-call ${cls}">${_p6qEsc(v.text || "")}</div>
+    ${_p6qDeep(q)}
     ${_p6qRecord(q)}
     <div class="small" style="color:var(--muted)">${_p6qEsc(src)}</div>
     ${typeof nflProjLine === "function" ? nflProjLine(q) : ""}
@@ -277,6 +278,21 @@ function _p6qLeans(id, s) {
     + `<div class="small p6q-hint">${_p6qEsc(o.line_rule || "")}. Threes lean hardest: a shooter's count is small, so no line splits him evenly.</div>`
     + (o.caveat ? `<div class="small p6q-caveat">${_p6qEsc(o.caveat)}</div>` : "")
     + (rows ? `<div class="p6list">${rows}</div>` : `<div class="small p6q-hint">${_p6qEsc(o.why || "nothing to list")}</div>`);
+}
+
+// The deep sim at the owner's line (NFL; 2026-12-07, the owner: "Show me what the simulator says"): the play-by-play
+// engine's 5,000 pre-game games of his matchup -- each side's share at this line, the median and the mean. Shown
+// beside Vigil's figure, never in it, and labelled untested: its player numbers have no test against real games.
+function _p6qDeep(q) {
+  if (q.sport !== "nfl" || q.historical) return "";
+  const dp = q.deep;
+  if (!dp) return q.deep_why ? `<div class="small p6q-deep p6q-muted">Deep sim: ${_p6qEsc(q.deep_why)}</div>` : "";
+  const hi = Number(dp.p_more), lo = Number(dp.p_less);
+  const side = (k, p, other) => (p > other ? `<b>${_p6qEsc(k)} ${p.toFixed(1)}%</b>` : `${_p6qEsc(k)} ${p.toFixed(1)}%`);
+  const built = dp.built_ts && typeof mtStamp === "function" ? mtStamp(dp.built_ts) : "";
+  // a whole-number line: the games exactly on it are a void at DraftKings, so the two sides need not reach 100
+  const at = dp.p_at != null && Number(dp.p_at) >= 0.05 ? ` · exactly ${_p6qEsc(q.line)}: ${Number(dp.p_at).toFixed(1)}% (a void)` : "";
+  return `<div class="small p6q-deep" title="the deep engine's ${Number(dp.n || 0).toLocaleString()} pre-game simulations of ${_p6qEsc(dp.game || "the game")}, read at ${_p6qEsc(q.line)}: a second opinion, its player numbers never tested against real games">Deep sim (${Number(dp.n || 0).toLocaleString()} games of ${_p6qEsc(dp.game || "his game")}): ${side("Higher", hi, lo)} · ${side("Lower", lo, hi)}${at} · median ${_p6qEsc(dp.median)} · mean ${_p6qEsc(dp.mean)}${built ? ` · sim built ${_p6qEsc(built)}` : ""} <span class="p6q-muted">(untested second opinion)</span></div>`;
 }
 
 // His own record at this line this season (the owner's "proven" stat): information beside the figure, never in it.

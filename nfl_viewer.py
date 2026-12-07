@@ -1579,8 +1579,9 @@ def p6_figures(dist, line):
                 return lo + j
         return lo + len(counts) - 1
     med = kth(n // 2) if n % 2 else (kth(n // 2 - 1) + kth(n // 2)) / 2
+    # p_at: the share exactly ON a whole-number line (DraftKings voids it; ~15-20% of a receptions line's games)
     return {"mean": round(tot / n, 1), "median": med, "p_more": round(100.0 * more / n, 1),
-            "p_less": round(100.0 * less / n, 1), "n": n}
+            "p_less": round(100.0 * less / n, 1), "p_at": round(100.0 * (n - more - less) / n, 1), "n": n}
 
 
 _P6_CACHE = {}           # {name: (mtime, {(team, name key): {key: dist}}, head)} -- this worker's, small
@@ -1635,6 +1636,63 @@ def p6_rows(props, season, week):
         fig["built_ts"] = got[1].get("built_ts")
         out.append(fig)
     return out
+
+
+# the quick picker's stat codes (pick6_ledger._NFL) the deal counts; combined props (rush + rec, pass + rush) are not
+P6_QUOTE_KEYS = {"pass_yd": "py", "rush_yd": "ry", "rec_yd": "rcy", "rec": "rc"}
+
+
+def p6_quote(season, week, player, stat, line, day=None, now=None):
+    """The deep engine's figures for the quick picker's player at the owner's own line (2026-12-07, the owner: the
+    searchable Pick 6 box showed the week board's figure but not the deep sim's): ({"p_more", "p_less", "p_at",
+    "median", "mean", "n", "built_ts", "game"}, None) or (None, why). The picker sends a name and no team, so the
+    name must match exactly ONE player across the week's filed games -- a name in two games is no answer, never a
+    guess. PRE-GAME only (an Opus review): a game in play or over is refused (the files live 8 days), and with `day`
+    (the picker's date, 'YYYY-MM-DD') only games kicking off that Eastern day count -- the quick picker's own rule
+    (pick6_ledger.quick_players); after week 18 current_week answers 18, so without it wild-card weekend read the
+    week-18 files. Reads only."""
+    import datetime as _dt
+    import pick6_ledger
+    from zoneinfo import ZoneInfo
+    key = P6_QUOTE_KEYS.get(stat)
+    if not key:
+        return None, "the deep sim counts passing, rushing and receiving yards and receptions only"
+    now = time.time() if now is None else now
+    sched = week_schedule(season, week)
+    if not sched:
+        return None, "the week's schedule could not be read"
+    nk = pick6_ledger._norm(player)
+    et = ZoneInfo("America/New_York")
+    hits, filed, started = [], 0, 0
+    for g in sched:
+        if day and g[2] and _dt.datetime.fromtimestamp(g[2], et).date().isoformat() != str(day):
+            continue
+        got = _p6_piece(p6_name(season, week, g[0], g[1]))
+        if not got:
+            continue
+        filed += 1
+        for t in (g[0], g[1]):
+            dist = got[0].get((t, nk))
+            if dist is None:
+                continue
+            if g[3] in ("in", "post") or (g[2] and now >= g[2]):
+                started += 1
+                continue
+            hits.append((dist, got[1], f"{g[1]} @ {g[0]}"))
+    if not hits:
+        if started:
+            return None, "his game has started: the deep sim is pre-game only"
+        return None, ("no deep simulation of his game on file yet (the PC builds them)" if not filed
+                      else "no deep simulation of his game on file, or he is not in it")
+    if len(hits) > 1:
+        return None, "that name is in more than one simulated game"
+    dist, head, game = hits[0]
+    fig = p6_figures(dist[key], line) if dist.get(key) else None
+    if fig is None:
+        return None, "the deep sim credited him with none of that stat"
+    fig["built_ts"] = head.get("built_ts")
+    fig["game"] = game
+    return fig, None
 
 
 def week_schedule(season, week):
