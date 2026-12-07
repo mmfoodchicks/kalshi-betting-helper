@@ -104,7 +104,7 @@
 "rush_yd": 3.003
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "alvin kamara": {
 "name": "Alvin Kamara",
@@ -410,7 +410,7 @@
 "rec_yd": 12.507
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "brian thomas": {
 "name": "Brian Thomas Jr.",
@@ -608,7 +608,7 @@
 "rec_yd": 11.767
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "carnell tate": {
 "name": "Carnell Tate",
@@ -649,7 +649,7 @@
 "rec_yd": 91.721
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "charlie kolar": {
 "name": "Charlie Kolar",
@@ -933,7 +933,7 @@
 "rec_yd": 32.056
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "corey kiner": {
 "name": "Corey Kiner",
@@ -1006,7 +1006,7 @@
 "rush_yd": 9.835
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "dalton kincaid": {
 "name": "Dalton Kincaid",
@@ -1433,7 +1433,7 @@
 "rush_yd": 39.495
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "emeka egbuka": {
 "name": "Emeka Egbuka",
@@ -1478,7 +1478,7 @@
 "rec_yd": 4.241
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "evan engram": {
 "name": "Evan Engram",
@@ -1559,7 +1559,7 @@
 "rec_yd": 68.99
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "germie bernard": {
 "name": "Germie Bernard",
@@ -1698,7 +1698,7 @@
 "rush_yd": 1.741
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "isaac teslaa": {
 "name": "Isaac TeSlaa",
@@ -2099,7 +2099,7 @@
 "rec_yd": 1.999
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "jameson williams": {
 "name": "Jameson Williams",
@@ -2159,7 +2159,7 @@
 "rush_yd": 16.833
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "javonte williams": {
 "name": "Javonte Williams",
@@ -2175,7 +2175,7 @@
 "rush_yd": 62.847
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "jaxon smith njigba": {
 "name": "Jaxon Smith-Njigba",
@@ -2191,7 +2191,7 @@
 "rush_yd": 1.78
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "jayden daniels": {
 "name": "Jayden Daniels",
@@ -3051,7 +3051,7 @@
 "rec_yd": 7.803
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "luther burden": {
 "name": "Luther Burden III",
@@ -3651,7 +3651,7 @@
 "rush_yd": 3.747
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "ray davis": {
 "name": "Ray Davis",
@@ -3780,7 +3780,7 @@
 "rec_yd": 27.371
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796650731
 },
 "sam darnold": {
 "name": "Sam Darnold",
@@ -3795,7 +3795,7 @@
 "rush_yd": 9.288
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "sam laporta": {
 "name": "Sam LaPorta",
@@ -4182,7 +4182,7 @@
 "rec_yd": 11.876
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "travis etienne": {
 "name": "Travis Etienne Jr.",
@@ -4481,7 +4481,7 @@
 "rec_yd": 3.746
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "will kacmarek": {
 "name": "Will Kacmarek",
@@ -4613,7 +4613,7 @@
 "rush_yd": 82.82
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796650731
 },
 "zach ertz": {
 "name": "Zach Ertz",
@@ -11655,14 +11655,14 @@
 "ts": 1796589520
 },
 "aj barner": {
-"change": 4.36,
+"change": 4.06,
 "name": "AJ Barner",
 "owned": 48.4,
 "pos": "TE",
 "proj": 9.492,
-"started": 40.99,
+"started": 41.0,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "alvin kamara": {
 "change": -0.8,
@@ -11895,14 +11895,14 @@
 "ts": 1796335395
 },
 "brevyn spann ford": {
-"change": 0.04,
+"change": 0.06,
 "name": "Brevyn Spann-Ford",
-"owned": 0.37,
+"owned": 0.38,
 "pos": "TE",
 "proj": 3.356,
-"started": 0.19,
+"started": 0.21,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "brian thomas": {
 "change": -0.41,
@@ -12067,12 +12067,12 @@
 "camden brown": {
 "change": 0.07,
 "name": "Camden Brown",
-"owned": 0.13,
+"owned": 0.14,
 "pos": "WR",
 "proj": 2.995,
-"started": 0.07,
+"started": 0.08,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "cardinals d st": {
 "change": 1.23,
@@ -12110,9 +12110,9 @@
 "owned": 99.92,
 "pos": "WR",
 "proj": 20.404,
-"started": 99.46,
+"started": 99.45,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "chargers d st": {
 "change": -0.46,
@@ -12335,14 +12335,14 @@
 "ts": 1796577961
 },
 "cooper kupp": {
-"change": 2.09,
+"change": 2.02,
 "name": "Cooper Kupp",
-"owned": 18.03,
+"owned": 18.07,
 "pos": "WR",
 "proj": 8.13,
-"started": 8.44,
+"started": 8.48,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "corey kiner": {
 "change": -0.54,
@@ -12365,14 +12365,14 @@
 "ts": 1796589520
 },
 "cowboys d st": {
-"change": -0.13,
+"change": -0.09,
 "name": "Cowboys D/ST",
 "owned": 10.74,
 "pos": "DST",
 "proj": 4.75,
-"started": 7.29,
+"started": 7.28,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "cyrus allen": {
 "change": -0.01,
@@ -12395,14 +12395,14 @@
 "ts": 1796577961
 },
 "dak prescott": {
-"change": -0.04,
+"change": -0.1,
 "name": "Dak Prescott",
-"owned": 95.96,
+"owned": 95.88,
 "pos": "QB",
 "proj": 17.266,
-"started": 70.22,
+"started": 70.13,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "dalton kincaid": {
 "change": 0.17,
@@ -12725,14 +12725,14 @@
 "ts": 1796589520
 },
 "emanuel wilson": {
-"change": 8.05,
+"change": 7.53,
 "name": "Emanuel Wilson",
-"owned": 25.59,
+"owned": 25.83,
 "pos": "RB",
 "proj": 8.815,
-"started": 8.05,
+"started": 8.18,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "emeka egbuka": {
 "change": 0.09,
@@ -12762,7 +12762,7 @@
 "proj": 1.072,
 "started": 0.01,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "ers d st": {
 "change": 0.36,
@@ -12835,14 +12835,14 @@
 "ts": 1796577961
 },
 "george pickens": {
-"change": 0.0,
+"change": -0.01,
 "name": "George Pickens",
-"owned": 99.24,
+"owned": 99.23,
 "pos": "WR",
 "proj": 14.865,
-"started": 90.51,
+"started": 90.44,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "germie bernard": {
 "change": -0.71,
@@ -12952,7 +12952,7 @@
 "proj": 0.728,
 "started": 0.05,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "isaac teslaa": {
 "change": 0.0,
@@ -13242,7 +13242,7 @@
 "proj": 0.548,
 "started": 0.0,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "jameson williams": {
 "change": 0.04,
@@ -13275,24 +13275,24 @@
 "ts": 1796409905
 },
 "jashaun corbin": {
-"change": 0.11,
+"change": 0.12,
 "name": "Jashaun Corbin",
-"owned": 0.26,
+"owned": 0.27,
 "pos": "RB",
 "proj": 3.907,
-"started": 0.16,
+"started": 0.17,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "javonte williams": {
-"change": -0.01,
+"change": -0.02,
 "name": "Javonte Williams",
-"owned": 99.48,
+"owned": 99.46,
 "pos": "RB",
 "proj": 14.939,
-"started": 92.96,
+"started": 92.87,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "jaxon smith njigba": {
 "change": 0.0,
@@ -13300,9 +13300,9 @@
 "owned": 99.93,
 "pos": "WR",
 "proj": 24.871,
-"started": 97.46,
+"started": 97.44,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "jayden daniels": {
 "change": 0.03,
@@ -13902,7 +13902,7 @@
 "proj": 2.153,
 "started": 0.03,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "luther burden": {
 "change": -0.07,
@@ -14365,14 +14365,14 @@
 "ts": 1796342918
 },
 "rashid shaheed": {
-"change": 0.04,
+"change": 0.02,
 "name": "Rashid Shaheed",
-"owned": 16.37,
+"owned": 16.36,
 "pos": "WR",
 "proj": 7.06,
-"started": 3.92,
+"started": 3.93,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "ray davis": {
 "change": -0.02,
@@ -14455,14 +14455,14 @@
 "ts": 1796589520
 },
 "ryan flournoy": {
-"change": -0.81,
+"change": -0.78,
 "name": "Ryan Flournoy",
-"owned": 27.06,
+"owned": 26.98,
 "pos": "WR",
 "proj": 7.038,
-"started": 4.62,
+"started": 4.61,
 "team": "DAL",
-"ts": 1796629657
+"ts": 1796650736
 },
 "saints d st": {
 "change": 0.0,
@@ -14475,14 +14475,14 @@
 "ts": 1796577961
 },
 "sam darnold": {
-"change": 2.26,
+"change": 1.99,
 "name": "Sam Darnold",
-"owned": 57.36,
+"owned": 57.3,
 "pos": "QB",
 "proj": 17.856,
-"started": 38.7,
+"started": 38.67,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "sam laporta": {
 "change": 0.02,
@@ -14535,14 +14535,14 @@
 "ts": 1796577961
 },
 "seahawks d st": {
-"change": -0.24,
+"change": -0.22,
 "name": "Seahawks D/ST",
 "owned": 82.79,
 "pos": "DST",
 "proj": 4.74,
-"started": 39.37,
+"started": 39.43,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "sean tucker": {
 "change": 0.66,
@@ -14790,9 +14790,9 @@
 "owned": 0.34,
 "pos": "WR",
 "proj": 2.646,
-"started": 0.05,
+"started": 0.06,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "travis etienne": {
 "change": 0.2,
@@ -15002,7 +15002,7 @@
 "proj": 0.935,
 "started": 0.02,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "vikings d st": {
 "change": 0.01,
@@ -15095,14 +15095,14 @@
 "ts": 1796342918
 },
 "zach charbonnet": {
-"change": 0.79,
+"change": 0.63,
 "name": "Zach Charbonnet",
-"owned": 88.16,
+"owned": 88.02,
 "pos": "RB",
 "proj": 16.09,
-"started": 70.27,
+"started": 70.2,
 "team": "SEA",
-"ts": 1796629657
+"ts": 1796650736
 },
 "zach ertz": {
 "change": 0.02,
@@ -32890,12 +32890,20 @@
 "mean": 3.12,
 "rungs": [
 [
+1.5,
+0.805
+],
+[
 2.5,
-0.595
+0.605
 ],
 [
 3.5,
 0.375
+],
+[
+4.5,
+0.215
 ],
 [
 5.5,
@@ -32904,7 +32912,7 @@
 ]
 },
 "rec_yd": {
-"mean": 30.97,
+"mean": 30.24,
 "rungs": [
 [
 14.5,
@@ -32916,7 +32924,7 @@
 ],
 [
 24.5,
-0.545
+0.525
 ],
 [
 29.5,
@@ -32924,15 +32932,11 @@
 ],
 [
 39.5,
-0.275
+0.265
 ],
 [
 69.5,
-0.055
-],
-[
-79.5,
-0.04
+0.045
 ]
 ]
 },
@@ -32945,7 +32949,7 @@
 ],
 [
 1.5,
-0.045
+0.055
 ]
 ]
 }
@@ -32955,20 +32959,24 @@
 "name": "Brevyn Spann-Ford",
 "stats": {
 "rec": {
-"mean": 2.14,
+"mean": 2.08,
 "rungs": [
 [
+1.5,
+0.605
+],
+[
 2.5,
-0.355
+0.345
 ],
 [
 3.5,
-0.175
+0.18
 ]
 ]
 },
 "rec_yd": {
-"mean": 20.83,
+"mean": 20.73,
 "rungs": [
 [
 9.5,
@@ -32976,7 +32984,7 @@
 ],
 [
 14.5,
-0.465
+0.475
 ],
 [
 19.5,
@@ -32984,11 +32992,23 @@
 ],
 [
 24.5,
-0.255
+0.275
 ],
 [
 29.5,
-0.185
+0.205
+],
+[
+39.5,
+0.115
+],
+[
+49.5,
+0.08
+],
+[
+59.5,
+0.055
 ]
 ]
 },
@@ -33037,7 +33057,7 @@
 ],
 [
 5.5,
-0.725
+0.715
 ],
 [
 6.5,
@@ -33045,7 +33065,7 @@
 ],
 [
 7.5,
-0.455
+0.445
 ],
 [
 8.5,
@@ -33066,7 +33086,7 @@
 ]
 },
 "rec_yd": {
-"mean": 90.46,
+"mean": 90.18,
 "rungs": [
 [
 39.5,
@@ -33078,7 +33098,7 @@
 ],
 [
 59.5,
-0.725
+0.715
 ],
 [
 69.5,
@@ -33086,7 +33106,7 @@
 ],
 [
 79.5,
-0.545
+0.535
 ],
 [
 89.5,
@@ -33094,19 +33114,19 @@
 ],
 [
 99.5,
-0.355
+0.365
 ],
 [
 109.5,
-0.275
+0.285
 ],
 [
 119.5,
-0.245
+0.225
 ],
 [
 129.5,
-0.175
+0.17
 ],
 [
 139.5,
@@ -33123,11 +33143,11 @@
 ]
 },
 "td": {
-"mean": 0.58,
+"mean": 0.6,
 "rungs": [
 [
 0.5,
-0.445
+0.455
 ],
 [
 1.5,
@@ -33153,12 +33173,16 @@
 ],
 [
 3.5,
-0.28
+0.275
+],
+[
+5.5,
+0.065
 ]
 ]
 },
 "rec_yd": {
-"mean": 32.18,
+"mean": 33.0,
 "rungs": [
 [
 9.5,
@@ -33170,11 +33194,11 @@
 ],
 [
 19.5,
-0.605
+0.615
 ],
 [
 24.5,
-0.525
+0.535
 ],
 [
 29.5,
@@ -33186,7 +33210,7 @@
 ],
 [
 49.5,
-0.195
+0.19
 ],
 [
 59.5,
@@ -33194,7 +33218,7 @@
 ],
 [
 69.5,
-0.06
+0.075
 ]
 ]
 },
@@ -33207,7 +33231,7 @@
 ],
 [
 1.5,
-0.035
+0.025
 ]
 ]
 }
@@ -33217,7 +33241,7 @@
 "name": "Dak Prescott",
 "stats": {
 "pass_yd": {
-"mean": 259.12,
+"mean": 257.72,
 "rungs": [
 [
 174.5,
@@ -33225,7 +33249,7 @@
 ],
 [
 199.5,
-0.795
+0.785
 ],
 [
 224.5,
@@ -33233,7 +33257,7 @@
 ],
 [
 249.5,
-0.525
+0.515
 ],
 [
 274.5,
@@ -33241,7 +33265,7 @@
 ],
 [
 299.5,
-0.275
+0.265
 ],
 [
 324.5,
@@ -33253,20 +33277,20 @@
 ],
 [
 374.5,
-0.065
+0.055
 ]
 ]
 },
 "rush_yd": {
-"mean": 13.09,
+"mean": 12.75,
 "rungs": [
 [
 9.5,
-0.445
+0.435
 ],
 [
 14.5,
-0.295
+0.28
 ],
 [
 19.5,
@@ -33278,7 +33302,7 @@
 ],
 [
 29.5,
-0.075
+0.065
 ]
 ]
 },
@@ -33301,11 +33325,11 @@
 "name": "Emanuel Wilson",
 "stats": {
 "rush_yd": {
-"mean": 24.94,
+"mean": 24.87,
 "rungs": [
 [
 9.5,
-0.725
+0.73
 ],
 [
 14.5,
@@ -33317,7 +33341,7 @@
 ],
 [
 24.5,
-0.395
+0.39
 ],
 [
 29.5,
@@ -33325,11 +33349,11 @@
 ],
 [
 39.5,
-0.19
+0.195
 ],
 [
 49.5,
-0.115
+0.105
 ],
 [
 59.5,
@@ -33354,7 +33378,7 @@
 ],
 [
 1.5,
-0.03
+0.025
 ]
 ]
 }
@@ -33381,12 +33405,20 @@
 "mean": 3.98,
 "rungs": [
 [
+2.5,
+0.885
+],
+[
+3.5,
+0.745
+],
+[
 4.5,
 0.565
 ],
 [
 5.5,
-0.415
+0.42
 ],
 [
 6.5,
@@ -33395,15 +33427,11 @@
 [
 7.5,
 0.165
-],
-[
-11.5,
-0.025
 ]
 ]
 },
 "rec_yd": {
-"mean": 68.02,
+"mean": 67.86,
 "rungs": [
 [
 24.5,
@@ -33427,7 +33455,7 @@
 ],
 [
 69.5,
-0.435
+0.43
 ],
 [
 79.5,
@@ -33439,7 +33467,7 @@
 ],
 [
 99.5,
-0.185
+0.195
 ],
 [
 119.5,
@@ -33451,7 +33479,7 @@
 ],
 [
 139.5,
-0.05
+0.045
 ]
 ]
 },
@@ -33474,11 +33502,11 @@
 "name": "Hunter Luepke",
 "stats": {
 "td": {
-"mean": 0.06,
+"mean": 0.04,
 "rungs": [
 [
 0.5,
-0.055
+0.045
 ]
 ]
 }
@@ -33488,15 +33516,19 @@
 "name": "Javonte Williams",
 "stats": {
 "rec": {
-"mean": 2.54,
+"mean": 2.5,
 "rungs": [
+[
+1.5,
+0.685
+],
 [
 2.5,
 0.455
 ],
 [
 3.5,
-0.255
+0.25
 ],
 [
 4.5,
@@ -33504,12 +33536,12 @@
 ],
 [
 5.5,
-0.05
+0.055
 ]
 ]
 },
 "rec_yd": {
-"mean": 16.5,
+"mean": 16.81,
 "rungs": [
 [
 9.5,
@@ -33533,12 +33565,12 @@
 ],
 [
 39.5,
-0.065
+0.075
 ]
 ]
 },
 "rush_yd": {
-"mean": 63.81,
+"mean": 63.55,
 "rungs": [
 [
 29.5,
@@ -33546,7 +33578,7 @@
 ],
 [
 39.5,
-0.725
+0.73
 ],
 [
 49.5,
@@ -33554,15 +33586,15 @@
 ],
 [
 59.5,
-0.495
+0.485
 ],
 [
 69.5,
-0.375
+0.385
 ],
 [
 79.5,
-0.265
+0.255
 ],
 [
 89.5,
@@ -33578,7 +33610,7 @@
 ],
 [
 119.5,
-0.055
+0.05
 ]
 ]
 },
@@ -33625,11 +33657,11 @@
 ],
 [
 8.5,
-0.38
+0.385
 ],
 [
 9.5,
-0.265
+0.295
 ],
 [
 10.5,
@@ -33637,20 +33669,16 @@
 ],
 [
 11.5,
-0.105
+0.115
 ],
 [
 12.5,
 0.065
-],
-[
-13.5,
-0.04
 ]
 ]
 },
 "rec_yd": {
-"mean": 121.49,
+"mean": 122.94,
 "rungs": [
 [
 59.5,
@@ -33658,11 +33686,11 @@
 ],
 [
 69.5,
-0.815
+0.825
 ],
 [
 79.5,
-0.755
+0.745
 ],
 [
 89.5,
@@ -33678,7 +33706,7 @@
 ],
 [
 119.5,
-0.475
+0.48
 ],
 [
 129.5,
@@ -33690,7 +33718,7 @@
 ],
 [
 149.5,
-0.265
+0.275
 ],
 [
 159.5,
@@ -33698,19 +33726,19 @@
 ],
 [
 169.5,
-0.165
+0.175
 ],
 [
 179.5,
-0.125
+0.135
 ],
 [
 189.5,
-0.09
+0.105
 ],
 [
 199.5,
-0.085
+0.095
 ]
 ]
 },
@@ -33723,7 +33751,7 @@
 ],
 [
 1.5,
-0.215
+0.225
 ],
 [
 2.5,
@@ -33751,7 +33779,7 @@
 "name": "Rashid Shaheed",
 "stats": {
 "rec": {
-"mean": 2.16,
+"mean": 2.14,
 "rungs": [
 [
 1.5,
@@ -33759,12 +33787,12 @@
 ],
 [
 2.5,
-0.385
+0.375
 ]
 ]
 },
 "rec_yd": {
-"mean": 30.69,
+"mean": 30.06,
 "rungs": [
 [
 19.5,
@@ -33772,7 +33800,7 @@
 ],
 [
 24.5,
-0.465
+0.455
 ],
 [
 39.5,
@@ -33784,24 +33812,28 @@
 ],
 [
 59.5,
-0.105
+0.1
 ],
 [
 69.5,
-0.07
+0.075
+],
+[
+79.5,
+0.035
 ]
 ]
 },
 "td": {
-"mean": 0.3,
+"mean": 0.28,
 "rungs": [
 [
 0.5,
-0.255
+0.245
 ],
 [
 1.5,
-0.025
+0.02
 ]
 ]
 }
@@ -33811,20 +33843,20 @@
 "name": "Ryan Flournoy",
 "stats": {
 "rec": {
-"mean": 2.58,
+"mean": 2.6,
 "rungs": [
 [
 2.5,
-0.475
+0.48
 ]
 ]
 },
 "rec_yd": {
-"mean": 34.1,
+"mean": 35.44,
 "rungs": [
 [
 9.5,
-0.765
+0.775
 ],
 [
 14.5,
@@ -33836,7 +33868,7 @@
 ],
 [
 24.5,
-0.515
+0.525
 ],
 [
 29.5,
@@ -33848,11 +33880,11 @@
 ],
 [
 49.5,
-0.185
+0.205
 ],
 [
 59.5,
-0.115
+0.125
 ]
 ]
 },
@@ -33875,19 +33907,19 @@
 "name": "Sam Darnold",
 "stats": {
 "pass_yd": {
-"mean": 249.54,
+"mean": 249.45,
 "rungs": [
 [
 149.5,
-0.92
+0.91
 ],
 [
 174.5,
-0.865
+0.845
 ],
 [
 199.5,
-0.765
+0.755
 ],
 [
 224.5,
@@ -33911,12 +33943,12 @@
 ],
 [
 349.5,
-0.065
+0.075
 ]
 ]
 },
 "rush_yd": {
-"mean": 11.36,
+"mean": 11.04,
 "rungs": [
 [
 4.5,
@@ -33936,15 +33968,15 @@
 ],
 [
 24.5,
-0.115
+0.095
 ],
 [
 29.5,
-0.075
+0.095
 ],
 [
 39.5,
-0.035
+0.025
 ]
 ]
 },
@@ -33963,11 +33995,11 @@
 "name": "Tory Horton",
 "stats": {
 "rec": {
-"mean": 0.9,
+"mean": 0.94,
 "rungs": [
 [
 0.5,
-0.555
+0.565
 ],
 [
 1.5,
@@ -33975,40 +34007,44 @@
 ],
 [
 2.5,
-0.095
+0.115
+],
+[
+3.5,
+0.05
 ]
 ]
 },
 "rec_yd": {
-"mean": 14.55,
+"mean": 15.78,
 "rungs": [
 [
 9.5,
-0.385
+0.395
 ],
 [
 14.5,
-0.29
+0.31
 ],
 [
 19.5,
-0.22
+0.23
 ],
 [
 24.5,
-0.175
+0.195
 ],
 [
 29.5,
-0.13
+0.145
 ],
 [
 39.5,
-0.085
+0.095
 ],
 [
 49.5,
-0.035
+0.045
 ]
 ]
 },
@@ -34062,7 +34098,7 @@
 ]
 },
 "rec_yd": {
-"mean": 17.16,
+"mean": 19.23,
 "rungs": [
 [
 9.5,
@@ -34073,17 +34109,21 @@
 0.445
 ],
 [
+19.5,
+0.345
+],
+[
 49.5,
-0.045
+0.065
 ]
 ]
 },
 "rush_yd": {
-"mean": 85.16,
+"mean": 84.85,
 "rungs": [
 [
 39.5,
-0.875
+0.88
 ],
 [
 49.5,
@@ -34091,7 +34131,7 @@
 ],
 [
 59.5,
-0.705
+0.7
 ],
 [
 69.5,
@@ -34099,11 +34139,11 @@
 ],
 [
 79.5,
-0.495
+0.505
 ],
 [
 89.5,
-0.385
+0.38
 ],
 [
 99.5,
@@ -34115,16 +34155,16 @@
 ],
 [
 119.5,
-0.16
+0.155
 ],
 [
 129.5,
-0.115
+0.11
 ]
 ]
 },
 "td": {
-"mean": 0.94,
+"mean": 0.92,
 "rungs": [
 [
 0.5,
@@ -34136,7 +34176,7 @@
 ],
 [
 2.5,
-0.055
+0.05
 ]
 ]
 }
@@ -34147,7 +34187,7 @@
 "DAL",
 "SEA"
 ],
-"ts": 1796629653
+"ts": 1796654365
 }
 },
 "model": {
@@ -83733,7 +83773,7 @@
 "rush_yd": 2.78
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "aj dillon": {
 "name": "AJ Dillon",
@@ -83866,7 +83906,7 @@
 "pos": "WR",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "anthony tyus": {
 "name": "Anthony Tyus III",
@@ -84030,7 +84070,7 @@
 "pos": "TE",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "ben sinnott": {
 "name": "Ben Sinnott",
@@ -84194,7 +84234,7 @@
 "rec_yd": 0.67
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "brandin cooks": {
 "name": "Brandin Cooks",
@@ -84309,7 +84349,7 @@
 "rec_yd": 17.3
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "brian robinson": {
 "name": "Brian Robinson Jr.",
@@ -84649,7 +84689,7 @@
 "rec_yd": 0.84
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "cameron latu": {
 "name": "Cameron Latu",
@@ -84751,13 +84791,13 @@
 "rec": 6.55,
 "rec_td": 0.5,
 "rec_tgt": 10.78,
-"rec_yd": 79.34,
+"rec_yd": 79.32,
 "rush_att": 0.17,
 "rush_td": 0.0,
 "rush_yd": 0.67
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "chandler brayboy": {
 "name": "Chandler Brayboy",
@@ -85171,13 +85211,13 @@
 "rec": 2.57,
 "rec_td": 0.32,
 "rec_tgt": 3.88,
-"rec_yd": 34.9,
+"rec_yd": 34.89,
 "rush_att": 0.08,
 "rush_td": 0.0,
 "rush_yd": 0.43
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "corey kiner": {
 "name": "Corey Kiner",
@@ -85251,16 +85291,16 @@
 "name": "Dak Prescott",
 "pos": "QB",
 "stats": {
-"pass_att": 36.81,
+"pass_att": 36.8,
 "pass_td": 1.51,
-"pass_yd": 237.64,
+"pass_yd": 237.59,
 "pts_ppr": 16.58,
 "rush_att": 3.4,
 "rush_td": 0.11,
 "rush_yd": 12.21
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "dalen cambre": {
 "name": "Dalen Cambre",
@@ -85907,7 +85947,7 @@
 "pos": "QB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "drew sample": {
 "name": "Drew Sample",
@@ -86052,7 +86092,7 @@
 "pos": "TE",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "elijah higgins": {
 "name": "Elijah Higgins",
@@ -86108,10 +86148,10 @@
 "rec_yd": 4.18,
 "rush_att": 6.11,
 "rush_td": 0.28,
-"rush_yd": 29.55
+"rush_yd": 29.56
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "emari demercado": {
 "name": "Emari Demercado",
@@ -86150,7 +86190,7 @@
 "pos": "WR",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "emmett johnson": {
 "name": "Emmett Johnson",
@@ -86190,10 +86230,10 @@
 "rec": 0.6,
 "rec_td": 0.08,
 "rec_tgt": 0.91,
-"rec_yd": 5.86
+"rec_yd": 5.85
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "erick all": {
 "name": "Erick All Jr.",
@@ -86327,7 +86367,7 @@
 "pos": "RB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "george kittle": {
 "name": "George Kittle",
@@ -86346,17 +86386,17 @@
 "name": "George Pickens",
 "pos": "WR",
 "stats": {
-"pts_ppr": 13.48,
+"pts_ppr": 13.47,
 "rec": 4.84,
 "rec_td": 0.33,
-"rec_tgt": 8.47,
-"rec_yd": 65.97,
+"rec_tgt": 8.46,
+"rec_yd": 65.96,
 "rush_att": 0.05,
 "rush_td": 0.0,
 "rush_yd": 0.19
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "germie bernard": {
 "name": "Germie Bernard",
@@ -86558,7 +86598,7 @@
 "pos": "FB",
 "stats": {
 "pts_ppr": 0.8,
-"rec": 0.32,
+"rec": 0.31,
 "rec_td": 0.01,
 "rec_tgt": 0.38,
 "rec_yd": 1.82,
@@ -86567,7 +86607,7 @@
 "rush_yd": 1.69
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "ian wheeler": {
 "name": "Ian Wheeler",
@@ -86587,7 +86627,7 @@
 "rec_yd": 0.49
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "isaac guerendo": {
 "name": "Isaac Guerendo",
@@ -86674,14 +86714,14 @@
 "pos": "RB",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "ito smith": {
 "name": "Ito Smith",
 "pos": "RB",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "j j mccarthy": {
 "name": "J.J. McCarthy",
@@ -86777,7 +86817,7 @@
 "pos": "RB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jack endries": {
 "name": "Jack Endries",
@@ -86857,7 +86897,7 @@
 "pos": "WR",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jacob saylors": {
 "name": "Jacob Saylors",
@@ -86896,7 +86936,7 @@
 "pos": "RB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jaden bradley": {
 "name": "Jaden Bradley",
@@ -86946,7 +86986,7 @@
 "pos": "WR",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jake briningstool": {
 "name": "Jake Briningstool",
@@ -86973,7 +87013,7 @@
 "pos": "TE",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jake haener": {
 "name": "Jake Haener",
@@ -87067,7 +87107,7 @@
 "pos": "QB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jalen reagor": {
 "name": "Jalen Reagor",
@@ -87183,7 +87223,7 @@
 "rec_yd": 4.09
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "james proche": {
 "name": "James Proche II",
@@ -87269,10 +87309,10 @@
 "rec_yd": 1.56,
 "rush_att": 2.87,
 "rush_td": 0.07,
-"rush_yd": 10.22
+"rush_yd": 10.23
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "javonte williams": {
 "name": "Javonte Williams",
@@ -87283,12 +87323,12 @@
 "rec_td": 0.11,
 "rec_tgt": 2.94,
 "rec_yd": 8.09,
-"rush_att": 17.04,
+"rush_att": 17.05,
 "rush_td": 0.79,
-"rush_yd": 56.11
+"rush_yd": 56.13
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jawhar jordan": {
 "name": "Jawhar Jordan",
@@ -87301,17 +87341,17 @@
 "name": "Jaxon Smith-Njigba",
 "pos": "WR",
 "stats": {
-"pts_ppr": 26.65,
+"pts_ppr": 26.64,
 "rec": 7.29,
 "rec_td": 1.13,
 "rec_tgt": 10.17,
-"rec_yd": 120.92,
+"rec_yd": 120.89,
 "rush_att": 0.51,
 "rush_td": 0.02,
 "rush_yd": 3.25
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jaxson dart": {
 "name": "Jaxson Dart",
@@ -87669,7 +87709,7 @@
 "pos": "WR",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jonathon brooks": {
 "name": "Jonathon Brooks",
@@ -87721,7 +87761,7 @@
 "pos": "WR",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "jordan james": {
 "name": "Jordan James",
@@ -88184,7 +88224,7 @@
 "pos": "WR",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "kayshon boutte": {
 "name": "Kayshon Boutte",
@@ -88314,7 +88354,7 @@
 "pos": "RB",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "kendrick bourne": {
 "name": "Kendrick Bourne",
@@ -88609,7 +88649,7 @@
 "pos": "QB",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "kyle williams": {
 "name": "Kyle Williams",
@@ -88835,7 +88875,7 @@
 "rec_yd": 14.45
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "luther burden": {
 "name": "Luther Burden III",
@@ -88911,7 +88951,7 @@
 "pos": "RB",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "malik nabers": {
 "name": "Malik Nabers",
@@ -88981,7 +89021,7 @@
 "pos": "WR",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "marshall lang": {
 "name": "Marshall Lang",
@@ -89233,7 +89273,7 @@
 "pos": "TE",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "michael warren": {
 "name": "Michael Warren",
@@ -89334,7 +89374,7 @@
 "pos": "WR",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "myles montgomery": {
 "name": "Myles Montgomery",
@@ -89423,14 +89463,14 @@
 "rec_yd": 1.17
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "nick mullens": {
 "name": "Nick Mullens",
 "pos": "QB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "nick muse": {
 "name": "Nick Muse",
@@ -89752,7 +89792,7 @@
 "pos": "TE",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "puka nacua": {
 "name": "Puka Nacua",
@@ -89893,17 +89933,17 @@
 "name": "Rashid Shaheed",
 "pos": "WR",
 "stats": {
-"pts_ppr": 6.55,
+"pts_ppr": 6.54,
 "rec": 2.01,
 "rec_td": 0.13,
 "rec_tgt": 3.64,
-"rec_yd": 28.76,
+"rec_yd": 28.75,
 "rush_att": 0.75,
 "rush_td": 0.06,
 "rush_yd": 5.6
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "ray davis": {
 "name": "Ray Davis",
@@ -89969,7 +90009,7 @@
 "pos": "WR",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "rico dowdle": {
 "name": "Rico Dowdle",
@@ -90024,7 +90064,7 @@
 "pos": "RB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "robert burns": {
 "name": "Robert Burns",
@@ -90132,17 +90172,17 @@
 "name": "Ryan Flournoy",
 "pos": "WR",
 "stats": {
-"pts_ppr": 8.28,
+"pts_ppr": 8.27,
 "rec": 3.32,
 "rec_td": 0.21,
 "rec_tgt": 5.15,
-"rec_yd": 36.48,
+"rec_yd": 36.47,
 "rush_att": 0.05,
 "rush_td": 0.0,
 "rush_yd": 0.18
 },
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "ryan miller": {
 "name": "Ryan Miller",
@@ -90171,16 +90211,16 @@
 "name": "Sam Darnold",
 "pos": "QB",
 "stats": {
-"pass_att": 30.28,
+"pass_att": 30.27,
 "pass_td": 1.95,
-"pass_yd": 243.6,
+"pass_yd": 243.54,
 "pts_ppr": 19.03,
 "rush_att": 2.78,
 "rush_td": 0.15,
-"rush_yd": 17.13
+"rush_yd": 17.14
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "sam ehlinger": {
 "name": "Sam Ehlinger",
@@ -90201,7 +90241,7 @@
 "pos": "QB",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "sam laporta": {
 "name": "Sam LaPorta",
@@ -90413,7 +90453,7 @@
 "pos": "QB",
 "stats": {},
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "skyy moore": {
 "name": "Skyy Moore",
@@ -90880,7 +90920,7 @@
 "rush_yd": 0.35
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "travis etienne": {
 "name": "Travis Etienne Jr.",
@@ -91230,7 +91270,7 @@
 "pos": "RB",
 "stats": {},
 "team": "DAL",
-"ts": 1796629653
+"ts": 1796654365
 },
 "tyler higbee": {
 "name": "Tyler Higbee",
@@ -91334,7 +91374,7 @@
 "rush_yd": 10.86
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "vinny anthony": {
 "name": "Vinny Anthony II",
@@ -91536,10 +91576,10 @@
 "rec_yd": 13.86,
 "rush_att": 17.94,
 "rush_td": 0.5,
-"rush_yd": 93.68
+"rush_yd": 93.7
 },
 "team": "SEA",
-"ts": 1796629653
+"ts": 1796654365
 },
 "zach ertz": {
 "name": "Zach Ertz",
@@ -91845,17 +91885,17 @@
 "home": "SEA",
 "kickoff": 1796692500,
 "label": "DAL @ SEA",
-"ts": 1796629653,
+"ts": 1796654365,
 "venue": "Lumen Field",
 "wx": {
-"precip_pct": 26,
+"precip_pct": 22,
 "roof": "outdoors",
 "source": "NOAA",
-"summary": "Chance Light Rain",
+"summary": "Slight Chance Light Rain",
 "temp_f": 50,
 "venue": "Lumen Field",
 "wind_dir": "S",
-"wind_mph": 14.0
+"wind_mph": 13.0
 }
 }
 },
