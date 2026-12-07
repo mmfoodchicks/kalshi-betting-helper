@@ -167,6 +167,18 @@
   "source": "the owner's final export, sent 2026-12-02, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
   "starts": "2026-12-01T01:15:00.0000000Z"
  },
+ "198386148": {
+  "cash_line": 137.66,
+  "draft_group_id": 157298,
+  "entries": 117647,
+  "final": true,
+  "first": 213.29999,
+  "kind": "classic",
+  "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+  "sha256": "d4d2cd8ebccf768725c03e095736f10cfac09eb3d160d02b72ccc2a5ca465c1d",
+  "source": "the owner's final export, sent 2026-12-07, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-06T18:00:00.0000000Z"
+ },
  "198416490": {
   "cash_line": 74.6,
   "draft_group_id": 157403,

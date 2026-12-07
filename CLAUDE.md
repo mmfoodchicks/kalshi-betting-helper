@@ -1051,9 +1051,16 @@ data-only `sim-history` branch (which never deploys):
   `research/reports/cl_field2_validation.md`): the owner's five criteria fail for every field (as registered); F1c
   D2 pass (sum own^2 1.96 vs real 1.76) and D3 pass (top-40 MAE 5.72 vs F0 7.67) but D1 FAIL -- production's own
   field was only 1.09 points weaker than the public's that Sunday, so a 3-point gain could not happen (the
-  protocol counts it a fail). One contest is one contest: the verdict waits for 12-06. The same report scores
-  week 12's boards on the real points (hindsight, decides nothing): the Millionaire's money list cashed 35/40
-  (+98% paper), both showdown portfolios lost.
+  protocol counts it a fail). The same report scores week 12's boards on the real points (hindsight, decides
+  nothing): the Millionaire's money list cashed 35/40 (+98% paper), both showdown portfolios lost.
+  **Read 2 of 2 and the verdict** (2026-12-07, contest 198386148, the 12-06 Millionaire, a v2-engine board built
+  17:45 UTC; `validation_198386148.json`, report sections 3-5): every field fails the owner's five criteria again
+  (F1c 0 of the 20 builds), and F1c passes D2 (1.31 vs real 1.21) and D3 (4.74 vs F0 5.62) but fails D1 again (F0's
+  gap only 2.71). **Neither registered claim is met** -- "field calibrated" no, "ownership and strength improved" no
+  (D1 failed both Sundays, unpassable both times by the protocol's own note); F1c passed D2 and D3 on both, which is
+  not the registered claim. Nothing changes a board; `dfs_tourney.py`, `dk_standings.py`, `research/dk_mech.py` and
+  `research/dk_mix_classic.py` are no longer pinned for this protocol.
+  Hindsight: the 12-06 money list cashed 5/40 ($1,000 -> $220), the portfolio 6/20 ($500 -> $270).
 - **Postgame** (2026-12-02, `dk_postgame.py`, `static/dfspost.js`, guards `tests/guards_auto_postgame.py` PG1-PG9;
   the owner, 2026-11-30: "Yep please"). For every contest with a standings summary, once: the winner and cash line;
   the best lineup DraftKings allowed on the real points (showdown: an EXACT search -- captain 1.5x salary and
@@ -1063,7 +1070,7 @@ data-only `sim-history` branch (which never deploys):
   PAPER: our entries are not in the field; a tie is split only over the ranks the knots show at one exact score
   (DAL @ GB's portfolio held the lineup tied from 5th to past 200th: 5th place read $15,000, the split $517). The PC
   makes one after each intake (`tick`, the export read for its player table only, deep store `dk_postgame_<cid>`);
-  the 14 committed ones (`research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
+  the committed ones (16 by 2026-12-07; `research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
   on sim-history; three classics without an export at hand are scored off Sleeper and say so) win, as committed
   summaries do. `/api/dfs/fields?cid=` only loads it; the Real fields card folds it out, kickoff in Mountain time.
   Player names and counts only -- never a handle.
@@ -1084,7 +1091,7 @@ data-only `sim-history` branch (which never deploys):
     automatic board's best-lineup share, class caps, a defense salary ceiling) for the owner's builds only, the
     unrestricted result shown beside. No builder penalises unused salary, but the classic board's CANDIDATE draws
     inherit the field sampler's spend pull (`CL_SALARY_USED` 49,400) -- a kappa-0 candidate test needs dfs_tourney.py
-    (pinned until cl_field2's 12-06 read). An ADP identity bug sits in pinned nfl_dfs_sim.py (`adp.get(name.lower())`
+    (cl_field2's pin released with its 12-06 read, 2026-12-07). An ADP identity bug sits in pinned nfl_dfs_sim.py (`adp.get(name.lower())`
     vs `nfl_adp._norm`): the owner's call.
   - **The viewer's Players tab** (`nfl_viewer.py`, report section 11): every player's DraftKings mean / median /
     percentiles over all 5,000 games, the typical game labelled as NOT each player's median; the naming draw credits
@@ -1097,7 +1104,8 @@ data-only `sim-history` branch (which never deploys):
     - His DraftKings username is `pc_worker.OWNER_DK_USERNAME` (the owner, 2026-12-03: "Idc if git has my username
       my git username is mmfoodchicks"); vigil-pc.cfg's `dk_username` overrides it.
     - Verified record: 2 contests (Thanksgiving's Millionaire; KC @ LAR 2026-12-03, its board first pulled from the
-      server 34 minutes before lock). NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
+      server 34 minutes before lock); the 12-06 Millionaire's board was first pulled after lock, so it sits in the PC-clock
+      tier (12 contests). NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
       entries are not.
   - **NFL projection map** (`nfl_projection.py`, `static/nflproj.js`, `research/reports/nfl_projection_map.md`, guards
     `tests/guards_auto_nfl_projection.py`): every NFL payload (slate, combo, presets, week board, Pick 6, DFS sheet,

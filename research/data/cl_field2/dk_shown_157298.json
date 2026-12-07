@@ -1,0 +1,2318 @@
+{
+"49ers": {
+"fppg": 7.8,
+"oprk": 19
+},
+"A.J. Brown": {
+"fppg": 6.0,
+"oprk": 11
+},
+"AJ Dillon": {
+"fppg": 1.7,
+"oprk": 21
+},
+"AJ Henning": {
+"fppg": null,
+"oprk": 7
+},
+"Aaron Jones Sr.": {
+"fppg": 11.6,
+"oprk": 32
+},
+"Adam Prentice": {
+"fppg": 0.4,
+"oprk": 25
+},
+"Adam Trautman": {
+"fppg": 2.0,
+"oprk": 26
+},
+"Ahmani Marshall": {
+"fppg": null,
+"oprk": 7
+},
+"Alec Ingold": {
+"fppg": 1.3,
+"oprk": 3
+},
+"Alvin Kamara": {
+"fppg": 9.2,
+"oprk": 30
+},
+"Amar Johnson": {
+"fppg": 0.0,
+"oprk": 3
+},
+"Ameer Abdullah": {
+"fppg": 2.4,
+"oprk": 17
+},
+"Amon-Ra St. Brown": {
+"fppg": 20.1,
+"oprk": 28
+},
+"Andrei Iosivas": {
+"fppg": 4.9,
+"oprk": 9
+},
+"Andrew DePaola": {
+"fppg": 0.0,
+"oprk": 17
+},
+"Andy Dalton": {
+"fppg": 5.7,
+"oprk": 30
+},
+"Anthony Tyus III": {
+"fppg": 0.9,
+"oprk": 7
+},
+"Antonio Williams": {
+"fppg": 9.5,
+"oprk": 32
+},
+"Antwane Wells Jr.": {
+"fppg": 0.0,
+"oprk": 21
+},
+"Athan Kaliakmanis": {
+"fppg": 12.0,
+"oprk": 31
+},
+"Audric Estime": {
+"fppg": 8.1,
+"oprk": 30
+},
+"Austin Ekeler": {
+"fppg": 5.3,
+"oprk": 20
+},
+"Austin Hooper": {
+"fppg": 2.2,
+"oprk": 32
+},
+"Austin Trammell": {
+"fppg": 0.0,
+"oprk": 12
+},
+"Baker Mayfield": {
+"fppg": 13.0,
+"oprk": 13
+},
+"Bam Knight": {
+"fppg": 3.5,
+"oprk": 13
+},
+"Barion Brown": {
+"fppg": 1.4,
+"oprk": 20
+},
+"Bauer Sharp": {
+"fppg": 1.0,
+"oprk": 11
+},
+"Bears": {
+"fppg": 8.5,
+"oprk": 4
+},
+"Beaux Collins": {
+"fppg": 0.4,
+"oprk": 21
+},
+"Behren Morton": {
+"fppg": -0.3,
+"oprk": 9
+},
+"Ben Mann": {
+"fppg": 0.0,
+"oprk": 15
+},
+"Ben Sinnott": {
+"fppg": 1.7,
+"oprk": 12
+},
+"Ben Yurosek": {
+"fppg": 1.3,
+"oprk": 17
+},
+"Bengals": {
+"fppg": 6.8,
+"oprk": 26
+},
+"Bhayshul Tuten": {
+"fppg": 15.9,
+"oprk": 17
+},
+"Bijan Robinson": {
+"fppg": 20.9,
+"oprk": 16
+},
+"Bills": {
+"fppg": 6.8,
+"oprk": 23
+},
+"Blake Whiteheart": {
+"fppg": 1.2,
+"oprk": 18
+},
+"Bo Melton": {
+"fppg": 1.8,
+"oprk": 10
+},
+"Bo Nix": {
+"fppg": 14.0,
+"oprk": 11
+},
+"Brady Boyd": {
+"fppg": null,
+"oprk": 7
+},
+"Brady Cook": {
+"fppg": null,
+"oprk": 18
+},
+"Brandin Cooks": {
+"fppg": 3.4,
+"oprk": 15
+},
+"Brandon Aiyuk": {
+"fppg": 0.0,
+"oprk": 32
+},
+"Braxton Berrios": {
+"fppg": 0.0,
+"oprk": 25
+},
+"Brayden Willis": {
+"fppg": 0.0,
+"oprk": 14
+},
+"Brenden Bates": {
+"fppg": null,
+"oprk": 8
+},
+"Brenen Thompson": {
+"fppg": 1.2,
+"oprk": 14
+},
+"Brenton Strange": {
+"fppg": 8.7,
+"oprk": 8
+},
+"Brian Robinson Jr.": {
+"fppg": 8.9,
+"oprk": 16
+},
+"Brian Thomas Jr.": {
+"fppg": 4.2,
+"oprk": 12
+},
+"Britain Covey": {
+"fppg": 0.0,
+"oprk": 16
+},
+"Brittain Brown": {
+"fppg": null,
+"oprk": 1
+},
+"Brock Lampe": {
+"fppg": null,
+"oprk": 18
+},
+"Brock Purdy": {
+"fppg": 24.1,
+"oprk": 29
+},
+"Brock Wright": {
+"fppg": 1.6,
+"oprk": 22
+},
+"Broncos": {
+"fppg": 7.5,
+"oprk": 29
+},
+"Browns": {
+"fppg": 6.6,
+"oprk": 8
+},
+"Bryce Lance": {
+"fppg": 1.8,
+"oprk": 20
+},
+"Bryce Young": {
+"fppg": 19.0,
+"oprk": 1
+},
+"Brycen Tremayne": {
+"fppg": 1.9,
+"oprk": 6
+},
+"Bub Means": {
+"fppg": null,
+"oprk": 29
+},
+"Buccaneers": {
+"fppg": 8.4,
+"oprk": 32
+},
+"Bucky Irving": {
+"fppg": 20.2,
+"oprk": 26
+},
+"CJ Dippre": {
+"fppg": null,
+"oprk": 11
+},
+"CJ Donaldson": {
+"fppg": 1.9,
+"oprk": 30
+},
+"CJ Williams": {
+"fppg": 0.7,
+"oprk": 12
+},
+"Cade Otton": {
+"fppg": 5.6,
+"oprk": 11
+},
+"Caden Prieskorn": {
+"fppg": null,
+"oprk": 20
+},
+"Caleb Douglas": {
+"fppg": 10.5,
+"oprk": 7
+},
+"Caleb Lohner": {
+"fppg": null,
+"oprk": 26
+},
+"Caleb Williams": {
+"fppg": 20.7,
+"oprk": 10
+},
+"Calvin Austin III": {
+"fppg": null,
+"oprk": 25
+},
+"Calvin Ridley": {
+"fppg": 3.2,
+"oprk": 22
+},
+"Cam Grandy": {
+"fppg": 0.0,
+"oprk": 20
+},
+"Cam Miller": {
+"fppg": null,
+"oprk": 15
+},
+"Cam Skattebo": {
+"fppg": 11.6,
+"oprk": 4
+},
+"Cam Ward": {
+"fppg": 17.0,
+"oprk": 27
+},
+"Cameron Latu": {
+"fppg": 0.0,
+"oprk": 16
+},
+"Cardinals": {
+"fppg": 3.0,
+"oprk": 17
+},
+"Carlos Washington Jr.": {
+"fppg": 0.9,
+"oprk": 22
+},
+"Carnell Tate": {
+"fppg": 15.5,
+"oprk": 22
+},
+"Carsen Ryan": {
+"fppg": 0.0,
+"oprk": 18
+},
+"Carson Beck": {
+"fppg": 2.4,
+"oprk": 25
+},
+"Carson Wentz": {
+"fppg": 6.7,
+"oprk": 12
+},
+"Case Keenum": {
+"fppg": 9.1,
+"oprk": 10
+},
+"Casey Washington": {
+"fppg": null,
+"oprk": 6
+},
+"Cedric Tillman": {
+"fppg": 0.0,
+"oprk": 20
+},
+"Chandler Brayboy": {
+"fppg": null,
+"oprk": 11
+},
+"Chargers": {
+"fppg": 3.8,
+"oprk": 24
+},
+"Charlie Jones": {
+"fppg": 1.1,
+"oprk": 25
+},
+"Charlie Kolar": {
+"fppg": 3.2,
+"oprk": 24
+},
+"Charlie Woerner": {
+"fppg": 1.3,
+"oprk": 32
+},
+"Chase Brown": {
+"fppg": 12.9,
+"oprk": 9
+},
+"Chig Okonkwo": {
+"fppg": 7.3,
+"oprk": 12
+},
+"Chimere Dike": {
+"fppg": 4.9,
+"oprk": 22
+},
+"Chris Bell": {
+"fppg": 3.6,
+"oprk": 7
+},
+"Chris Blair": {
+"fppg": 0.9,
+"oprk": 21
+},
+"Chris Brazzell II": {
+"fppg": null,
+"oprk": 6
+},
+"Chris Brooks": {
+"fppg": 3.6,
+"oprk": 28
+},
+"Chris Godwin Jr.": {
+"fppg": 6.5,
+"oprk": 17
+},
+"Chris Manhertz": {
+"fppg": 0.2,
+"oprk": 15
+},
+"Chris Olave": {
+"fppg": 17.0,
+"oprk": 20
+},
+"Chris Rodriguez Jr.": {
+"fppg": 7.1,
+"oprk": 17
+},
+"Christian Kirk": {
+"fppg": 0.0,
+"oprk": 15
+},
+"Christian McCaffrey": {
+"fppg": 22.9,
+"oprk": 10
+},
+"Christian Watson": {
+"fppg": 19.7,
+"oprk": 10
+},
+"Chuba Hubbard": {
+"fppg": 23.9,
+"oprk": 7
+},
+"Clayton Tune": {
+"fppg": null,
+"oprk": 16
+},
+"Cody Schrader": {
+"fppg": 0.8,
+"oprk": 25
+},
+"Cody White": {
+"fppg": 3.9,
+"oprk": 19
+},
+"Colbie Young": {
+"fppg": 2.1,
+"oprk": 9
+},
+"Cole Kmet": {
+"fppg": 3.5,
+"oprk": 1
+},
+"Cole Payton": {
+"fppg": 0.0,
+"oprk": 28
+},
+"Cole Turner": {
+"fppg": null,
+"oprk": 30
+},
+"Coleman Owen": {
+"fppg": -0.3,
+"oprk": 10
+},
+"Colson Yankoff": {
+"fppg": 0.5,
+"oprk": 12
+},
+"Colston Loveland": {
+"fppg": 8.8,
+"oprk": 1
+},
+"Commanders": {
+"fppg": 6.3,
+"oprk": 12
+},
+"Corey Kiner": {
+"fppg": 3.5,
+"oprk": 19
+},
+"Courtland Sutton": {
+"fppg": 5.9,
+"oprk": 5
+},
+"Craig Reynolds": {
+"fppg": 0.4,
+"oprk": 26
+},
+"D'Andre Swift": {
+"fppg": 17.0,
+"oprk": 1
+},
+"D'Wayne Eskridge": {
+"fppg": null,
+"oprk": 19
+},
+"DJ Herman": {
+"fppg": 0.9,
+"oprk": 22
+},
+"DJ Moore": {
+"fppg": 12.2,
+"oprk": 30
+},
+"DJ Uiagalelei": {
+"fppg": 5.8,
+"oprk": 6
+},
+"Dalen Cambre": {
+"fppg": 0.0,
+"oprk": 25
+},
+"Dallas Goedert": {
+"fppg": 9.0,
+"oprk": 29
+},
+"Dallen Bentley": {
+"fppg": null,
+"oprk": 26
+},
+"Dalton Kincaid": {
+"fppg": 10.0,
+"oprk": 7
+},
+"Dameon Pierce": {
+"fppg": 10.0,
+"oprk": 1
+},
+"Damon Bankston": {
+"fppg": null,
+"oprk": 32
+},
+"Dane Key": {
+"fppg": null,
+"oprk": 5
+},
+"Daniel Bellinger": {
+"fppg": 2.7,
+"oprk": 31
+},
+"Daniel Jones": {
+"fppg": 9.7,
+"oprk": 30
+},
+"Darius Cooper": {
+"fppg": 6.3,
+"oprk": 16
+},
+"Darnell Mooney": {
+"fppg": 4.3,
+"oprk": 25
+},
+"Darren Waller": {
+"fppg": 8.3,
+"oprk": 2
+},
+"David Martin-Robinson": {
+"fppg": 0.0,
+"oprk": 31
+},
+"David Moore": {
+"fppg": 0.5,
+"oprk": 6
+},
+"David Njoku": {
+"fppg": 4.3,
+"oprk": 24
+},
+"David Sills V": {
+"fppg": 0.0,
+"oprk": 17
+},
+"Dawson Knox": {
+"fppg": 3.1,
+"oprk": 7
+},
+"Dayton Wade": {
+"fppg": null,
+"oprk": 19
+},
+"De'Von Achane": {
+"fppg": 8.2,
+"oprk": 22
+},
+"De'Zhaun Stribling": {
+"fppg": 0.0,
+"oprk": 15
+},
+"DeAndre Carter": {
+"fppg": 0.2,
+"oprk": 28
+},
+"DeMario Douglas": {
+"fppg": 9.6,
+"oprk": 11
+},
+"DeVonta Smith": {
+"fppg": 21.2,
+"oprk": 16
+},
+"Dean Patterson IV": {
+"fppg": null,
+"oprk": 17
+},
+"DeeJay Dallas": {
+"fppg": 1.1,
+"oprk": 32
+},
+"Deebo Samuel Sr.": {
+"fppg": 14.0,
+"oprk": 15
+},
+"Demarcus Robinson": {
+"fppg": 4.1,
+"oprk": 15
+},
+"Demond Claiborne": {
+"fppg": 1.0,
+"oprk": 32
+},
+"Denzel Boston": {
+"fppg": 9.8,
+"oprk": 13
+},
+"Derius Davis": {
+"fppg": 0.8,
+"oprk": 14
+},
+"Deshaun Watson": {
+"fppg": 17.3,
+"oprk": 21
+},
+"Devaughn Vele": {
+"fppg": 10.9,
+"oprk": 20
+},
+"Devin Culp": {
+"fppg": 0.0,
+"oprk": 17
+},
+"Devin Duvernay": {
+"fppg": 0.9,
+"oprk": 29
+},
+"Devin Neal": {
+"fppg": null,
+"oprk": 20
+},
+"Devin Singletary": {
+"fppg": 6.2,
+"oprk": 4
+},
+"Dillon Bell": {
+"fppg": 0.0,
+"oprk": 13
+},
+"Dillon Gabriel": {
+"fppg": null,
+"oprk": 21
+},
+"Dohnte Meyers": {
+"fppg": 4.9,
+"oprk": 9
+},
+"Dolphins": {
+"fppg": 4.2,
+"oprk": 11
+},
+"Dominic Lovett": {
+"fppg": null,
+"oprk": 28
+},
+"Dontae Fleming": {
+"fppg": null,
+"oprk": 25
+},
+"Dontayvion Wicks": {
+"fppg": 8.9,
+"oprk": 16
+},
+"Drake Dabney": {
+"fppg": 0.0,
+"oprk": 25
+},
+"Drake London": {
+"fppg": 15.8,
+"oprk": 21
+},
+"Drake Maye": {
+"fppg": 20.1,
+"oprk": 9
+},
+"Drew Sample": {
+"fppg": 3.0,
+"oprk": 20
+},
+"Dyami Brown": {
+"fppg": 2.7,
+"oprk": 32
+},
+"Dylan Drummond": {
+"fppg": null,
+"oprk": 21
+},
+"Dylan Sampson": {
+"fppg": 7.9,
+"oprk": 12
+},
+"E.J. Jenkins": {
+"fppg": 0.0,
+"oprk": 32
+},
+"Eagles": {
+"fppg": 3.8,
+"oprk": 27
+},
+"Easton Stick": {
+"fppg": null,
+"oprk": 13
+},
+"Efton Chism III": {
+"fppg": 5.2,
+"oprk": 11
+},
+"Eli Raridon": {
+"fppg": 6.2,
+"oprk": 16
+},
+"Eli Stowers": {
+"fppg": 1.7,
+"oprk": 29
+},
+"Elic Ayomanor": {
+"fppg": 6.7,
+"oprk": 22
+},
+"Elijah Higgins": {
+"fppg": 3.5,
+"oprk": 3
+},
+"Elijah Mitchell": {
+"fppg": 6.6,
+"oprk": 21
+},
+"Elijah Moore": {
+"fppg": 1.6,
+"oprk": 16
+},
+"Emeka Egbuka": {
+"fppg": 11.3,
+"oprk": 17
+},
+"Eric Rivers Jr.": {
+"fppg": null,
+"oprk": 17
+},
+"Erick All Jr.": {
+"fppg": 2.3,
+"oprk": 20
+},
+"Erik Ezukanma": {
+"fppg": null,
+"oprk": 16
+},
+"Evan Deckers": {
+"fppg": 0.0,
+"oprk": 11
+},
+"Evan Engram": {
+"fppg": 4.8,
+"oprk": 26
+},
+"Evan Hull": {
+"fppg": 0.0,
+"oprk": 13
+},
+"Falcons": {
+"fppg": 4.2,
+"oprk": 3
+},
+"Feleipe Franks": {
+"fppg": 0.0,
+"oprk": 2
+},
+"Frank Gore Jr.": {
+"fppg": 0.2,
+"oprk": 18
+},
+"Gardner Minshew II": {
+"fppg": 13.3,
+"oprk": 25
+},
+"Garrett Greene": {
+"fppg": null,
+"oprk": 17
+},
+"Gavin Bartholomew": {
+"fppg": 2.4,
+"oprk": 17
+},
+"George Kittle": {
+"fppg": 14.6,
+"oprk": 14
+},
+"Giants": {
+"fppg": 6.1,
+"oprk": 2
+},
+"Grant Calcaterra": {
+"fppg": 0.0,
+"oprk": 29
+},
+"Grant Finley": {
+"fppg": null,
+"oprk": 4
+},
+"Greg Dortch": {
+"fppg": 0.0,
+"oprk": 30
+},
+"Greg Dulcich": {
+"fppg": 6.7,
+"oprk": 30
+},
+"Gregory Desrosiers": {
+"fppg": 0.9,
+"oprk": 4
+},
+"Gunnar Helm": {
+"fppg": 4.4,
+"oprk": 31
+},
+"Gunner Olszewski": {
+"fppg": null,
+"oprk": 25
+},
+"Harold Fannin Jr.": {
+"fppg": 12.1,
+"oprk": 18
+},
+"Harrison Wallace III": {
+"fppg": 4.4,
+"oprk": 29
+},
+"Hassan Haskins": {
+"fppg": null,
+"oprk": 12
+},
+"Hayden Large": {
+"fppg": 0.0,
+"oprk": 1
+},
+"Hayden Rucci": {
+"fppg": 1.3,
+"oprk": 29
+},
+"Haynes King": {
+"fppg": null,
+"oprk": 1
+},
+"Hendon Hooker": {
+"fppg": null,
+"oprk": 27
+},
+"Hunter Henry": {
+"fppg": 8.5,
+"oprk": 16
+},
+"Hunter Long": {
+"fppg": 1.0,
+"oprk": 3
+},
+"Ian Wheeler": {
+"fppg": null,
+"oprk": 3
+},
+"Isaac Guerendo": {
+"fppg": null,
+"oprk": 10
+},
+"Isaac TeSlaa": {
+"fppg": 4.4,
+"oprk": 28
+},
+"Isaiah Bond": {
+"fppg": 1.1,
+"oprk": 13
+},
+"Isaiah Likely": {
+"fppg": 15.6,
+"oprk": 15
+},
+"Isaiah Neyor": {
+"fppg": null,
+"oprk": 10
+},
+"Isiah Pacheco": {
+"fppg": null,
+"oprk": 31
+},
+"J'Mari Taylor": {
+"fppg": null,
+"oprk": 17
+},
+"J. Michael Sturdivant": {
+"fppg": 1.7,
+"oprk": 10
+},
+"J.J. McCarthy": {
+"fppg": 12.1,
+"oprk": 14
+},
+"J.K. Dobbins": {
+"fppg": 6.3,
+"oprk": 25
+},
+"JP Richardson": {
+"fppg": null,
+"oprk": 27
+},
+"Ja'Marr Chase": {
+"fppg": 20.5,
+"oprk": 9
+},
+"Ja'Mori Maclin": {
+"fppg": null,
+"oprk": 30
+},
+"Ja'Tavion Sanders": {
+"fppg": 0.0,
+"oprk": 2
+},
+"Ja'seem Reed": {
+"fppg": 0.0,
+"oprk": 6
+},
+"Jabari Small": {
+"fppg": 0.0,
+"oprk": 31
+},
+"Jack Endries": {
+"fppg": 2.9,
+"oprk": 20
+},
+"Jack Strand": {
+"fppg": 2.0,
+"oprk": 30
+},
+"Jack Westover": {
+"fppg": null,
+"oprk": 12
+},
+"Jackson Hawes": {
+"fppg": 0.3,
+"oprk": 7
+},
+"Jackson Meeks": {
+"fppg": 0.5,
+"oprk": 22
+},
+"Jacob Cowing": {
+"fppg": 0.9,
+"oprk": 15
+},
+"Jacob Saylors": {
+"fppg": 0.1,
+"oprk": 31
+},
+"Jacory Croskey-Merritt": {
+"fppg": 11.0,
+"oprk": 20
+},
+"Jaden Bradley": {
+"fppg": 2.2,
+"oprk": 32
+},
+"Jaguars": {
+"fppg": 7.0,
+"oprk": 17
+},
+"Jahan Dotson": {
+"fppg": 7.3,
+"oprk": 21
+},
+"Jahdae Walker": {
+"fppg": 0.6,
+"oprk": 27
+},
+"Jahmyr Gibbs": {
+"fppg": 31.1,
+"oprk": 31
+},
+"Jake Browning": {
+"fppg": null,
+"oprk": 6
+},
+"Jake Haener": {
+"fppg": null,
+"oprk": 14
+},
+"Jake Tonges": {
+"fppg": 0.0,
+"oprk": 14
+},
+"Jakobi Meyers": {
+"fppg": 10.3,
+"oprk": 12
+},
+"Jaleel McLaughlin": {
+"fppg": 2.3,
+"oprk": 3
+},
+"Jalen Brooks": {
+"fppg": 1.9,
+"oprk": 29
+},
+"Jalen Coker": {
+"fppg": 13.0,
+"oprk": 6
+},
+"Jalen Cropper": {
+"fppg": 0.0,
+"oprk": 20
+},
+"Jalen Hurts": {
+"fppg": 16.6,
+"oprk": 28
+},
+"Jalen McMillan": {
+"fppg": 0.0,
+"oprk": 17
+},
+"Jalen Reagor": {
+"fppg": 0.0,
+"oprk": 7
+},
+"Jalen Tolbert": {
+"fppg": 2.9,
+"oprk": 7
+},
+"Jalin Hyatt": {
+"fppg": 0.2,
+"oprk": 25
+},
+"Jalon Daniels": {
+"fppg": 8.0,
+"oprk": 13
+},
+"Jam Miller": {
+"fppg": 1.8,
+"oprk": 16
+},
+"Jamari Thrash": {
+"fppg": null,
+"oprk": 22
+},
+"Jameis Winston": {
+"fppg": 9.2,
+"oprk": 14
+},
+"James Conner": {
+"fppg": null,
+"oprk": 13
+},
+"James Cook III": {
+"fppg": 20.6,
+"oprk": 18
+},
+"James Proche II": {
+"fppg": null,
+"oprk": 22
+},
+"Jameson Williams": {
+"fppg": 12.9,
+"oprk": 28
+},
+"Jared Goff": {
+"fppg": 20.0,
+"oprk": 23
+},
+"Jared Wayne": {
+"fppg": 1.5,
+"oprk": 7
+},
+"Jaren Kanak": {
+"fppg": null,
+"oprk": 31
+},
+"Jaret Patterson": {
+"fppg": null,
+"oprk": 25
+},
+"Jarrett Stidham": {
+"fppg": null,
+"oprk": 11
+},
+"Jauan Jennings": {
+"fppg": 2.3,
+"oprk": 19
+},
+"Jaxson Dart": {
+"fppg": 13.7,
+"oprk": 14
+},
+"Jayden Daniels": {
+"fppg": 17.1,
+"oprk": 31
+},
+"Jayden Reed": {
+"fppg": 3.2,
+"oprk": 10
+},
+"Jaydon Blue": {
+"fppg": 0.2,
+"oprk": 21
+},
+"Jaylen Waddle": {
+"fppg": 9.5,
+"oprk": 5
+},
+"Jaylen Wright": {
+"fppg": 1.1,
+"oprk": 22
+},
+"Jaylin Lane": {
+"fppg": 1.1,
+"oprk": 32
+},
+"Jeremiyah Love": {
+"fppg": 8.9,
+"oprk": 13
+},
+"Jeremy McNichols": {
+"fppg": 2.6,
+"oprk": 20
+},
+"Jermar Jefferson": {
+"fppg": null,
+"oprk": 13
+},
+"Jerome Ford": {
+"fppg": null,
+"oprk": 13
+},
+"Jerry Jeudy": {
+"fppg": 6.3,
+"oprk": 13
+},
+"Jeshaun Jones": {
+"fppg": 1.2,
+"oprk": 19
+},
+"Jimmy Horn Jr.": {
+"fppg": -1.0,
+"oprk": 13
+},
+"Joe Burrow": {
+"fppg": 25.4,
+"oprk": 7
+},
+"Joe Flacco": {
+"fppg": 0.2,
+"oprk": 7
+},
+"Joe Milton III": {
+"fppg": 18.4,
+"oprk": 28
+},
+"Joe Royer": {
+"fppg": null,
+"oprk": 18
+},
+"Joel Wilson": {
+"fppg": null,
+"oprk": 31
+},
+"Joey Aguilar": {
+"fppg": null,
+"oprk": 25
+},
+"John Bates": {
+"fppg": 0.6,
+"oprk": 12
+},
+"John Metchie III": {
+"fppg": 4.1,
+"oprk": 6
+},
+"Johnny Mundt": {
+"fppg": 0.5,
+"oprk": 29
+},
+"Johnny Wilson": {
+"fppg": null,
+"oprk": 16
+},
+"Jonah Coleman": {
+"fppg": 16.6,
+"oprk": 25
+},
+"Jonathon Brooks": {
+"fppg": 4.7,
+"oprk": 7
+},
+"Jonnu Smith": {
+"fppg": 1.4,
+"oprk": 25
+},
+"Jordan Addison": {
+"fppg": 7.7,
+"oprk": 19
+},
+"Jordan James": {
+"fppg": 0.6,
+"oprk": 10
+},
+"Jordan Love": {
+"fppg": 21.2,
+"oprk": 15
+},
+"Jordan Mason": {
+"fppg": 7.3,
+"oprk": 32
+},
+"Jordan Moore": {
+"fppg": null,
+"oprk": 9
+},
+"Jordan Watkins": {
+"fppg": 6.1,
+"oprk": 15
+},
+"Jordyn Tyson": {
+"fppg": 7.9,
+"oprk": 20
+},
+"Josh Allen": {
+"fppg": 23.6,
+"oprk": 16
+},
+"Josh Cameron": {
+"fppg": 5.9,
+"oprk": 12
+},
+"Josh Jacobs": {
+"fppg": 13.6,
+"oprk": 28
+},
+"Josh Johnson": {
+"fppg": 6.8,
+"oprk": 25
+},
+"Josh Oliver": {
+"fppg": 2.5,
+"oprk": 17
+},
+"Josh Whyle": {
+"fppg": 0.0,
+"oprk": 25
+},
+"Josh Williams": {
+"fppg": 0.0,
+"oprk": 26
+},
+"Joshua Dobbs": {
+"fppg": 0.0,
+"oprk": 23
+},
+"Joshua Palmer": {
+"fppg": 4.6,
+"oprk": 30
+},
+"Joshua Simon": {
+"fppg": null,
+"oprk": 2
+},
+"Josiah Deguara": {
+"fppg": 0.0,
+"oprk": 14
+},
+"Julian Hill": {
+"fppg": null,
+"oprk": 16
+},
+"Julius Chestnut": {
+"fppg": 0.0,
+"oprk": 8
+},
+"Justin Herbert": {
+"fppg": 12.7,
+"oprk": 6
+},
+"Justin Jefferson": {
+"fppg": 14.2,
+"oprk": 19
+},
+"Justin Joly": {
+"fppg": 0.0,
+"oprk": 30
+},
+"Justin Shorter": {
+"fppg": null,
+"oprk": 16
+},
+"Juwan Johnson": {
+"fppg": 7.8,
+"oprk": 4
+},
+"K.J. Osborn": {
+"fppg": 0.0,
+"oprk": 22
+},
+"KC Concepcion Jr.": {
+"fppg": 11.1,
+"oprk": 13
+},
+"Kaden Davis": {
+"fppg": 0.0,
+"oprk": 27
+},
+"Kaelon Black": {
+"fppg": 5.0,
+"oprk": 10
+},
+"Kaleb Johnson": {
+"fppg": 3.4,
+"oprk": 28
+},
+"Kalel Mullings": {
+"fppg": 0.2,
+"oprk": 8
+},
+"Kalif Raymond": {
+"fppg": 6.7,
+"oprk": 27
+},
+"Kameron Johnson": {
+"fppg": 0.1,
+"oprk": 17
+},
+"Kaytron Allen": {
+"fppg": 1.0,
+"oprk": 22
+},
+"Ke'Shawn Williams": {
+"fppg": -1.0,
+"oprk": 29
+},
+"KeAndre Lambert-Smith": {
+"fppg": 2.4,
+"oprk": 14
+},
+"Keaton Mitchell": {
+"fppg": 5.0,
+"oprk": 3
+},
+"Kedon Slovis": {
+"fppg": 7.8,
+"oprk": 25
+},
+"Keenan Allen": {
+"fppg": 10.4,
+"oprk": 15
+},
+"Keleki Latu": {
+"fppg": 1.2,
+"oprk": 7
+},
+"Kendall Milton": {
+"fppg": 0.0,
+"oprk": 9
+},
+"Kendrick Bourne": {
+"fppg": 6.5,
+"oprk": 29
+},
+"Kendrick Law": {
+"fppg": null,
+"oprk": 28
+},
+"Kenny Fletcher Jr.": {
+"fppg": null,
+"oprk": 25
+},
+"Kenny Gainwell": {
+"fppg": 7.5,
+"oprk": 26
+},
+"Kenny Pickett": {
+"fppg": 1.8,
+"oprk": 1
+},
+"Kentrel Bullock": {
+"fppg": null,
+"oprk": 9
+},
+"Keon Coleman": {
+"fppg": 7.3,
+"oprk": 30
+},
+"Kevin Austin Jr.": {
+"fppg": 0.4,
+"oprk": 20
+},
+"Kevin Coleman Jr.": {
+"fppg": 3.0,
+"oprk": 7
+},
+"KhaDarel Hodge": {
+"fppg": 1.4,
+"oprk": 15
+},
+"Khalil Dinkins": {
+"fppg": null,
+"oprk": 14
+},
+"Khalil Herbert": {
+"fppg": 2.0,
+"oprk": 16
+},
+"Khalil Shakir": {
+"fppg": 9.9,
+"oprk": 30
+},
+"Kimani Vidal": {
+"fppg": 5.6,
+"oprk": 3
+},
+"Kirk Cousins": {
+"fppg": 18.4,
+"oprk": 12
+},
+"Ko Kieft": {
+"fppg": 0.0,
+"oprk": 11
+},
+"Kolbe Katsis": {
+"fppg": 0.0,
+"oprk": 5
+},
+"Kurtis Rourke": {
+"fppg": null,
+"oprk": 29
+},
+"Kyle Allen": {
+"fppg": -0.2,
+"oprk": 16
+},
+"Kyle Dixon": {
+"fppg": null,
+"oprk": 11
+},
+"Kyle Juszczyk": {
+"fppg": 2.8,
+"oprk": 10
+},
+"Kyle McCord": {
+"fppg": 9.9,
+"oprk": 18
+},
+"Kyle Monangai": {
+"fppg": 13.0,
+"oprk": 1
+},
+"Kyle Pitts Sr.": {
+"fppg": 7.6,
+"oprk": 32
+},
+"Kyle Williams": {
+"fppg": 3.5,
+"oprk": 11
+},
+"Kylen Granson": {
+"fppg": 0.0,
+"oprk": 31
+},
+"Kyler Murray": {
+"fppg": 12.8,
+"oprk": 12
+},
+"LaJohntay Wester": {
+"fppg": 0.8,
+"oprk": 25
+},
+"Ladd McConkey": {
+"fppg": 10.9,
+"oprk": 14
+},
+"Lan Larison": {
+"fppg": 2.8,
+"oprk": 19
+},
+"LeQuint Allen Jr.": {
+"fppg": 0.6,
+"oprk": 17
+},
+"Lil'Jordan Humphrey": {
+"fppg": 1.1,
+"oprk": 5
+},
+"Lions": {
+"fppg": 6.1,
+"oprk": 30
+},
+"Lucas Krull": {
+"fppg": null,
+"oprk": 26
+},
+"Lucky Jackson": {
+"fppg": null,
+"oprk": 28
+},
+"Luke Altmyer": {
+"fppg": null,
+"oprk": 23
+},
+"Luke Farrell": {
+"fppg": 1.6,
+"oprk": 14
+},
+"Luke Grimm": {
+"fppg": null,
+"oprk": 14
+},
+"Luke McCaffrey": {
+"fppg": 0.2,
+"oprk": 32
+},
+"Luke Musgrave": {
+"fppg": null,
+"oprk": 25
+},
+"Luther Burden III": {
+"fppg": 13.4,
+"oprk": 27
+},
+"Mac Jones": {
+"fppg": 4.4,
+"oprk": 29
+},
+"Mack Hollins": {
+"fppg": 10.1,
+"oprk": 11
+},
+"Makai Lemon": {
+"fppg": 8.3,
+"oprk": 16
+},
+"Malachi Corley": {
+"fppg": 0.4,
+"oprk": 13
+},
+"Malachi Fields": {
+"fppg": 8.2,
+"oprk": 25
+},
+"Malik Nabers": {
+"fppg": 15.4,
+"oprk": 25
+},
+"Malik Washington": {
+"fppg": 9.1,
+"oprk": 7
+},
+"Malik Willis": {
+"fppg": 14.3,
+"oprk": 18
+},
+"MarShawn Lloyd": {
+"fppg": 6.2,
+"oprk": 28
+},
+"Marcus Mariota": {
+"fppg": 10.9,
+"oprk": 31
+},
+"Mark Redman": {
+"fppg": 0.5,
+"oprk": 25
+},
+"Marvin Mims Jr.": {
+"fppg": 3.0,
+"oprk": 5
+},
+"Mason Tipton": {
+"fppg": null,
+"oprk": 20
+},
+"Matt Lauter": {
+"fppg": null,
+"oprk": 4
+},
+"Matthew Golden": {
+"fppg": 18.5,
+"oprk": 10
+},
+"Max Bredeson": {
+"fppg": 0.0,
+"oprk": 32
+},
+"Max Brosmer": {
+"fppg": 2.3,
+"oprk": 12
+},
+"Michael Bandy": {
+"fppg": null,
+"oprk": 5
+},
+"Michael Burton": {
+"fppg": 0.0,
+"oprk": 12
+},
+"Michael Carter": {
+"fppg": 1.1,
+"oprk": 8
+},
+"Michael Penix Jr.": {
+"fppg": 12.7,
+"oprk": 30
+},
+"Michael Wilson": {
+"fppg": 13.7,
+"oprk": 29
+},
+"Michael Wortham": {
+"fppg": null,
+"oprk": 12
+},
+"Mike Evans": {
+"fppg": 14.8,
+"oprk": 15
+},
+"Mike Gesicki": {
+"fppg": 8.3,
+"oprk": 20
+},
+"Miles Kitselman": {
+"fppg": null,
+"oprk": 22
+},
+"Mitch Tinsley": {
+"fppg": 1.4,
+"oprk": 9
+},
+"Mitchell Evans": {
+"fppg": 4.8,
+"oprk": 2
+},
+"Mitchell Fraboni": {
+"fppg": 0.0,
+"oprk": 26
+},
+"Mitchell Trubisky": {
+"fppg": null,
+"oprk": 27
+},
+"Moliki Matavao": {
+"fppg": null,
+"oprk": 4
+},
+"Myles Montgomery": {
+"fppg": null,
+"oprk": 19
+},
+"Myles Price": {
+"fppg": 3.7,
+"oprk": 19
+},
+"Nate Adkins": {
+"fppg": 2.9,
+"oprk": 26
+},
+"Nate Boerkircher": {
+"fppg": 3.5,
+"oprk": 8
+},
+"Nick DeGennaro": {
+"fppg": 0.0,
+"oprk": 32
+},
+"Nick Mullens": {
+"fppg": -0.3,
+"oprk": 22
+},
+"Nick Muse": {
+"fppg": 0.7,
+"oprk": 32
+},
+"Nick Singleton": {
+"fppg": 0.3,
+"oprk": 8
+},
+"Nikola Kalinic": {
+"fppg": 0.0,
+"oprk": 1
+},
+"Noah Fant": {
+"fppg": 5.1,
+"oprk": 4
+},
+"Noah Thomas": {
+"fppg": null,
+"oprk": 9
+},
+"Odell Beckham Jr.": {
+"fppg": 0.0,
+"oprk": 19
+},
+"Olamide Zaccheaus": {
+"fppg": 1.1,
+"oprk": 21
+},
+"Ollie Gordon II": {
+"fppg": 11.6,
+"oprk": 22
+},
+"Omarion Hampton": {
+"fppg": 10.7,
+"oprk": 3
+},
+"Oronde Gadsden II": {
+"fppg": 3.7,
+"oprk": 24
+},
+"Oscar Delp": {
+"fppg": 0.7,
+"oprk": 4
+},
+"Packers": {
+"fppg": 7.2,
+"oprk": 28
+},
+"Panthers": {
+"fppg": 6.0,
+"oprk": 20
+},
+"Parker Washington": {
+"fppg": 16.5,
+"oprk": 12
+},
+"Pat Bryant": {
+"fppg": 8.8,
+"oprk": 5
+},
+"Patrick Herbert": {
+"fppg": 0.0,
+"oprk": 24
+},
+"Patrick Murtagh": {
+"fppg": null,
+"oprk": 4
+},
+"Patrick Ricard": {
+"fppg": 0.3,
+"oprk": 4
+},
+"Patriots": {
+"fppg": 6.0,
+"oprk": 7
+},
+"Payne Durham": {
+"fppg": 0.1,
+"oprk": 11
+},
+"Phil Mafah": {
+"fppg": 0.7,
+"oprk": 4
+},
+"Phillip Dorsett II": {
+"fppg": null,
+"oprk": 29
+},
+"Pierre Strong Jr.": {
+"fppg": 4.4,
+"oprk": 28
+},
+"Qadir Ismail": {
+"fppg": 0.0,
+"oprk": 1
+},
+"Quentin Johnston": {
+"fppg": 5.1,
+"oprk": 14
+},
+"Quentin Moore": {
+"fppg": null,
+"oprk": 12
+},
+"Quentin Skinner": {
+"fppg": null,
+"oprk": 16
+},
+"Quincy Skinner Jr.": {
+"fppg": null,
+"oprk": 10
+},
+"Quinn Ewers": {
+"fppg": 0.2,
+"oprk": 22
+},
+"Quinshon Judkins": {
+"fppg": 11.6,
+"oprk": 12
+},
+"Quintin Morris": {
+"fppg": 0.1,
+"oprk": 8
+},
+"RJ Harvey": {
+"fppg": 11.2,
+"oprk": 25
+},
+"Rachaad White": {
+"fppg": 7.2,
+"oprk": 20
+},
+"Raheim Sanders": {
+"fppg": 3.4,
+"oprk": 12
+},
+"Ray Davis": {
+"fppg": 1.3,
+"oprk": 18
+},
+"Reggie Gilliam": {
+"fppg": 0.5,
+"oprk": 19
+},
+"Reggie Virgil": {
+"fppg": 1.1,
+"oprk": 29
+},
+"Rhamondre Stevenson": {
+"fppg": 14.7,
+"oprk": 19
+},
+"Ricky Pearsall": {
+"fppg": null,
+"oprk": 15
+},
+"Robert Henry Jr.": {
+"fppg": 0.4,
+"oprk": 20
+},
+"Rocco Underwood": {
+"fppg": 0.0,
+"oprk": 29
+},
+"Rome Odunze": {
+"fppg": 13.2,
+"oprk": 27
+},
+"Romeo Doubs": {
+"fppg": 9.7,
+"oprk": 11
+},
+"Ronnie Bell": {
+"fppg": null,
+"oprk": 29
+},
+"Roschon Johnson": {
+"fppg": 3.0,
+"oprk": 1
+},
+"Ryan Miller": {
+"fppg": 3.0,
+"oprk": 11
+},
+"Saints": {
+"fppg": 4.9,
+"oprk": 16
+},
+"Salvon Ahmed": {
+"fppg": 3.6,
+"oprk": 1
+},
+"Sam Ehlinger": {
+"fppg": null,
+"oprk": 11
+},
+"Sam Hartman": {
+"fppg": null,
+"oprk": 31
+},
+"Sam LaPorta": {
+"fppg": 10.4,
+"oprk": 22
+},
+"Sam Roush": {
+"fppg": 1.8,
+"oprk": 1
+},
+"Samaje Perine": {
+"fppg": 7.1,
+"oprk": 9
+},
+"Saquon Barkley": {
+"fppg": 8.1,
+"oprk": 21
+},
+"Savion Williams": {
+"fppg": 6.2,
+"oprk": 10
+},
+"Scott Matlock": {
+"fppg": 0.0,
+"oprk": 3
+},
+"Scotty Miller": {
+"fppg": null,
+"oprk": 27
+},
+"Sean Clifford": {
+"fppg": null,
+"oprk": 7
+},
+"Sean Tucker": {
+"fppg": 2.2,
+"oprk": 26
+},
+"Seydou Traore": {
+"fppg": 0.0,
+"oprk": 30
+},
+"Shawn Bowman": {
+"fppg": 0.0,
+"oprk": 3
+},
+"Shedeur Sanders": {
+"fppg": 9.1,
+"oprk": 21
+},
+"Shedrick Jackson": {
+"fppg": null,
+"oprk": 29
+},
+"Simi Fehoko": {
+"fppg": 1.9,
+"oprk": 29
+},
+"Sincere McCormick": {
+"fppg": null,
+"oprk": 10
+},
+"Sione Vaki": {
+"fppg": 3.7,
+"oprk": 31
+},
+"Skyler Bell": {
+"fppg": 0.0,
+"oprk": 30
+},
+"Skyy Moore": {
+"fppg": 1.7,
+"oprk": 10
+},
+"Spencer Rattler": {
+"fppg": 4.7,
+"oprk": 5
+},
+"Stefon Diggs": {
+"fppg": 12.6,
+"oprk": 32
+},
+"Stephen Carlson": {
+"fppg": 1.6,
+"oprk": 1
+},
+"Stephen Gosnell": {
+"fppg": null,
+"oprk": 30
+},
+"T.J. Hockenson": {
+"fppg": 11.9,
+"oprk": 17
+},
+"Tahj Brooks": {
+"fppg": 0.3,
+"oprk": 9
+},
+"Tai Felton": {
+"fppg": 2.2,
+"oprk": 19
+},
+"Tank Bigsby": {
+"fppg": 4.5,
+"oprk": 21
+},
+"Tanner Arkin": {
+"fppg": 0.0,
+"oprk": 16
+},
+"Tanner Conner": {
+"fppg": null,
+"oprk": 16
+},
+"Tanner Hudson": {
+"fppg": 4.1,
+"oprk": 20
+},
+"Tanner Koziol": {
+"fppg": 1.1,
+"oprk": 8
+},
+"Tanner McKee": {
+"fppg": 11.0,
+"oprk": 28
+},
+"Tay Martin": {
+"fppg": 0.2,
+"oprk": 28
+},
+"Taylen Green": {
+"fppg": null,
+"oprk": 21
+},
+"Teagan Quitoriano": {
+"fppg": 2.2,
+"oprk": 3
+},
+"Ted Hurst III": {
+"fppg": 5.8,
+"oprk": 17
+},
+"Tee Higgins": {
+"fppg": 19.3,
+"oprk": 9
+},
+"Tejhaun Palmer": {
+"fppg": null,
+"oprk": 14
+},
+"Terrell Jennings": {
+"fppg": null,
+"oprk": 19
+},
+"Terry McLaurin": {
+"fppg": 9.2,
+"oprk": 32
+},
+"Tetairoa McMillan": {
+"fppg": 15.5,
+"oprk": 6
+},
+"Tez Johnson": {
+"fppg": 4.2,
+"oprk": 17
+},
+"Theo Johnson": {
+"fppg": 2.5,
+"oprk": 15
+},
+"Theo Wease Jr.": {
+"fppg": 1.3,
+"oprk": 14
+},
+"Thomas Fidone II": {
+"fppg": 1.1,
+"oprk": 15
+},
+"Thomas Gordon": {
+"fppg": null,
+"oprk": 22
+},
+"Thomas Yassmin": {
+"fppg": null,
+"oprk": 25
+},
+"Tim Jones": {
+"fppg": null,
+"oprk": 12
+},
+"Tip Reiman": {
+"fppg": null,
+"oprk": 3
+},
+"Titans": {
+"fppg": 4.1,
+"oprk": 9
+},
+"Tom Kennedy": {
+"fppg": 0.0,
+"oprk": 28
+},
+"Tommy DeVito": {
+"fppg": 6.5,
+"oprk": 9
+},
+"Tommy Tremble": {
+"fppg": 6.4,
+"oprk": 2
+},
+"Tony Pollard": {
+"fppg": 15.8,
+"oprk": 8
+},
+"Travis Etienne Jr.": {
+"fppg": 10.5,
+"oprk": 30
+},
+"Travis Hunter": {
+"fppg": 2.7,
+"oprk": 12
+},
+"Tre Watson": {
+"fppg": null,
+"oprk": 30
+},
+"Tre' Harris": {
+"fppg": 7.3,
+"oprk": 14
+},
+"TreVeyon Henderson": {
+"fppg": 5.8,
+"oprk": 19
+},
+"Trebor Pena": {
+"fppg": null,
+"oprk": 12
+},
+"Trent Sherfield Sr.": {
+"fppg": 0.0,
+"oprk": 30
+},
+"Trevor Etienne": {
+"fppg": 1.6,
+"oprk": 7
+},
+"Trevor Lawrence": {
+"fppg": 19.7,
+"oprk": 22
+},
+"Trey Benson": {
+"fppg": null,
+"oprk": 13
+},
+"Trey Lance": {
+"fppg": null,
+"oprk": 6
+},
+"Trey McBride": {
+"fppg": 17.3,
+"oprk": 3
+},
+"Trey Sermon": {
+"fppg": null,
+"oprk": 16
+},
+"Treylon Burks": {
+"fppg": 6.9,
+"oprk": 32
+},
+"Treyton Welch": {
+"fppg": 0.0,
+"oprk": 4
+},
+"Troy Franklin": {
+"fppg": 1.9,
+"oprk": 5
+},
+"Tucker Kraft": {
+"fppg": 8.5,
+"oprk": 25
+},
+"Ty Chandler": {
+"fppg": null,
+"oprk": 30
+},
+"Ty Johnson": {
+"fppg": 6.3,
+"oprk": 18
+},
+"Tyjae Spears": {
+"fppg": 4.6,
+"oprk": 8
+},
+"Tylan Wallace": {
+"fppg": 1.5,
+"oprk": 13
+},
+"Tyler Allgeier": {
+"fppg": 9.5,
+"oprk": 13
+},
+"Tyler Badie": {
+"fppg": 3.0,
+"oprk": 25
+},
+"Tyler Conklin": {
+"fppg": 1.0,
+"oprk": 22
+},
+"Tyler Ott": {
+"fppg": 0.0,
+"oprk": 12
+},
+"Tyler Shough": {
+"fppg": 18.1,
+"oprk": 5
+},
+"Tyrell Shavers": {
+"fppg": 0.0,
+"oprk": 30
+},
+"Tyren Montgomery": {
+"fppg": null,
+"oprk": 22
+},
+"Tyrod Taylor": {
+"fppg": -0.0,
+"oprk": 15
+},
+"Tyrone Tracy Jr.": {
+"fppg": 4.7,
+"oprk": 4
+},
+"Tyson Bagent": {
+"fppg": 5.1,
+"oprk": 10
+},
+"Van Jefferson": {
+"fppg": 2.9,
+"oprk": 32
+},
+"Vikings": {
+"fppg": 11.1,
+"oprk": 22
+},
+"Vinny Anthony II": {
+"fppg": null,
+"oprk": 21
+},
+"Wan'Dale Robinson": {
+"fppg": 9.1,
+"oprk": 22
+},
+"Wesley Grimes": {
+"fppg": null,
+"oprk": 15
+},
+"Will Kacmarek": {
+"fppg": 1.0,
+"oprk": 30
+},
+"Will Pauling": {
+"fppg": null,
+"oprk": 15
+},
+"Will Sheppard": {
+"fppg": null,
+"oprk": 7
+},
+"Will Shipley": {
+"fppg": 3.6,
+"oprk": 21
+},
+"William Wagner": {
+"fppg": 0.0,
+"oprk": 20
+},
+"Xavier Gipson": {
+"fppg": 6.9,
+"oprk": 25
+},
+"Xavier Guillory": {
+"fppg": null,
+"oprk": 13
+},
+"Xavier Legette": {
+"fppg": 1.7,
+"oprk": 6
+},
+"Xavier Restrepo": {
+"fppg": 4.2,
+"oprk": 22
+},
+"Zach Ertz": {
+"fppg": 1.0,
+"oprk": 29
+},
+"Zach Wilson": {
+"fppg": null,
+"oprk": 5
+},
+"Zach Wood": {
+"fppg": 0.0,
+"oprk": 4
+},
+"Zachariah Branch": {
+"fppg": 2.4,
+"oprk": 21
+},
+"Zaire Mitchell-Paden": {
+"fppg": 0.0,
+"oprk": 18
+},
+"Zamir White": {
+"fppg": 0.5,
+"oprk": 30
+},
+"Zavier Scott": {
+"fppg": 0.0,
+"oprk": 1
+},
+"Zavion Thomas": {
+"fppg": 3.0,
+"oprk": 27
+},
+"Zay Jones": {
+"fppg": 1.5,
+"oprk": 29
+}
+}

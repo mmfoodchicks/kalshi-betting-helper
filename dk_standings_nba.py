@@ -1,9 +1,9 @@
 """DraftKings NBA contest standings: the field that actually entered an NBA contest, summarized -- never kept.
 
 The owner (sections 1 and 13): "allow historical DraftKings NBA standings CSV imports to improve future
-estimates", and measure NBA ownership and duplication. dk_standings does this for football and is PINNED (the
-classic field's second registered read, cl_field2), so it is not edited; this module is its NBA twin and imports
-everything of it that is sport-agnostic:
+estimates", and measure NBA ownership and duplication. dk_standings does this for football and was PINNED (until
+the classic field's second registered read, cl_field2, 2026-12-07), so it was not edited; this module is its NBA
+twin and imports everything of it that is sport-agnostic:
 
   dk_standings.read_text   the export's CSV text from DraftKings' .zip or the .csv inside, and its sha256.
   dk_standings.parse       BOTH halves of the export: every entry's rank, points and entry count (the
