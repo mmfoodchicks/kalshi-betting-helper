@@ -50,10 +50,10 @@
   ],
   "nfl": [
    0.0,
-   292
+   316
   ]
  },
- "commit": "93968b9b338e",
+ "commit": "6cb7f347a773",
  "models": {
   "cfb": [
    0.85,
@@ -131,13 +131,13 @@
    1.0,
    0.5,
    0.0,
-   580
+   584
   ],
   "nfl": [
    1.0,
    0.5,
    0.0,
-   292
+   316
   ],
   "nfl_pre": [
    1.0,
@@ -146,10 +146,10 @@
    62
   ],
   "nhl": [
-   1.85,
+   1.8,
    0.5,
    0.0,
-   700
+   708
   ],
   "prop": [
    1.0,
@@ -161,7 +161,7 @@
    0.68,
    0.5,
    0.0,
-   50950
+   51056
   ],
   "ufc": [
    1.0,
@@ -177,24 +177,24 @@
   ]
  },
  "mx": {
-  "fitted_ts": 1796582862,
+  "fitted_ts": 1796628491,
   "nba": {
    "ast": {
     "a": 0.0,
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": 0.007076533424832113,
-     "n_eff": 2032.3,
-     "se": 0.002014232514125965
+     "gain_over_platt": 0.007049515993013117,
+     "n_eff": 2095.3,
+     "se": 0.001975648580537338
     },
-    "days": 34,
+    "days": 35,
     "family": "identity",
-    "fitted_ts": 1796582863,
-    "gain": 0.00018282706083902126,
-    "n": 9447,
-    "n_eff": 2726.0,
-    "se": 0.0003480370181971546,
+    "fitted_ts": 1796628493,
+    "gain": 0.00027729351801839886,
+    "n": 9717,
+    "n_eff": 2803.0,
+    "se": 0.0003406844834649422,
     "why": "did not beat the identity out of sample"
    },
    "fg3m": {
@@ -202,17 +202,17 @@
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": 0.008657350861324884,
-     "n_eff": 1968.0,
-     "se": 0.0018729182724226212
+     "gain_over_platt": 0.008385194585747715,
+     "n_eff": 2028.8,
+     "se": 0.0018340681098561967
     },
-    "days": 34,
+    "days": 35,
     "family": "identity",
-    "fitted_ts": 1796582865,
-    "gain": -0.0006046356320815357,
-    "n": 12857,
-    "n_eff": 2736.0,
-    "se": 0.00033446846387666775,
+    "fitted_ts": 1796628494,
+    "gain": -0.0006280870910370777,
+    "n": 13223,
+    "n_eff": 2813.0,
+    "se": 0.00032227213857717444,
     "why": "did not beat the identity out of sample"
    },
    "pra": {
@@ -220,17 +220,17 @@
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": 0.01630535279402981,
-     "n_eff": 1954.8,
-     "se": 0.0036140614983095304
+     "gain_over_platt": 0.016939404860414644,
+     "n_eff": 2016.2,
+     "se": 0.0035726224658377734
     },
-    "days": 34,
+    "days": 35,
     "family": "identity",
-    "fitted_ts": 1796582866,
-    "gain": -0.0002708697663740155,
-    "n": 7782,
-    "n_eff": 2628.0,
-    "se": 0.0008400642553196159,
+    "fitted_ts": 1796628495,
+    "gain": -0.00036879453619689107,
+    "n": 8015,
+    "n_eff": 2705.0,
+    "se": 0.0008148370152137263,
     "why": "did not beat the identity out of sample"
    },
    "pts": {
@@ -238,17 +238,17 @@
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": 0.01587679526085121,
-     "n_eff": 2776.9,
-     "se": 0.00313605007869934
+     "gain_over_platt": 0.016707354609974915,
+     "n_eff": 2861.4,
+     "se": 0.0030860406480380095
     },
-    "days": 34,
+    "days": 35,
     "family": "identity",
-    "fitted_ts": 1796582867,
-    "gain": -0.001115020480902532,
-    "n": 10635,
-    "n_eff": 3184.0,
-    "se": 0.00048245799232951884,
+    "fitted_ts": 1796628496,
+    "gain": -0.0010678590106599376,
+    "n": 10934,
+    "n_eff": 3278.0,
+    "se": 0.00046341977500329317,
     "why": "did not beat the identity out of sample"
    },
    "reb": {
@@ -256,17 +256,17 @@
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": 0.004367967318169507,
-     "n_eff": 2267.7,
-     "se": 0.001836733544906079
+     "gain_over_platt": 0.004455599481837477,
+     "n_eff": 2334.6,
+     "se": 0.0017806292700530766
     },
-    "days": 34,
+    "days": 35,
     "family": "identity",
-    "fitted_ts": 1796582869,
-    "gain": -0.0002608070981153117,
-    "n": 12612,
-    "n_eff": 3089.0,
-    "se": 0.0003115522676388388,
+    "fitted_ts": 1796628498,
+    "gain": -0.00022145786322149932,
+    "n": 12970,
+    "n_eff": 3176.0,
+    "se": 0.0002999012360085488,
     "why": "did not beat the identity out of sample"
    }
   },
@@ -274,12 +274,12 @@
    "pass_yd": {
     "a": 0.0,
     "b": 1.0,
-    "days": 18,
+    "days": 19,
     "family": "identity",
-    "fitted_ts": 1796582870,
+    "fitted_ts": 1796628499,
     "gain": null,
-    "n": 1283,
-    "n_eff": 146.0,
+    "n": 1493,
+    "n_eff": 170.0,
     "se": null,
     "why": "below the floors"
    },
@@ -288,210 +288,212 @@
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": null,
-     "n_eff": 706.6,
-     "se": null
+     "gain_over_platt": 0.021021839270503273,
+     "n_eff": 807.7,
+     "se": 0.006319229296806881
     },
-    "days": 18,
+    "days": 19,
     "family": "identity",
-    "fitted_ts": 1796582871,
-    "gain": null,
-    "n": 5877,
-    "n_eff": 939.0,
-    "se": null,
-    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
+    "fitted_ts": 1796628499,
+    "gain": 0.0009230997087553795,
+    "n": 6740,
+    "n_eff": 1083.0,
+    "se": 0.0010244208234878335,
+    "why": "did not beat the identity out of sample"
    },
    "rec_yd": {
     "a": 0.0,
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": null,
-     "n_eff": 799.7,
-     "se": null
+     "gain_over_platt": 0.011213308462321638,
+     "n_eff": 917.0,
+     "se": 0.0042862972350696665
     },
-    "days": 18,
+    "days": 19,
     "family": "identity",
-    "fitted_ts": 1796582871,
-    "gain": null,
-    "n": 9096,
-    "n_eff": 946.0,
-    "se": null,
-    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
+    "fitted_ts": 1796628500,
+    "gain": 0.0021703589646198834,
+    "n": 10513,
+    "n_eff": 1094.0,
+    "se": 0.0018805472362047207,
+    "why": "did not beat the identity out of sample"
    },
    "rush_yd": {
     "a": 0.0,
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": null,
-     "n_eff": 397.4,
-     "se": null
+     "gain_over_platt": 0.01742414351042226,
+     "n_eff": 459.8,
+     "se": 0.012454757718584382
     },
-    "days": 18,
+    "days": 19,
     "family": "identity",
-    "fitted_ts": 1796582873,
-    "gain": null,
-    "n": 3851,
-    "n_eff": 447.0,
-    "se": null,
-    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
+    "fitted_ts": 1796628502,
+    "gain": 0.010567385283438356,
+    "n": 4448,
+    "n_eff": 516.0,
+    "se": 0.005598074288281546,
+    "why": "did not beat the identity out of sample"
    },
    "td": {
     "a": 0.0,
     "b": 1.0,
     "blend_report": {
      "applied": false,
-     "gain_over_platt": null,
-     "n_eff": 1345.5,
-     "se": null
+     "gain_over_platt": 0.006779587775036357,
+     "n_eff": 1569.2,
+     "se": 0.0037251591769973252
     },
-    "days": 18,
+    "days": 19,
     "family": "identity",
-    "fitted_ts": 1796582874,
-    "gain": null,
-    "n": 2492,
-    "n_eff": 1389.0,
-    "se": null,
-    "why": "nothing scored out of sample yet (it needs 30 games past the first 10 dates)"
+    "fitted_ts": 1796628503,
+    "gain": -0.0008436384723055558,
+    "n": 2870,
+    "n_eff": 1616.0,
+    "se": 0.0014767880658746763,
+    "why": "did not beat the identity out of sample"
    }
   },
   "verdict": {
    "nba": {
     "ast": {
-     "days": 34,
+     "days": 35,
      "decided": "market_better",
-     "diff": 0.00935340452892248,
-     "games": 246,
-     "market_ll": 0.4970426981870074,
-     "model_ll": 0.5063961027159298,
-     "n": 7217,
-     "se": 0.0025801245347806404
+     "diff": 0.009293877553564584,
+     "games": 253,
+     "market_ll": 0.4963722096652784,
+     "model_ll": 0.5056660872188431,
+     "n": 7436,
+     "se": 0.0025251068654436304
     },
     "fg3m": {
-     "days": 34,
+     "days": 35,
      "decided": "market_better",
-     "diff": 0.007884747426442436,
-     "games": 246,
-     "market_ll": 0.5236893164580992,
-     "model_ll": 0.531574063884541,
-     "n": 9339,
-     "se": 0.0019095260931336522
+     "diff": 0.007729086262469491,
+     "games": 253,
+     "market_ll": 0.5217815918064885,
+     "model_ll": 0.5295106780689575,
+     "n": 9627,
+     "se": 0.0018742994780128629
     },
     "pra": {
-     "days": 34,
+     "days": 35,
      "decided": "market_better",
-     "diff": 0.018131301424979106,
-     "games": 246,
-     "market_ll": 0.6156719185664484,
-     "model_ll": 0.6338032199914275,
-     "n": 5937,
-     "se": 0.0036071210003186787
+     "diff": 0.018636602228389088,
+     "games": 253,
+     "market_ll": 0.6143603318784322,
+     "model_ll": 0.6329969341068213,
+     "n": 6126,
+     "se": 0.003553816622126845
     },
     "pts": {
-     "days": 34,
+     "days": 35,
      "decided": "market_better",
-     "diff": 0.016293461694821185,
-     "games": 246,
-     "market_ll": 0.5153779932954149,
-     "model_ll": 0.5316714549902357,
-     "n": 9486,
-     "se": 0.002419036619183701
+     "diff": 0.01670505845812332,
+     "games": 253,
+     "market_ll": 0.5155632130503391,
+     "model_ll": 0.5322682715084623,
+     "n": 9760,
+     "se": 0.002390596609204084
     },
     "reb": {
-     "days": 34,
+     "days": 35,
      "decided": "market_better",
-     "diff": 0.005734652256452022,
-     "games": 246,
-     "market_ll": 0.504731644160208,
-     "model_ll": 0.5104662964166595,
-     "n": 9401,
-     "se": 0.0018564191784031553
+     "diff": 0.005691668841546884,
+     "games": 253,
+     "market_ll": 0.5043949456120241,
+     "model_ll": 0.5100866144535705,
+     "n": 9678,
+     "se": 0.0018170488257779553
     }
    },
    "nfl": {
     "pass_yd": {
-     "days": 18,
+     "days": 19,
      "decided": null,
-     "diff": 0.0020205018898846847,
-     "games": 73,
-     "n": 1251,
-     "se": 0.011075742126314037
+     "diff": -0.0014314760752116755,
+     "games": 85,
+     "n": 1456,
+     "se": 0.01071291911109714
     },
     "rec": {
-     "days": 18,
+     "days": 19,
      "decided": "market_better",
-     "diff": 0.012535555744400826,
-     "games": 73,
-     "market_ll": 0.4898528275777119,
-     "model_ll": 0.5023883833221126,
-     "n": 4416,
-     "se": 0.005620276588242418
+     "diff": 0.015170737772456278,
+     "games": 85,
+     "market_ll": 0.4892726430462377,
+     "model_ll": 0.5044433808186938,
+     "n": 5025,
+     "se": 0.005153646709214996
     },
     "rec_yd": {
-     "days": 18,
-     "decided": null,
-     "diff": 0.009819716646926598,
-     "games": 73,
-     "n": 7765,
-     "se": 0.0051535163298496054
+     "days": 19,
+     "decided": "market_better",
+     "diff": 0.01099708357611121,
+     "games": 85,
+     "market_ll": 0.5238293593453186,
+     "model_ll": 0.5348264429214294,
+     "n": 8900,
+     "se": 0.004884431533151985
     },
     "rush_yd": {
-     "days": 18,
+     "days": 19,
      "decided": "market_better",
-     "diff": 0.03361737676949795,
-     "games": 73,
-     "market_ll": 0.5136990665637192,
-     "model_ll": 0.5473164433332173,
-     "n": 3436,
-     "se": 0.010661873328555853
+     "diff": 0.03897849048309172,
+     "games": 85,
+     "market_ll": 0.5158357805492632,
+     "model_ll": 0.554814271032355,
+     "n": 3977,
+     "se": 0.01070450911829575
     },
     "td": {
-     "days": 18,
+     "days": 19,
      "decided": "market_better",
-     "diff": 0.011439498138748477,
-     "games": 73,
-     "market_ll": 0.3226706048839548,
-     "model_ll": 0.3341101030227032,
-     "n": 2401,
-     "se": 0.002844841930777688
+     "diff": 0.009660137589441377,
+     "games": 85,
+     "market_ll": 0.32375121571508875,
+     "model_ll": 0.3334113533045301,
+     "n": 2772,
+     "se": 0.002699238530494632
     }
    }
   }
  },
  "schema": 1,
  "took_s": {
-  "blend": 2.01,
-  "models": 912.25,
-  "mx": 12.15,
+  "blend": 1.93,
+  "models": 907.36,
+  "mx": 11.64,
   "trust": 0.0
  },
  "trust": {
   "mlb": {
-   "at": 1796535360.4422245,
+   "at": 1796605592.4992757,
    "n": 291,
    "weight": 0.05
   },
   "nba": {
-   "at": 1796535280.139291,
+   "at": 1796605529.8671048,
    "n": 305,
    "weight": 0.0
   },
   "nfl": {
-   "at": 1796535390.6824024,
+   "at": 1796605621.7566488,
    "n": 152,
    "weight": 0.0
   },
   "nhl": {
-   "at": 1796535218.1174212,
+   "at": 1796605469.7903428,
    "n": 311,
    "weight": 0.0
   },
   "ufc": {
-   "at": 1796535159.775186,
+   "at": 1796605413.6831572,
    "n": 299,
    "weight": 0.05
   }
  },
- "ts": 1796582862.7405903
+ "ts": 1796628491.918464
 }

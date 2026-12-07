@@ -1,0 +1,1123 @@
+{
+ "contest": {
+  "draft_group_id": 157298,
+  "entry_fee": 25.0,
+  "first_prize": 1000000.0,
+  "max_entries": 117647,
+  "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+  "places_paid": 24400,
+  "prize_pool": 2500000.0,
+  "starts": "2026-12-06T18:00:00.0000000Z"
+ },
+ "contest_id": 198386148,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 111300,
+   "10": 8,
+   "11": 1,
+   "12": 3,
+   "13": 1,
+   "15": 1,
+   "150": 1,
+   "16": 1,
+   "17": 3,
+   "2": 1878,
+   "27": 1,
+   "3": 301,
+   "32": 1,
+   "35": 1,
+   "38": 1,
+   "4": 95,
+   "5": 43,
+   "51": 1,
+   "6": 31,
+   "60": 1,
+   "7": 13,
+   "8": 10,
+   "9": 9
+  },
+  "distinct_lineups": 113705,
+  "distinct_pair_collision": 3.298607998226345e-06,
+  "entries_in_duplicated_lineups_pct": 5.36,
+  "max_copies": 150,
+  "most_copied": [
+   {
+    "copies": 150,
+    "lineup": [
+     "Andy Dalton",
+     "Bengals",
+     "Bucky Irving",
+     "Drake London",
+     "Jahmyr Gibbs",
+     "Josh Cameron",
+     "Kyle Pitts Sr.",
+     "Ted Hurst III",
+     "Tony Pollard"
+    ]
+   },
+   {
+    "copies": 60,
+    "lineup": [
+     "Amon-Ra St. Brown",
+     "Emeka Egbuka",
+     "James Cook III",
+     "Jameson Williams",
+     "Jared Goff",
+     "Kyle Pitts Sr.",
+     "Ladd McConkey",
+     "Packers",
+     "Tyler Allgeier"
+    ]
+   },
+   {
+    "copies": 51,
+    "lineup": [
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Cade Otton",
+     "Jordan Addison",
+     "Justin Jefferson",
+     "Kirk Cousins",
+     "Malachi Fields",
+     "Titans",
+     "Tony Pollard"
+    ]
+   },
+   {
+    "copies": 38,
+    "lineup": [
+     "Bengals",
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Cade Otton",
+     "Drake London",
+     "Jahmyr Gibbs",
+     "Malachi Fields",
+     "Simi Fehoko",
+     "Spencer Rattler"
+    ]
+   },
+   {
+    "copies": 35,
+    "lineup": [
+     "Bijan Robinson",
+     "Broncos",
+     "Drake London",
+     "Elijah Higgins",
+     "Jahmyr Gibbs",
+     "Michael Penix Jr.",
+     "Mike Evans",
+     "Sam LaPorta",
+     "Travis Hunter"
+    ]
+   },
+   {
+    "copies": 32,
+    "lineup": [
+     "Bears",
+     "Chuba Hubbard",
+     "Jalen Coker",
+     "James Cook III",
+     "Jaylen Waddle",
+     "Joe Milton III",
+     "Jonah Coleman",
+     "Makai Lemon",
+     "T.J. Hockenson"
+    ]
+   },
+   {
+    "copies": 27,
+    "lineup": [
+     "Bijan Robinson",
+     "Broncos",
+     "Cade Otton",
+     "Devin Singletary",
+     "Drake London",
+     "Jahmyr Gibbs",
+     "Malachi Fields",
+     "Mike Evans",
+     "Spencer Rattler"
+    ]
+   },
+   {
+    "copies": 17,
+    "lineup": [
+     "49ers",
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Cade Otton",
+     "Drake London",
+     "Jahmyr Gibbs",
+     "Makai Lemon",
+     "Simi Fehoko",
+     "Spencer Rattler"
+    ]
+   },
+   {
+    "copies": 17,
+    "lineup": [
+     "Bijan Robinson",
+     "Drake London",
+     "Elijah Higgins",
+     "Jahmyr Gibbs",
+     "Jordan Love",
+     "Mike Evans",
+     "Packers",
+     "Sam LaPorta",
+     "Travis Hunter"
+    ]
+   },
+   {
+    "copies": 17,
+    "lineup": [
+     "Bengals",
+     "Bijan Robinson",
+     "Cade Otton",
+     "Drake London",
+     "Jahmyr Gibbs",
+     "Josh Cameron",
+     "Malachi Fields",
+     "Spencer Rattler",
+     "Tony Pollard"
+    ]
+   },
+   {
+    "copies": 16,
+    "lineup": [
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Eagles",
+     "Jahmyr Gibbs",
+     "Jerry Jeudy",
+     "Kyle Pitts Sr.",
+     "Makai Lemon",
+     "Mike Evans",
+     "Spencer Rattler"
+    ]
+   },
+   {
+    "copies": 15,
+    "lineup": [
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Cardinals",
+     "Drake London",
+     "Malachi Fields",
+     "Mike Evans",
+     "Spencer Rattler",
+     "T.J. Hockenson",
+     "Tony Pollard"
+    ]
+   },
+   {
+    "copies": 13,
+    "lineup": [
+     "Amon-Ra St. Brown",
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Cade Otton",
+     "Drake London",
+     "Jared Goff",
+     "Malachi Fields",
+     "Sam LaPorta",
+     "Titans"
+    ]
+   },
+   {
+    "copies": 12,
+    "lineup": [
+     "Aaron Jones Sr.",
+     "Bucky Irving",
+     "Drake London",
+     "Jayden Daniels",
+     "Khalil Shakir",
+     "Kyle Pitts Sr.",
+     "Malik Nabers",
+     "Packers",
+     "Rome Odunze"
+    ]
+   },
+   {
+    "copies": 12,
+    "lineup": [
+     "Bijan Robinson",
+     "Devin Singletary",
+     "Drake London",
+     "Jahmyr Gibbs",
+     "Malachi Fields",
+     "Mike Evans",
+     "Spencer Rattler",
+     "T.J. Hockenson",
+     "Titans"
+    ]
+   },
+   {
+    "copies": 12,
+    "lineup": [
+     "Bengals",
+     "Bijan Robinson",
+     "Cade Otton",
+     "Christian Watson",
+     "Jameson Williams",
+     "Jonah Coleman",
+     "Jordyn Tyson",
+     "Spencer Rattler",
+     "Travis Etienne Jr."
+    ]
+   },
+   {
+    "copies": 11,
+    "lineup": [
+     "Bijan Robinson",
+     "Broncos",
+     "Bucky Irving",
+     "Jahmyr Gibbs",
+     "Jared Goff",
+     "Jerry Jeudy",
+     "Kyle Pitts Sr.",
+     "Malachi Fields",
+     "Tai Felton"
+    ]
+   },
+   {
+    "copies": 10,
+    "lineup": [
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Cade Otton",
+     "Devin Singletary",
+     "Drake London",
+     "Eagles",
+     "Jordan Love",
+     "Malachi Fields",
+     "Matthew Golden"
+    ]
+   },
+   {
+    "copies": 10,
+    "lineup": [
+     "Bijan Robinson",
+     "Bucky Irving",
+     "Cade Otton",
+     "Drake London",
+     "Eagles",
+     "Jahmyr Gibbs",
+     "Jerry Jeudy",
+     "Khalil Shakir",
+     "Spencer Rattler"
+    ]
+   },
+   {
+    "copies": 10,
+    "lineup": [
+     "Cade Otton",
+     "Chuba Hubbard",
+     "DeVonta Smith",
+     "Drake London",
+     "Jahmyr Gibbs",
+     "Jerry Jeudy",
+     "Panthers",
+     "Rhamondre Stevenson",
+     "Shedeur Sanders"
+    ]
+   }
+  ]
+ },
+ "entries": 117647,
+ "final": true,
+ "kind": "classic",
+ "malformed": 0,
+ "max_entry_users_pct": 18.23,
+ "model": {
+  "bring_back": 0.35,
+  "collision": 1.2e-07,
+  "dst_vs_own_qb": 0.08,
+  "max_own": 0.38,
+  "salary_used": 49400.0,
+  "stack_dist": [
+   0.174,
+   0.49,
+   0.289,
+   0.047
+  ]
+ },
+ "ownership": [
+  {
+   "dk_pct": {
+    "FLEX": 4.33,
+    "RB": 35.64
+   },
+   "fpts": 20.8,
+   "name": "Bucky Irving",
+   "pct": 39.99,
+   "pos": "RB",
+   "salary": 7600,
+   "team": "TB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.71,
+    "RB": 36.01
+   },
+   "fpts": 23.5,
+   "name": "Jahmyr Gibbs",
+   "pct": 38.73,
+   "pos": "RB",
+   "salary": 10000,
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.1,
+    "RB": 27.02
+   },
+   "fpts": 15.2,
+   "name": "Bijan Robinson",
+   "pct": 30.13,
+   "pos": "RB",
+   "salary": 8000,
+   "team": "ATL"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.19,
+    "WR": 26.49
+   },
+   "fpts": 22.8,
+   "name": "Drake London",
+   "pct": 27.69,
+   "pos": "WR",
+   "salary": 6500,
+   "team": "ATL"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.92,
+    "WR": 21.03
+   },
+   "fpts": 12.1,
+   "name": "Amon-Ra St. Brown",
+   "pct": 21.97,
+   "pos": "WR",
+   "salary": 7900,
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.93,
+    "WR": 19.57
+   },
+   "fpts": 4.4,
+   "name": "Malachi Fields",
+   "pct": 21.51,
+   "pos": "WR",
+   "salary": 4100,
+   "team": "NYG"
+  },
+  {
+   "dk_pct": {
+    "QB": 18.8
+   },
+   "fpts": 11.8,
+   "name": "Joe Milton III",
+   "pct": 18.81,
+   "pos": "QB",
+   "salary": 5100,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.87,
+    "WR": 16.95
+   },
+   "fpts": 9.4,
+   "name": "Mike Evans",
+   "pct": 17.83,
+   "pos": "WR",
+   "salary": 5800,
+   "team": "SF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.05,
+    "RB": 14.5
+   },
+   "fpts": 14.7,
+   "name": "Tony Pollard",
+   "pct": 17.56,
+   "pos": "RB",
+   "salary": 6500,
+   "team": "TEN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.09,
+    "WR": 15.57
+   },
+   "fpts": 3.4,
+   "name": "Jameson Williams",
+   "pct": 16.67,
+   "pos": "WR",
+   "salary": 5900,
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.99,
+    "WR": 14.44
+   },
+   "fpts": 5.1,
+   "name": "Makai Lemon",
+   "pct": 16.44,
+   "pos": "WR",
+   "salary": 4300,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "QB": 16.39
+   },
+   "fpts": 15.32,
+   "name": "Jared Goff",
+   "pct": 16.39,
+   "pos": "QB",
+   "salary": 6100,
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 6.86,
+    "RB": 8.93
+   },
+   "fpts": 24.8,
+   "name": "Tyler Allgeier",
+   "pct": 15.8,
+   "pos": "RB",
+   "salary": 5200,
+   "team": "ARI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.18,
+    "TE": 12.27
+   },
+   "fpts": 10.8,
+   "name": "T.J. Hockenson",
+   "pct": 15.46,
+   "pos": "TE",
+   "salary": 4800,
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 4.08,
+    "RB": 11.03
+   },
+   "fpts": 16.3,
+   "name": "Jonah Coleman",
+   "pct": 15.11,
+   "pos": "RB",
+   "salary": 7500,
+   "team": "DEN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.48,
+    "WR": 13.25
+   },
+   "fpts": 10.7,
+   "name": "Emeka Egbuka",
+   "pct": 14.73,
+   "pos": "WR",
+   "salary": 4900,
+   "team": "TB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.48,
+    "WR": 12.51
+   },
+   "fpts": 16.0,
+   "name": "DeVonta Smith",
+   "pct": 14.0,
+   "pos": "WR",
+   "salary": 6600,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.72,
+    "TE": 11.94
+   },
+   "fpts": 7.4,
+   "name": "Kyle Pitts Sr.",
+   "pct": 13.67,
+   "pos": "TE",
+   "salary": 4000,
+   "team": "ATL"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.72,
+    "WR": 11.18
+   },
+   "fpts": 7.5,
+   "name": "DJ Moore",
+   "pct": 12.9,
+   "pos": "WR",
+   "salary": 5600,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.02,
+    "TE": 10.86
+   },
+   "fpts": 5.3,
+   "name": "Sam LaPorta",
+   "pct": 12.88,
+   "pos": "TE",
+   "salary": 4500,
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.73,
+    "RB": 8.51
+   },
+   "fpts": 11.2,
+   "name": "Devin Singletary",
+   "pct": 12.24,
+   "pos": "RB",
+   "salary": 4600,
+   "team": "NYG"
+  },
+  {
+   "dk_pct": {
+    "DST": 11.68
+   },
+   "fpts": 11.0,
+   "name": "Packers",
+   "pct": 11.68,
+   "pos": "DST",
+   "salary": 3000,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "DST": 11.45
+   },
+   "fpts": 8.0,
+   "name": "Broncos",
+   "pct": 11.45,
+   "pos": "DST",
+   "salary": 4000,
+   "team": "DEN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.6,
+    "WR": 9.66
+   },
+   "fpts": 43.9,
+   "name": "Justin Jefferson",
+   "pct": 11.26,
+   "pos": "WR",
+   "salary": 8100,
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.22,
+    "TE": 9.51
+   },
+   "fpts": 9.8,
+   "name": "Cade Otton",
+   "pct": 10.74,
+   "pos": "TE",
+   "salary": 3000,
+   "team": "TB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.21,
+    "RB": 8.41
+   },
+   "fpts": 10.7,
+   "name": "Josh Jacobs",
+   "pct": 10.63,
+   "pos": "RB",
+   "salary": 6000,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.83,
+    "WR": 9.39
+   },
+   "fpts": 3.5,
+   "name": "Josh Cameron",
+   "pct": 10.22,
+   "pos": "WR",
+   "salary": 4400,
+   "team": "JAX"
+  },
+  {
+   "dk_pct": {
+    "QB": 9.13
+   },
+   "fpts": 27.76,
+   "name": "Jordan Love",
+   "pct": 9.13,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "DST": 8.97
+   },
+   "fpts": 12.0,
+   "name": "Eagles",
+   "pct": 8.97,
+   "pos": "DST",
+   "salary": 3100,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.2,
+    "RB": 5.28
+   },
+   "fpts": 13.2,
+   "name": "Chuba Hubbard",
+   "pct": 8.48,
+   "pos": "RB",
+   "salary": 7000,
+   "team": "CAR"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.33,
+    "WR": 7.1
+   },
+   "fpts": 20.0,
+   "name": "Khalil Shakir",
+   "pct": 8.43,
+   "pos": "WR",
+   "salary": 4600,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.34,
+    "WR": 7.83
+   },
+   "fpts": 28.6,
+   "name": "Matthew Golden",
+   "pct": 8.17,
+   "pos": "WR",
+   "salary": 7000,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.18,
+    "RB": 5.82
+   },
+   "fpts": 14.3,
+   "name": "James Cook III",
+   "pct": 8.0,
+   "pos": "RB",
+   "salary": 7700,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.18,
+    "WR": 6.46
+   },
+   "fpts": 1.6,
+   "name": "Simi Fehoko",
+   "pct": 7.64,
+   "pos": "WR",
+   "salary": 3400,
+   "team": "ARI"
+  },
+  {
+   "dk_pct": {
+    "DST": 7.64
+   },
+   "fpts": 4.0,
+   "name": "Vikings",
+   "pct": 7.64,
+   "pos": "DST",
+   "salary": 3300,
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.45,
+    "WR": 7.1
+   },
+   "fpts": 6.0,
+   "name": "Stefon Diggs",
+   "pct": 7.55,
+   "pos": "WR",
+   "salary": 6100,
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "DST": 7.47
+   },
+   "fpts": -3.0,
+   "name": "Dolphins",
+   "pct": 7.47,
+   "pos": "DST",
+   "salary": 2000,
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.78,
+    "RB": 4.46
+   },
+   "fpts": 15.6,
+   "name": "Rhamondre Stevenson",
+   "pct": 7.24,
+   "pos": "RB",
+   "salary": 6200,
+   "team": "NE"
+  },
+  {
+   "dk_pct": {
+    "DST": 7.07
+   },
+   "fpts": 4.0,
+   "name": "Bengals",
+   "pct": 7.08,
+   "pos": "DST",
+   "salary": 3400,
+   "team": "CIN"
+  },
+  {
+   "dk_pct": {
+    "QB": 6.72
+   },
+   "fpts": 22.68,
+   "name": "Josh Allen",
+   "pct": 6.72,
+   "pos": "QB",
+   "salary": 7200,
+   "team": "BUF"
+  }
+ ],
+ "points": {
+  "cash_line": 137.66,
+  "first": 213.29999,
+  "median": 118.9,
+  "top_0_1pct": 189.06,
+  "top_10pct": 148.78,
+  "top_1pct": 172.86
+ },
+ "rank_points": [
+  [
+   1,
+   213.29999
+  ],
+  [
+   2,
+   208.46
+  ],
+  [
+   5,
+   207.48
+  ],
+  [
+   10,
+   205.46
+  ],
+  [
+   20,
+   198.99998
+  ],
+  [
+   50,
+   194.38002
+  ],
+  [
+   100,
+   189.88
+  ],
+  [
+   200,
+   185.79999
+  ],
+  [
+   500,
+   179.16
+  ],
+  [
+   1000,
+   174.0
+  ],
+  [
+   2000,
+   168.18
+  ],
+  [
+   5000,
+   159.18001
+  ],
+  [
+   10000,
+   150.9
+  ],
+  [
+   20000,
+   140.95999
+  ],
+  [
+   50000,
+   123.18
+  ],
+  [
+   100000,
+   98.0
+  ],
+  [
+   117647,
+   0.0
+  ]
+ ],
+ "sha256": "d4d2cd8ebccf768725c03e095736f10cfac09eb3d160d02b72ccc2a5ca465c1d",
+ "shape": {
+  "bring_back_pct": 33.65,
+  "dst_vs_own_qb_pct": 0.374,
+  "resolved": 117607,
+  "salary_at_cap_pct": 52.51,
+  "salary_mean": 49895.1,
+  "salary_median": 50000,
+  "stack_pct": [
+   14.51,
+   50.57,
+   32.53,
+   2.39
+  ],
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "DST",
+     "Saints"
+    ],
+    [
+     "FLEX",
+     "Pat Bryant"
+    ],
+    [
+     "QB",
+     "Cam Ward"
+    ],
+    [
+     "RB",
+     "Bucky Irving"
+    ],
+    [
+     "RB",
+     "Tyler Allgeier"
+    ],
+    [
+     "TE",
+     "Tucker Kraft"
+    ],
+    [
+     "WR",
+     "Justin Jefferson"
+    ],
+    [
+     "WR",
+     "Drake London"
+    ],
+    [
+     "WR",
+     "Carnell Tate"
+    ]
+   ],
+   "points": 213.29999,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Bears"
+    ],
+    [
+     "FLEX",
+     "Tyler Allgeier"
+    ],
+    [
+     "QB",
+     "Jordan Love"
+    ],
+    [
+     "RB",
+     "Bucky Irving"
+    ],
+    [
+     "RB",
+     "Devin Singletary"
+    ],
+    [
+     "TE",
+     "Cade Otton"
+    ],
+    [
+     "WR",
+     "Justin Jefferson"
+    ],
+    [
+     "WR",
+     "Christian Watson"
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ]
+   ],
+   "points": 208.46,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Patriots"
+    ],
+    [
+     "FLEX",
+     "Jahmyr Gibbs"
+    ],
+    [
+     "QB",
+     "Joe Milton III"
+    ],
+    [
+     "RB",
+     "Bucky Irving"
+    ],
+    [
+     "RB",
+     "Tyler Allgeier"
+    ],
+    [
+     "TE",
+     "Eli Raridon"
+    ],
+    [
+     "WR",
+     "Justin Jefferson"
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ],
+    [
+     "WR",
+     "Pat Bryant"
+    ]
+   ],
+   "points": 208.3,
+   "rank": 3
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Browns"
+    ],
+    [
+     "FLEX",
+     "Justin Jefferson"
+    ],
+    [
+     "QB",
+     "Kirk Cousins"
+    ],
+    [
+     "RB",
+     "Jahmyr Gibbs"
+    ],
+    [
+     "RB",
+     "Travis Etienne Jr."
+    ],
+    [
+     "TE",
+     "Kyle Pitts Sr."
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ],
+    [
+     "WR",
+     "Emeka Egbuka"
+    ],
+    [
+     "WR",
+     "Pat Bryant"
+    ]
+   ],
+   "points": 207.98,
+   "rank": 4
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Packers"
+    ],
+    [
+     "FLEX",
+     "Chuba Hubbard"
+    ],
+    [
+     "QB",
+     "Kirk Cousins"
+    ],
+    [
+     "RB",
+     "Bucky Irving"
+    ],
+    [
+     "RB",
+     "Tyler Allgeier"
+    ],
+    [
+     "TE",
+     "T.J. Hockenson"
+    ],
+    [
+     "WR",
+     "Justin Jefferson"
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ],
+    [
+     "WR",
+     "Harrison Wallace III"
+    ]
+   ],
+   "points": 207.48,
+   "rank": 5
+  }
+ ],
+ "with_lineup": 117607
+}
