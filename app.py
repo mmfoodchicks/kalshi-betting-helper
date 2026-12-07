@@ -5719,6 +5719,7 @@ def _nfl_props_started(data, now=None):
         errlog.note("NFLSIM-sched", e)
         sched = []
     by_team = {}
+    kick = {}           # each team's kickoff (epoch s): the page re-hides a game at kickoff on a list it fetched earlier
     for game in sched:
         try:
             ts = datetime.datetime.fromisoformat(str(game.get("date") or "").replace("Z", "+00:00")).timestamp()
@@ -5728,6 +5729,7 @@ def _nfl_props_started(data, now=None):
         for t in (game.get("home"), game.get("away")):
             if t:
                 by_team[nfl_dfs_sim.espn_abbr(t)] = started
+                kick[nfl_dfs_sim.espn_abbr(t)] = int(ts) if ts is not None else None
     # his record on the prop's side of its line this season (the owner's "proven" stat; pick6_ledger, read from the
     # stored weekly boxes, never fetched here) -- regular season only
     recs = [None] * len(props)
@@ -5758,8 +5760,8 @@ def _nfl_props_started(data, now=None):
         except Exception as e:
             errlog.note("NFLSIM-deep", e)
     out = dict(data)
-    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")), rec=r, tested=t,
-                         deep=dp)
+    out["props"] = [dict(p, started=by_team.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")),
+                         kickoff=kick.get(nfl_dfs_sim.espn_abbr(p.get("team") or "")), rec=r, tested=t, deep=dp)
                     for p, r, t, dp in zip(props, recs, tested, deep)]
     return out
 

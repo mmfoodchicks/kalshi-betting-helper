@@ -4683,6 +4683,9 @@ function _renderCfbComboResult(d, out) {
 }
 
 let _nflSimData = null, _nflSimView = "sim";
+// when the list was fetched: a page left open keeps its list, and a list from before a slate's kickoffs kept every
+// game on it all day (2026-12-07), so a view opened 15+ minutes later fetches again behind the old one
+let _nflSimAt = 0, _nflSimGen = 0;   // _nflSimGen: only the latest request may land (a week change mid-refresh)
 function initNFLSim() {
   const sel = $("nflSimWeek");
   if (sel && !sel.dataset.filled) {
@@ -4700,27 +4703,32 @@ function initNFLSim() {
     pre.addEventListener("change", () => setNflPreseason(pre.checked));
   }
   if (pre) pre.checked = nflPreseason;
-  if (_nflSimData) { renderNFLSim(); return; }
+  if (_nflSimData) { renderNFLSim(); if (Date.now() - _nflSimAt > 15 * 60e3) loadNFLSim(0, true); return; }
   if (!$("nflSimResults").dataset.loaded) { $("nflSimResults").dataset.loaded = "1"; loadNFLSim(0); }
 }
-async function loadNFLSim(attempt) {
+async function loadNFLSim(attempt, quiet) {
   attempt = attempt || 0;
+  const gen = ++_nflSimGen;
   // week 0 until the owner picks one: the server takes the first week with games still to play (as the week board)
   const box = $("nflSimResults"), sel = $("nflSimWeek"), userPicked = sel && sel.dataset.userSet;
   const wk = userPicked ? sel.value : 0;
-  if (!attempt) box.innerHTML = `<div class="empty">Simulating ${userPicked ? `Week ${wk}` : "the current week"} in the background - ${nflPreseason ? "measured preseason usage" : "Sleeper projections"} + correlated game sims (~10s). Auto-refreshes.</div>`;
+  if (!attempt && !quiet) box.innerHTML = `<div class="empty">Simulating ${userPicked ? `Week ${wk}` : "the current week"} in the background - ${nflPreseason ? "measured preseason usage" : "Sleeper projections"} + correlated game sims (~10s). Auto-refreshes.</div>`;
   try {
     const d = await (await fetch(`/api/nfl/sim?week=${wk}${nflPreQuery()}`)).json();
+    if (gen !== _nflSimGen) return;          // a newer request (another week, a retry) owns the view
     if (d.error || !(d.games && d.games.length)) {
-      if (attempt < 9) { setTimeout(() => loadNFLSim(attempt + 1), 6000); return; }
+      if (quiet && _nflSimData) return;      // a background refresh that missed keeps the list on screen
+      if (attempt < 9) { setTimeout(() => { if (gen === _nflSimGen) loadNFLSim(attempt + 1); }, 6000); return; }
       box.innerHTML = `<div class="empty">${d.error || d.note || "No sim available."}</div>`;
       return;
     }
     if (d.week && sel && !userPicked) sel.value = d.week;   // reflect the auto pick
     _nflSimData = d;
+    _nflSimAt = Date.now();
     renderNFLSim();
   } catch (e) {
-    if (attempt < 9) { setTimeout(() => loadNFLSim(attempt + 1), 6000); return; }
+    if (gen !== _nflSimGen || (quiet && _nflSimData)) return;
+    if (attempt < 9) { setTimeout(() => { if (gen === _nflSimGen) loadNFLSim(attempt + 1); }, 6000); return; }
     box.innerHTML = `<div class="empty">NFL sim unavailable.</div>`;
   }
 }
@@ -4796,35 +4804,89 @@ function _nflP6Deep(p) {
   const built = dp.built_ts ? mtStamp(dp.built_ts) : "";
   return `<span class="p6deep${against ? " p6deep-against" : ""}" title="the deep engine's ${Number(dp.n || 0).toLocaleString()} pre-game simulations of this game, read at ${escapeHtml(p.line)}${built ? `, built ${escapeHtml(built)}` : ""}">Deep sim: ${escapeHtml(p.side)} ${pct}% · median ${escapeHtml(dp.median)} · mean ${escapeHtml(dp.mean)}${against ? " · leans the other side" : ""}${built ? ` · sim built ${escapeHtml(built)}` : ""}</span>`;
 }
+// The games on the list, ticked on or off (2026-12-07, the owner: "a team picker ... just the dal sea game tonight and
+// next Sunday's games ... completely taking over the board. Make it just like the battle Royale one"): every game on
+// the list starts ticked; an unticked game's props are left out. Kept per season and week, in this browser only, so a
+// game unticked this week never hides a later week's rematch; a browser that refuses storage keeps it for the visit.
+let _nflP6Off = null;          // {key: "<season>-<week>[-pre]", off: [matchup, ...]}: one week remembered
+let _nflP6GamesOpen = true;
+function _nflP6OffFor(d) {
+  const key = `${d.season || ""}-${d.week || ""}${d.preseason ? "-pre" : ""}`;
+  if (!_nflP6Off || _nflP6Off.key !== key) {   // a new visit or another week: the stored week's ticks, if it is this one
+    let got = null;
+    try { got = JSON.parse(localStorage.getItem("vigil.nflP6Off") || "null"); } catch (e) { got = null; }
+    _nflP6Off = got && got.key === key && Array.isArray(got.off) ? got : { key, off: [] };
+  }
+  return _nflP6Off;
+}
+function _nflP6OffSave() {
+  try { localStorage.setItem("vigil.nflP6Off", JSON.stringify(_nflP6Off)); } catch (e) { /* kept for this visit only */ }
+}
 function renderNFLPick6(d) {
   const all = d.props || [];
   if (!all.length) { $("nflSimResults").innerHTML = `<div class="empty">No prop leans this week.</div>`; return; }
-  const live = all.filter((p) => p.started !== true);
+  // started: the route's mark when it was fetched, or the game's kickoff by this page's clock (a list fetched before
+  // a kickoff hides that game once it starts)
+  const nowS = Date.now() / 1000;
+  const live = all.filter((p) => p.started !== true && !(p.kickoff != null && nowS >= p.kickoff));
   const gone = all.length - live.length;
   if (!live.length) { $("nflSimResults").innerHTML = `<div class="empty">Every game this week has kicked off: nothing left to pick (${gone} props hidden).</div>`; return; }
-  const stats = [...new Set(live.map((p) => p.stat))];
-  if (_nflP6Stat && !stats.includes(_nflP6Stat)) _nflP6Stat = "";
+  const gameOf = (p) => p.matchup || "?";
+  const perGame = {};
+  live.forEach((p) => { perGame[gameOf(p)] = (perGame[gameOf(p)] || 0) + 1; });
+  const games = Object.keys(perGame).sort();
+  const gst = _nflP6OffFor(d);
+  const off = new Set(gst.off.filter((g) => perGame[g]));
+  const ticked = live.filter((p) => !off.has(gameOf(p)));
+  const leftOut = live.length - ticked.length;
+  const stats = [...new Set(ticked.map((p) => p.stat))];
+  // the chosen stat is KEPT while the ticked games lack it (None, then a tick, used to clear it): applied only when
+  // one of them carries it (an Opus review)
+  const statOn = stats.includes(_nflP6Stat) ? _nflP6Stat : "";
   // Pick6 takes one pick a player (the owner, 2026-11-29): his best prop only, by the chosen sort
   const seen = new Set();
   const key = (p) => (_nflP6Sort === "tested" ? (p.tested == null ? -1 : p.tested) : p.prob);
-  const shown = live.filter((p) => !_nflP6Stat || p.stat === _nflP6Stat).sort((a, b) => key(b) - key(a) || b.prob - a.prob)
+  const shown = ticked.filter((p) => !statOn || p.stat === statOn).sort((a, b) => key(b) - key(a) || b.prob - a.prob)
     .filter((p) => { const k = p.player + "|" + p.team; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 50);
+  const gameBox = `<details id="nflP6Games" class="small" style="margin:0 0 6px"${_nflP6GamesOpen ? " open" : ""}><summary><b>Games</b> (${games.length - off.size} of ${games.length} ticked): untick a game to leave its props out</summary>
+     <div style="margin:4px 0;line-height:1.9"><button type="button" class="track-mini" style="min-height:32px" data-p6games="all">All</button> <button type="button" class="track-mini" style="min-height:32px" data-p6games="none">None</button>
+     ${games.map((g) => `<label class="small" style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;white-space:nowrap"><input type="checkbox" data-p6game="${escapeHtml(g)}"${off.has(g) ? "" : " checked"}/> ${escapeHtml(g)} <span style="color:var(--muted)" title="props on the list from this game">(${perGame[g]})</span></label>`).join("")}</div></details>`;
   const rows = shown.map((p) => `<div class="p6row p6row-nfl" style="cursor:default">
       <span class="p6side ${p.side === "More" ? "more" : "less"}">${escapeHtml(p.side)} ${escapeHtml(p.line)}</span>
       <span class="p6name">${escapeHtml(p.player)} <span class="p6stat">${escapeHtml(p.stat)} · ${escapeHtml(p.team)}${p.rec && p.rec.n && typeof p6qRecText === "function" ? ` · <span class="p6rec">${escapeHtml(p6qRecText(p.side, p.line, p.rec))}</span>` : ""}</span>${_nflP6Deep(p)}</span>
       <span class="p6game">${escapeHtml(p.matchup)}</span>
       <span class="p6prob"><b>${p.prob}%</b>${p.tested != null ? `<span class="p6tested" title="how often calls like this hit in the 257-game test">tested ${Number(p.tested).toFixed(0)}%</span>` : ""}<span class="p6proj">proj ${escapeHtml(p.proj)}</span></span></div>`).join("");
   const pick = `<select id="nflP6Stat" aria-label="prop type"><option value="">Every prop</option>${stats.map((s) =>
-    `<option value="${escapeHtml(s)}"${s === _nflP6Stat ? " selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>`;
+    `<option value="${escapeHtml(s)}"${s === statOn ? " selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>`;
   $("nflSimResults").innerHTML =
     `<div class="small" style="margin:2px 0 8px">Correlation-aware prop More/Less from the game sim (yards &amp; receptions). DK &amp; PrizePicks set the line - take ours where it clears theirs. Same-game legs are correlated - the sim already knows.</div>
      ${_nflWeekCaveat(NFL_WEEK_PROP_CAVEAT)}
-     <div class="row" style="gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap">${pick}<select id="nflP6Sort" aria-label="sort"><option value="vigil"${_nflP6Sort === "vigil" ? " selected" : ""}>Sort: Vigil's %</option><option value="tested"${_nflP6Sort === "tested" ? " selected" : ""}>Sort: tested hit rate</option></select><span class="small">${_nflP6Sort === "tested" ? "Highest tested hit rate first" : "Highest modeled chance first"}, one pick a player (his best: Pick6 takes one), the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}</span></div>
+     ${gameBox}
+     <div class="row" style="gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap">${pick}<select id="nflP6Sort" aria-label="sort"><option value="vigil"${_nflP6Sort === "vigil" ? " selected" : ""}>Sort: Vigil's %</option><option value="tested"${_nflP6Sort === "tested" ? " selected" : ""}>Sort: tested hit rate</option></select><span class="small">${_nflP6Sort === "tested" ? "Highest tested hit rate first" : "Highest modeled chance first"}, one pick a player (his best: Pick6 takes one), the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}${leftOut ? ` · ${leftOut} props on unticked games left out` : ""}</span></div>
      <div class="small" style="color:var(--muted);margin:0 0 6px">${escapeHtml(_NFL_P6_TESTED_NOTE)}</div>
      ${shown.some((p) => p.deep) ? `<div class="small" style="color:var(--muted);margin:0 0 6px">${escapeHtml(_NFL_P6_DEEP_NOTE)}</div>` : ""}
-     <div class="p6list">${rows}</div>`;
+     <div class="p6list">${rows || `<div class="empty">No game ticked: tick one above.</div>`}</div>`;
   $("nflP6Stat").addEventListener("change", (ev) => { _nflP6Stat = ev.target.value; renderNFLPick6(d); });
   $("nflP6Sort").addEventListener("change", (ev) => { _nflP6Sort = ev.target.value; renderNFLPick6(d); });
+  const gb = $("nflP6Games");
+  gb.addEventListener("toggle", () => { _nflP6GamesOpen = !!gb.open; });
+  gb.addEventListener("change", (ev) => {
+    const g = ev.target && ev.target.dataset ? ev.target.dataset.p6game : null;
+    if (g == null) return;
+    const s = new Set(gst.off);
+    if (ev.target.checked) s.delete(g); else s.add(g);
+    gst.off = [...s];
+    _nflP6OffSave();
+    renderNFLPick6(d);
+  });
+  gb.addEventListener("click", (ev) => {
+    const a = ev.target && ev.target.dataset ? ev.target.dataset.p6games : null;
+    if (!a) return;
+    ev.preventDefault();
+    gst.off = a === "none" ? games.slice() : [];
+    _nflP6OffSave();
+    renderNFLPick6(d);
+  });
 }
 async function loadNFL() {
   try {
@@ -8209,6 +8271,10 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   _wakeAcquire();
   pollWarm();
+  // the NFL sim / Pick 6 view on screen redraws by the clock (a game that kicked off while the tab slept leaves the
+  // list) and refreshes a list 15+ minutes old behind it (initNFLSim; an Opus review, 2026-12-07)
+  const nsr = document.getElementById("nflSimResults");
+  if (_nflSimData && nsr && nsr.offsetParent !== null) initNFLSim();
   checkFanfare();          // did the Angels/Steelers finish while you were away?
   // A build whose polling was severed while the phone had the tab suspended
   // reattaches by itself the moment the user comes back -- the finished slip

@@ -199,6 +199,14 @@ def run(ck):
        st == {"A": True, "B": False, "C": False, "D": True, "E": None} and "started" not in props[0]
        and calls == [12, 12] and r_auto.status_code == 200 and nfl_dfs_sim.PROPS_KEPT == 400
        and '"props": props[:PROPS_KEPT]' in src and r_nl.status_code == 400, str([st, calls]))
+    import calendar
+    k_of = lambda g: calendar.timegm(time.strptime(g["date"], "%Y-%m-%dT%H:%MZ"))   # noqa: E731
+    ko = {p["player"]: p.get("kickoff") for p in (r.get_json() or {}).get("props") or []}
+    ck("P6L3b each served prop carries its team's kickoff (epoch seconds, ESPN's schedule; None where the schedule "
+       "cannot say) so the page re-hides a game at kickoff on a list it fetched earlier (2026-12-07: a list loaded "
+       "before Sunday's games kept them all day); on the copy only",
+       ko == {"A": k_of(sched[0]), "B": k_of(sched[1]), "C": k_of(sched[2]), "D": k_of(sched[3]), "E": None}
+       and "kickoff" not in props[0], str(ko))
 
     # ---- P6L4: the page --------------------------------------------------------------------------------------
     js = open(os.path.join(_ROOT, "static", "app.js")).read()
@@ -209,6 +217,23 @@ def run(ck):
        "counted, the rest highest modeled chance first, 50 shown, every board string escaped, and the stat filter "
        "narrows it; the Sim view asks for week 0 until the owner picks a week",
        out.get("ok") is True or out.get("skipped") is True, str(out))
+    g6 = out.get("p6games") or {}
+    ck("P6L9 the NFL list's games checklist (2026-12-07, the owner: just tonight's game while next Sunday's fill the "
+       "list), RUN in node off renderNFLPick6: every game still to kick off listed and ticked; unticking one leaves its "
+       "props out (counted, the box reads 1 of 2), kept per season and week in storage and read back on a new visit, "
+       "another week starts all ticked and returning keeps the stored week's ticks; None shows nothing and says so; "
+       "All brings the 50 back; a list fetched before a kickoff hides that game by the page's own clock (its `kickoff`), "
+       "from the rows and the checklist alike; the chosen stat survives None and a tick (applied while a ticked game "
+       "carries it)",
+       out.get("skipped") is True or (
+           g6.get("gamesListed") == ["KC @ BUF", "x"]
+           and g6.get("unticked", {}).get("games") == ["x"] and g6["unticked"].get("n") == 2
+           and g6["unticked"].get("note") is True and g6["unticked"].get("box") is True
+           and json.loads(g6["unticked"].get("stored") or "{}") == {"key": "2026-13", "off": ["KC @ BUF"]}
+           and g6.get("reread") == ["x"] and g6.get("nextWeek") == 50 and g6.get("backTo13") == ["x"]
+           and g6.get("none") == {"n": 0, "msg": True, "box": True} and g6.get("allBack") == 50
+           and g6.get("byClock") == {"rows": ["NEW @ GAME"], "note": True, "listed": ["NEW @ GAME"]}
+           and g6.get("statKept") == {"chosen": "rec yds", "stats": ["rec yds"]}), str(g6))
     lean_pick = _run_lean_rows(qjs)
     ck("P6L7 one pick a player on both lists (Pick6 takes one; the owner, 2026-11-29): the NFL list keeps a player's "
        "best prop only (P6L4's harness: DUP's 89.85% receiving yards shown once, his 89.8% receptions not), and the "
@@ -228,6 +253,18 @@ def run(ck):
        and 'p6qSportOf("p6QuickNFL")' not in js and "sel.dataset.userSet" in js
        and "#nflSimBox.p6q-nba #nflSimResults" in css and ".p6row.p6row-nfl { grid-template-columns: 70px 1fr auto; }" in css
        and not re.search(r"\son[a-z]+=", qjs))
+    load = re.search(r"async function loadNFLSim\(attempt, quiet\) \{[\s\S]*?\n\}\n", js)
+    load = load.group(0) if load else ""
+    ck("P6L10 the list refreshes itself without losing a newer choice (2026-12-07): only the latest request lands "
+       "(a generation stamp checked after the fetch and in the catch), a retry timer from an older request never "
+       "fires, a quiet refresh that misses keeps the list on screen, a view opened again past 15 minutes refreshes "
+       "behind the old list, and the tab coming back redraws the list by the clock",
+       "const gen = ++_nflSimGen;" in load and load.count("if (gen !== _nflSimGen") == 2
+       and load.count("setTimeout(() => { if (gen === _nflSimGen) loadNFLSim(attempt + 1); }, 6000)") == 2
+       and "setTimeout(() => loadNFLSim(" not in load and "if (quiet && _nflSimData) return;" in load
+       and "if (!attempt && !quiet) box.innerHTML" in load and "_nflSimAt = Date.now();" in load
+       and "if (Date.now() - _nflSimAt > 15 * 60e3) loadNFLSim(0, true);" in js
+       and "if (_nflSimData && nsr && nsr.offsetParent !== null) initNFLSim();" in js, load[:200])
     _rec_checks(ck)
     _tested_checks(ck)
 
@@ -360,10 +397,15 @@ const code = [
   pick(/const _NFL_P6_TESTED_NOTE = [^\n]*\n/),
   pick(/const _NFL_P6_DEEP_NOTE = [^\n]*\n/),
   pick(/function _nflP6Deep\(p\) \{[\s\S]*?\n\}\n/),
+  pick(/let _nflP6Off = null;[^\n]*\n/),
+  pick(/let _nflP6GamesOpen = true;\n/),
+  pick(/function _nflP6OffFor\(d\) \{[\s\S]*?\n\}\n/),
+  pick(/function _nflP6OffSave\(\) \{[\s\S]*?\n\}\n/),
   pick(/function renderNFLPick6\(d\) \{[\s\S]*?\n\}\n/),
 ].join('\n');
 const els = {};
-const $ = (id) => (els[id] = els[id] || { innerHTML: '', listeners: [], addEventListener(t, f) { this.listeners.push(f); } });
+const $ = (id) => (els[id] = els[id] || { innerHTML: '', on: {}, addEventListener(t, f) { this.on[t] = f; } });
+const store = {}; const localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
 const props = [];
 for (let i = 0; i < 70; i++) props.push({ player: 'P' + i, team: 'BUF', tested: 40 + i * 0.5, stat: i % 2 ? 'rec yds' : 'receptions', line: 4.5,
   side: i % 3 ? 'More' : 'Less', prob: Math.round((52 + ((i * 37) % 380) / 10) * 10) / 10, proj: 4, matchup: 'KC @ BUF', started: false });
@@ -372,14 +414,34 @@ for (let i = 0; i < 6; i++) props.push({ player: 'GONE' + i, team: 'DET', stat: 
 props.push({ player: '<img src=x>', team: 'SEA', stat: 'receptions', line: 2.5, side: 'Less', prob: 52.1, proj: 2, matchup: 'x', started: null });
 props.push({ player: 'DUP', team: 'NE', stat: 'receptions', line: 4.5, side: 'Less', prob: 89.8, proj: 4, matchup: 'x', started: false });
 props.push({ player: 'DUP', team: 'NE', stat: 'rec yds', line: 40.5, side: 'Less', prob: 89.85, proj: 38, matchup: 'x', started: false });
-new Function('$', 'props', code + '\nrenderNFLPick6({ props });\n' +
+new Function('$', 'props', 'localStorage', 'store', code + '\nrenderNFLPick6({ props });\n' +
   'const html = $("nflSimResults").innerHTML;\n' +
   'const probs = [...html.matchAll(/<b>([0-9.]+)%<\\/b>/g)].map((m) => parseFloat(m[1]));\n' +
   'const sorted = probs.every((p, i) => i === 0 || probs[i - 1] >= p);\n' +
   'const recOnly = (() => { _nflP6Stat = "rec yds"; renderNFLPick6({ props }); const h = $("nflSimResults").innerHTML; _nflP6Stat = ""; return [...h.matchAll(/p6stat">([^<·]+) ·/g)].map((m) => m[1].trim()); })();\n' +
   'const byTested = (() => { _nflP6Sort = "tested"; renderNFLPick6({ props }); const h = $("nflSimResults").innerHTML; _nflP6Sort = "vigil"; return [...h.matchAll(/tested ([0-9]+)%/g)].map((m) => parseInt(m[1], 10)); })();\n' +
-  'console.log(JSON.stringify({ byTested, n: probs.length, sorted, top: probs[0], gone: /GONE/.test(html), hiddenNote: /6 props on games already kicked off are hidden/.test(html), escaped: !/<img src=x>/.test(html), recOnly: [...new Set(recOnly)], dup: (html.match(/>DUP </g) || []).length, dupBest: /DUP <span class="p6stat">rec yds/.test(html) }));'
-)($, props);
+  // P6L9: the games checklist -- untick a game (its props leave), None (nothing shown, the list says so), All, kept
+  // per season and week in storage (a new visit reads it back), a different week starts every game ticked
+  'const rowsOf = (h) => [...h.matchAll(/p6game">([^<]*)</g)].map((m) => m[1]);\n' +
+  'const gamesListed = [...$("nflSimResults").innerHTML.matchAll(/data-p6game="([^"]*)"/g)].map((m) => m[1]);\n' +
+  'const W = { props, season: "2026", week: 13 };\n' +
+  'renderNFLPick6(W); $("nflP6Games").on.change({ target: { dataset: { p6game: "KC @ BUF" }, checked: false } });\n' +
+  'const h1 = $("nflSimResults").innerHTML; const unticked = { games: [...new Set(rowsOf(h1))], n: rowsOf(h1).length, note: /70 props on unticked games left out/.test(h1), box: /\\(1 of 2 ticked\\)/.test(h1), stored: store["vigil.nflP6Off"] };\n' +
+  '_nflP6Off = null; renderNFLPick6(W); const reread = [...new Set(rowsOf($("nflSimResults").innerHTML))];\n' +
+  'renderNFLPick6({ props, season: "2026", week: 14 }); const nextWeek = rowsOf($("nflSimResults").innerHTML).length;\n' +
+  'renderNFLPick6(W); const backTo13 = [...new Set(rowsOf($("nflSimResults").innerHTML))];\n' +
+  'renderNFLPick6(W); let ev = { target: { dataset: { p6games: "none" } }, preventDefault() {} }; $("nflP6Games").on.click(ev);\n' +
+  'const h2 = $("nflSimResults").innerHTML; const none = { n: rowsOf(h2).length, msg: /No game ticked: tick one above/.test(h2), box: /\\(0 of 2 ticked\\)/.test(h2) };\n' +
+  '_nflP6Stat = "rec yds"; renderNFLPick6(W); $("nflP6Games").on.change({ target: { dataset: { p6game: "KC @ BUF" }, checked: true } });\n' +
+  'const statKept = { chosen: _nflP6Stat, stats: [...new Set([...$("nflSimResults").innerHTML.matchAll(/p6stat">([^<·]+) ·/g)].map((m) => m[1].trim()))] }; _nflP6Stat = "";\n' +
+  '$("nflP6Games").on.click({ target: { dataset: { p6games: "all" } }, preventDefault() {} }); const allBack = rowsOf($("nflSimResults").innerHTML).length;\n' +
+  'const kp = [{ player: "KICKED", team: "AAA", stat: "receptions", line: 2.5, side: "More", prob: 70, proj: 3, matchup: "OLD @ GAME", started: false, kickoff: 1000 },\n' +
+  '  { player: "LATER", team: "BBB", stat: "receptions", line: 2.5, side: "More", prob: 60, proj: 3, matchup: "NEW @ GAME", started: false, kickoff: Math.floor(Date.now() / 1000) + 3600 }];\n' +
+  'renderNFLPick6({ props: kp, season: "2026", week: 13 }); const hk = $("nflSimResults").innerHTML;\n' +
+  'const byClock = { rows: rowsOf(hk), note: /1 props on games already kicked off are hidden/.test(hk), listed: [...hk.matchAll(/data-p6game="([^"]*)"/g)].map((m) => m[1]) };\n' +
+  'const p6games = { gamesListed, unticked, reread, nextWeek, backTo13, none, statKept, allBack, byClock };\n' +
+  'console.log(JSON.stringify({ p6games, byTested, n: probs.length, sorted, top: probs[0], gone: /GONE/.test(html), hiddenNote: /6 props on games already kicked off are hidden/.test(html), escaped: !/<img src=x>/.test(html), recOnly: [...new Set(recOnly)], dup: (html.match(/>DUP </g) || []).length, dupBest: /DUP <span class="p6stat">rec yds/.test(html) }));'
+)($, props, localStorage, store);
 """
 
 

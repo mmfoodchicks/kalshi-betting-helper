@@ -1388,6 +1388,16 @@ data-only `sim-history` branch (which never deploys):
   between that table's bins, its own side. More on receptions and yards ran far under its figure (a 75% receiving
   yards More hit 55%), Less near or above it (70%), passing yards about right. Display only, with a "sort by tested
   hit rate" option: the figure never moves, nothing is refitted, the registered test (`nfl_wb_dist`) is untouched.
+  **The games checklist** (2026-12-07, guard P6L9; the owner: "a team picker ... just the dal sea game tonight" while
+  next Sunday's games filled the list, "just like the battle Royale one"): every game on the NFL list with props still
+  to kick off, ticked by default, with All / None; an unticked game's props are left out (counted) before the
+  one-a-player and top-50 steps; the stat dropdown lists the ticked games' stats and KEEPS the chosen one while they
+  lack it. Kept in the browser for ONE season and week at a time (`vigil.nflP6Off`): another week starts all ticked.
+  Each served prop also carries its team's `kickoff` (P6L3b) and the page hides a game by its own clock -- the route's
+  `started` is stamped at fetch, so a list fetched before a slate's kickoffs kept every game on it (the likely cause
+  of the owner's report: the ledger had no NFLSIM-sched row and a week-13 board built that morning was correct). The
+  view, opened again or brought back on screen (visibilitychange), redraws by the clock and refreshes a list 15+
+  minutes old behind it; only the latest request lands (`_nflSimGen`, P6L10). Display only.
   **The deep sim beside each NFL row** (2026-12-07, guards `tests/guards_auto_p6deep.py` PD1-PD5; the owner, shown the
   viewer's Darnold median ~254 beside "Less 244.5": "Show me what the simulator says ... what this mega deep Sim says
   over sleeper"): each viewer build files every player's count of passing / rushing / receiving yards and receptions
