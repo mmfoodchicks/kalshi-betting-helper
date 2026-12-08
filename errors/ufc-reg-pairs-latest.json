@@ -1,5 +1,5 @@
 {
- "n": 22,
+ "n": 25,
  "owner": "ufc",
  "rows": [
   {
@@ -290,6 +290,25 @@
   {
    "close_mkt": null,
    "close_mkt_ts": null,
+   "close_time": 1797295200,
+   "event_ts": 1797051600,
+   "graded": 0,
+   "mkt": 0.324,
+   "outcome": null,
+   "prob": 0.35200000000000004,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.3234,
+     "prob": 0.35200000000000004,
+     "ts": 1796698495
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC12GREGOR-GOR",
+   "ts": 1796698495
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
    "close_time": 1797286200,
    "event_ts": 1797051600,
    "graded": 0,
@@ -305,6 +324,25 @@
    },
    "ticker": "KXUFCFIGHT-26DEC12GUTHAD-GUT",
    "ts": 1796641597
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1797294000,
+   "event_ts": 1797051600,
+   "graded": 0,
+   "mkt": 0.6759999999999999,
+   "outcome": null,
+   "prob": 0.685,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.6816,
+     "prob": 0.685,
+     "ts": 1796698495
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC12HILDYE-DYE",
+   "ts": 1796698495
   },
   {
    "close_mkt": null,
@@ -419,6 +457,25 @@
    },
    "ticker": "KXUFCFIGHT-26DEC12PINEWE-EWE",
    "ts": 1796641597
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1797286800,
+   "event_ts": 1797051600,
+   "graded": 0,
+   "mkt": 0.608,
+   "outcome": null,
+   "prob": 0.509,
+   "shadow": {
+    "ufc_reg": {
+     "mkt": 0.61,
+     "prob": 0.509,
+     "ts": 1796720696
+    }
+   },
+   "ticker": "KXUFCFIGHT-26DEC12WELYAN-WEL",
+   "ts": 1796720696
   }
  ],
  "shadows": [
