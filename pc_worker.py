@@ -2982,6 +2982,11 @@ if __name__ == "__main__":
     os.environ["VIGIL_PC_WORKER"] = "1"
     if "--email-test" in sys.argv[1:]:
         sys.exit(email_test())
+    if "--stocks-doctor" in sys.argv[1:]:
+        # Vigil Stocks' read-only check of the "alpaca" block (research/reports/stocks_plan.md): paper keys, the paper
+        # account, Alpaca's clock, IEX data, the SIP entitlement, optional Ollama. It places nothing.
+        import stocks_broker
+        sys.exit(0 if stocks_broker.print_doctor(stocks_broker.doctor()) else 1)
     _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba"))
     for _note in _apply_limits():
         if not _lane:                 # once a cycle, not with every 5-minute boards pass and every lane

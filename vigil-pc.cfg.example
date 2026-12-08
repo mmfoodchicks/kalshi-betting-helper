@@ -9,5 +9,9 @@
     "app_pass": "PASTE-THE-16-CHARACTER-GOOGLE-CODE-HERE",
     "events": ["tourney", "failed", "nba", "eval", "nightly"],
     "message": "Your PC finished a simulation for the {sim}."
+  },
+  "alpaca": {
+    "key_id": "PASTE-YOUR-PAPER-KEY-ID-HERE",
+    "secret": "PASTE-YOUR-PAPER-SECRET-HERE"
   }
 }

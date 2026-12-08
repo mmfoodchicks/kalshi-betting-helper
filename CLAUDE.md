@@ -1635,6 +1635,18 @@ data-only `sim-history` branch (which never deploys):
   (`mlb_review.READABLE`); no slate, edge finder, combo maker, game sim, MLB DFS or MLB season board is reachable, and
   the wall of wins is left out (its presets call can start recipe work). Guards `tests/guards_auto_layout.py` (LY1-LY6,
   every page and view opened in Chromium at 412 px) and `tests/guards_auto_mlb_review.py` (MR).
+- **Vigil AI and Vigil Stocks** (2026-12-08, the owner's direction: a site-wide assistant INSIDE Vigil that works its
+  own engines, with a paper-only stock section; plans `research/reports/vigil_ai_plan.md` (first) and
+  `research/reports/stocks_plan.md`). The model (Ollama on the PC) answers questions the site queues, through a pc_loop
+  lane; its tools are a fenced registry of Vigil's own read routes and the owner's existing job queues (READ, and
+  COMPUTE behind a confirmation); no tool can bet, enter, order or change a limit, and Ollama's port is never exposed.
+  Built so far (S0): `stocks_broker.py` -- Alpaca PAPER only by construction (any other host, http, credentials or a
+  port in the URL refused before a socket opens; a redirect never followed), GET-only to an allowlist, keys read from vigil-pc.cfg's "alpaca"
+  block on the PC only and redacted from every error -- with `doctor()` (`python pc_worker.py --stocks-doctor`,
+  read-only); `stocks_risk.py` -- the independent risk rules (OBSERVE refuses all, long-only, $1,000 budget, $100 a
+  position, $300 exposure, $10 daily loss and $50 drawdown lockouts, 5 entries a day, spread and quote-age ceilings,
+  pending orders counted, overrides only tighten; FAILS CLOSED on any NaN, negative or unreadable figure). Guards
+  `tests/guards_auto_stocks.py` ST1-ST6. No order path exists.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 
