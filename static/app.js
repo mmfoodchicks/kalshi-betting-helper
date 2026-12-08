@@ -2326,6 +2326,7 @@ const _PAGE_OPEN = {
   futures: () => initFutures(),
   ledger: () => loadLedger(),
   research: () => { if (typeof initResearch === "function") initResearch(); },
+  ai: () => { if (typeof initVigilAI === "function") initVigilAI(); },
 };
 function setupTabs() {
   $("bbetsBtn")?.addEventListener("click", loadBestBets);

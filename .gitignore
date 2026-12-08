@@ -99,3 +99,6 @@ nfl_coach_r2_curves_*.json
 # R4 extra-field caches (air yards, injury mentions; nflverse CC BY 4.0)
 nfl_coach_r4_extra_*.pkl
 injuries_*.csv
+# Vigil AI's question queue (ai_queue.py): the owner's questions, beside the ledger; never source
+ai_jobs.json
+ai_jobs.json.*

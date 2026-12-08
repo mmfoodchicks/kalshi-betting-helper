@@ -2871,6 +2871,107 @@ def nba_main():
         time.sleep(NBA_POLL_S)
 
 
+# ---- Vigil AI's lane (pc_loop._ai_lane; research/reports/vigil_ai_plan.md AI-C, 2026-12-08) ------------------------
+# The site queues the owner's questions (ai_queue); this lane claims one at a time through the token door, answers it
+# with the local model (ai_provider.answer: Ollama at 127.0.0.1 only, tools = the site's own READ routes fetched here
+# with the token, the answer grounded) and posts the result back. Ollama not running is an answer too ("the local
+# model is not answering"), so a question never sits ten minutes for nothing while the PC is on.
+AI_POLL_S = 5                       # a question waits at most this long for the PC to notice it
+AI_QUIET_S = 600                    # a lane that keeps failing says so at most this often
+AI_READ_CAP = 32 * 1024 * 1024      # a tool's body is cut past this (every tool's own cap is far smaller)
+
+
+class _AINoRedirect(urllib.request.HTTPRedirectHandler):
+    """The tools' token never follows a redirect: a 3xx is answered as the refusal it is (defence in depth -- the
+    registry builds every path on this server, and the server redirects none of them)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_AI_OPENER = urllib.request.build_opener(_AINoRedirect)
+
+
+def _ai_fetch(url, tok):
+    """The tools' GET: (status, body bytes) for one of the server's own routes, the token in the header. Only a path
+    under /api/ on this server: the registry builds every url, and anything else is refused here too."""
+    def fetch(path, timeout):
+        if not (isinstance(path, str) and path.startswith("/api/") and "//" not in path and "\\" not in path):
+            raise ValueError("Vigil AI reads only this site's /api/ routes")
+        req = urllib.request.Request(url + path, headers={
+            "X-Sim-Token": tok, "User-Agent": "vigil-pc-ai", "X-PC-Commit": _git_commit()})
+        try:
+            with _AI_OPENER.open(req, timeout=timeout) as r:
+                return r.status, r.read(AI_READ_CAP + 1)
+        except urllib.error.HTTPError as e:
+            try:
+                body = e.read(65536)
+            except Exception:                    # a refusal with no readable body is still a refusal
+                body = b""
+            return e.code, body
+    return fetch
+
+
+def ai_step(url, tok, model, claim=None, answer=None, post=None, busy=None):
+    """One look: claim the oldest waiting question, answer it, post the answer. True when one was answered. Nothing
+    is claimed while the cycle builds a board, the probe, the GPU bench or a capture (the plan's section 7b: no
+    assistant job during a heavy build -- the model would take VRAM and cores from it); the question waits, and
+    expires saying so. `claim` / `answer` / `post` / `busy` stand in for the server, the model and the note."""
+    if (busy or _br_busy)():
+        return False
+    import ai_provider
+    claim = claim or (lambda: _api(url, tok, "/api/pc/ai/claim", data=b"{}",
+                                   headers={"Content-Type": "application/json"}, timeout=30))
+    post = post or (lambda body: _api(url, tok, "/api/pc/ai/result", data=body,
+                                      headers={"Content-Type": "application/json"}, timeout=60))
+    got = claim()
+    job = got.get("job") if isinstance(got, dict) else None
+    if not isinstance(job, dict) or not job.get("id") or not job.get("lease"):
+        return False
+    q = " ".join(str(job.get("question") or "").split())
+    pcstamp.banner("ai", [f"question {job['id']}: {q[:60]}{'...' if len(q) > 60 else ''}", f"model {model}"])
+    res = (answer or ai_provider.answer)(job.get("question"), _ai_fetch(url, tok), model=model,
+                                         context=job.get("context"))
+    body = json.dumps({"id": job["id"], "lease": job["lease"], "result": res}, default=str).encode("utf-8")
+    try:
+        post(body)
+        print(f"[vigil-pc] Vigil AI: answered in {(res.get('ms') or 0) / 1000:.1f} s, {res.get('turns')} turns, "
+              f"{len(res.get('audit') or [])} tool reads, {len(res.get('removed') or [])} sentences removed"
+              + (f" -- {res['error']}" if res.get("error") else ""))
+    except urllib.error.HTTPError as e:
+        # 409: cancelled on the page, or the lease lapsed while the model worked -- the page already says so
+        print(f"[vigil-pc] Vigil AI: the site did not take the answer (HTTP {e.code})")
+    return True
+
+
+def ai_main():
+    """Vigil AI's lane loop. `"ai": false` in vigil-pc.cfg exits at once (0); `"ai_model"` names the Ollama model
+    (default ai_provider.DEFAULT_MODEL)."""
+    if _cfg_value("ai") is False:
+        print("[vigil-pc] Vigil AI lane off (vigil-pc.cfg)")
+        return 0
+    import ai_provider
+    import errlog
+    url, tok = _config()
+    model = _cfg_value("ai_model")
+    model = model if isinstance(model, str) and 0 < len(model) <= 80 else ai_provider.DEFAULT_MODEL
+    ver = ai_provider.version()
+    print(f"[vigil-pc] Vigil AI: the site's questions every {AI_POLL_S} s, model {model}, "
+          + (f"Ollama {ver}" if ver else "Ollama NOT RUNNING (questions are answered 'not answering' until it is: "
+             f"install Ollama, then `ollama pull {model}`)"))
+    said = 0.0
+    while True:
+        busy = False
+        try:
+            busy = ai_step(url, tok, model)
+        except Exception as e:
+            errlog.note("PCAI-step", e)
+            if time.time() - said > AI_QUIET_S:
+                print(f"[vigil-pc] Vigil AI: a look failed ({type(e).__name__}: {e}) - it keeps looking")
+                said = time.time()
+        time.sleep(0.5 if busy else AI_POLL_S)
+
+
 # A wanted url the PC could not fetch or send (DraftKings refused the PC too, a contest closed since, a body over
 # dk_relay.MAX_BODY) waits this long before it is tried again from this process. The watcher asks every 15 s, and
 # without it a url failing here was fetched from the owner's home address four times a minute for up to two days
@@ -2987,7 +3088,7 @@ if __name__ == "__main__":
         # account, Alpaca's clock, IEX data, the SIP entitlement, optional Ollama. It places nothing.
         import stocks_broker
         sys.exit(0 if stocks_broker.print_doctor(stocks_broker.doctor()) else 1)
-    _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba"))
+    _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba", "--ai"))
     for _note in _apply_limits():
         if not _lane:                 # once a cycle, not with every 5-minute boards pass and every lane
             print(f"[vigil-pc] vigil-pc.cfg: {_note}")
@@ -3001,4 +3102,6 @@ if __name__ == "__main__":
         sys.exit(watch_main() or 0)
     if "--nba" in sys.argv[1:]:
         sys.exit(nba_main() or 0)
+    if "--ai" in sys.argv[1:]:
+        sys.exit(ai_main() or 0)
     sys.exit(main() or 0)

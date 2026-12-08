@@ -178,6 +178,27 @@ lineup with this injured player", "why shouldn't I trust our highest-rated predi
 strongest model", "what missing information could change this?" -- a good answer challenges the premise, names what
 is missing and is comfortable recommending nothing.
 
+## 7d. Built 2026-12-08 (after the approval; on the session branch for Fable's review before it deploys)
+
+`ai_tools.py` (the registry: READ only, allowlisted GET routes, schemas, budget, scrub), `ai_answer.py` (grounding:
+remove, don't mark), `ai_provider.py` (Ollama at 127.0.0.1, structured JSON steps, the answer loop, the Ollama
+version for the benchmark), `ai_workflows.py` (the NFL Pick 6 evidence cards, the first workflow, as the
+`pick6_nfl_check` tool), `ai_queue.py` (the question queue: leases, expiry, cancel). Guards AI1-AI8. An Opus review
+found grounding vacuous on real-sized results (every integer 0-100 "sourced"), escapes in the date pattern, loop
+crashes and cut clearing rows; all fixed and guarded (precision-exact, what the model SAW, percent-only for
+percents, no proxy, never raises). Its confirmation pass found three more, fixed and mutation-checked: a tool ran
+when its result would overflow the context (50,966 characters sent against a 40,960 cap), the 300 s lease equalled
+the 300 s deadline that is checked only between turns, and "58 percent" in words escaped the percent rule.
+**AI-C wired** the same day: `/api/ai/ask`, `/api/ai/job`, `/api/ai/cancel` (the owner's page only: the automation
+token is refused), the PC's `/api/pc/ai/claim` and `/api/pc/ai/result`, `pc_worker.py --ai` and its pc_loop lane
+(`"ai": false`, `"ai_model"`), guards AI9-AI11. **AI-D**, the page (Tools > Vigil AI, `static/aiask.js`, guard AI12),
+the same day, with the reviewer's second-pass notes taken: the removed sentences reach the page as a count only, the
+lane claims nothing during a heavy build, the token follows no redirect, the page's writes take JSON only, the queue
+lives beside the ledger (gitignored) and an idle look never rewrites it. Next: Ollama on the PC (`ollama pull
+qwen3.5:9b`, gemma4:12b the challenger), then the frozen regression benchmark and more workflows. Known limits: grounding checks numbers only (qualitative
+claims need the workflows' evidence fields) and coincidental matches remain (~25% of whole-number percents on a
+20-row card); the "weakest point" rules are first-cut thresholds, not fitted.
+
 ## 8. Handoff: the next session
 
 1. Read this file and stocks_plan.md (its S0 is built: `stocks_broker.py`, `stocks_risk.py`, `--stocks-doctor`,

@@ -1647,6 +1647,36 @@ data-only `sim-history` branch (which never deploys):
   position, $300 exposure, $10 daily loss and $50 drawdown lockouts, 5 entries a day, spread and quote-age ceilings,
   pending orders counted, overrides only tighten; FAILS CLOSED on any NaN, negative or unreadable figure). Guards
   `tests/guards_auto_stocks.py` ST1-ST6. No order path exists.
+  **The assistant's core (AI-B, built 2026-12-08, awaiting Fable's review on the session branch):** `ai_tools.py` --
+  the fenced registry (READ tools only, each one GET route in app.py that changes nothing when read -- not the raw
+  multi-MB NFL board, not /api/nfl/record, which grades on read; a validated schema, a per-answer budget, a route's
+  own refusal reason passed on, results scrubbed of credential-named keys and key-shaped strings; the token stays in
+  the caller's fetch); `ai_answer.ground` -- a sentence holding a number the model was not SHOWN (its compact tool
+  results, never the whole payload) nor the owner typed is REMOVED and a notice added; a number matches only at its
+  own written precision, and a percent ("%" or the word) only a value that was a percent (an Opus review measured the first version
+  accepting every integer 0-100 on a real-sized board; percent coverage on the workflow's output is now ~6% at one
+  decimal, ~25% for whole numbers -- coincidences remain, a known limit); `ai_provider.py` -- Ollama at 127.0.0.1 only
+  through an opener with NO proxy, the step JSON shape (structured output, not native tool calls), temperature 0,
+  keep_alive 2m, the answer loop (never raises; a deadline no turn waits past; every prompt SENT fits the model's context:
+  a tool runs only when its largest result fits, and the model's prose beside a tool call is not kept);
+  `ai_workflows.pick6_nfl` -- the NFL Pick 6 evidence cards (Vigil's figure, tested rate, deep sim, record;
+  EXPERIMENTAL; weakest point first; one pick a player; every clearing row shown; the code's verdict, "nothing
+  clears" normal); `ai_queue.py` -- the question queue (5 waiting at most, one answered at a time, leases, expiry,
+  cancel; the lease, 600 s, outlives the answer's 300 s deadline). **Wired (AI-C):** the page asks through
+  `/api/ai/ask`, reads `/api/ai/job?id=` and cancels with `/api/ai/cancel` -- all three refuse the automation token on
+  its presence (a workflow must never spend the owner's GPU or read his questions); the PC claims and answers through
+  its token door (`/api/pc/ai/claim`, `/api/pc/ai/result`, a wrong lease 409); `pc_worker.py --ai` (a pc_loop lane,
+  every 5 s, banner "Vigil AI question"; `"ai": false` stops it, `"ai_model"` names the model) answers with
+  `ai_provider.answer`, its tools' fetch reading only this site's `/api/` paths with the token in the header, through
+  an opener that follows no redirect; nothing is claimed while the cycle builds a board, the probe, the GPU bench or a
+  capture (`_br_busy`, the plan's 7b) -- the question waits and expires saying so. Ollama not running is an answer
+  ("the local model is not answering"), never a silent wait. The page's two writes take JSON only (a cross-site
+  text/plain form is 415). The queue file sits beside the ledger database (`ai_jobs.json`, gitignored) and a look that
+  changes nothing never rewrites it (the PC asks every 5 s). **The page (AI-D):** Tools > 🤖 Vigil AI
+  (`static/aiask.js`): the question box (the queue's 2,000-character limit), three starter questions, Ask / Cancel,
+  polling while queued or running (2 s, 6 s hidden; only the latest question draws), the answer with how many sentences
+  were REMOVED -- the route sends the count, never their words -- the tools it read, the model and the time; the last
+  question's id is kept in the browser for six hours. Guards `tests/guards_auto_ai.py` AI1-AI12.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

@@ -456,10 +456,31 @@ def _run(ck, B, store):
                                                 r"method=[\"'](?:POST|PUT|PATCH|DELETE)[\"']", t)]
     js_ext = [f"{f}: {m.group(0)}" for f in files if f.endswith((".js", ".html"))
               for m in re.finditer(r"fetch\(\s*[\"'`]https?://", _read(f))]
+    # Vigil AI (2026-12-08) POSTs a PROMPT to the local model -- Ollama at 127.0.0.1 on the PC, never an entry or an
+    # order. Admitted only while that one request is built on ai_provider._check_local and _check_local refuses every
+    # other host, scheme, credential and "localhost" before a socket opens (a body can then never leave the PC)
+    import ai_provider as _aip
+
+    def _local_refused(u):
+        try:
+            _aip._check_local(u)
+            return False
+        except _aip.ProviderError:
+            return True
+    aip_src = _read("ai_provider.py")
+    ai_local = (all(_local_refused(u) for u in (
+        "http://evil.example:11434/api/chat", "https://127.0.0.1:11434/api/chat", "http://localhost:11434/api/chat",
+        "http://user@127.0.0.1:11434/api/chat", "https://api.elections.kalshi.com/trade-api/v2/portfolio/orders",
+        "https://api.draftkings.com/lineups/v1/x"))
+        and not _local_refused("http://127.0.0.1:11434/api/chat")
+        and len(re.findall(r"urllib\.request\.Request\(", aip_src)) == 2
+        and "urllib.request.Request(_check_local(url), data=" in aip_src)
     ck("BG10 nothing in the app enters a contest, submits a lineup or sends an order: no Kalshi order or signing code, "
-       "no DraftKings entry or lineup-upload endpoint in any tracked .py / .js / .html / .sh outside the tests; the one "
-       "outbound request with a body is pc_worker's to Vigil's own server; the pages fetch only Vigil's own routes",
-       not bad10 and sorted(set(post_py)) == ["pc_worker.py"] and not js_ext, str(bad10[:5] + post_py[:5] + js_ext[:3]))
+       "no DraftKings entry or lineup-upload endpoint in any tracked .py / .js / .html / .sh outside the tests; the only "
+       "outbound requests with a body are pc_worker's to Vigil's own server and Vigil AI's prompt to the local model, "
+       "held to 127.0.0.1; the pages fetch only Vigil's own routes",
+       not bad10 and sorted(set(post_py)) == ["ai_provider.py", "pc_worker.py"] and ai_local and not js_ext,
+       str(bad10[:5] + post_py[:5] + js_ext[:3] + [f"ai_local={ai_local}"]))
 
     # ==== BG11 nothing in git ties a lineup to the owner ===============================================================
     tracked_all = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")

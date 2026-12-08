@@ -4,6 +4,7 @@
   "gpu": false,
   "gpu_hist_batch": 50,
   "profile": "standard",
+  "ai_model": "qwen3.5:9b",
   "email": {
     "to": "YOUR-ADDRESS@gmail.com",
     "app_pass": "PASTE-THE-16-CHARACTER-GOOGLE-CODE-HERE",

@@ -3156,6 +3156,125 @@ def _budget_owner_only():
     return None
 
 
+# ---- Vigil AI (AI-C of research/reports/vigil_ai_plan.md, 2026-12-08) ---------------------------------------------
+# The model runs on the owner's PC (Ollama at 127.0.0.1 there) and Render cannot reach it, so the page QUEUES a
+# question (ai_queue: one small locked JSON file beside the boards, which every gunicorn worker reads), the PC's --ai
+# lane claims it through the token door, answers it with the local model -- whose tools read this site's own GET
+# routes with the PC's token, never shown to the model -- and posts the grounded answer back. Asking, reading and
+# cancelling are the owner's alone: a caller on the automation token is refused on the header's PRESENCE, as the
+# budget's routes are (a workflow must never spend the owner's GPU or read his questions).
+def _ai_owner_only():
+    if request.headers.get("X-Sim-Token"):
+        return jsonify({"error": "Vigil AI answers the owner's page only"}), 403
+    return None
+
+
+def _ai_json_only():
+    """The page's two writes take JSON only: a cross-site form can post text/plain with the owner's saved login
+    (Basic auth rides along), but it cannot send application/json without a preflight this app never answers."""
+    if not request.is_json:
+        return jsonify({"error": "send JSON"}), 415
+    return None
+
+
+def _ai_id(raw):
+    return "".join(ch for ch in str(raw or "") if ch.isalnum())[:16]
+
+
+@app.route("/api/ai/ask", methods=["POST"])
+def api_ai_ask():
+    """{question, context} -> {id, status "queued", pc}: the question waits for the PC (ai_queue.QUEUE_TTL_S)."""
+    refused = _ai_owner_only() or _ai_json_only()
+    if refused:
+        return refused
+    import ai_queue
+    d = request.get_json(silent=True) or {}
+    try:
+        jid, why = ai_queue.ask(d.get("question"), d.get("context"))
+    except Exception as e:
+        errlog.note("AI-queue", e, path="ask")
+        return jsonify({"error": "the question could not be queued"}), 502
+    if not jid:
+        return jsonify({"error": why}), 400
+    light = _pc_status()                # the page says when the PC is off (the question waits for it)
+    return jsonify({"id": jid, "status": "queued", "pc": light})
+
+
+@app.route("/api/ai/job")
+def api_ai_job():
+    """One question as the page shows it: queued / running / done / failed / expired / cancelled, the answer when it
+    landed (text, how many sentences were removed -- never their words -- the tool audit, the model, turns, time),
+    never the PC's lease."""
+    refused = _ai_owner_only()
+    if refused:
+        return refused
+    import ai_queue
+    jid = _ai_id(request.args.get("id"))
+    if not jid:
+        return jsonify({"error": "no id"}), 400
+    try:
+        j = ai_queue.get(jid)
+    except Exception as e:
+        errlog.note("AI-queue", e, path="job")
+        return jsonify({"error": "the question could not be read"}), 502
+    if not j:
+        return jsonify({"id": jid, "status": "unknown",
+                        "why": "no such question (answers are kept six hours)"})
+    if j.get("status") in ("queued", "running"):
+        j["pc"] = _pc_status()          # the page says when the PC is off (the question waits for it)
+    res = j.get("result")
+    if isinstance(res, dict) and "removed" in res:
+        # the owner: "block or remove them" -- the removed sentences are the invented figures, so the page gets
+        # their COUNT, never their words (they stay in the PC's answer only)
+        rm = res.get("removed")
+        j["result"] = dict({k: v for k, v in res.items() if k != "removed"},
+                           removed_n=len(rm) if isinstance(rm, list) else 0)
+    return jsonify(_json_finite(j))
+
+
+@app.route("/api/ai/cancel", methods=["POST"])
+def api_ai_cancel():
+    refused = _ai_owner_only() or _ai_json_only()
+    if refused:
+        return refused
+    import ai_queue
+    jid = _ai_id((request.get_json(silent=True) or {}).get("id"))
+    try:
+        ok = ai_queue.cancel(jid) if jid else False
+    except Exception as e:
+        errlog.note("AI-queue", e, path="cancel")
+        return jsonify({"error": "the question could not be cancelled"}), 502
+    return jsonify({"ok": ok} if ok else {"ok": False, "why": "nothing waiting or running under that id"})
+
+
+@app.route("/api/pc/ai/claim", methods=["POST"])
+def api_pc_ai_claim():
+    """The PC's door: the oldest waiting question, leased to it ({job: null} when none, or one is running)."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_queue
+    try:
+        return jsonify({"job": ai_queue.claim("pc")})
+    except Exception as e:
+        errlog.note("AI-queue", e, path="claim")
+        return jsonify({"error": "the queue could not be read"}), 502
+
+
+@app.route("/api/pc/ai/result", methods=["POST"])
+def api_pc_ai_result():
+    """The PC's answer to the question it holds the lease for: accepted once, within its cap (ai_queue.finish)."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_queue
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        ok, why = ai_queue.finish(_ai_id(d.get("id")), str(d.get("lease") or ""), d.get("result"))
+    except Exception as e:
+        errlog.note("AI-queue", e, path="result")
+        return jsonify({"error": "the answer could not be stored"}), 502
+    return (jsonify({"ok": True}), 200) if ok else (jsonify({"ok": False, "why": why}), 409)
+
+
 @app.route("/api/budget", methods=["GET"])
 def api_budget():
     """The owner's weekly and per-slate budget (budget.py) with this week's REAL money the app has a record of (the

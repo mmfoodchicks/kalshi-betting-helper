@@ -270,10 +270,17 @@ def run(ck):
        "--watch" in inspect.getsource(L._watch_lane) and "_watch_lane" in main_src and "_stop_watch()" in main_src
        and 'if "--watch" in sys.argv[1:]:' in pw_src and off == 0 and "3600 if rc == 0" in inspect.getsource(L._watch_lane),
        str(off))
+    # every lane pc_loop spawns (`"pc_worker.py"), "--x"]`) is in the worker's lane tuple, so a lane added later
+    # (--ai, 2026-12-08) cannot start printing the notes every time it restarts
+    import re as _re
+    m11 = _re.search(r"_lane = any\(a in sys\.argv\[1:\] for a in \(([^)]*)\)\)", pw_src)
+    lane_flags = set(_re.findall(r'"(--[a-z]+)"', m11.group(1))) if m11 else set()
+    spawned = set(_re.findall(r'"pc_worker\.py"\), "(--[a-z]+)"\]', open(os.path.join(_ROOT, "pc_loop.py")).read()))
     ck("PCC11 the vigil-pc.cfg notes print once a cycle, not with every 5-minute boards pass or lane start (the "
-       "banners are what the owner reads in that window)",
-       '_lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba"))' in pw_src
-       and "if not _lane:" in pw_src, "")
+       "banners are what the owner reads in that window): every lane pc_loop spawns is in the worker's lane tuple",
+       m11 is not None and "if not _lane:" in pw_src and spawned and spawned <= lane_flags
+       and {"--boards", "--eval", "--book", "--watch", "--nba", "--ai"} <= lane_flags,
+       f"spawned {sorted(spawned)} lane tuple {sorted(lane_flags)}")
 
 
 if __name__ == "__main__":

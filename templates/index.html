@@ -80,6 +80,7 @@
       <button class="tab" data-tab="futures">🏦 Futures</button>
       <button class="tab" data-tab="ledger">📒 Ledger</button>
       <button class="tab" data-tab="research">🧪 Research</button>
+      <button class="tab" data-tab="ai">🤖 Vigil AI</button>
     </div>
   </nav>
 
@@ -839,6 +840,32 @@
     </div>
    </div><!-- /tab-research -->
 
+   <div id="tab-ai" class="page hidden">
+    <header class="pagehead">
+      <div class="pagetitle"><h1>🤖 Vigil AI</h1><p class="pagesub">Ask about Vigil's own data. The model runs on your PC and reads only this site.</p></div>
+    </header>
+    <div class="view" data-view="main">
+    <section class="card">
+      <h2>🤖 Ask</h2>
+      <p class="sub" style="margin:4px 0 10px">Answers come only from Vigil's own boards and records, read by the local model on your PC. A sentence holding a figure the data did not show is removed before you see it, and the answer says how many were. Experimental: it explains the figures; it cannot bet, enter, order or change a setting, and "nothing clears" is a normal answer.</p>
+      <textarea id="aiQ" rows="3" maxlength="2000" placeholder="e.g. Which Pick 6 props clear the break-even this week?" style="width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:0.95rem"></textarea>
+      <div id="aiStarters" class="row-between" style="flex-wrap:wrap;gap:6px;margin:8px 0">
+        <span>
+          <button class="track-mini" data-q="Which Pick 6 props clear the break-even this week, and what is the weakest point of each?">Pick 6 this week</button>
+          <button class="track-mini" data-q="How has the model done against Kalshi's price on the record?">Model vs Kalshi</button>
+          <button class="track-mini" data-q="Which registered tests are readable now or due soon?">Registered tests</button>
+        </span>
+        <span>
+          <button id="aiCancel" class="track-mini" hidden>Cancel</button>
+          <button id="aiAsk" class="primary">Ask</button>
+        </span>
+      </div>
+      <div id="aiStatus"></div>
+      <div id="aiAnswer" style="margin-top:8px"></div>
+    </section>
+    </div>
+   </div><!-- /tab-ai -->
+
    <div id="parking" class="hidden" aria-hidden="true">
     <section class="card" id="nflSimCard">
       <div class="row-between">
@@ -1011,6 +1038,7 @@
   <script src="/static/pick6quick.js?v={{ v }}"></script>
   <script src="/static/nbadfs.js?v={{ v }}"></script>
   <script src="/static/research.js?v={{ v }}"></script>
+  <script src="/static/aiask.js?v={{ v }}"></script>
   <script src="/static/mlbreview.js?v={{ v }}"></script>
   <script src="/static/crypto.js?v={{ v }}"></script>
 </body>
