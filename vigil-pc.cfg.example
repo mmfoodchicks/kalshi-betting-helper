@@ -5,6 +5,12 @@
   "gpu_hist_batch": 50,
   "profile": "standard",
   "ai_model": "qwen3.5:9b",
+  "ai_models": {
+    "qwen3.5:9b": {"label": "Fast analysis", "timeout_s": 300},
+    "gemma4:12b": {"label": "Alternative analysis", "timeout_s": 420},
+    "gpt-oss:20b": {"label": "Advanced reasoning", "timeout_s": 900, "think": "medium"}
+  },
+  "ai_ram_reserve_gb": 4,
   "email": {
     "to": "YOUR-ADDRESS@gmail.com",
     "app_pass": "PASTE-THE-16-CHARACTER-GOOGLE-CODE-HERE",

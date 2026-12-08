@@ -37,8 +37,47 @@ _lock = threading.Lock()
 # once produced six concurrent child builds and 547 MB, which is how a 512 MB
 # instance dies while every individual piece looks affordable. Callers that
 # cannot get the gate wait for the one in flight rather than starting another.
-HEAVY_BUILD = threading.Semaphore(
-    max(1, int(os.environ.get("VIGIL_HEAVY_BUILDS") or 1)))
+class _HeavyGate(threading.Semaphore):
+    """The heavy-build gate: the semaphore it always was, and on the PC (pc_activity.enabled) each holder also holds a
+    heavy-job marker, so Vigil AI unloads its model and stands aside for the build (2026-12-08, the owner's resource
+    coordination). The markers are housekeeping: a marker that cannot be written never stops a build."""
+
+    def __init__(self, value=1):
+        super().__init__(value)
+        self._marks = []
+        self._mlock = threading.Lock()
+
+    def acquire(self, blocking=True, timeout=None):
+        got = super().acquire(blocking, timeout)
+        if got:
+            self._mark()
+        return got
+
+    __enter__ = acquire
+
+    def release(self, n=1):
+        self._unmark()
+        super().release(n)
+
+    def _mark(self):
+        try:
+            import pc_activity
+            if pc_activity.enabled():
+                b = pc_activity.busy("heavy", "a heavy build (deep_cache.HEAVY_BUILD)")
+                b.__enter__()
+                with self._mlock:
+                    self._marks.append(b)
+        except Exception as e:
+            errlog.note("ACT-heavy", e)
+
+    def _unmark(self):
+        with self._mlock:
+            b = self._marks.pop() if self._marks else None
+        if b is not None:
+            b.__exit__(None, None, None)
+
+
+HEAVY_BUILD = _HeavyGate(max(1, int(os.environ.get("VIGIL_HEAVY_BUILDS") or 1)))
 
 
 def _last_midnight_epoch():
@@ -134,18 +173,31 @@ def run_child(module, func, *args, timeout=3600, **kwargs):
     PC had not delivered first. A child's memory dies with it. Raises on failure,
     so the scheduler records the run as an error."""
     import pickle
-    import subprocess
-    import sys
     # The child keeps the real stdout for the pickle alone: fd 1 and sys.stdout
     # point at stderr before the job runs, so a stray print in a job (or in
     # anything it imports) cannot corrupt the result (Fable's review r2).
-    out = subprocess.run(
-        [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
-         "import sys, pickle, importlib\n_out = os.fdopen(os.dup(1), 'wb')\nos.dup2(2, 1)\nsys.stdout = sys.stderr\n"
-         "a, kw = pickle.loads(sys.stdin.buffer.read())\n"
-         f"_out.write(pickle.dumps(getattr(importlib.import_module({module!r}), {func!r})(*a, **kw)))\n_out.flush()"],
-        input=pickle.dumps((args, kwargs)), cwd=os.path.dirname(os.path.abspath(__file__)),
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    import subprocess
+    import sys
+    mark = None
+    try:                                  # on the PC the child is heavy work: Vigil AI stands aside (pc_activity)
+        import pc_activity
+        if pc_activity.enabled():
+            mark = pc_activity.busy("child", f"{module}.{func}")
+            mark.__enter__()
+    except Exception as e:
+        errlog.note("ACT-child", e)
+        mark = None
+    try:
+        out = subprocess.run(
+            [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
+             "import sys, pickle, importlib\n_out = os.fdopen(os.dup(1), 'wb')\nos.dup2(2, 1)\nsys.stdout = sys.stderr\n"
+             "a, kw = pickle.loads(sys.stdin.buffer.read())\n"
+             f"_out.write(pickle.dumps(getattr(importlib.import_module({module!r}), {func!r})(*a, **kw)))\n_out.flush()"],
+            input=pickle.dumps((args, kwargs)), cwd=os.path.dirname(os.path.abspath(__file__)),
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    finally:
+        if mark is not None:
+            mark.__exit__(None, None, None)
     if out.returncode != 0 or not out.stdout:
         raise RuntimeError(f"{module}.{func}: child rc={out.returncode}: "
                            + (out.stderr or b"").decode(errors="replace")[-300:])

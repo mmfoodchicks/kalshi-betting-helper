@@ -403,12 +403,14 @@ def day_figures(date, matchups):
         import pickle
         import subprocess
         import sys
-        out = subprocess.run(
-            [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
-             "import sys, nba_deep_data; sys.stdout.buffer.write(nba_deep_data._figures_blob(sys.stdin.buffer.read()))"],
-            input=pickle.dumps({"date": date, "matchups": list(matchups), "profiles": profs}),
-            cwd=_os.path.dirname(_os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            timeout=180)
+        import pc_activity                # on the PC the child is heavy work: Vigil AI stands aside
+        with pc_activity.busy("child", "NBA deep day figures"):
+            out = subprocess.run(
+                [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
+                 "import sys, nba_deep_data; sys.stdout.buffer.write(nba_deep_data._figures_blob(sys.stdin.buffer.read()))"],
+                input=pickle.dumps({"date": date, "matchups": list(matchups), "profiles": profs}),
+                cwd=_os.path.dirname(_os.path.abspath(__file__)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                timeout=180)
         if out.returncode == 0 and out.stdout:
             figs = pickle.loads(out.stdout)
         else:

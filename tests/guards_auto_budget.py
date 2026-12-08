@@ -452,13 +452,16 @@ def _run(ck, B, store):
         for pat in (order_pat, entry_pat):
             bad10 += [f"{f}: {m.group(0)}" for m in pat.finditer(t)]
         if f.endswith(".py"):
+            # a raw http.client connection can send a body too (Vigil AI's model call is one, 2026-12-08): counted
             post_py += [f for _m in re.finditer(r"urllib\.request\.Request\([^)]*\bdata=|requests\.(?:post|put|patch)\(|"
-                                                r"method=[\"'](?:POST|PUT|PATCH|DELETE)[\"']", t)]
+                                                r"method=[\"'](?:POST|PUT|PATCH|DELETE)[\"']|"
+                                                r"http\.client\.HTTPS?Connection\(", t)]
     js_ext = [f"{f}: {m.group(0)}" for f in files if f.endswith((".js", ".html"))
               for m in re.finditer(r"fetch\(\s*[\"'`]https?://", _read(f))]
     # Vigil AI (2026-12-08) POSTs a PROMPT to the local model -- Ollama at 127.0.0.1 on the PC, never an entry or an
-    # order. Admitted only while that one request is built on ai_provider._check_local and _check_local refuses every
-    # other host, scheme, credential and "localhost" before a socket opens (a body can then never leave the PC)
+    # order. Admitted only while its one connection is http.client to LOCAL_HOST = "127.0.0.1" (no HTTPS connection,
+    # no other host), every url passes _check_local first, and _check_local refuses every other host, scheme,
+    # credential and "localhost" before a socket opens (a body can then never leave the PC)
     import ai_provider as _aip
 
     def _local_refused(u):
@@ -473,8 +476,9 @@ def _run(ck, B, store):
         "http://user@127.0.0.1:11434/api/chat", "https://api.elections.kalshi.com/trade-api/v2/portfolio/orders",
         "https://api.draftkings.com/lineups/v1/x"))
         and not _local_refused("http://127.0.0.1:11434/api/chat")
-        and len(re.findall(r"urllib\.request\.Request\(", aip_src)) == 2
-        and "urllib.request.Request(_check_local(url), data=" in aip_src)
+        and re.findall(r"http\.client\.HTTPS?Connection\([^,)]*", aip_src) == ["http.client.HTTPConnection(LOCAL_HOST"]
+        and 'LOCAL_HOST = "127.0.0.1"' in aip_src and "urlsplit(_check_local(url))" in aip_src
+        and not re.search(r"urllib\.request\.Request\([^)]*\bdata=", aip_src))
     ck("BG10 nothing in the app enters a contest, submits a lineup or sends an order: no Kalshi order or signing code, "
        "no DraftKings entry or lineup-upload endpoint in any tracked .py / .js / .html / .sh outside the tests; the only "
        "outbound requests with a body are pc_worker's to Vigil's own server and Vigil AI's prompt to the local model, "

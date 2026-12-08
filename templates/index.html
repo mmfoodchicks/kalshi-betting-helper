@@ -846,8 +846,14 @@
     </header>
     <div class="view" data-view="main">
     <section class="card">
+      <h2>🖥️ The PC</h2>
+      <div id="aiLight"><span class="sub">Reading the PC's status…</span></div>
+    </section>
+    <section class="card">
       <h2>🤖 Ask</h2>
       <p class="sub" style="margin:4px 0 10px">Answers come only from Vigil's own boards and records, read by the local model on your PC. A sentence holding a figure the data did not show is removed before you see it, and the answer says how many were. Experimental: it explains the figures; it cannot bet, enter, order or change a setting, and "nothing clears" is a normal answer.</p>
+      <label class="sub" for="aiModel" style="display:block;margin:0 0 4px">Model (only the PC's approved models; a question runs on exactly this one)</label>
+      <select id="aiModel" style="width:100%;margin:0 0 8px"><option value="">Reading the PC's models…</option></select>
       <textarea id="aiQ" rows="3" maxlength="2000" placeholder="e.g. Which Pick 6 props clear the break-even this week?" style="width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:0.95rem"></textarea>
       <div id="aiStarters" class="row-between" style="flex-wrap:wrap;gap:6px;margin:8px 0">
         <span>
@@ -862,6 +868,10 @@
       </div>
       <div id="aiStatus"></div>
       <div id="aiAnswer" style="margin-top:8px"></div>
+    </section>
+    <section class="card">
+      <h2>📏 Benchmark</h2>
+      <div id="aiBench"><span class="sub">Loading…</span></div>
     </section>
     </div>
    </div><!-- /tab-ai -->

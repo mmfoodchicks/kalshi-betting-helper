@@ -199,6 +199,30 @@ qwen3.5:9b`, gemma4:12b the challenger), then the frozen regression benchmark an
 claims need the workflows' evidence fields) and coincidental matches remain (~25% of whole-number percents on a
 20-row card); the "weakest point" rules are first-cut thresholds, not fitted.
 
+## 7e. AI-E, resource coordination (built 2026-12-08, the owner's eight requirements)
+
+1. **Every intensive job coordinated**: `pc_activity` markers (cycle work by task-note label, NBA recalculations,
+   lineup evaluations, the Battle Royale build, `deep_cache.HEAVY_BUILD`, `run_child`, the NHL/NBA deep day-figure
+   children, the watcher's standings intake), each held by its process, gone with it. Known limit: the NFL week board
+   builds on a thread inside the pinned `nfl_dfs_sim.py` and holds no marker.
+2. **RAM/VRAM checked before a model loads** (`ai_resources.fits`), failing closed when RAM cannot be read; a question
+   waits (reported as "waiting for memory") instead of loading into an out-of-memory risk.
+3. **Unload before Vigil's jobs**: a heavy job takes its marker, then unloads every approved model and waits for the
+   AI to stand aside (bounded); the AI cancels mid-answer within a second and requeues; the marker-first order on both
+   sides closes the race. An Opus review (2026-12-08) found the gaps closed in the same commit: two unmarked deep
+   children, a cancel lost before the socket existed, a 60-second heartbeat that left the lane blind, a restarted lane
+   stranding its question until the lease lapsed, Ollama read every few seconds while Vigil worked, and a question with
+   no model carrying the generic limit instead of the default model's.
+4. **Per-model timeouts** end to end: vigil-pc.cfg `timeout_s` through the status, the question, the lease, the
+   answer's deadline, each turn, and the page's polling.
+5. **The model selector**: vigil-pc.cfg's approved list only, verified against Ollama's installed models and digests.
+6. **Strict JSON check** before a model is offered (once per digest); reasoning counted and kept out of the answer.
+7. **The benchmark**: peak RAM, peak VRAM, workflow selection, unsupported-claim removal, verdict interpretation,
+   research completeness, response time, on frozen fixtures.
+8. **The status indicator**: the PC card on the AI page.
+No model is ever substituted for the one picked; a model not offered is refused in words. The evaluations of the first
+three local models are in `research/reports/ai_arena/` (they change nothing in the code or this plan).
+
 ## 8. Handoff: the next session
 
 1. Read this file and stocks_plan.md (its S0 is built: `stocks_broker.py`, `stocks_risk.py`, `--stocks-doctor`,

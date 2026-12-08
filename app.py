@@ -3156,13 +3156,14 @@ def _budget_owner_only():
     return None
 
 
-# ---- Vigil AI (AI-C of research/reports/vigil_ai_plan.md, 2026-12-08) ---------------------------------------------
+# ---- Vigil AI (AI-C/AI-E of research/reports/vigil_ai_plan.md, 2026-12-08) -----------------------------------------
 # The model runs on the owner's PC (Ollama at 127.0.0.1 there) and Render cannot reach it, so the page QUEUES a
-# question (ai_queue: one small locked JSON file beside the boards, which every gunicorn worker reads), the PC's --ai
+# question (ai_queue: one small locked JSON file beside the ledger, which every gunicorn worker reads), the PC's --ai
 # lane claims it through the token door, answers it with the local model -- whose tools read this site's own GET
-# routes with the PC's token, never shown to the model -- and posts the grounded answer back. Asking, reading and
-# cancelling are the owner's alone: a caller on the automation token is refused on the header's PRESENCE, as the
-# budget's routes are (a workflow must never spend the owner's GPU or read his questions).
+# routes with the PC's token, never shown to the model -- and posts the grounded answer back. The lane reports its
+# state every few seconds (models, memory, what Vigil is running) with each claim; the page reads it. Asking, reading,
+# cancelling and the status are the owner's alone: a caller on the automation token is refused on the header's
+# PRESENCE, as the budget's routes are (a workflow must never spend the owner's GPU or read his questions).
 def _ai_owner_only():
     if request.headers.get("X-Sim-Token"):
         return jsonify({"error": "Vigil AI answers the owner's page only"}), 403
@@ -3183,28 +3184,43 @@ def _ai_id(raw):
 
 @app.route("/api/ai/ask", methods=["POST"])
 def api_ai_ask():
-    """{question, context} -> {id, status "queued", pc}: the question waits for the PC (ai_queue.QUEUE_TTL_S)."""
+    """{question, context, model} -> {id, status "queued", pc}. A model must be one the PC last reported as offered
+    (approved in vigil-pc.cfg, installed, through its JSON check); its time limit is the PC's figure for it. No model:
+    the PC's default. Nothing is ever swapped for another model."""
     refused = _ai_owner_only() or _ai_json_only()
     if refused:
         return refused
     import ai_queue
     d = request.get_json(silent=True) or {}
+    model = d.get("model")
+    timeout_s = None
     try:
-        jid, why = ai_queue.ask(d.get("question"), d.get("context"))
+        if model is not None:
+            row = ai_queue.model_entry(str(model)[:80])
+            if not row:
+                return jsonify({"error": f"{str(model)[:80]} is not on the PC's approved list"}), 400
+            if not row.get("eligible"):
+                return jsonify({"error": f"{row.get('name')} is not available: {row.get('why') or 'not offered'}"}), 400
+            model, timeout_s = row["name"], row.get("timeout_s")
+        if model is None:                     # the PC's default: its own time limit, as the PC last reported it
+            st = ai_queue.get_status().get("status") or {}
+            row = ai_queue.model_entry(str(st.get("default") or ""))
+            timeout_s = row.get("timeout_s") if row else None
+        jid, why = ai_queue.ask(d.get("question"), d.get("context"), model=model, timeout_s=timeout_s)
     except Exception as e:
         errlog.note("AI-queue", e, path="ask")
         return jsonify({"error": "the question could not be queued"}), 502
     if not jid:
         return jsonify({"error": why}), 400
     light = _pc_status()                # the page says when the PC is off (the question waits for it)
-    return jsonify({"id": jid, "status": "queued", "pc": light})
+    return jsonify({"id": jid, "status": "queued", "model": model, "pc": light})
 
 
 @app.route("/api/ai/job")
 def api_ai_job():
-    """One question as the page shows it: queued / running / done / failed / expired / cancelled, the answer when it
-    landed (text, how many sentences were removed -- never their words -- the tool audit, the model, turns, time),
-    never the PC's lease."""
+    """One question as the page shows it: queued / running (phase: waiting for memory, answering) / done / failed /
+    expired / cancelled, the answer when it landed (text, how many sentences were removed -- never their words -- the
+    tool audit, the model, turns, time), `poll_until`; never the PC's lease."""
     refused = _ai_owner_only()
     if refused:
         return refused
@@ -3247,17 +3263,105 @@ def api_ai_cancel():
     return jsonify({"ok": ok} if ok else {"ok": False, "why": "nothing waiting or running under that id"})
 
 
+@app.route("/api/ai/status")
+def api_ai_status():
+    """The AI page's resource indicator: the PC lane's last report (state: idle / answering / simulations /
+    waiting_resources / checking / benchmarking; the models offered and why others are not; free RAM and VRAM; the
+    Vigil jobs running), how long ago it was heard, the queue's counts and the PC's light."""
+    refused = _ai_owner_only()
+    if refused:
+        return refused
+    import ai_queue
+    try:
+        st = ai_queue.get_status()
+        out = {"lane": st.get("status"), "heard_s": st.get("heard_s"), "fresh": st.get("fresh"),
+               "queue": ai_queue.counts()}
+    except Exception as e:
+        errlog.note("AI-queue", e, path="status")
+        return jsonify({"error": "the status could not be read"}), 502
+    light = _pc_status()
+    out["pc"] = light
+    return jsonify(_json_finite(out))
+
+
+_AI_BENCH = "ai_bench_log"
+_AI_BENCH_KEEP = 20
+
+
+@app.route("/api/ai/bench")
+def api_ai_bench():
+    """The PC's Vigil AI benchmark runs (ai_bench.py), newest last: the owner's page reads them."""
+    refused = _ai_owner_only()
+    if refused:
+        return refused
+    return jsonify({"runs": _tourney_json(_AI_BENCH).get("runs") or []})
+
+
+@app.route("/api/pc/ai/bench", methods=["POST"])
+def api_pc_ai_bench():
+    """The PC's door: one benchmark run (the last 20 kept, 200 KB each at most)."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    d = request.get_json(force=True, silent=True)
+    if not isinstance(d, dict) or not isinstance(d.get("model"), str) or not isinstance(d.get("metrics"), dict):
+        return jsonify({"error": "a run is {model, metrics, ...}"}), 400
+    if len(json.dumps(d)) > 200_000:
+        return jsonify({"error": "run too large"}), 413
+    d["received_ts"] = time.time()
+    runs = (_tourney_json(_AI_BENCH).get("runs") or [])[-(_AI_BENCH_KEEP - 1):] + [d]
+    _tourney_json_save(_AI_BENCH, {"runs": runs})
+    return jsonify({"ok": True, "kept": len(runs)})
+
+
 @app.route("/api/pc/ai/claim", methods=["POST"])
 def api_pc_ai_claim():
-    """The PC's door: the oldest waiting question, leased to it ({job: null} when none, or one is running)."""
+    """The PC's door, every few seconds: {status, want} -> {job}. The lane's status is stored for the page; a question
+    is claimed only when the lane says it can take one (`want`: no Vigil job running), the oldest first."""
     if not _pc_auth_ok():
         return jsonify({"error": "auth"}), 403
     import ai_queue
+    d = request.get_json(force=True, silent=True) or {}
     try:
-        return jsonify({"job": ai_queue.claim("pc")})
+        if isinstance(d.get("status"), dict):
+            ai_queue.set_status(d["status"])
+        worker = str(d.get("worker") or "pc")[:40]
+        return jsonify({"job": ai_queue.claim(worker) if d.get("want", True) else None})
     except Exception as e:
         errlog.note("AI-queue", e, path="claim")
         return jsonify({"error": "the queue could not be read"}), 502
+
+
+@app.route("/api/pc/ai/progress", methods=["POST"])
+def api_pc_ai_progress():
+    """The PC on the question it holds: {id, lease, phase, detail} -> 200, or 409 when it must stop (cancelled on the
+    page, expired, lapsed)."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_queue
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        if isinstance(d.get("status"), dict):        # the lane's heartbeat rides along while it holds a question
+            ai_queue.set_status(d["status"])
+        ok, why = ai_queue.progress(_ai_id(d.get("id")), str(d.get("lease") or ""), d.get("phase"), d.get("detail"))
+    except Exception as e:
+        errlog.note("AI-queue", e, path="progress")
+        return jsonify({"error": "the queue could not be read"}), 502
+    return (jsonify({"ok": True}), 200) if ok else (jsonify({"ok": False, "why": why}), 409)
+
+
+@app.route("/api/pc/ai/requeue", methods=["POST"])
+def api_pc_ai_requeue():
+    """A Vigil job took the PC mid-answer: {id, lease, why} puts the question back in the queue, saying why."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_queue
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        ok, why = ai_queue.requeue(_ai_id(d.get("id")), str(d.get("lease") or ""), d.get("why"))
+    except Exception as e:
+        errlog.note("AI-queue", e, path="requeue")
+        return jsonify({"error": "the queue could not be read"}), 502
+    return (jsonify({"ok": True}), 200) if ok else (jsonify({"ok": False, "why": why}), 409)
 
 
 @app.route("/api/pc/ai/result", methods=["POST"])

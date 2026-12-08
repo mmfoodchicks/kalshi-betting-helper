@@ -1,23 +1,38 @@
-// Vigil AI's page (AI-D of research/reports/vigil_ai_plan.md, 2026-12-08). The owner types a question; the site QUEUES
-// it (/api/ai/ask) and the PC's --ai lane answers it with the local model, whose tools read only this site's own data.
-// This page shows the answer as the PC posted it: the grounded text (a sentence holding a figure the model was not
+// Vigil AI's page (AI-D/AI-E of research/reports/vigil_ai_plan.md, 2026-12-08). The owner types a question; the site
+// QUEUES it (/api/ai/ask) and the PC's --ai lane answers it with the local model, whose tools read only this site's own
+// data. This page shows the answer as the PC posted it: the grounded text (a sentence holding a figure the model was not
 // shown was REMOVED before it got here; the page is told how many, never their words -- the owner: "block or remove
 // them"), which tools it read, the model and the time. Display only: nothing here can bet, enter, order or change a
 // setting, and neither can the model.
+//
+// The owner's resource rules (2026-12-08) show here too: the indicator says whether the PC is free, answering, running
+// Vigil's own simulations (which always come first) or waiting for memory; the model list is ONLY the PC's approved
+// models (vigil-pc.cfg), installed and through their JSON check -- the others are listed, greyed, with the reason; a
+// question runs on exactly the model picked, never another.
 (function () {
   "use strict";
   var LAST = "vigil.aiLast";           // the last question's id: a reload brings its answer back (kept six hours)
+  var PICK = "vigil.aiModel";          // the model picked last
   var _gen = 0;                        // only the latest question's polling may draw
   var _jid = null;
   var _wired = false;
+  var _statusTimer = null;
   var STATUS = {
     queued: "Waiting for the PC to pick it up",
-    running: "The PC is answering",
+    running: "The PC has it",
     done: "Answered",
     failed: "Not answered",
-    expired: "Not answered: the PC did not pick it up (it may be off)",
+    expired: "Not answered",
     cancelled: "Cancelled",
     unknown: "No such question (answers are kept six hours)"
+  };
+  var LANE = {
+    idle: ["on", "PC available"],
+    answering: ["busy", "Answering a question"],
+    simulations: ["busy", "Running Vigil's simulations (questions wait; they come first)"],
+    waiting_resources: ["wait", "Waiting for memory to free up"],
+    checking: ["busy", "Checking a model's JSON"],
+    benchmarking: ["busy", "Benchmarking a model"]
   };
 
   function h(x) {
@@ -30,14 +45,58 @@
     try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private window */ }
   }
   function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function gb(x) { return x == null ? "?" : Number(x).toFixed(1) + " GB"; }
+  function mins(s) { s = Number(s) || 0; return s >= 120 ? Math.round(s / 60) + " min" : s + " s"; }
 
-  function pcLine(pc) {
-    if (!pc || !pc.state) return "";
-    if (pc.state === "on") return "";
-    return ' <span class="badge hold">PC ' + h(pc.state === "off" ? "off: the question waits ten minutes for it"
-                                                              : "behind on code") + "</span>";
+  // ---- the resource indicator ------------------------------------------------------------------------------------
+  function drawStatus(st) {
+    var lane = st.lane || {};
+    var off = !st.fresh;
+    var row = off ? ["off", "PC not heard from" + (st.heard_s != null ? " for " + mins(st.heard_s) : "") +
+                     " (questions wait for it, then expire)"] : (LANE[lane.state] || ["busy", String(lane.state || "")]);
+    var res = lane.resources || {};
+    var ram = res.ram, vram = res.vram;
+    var loaded = (res.loaded || []).map(function (m) { return h(m.name); }).join(", ");
+    var acts = (lane.activity || []).map(function (a) { return h(a.label); }).join("; ");
+    var q = st.queue || {};
+    $("aiLight").innerHTML = '<span class="badge ' + (row[0] === "on" ? "yes" : row[0] === "off" ? "no" : "hold") +
+      '">' + h(row[1]) + "</span>" + (lane.detail && !off ? ' <span class="sub">' + h(lane.detail) + "</span>" : "") +
+      '<p class="sub" style="margin:4px 0 0">' +
+      (ram ? "RAM free " + gb(ram.avail_gb) + " of " + gb(ram.total_gb) : "RAM unreadable") + " · " +
+      (vram ? "VRAM free " + gb(vram.free_gb) + " of " + gb(vram.total_gb) : "VRAM unreadable") +
+      (loaded ? " · loaded: " + loaded : " · no model loaded") +
+      (acts ? " · Vigil running: " + acts : "") +
+      " · " + (q.queued || 0) + " waiting, " + (q.running || 0) + " running" + "</p>";
+    drawModels(lane.models || [], lane.default);
   }
 
+  function drawModels(models, dflt) {
+    var sel = $("aiModel");
+    var keep = sel.value || recall(PICK) || dflt || "";
+    sel.innerHTML = models.length ? models.map(function (m) {
+      var tag = h(m.label) + " — " + h(m.name) + " (up to " + mins(m.timeout_s) + (m.reasoning ? ", reasoning" : "") + ")";
+      return '<option value="' + h(m.name) + '"' + (m.eligible ? "" : " disabled") + ">" + tag +
+        (m.eligible ? "" : " — " + h(m.why || "not available")) + "</option>";
+    }).join("") : '<option value="">No models reported by the PC yet</option>';
+    var ok = models.filter(function (m) { return m.eligible; }).map(function (m) { return m.name; });
+    sel.value = ok.indexOf(keep) >= 0 ? keep : (ok.indexOf(dflt) >= 0 ? dflt : (ok[0] || ""));
+  }
+
+  function loadStatus() {
+    fetch("/api/ai/status").then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(drawStatus).catch(function (err) {
+      $("aiLight").innerHTML = '<span class="badge no">status unreadable (' + h(err && err.message) + ")</span>";
+    });
+  }
+
+  function statusLoop() {
+    if (_statusTimer) clearInterval(_statusTimer);
+    _statusTimer = setInterval(function () { if (!document.hidden) loadStatus(); }, 15000);
+  }
+
+  // ---- a question ------------------------------------------------------------------------------------------------
   function drawAnswer(j) {
     var r = j.result || {};
     var parts = [];
@@ -65,28 +124,39 @@
     return parts.join("");
   }
 
+  function phaseLine(j) {
+    if (j.status === "running" && j.phase === "waiting_resources") return "Waiting for memory: " + (j.detail || "");
+    if (j.status === "running" && j.phase === "answering") return "Answering on " + (j.model || "the PC's default");
+    if (j.status === "queued" && j.note) return j.note;
+    if (j.status === "queued") return "Waiting for the PC" + (j.model ? " (" + j.model + ")" : "");
+    return "";
+  }
+
   function draw(j) {
     var st = j.status || "unknown";
     var busy = st === "queued" || st === "running";
-    $("aiStatus").innerHTML = '<b>' + h(STATUS[st] || st) + "</b>" + (busy ? pcLine(j.pc) : "") +
+    var line = phaseLine(j);
+    $("aiStatus").innerHTML = "<b>" + h(STATUS[st] || st) + "</b>" +
+      (line ? ' <span class="sub">' + h(line) + "</span>" : "") +
       (j.question ? '<p class="sub" style="margin:4px 0 0">' + h(j.question) + "</p>" : "");
     $("aiCancel").hidden = !busy;
     $("aiAnswer").innerHTML = j.result ? drawAnswer(j) : (j.error && !busy ? '<p class="sub">' + h(j.error) + "</p>" : "");
     return busy;
   }
 
-  function poll(jid, gen, t0) {
+  function poll(jid, gen, until) {
     if (gen !== _gen) return;
-    // a question lives ten minutes waiting and ten more answering: past twenty-five the page stops asking
-    var live = function () { return Date.now() - t0 < 25 * 60 * 1000; };
+    // the server says how long it could still be waiting on this question (its model's own time limit included)
+    var live = function () { return !until || Date.now() / 1000 < until + 30; };
     fetch("/api/ai/job?id=" + encodeURIComponent(jid)).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);   // a server error is not "no such question": look again
       return r.json();
     }).then(function (j) {
       if (gen !== _gen) return;
-      if (draw(j) && live()) setTimeout(function () { poll(jid, gen, t0); }, document.hidden ? 6000 : 2000);
+      if (j.poll_until) until = j.poll_until;
+      if (draw(j) && live()) setTimeout(function () { poll(jid, gen, until); }, document.hidden ? 6000 : 2000);
     }).catch(function () {
-      if (gen === _gen && live()) setTimeout(function () { poll(jid, gen, t0); }, 6000);
+      if (gen === _gen && live()) setTimeout(function () { poll(jid, gen, until); }, 6000);
     });
   }
 
@@ -94,11 +164,13 @@
     q = String(q || "").trim();
     if (!q) return;
     var gen = ++_gen;
+    var model = $("aiModel").value || null;
+    if (model) store(PICK, model);
     $("aiAsk").disabled = true;
     $("aiStatus").innerHTML = "<b>Sending…</b>";
     $("aiAnswer").innerHTML = "";
     fetch("/api/ai/ask", {method: "POST", headers: {"Content-Type": "application/json"},
-                          body: JSON.stringify({question: q, context: {page: "ai"}})})
+                          body: JSON.stringify({question: q, model: model, context: {page: "ai"}})})
       .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
       .then(function (x) {
         $("aiAsk").disabled = false;
@@ -109,8 +181,8 @@
         }
         _jid = x.j.id;
         store(LAST, _jid);
-        draw({status: "queued", question: q, pc: x.j.pc});
-        poll(_jid, gen, Date.now());
+        draw({status: "queued", question: q, model: x.j.model});
+        poll(_jid, gen, null);
       })
       .catch(function (err) {
         $("aiAsk").disabled = false;
@@ -123,8 +195,34 @@
     var jid = _jid;
     fetch("/api/ai/cancel", {method: "POST", headers: {"Content-Type": "application/json"},
                              body: JSON.stringify({id: jid})})
-      .then(function () { var gen = ++_gen; poll(jid, gen, Date.now()); })
+      .then(function () { var gen = ++_gen; poll(jid, gen, null); })
       .catch(function () { /* the next look shows where it stands */ });
+  }
+
+  // ---- the benchmark ---------------------------------------------------------------------------------------------
+  function loadBench() {
+    fetch("/api/ai/bench").then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (d) {
+      var latest = {};
+      (d.runs || []).forEach(function (run) { if (run && run.model) latest[run.model] = run; });
+      var names = Object.keys(latest);
+      if (!names.length) { $("aiBench").innerHTML = '<p class="sub">No benchmark yet: the PC runs one for each model ' +
+        "after its JSON check, when it is free.</p>"; return; }
+      var pct = function (x) { return x == null ? "?" : Math.round(x * 100) + "%"; };
+      $("aiBench").innerHTML = '<div style="overflow-x:auto"><table class="small"><thead><tr><th>Model</th>' +
+        "<th>Workflow picked</th><th>Verdict right</th><th>Research complete</th><th>Removed</th><th>Median</th>" +
+        "<th>Slowest</th><th>Peak RAM</th><th>Peak VRAM</th></tr></thead><tbody>" + names.map(function (n) {
+          var m = latest[n].metrics || {};
+          return "<tr><td>" + h(n) + "</td><td>" + pct(m.workflow_selection) + "</td><td>" + pct(m.verdict_correct) +
+            "</td><td>" + pct(m.research_completeness) + "</td><td>" + h(m.unsupported_removed) + " (" +
+            pct(m.unsupported_share) + ")</td><td>" + h(m.response_median_s) + " s</td><td>" + h(m.response_max_s) +
+            " s</td><td>" + gb(m.peak_ram_gb) + "</td><td>" + gb(m.peak_vram_gb) + "</td></tr>";
+        }).join("") + "</tbody></table></div>" +
+        '<p class="sub" style="margin:6px 0 0">The same frozen questions on the same frozen data for every model. ' +
+        "The verdict checks are word rules (approximate); the answers are kept with each run.</p>";
+    }).catch(function () { $("aiBench").innerHTML = '<p class="sub">The benchmark could not be read.</p>'; });
   }
 
   window.initVigilAI = function () {
@@ -135,15 +233,20 @@
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask($("aiQ").value);
       });
       $("aiCancel").addEventListener("click", cancel);
+      $("aiModel").addEventListener("change", function () { store(PICK, $("aiModel").value); });
       document.querySelectorAll("#aiStarters [data-q]").forEach(function (b) {
         b.addEventListener("click", function () { $("aiQ").value = b.dataset.q; ask(b.dataset.q); });
       });
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) loadStatus(); });
     }
+    loadStatus();
+    statusLoop();
+    loadBench();
     var last = recall(LAST);
     if (last && !_jid) {
       _jid = last;
       var gen = ++_gen;
-      poll(last, gen, Date.now());
+      poll(last, gen, null);
     }
   };
 })();

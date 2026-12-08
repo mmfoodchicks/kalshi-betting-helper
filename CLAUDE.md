@@ -1677,6 +1677,48 @@ data-only `sim-history` branch (which never deploys):
   polling while queued or running (2 s, 6 s hidden; only the latest question draws), the answer with how many sentences
   were REMOVED -- the route sends the count, never their words -- the tools it read, the model and the time; the last
   question's id is kept in the browser for six hours. Guards `tests/guards_auto_ai.py` AI1-AI12.
+  **Resource coordination (AI-E, 2026-12-08; the owner's eight requirements, never "sacrifice Vigil's existing
+  analytical jobs to answer a chatbot request", never "silently downgrade the selected model"):**
+  - **Every heavy job holds a marker** (`pc_activity.py`): an OS-locked file in pc-simcache/activity, seen by every
+    process, gone with its holder. The cycle's real work through `_task_note` (`HEAVY_LABEL`: a board, a nightly sim, the
+    probe, the GPU benchmark's run, one capture -- never the outer checks that run every ten minutes), the NBA
+    recalculation, a lineup evaluation, the Battle Royale build, `deep_cache.HEAVY_BUILD` (now `_HeavyGate`, the same
+    semaphore) and `run_child` on the PC, the NHL and NBA deep day-figure children, and the watcher's standings intake
+    of a new export. A heavy job takes its marker FIRST, then `make_room`: unloads every approved model and waits (at
+    most `ROOM_WAIT_S` 90 s, then runs anyway, ledgered `AI-room-slow`) for no "ai" marker. **Known limit:** the NFL
+    week board is NOT marked -- it builds on a thread inside `nfl_dfs_sim.py`, pinned by the nfl_wb_dist
+    registration; a model answering then shares the PC with it.
+  - **The lane** (`pc_worker.ai_tick` / `_ai_work`): stands aside while any heavy marker is held (claims nothing,
+    reports "simulations"); answers with EXACTLY the question's model at the question's time limit -- a model not offered
+    is refused in words; waits (reporting why) until the model FITS (`ai_resources.fits`: file x 1.1 + context cache, the
+    card's free VRAM first, `ai_ram_reserve_gb` 4 kept free; RAM unreadable refuses -- memprobe's sane reader, else
+    Windows' CIM figure); takes the "ai" marker, looks again, unloads any other approved model; a Vigil job appearing
+    mid-answer cancels the request within a second (`ai_provider.Cancel` shuts the socket; the model call is http.client
+    to 127.0.0.1; a cancel set before the socket exists is seen right after connecting), unloads it and sends the
+    question back to the queue ("paused"). Every heartbeat is a short call (`AI_BEAT_TIMEOUT_S` 15 s) followed at once
+    by another look for Vigil's jobs, and a beat that fails without a 409 never stops the answer; while Vigil works the
+    lane reports its last view (`AI_SNAP_HEAVY_S` 300 s) instead of reading Ollama and the memory. A lane that restarted
+    claims under a new name (`lane-<pid>-<time>`) and the question its old self held is asked again at once
+    (`ai_queue.claim`). Idle work: each model's strict JSON check, then its benchmark, once per digest, never waiting
+    for room.
+  - **Models** (`ai_resources.approved`): vigil-pc.cfg `"ai_models"` {name: {label, timeout_s, think, num_ctx, kv_gb}};
+    offered only when approved, installed (Ollama's /api/tags) and through the strict JSON check
+    (`ai_provider.json_check`: five turns, `strict_step`) for the digest installed now. Reasoning (`think`, a leading
+    <think> block, Ollama's `thinking`) is counted, never parsed or shown.
+  - **One time limit end to end** (`timeout_s`): reported by the PC, carried by the question (no model picked: the
+    default model's), the lease (answering +
+    timeout + `LEASE_MARGIN_S` 180, never renewed; a memory wait renews by 120 s up to `MAX_WAIT_S` 3 h), the answer's
+    deadline, the most one turn waits, and the page's polling (`poll_until`). A queued question waits while the PC is
+    heard (`set_status` with every claim/progress) and expires only when it goes silent (`PC_SILENT_S`) or at 3 h.
+  - **The benchmark** (`ai_bench.py`, frozen fixtures): peak RAM / VRAM, workflow selection, unsupported claims removed,
+    verdicts (word rules, approximate), research completeness, response time; `/api/pc/ai/bench` in, `/api/ai/bench` out;
+    `python pc_worker.py --ai-bench [model]` on demand. The page: the PC card (state, free RAM / VRAM, loaded models,
+    what Vigil runs), the model selector, the benchmark table. Guards `tests/guards_auto_ai_resources.py` AR1-AR10.
+  - **The arena** (`research/reports/ai_arena/`): the owner's grading rubric verbatim, with the verdict cut-offs fixed
+    before a second model was seen, and each model's graded run. 2026-12-08: candidate 1 66 CONDITIONAL PASS, candidate 2
+    68 CONDITIONAL PASS, gpt-oss:20b 71 FAIL (it invented a count, 239/400, and printed the wrong interval after reasoning
+    to the right one). All three read a ~110-250-token prompt at 1.8-11 tokens/s: a machine or Ollama setting, not a
+    model; check `ollama ps` before judging speed.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

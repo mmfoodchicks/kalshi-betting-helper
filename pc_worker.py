@@ -31,6 +31,7 @@ import gzip
 import json
 import os
 import sys
+import threading
 import time
 import urllib.request
 
@@ -275,7 +276,10 @@ def _task_path():
 def _task_note(label):
     """What this cycle is doing now, for the loop's heartbeat to report (the
     light says "updating after: classic board 154941, 12 min in" instead of
-    guessing). None clears it."""
+    guessing). None clears it. A label that is real work (pc_activity.HEAVY_LABEL: a board, a nightly sim, the probe,
+    the GPU benchmark's run, a capture) also holds the cycle's heavy-job marker, so Vigil AI unloads its model and
+    stands aside first; any other label, or None, lets it go (2026-12-08, the owner's resource coordination)."""
+    _cycle_marker(label)
     try:
         if label is None:
             if os.path.exists(_task_path()):
@@ -288,6 +292,17 @@ def _task_note(label):
         os.replace(tmp, _task_path())
     except OSError as e:
         print(f"[vigil-pc] task note not written ({e})")
+
+
+def _cycle_marker(label):
+    try:
+        import pc_activity
+        pc_activity.release("cycle")          # each piece of work its own hold: the label says what runs now
+        if label is not None and pc_activity.HEAVY_LABEL.match(str(label)):
+            pc_activity.hold("cycle", "cycle", str(label)[:120])
+    except Exception as e:                    # the marker is housekeeping: the build runs regardless
+        import errlog
+        errlog.note("ACT-cycle", e)
 
 
 def _yield_point(label):
@@ -480,7 +495,9 @@ def _br_build():
     switch or a board build holds even that."""
     why = _br_gate()
     if not why:
-        return __import__("nfl_br").pc_build()
+        import pc_activity
+        with pc_activity.busy("heavy", "Battle Royale table (2,000 engine worlds)"):
+            return __import__("nfl_br").pc_build()
     if _br_gate(cache_only=True):
         return {"skipped": why}
     out = __import__("nfl_br").pc_build(cache_only=True)
@@ -2655,7 +2672,9 @@ def eval_main():
             reqs = []
         for r in reqs:
             pcstamp.banner("eval", f"{len(r.get('lineups') or [])} lineup(s) on draft group {r.get('dg')}")
-            _eval_one(url, tok, r)
+            import pc_activity
+            with pc_activity.busy("eval", f"lineup evaluation, draft group {r.get('dg')}"):
+                _eval_one(url, tok, r)
         time.sleep(EVAL_POLL_S)
 
 
@@ -2694,7 +2713,9 @@ def watch_step(state, snapshot=None, standings=None, relay=None, sync=None):
         ran["relay"] = relay()
     cur = (snapshot or _standings_snapshot)()
     if cur != state.get("done") and cur == state.get("prev"):
-        wrote = (standings or _task_standings)()
+        import pc_activity                    # a new export (up to 832k entries) is heavy work: the AI stands aside
+        with pc_activity.busy("heavy", "standings intake (a new export)"):
+            wrote = (standings or _task_standings)()
         ran["standings"] = wrote
         # None: another pass held the folder and may have listed it before this file arrived -- look again on
         # the next look instead of marking it read (it would otherwise wait for the cycle, hours behind a build)
@@ -2822,7 +2843,9 @@ def nba_step(url, tok, done, unsent, api=None, run=None, upload=None):
         pcstamp.banner("nba", [f"{d}: the injury watch saw a change -- {n_pool} players, 50,000 worlds"])
         t = time.time()
         try:
-            res = run(d, r)
+            import pc_activity
+            with pc_activity.busy("nba", f"NBA recalculation {d} (50,000 worlds)"):
+                res = run(d, r)
         except Exception as e:
             import errlog
             import nba_dfs_live
@@ -2912,64 +2935,392 @@ def _ai_fetch(url, tok):
     return fetch
 
 
-def ai_step(url, tok, model, claim=None, answer=None, post=None, busy=None):
-    """One look: claim the oldest waiting question, answer it, post the answer. True when one was answered. Nothing
-    is claimed while the cycle builds a board, the probe, the GPU bench or a capture (the plan's section 7b: no
-    assistant job during a heavy build -- the model would take VRAM and cores from it); the question waits, and
-    expires saying so. `claim` / `answer` / `post` / `busy` stand in for the server, the model and the note."""
-    if (busy or _br_busy)():
-        return False
-    import ai_provider
-    claim = claim or (lambda: _api(url, tok, "/api/pc/ai/claim", data=b"{}",
-                                   headers={"Content-Type": "application/json"}, timeout=30))
-    post = post or (lambda body: _api(url, tok, "/api/pc/ai/result", data=body,
-                                      headers={"Content-Type": "application/json"}, timeout=60))
-    got = claim()
-    job = got.get("job") if isinstance(got, dict) else None
-    if not isinstance(job, dict) or not job.get("id") or not job.get("lease"):
-        return False
-    q = " ".join(str(job.get("question") or "").split())
-    pcstamp.banner("ai", [f"question {job['id']}: {q[:60]}{'...' if len(q) > 60 else ''}", f"model {model}"])
-    res = (answer or ai_provider.answer)(job.get("question"), _ai_fetch(url, tok), model=model,
-                                         context=job.get("context"))
-    body = json.dumps({"id": job["id"], "lease": job["lease"], "result": res}, default=str).encode("utf-8")
+AI_PROGRESS_S = 15                  # the lane's heartbeat to the server while it holds a question or does idle work
+AI_RES_EVERY_S = 15                 # free RAM / VRAM read at most this often (the CIM fallback starts PowerShell)
+AI_IDLE_RETRY_S = 300               # idle work (a JSON check, a benchmark) that found no room waits this long
+AI_BENCH_RETRY_S = 24 * 3600        # a benchmark that failed is tried again a day later, never in a loop
+AI_BEAT_TIMEOUT_S = 15              # a heartbeat's own wait: well inside pc_activity.ROOM_WAIT_S (90 s)
+AI_SNAP_HEAVY_S = 300               # while Vigil works, the lane reports its last view instead of reading Ollama
+
+
+def _ai_state_path():
+    return os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR") or os.path.join(_HERE, "pc-simcache"), "ai",
+                        "state.json")
+
+
+def _ai_state_load(path=None):
     try:
-        post(body)
-        print(f"[vigil-pc] Vigil AI: answered in {(res.get('ms') or 0) / 1000:.1f} s, {res.get('turns')} turns, "
-              f"{len(res.get('audit') or [])} tool reads, {len(res.get('removed') or [])} sentences removed"
-              + (f" -- {res['error']}" if res.get("error") else ""))
-    except urllib.error.HTTPError as e:
-        # 409: cancelled on the page, or the lease lapsed while the model worked -- the page already says so
-        print(f"[vigil-pc] Vigil AI: the site did not take the answer (HTTP {e.code})")
-    return True
+        with open(path or _ai_state_path()) as fh:
+            st = json.load(fh)
+    except (OSError, ValueError):
+        st = {}
+    st = st if isinstance(st, dict) else {}
+    for k in ("checks", "bench", "bench_tried"):
+        st[k] = st.get(k) if isinstance(st.get(k), dict) else {}
+    return st
+
+
+def _ai_state_save(st, path=None):
+    path = path or _ai_state_path()
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".tmp", "w") as fh:
+            json.dump(st, fh)
+        os.replace(path + ".tmp", path)
+    except OSError as e:
+        import errlog
+        errlog.note("PCAI-state", e)
+
+
+class _AIStop(Exception):
+    """The server said stop (409): the question was cancelled on the page, expired or its lease lapsed."""
+
+
+def _ai_ctx(url, tok):
+    """Everything the lane touches, in one place so the guards can stand in for the server, Ollama and the clock."""
+    import types
+    import ai_bench
+    import ai_provider
+    import ai_resources
+    import pc_activity
+    cfg = ai_resources.load_cfg()
+    cache = {"at": 0.0, "val": None}
+
+    def resources():
+        if cache["val"] is None or time.time() - cache["at"] >= AI_RES_EVERY_S:
+            cache["val"] = {"ram": ai_resources.ram(), "vram": ai_resources.vram()}
+            cache["at"] = time.time()
+        try:
+            up = ai_resources.loaded()
+        except Exception:                 # Ollama off: nothing loaded
+            up = []
+        return dict(cache["val"], loaded=up)
+
+    def api(path, body, timeout=60):
+        try:
+            return _api(url, tok, path, data=json.dumps(body, default=str).encode("utf-8"),
+                        headers={"Content-Type": "application/json"}, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            if e.code == 409:
+                raise _AIStop(path) from None
+            raise
+
+    try:
+        reserve = float(cfg.get("ai_ram_reserve_gb", ai_resources.RAM_RESERVE_GB))
+    except (TypeError, ValueError):
+        reserve = ai_resources.RAM_RESERVE_GB
+    return types.SimpleNamespace(
+        cfg=cfg, api=api, fetch=_ai_fetch(url, tok), resources=resources,
+        snapshot=lambda checks: ai_resources.snapshot(cfg, checks=checks, ram_fn=lambda: resources()["ram"],
+                                                      vram_fn=lambda: resources()["vram"]),
+        heavy=pc_activity.heavy, others=lambda: pc_activity.active(kinds=("ai",)),
+        marker=lambda label: pc_activity.busy("ai", label, room=False, force=True),
+        fits=lambda name, spec, row, res: ai_resources.fits(
+            name, spec, {name: {"size_gb": row.get("size_gb") or 0.0}}, res.get("ram"), res.get("vram"),
+            res.get("loaded"), ram_reserve=max(0.0, reserve)),
+        loaded=lambda: ai_resources.loaded(), unload=ai_resources.unload,
+        answer=ai_provider.answer, json_check=ai_provider.json_check, bench=ai_bench.run, Cancel=ai_provider.Cancel,
+        approved=lambda: ai_resources.approved(cfg)[0], state=_ai_state_load(), save_state=_ai_state_save,
+        sleep=time.sleep, clock=time.time, log=print, idle_after=[0.0],
+        worker=f"lane-{os.getpid()}-{int(time.time())}", snap_cache={"at": 0.0, "val": None})
+
+
+def _ai_status(ctx, snap, state, detail=None):
+    heavy = ctx.heavy()
+    return {"state": state, "detail": (str(detail)[:300] if detail else None), "models": snap["models"],
+            "default": snap["default"], "problems": snap["problems"], "ollama": snap["ollama"],
+            "resources": snap["resources"], "activity": [{"kind": a["kind"], "label": a["label"],
+                                                          "since": a.get("since")} for a in heavy[:6]]}
+
+
+def _ai_beat(ctx, snap, state, detail=None, job=None, phase=None):
+    """The heartbeat: with a held question, its progress (raises _AIStop on a 409); otherwise the status alone."""
+    st = _ai_status(ctx, snap, state, detail)
+    # a short call: while it waits the lane is not looking for Vigil's jobs (a Render swap answers slowly), and a
+    # heavy job waits at most ROOM_WAIT_S for the lane to stand aside
+    if job is not None:
+        ctx.api("/api/pc/ai/progress", {"id": job["id"], "lease": job["lease"], "phase": phase,
+                                        "detail": detail, "status": st}, timeout=AI_BEAT_TIMEOUT_S)
+    else:
+        ctx.api("/api/pc/ai/claim", {"status": st, "want": False}, timeout=AI_BEAT_TIMEOUT_S)
+
+
+def _ai_work(ctx, snap, name, spec, row, fn, job=None, what="a question", state="answering"):
+    """The one path every model use takes (an answer, a JSON check, a benchmark run): wait for room, take the "ai"
+    marker, look again for Vigil's jobs (the race: whichever marker came second sees the first), unload any other
+    approved model (one model at a time), then run fn(cancel) on a thread while looking every second -- a Vigil job
+    appearing cancels the request at once (ai_provider.Cancel) and unloads the model. Returns (outcome, value):
+    ("done", result), ("preempted", what ran), ("no_room", why: idle work never waits), or raises _AIStop."""
+    last = -1e9
+    while True:                                   # 1. room: no Vigil job, and the model fits in free memory now
+        heavy = ctx.heavy()
+        if heavy:
+            if job is None:
+                return "preempted", heavy[0]["label"]
+            why = "a Vigil job comes first: " + heavy[0]["label"]
+        else:
+            ok, why, _figs = ctx.fits(name, spec, row, ctx.resources())
+            if ok:
+                break
+            if job is None:
+                return "no_room", why
+        if ctx.clock() - last >= AI_PROGRESS_S:
+            _ai_beat(ctx, snap, "waiting_resources", why, job=job, phase="waiting_resources")
+            last = ctx.clock()
+        ctx.sleep(AI_POLL_S)
+    with ctx.marker(f"{what} on {name}"):        # 2. the marker first, then the second look
+        heavy = ctx.heavy()
+        if heavy:
+            return "preempted", heavy[0]["label"]
+        mine = set(ctx.approved())
+        try:
+            for m in ctx.loaded():
+                if m["name"] != name and m["name"] in mine:
+                    ctx.unload(m["name"])
+        except Exception as e:                    # Ollama not answering: the model call below says so honestly
+            import errlog
+            errlog.note("PCAI-unload", e, path=name)
+        try:
+            _ai_beat(ctx, snap, state, f"{what} on {name}", job=job, phase="answering")
+        except _AIStop:
+            raise
+        except Exception as e:                    # the site slow or mid-deploy: answer anyway; a later beat reports it,
+            import errlog                         # and a site gone for good lets the lease lapse honestly
+            errlog.note("PCAI-beat", e)
+        heavy = ctx.heavy()                       # the beat may have taken seconds: look again before loading
+        if heavy:
+            return "preempted", heavy[0]["label"]
+        cancel = ctx.Cancel()
+        box = {}
+
+        def run():
+            try:
+                box["res"] = fn(cancel)
+            except Exception as e:                # the work's own failure becomes its honest result
+                import errlog
+                errlog.note("PCAI-work", e, path=name)
+                box["err"] = f"{type(e).__name__}"
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+        last, pre = ctx.clock(), None
+        while th.is_alive():
+            th.join(1.0)
+            if not th.is_alive():
+                break
+            heavy = ctx.heavy()
+            if heavy:                             # 3. a Vigil job started: stop now, give the memory back
+                pre = heavy[0]["label"]
+                cancel.set()
+                th.join(30)
+                break
+            if ctx.clock() - last >= AI_PROGRESS_S:
+                last = ctx.clock()
+                try:
+                    _ai_beat(ctx, snap, state, f"{what} on {name}", job=job, phase="answering")
+                except _AIStop:
+                    cancel.set()
+                    th.join(30)
+                    raise
+                except Exception as e:        # the server slow or away: keep answering, keep watching
+                    import errlog
+                    errlog.note("PCAI-beat", e)
+                heavy = ctx.heavy()           # and look again at once: the beat may have taken seconds
+                if heavy:
+                    pre = heavy[0]["label"]
+                    cancel.set()
+                    th.join(30)
+                    break
+        if pre:
+            try:
+                ctx.unload(name)
+            except Exception as e:
+                import errlog
+                errlog.note("PCAI-unload", e, path=name)
+            return "preempted", pre
+        if "res" not in box:
+            return "done", {"text": "Vigil AI hit an internal error and could not answer.", "removed": [],
+                            "audit": [], "turns": 0, "error": f"internal: {box.get('err')}"}
+        return "done", box["res"]
+
+
+def _ai_row(snap, name):
+    return next((r for r in snap["models"] if r["name"] == name), None)
+
+
+def _ai_job(ctx, snap, job):
+    """Answer one claimed question with exactly the model it names (the PC's default when it names none). A model not
+    offered is refused in words -- no other model is ever used in its place."""
+    name = job.get("model") or snap["default"]
+    row, spec = _ai_row(snap, name), ctx.approved().get(name)
+    if not row or not spec or not row["eligible"]:
+        why = (row or {}).get("why") or "it is not on vigil-pc.cfg's approved list"
+        ctx.api("/api/pc/ai/result", {"id": job["id"], "lease": job["lease"], "result": {
+            "text": f"Vigil AI could not use {name}: {why}. No other model was used in its place.",
+            "removed": [], "audit": [], "turns": 0, "model": name, "error": "model unavailable"}})
+        return "refused"
+    timeout = int(job.get("timeout_s") or spec["timeout_s"])
+    pcstamp.banner("ai", [f"question {job['id']}: {' '.join(str(job.get('question') or '').split())[:60]}",
+                          f"model {name}, up to {timeout // 60} min"])
+
+    def fn(cancel):
+        return ctx.answer(job.get("question"), ctx.fetch, model=name, context=job.get("context"),
+                          deadline_s=timeout, think=spec["think"], num_ctx=spec["num_ctx"], cancel=cancel)
+    try:
+        outcome, val = _ai_work(ctx, snap, name, spec, row, fn, job=job, what=f"question {job['id']}")
+    except _AIStop:
+        ctx.log("[vigil-pc] Vigil AI: the question was cancelled on the page or expired; stopped")
+        return "stopped"
+    if outcome == "preempted":
+        try:
+            ctx.api("/api/pc/ai/requeue", {"id": job["id"], "lease": job["lease"],
+                                           "why": f"paused: {val} needed the PC; it is answered after that"})
+        except _AIStop:
+            pass
+        ctx.log(f"[vigil-pc] Vigil AI: paused for {val}; the question waits")
+        return "preempted"
+    res = dict(val or {}, model=name)
+    try:
+        ctx.api("/api/pc/ai/result", {"id": job["id"], "lease": job["lease"], "result": res})
+    except _AIStop:
+        ctx.log("[vigil-pc] Vigil AI: the site did not take the answer (cancelled or expired)")
+        return "stopped"
+    ctx.log(f"[vigil-pc] Vigil AI: answered in {(res.get('ms') or 0) / 1000:.1f} s on {name}, {res.get('turns')} "
+            f"turns, {len(res.get('audit') or [])} tool reads, {len(res.get('removed') or [])} sentences removed"
+            + (f" -- {res['error']}" if res.get("error") else ""))
+    return "answered"
+
+
+def _ai_check(ctx, snap, row):
+    """The strict JSON check for a model installed but not yet judged at this digest (idle work: it never waits)."""
+    name, spec = row["name"], ctx.approved()[row["name"]]
+    _ai_beat(ctx, snap, "checking", f"the strict JSON check on {name}")
+    outcome, res = _ai_work(ctx, snap, name, spec, row,
+                            lambda c: ctx.json_check(name, think=spec["think"], cancel=c),
+                            what="JSON check", state="checking")
+    if outcome != "done" or not isinstance(res, dict) or res.get("ok") is None:
+        ctx.idle_after[0] = ctx.clock() + AI_IDLE_RETRY_S
+        return outcome
+    ctx.state["checks"][name] = dict(res, digest=row.get("digest"), at=ctx.clock())
+    ctx.save_state(ctx.state)
+    ctx.log(f"[vigil-pc] Vigil AI: {name} {'PASSED' if res['ok'] else 'FAILED'} the strict JSON check "
+            f"({res['passed']}/{res['n']})")
+    return "checked"
+
+
+def _ai_bench(ctx, snap, row, force=False):
+    """The frozen benchmark for a model that passed its check, once per digest (idle work; `force` from the CLI)."""
+    name, spec = row["name"], ctx.approved()[row["name"]]
+    tried = ctx.state["bench_tried"].get(name) or {}
+    if not force and tried.get("digest") == row.get("digest") and ctx.clock() - float(tried.get("at") or 0) < \
+            AI_BENCH_RETRY_S:
+        return "idle"
+    _ai_beat(ctx, snap, "benchmarking", f"the benchmark on {name}")
+    outcome, res = _ai_work(ctx, snap, name, spec, row,
+                            lambda c: ctx.bench(name, think=spec["think"], timeout_s=spec["timeout_s"],
+                                                num_ctx=spec["num_ctx"], cancel=c),
+                            what="benchmark", state="benchmarking")
+    if outcome != "done" or not isinstance(res, dict) or res.get("ok") is None:
+        ctx.idle_after[0] = ctx.clock() + AI_IDLE_RETRY_S
+        return outcome
+    ctx.state["bench_tried"][name] = {"digest": row.get("digest"), "at": ctx.clock()}
+    ctx.last_bench = res
+    if res.get("ok"):
+        res = dict(res, digest=row.get("digest"), size_gb=row.get("size_gb"), think=spec["think"])
+        try:
+            ctx.api("/api/pc/ai/bench", res)
+            ctx.state["bench"][name] = row.get("digest")
+        except Exception as e:            # not sent: tried again on a later look
+            import errlog
+            errlog.note("PCAI-bench-send", e, path=name)
+            ctx.state["bench_tried"].pop(name, None)
+    ctx.save_state(ctx.state)
+    return "bench"
+
+
+def ai_tick(ctx):
+    """One look of the lane: report, and do at most one thing -- stand aside for Vigil's jobs, answer the oldest
+    question, run a model's JSON check, or its benchmark. Returns what it did."""
+    heavy = ctx.heavy()
+    cache = getattr(ctx, "snap_cache", None)
+    if heavy and cache is not None and cache["val"] is not None and ctx.clock() - cache["at"] < AI_SNAP_HEAVY_S:
+        snap = cache["val"]                       # Vigil is working: report the last view, read nothing new
+    else:
+        snap = ctx.snapshot(ctx.state["checks"])
+        if cache is not None:
+            cache.update(at=ctx.clock(), val=snap)
+    if heavy:
+        ctx.api("/api/pc/ai/claim", {"status": _ai_status(ctx, snap, "simulations", heavy[0]["label"]),
+                                     "want": False}, timeout=AI_BEAT_TIMEOUT_S)
+        return "simulations"
+    if ctx.others():                              # another process of ours holds a model (the CLI benchmark)
+        ctx.api("/api/pc/ai/claim", {"status": _ai_status(ctx, snap, "benchmarking", "a benchmark run from the "
+                                                                                     "command line"), "want": False})
+        return "busy"
+    got = ctx.api("/api/pc/ai/claim", {"status": _ai_status(ctx, snap, "idle"), "want": True,
+                                       "worker": getattr(ctx, "worker", "pc")}) or {}
+    job = got.get("job") if isinstance(got, dict) else None
+    if isinstance(job, dict) and job.get("id") and job.get("lease"):
+        return _ai_job(ctx, snap, job)
+    if ctx.clock() < ctx.idle_after[0]:
+        return "idle"
+    for row in snap["models"]:
+        if row["installed"] and row["json_ok"] is None:
+            return _ai_check(ctx, snap, row)
+    for row in snap["models"]:
+        if row["eligible"] and ctx.state["bench"].get(row["name"]) != row.get("digest"):
+            did = _ai_bench(ctx, snap, row)
+            if did != "idle":
+                return did
+    return "idle"
 
 
 def ai_main():
-    """Vigil AI's lane loop. `"ai": false` in vigil-pc.cfg exits at once (0); `"ai_model"` names the Ollama model
-    (default ai_provider.DEFAULT_MODEL)."""
+    """Vigil AI's lane loop. `"ai": false` in vigil-pc.cfg exits at once (0); the models are vigil-pc.cfg's
+    "ai_models" (ai_resources.approved), the default "ai_model"."""
     if _cfg_value("ai") is False:
         print("[vigil-pc] Vigil AI lane off (vigil-pc.cfg)")
         return 0
     import ai_provider
     import errlog
     url, tok = _config()
-    model = _cfg_value("ai_model")
-    model = model if isinstance(model, str) and 0 < len(model) <= 80 else ai_provider.DEFAULT_MODEL
+    ctx = _ai_ctx(url, tok)
     ver = ai_provider.version()
-    print(f"[vigil-pc] Vigil AI: the site's questions every {AI_POLL_S} s, model {model}, "
-          + (f"Ollama {ver}" if ver else "Ollama NOT RUNNING (questions are answered 'not answering' until it is: "
-             f"install Ollama, then `ollama pull {model}`)"))
+    print(f"[vigil-pc] Vigil AI: the site's questions every {AI_POLL_S} s; approved models "
+          f"{', '.join(ctx.approved()) or 'none'}; "
+          + (f"Ollama {ver}" if ver else "Ollama NOT RUNNING (questions are answered 'not answering' until it is)"))
     said = 0.0
     while True:
-        busy = False
+        did = "error"
         try:
-            busy = ai_step(url, tok, model)
+            did = ai_tick(ctx)
         except Exception as e:
             errlog.note("PCAI-step", e)
             if time.time() - said > AI_QUIET_S:
                 print(f"[vigil-pc] Vigil AI: a look failed ({type(e).__name__}: {e}) - it keeps looking")
                 said = time.time()
-        time.sleep(0.5 if busy else AI_POLL_S)
+        time.sleep(0.5 if did in ("answered", "checked", "bench", "preempted", "refused") else AI_POLL_S)
+
+
+def ai_bench_main(names=None):
+    """`python pc_worker.py --ai-bench [model ...]`: run the frozen benchmark now on the named models (else every one
+    offered), under the same rules -- it waits for room and stands aside for Vigil's jobs -- and print the table."""
+    url, tok = _config()
+    ctx = _ai_ctx(url, tok)
+    snap = ctx.snapshot(ctx.state["checks"])
+    rows = [r for r in snap["models"] if (not names or r["name"] in names)]
+    for row in rows:
+        if not row["eligible"]:
+            print(f"  {row['name']}: not run -- {row['why']}")
+            continue
+        ctx.last_bench = None
+        did = _ai_bench(ctx, snap, row, force=True)
+        m = (getattr(ctx, "last_bench", None) or {}).get("metrics") or {}
+        print(f"  {row['name']}: {did}" + (
+            f" -- workflow {m.get('workflow_selection')}, verdicts {m.get('verdict_correct')}, completeness "
+            f"{m.get('research_completeness')}, removed {m.get('unsupported_removed')}, median "
+            f"{m.get('response_median_s')} s, peak RAM {m.get('peak_ram_gb')} GB, peak VRAM {m.get('peak_vram_gb')} GB"
+            if m else ""))
+    return 0
 
 
 # A wanted url the PC could not fetch or send (DraftKings refused the PC too, a contest closed since, a body over
@@ -3088,7 +3439,8 @@ if __name__ == "__main__":
         # account, Alpaca's clock, IEX data, the SIP entitlement, optional Ollama. It places nothing.
         import stocks_broker
         sys.exit(0 if stocks_broker.print_doctor(stocks_broker.doctor()) else 1)
-    _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba", "--ai"))
+    _lane = any(a in sys.argv[1:] for a in ("--boards", "--eval", "--book", "--watch", "--nba", "--ai",
+                                            "--ai-bench"))
     for _note in _apply_limits():
         if not _lane:                 # once a cycle, not with every 5-minute boards pass and every lane
             print(f"[vigil-pc] vigil-pc.cfg: {_note}")
@@ -3102,6 +3454,8 @@ if __name__ == "__main__":
         sys.exit(watch_main() or 0)
     if "--nba" in sys.argv[1:]:
         sys.exit(nba_main() or 0)
+    if "--ai-bench" in sys.argv[1:]:
+        sys.exit(ai_bench_main([a for a in sys.argv[1:] if not a.startswith("--")]) or 0)
     if "--ai" in sys.argv[1:]:
         sys.exit(ai_main() or 0)
     sys.exit(main() or 0)
