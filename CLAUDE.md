@@ -1836,6 +1836,15 @@ data-only `sim-history` branch (which never deploys):
       content changed). Only the newest `SERVER_KEEP_RUNS` (6) runs of the last 14 days: the site prunes by folder age,
       so an older run sent again would push a complete newer one off it (Fable's review). A run's records stop at the
       first refusal (each upload waits up to 60 s). Guard AA12, on a real Phase A run name.
+    - **The first smoke run, read** (2026-12-09, `runner.md` section 6, guard AA13): all five models answered; the card
+      peaked at 10.4 GB of 12 and four placements measured 100% on the GPU at 16K. Ollama's /api/ps under-read Gemma 4
+      (1.37 GB vs a 9.12 GB card rise), so that model's share is flagged and left out of a run's summary
+      (`PLACEMENT_GAP_GB`). The recorded sampling matched every request, Bonsai 2's stand-aside reran as designed, and
+      Bonsai 2.5 was forced at its 1,024 budget. The significance check misread two answers (fixed). The budget counts
+      stream chunks, 16-61 tokens under `eval_count` on thinking calls. The production rule "never state a number a tool
+      did not return" conflicts with the arena's arithmetic questions: Qwen3.5 and Gemma 4 declined, Bonsai 2.5 spent its
+      budget deciding, and grounding removed every computed figure (and a sentence for the "6" in "pick6": a grounding
+      fix to make). `SWEEP_RETRY_S` is 540 s, under the 600 s sweep (a deploy's sweep lands in the swap).
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

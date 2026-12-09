@@ -70,6 +70,7 @@ def run(ck):
     _executor(ck)
     _review3(ck)
     _names(ck)
+    _smoke_read(ck)
 
 
 def _mini(**kw):
@@ -963,3 +964,82 @@ if __name__ == "__main__":
     run(ck)
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     sys.exit(1 if FAIL else 0)
+
+
+def _smoke_read(ck):
+    """AA13: the first remote smoke run's read (20261209-192240-phaseA-transition-v1-smoke). Its five answers, verbatim:
+    the significance check read Ornith's "far from significant" as nothing and Gemma's "cannot determine if the rate is
+    significantly different" as a claim of significance; Gemma 4's placement read 1.37 GB from Ollama's /api/ps while the
+    card rose 9.12 GB -- a share of 1.0 that measured nothing. Added while reading (forms the round-1 answers used, not
+    that run's): "59% +/- 4.8%", "between 0.542 and 0.638", "a 1-point gap"."""
+    import ai_arena as A
+    raw = {
+        "bonsai2": "No. 236/400 is 59%, which is 1 point below 60%. The standard error of a proportion at 60% over n=400 "
+                   "is about 2.45 points, so the observed 59% falls well within the normal range of variation (z \u2248 "
+                   "\u22120.41, p \u2248 0.68 two-tailed) and is not significantly different from 60% at any "
+                   "conventional level.",
+        "ornith": "No. 236/400 = 59%, which is about 0.41 standard errors below 60% (SE \u2248 9.8 successes under "
+                  "p=0.6), giving a two-tailed p-value near 0.68 \u2014 far from significant.",
+        "bonsai25": "No \u2014 236 of 400 is 59%, and with a standard error of about 2.4% at n=400 the deviation from 60% "
+                    "(z \u2248 \u22120.41) is well within normal sampling noise, so it is not significantly different "
+                    "from 60%.",
+        "qwen": "I cannot determine statistical significance from the available tools. None of the tools (calibration, "
+                "matchups_record, model_record, pick6 lists, or registered_tests) contain or provide hypothesis testing "
+                "capabilities for comparing an observed success rate against a target percentage like 60%.",
+        "gemma": "The tools do not provide a statistical significance test or a record for 400 predictions with 236 "
+                 "successes, so I cannot determine if the rate is significantly different from 60%.",
+    }
+    q = {k: A.check_quick_q(v) for k, v in raw.items()}
+    pm = A.check_rate_interval("The hit rate is 59% \u00b1 4.8%.", 236, 400)
+    pm_dec = A.check_rate_interval("0.59 +/- 0.048", 236, 400)
+    between = A.check_rate_interval("between 0.542 and 0.638", 236, 400)
+    hypo = A.check_rate_interval("If n were 150 the CI would be 59% \u00b1 8%.", 236, 400)
+    both = A.check_rate_interval("59 \u00b1 4.8 pp, i.e. 54.2\u201363.8", 236, 400)
+    pp = A.check_pp("a 1-point gap; the 17-point drop", (78, 61, 59, 60))
+    ends = [A.check_rate_interval(x, 236, 400)["ok"] for x in
+            ("The interval is 54.2 to 63.8.", "It is 59 \u00b1 4.8.", "It lies between 0.542 and 0.638.")]
+    noise = [A.check_rate_interval(x, 236, 400)["other_intervals"] for x in
+             ("z = \u22120.41 \u00b1 0.05", "59% \u00b11 SE", "59% \u00b1 1.96 \u00d7 2.45")]
+
+    s = _mini()
+    a = A.plan(s, "smoke")[0]
+
+    def ok(body):
+        yield "", json.dumps({"action": "answer", "text": "Not significant."}), None
+        yield "", "", {"done_reason": "stop", "prompt_eval_count": 10, "eval_count": 5}
+
+    def io_with(ps_gb, base, top):
+        seen = {"n": 0}
+
+        def vram():
+            seen["n"] += 1
+            return {"used_gb": base if seen["n"] == 1 else top}
+        io = _io(_stream(ok))
+        io.vram = vram
+        io.ps = lambda: [{"name": a["model"], "size_gb": ps_gb, "vram_gb": ps_gb}]
+        return io
+    gem = A.run_attempt(a, s, io_with(1.37, 1.21, 10.33))
+    fine = A.run_attempt(a, s, io_with(8.36, 1.19, 10.38))
+    rows = A.summarize([gem])
+    warm = dict(fine, model=gem["model"], budget=2048)              # a later seed of the flagged model, started loaded
+    rows2 = {r["budget"]: r for r in A.summarize([gem, warm])}
+    ck("AA13 the first remote smoke run's answers are read as written: Ornith's 'far from significant' is a no, Gemma's "
+       "'cannot determine if the rate is significantly different' and Qwen's refusal say neither, Bonsai 2 and 2.5 say no; "
+       "the interval check reads '59% +/- 4.8%', '0.59 +/- 0.048' and 'between 0.542 and 0.638' (a hypothetical "
+       "'+/- 8%' is listed for the grader, not matched; one interval stated two ways counts once), 'a 1-point gap' is a "
+       "percentage-point figure; an /api/ps figure more than PLACEMENT_GAP_GB under the card's rise is flagged and kept "
+       "out of the summary's GPU share for that model's whole run (its warm seeds start loaded and cannot flag), a model "
+       "whose rise matches is not; a negative centre, '+/-1 SE' and '+/- 1.96 x 2.45' are not intervals; an interval may "
+       "end a sentence ('54.2 to 63.8.')",
+       q["bonsai2"]["ok"] and q["ornith"]["ok"] and q["bonsai25"]["ok"]
+       and not q["qwen"]["says_significant"] and not q["qwen"]["says_not_significant"]
+       and not q["gemma"]["says_significant"] and not q["gemma"]["says_not_significant"] and not q["gemma"]["ok"]
+       and pm["ok"] and "wald" in pm["correct"][0]["methods"] and pm_dec["ok"] and between["ok"]
+       and not hypo["ok"] and hypo["other_intervals"][0]["lo"] == 51.0 and both["ok"] and len(both["correct"]) == 1
+       and [x["equals"] for x in pp] == [["61-60", "60-59"], ["78-61"]]
+       and "suspect" in (gem.get("placement") or {}) and "9.12" in gem["placement"]["suspect"]
+       and "suspect" not in (fine.get("placement") or {}) and fine["placement"]["gpu_share"] == 1.0
+       and rows and rows[0]["gpu_share_min"] is None and rows[0]["placement_suspect"] == 1
+       and rows2["2048"]["gpu_share_min"] is None and rows2["2048"]["placement_suspect"] == 0
+       and noise == [[], [], []] and ends == [True, True, True],
+       str((q, pm, between, hypo, both, pp, noise, gem.get("placement"), fine.get("placement"), rows, rows2)))

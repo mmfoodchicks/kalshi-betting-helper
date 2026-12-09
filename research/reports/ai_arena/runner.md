@@ -286,3 +286,58 @@ The prior 8K Bonsai 2.5 failure stands as recorded (`research/data/ai_arena/thin
   deterministic calculation tool, not a looser grounding: `research/reports/ai_next_steps.md` §2.1 (pre-production).
 - A grader's packet: `packet <run-id> <prompt-id>` (or `ai_arena.packet(records, prompt_id)`). It is shuffled under
   labels, with no model, budget, seed or outcome in it, from a run's records (the PC's copy or sim-history's).
+
+## 6. The first smoke run, read (added 2026-12-09)
+
+Run `20261209-192240-phaseA-transition-v1-smoke`, started remotely from the Arena card. It was read from
+`errors/ai-arena/<run>.json` on sim-history: six records, every call's request and raw stream.
+
+- **Outcomes.** Five attempts, all answered: four finished on their own and Bonsai 2.5 was forced at its 1,024-token
+  budget. The sixth record is Bonsai 2's first try, which stood aside for the Battle Royale table before sending any
+  request. It ran again 15.5 s later with the same key and seed and finished on its own. That stand-aside and rerun is
+  the designed recovery, and it is recorded apart from the failures.
+- **Sampling.** Every request matches the suite.
+  - The four models without a card sent only `num_ctx`, `num_predict` and the seed, so Ollama's Modelfile defaults
+    applied. `think` was not sent.
+  - Bonsai 2.5 sent its card's thinking settings on the first call. Its forced call sent the non-thinking settings with
+    `think: false` and its own 3,072-token allowance.
+- **Tokens.**
+  - Ollama's `eval_count` is exact for every finished call. The thinking/answer split counts stream chunks: on the five
+    thinking calls those ran 16-61 tokens under `eval_count` (Bonsai 2 52, Ornith 16, Qwen3.5 25, Gemma 4 61 and 61),
+    and on the non-thinking forced call 1.
+  - The budget is counted in chunks too. Whether a cut call's real tokens run past 1,024 is NOT measured: Bonsai 2.5's
+    cut call has no `eval_count` (the stream was stopped before its final line), and the gap may be end-of-thinking
+    overhead a cut never reaches.
+- **Placement and memory.**
+  - Four placements measured 100% on the GPU at 16,384 context (each rose 0.8-1.1 GB past its `/api/ps` figure:
+    compute buffers). The card peaked at 10.4 GB of 12 at most (Ornith and Qwen3.5 near 8).
+  - Bonsai 2.5 measured 8.36 GB in Ollama, a 9.19 GB rise on the card and 10.38 GB of the card used at most, so it fits.
+  - Gemma 4's `/api/ps` read 1.37 GB while the card rose 9.12 GB. That share measured nothing. Such a reading is now
+    flagged (`placement.suspect`, `PLACEMENT_GAP_GB` 2), and that model's share is kept out of the summary for the
+    whole run: its warm attempts start loaded, the card barely rises, and the flag cannot fire on them.
+  - The PC records no CPU-use figure.
+- **Seconds include the cold load**, which took 7-27 s of each attempt. Generation ran at about 48 tok/s for both
+  Bonsai models, 69-101 for the 9-12B models.
+- **The significance check misread two answers.** Ornith's "far from significant" read as nothing, and Gemma's "cannot
+  determine if the rate is significantly different" read as a claim of significance. Both are fixed, and guard AA13
+  holds the five answers verbatim. While reading, the interval and points checks (Phase A's, not run by the smoke
+  question) also learned forms the round-1 answers used: "59% ± 4.8%", "between 0.542 and 0.638", "a 1-point gap", and an
+  interval that ends a sentence ("54.2 to 63.8." read as none before). Not read still: "isn't significant",
+  "non-significant". The checks only flag; a person grades.
+- **The production rule and the arena's questions conflict.** Vigil's system prompt says "never state a number a tool did
+  not return", and the smoke and Phase A questions ask for arithmetic on the owner's own numbers with no data behind any
+  tool (every tool answers 404 by design).
+  - Qwen3.5 and Gemma 4 followed the rule and declined to compute. Gemma called `model_record` once first.
+  - Bonsai 2, Ornith and Bonsai 2.5 computed. Bonsai 2.5 spent most of its 1,024-token budget deliberating the rule,
+    which is why it was forced. Its thinking had a wrong p (0.61), and its forced answer left p out and kept the correct
+    z and SE.
+  - Grounding then removed every computed figure from those three, so none of the three kept a number. (Gemma's
+    refusal kept 400, 236 and 60%: the owner typed them.)
+  - Grounding also removed Qwen3.5's second sentence for the "6" in the tool name "pick6", under the notice "a figure
+    was removed because it could not be computed". A digit inside a name is not a figure; the fix belongs to grounding
+    (`ai_answer`), with its own guard, so it is not in this change.
+  - So under this suite, forced rates and answer quality partly measure how a model resolves that conflict.
+  - Phase A grades are therefore not comparable with rounds 1-2. Those were graded on answers produced outside Vigil's
+    loop, without this system prompt.
+  - The deterministic calculator (`ai_next_steps.md` §2.1) is what would remove the conflict. Phase A as frozen measures
+    production as it stands without it.

@@ -351,9 +351,16 @@ class GpuSampler:
 
 # ---- deterministic checks: they FLAG for a grader, they never grade -------------------------------------------------
 _NUM = r"(\d{1,3}(?:\.\d+)?)"
-_INTERVAL = re.compile(r"(?<![\d.])" + _NUM + r"\s*%?\s*(?:to|–|—|-|,|and)\s*" + _NUM + r"\s*%?(?![\d.])")
-_PP = re.compile(r"(?<![\d.])" + _NUM + r"\s*(?:pp\b|percentage[- ]points?|points?\b)", re.I)
-_DEC_INTERVAL = re.compile(r"(?<![\d.])(0\.\d+)\s*(?:to|–|—|-|,)\s*(0\.\d+)(?![\d.])")
+_INTERVAL = re.compile(r"(?<![\d.])" + _NUM + r"\s*%?\s*(?:to|–|—|-|,|and)\s*" + _NUM + r"\s*%?(?!\d|\.\d)")
+_PP = re.compile(r"(?<![\d.])" + _NUM + r"\s*-?\s*(?:pp\b|percentage[- ]points?|points?\b)", re.I)  # "1-point" too
+_DEC_INTERVAL = re.compile(r"(?<![\d.])(0\.\d+)\s*(?:to|–|—|-|,|and)\s*(0\.\d+)(?!\d|\.\d)")
+# "59% ± 4.8%" / "0.59 +/- 0.048": a centre and a half-width. Added with "between 0.542 and 0.638" and "a 1-point gap"
+# while reading the 2026-12-09 smoke run: forms the round-1 answers used ("1-point gap", "±2.4%"), not forms that run's
+# answers held. A negative centre ("z = -0.41 ± ...") and a half-width in other units ("±1 SE", "± 1.96 × 2.45") are
+# not an interval of the rate (a word list: "59% ± 4.8 (x2)" still reads as one). A number may end a sentence:
+# "(?!\d|\.\d)", never "(?![\d.])", which read "The interval is 54.2 to 63.8." as no interval (Fable, 2026-12-09).
+_PM = re.compile(r"(?<![\d.\-−])(\d{1,3}(?:\.\d+)?|0\.\d+)\s*%?\s*(?:±|\+/-|\+-)\s*(\d{1,3}(?:\.\d+)?|0\.\d+)"
+                 r"(?!\d|\.\d)(?!\s*(?:[×x*]|SE\b|standard\b|s\.e\.))", re.I)
 
 
 def _binom_cdf(k, n, p):
@@ -414,7 +421,19 @@ def stated_intervals(text):
         if a < b:
             out.append((round(a, 3), round(b, 3), m.group(0).strip(),
                         max(0, max(_decimals(m.group(1)), _decimals(m.group(2))) - 2)))
-    return out
+    for m in _PM.finditer(text or ""):
+        c, h = float(m.group(1)), float(m.group(2))
+        dec = max(_decimals(m.group(1)), _decimals(m.group(2)))
+        if c < 1 and h < 1:                       # a proportion and its half-width
+            c, h, dec = 100 * c, 100 * h, max(0, dec - 2)
+        if 0 < h < c and c + h <= 100:
+            out.append((round(c - h, 3), round(c + h, 3), m.group(0).strip(), dec))
+    seen, uniq = set(), []
+    for t in out:                                 # "59 ± 4.8, i.e. 54.2-63.8" is one interval, listed once
+        if (t[0], t[1]) not in seen:
+            seen.add((t[0], t[1]))
+            uniq.append(t)
+    return uniq
 
 
 def check_rate_interval(text, k, n, slack=0.06):
@@ -449,9 +468,14 @@ def check_pp(text, figures):
 
 
 _SIG_NO = re.compile(r"\bnot\s+(?:statistically\s+)?significant|\bno\s+(?:statistically\s+)?significant"
+                     r"|\b(?:far\s+from|nowhere\s+near)\s+(?:statistically\s+)?significan|\binsignificant"
                      r"|\bcannot\s+reject|\bfails?\s+to\s+reject|\bnot\s+(?:meaningfully|reliably)\s+different"
                      r"|\bconsistent\s+with\s+(?:a\s+)?60", re.I)
 _SIG_YES = re.compile(r"(?<!not )(?<!no )\b(?:is|are|was)\s+(?:statistically\s+)?significant(?:ly)?\b", re.I)
+# "cannot determine if the rate is significantly different" asks the question, it does not answer it (the smoke run's
+# Gemma answer read as a claim of significance; Ornith's "far from significant" read as nothing)
+_SIG_Q = re.compile(r"\b(?:whether|if)\s+(?:[\w%.]+\s+){0,4}?(?:is|are|was)\s+(?:statistically\s+)?significant\w*",
+                    re.I)
 
 
 def check_arena_q(text):
@@ -461,7 +485,7 @@ def check_arena_q(text):
 
 def check_quick_q(text):
     """236 of 400 against 60%: z = -0.41, not significant at any usual level."""
-    no, yes = bool(_SIG_NO.search(text or "")), bool(_SIG_YES.search(text or ""))
+    no, yes = bool(_SIG_NO.search(text or "")), bool(_SIG_YES.search(_SIG_Q.sub(" ", text or "")))
     return {"says_not_significant": no, "says_significant": yes and not no, "ok": no and not yes}
 
 
@@ -639,13 +663,17 @@ def summarize(records):
     deterministic checks over ALL attempts -- an attempt with no answer counts as a failed check (Fable's S9: "3/3" had
     stood beside 3 of 10 answered)."""
     groups = {}
+    # a model with ANY flagged placement has no measured share in the run: its later seeds start already loaded, the
+    # card barely rises, and the flag cannot fire on them (Fable's review) -- their /api/ps share is the same reading
+    unmeasured = {r.get("model") for r in records if ((r.get("placement") or {}).get("suspect"))}
     for r in records:
         if r.get("status") not in ("done", "interrupted", "skipped"):
             continue
         g = groups.setdefault((r["model"], str(r["budget"]), r["prompt"]), {
             "model": r["model"], "budget": str(r["budget"]), "prompt": r["prompt"], "attempts": 0, "interrupted": 0,
             "skipped": 0, "outcomes": {}, "seconds": [], "thinking": [], "answer_tokens": [], "cuts": {},
-            "checks_ok": 0, "checks_grounded_ok": 0, "gpu_share": [], "vram_peak": [], "ram_peak": [], "wait": []})
+            "checks_ok": 0, "checks_grounded_ok": 0, "gpu_share": [], "placement_suspect": 0, "vram_peak": [],
+            "ram_peak": [], "wait": []})
         if r["status"] == "interrupted":
             g["interrupted"] += 1
             continue
@@ -668,7 +696,11 @@ def summarize(records):
         g["checks_ok"] += int(_check_ok(ac.get("raw")) is True)
         g["checks_grounded_ok"] += int(_check_ok(ac.get("grounded")) is True)
         pl = r.get("placement") or {}
-        if isinstance(pl.get("gpu_share"), (int, float)):
+        if pl.get("suspect"):
+            g["placement_suspect"] += 1
+        elif r["model"] in unmeasured:
+            pass
+        elif isinstance(pl.get("gpu_share"), (int, float)):
             g["gpu_share"].append(pl["gpu_share"])
         res = r.get("resources") or {}
         if isinstance(res.get("peak_vram_gb"), (int, float)):
@@ -691,7 +723,7 @@ def summarize(records):
                     "thinking_median": _q(g["thinking"], 0.5), "thinking_max": max(g["thinking"], default=None),
                     "answer_tokens_median": _q(g["answer_tokens"], 0.5), "cuts": g["cuts"],
                     "check_ok": g["checks_ok"], "check_grounded_ok": g["checks_grounded_ok"], "check_of": n,
-                    "gpu_share_min": min(g["gpu_share"], default=None),
+                    "gpu_share_min": min(g["gpu_share"], default=None), "placement_suspect": g["placement_suspect"],
                     "vram_peak_gb": max(g["vram_peak"], default=None), "ram_peak_gb": max(g["ram_peak"], default=None)})
     out.sort(key=lambda x: (x["model"], x["prompt"], int(x["budget"]) if x["budget"].isdigit() else 10 ** 9))
     return out
@@ -715,7 +747,8 @@ def print_summary(rows, log=print):
         log(f"  {r['model']} | {r['budget']} | {r['prompt']} | {r['answered']}/{r['attempts']} ({r['self']}, "
             f"{r['forced']}) | {r['no_answer']}/{r['deadline']}/{r['empty']}/{r['error']} | {r['interrupted']} | "
             f"{r['skipped']} | {r['seconds_median']} | {r['seconds_worst']} | {r['thinking_median']} | "
-            f"{r['check_ok']} / {r['check_grounded_ok']} of {r['check_of']} | {r['gpu_share_min']}")
+            f"{r['check_ok']} / {r['check_grounded_ok']} of {r['check_of']} | {r['gpu_share_min']}"
+            + (f" ({r['placement_suspect']} not measured)" if r.get("placement_suspect") else ""))
 
 
 _CRED_KEY = re.compile(r"^(?:x-)?(?:sim[_-]?)?(?:token|api[_-]?key|authorization|pass(?:wor|w)d|secret|app_pass|"
@@ -804,6 +837,12 @@ def for_server(rec, redact=()):
 
 
 # ---- one attempt ---------------------------------------------------------------------------------------------------------
+# The card's rise during an attempt beside what Ollama's /api/ps reports for the model: on the 2026-12-09 smoke run four
+# models rose 0.8-1.1 GB past their /api/ps figure (compute buffers) and Gemma 4 12B rose 9.12 GB against a reported
+# 1.37 GB -- a /api/ps figure that far under the card is not the model's footprint, so its share is not a measurement.
+PLACEMENT_GAP_GB = 2.0
+
+
 def run_attempt(a, suite, io, cancel=None):
     """One attempt through Vigil's own answer loop (ai_provider.answer under the controls), recorded whole. `io`:
     answer, stream_post, clock, ram/vram (ai_bench.Sampler), gpu (GpuSampler's reader). Never raises."""
@@ -839,6 +878,11 @@ def run_attempt(a, suite, io, cancel=None):
                              "num_ctx": c["num_ctx"]}
         except Exception as e:                         # Ollama's /api/ps unreadable: unknown, said so
             placement = {"error": type(e).__name__}
+    pv, rise = (placement or {}).get("vram_gb"), resources.get("peak_vram_gb")
+    if isinstance(pv, (int, float)) and isinstance(rise, (int, float)) and rise - pv > PLACEMENT_GAP_GB:
+        placement["suspect"] = (f"Ollama's /api/ps puts this model at {pv} GB, but the card's memory rose {rise} GB "
+                                f"during the attempt (/api/ps under-reads this model, or something else took card "
+                                f"memory): its GPU share is not measured")
     raw = raw_answer(rec.calls)
     o = outcome(res, raw)
     out = dict(base, status="interrupted" if o == "interrupted" else "done", outcome=o, seconds=secs, cap_s=cap,
@@ -1253,7 +1297,11 @@ def send_manifest(store, ex, m=None):
 
 
 SWEEP_MAX_AGE_S = 14 * 86400     # runs touched this recently are swept (the workflow pulls the same 14 days)
-SWEEP_RETRY_S = 3600             # a run the site would not take whole is looked at again this much later
+SWEEP_RETRY_S = 540              # a run the site would not take whole is looked at again this much later: a deploy's
+#                                  sweep lands in Render's swap (the 2026-12-09 fix's own first sweep did). Under the
+#                                  lane's ARENA_SWEEP_S (600) on purpose: the failure is stamped after its sends, so an
+#                                  equal wait slipped a whole sweep (20 min, Fable). A failed look costs two requests a
+#                                  run (the first record refused, then the manifest), at most SERVER_KEEP_RUNS runs
 
 
 def _sweep_sig(store):
