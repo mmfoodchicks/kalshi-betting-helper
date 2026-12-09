@@ -1,8 +1,8 @@
 {
  "boards": [
   {
-   "age_s": 59480,
-   "built_ts": 1796694362,
+   "age_s": 36774,
+   "built_ts": 1796778092,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (MIN @ NE)",
    "dg": 157854,
    "ends_ts": 1796966100,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 65826,
+   "age_s": 126850,
    "built_ts": 1796688006,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (DAL @ SEA)",
    "dg": 157416,
@@ -37,7 +37,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 149465,
+   "age_s": 210489,
    "built_ts": 1796604379,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (HOU @ PIT)",
    "dg": 157415,
@@ -55,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 174734,
+   "age_s": 235758,
    "built_ts": 1796579109,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st]",
    "dg": 157298,
@@ -71,7 +71,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 409760,
+   "age_s": 470784,
    "built_ts": 1796344080,
    "contest": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
    "dg": 157403,
@@ -85,42 +85,6 @@
    "teams": [
     "KC",
     "LAR"
-   ],
-   "worlds": 60000
-  },
-  {
-   "age_s": 669352,
-   "built_ts": 1796084492,
-   "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
-   "dg": 157087,
-   "ends_ts": 1796102100,
-   "entries": 65359,
-   "entry_fee": 20.0,
-   "kind": "showdown",
-   "label": "CAR vs TB",
-   "pick": false,
-   "starts": "2026-12-01T01:15:00.0000000Z",
-   "teams": [
-    "CAR",
-    "TB"
-   ],
-   "worlds": 60000
-  },
-  {
-   "age_s": 672749,
-   "built_ts": 1796081094,
-   "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (CAR @ TB)",
-   "dg": 157087,
-   "ends_ts": 1796102100,
-   "entries": 65359,
-   "entry_fee": 20.0,
-   "kind": "showdown",
-   "label": "CAR vs TB",
-   "pick": false,
-   "starts": "2026-12-01T01:15:00.0000000Z",
-   "teams": [
-    "CAR",
-    "TB"
    ],
    "worlds": 60000
   }
