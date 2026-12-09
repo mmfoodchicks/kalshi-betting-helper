@@ -206,16 +206,25 @@ def _rows(ck):
                                {"name": "b:1", "size": 13 * G, "digest": "bbb-new"},
                                {"name": "c:1", "size": 8 * G, "digest": "ccc"}]}
         return {"models": [{"name": "a:1", "size": 8 * G, "size_vram": 8 * G}]}
-    checks = {"a:1": {"digest": "aaa", "ok": True}, "b:1": {"digest": "bbb-old", "ok": True},
-              "c:1": {"digest": "ccc", "ok": False, "failures": ["x: keys outside the shape"]}}
+    models = R.approved(cfg)[0]
+    sig = {n: R.settings_sig(models[n]) for n in models}
+    checks = {"a:1": {"digest": "aaa", "ok": True, "sig": sig["a:1"]},
+              "b:1": {"digest": "bbb-old", "ok": True, "sig": sig["b:1"]},
+              "c:1": {"digest": "ccc", "ok": False, "failures": ["x: keys outside the shape"], "sig": sig["c:1"]}}
     snap = R.snapshot(cfg, get=get, ram_fn=lambda: None, vram_fn=lambda: None, checks=checks)
     rows = {r["name"]: r for r in snap["models"]}
+    # a PASS reached under other settings (another context here) says nothing about these: checked again
+    cfg2 = {"ai_models": dict(cfg["ai_models"], **{"a:1": {"label": "A", "num_ctx": 24576}})}
+    moved = {r["name"]: r for r in R.snapshot(cfg2, get=get, ram_fn=lambda: None, vram_fn=lambda: None,
+                                              checks=checks)["models"]}
     down = R.snapshot(cfg, get=lambda p: (_ for _ in ()).throw(ConnectionRefusedError()), ram_fn=lambda: None,
                       vram_fn=lambda: None, checks=checks)
     ck("AR6 the selector offers a model only approved, installed and through its JSON check for the digest installed "
-       "NOW (a re-pulled model waits for a new check); every other row says why (not installed: the pull command; "
-       "failed the check: its failures); Ollama off says so on every row",
+       "NOW and the settings it runs under (a re-pulled model, or a changed context, waits for a new check); every "
+       "other row says why (not installed: the pull command; failed the check: its failures); Ollama off says so on "
+       "every row",
        rows["a:1"]["eligible"] and rows["b:1"]["json_ok"] is None and "JSON check" in rows["b:1"]["why"]
+       and moved["a:1"]["json_ok"] is None and not moved["a:1"]["eligible"]
        and rows["c:1"]["json_ok"] is False and "failed the strict JSON check" in rows["c:1"]["why"]
        and not rows["d:1"]["installed"] and "ollama pull d:1" in rows["d:1"]["why"]
        and snap["resources"]["loaded"][0]["name"] == "a:1" and down["ollama"] is None
@@ -260,15 +269,23 @@ def _reasoning(ck):
     c = P.Cancel()
     c.set()
     cancelled = P.json_check("m:1", post=model(good), cancel=c)
+    # Fable's review (2026-12-09): a model that answers every turn from nothing ("I cannot tell") passed all five; the
+    # tool turns must ASK for a tool. And a machine failure (Ollama answering 500) is not the model's: not judged.
+    nodata = P.json_check("m:1", post=model([json.dumps({"action": "answer", "text": "I cannot tell without data."})]))
+    down = P.json_check("m:1", post=lambda url, body, timeout: (500, b"{}"))
     ck("AR7 reasoning kept apart (a leading <think> block and Ollama's `thinking` counted, never parsed or returned; "
        "`think` sent only when asked); the strict JSON check passes five clean turns and fails an extra key, an "
-       "unregistered tool, prose around the JSON and a tool call when told to answer; a cancelled check is not judged",
+       "unregistered tool, prose around the JSON, a tool call when told to answer, and an answer from nothing where "
+       "the question needs a tool; a cancelled check, or one Ollama failed (HTTP 500), is not judged",
        obj == {"action": "answer", "text": "Nothing clears."} and (meta.get("reasoning_chars") or 0) > 40
        and "78%" not in json.dumps(obj) and sent[0].get("think") == "medium" and "think" not in sent[1]
        and ok["ok"] is True and ok["passed"] == 5 and extra["ok"] is False and unknown["ok"] is False
-       and prose["ok"] is False and no_stop["ok"] is False and cancelled["ok"] is None,
+       and prose["ok"] is False and no_stop["ok"] is False and cancelled["ok"] is None
+       and nodata["ok"] is False and nodata["passed"] == 3
+       and sum("without asking for a tool" in f for f in nodata["failures"]) == 2
+       and down["ok"] is None and down["infra"],
        str((obj, meta, ok, extra["failures"], unknown["failures"], prose["failures"], no_stop["failures"],
-            cancelled)))
+            cancelled, nodata, down)))
 
 
 def _cancel(ck):

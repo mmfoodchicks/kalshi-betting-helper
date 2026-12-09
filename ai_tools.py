@@ -154,7 +154,7 @@ class Budget:
             raise ToolError("the data budget for one answer is spent")
 
 
-def call(name, args, fetch, budget, audit, base_url=""):
+def call(name, args, fetch, budget, audit, base_url="", timeout=30.0):
     """Run one validated READ call: `fetch(url, timeout)` -> (status, body bytes) is the PC worker's GET with its
     token (supplied there, never here or in the prompt). Appends one audit row and returns (scrubbed JSON, meta).
     Raises ToolError for anything refused or failed, with a reason the model can read."""
@@ -164,10 +164,14 @@ def call(name, args, fetch, budget, audit, base_url=""):
     budget.check()
     url_args = {k: v for k, v in clean.items() if k not in t.get("wparams", {})}
     url = base_url.rstrip("/") + t["route"] + (("?" + urllib.parse.urlencode(url_args)) if url_args else "")
+    if timeout is not None and timeout < 1.0:
+        raise ToolError("no time is left for another tool read")
     t0 = time.time()
     row = {"tool": name, "args": clean, "route": t["route"], "at": int(t0)}
     try:
-        status, body = fetch(url, 30.0)
+        # never longer than 30 s, and never past what is left of the answer's own deadline (the owner: the cap
+        # covers the whole attempt, tool reads included)
+        status, body = fetch(url, min(30.0, float(timeout if timeout is not None else 30.0)))
     except Exception as e:
         row.update(ok=False, why=type(e).__name__, ms=int(1000 * (time.time() - t0)))
         audit.append(row)

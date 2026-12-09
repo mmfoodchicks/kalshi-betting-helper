@@ -873,6 +873,28 @@
       <h2>📏 Benchmark</h2>
       <div id="aiBench"><span class="sub">Loading…</span></div>
     </section>
+    <section class="card">
+      <h2>🧪 Compatibility probe</h2>
+      <div id="aiProbe"><span class="sub">Loading…</span></div>
+    </section>
+    <section class="card" id="arCard">
+      <h2>🏟️ Arena on the PC</h2>
+      <p class="sub" style="margin:4px 0 10px">Run the committed arena benchmarks on your PC from here. Nothing starts until you authorize it; the PC picks a job up within about a minute, runs one attempt at a time and stands aside for Vigil's own jobs. It never downloads or deletes a model.</p>
+      <div id="arLane" style="margin:0 0 8px"><span class="sub">Reading…</span></div>
+      <div class="row-between" style="flex-wrap:wrap;gap:6px">
+        <label class="sub">Suite <select id="arSuite"></select></label>
+        <label class="sub">Command <select id="arCmd"></select></label>
+      </div>
+      <div id="arStageRow" hidden style="margin-top:6px"><label class="sub">Stage <select id="arStage"></select></label></div>
+      <div id="arRunRow" hidden style="margin-top:6px"><label class="sub">Run <select id="arRun"></select></label></div>
+      <div class="row-between" style="margin:8px 0;gap:6px">
+        <button id="arPreview" class="track-mini">Preview</button>
+        <button id="arAuth" class="primary">Authorize on the PC</button>
+      </div>
+      <div id="arPlan"></div>
+      <div id="arActive"></div>
+      <div id="arPast"></div>
+    </section>
     </div>
    </div><!-- /tab-ai -->
 
@@ -1049,6 +1071,7 @@
   <script src="/static/nbadfs.js?v={{ v }}"></script>
   <script src="/static/research.js?v={{ v }}"></script>
   <script src="/static/aiask.js?v={{ v }}"></script>
+  <script src="/static/arenaremote.js?v={{ v }}"></script>
   <script src="/static/mlbreview.js?v={{ v }}"></script>
   <script src="/static/crypto.js?v={{ v }}"></script>
 </body>

@@ -3313,6 +3313,162 @@ def api_pc_ai_bench():
     return jsonify({"ok": True, "kept": len(runs)})
 
 
+# ---- the arena runner's results (ai_arena, AI-G 2026-12-09) ---------------------------------------------------------
+# The PC runs frozen benchmark suites (`pc_worker.py --arena`) and sends each attempt and the run's manifest here; the
+# error-log workflow pulls them to sim-history, so a run is read without anyone pasting prompts or transcripts. This is
+# BENCHMARK data -- frozen prompts on frozen fixtures, never the owner's questions -- so the automation token may read
+# it (the workflow does); writing is the PC's door only.
+@app.route("/api/pc/ai/arena", methods=["POST"])
+def api_pc_ai_arena():
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_arena
+    d = request.get_json(force=True, silent=True)
+    if not isinstance(d, dict):
+        return jsonify({"error": "send {run, kind, data}"}), 400
+    try:
+        ok, why = ai_arena.server_put(d.get("run"), d.get("kind"), d.get("data"))
+    except Exception as e:
+        errlog.note("AI-arena-put", e)
+        return jsonify({"error": "not stored"}), 502
+    return (jsonify({"ok": True}), 200) if ok else (jsonify({"error": why}), 400)
+
+
+@app.route("/api/ai/arena")
+def api_ai_arena():
+    """The arena's runs: the index (each run's suite, stage, status and summary table); ?run=<id> one run whole (its
+    manifest and every attempt); ?latest=1 the newest run whole."""
+    import ai_arena
+    try:
+        if request.args.get("run") or request.args.get("latest"):
+            rid = request.args.get("run")
+            if not rid:
+                idx = ai_arena.server_index()
+                rid = idx[-1]["run"] if idx else None
+            gen = ai_arena.server_stream(rid) if rid else None
+            if gen is None:
+                return jsonify({"error": "no such run"}), 404
+            # streamed from disk line by line (a run is up to 8 MB; parsing it whole cost a web worker ~3x that)
+            return Response(gen(), mimetype="application/json")
+        return jsonify({"runs": _json_finite(ai_arena.server_index())})
+    except Exception as e:
+        errlog.note("AI-arena-read", e)
+        return jsonify({"error": "the arena's runs could not be read"}), 502
+
+
+# ---- the remote arena (ai_arena_remote, 2026-12-09) -------------------------------------------------------------------
+# The owner authorizes, pauses, resumes and cancels arena runs here; the PC's --arena-lane claims them through its token
+# door and runs them with the command line's own code. Starting and controlling are the owner's alone (the automation
+# token is refused on its presence; JSON only, as the Ask page's writes); the job list is benchmark data and may be read
+# with the token (the error-log workflow pulls it). A job is a committed suite's name, a command from a fixed list and a
+# stage or run id of a fixed shape -- nothing from the site reaches a shell.
+@app.route("/api/ai/arena/remote")
+def api_ai_arena_remote():
+    import ai_arena_remote as R
+    try:
+        out = R.listing()
+        out["commands"] = list(R.COMMANDS)
+        if request.args.get("suites"):
+            out["suites"] = R.suites()
+        return jsonify(_json_finite(out))
+    except Exception as e:
+        errlog.note("AI-remote-read", e)
+        return jsonify({"error": "the remote arena could not be read"}), 502
+
+
+@app.route("/api/ai/arena/remote/plan")
+def api_ai_arena_remote_plan():
+    refused = _ai_owner_only()
+    if refused:
+        return refused
+    import ai_arena_remote as R
+    spec, why = R.validate({k: request.args.get(k) for k in ("suite", "cmd", "stage", "run")})
+    if not spec:
+        return jsonify({"error": why}), 400
+    try:
+        return jsonify({"spec": spec, "argv": R.argv(spec), "plan": R.plan_text(spec)})
+    except Exception as e:
+        errlog.note("AI-remote-plan", e)
+        return jsonify({"error": "the plan could not be read"}), 502
+
+
+@app.route("/api/ai/arena/remote/start", methods=["POST"])
+def api_ai_arena_remote_start():
+    """{suite, cmd, stage?, run?} -> {job, plan}: the owner authorizes ONE job; the PC picks it up within a minute."""
+    refused = _ai_owner_only() or _ai_json_only()
+    if refused:
+        return refused
+    import ai_arena_remote as R
+    d = request.get_json(silent=True) or {}
+    try:
+        job, why = R.start(d)
+        if not job:
+            return jsonify({"error": why}), 409 if why and why.startswith("a job is already") else 400
+        return jsonify({"job": job, "plan": R.plan_text(job)})
+    except Exception as e:
+        errlog.note("AI-remote-start", e)
+        return jsonify({"error": "the job could not be stored"}), 502
+
+
+@app.route("/api/ai/arena/remote/control", methods=["POST"])
+def api_ai_arena_remote_control():
+    """{id, action: pause | resume | cancel} -> {job}."""
+    refused = _ai_owner_only() or _ai_json_only()
+    if refused:
+        return refused
+    import ai_arena_remote as R
+    d = request.get_json(silent=True) or {}
+    try:
+        job, why = R.control(_ai_id(d.get("id")), str(d.get("action") or ""))
+        return (jsonify({"job": job}), 200) if job else (jsonify({"error": why}), 400)
+    except Exception as e:
+        errlog.note("AI-remote-control", e)
+        return jsonify({"error": "the job could not be changed"}), 502
+
+
+@app.route("/api/pc/ai/arena/remote/claim", methods=["POST"])
+def api_pc_ai_arena_remote_claim():
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_arena_remote as R
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        job = R.claim(str(d.get("lane") or "?")[:60], commit=d.get("commit"), version=d.get("version"),
+                      takeover=bool(d.get("takeover")), busy=d.get("busy"), want=d.get("want", True) is not False)
+        return jsonify({"job": job})
+    except Exception as e:
+        errlog.note("AI-remote-claim", e)
+        return jsonify({"error": "not claimed"}), 502
+
+
+@app.route("/api/pc/ai/arena/remote/beat", methods=["POST"])
+def api_pc_ai_arena_remote_beat():
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_arena_remote as R
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        ok, val = R.beat(_ai_id(d.get("id")), str(d.get("lease") or ""), d.get("progress"), d.get("lines"))
+        return (jsonify({"control": val}), 200) if ok else (jsonify({"error": val}), 409)
+    except Exception as e:
+        errlog.note("AI-remote-beat", e)
+        return jsonify({"error": "not stored"}), 502
+
+
+@app.route("/api/pc/ai/arena/remote/finish", methods=["POST"])
+def api_pc_ai_arena_remote_finish():
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import ai_arena_remote as R
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        ok, val = R.finish(_ai_id(d.get("id")), str(d.get("lease") or ""), d.get("result"))
+        return (jsonify({"state": val}), 200) if ok else (jsonify({"error": val}), 409)
+    except Exception as e:
+        errlog.note("AI-remote-finish", e)
+        return jsonify({"error": "not stored"}), 502
+
+
 @app.route("/api/pc/ai/claim", methods=["POST"])
 def api_pc_ai_claim():
     """The PC's door, every few seconds: {status, want} -> {job}. The lane's status is stored for the page; a question

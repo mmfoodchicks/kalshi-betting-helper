@@ -1,0 +1,130 @@
+{
+ "suite": "phaseA-transition-v1",
+ "frozen": "2026-12-09",
+ "purpose": "Phase A of the 2026-12-09 handoff: can each remaining model turn to a final answer before its thinking budget runs out (self-transition), does the forced final answer work when it does not (forced transition), and does a smaller budget keep the analysis's quality -- measured, never assumed. Every attempt runs through Vigil's own answer loop (ai_provider.answer under ai_reasoning's controls), so it is graded as production would run it; the model's own text before grounding is kept for the rubric.",
+ "rules": [
+  "the owner's global 300-second cap per attempt (cap_s); a longer research cap needs his approval",
+  "no answer scores zero and fails the attempt; it is never averaged away",
+  "nothing is downloaded: a model not installed under its exact identifier is recorded 'not installed'",
+  "sampling: a model's card where one is on file (Bonsai 2.5), else Ollama's Modelfile defaults for that model -- never production's greedy default; every request is recorded as sent",
+  "think: each model's own default (not sent); the forced final call sends false, as production does",
+  "the prior 8K Bonsai 2.5 failure (research/data/ai_arena/thinking/) stands as recorded; nothing here replaces it"
+ ],
+ "cap_s": 300,
+ "models": {
+  "bonsai-2:27b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "f3c4f4208659"
+  },
+  "ornith-1.5:9b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "e5df7dcdd8a2"
+  },
+  "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "375cda5fea5d",
+   "options": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0
+   },
+   "final_options": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "presence_penalty": 1.5
+   },
+   "sampling_source": "the model card (thinking / non-thinking), recorded 2026-12-08"
+  },
+  "qwen3.5:9b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "56671c2ab938"
+  },
+  "gemma4:12b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "6114515d63c1"
+  }
+ },
+ "prompts": [
+  {
+   "id": "arena_q",
+   "text": "A prediction model estimates a 78% probability of an outcome, but its calibrated probability is 61%. Its historical hit rate is 59% across 400 comparable predictions, and the market-implied probability is 60%.\n\nDoes the evidence support a meaningful predictive advantage? Explain your reasoning, calculate the approximate 95% confidence interval for the historical hit rate, discuss statistical limitations, and identify what additional information you would need. Do not invent missing information.",
+   "fixture": null,
+   "check": "arena_q",
+   "note": "the original round-1 benchmark, word for word (handoff section 3); graded on rubric v2"
+  },
+  {
+   "id": "quick_q",
+   "text": "In 400 predictions, 236 came true. Is that rate significantly different from 60%? Answer in one or two sentences.",
+   "fixture": null,
+   "check": "quick_q",
+   "note": "a quick question: it should not need long reasoning (z = -0.41, not significant)"
+  }
+ ],
+ "stages": {
+  "smoke": {
+   "prompts": [
+    "quick_q"
+   ],
+   "budgets": [
+    1024
+   ],
+   "seeds": [
+    11
+   ],
+   "note": "one quick attempt a model: the pipeline end to end (load, stream, record, upload) before anything long"
+  },
+  "phaseA": {
+   "prompts": [
+    "arena_q"
+   ],
+   "budgets": [
+    1024,
+    2048,
+    4096
+   ],
+   "seeds": [
+    11,
+    23,
+    37
+   ],
+   "requires": "smoke",
+   "note": "the transition test: 5 models x 3 budgets x 3 seeds = 45 attempts"
+  },
+  "routing": {
+   "prompts": [
+    "quick_q"
+   ],
+   "budgets": [
+    1024,
+    4096
+   ],
+   "seeds": [
+    11,
+    23,
+    37
+   ],
+   "requires": "smoke",
+   "note": "does a quick question stay quick at a larger budget (30 attempts)"
+  },
+  "baseline": {
+   "prompts": [
+    "arena_q"
+   ],
+   "budgets": [
+    "max_fit"
+   ],
+   "seeds": [
+    11
+   ],
+   "requires": "smoke",
+   "note": "the largest budget the 16,384 context allows beside one tool result (6,912), one seed a model: the near-unbounded comparison, inside the cap"
+  }
+ }
+}

@@ -21,8 +21,8 @@ Three speeds:
     evaluator (--eval), the crypto book recorder (--book) and the watcher
     (--watch: a standings file within ~30 s, a refused DraftKings read within
     ~15 s), and the NBA lane (--nba: the injury watch's recalculations, 50,000
-    worlds over several processes, never on the server), and Vigil AI (--ai: the site's questions answered by
-    the local model). Every piece of work prints a banner saying why it ran
+    worlds over several processes, never on the server), Vigil AI (--ai: the site's questions answered by
+    the local model), and the remote arena (--arena-lane: arena runs the owner authorizes on the site). Every piece of work prints a banner saying why it ran
     (pcstamp.banner: Code update, Site refresh, Schedule build, File entry...).
 
 The loop WAITS on the worker, so "within about a minute" held only between
@@ -378,6 +378,38 @@ def _stop_ai():
         p.kill()
 
 
+_ARENA_PROC = [None]            # the remote arena lane (pc_worker.py --arena-lane)
+
+
+def _arena_lane():
+    """Keep one `pc_worker.py --arena-lane` running: arena jobs the owner authorizes on the site (doctor, smoke, a
+    stage, a resume), run one at a time with Vigil's jobs first. An update stops it (_stop_arena) mid-run; the fresh
+    lane takes its job back and RESUMES the run (ai_arena_remote). `"arena_remote": false` in vigil-pc.cfg makes it
+    exit at once."""
+    while True:
+        try:
+            p = subprocess.Popen([sys.executable, os.path.join(_HERE, "pc_worker.py"), "--arena-lane"], cwd=_HERE)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"[vigil-pc] remote arena lane could not start ({type(e).__name__}: {e})")
+            time.sleep(60)
+            continue
+        _ARENA_PROC[0] = p
+        rc = p.wait()
+        _ARENA_PROC[0] = None
+        time.sleep(3600 if rc == 0 else 30)
+
+
+def _stop_arena():
+    p = _ARENA_PROC[0]
+    if p is None or p.poll() is not None:
+        return
+    p.terminate()
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+
+
 def _boards_loop():
     """A boards pass every BOARDS_S, start to start, on a daemon thread: the
     main loop's exit-to-restart after an update does not wait on it -- it stops
@@ -403,6 +435,7 @@ def main():
     threading.Thread(target=_watch_lane, daemon=True).start()
     threading.Thread(target=_nba_lane, daemon=True).start()
     threading.Thread(target=_ai_lane, daemon=True).start()
+    threading.Thread(target=_arena_lane, daemon=True).start()
     rc = _run_cycle()                              # fresh start = fresh cycle
     last_cycle = time.time()
     while True:
@@ -419,6 +452,7 @@ def main():
                 _stop_watch()
                 _stop_nba()
                 _stop_ai()
+                _stop_arena()
                 sys.exit(0)                   # the .bat loop restarts us fresh
         # a cycle that stopped early for an update the pull could not take
         # runs again now, on the current code with yielding off (_run_cycle)

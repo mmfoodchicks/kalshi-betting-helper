@@ -32,7 +32,16 @@
     simulations: ["busy", "Running Vigil's simulations (questions wait; they come first)"],
     waiting_resources: ["wait", "Waiting for memory to free up"],
     checking: ["busy", "Checking a model's JSON"],
-    benchmarking: ["busy", "Benchmarking a model"]
+    benchmarking: ["busy", "Benchmarking a model"],
+    probing: ["busy", "Probing a model's compatibility"]
+  };
+  // why Vigil stopped a model's thinking and asked for the answer at once (ai_reasoning)
+  var CUT = {
+    budget: "its thinking reached the budget",
+    replan: "it had settled on its answer and kept deliberating",
+    loop: "its reasoning was repeating itself",
+    answer_cap: "its answer passed the length limit",
+    length: "it reached the output limit"
   };
 
   function h(x) {
@@ -74,7 +83,8 @@
     var sel = $("aiModel");
     var keep = sel.value || recall(PICK) || dflt || "";
     sel.innerHTML = models.length ? models.map(function (m) {
-      var tag = h(m.label) + " — " + h(m.name) + " (up to " + mins(m.timeout_s) + (m.reasoning ? ", reasoning" : "") + ")";
+      var tag = (m.experimental ? "🧪 experimental · " : "") + h(m.label) + " — " + h(m.name) + " (up to " +
+        mins(m.timeout_s) + (m.reasoning ? ", reasoning" : "") + ")";
       return '<option value="' + h(m.name) + '"' + (m.eligible ? "" : " disabled") + ">" + tag +
         (m.eligible ? "" : " — " + h(m.why || "not available")) + "</option>";
     }).join("") : '<option value="">No models reported by the PC yet</option>';
@@ -114,6 +124,21 @@
                    return "<li><code>" + h(a.tool) + "</code> " + (a.ok === false ? '<span class="badge no">' +
                      h(a.why || "refused") + "</span>" : "ok") + (a.ms != null ? " · " + h(a.ms) + " ms" : "") + "</li>";
                  }).join("") + "</ul></details>");
+    }
+    var u = r.usage;
+    if (u && (u.thinking_tokens || u.forced)) {
+      var calls = u.calls || [];
+      var cut = (u.cuts || [])[0];
+      var pr = calls.reduce(function (a, c) {
+        return {t: a.t + (Number(c.prompt_tokens) || 0), c: a.c + (Number(c.prompt_cached) || 0)};
+      }, {t: 0, c: 0});
+      var load = calls.reduce(function (a, c) { return a + (Number(c.load_ms) || 0); }, 0);
+      var bits = ["Thinking " + Number(u.thinking_tokens || 0).toLocaleString() + " tokens"];
+      if (u.forced) bits.push("answer forced: " + h(CUT[cut && cut.cut] || (cut && cut.cut) || "stopped"));
+      if (pr.t || pr.c) bits.push("prompt " + (pr.t + pr.c).toLocaleString() + " tokens, " + pr.c.toLocaleString() +
+                                  " from the cache");
+      if (load > 1000) bits.push("model load " + (load / 1000).toFixed(1) + " s");
+      parts.push('<p class="sub" style="margin:6px 0 0">' + bits.join(" · ") + "</p>");
     }
     var meta = [];
     if (r.model) meta.push(h(r.model));
@@ -205,8 +230,12 @@
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (d) {
-      var latest = {};
-      (d.runs || []).forEach(function (run) { if (run && run.model) latest[run.model] = run; });
+      var latest = {}, probes = {};
+      (d.runs || []).forEach(function (run) {
+        if (!run || !run.model) return;
+        if ((run.metrics || {}).kind === "probe") probes[run.model] = run; else latest[run.model] = run;
+      });
+      drawProbes(probes);
       var names = Object.keys(latest);
       if (!names.length) { $("aiBench").innerHTML = '<p class="sub">No benchmark yet: the PC runs one for each model ' +
         "after its JSON check, when it is free.</p>"; return; }
@@ -223,6 +252,42 @@
         '<p class="sub" style="margin:6px 0 0">The same frozen questions on the same frozen data for every model. ' +
         "The verdict checks are word rules (approximate); the answers are kept with each run.</p>";
     }).catch(function () { $("aiBench").innerHTML = '<p class="sub">The benchmark could not be read.</p>'; });
+  }
+
+  // ---- the compatibility probe (ai_probe: `python pc_worker.py --ai-probe <model>`) -------------------------------
+  function drawProbes(probes) {
+    var el = $("aiProbe");
+    if (!el) return;
+    var names = Object.keys(probes);
+    if (!names.length) { el.innerHTML = '<p class="sub">No probe yet. An experimental model is offered only after ' +
+      "its probe passes: run <code>python pc_worker.py --ai-probe &lt;model&gt;</code> on the PC.</p>"; return; }
+    el.innerHTML = names.map(function (n) {
+      var run = probes[n], m = run.metrics || {};
+      var tr = m.transition || {};
+      var rows = Object.keys(tr).map(function (b) {
+        var t = tr[b];
+        return "<tr><td>" + h(b) + "</td><td>" + h(t.self_finished) + "</td><td>" + h(t.forced_answered) + "</td><td>" +
+          (t.no_answer ? '<span class="badge no">' + h(t.no_answer) + "</span>" : "0") + "</td><td>" + h(t.attempts) +
+          "</td><td>" + h(t.thinking_median) + "</td><td>" + h(t.seconds_median) + " s / " + h(t.seconds_worst) +
+          " s</td></tr>";
+      }).join("");
+      var share = m.gpu_share == null ? "?" : Math.round(m.gpu_share * 100) + "%";
+      return '<div style="margin:0 0 10px"><b>' + h(n) + "</b> " + (run.ok ? '<span class="badge ok">compatible</span>'
+        : '<span class="badge no">not compatible</span>') + '<p class="sub" style="margin:4px 0">' +
+        "On the GPU " + share + " · loaded " + gb(m.loaded_gb) + " (context cache " + gb(m.kv_gb_measured) + ")" +
+        " · cold load " + h(m.load_cold_s) + " s · long prompt " + h(m.prompt_rate_long) + " tokens/s" +
+        " · repeat from cache " + (m.cached_share_repeat == null ? "?" : Math.round(m.cached_share_repeat * 100) + "%") +
+        " · generation " + h(m.gen_rate) + " tokens/s</p>" +
+        ((run.failures || []).length ? '<p class="sub" style="margin:4px 0">Failed: ' + (run.failures || []).map(h).join("; ") +
+          "</p>" : "") + ((run.warnings || []).length ? '<details class="aiFold"><summary>' + run.warnings.length +
+          " warning" + (run.warnings.length === 1 ? "" : "s") + "</summary><ul>" + run.warnings.map(function (w) {
+            return "<li>" + h(w) + "</li>"; }).join("") + "</ul></details>" : "") +
+        (rows ? '<div style="overflow-x:auto"><table class="small"><thead><tr><th>Thinking budget</th>' +
+          "<th>Finished alone</th><th>Forced, answered</th><th>No answer</th><th>Attempts</th><th>Thinking (median)</th>" +
+          "<th>Time median / worst</th></tr></thead><tbody>" + rows + "</tbody></table></div>" : "") + "</div>";
+    }).join("") + '<p class="sub" style="margin:6px 0 0">The transition test: the arena question at each thinking ' +
+      "budget, three seeded attempts. A model must answer every attempt at its configured budget; an attempt with no " +
+      "answer is a failure, never averaged away.</p>";
   }
 
   window.initVigilAI = function () {

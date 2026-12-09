@@ -62,6 +62,7 @@ KINDS = {
     "bench": "GPU benchmark",               # the unattended GPU-vs-CPU check
     "nba": "NBA recalculation",             # the injury watch saw a change: the night re-simulated (50,000 worlds)
     "ai": "Vigil AI question",              # a question from the site, answered by the local model
+    "arena": "Arena job",                   # an arena run the owner authorized on the site (ai_arena_remote)
 }
 WIDTH = 72
 

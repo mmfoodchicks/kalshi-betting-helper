@@ -27,7 +27,7 @@ import statistics
 import threading
 import time
 
-BENCH_VERSION = 1
+BENCH_VERSION = 2  # +1 2026-12-08: answers under the reasoning controls
 
 
 def _p6_board(n_clear, n=40):
@@ -174,7 +174,8 @@ def score_one(q, res):
             "completeness": round(comp, 3), "sentences": len(kept) + len(removed), "removed": len(removed),
             "rule": q["rule"], "verdict_ok": bool(q["check"](text)) and not res.get("error"),
             "seconds": round((res.get("ms") or 0) / 1000.0, 1), "error": res.get("error"),
-            "answer": text[:600]}
+            "thinking_tokens": int((res.get("usage") or {}).get("thinking_tokens") or 0),
+            "forced": int((res.get("usage") or {}).get("forced") or 0), "answer": text[:600]}
 
 
 def summarize(rows, sample):
@@ -189,11 +190,16 @@ def summarize(rows, sample):
             "research_completeness": round(sum(r["completeness"] for r in rows) / n, 3),
             "response_median_s": round(statistics.median(secs), 1) if secs else None,
             "response_max_s": max(secs) if secs else None,
-            "errors": sum(1 for r in rows if r["error"])}
+            "errors": sum(1 for r in rows if r["error"]),
+            # what the reasoning cost (ai_reasoning): thinking per answer, answers Vigil had to force, and answers
+            # that never came even then -- the owner's test of whether a model turns to its answer in time
+            "thinking_median": round(statistics.median([r.get("thinking_tokens") or 0 for r in rows])) if rows else None,
+            "forced_answers": sum(1 for r in rows if r.get("forced")),
+            "no_answer": sum(1 for r in rows if str(r.get("error") or "").startswith("reasoning budget"))}
 
 
 def run(model, answer=None, ram_fn=None, vram_fn=None, think=None, timeout_s=300, num_ctx=16384, cancel=None,
-        questions=None):
+        questions=None, controls=None):
     """One benchmark run of `model`: {bench_version, model, metrics, questions, started, ok}. `answer` stands in for
     ai_provider.answer in the guards. A cancelled run comes back with ok None (not a result)."""
     import ai_provider
@@ -202,8 +208,9 @@ def run(model, answer=None, ram_fn=None, vram_fn=None, think=None, timeout_s=300
     samp = Sampler(ram_fn or ai_resources.ram, vram_fn or ai_resources.vram).start()
     rows, t0 = [], time.time()
     for q in (questions or QUESTIONS):
+        kw = {"controls": controls} if controls is not None else {}
         res = answer(q["q"], fixture_fetch(q["fixture"]), model=model, context={"page": "benchmark"},
-                     deadline_s=timeout_s, think=think, num_ctx=num_ctx, cancel=cancel)
+                     deadline_s=timeout_s, think=think, num_ctx=num_ctx, cancel=cancel, **kw)
         if res.get("error") == "cancelled":
             samp.stop()
             return {"bench_version": BENCH_VERSION, "model": model, "ok": None, "cancelled": True}

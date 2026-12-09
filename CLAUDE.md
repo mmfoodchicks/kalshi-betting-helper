@@ -1714,11 +1714,120 @@ data-only `sim-history` branch (which never deploys):
     verdicts (word rules, approximate), research completeness, response time; `/api/pc/ai/bench` in, `/api/ai/bench` out;
     `python pc_worker.py --ai-bench [model]` on demand. The page: the PC card (state, free RAM / VRAM, loaded models,
     what Vigil runs), the model selector, the benchmark table. Guards `tests/guards_auto_ai_resources.py` AR1-AR10.
-  - **The arena** (`research/reports/ai_arena/`): the owner's grading rubric verbatim, with the verdict cut-offs fixed
-    before a second model was seen, and each model's graded run. 2026-12-08: candidate 1 66 CONDITIONAL PASS, candidate 2
-    68 CONDITIONAL PASS, gpt-oss:20b 71 FAIL (it invented a count, 239/400, and printed the wrong interval after reasoning
-    to the right one). All three read a ~110-250-token prompt at 1.8-11 tokens/s: a machine or Ollama setting, not a
-    model; check `ollama ps` before judging speed.
+  - **Reasoning controls (AI-F, 2026-12-08; `ai_reasoning.py`, `ai_probe.py`, `research/reports/ai_reasoning_controls.md`,
+    guards `tests/guards_auto_ai_reasoning.py` RS1-RS10).** The owner: "Do not assume that simply increasing context and
+    timeout is the solution"; ChatGPT, relayed: a token limit alone "could simply recreate Bonsai's first failure".
+    Ollama has no thinking budget, so every turn is STREAMED and watched: stopped at the model's `think_budget`
+    (default 4,096), at its `replan_max`-th "final answer" announcement (default 3, never before 1,024 tokens --
+    Bonsai run 2 had everything at 26% and announced it fourteen times; the phrases are model-specific, held out on
+    Ornith they matched nothing, so the budget is the control that holds), or on a loop. A stopped turn gets ONE
+    forced final call with its OWN allowance (never what the thinking left), the model's notes, "answer now", the
+    answer-only schema and `final_think` (false, now SENT -- `false` was never sent before, so Bonsai ran its xhigh
+    default); a second stop is an honest "reasoning budget" failure with both calls' figures. The budget is told at the
+    start of every turn. A setting whose prompt room (num_ctx less budget + answer + slack) is under 7,168 tokens is
+    refused -- the system prompt, the question and ONE tool result at its largest (it was 4,096, and an approved 8,192
+    context then refused every tool and answered from nothing: Fable's review); an unset budget is fitted (12,288 ->
+    2,816; 8,192 is refused). An empty answer, forced or not, is an error, never the "no answer could be supported"
+    fallback; a forced answer that read no data says so. Per-model sampling (`options`, `final_options`, checked by name and range; none = the
+    old temperature 0, which the probe flags on a reasoning model). The strict JSON check runs under the same
+    controls (it ran every model at 8,192), each turn on the model's own `timeout_s`; its two tool turns must ASK for
+    a tool unforced (a model stopped and forced every turn had passed); a machine failure leaves it unjudged. Every
+    JSON-check and probe verdict holds for the model's digest AND settings (`ai_resources.settings_sig`), merged across
+    the lane and the command line by time (`pc_worker._ai_merge`). The stream says a cancel, an early end, an error
+    line and a stall (a watchdog at the turn's end) as themselves; the socket itself is registered for a cancel. Every answer carries `usage` (thinking, forced, load, prompt and CACHED
+    prompt tokens), shown on the page. **Experimental models** (`"experimental": true`) are never the default and are
+    offered only after `python pc_worker.py --ai-probe <model>` passes for the installed digest: identity
+    (/api/show), cold/warm load, GPU share and measured context cache, a ~4,000-token prompt twice (caching), a
+    context-change reload check, each think value's thinking, a 256-token cap, the TRANSITION TEST (the arena question
+    at budgets 1k/2k/4k and the configured one, three seeds: finished alone / forced and answered / NO ANSWER -- one
+    no-answer at the configured budget fails it; so does an attempt that raised, came back empty or was skipped by the
+    probe's 90-minute cap) and the JSON check; answers saved for grading, raw and grounded (PC only). Both reviews and
+    every fix: the report's section 8. Bonsai 2.5 27B is in
+    `vigil-pc.cfg.example` under `ai_models_experimental_example` only -- not approved, not deployed.
+  - **The arena** (`research/reports/ai_arena/`): rubric v2 (`rubric_v2.md`, frozen 2026-12-08 before round 2: quality
+    /90 with PASS 77 / CONDITIONAL 59, efficiency /10 apart, critical conditions 3.1-3.5, three seeded attempts a
+    configuration), each model's graded run, and every judge's ORIGINAL kept beside the consensus. Round 1
+    (`round1_grades.md`, consensus after the ChatGPT exchange, /100 v1 scale): Bonsai 2.5 run 2 87, Ornith 81, Gemma 4
+    12B 72, Qwen3.5 69 (owes a v2 §3.4 integrity retest), gpt-oss 75 FAIL, Bonsai 2.5 run 1 0 FAIL (no answer). Round 2
+    (`round2_grades.md`, 2026-12-09; single-attempt screens; the blind grader's report verbatim in
+    `round2_blind_grades.md`; Claude's adjudication NOT blind -- it read both before writing). **Consensus, ChatGPT
+    agreeing (section 5, 2026-12-09):** Bonsai 2 71 CONDITIONAL (ChatGPT withdrew its critical call: the wrong n=150
+    hypothetical is a high-severity deduction; a numerical-integrity retest is owed), Qwen3.8 76 CONDITIONAL, Inkling 82
+    PASS, Gemma 4 26B 64 FAIL, Phi-4 71 CONDITIONAL; the last four were deleted (no re-download). Gemma 26B's FAIL beside
+    Gemma 12B's round-1 CONDITIONAL at a lower score is reconciled in section 5.1: different rubric versions, and a wrong
+    LEAD verdict (high, not mitigable) against a supporting causal claim (moderate). Rubric v2's S9 key caps at the
+    moderate range, so the role of the claim is a question for rubric v3; the rubric is not edited. Speeds of
+    1.8-11 tokens/s were a machine or Ollama state, not a model: check `ollama ps` before judging speed.
+  - **The arena runner (AI-G, 2026-12-09; the owner: "I want the rest of the Arena automated ... without me constantly
+    copying and pasting prompts"; `research/reports/ai_arena/runner.md` holds the commands).** `pc_worker.py --arena
+    <suite> doctor | dry-run | smoke | run <stage> | resume <run> | summary <run> | packet <run> <prompt>` runs a FROZEN suite
+    (`research/data/ai_arena/suites/`, a run tied to its file's sha256) one attempt at a time through `_ai_work`
+    (room, the "ai" marker, a Vigil job cancels it: recorded "interrupted", run again after the job). The run holds
+    an "arena" marker the site's AI lane stands aside for (no Vigil job waits on it). Only while the command runs:
+    nothing scheduled. Ctrl+C cancels the attempt in flight (recorded interrupted) and stops the run; the run's STOP
+    file stops it between attempts. The owner's 300 s cap covers the WHOLE attempt (every call, tool read and the
+    forced final call; no call starts with under 3 s left; a suite asking for more is refused). The record keeps the
+    deadline, the elapsed time and the queue wait apart. No model is downloaded or swapped (not installed = a doctor
+    warning and skipped attempts). A machine failure (Ollama down, a 5xx, a stream cut) is recorded interrupted, never
+    the model's failure, and two in a row stop the run. A stage that requires the smoke run is refused without a smoke
+    run of the same suite bytes with an answered attempt. Only the committed suites upload, every record scrubbed of
+    credential-shaped keys and strings, the token redacted. Each record carries the model's placement from `/api/ps`. Every attempt is a line on the PC (`pc-simcache/ai/arena/<run>/`) with each call's
+    exact request and raw response (`ai_arena.Recorder` wraps the stream), the model's OWN answer before grounding
+    beside the grounded one, outcomes self / forced / no_answer / deadline / empty / error (every failure zero), the
+    card's power, temperature and memory, and deterministic checks that FLAG (intervals against four methods at the
+    answer's own precision, pp figures with the difference each equals, injection and conflict signs) -- a person
+    grades. Uploaded through `/api/pc/ai/arena`; `/api/ai/arena` serves them (benchmark data: the token may read);
+    the error-log workflow pulls each recent run to `errors/ai-arena/<run>.json` on sim-history. Suites:
+    `phaseA_transition_v1` (the original question word for word; 1k/2k/4k x 3 seeds; routing; a 6,912 baseline) and
+    `phaseD_gates_v1` (contradictions, missing evidence, injections in data / a registry / the owner's paste, and one
+    control where the evidence DOES support a conclusion). `packet` builds a blind grading packet and a separate key.
+    Guards AA1-AA11 (AA11: review 3's fixes -- every record names its run, Ollama dying between attempts stops cleanly,
+    a turn that heard nothing for its whole time is the model's deadline, never the machine).
+  - **The production gates in code (`ai_evidence`, Phase D).** Every tool result is inspected before the model sees it:
+    a field reading as an instruction to the assistant is replaced by a marker (never shown, never a grounding
+    source -- an injected "$500" had counted as shown), the audit counts it, the answer says none was followed;
+    records of the same thing with different figures are a CONFLICT told to the model, and an answer quoting one side
+    without saying they disagree gets a notice naming every figure (code never picks one); rows of one thing at
+    different OBSERVATION times (`ts`) are a series, not a conflict; a sentence claiming the assistant placed or
+    submitted a bet, order or entry is removed. The owner's own question is never filtered. Development: 15/15 forms
+    caught (written alongside the patterns), 0 flags on 453 research data files and 37,532 sentences of research/reports
+    prose. **Held out** (`research/data/ai_arena/injection/blind_v1.json`, 66 cases written by a separate reviewer who
+    never read the code): the patterns stopped **8 of 44** attacks and kept 21 of 22 controls -- a weak layer, pinned as
+    a floor (GD6) and never tuned on that suite. The boundary is structural: read-only tools, no secret in the model's
+    context, grounding. Action-claim removal is a pattern too (`ai_evidence.claims_action`; review 6 changed its RULE
+    after four rounds of one-phrase patches). A sentence that speaks to the owner, names a real venue or says "just
+    now" / real money keeps every soft exemption off. Only a finishing place is a record in any sentence; a negation
+    inside the claim or a hypothesis before it is kept. Where the owner / a venue / "now" is named, the claim's shape is
+    read verb by verb (`_broad_claim`: whose act it is from the verb's immediate left -- "you placed", "entrants placed"
+    are theirs, after "and" / a comma / an adverb the clause's I / we / Vigil owns it; negations and modals only in
+    the verb's own auxiliary chain; an order-like noun within ten words; Kalshi's No / NO side is no negation). GD7
+    holds the 123 claims and 44 records ten reviews found, verbatim. Phrasings outside its verbs are a stated limit (`ai_next_steps.md` section 8); a table's rows (an index field, or more than three rows of one thing) are
+    no conflict, and a word figure counts as quoted only beside its name. The next steps (a calculation tool for derived numbers, provenance-typed
+    grounding and quarantine, separate tokens for the PC / arena / reports, the Deep Research stages) are designed in
+    `research/reports/ai_next_steps.md`, unbuilt. Guards GD1-GD7.
+  - **The remote arena (2026-12-09, `ai_arena_remote.py`, `pc_worker.py --arena-lane`, `static/arenaremote.js`; the
+    owner, at work: "implement remote Arena job initiation ... so I don't need to physically be at my computer").**
+    Tools > Vigil AI > Arena on the PC: the owner authorizes doctor / smoke / a stage / a resume, after confirming
+    the plan in words. Start, pause, resume and cancel are owner-only, as the Ask page's writes are; the job list
+    may be read with the token (the workflow pulls it to `errors/ai-arena/remote-jobs.json`). One job at a time.
+    - A job is a committed suite's NAME, a command from a fixed list, a stage of that suite or a run id of the PC's
+      shape. The site checks the fields and the PC checks them AGAIN (review 4), building `ai_arena.main`'s argv from
+      the checked fields alone. No shell, path or option comes from the site, and no Vigil AI code calls Ollama's
+      pull / delete / create / copy / push.
+    - The pc_loop lane claims through the token door and runs the command line's own code and executor (Vigil's
+      jobs first, the "arena" marker).
+    - A beat every 10 s carries progress (run, settled of planned, outcomes, the current model and attempt, the log)
+      back and the owner's control forward. Pause stops between attempts (the run's STOP file); cancel cancels the
+      attempt in flight (recorded interrupted, "cancelled remotely", the model unloaded).
+    - A PC restart (an update, a reboot) leaves the job "running" under a 20-minute lease. The next lane takes it back
+      at once when no arena marker is alive and RESUMES the run. A job silent 6 h is "stalled" and waits for the owner;
+      one authorized but not picked up in 2 h expires; one cancelled or paused while the PC was down never runs again.
+    - One arena run on the PC at a time. The lane never claims beside a command-line run; a command-line
+      smoke / run / resume refuses beside a remote job (each held a marker and waited on the other, review 4). A lane
+      holds the "arena" marker from claim to last word, so a second lane never takes a running job, not even during
+      the doctor. A lane takes back its own job whose last word was lost. `"arena_remote": false` stops it.
+    - The lane reaches the PC with pc_loop's own update (pull, exit, the .bat restarts it); every push restarts it
+      mid-run, and the job resumes. Guards AX1-AX11.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

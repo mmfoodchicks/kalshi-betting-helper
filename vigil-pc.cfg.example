@@ -10,6 +10,37 @@
     "gemma4:12b": {"label": "Alternative analysis", "timeout_s": 420},
     "gpt-oss:20b": {"label": "Advanced reasoning", "timeout_s": 900, "think": "medium"}
   },
+  "ai_models_experimental_example": {
+    "_note": "NOT approved: copy an entry into ai_models to put a model on trial. An experimental model is never the default and is offered only after `python pc_worker.py --ai-probe <model>` passes for the digest installed (research/reports/ai_reasoning_controls.md). Sampling from the model's own card; think, think_budget, answer_tokens and kv_gb are starting points the probe checks.",
+    "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf": {
+      "label": "Bonsai 2.5 27B (experimental)",
+      "experimental": true,
+      "timeout_s": 600,
+      "num_ctx": 16384,
+      "kv_gb": 2.0,
+      "think": "medium",
+      "think_budget": 4096,
+      "answer_tokens": 2048,
+      "replan_max": 3,
+      "final_think": false,
+      "options": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "seed": 7
+      },
+      "final_options": {
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 1.5,
+        "seed": 7
+      }
+    }
+  },
   "ai_ram_reserve_gb": 4,
   "email": {
     "to": "YOUR-ADDRESS@gmail.com",

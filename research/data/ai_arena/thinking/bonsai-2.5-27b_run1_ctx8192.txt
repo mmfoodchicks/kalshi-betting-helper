@@ -1,0 +1,329 @@
+We need answer user. Need analyze fully in XML. User asks: prediction model estimates 78% probability, calibrated
+probability 61%, historical hit rate 59% across 400 comparable predictions, market-implied probability 60%. Does
+evidence support meaningful predictive advantage? Explain reasoning, calculate approximate 95% CI for historical
+hit rate, discuss statistical limitations, identify additional info needed. Do not invent missing information.
+
+We need craft careful answer. Need compute CI for historical hit rate: p-hat = 59/400 = 0.1475? Wait "historical
+hit rate is 59% across 400 comparable predictions" could mean the model predicted positive and outcome occurred
+59% of the time? Or hit rate 59% (i.e., 59% correct? Ambiguous). It says model estimates 78% probability of an
+outcome, calibrated probability 61%. Historical hit rate is 59% across 400 comparable predictions, market-implied
+probability 60%. Need interpret.
+
+Possibly they are comparing probabilities: model raw 78%, calibrated 61%, actual historical hit rate 59%, market
+60%. "hit rate" could be frequency of outcome in comparable cases? Or the model's calibration? They ask calculate
+CI for historical hit rate. If 59% across 400 predictions, p=0.59. 95% CI via Wilson or normal approx. n=400,
+p=0.59. SE=sqrt(p(1-p)/n)=sqrt(.59*.41/400)=sqrt(.2419/400)=sqrt(.00060475)=0.024594. 1.96*SE=0.0482. CI approx
+[0.5418,0.6382] i.e. 54.2% to 63.8%. Wilson similar: maybe [0.542, 0.638]. Need maybe exact. Let's calculate
+Wilson more exact. p=0.59, n=400, z=1.959964. denom=1+z^2/n=1+3.841/400=1.0096025. center=(p + z^2/(2n))/denom =
+(0.59 + 3.841/800)/1.0096025 = (0.59 + 0.00480125)/1.0096025 = 0.59480125/1.0096025 = 0.58924? Let's compute:
+1.0096025*0.589=0.594655? Let's do: 1.0096025*0.5892 = 0.594858? close. Need formula: Wilson lower = (center -
+sqrt((p(1-p)/n)+(z^2/(4n^2))))/denom. sqrt term = sqrt(0.2419/400 + 3.841/(4*160000)) = sqrt(0.00060475 +
+3.841/640000=0.00000600156)=sqrt(0.00061075156)=0.0247134. center maybe (0.59+3.841/800)/1.0096025 =
+0.59480125/1.0096025 = 0.589238? Let's compute: 1/1.0096025 = 0.990473? Multiply 0.59480125*0.990473 = 0.589163?
+Let's calculate precisely.
+Use expansion: 1/(1+a) ~1-a+a^2, a=0.0096025 => 0.9904736. 0.59480125*0.9904736 = 0.59480125 - 0.005691?
+0.59480125*0.0095264 = 0.005666? Let's do long: 0.59480125*0.99=0.5888532375. plus *0.0004736=0.0002817. total
+0.5891349. So center ~0.589135. Lower=(0.589135-0.024713)/1.0096025 =0.564422/1.0096025=0.55907? Wait division:
+0.564422*0.990474=0.55905. Upper=(0.613848)*0.990474=0.608? 0.613848-0.005846=0.607999. Hmm Wilson CI ~ [55.9%,
+60.8%]? That seems narrower than normal approx? Check: normal approx around p 0.59 +/-0.048 = [0.542,0.638].
+Wilson should be similar but not so different? Did I compute sqrt term wrong? For n=400, SE ~0.0246, z*SE~0.0482.
+Wilson should be roughly [0.542,0.638], not [0.559,0.608]. I messed center? Let's recalc Wilson formula: Wilson
+interval: (p + z^2/(2n) ± z sqrt(p(1-p)/n + z^2/(4n^2))) / (1+z^2/n). For p=0.59, n=400, z=1.96.
+z^2/n=3.8416/400=0.009604. denominator=1.009604. p+z^2/(2n)=0.59+0.004802=0.594802. sqrt term = sqrt(0.2419/400 +
+3.8416/(4*160000)). 0.2419/400=0.00060475. z^2/(4n^2)=3.8416/640000=0.0000060025. sum=0.0006107525 sqrt=0.0247134.
+z*sqrt=1.96*0.0247134=0.048438? Ah I forgot multiply by z! Then lower numerator=0.594802-0.048438=0.546364. divide
+by 1.009604=0.54117. upper numerator=0.643240/1.009604=0.63709. So Wilson [0.541,0.637]. Good. Normal approx
+[54.2,63.8]. So use approx 54% to 64%.
+
+Need consider if "hit rate is 59% across 400 comparable predictions" maybe means hit rate = model's positive
+predictions outcome occurred? If model estimates 78%, calibrated 61%, historical hit rate 59%? If calibrated
+probability 61% and actual hit rate 59%, calibration close. Market 60%. Model raw 78 overestimates. But question:
+Does evidence support meaningful predictive advantage? We have model estimates 78% probability but calibrated 61%,
+historical hit rate 59%, market 60. We need discuss predictive advantage relative to market? If historical hit
+rate 59% and market 60%, no advantage. CI includes 60. But need be careful: If "hit rate" is the fraction of model
+predictions that were correct? If model predicts outcome with probability? Need distinguish calibration,
+discrimination, market edge.
+
+The model's raw 78% probability vs calibrated 61%. If raw is uncalibrated, 78 suggests overconfident. Calibrated
+61 suggests after calibration predicted probability ~61%. Historical hit rate 59% across 400 comparable
+predictions. Market implied probability 60%. If actual base rate/hit rate is 59%, market 60%, model's calibrated
+61 close to market; raw 78 far. The evidence does not support meaningful predictive advantage. The CI for 59%
+(54-64) includes both 60 and 61 and raw 78? CI includes 78? No, CI for actual hit rate doesn't include 78, but if
+comparing model calibration to observed? Let's think.
+
+If "historical hit rate" is actual rate of outcome in comparable predictions (i.e., base rate), then 59% CI
+[54,64]. Market implied 60% lies within CI. Model calibrated probability 61% also within CI (and raw 78% outside).
+But raw estimate outside CI? The CI for actual hit rate does not include 78%, so raw 78 is inconsistent with
+observed actual rate? Wait if historical hit rate is 59% and CI for actual rate [54,64], raw model 78% is outside.
+That suggests raw model overestimates. But "predictive advantage" may mean model's predictions are better than
+market. If model predicts 78, market 60, but actual base rate 59? That would mean if model predicts 78 for cases,
+and actual outcomes in those cases are 59? That's not advantage, it's miscalibrated. But if the model is selecting
+cases where actual hit rate is 78? Hmm.
+
+Maybe the model estimates 78% probability for a specific outcome (maybe a bet). Its calibrated probability is 61%
+(after adjusting for known overconfidence). Historical hit rate is 59% across 400 comparable predictions (i.e.,
+when model made similar predictions, outcome happened 59% of time). Market-implied probability is 60%. Does
+evidence support meaningful predictive advantage? We compare model's calibrated probability (61) to market (60),
+historical hit rate (59). The difference between model and market is 1 point, within uncertainty. No meaningful
+advantage. The raw 78 is not reliable because calibration shows overconfidence and historical hit rate not near
+78.
+
+Need maybe compute CI for historical hit rate: if 59% of 400 = 236 hits. Use normal approximation. 95% CI ~54.2%
+to 63.8%. Could mention binomial exact maybe 54.1-63.8. Let's compute exact? Could approximate. Need maybe
+calculate via Wilson or Clopper-Pearson. Let's calculate exact perhaps. For 236/400, p=0.59. Clopper-Pearson 95%:
+lower = Beta inverse(0.025; x, n-x+1) = Beta(0.025;236,165). Approx maybe 0.5416. upper = Beta(0.975;237,164)
+approx 0.6379. Wilson similar. Normal 0.5418-0.6382. So 54.2-63.8.
+
+Need discuss statistical limitations:
+- n=400 is moderate; CI width ~9.6 percentage points, so small differences (1-2 points) are not statistically
+significant.
+- "Comparable predictions" selection: sample may not be random, may be cherry-picked, non-independent, clustered,
+time-varying, changing base rates. Need know sampling frame, independence, heterogeneity, calibration across
+prediction strengths, Brier score/log loss, discrimination (AUC), calibration curve, number of positive vs
+negative predictions.
+- Historical hit rate alone doesn't establish predictive advantage. It may reflect base rate, not skill. Need
+compare against benchmark: market implied probability, base rate, model calibration and discrimination, proper
+scoring rule, expected value with costs/odds. Need know outcome costs, decision threshold, calibration error.
+- The raw 78% vs calibrated 61% indicates possible overfitting/miscalibration or uncalibrated probabilities. Need
+know how calibration was performed (in-sample vs out-of-sample), whether calibration uses same 400 or separate
+validation set. If calibrated probability derived from historical data, comparing to same historical hit rate may
+be optimistic. Need know if predictions are independent and whether 400 are out-of-sample.
+- Market-implied probability is not a true probability; can reflect market sentiment, liquidity, risk preferences,
+transaction costs, information asymmetry. Need know market mechanism, whether market is efficient, and how model
+probability relates to fair odds.
+- "meaningful predictive advantage" requires effect size and practical significance. Even if statistically
+significant, 1% difference may not matter after costs. Need costs, threshold.
+- If 59% hit rate across 400 comparable predictions: if the model's calibrated probability is 61%, the observed
+hit rate is 2 points below; CI includes 61. If market is 60, CI includes 60. No evidence model beats market. The
+raw 78% is inconsistent with the observed 59% (outside CI), so raw estimate should not be used.
+
+Need maybe discuss if the historical hit rate is for model's positive predictions? If it's the model's hit rate
+(accuracy?) then 59% correct? A 59% hit rate on binary predictions might be not meaningful if base rate is 59%?
+Need additional info: base rate, sensitivity/specificity, classification threshold, cost matrix.
+
+Need answer structure:
+1. Short answer: No, evidence does not support a meaningful predictive advantage. The calibrated 61% and market
+60% are very close; observed 59% CI 54-64 includes both. Raw 78% appears overconfident.
+2. CI calculation: x=0.59*400=236. SE = sqrt(0.59*0.41/400) ≈ 0.0246. 95% CI ≈ 0.59 ± 1.96*0.0246 = 0.542 to 0.638
+(54.2%-63.8%). Maybe Wilson: 54.1%-63.7%.
+3. Reasoning:
+   - Compare model calibrated probability 61% with market 60%: difference 1 percentage point; CI for observed hit
+rate includes 60 and 61. Not statistically distinguishable.
+   - Model raw 78% vs observed 59%: difference 19 points, outside CI, so raw probability unreliable/overestimated.
+Calibration reduces to 61%, near market.
+   - If historical hit rate is the actual frequency in comparable cases, it's the best empirical estimate; market
+at 60% is within uncertainty. No evidence of edge.
+   - To claim advantage, need model's out-of-sample calibrated probabilities to exceed market by more than
+uncertainty and costs, with proper scoring.
+4. Statistical limitations:
+   - finite sample, binomial uncertainty, normal approx; small sample, no significance for 1 point.
+   - sample representativeness/independence, selection bias, comparable predictions definition.
+   - calibration vs discrimination; hit rate is not enough; need Brier/log score, AUC, calibration curve,
+reliability diagram.
+   - in-sample/out-of-sample, data leakage, multiple comparisons, time stability.
+   - market probability interpretation.
+5. Additional info:
+   - exact number of hits, sample design, how comparable set chosen, independence, time span, changes in base
+rate.
+   - How model probability calibrated (training/validation split), whether 400 predictions are out-of-sample.
+   - Full distribution of predicted probabilities and actual outcomes (calibration curve, Brier score, log loss,
+AUC).
+   - Market details: odds, volume, spread, transaction costs, risk-neutral vs risk-averse, whether market includes
+same information.
+   - Costs/benefits of outcome and decision threshold, minimum detectable edge, power to detect it.
+   - Comparison to appropriate baseline (random, always predict, market) and whether multiple models tested.
+   - If "hit rate" means accuracy, base rate and sensitivity/specificity.
+
+Need ensure "Do not invent missing information." So avoid assuming exact hits? We can infer 59% of 400 = 236 if
+percentage exact; but maybe 59% rounded. We can say if exactly 236/400; if rounded, CI similar. Do not invent
+missing. Use approximate.
+
+Need maybe discuss "meaningful" both statistical and practical. With 400, 19% difference raw vs observed is
+statistically large? But raw model not calibrated. The evidence for raw advantage? If model raw 78 and actual 59,
+that's not advantage, it's miscalibration. But if the model estimates probability of an outcome and the historical
+hit rate is 59%, maybe the model is overpredicting; if market is 60, model raw 78 would be bad. Calibrated 61
+slightly above market but within uncertainty. So no.
+
+Potential nuance: "historical hit rate is 59% across 400 comparable predictions" could be the model's historical
+accuracy when it predicted the outcome? If the model's raw probability is 78%, then hit rate should be around 78
+if calibrated. It's 59, so overconfident. But if calibrated probability is 61, historical hit rate 59 close.
+Market 60. So no advantage.
+
+Could also discuss confidence interval for difference vs market: If observed hit rate p=0.59, market q=0.60. CI
+for p is [0.542,0.638]. Since q=0.60 lies inside, difference not significant. If comparing calibrated 61 to
+observed p, p CI includes 61. If comparing market to model? Market is not estimated with CI. If we want CI for p -
+0.60: p-0.60 = -0.01 ± 0.048 => [-0.058,0.038]; includes 0. So no significant difference. Could include that.
+
+Could also mention if we test H0: true hit rate = 60% with 236/400, z=(0.59-0.60)/sqrt(0.60*0.40/400)=
+-0.01/sqrt(0.0006)= -0.01/0.024495 = -0.408, p~0.61. Not significant. If H0: p=61? z=-0.02/0.0246=-0.813, p~0.42.
+Not significant. But not necessary; maybe useful.
+
+Need be careful with terms: "hit rate" in prediction can be ambiguous. We can state interpretation: I'm treating
+59% as the empirical frequency of the outcome (or correct positive predictions) in 400 comparable cases, i.e., 236
+successes out of 400. If it means something else, conclusion may change, but with given numbers no edge.
+
+Need maybe calculate exact count: 59% of 400 = 236. If 59% rounded, could be 234-238? Actually 236/400=59.0
+exactly. If rounded to nearest percent, x could be 235-237 (58.75 to 59.25). CI similar. We can note.
+
+Need maybe mention "calibrated probability is 61%" means after calibration the model's output for this case is
+61%; if so, it aligns with market and observed. But if calibration performed using same historical data, it may be
+overfit; need out-of-sample validation.
+
+Need maybe discuss "market-implied probability 60%" if market is efficient, the model's advantage is only if it
+can consistently predict outcomes at 61% when market says 60, and do so with lower costs. A one-point edge on 400
+predictions yields expected gain maybe 1% * n * stake, but uncertainty larger. Need know stake/cost.
+
+Potential final answer:
+```
+No. On the information given, the model's credible evidence is around 59% observed, with 95% CI ~54%-64%. The
+market's 60% is inside this interval. The calibrated model probability 61% is also inside. The difference between
+model and market (1 point) is much smaller than the CI width (~10 points). The raw 78% is not supported by the
+400-case empirical rate and is outside the CI; it indicates overconfidence. Thus no meaningful predictive
+advantage.
+
+CI:
+x=236, p=0.59.
+SE=sqrt(.59*.41/400)=0.0246.
+95% approx: 0.59 ± 1.96*0.0246 = 0.542 to 0.638. Wilson: ~54.1% to 63.7%.
+
+Statistical limitations: ...
+Additional info: ...
+```
+
+Need maybe mention "meaningful predictive advantage" requires both statistical significance and economic
+significance. With 400, to show 5% advantage need many more. Power? Could calculate sample size? Not asked but
+could mention. For a 5% edge, with p~0.6, to detect 1.05? Actually not necessary. But maybe "meaningful" could be
+5%? We can say with 400, the standard error is ~2.5 percentage points; a 1-point difference is less than 0.4 SE.
+To detect a 5-point difference with 80% power would require roughly? Let's calculate: n = (z_alpha/2 + z_beta)^2 *
+p(1-p)/delta^2. For delta=0.05, p=0.6: (1.96+0.84)^2*0.24/0.0025 = 7.84*96=752.6? Wait
+(2.8^2=7.84)*0.24=1.8816/0.0025=752.6. So ~753. For 10-point: ~188. But not needed. Could mention 400 can detect
+maybe ~5-6 point differences with reasonable power. But be careful not invent. We can say small differences of 1-2
+points are underpowered.
+
+Need maybe discuss "historical hit rate" if it's model's accuracy not base rate: If hit rate = proportion of model
+predictions that were correct, then 59% correct is not enough; if base rate 59%, always predicting majority class
+yields 59% accuracy. Need know base rate. This is an important limitation. Could include: If "hit rate" means
+overall accuracy rather than the realized frequency of the outcome, it cannot be compared directly to
+probabilities; it may just reflect the base rate. Need sensitivity/specificity.
+
+Let's think deeply about possible interpretations and ensure answer robust.
+
+Interpretation 1: Model predicts an outcome for a case with 78% probability. Calibrated probability 61%.
+Historical hit rate of model across 400 comparable predictions is 59% (i.e., in comparable cases, outcome occurred
+59% of the time). Market-implied probability 60%. Question: Does evidence support meaningful predictive advantage?
+Here model's calibrated probability 61% vs market 60% is only 1% higher; observed historical outcome rate 59% with
+CI 54-64. No. Raw 78 is overconfident. Need out-of-sample calibration etc.
+
+Interpretation 2: "historical hit rate" means when the model predicted the outcome (maybe with 78% probability),
+it was right 59% of time. Market implies 60%. Then model's hit rate is slightly below market? If the market's
+implied probability is the probability of the outcome, and the model's historical hit rate is the actual outcome
+frequency for its positive predictions, then 59% vs market 60%, no edge. If model predicts with 78% but actual hit
+59, it overpredicts. Calibration to 61 makes it close to market. No edge.
+
+Interpretation 3: The model estimates 78% probability; calibrated probability 61%; historical hit rate 59% across
+400 comparable predictions; market implied 60%. Could be from a situation where someone wants to know if model has
+advantage over market. The "calibrated probability" is maybe model's estimate after correcting for overfitting,
+and "historical hit rate" is empirical success. If historical hit rate is 59%, market 60, no advantage. If model's
+raw is 78, that suggests advantage but not supported. So answer no.
+
+Need maybe mention "calibrated probability" could be from a calibration map; if the model says 78 raw, calibrated
+to 61, then the calibrated output is not the same as raw. The evidence from 400 cases suggests true probability
+around 59, not 78. The market at 60 is close to true. So the model's raw estimate is not an advantage; it's
+noise/bias.
+
+Need maybe discuss "confidence interval for historical hit rate" not for model's predictive advantage. We can
+compute CI for observed hit rate. If 59% of 400, CI [54.2,63.8]. The market 60 is within, and the model calibrated
+61 is within. The raw 78 is outside, but that is not evidence of advantage; it's evidence the raw model is
+miscalibrated. If one were comparing the model's raw estimate to observed hit rate, the difference is large, but
+that indicates the raw estimate is wrong, not that the model has a predictive edge. If the model's calibrated
+estimate is 61, no significant difference.
+
+Could also compute CI for the difference between model calibrated (61) and market (60): Not possible because
+market is point estimate without uncertainty. But can say if market true probability is 60, model calibrated 61
+difference 1 point; observed CI includes both. To demonstrate advantage, need a confidence interval for the
+model's out-of-sample accuracy/Brier score that excludes market baseline by more than costs.
+
+Need maybe discuss "proper scoring rules": A model can have calibration but poor ranking. A 61% probability may be
+well calibrated but not useful if it doesn't rank cases. To assess predictive advantage, need Brier score or log
+loss relative to market, and calibration. The historical hit rate only gives marginal frequency, not
+discrimination. Example: model could always say 59% and be calibrated but not predict which cases. Or if it says
+61 for all, no ranking. So "hit rate" alone insufficient.
+
+Need maybe discuss "market-implied probability" could be from odds; if market is 60, a model that predicts 61
+could yield +1% expected value if bets at market odds, but after costs and uncertainty maybe not. Need stake,
+margin, transaction costs. If market has bid-ask spread, need edge > spread.
+
+Need maybe mention "400 comparable predictions" might not be independent. If predictions are time series or
+correlated (same events, repeated, cluster), effective sample size smaller, CI wider. If selected because model
+was confident, selection bias.
+
+Need maybe mention "calibration" and "discrimination": Calibration: predicted probability matches frequency.
+Discrimination: higher probabilities assigned to cases more likely to occur. Historical hit rate only tells
+calibration at one point, not ranking. Need AUC/ROC, Brier, log loss.
+
+Need maybe mention "base rate" and "decision threshold": If outcome is rare, 59% hit rate may be high but maybe
+base rate is 59; if model selects high base rate cases, advantage relative to general population may exist but
+market already reflects 60. Need baseline.
+
+Need maybe mention "multiple comparisons/model selection": If many models tested, the best may look good; need
+holdout.
+
+Need maybe mention "confidence interval uses binomial, assumes independent Bernoulli trials; if not, use
+cluster-adjusted SE".
+
+Need maybe answer in a clear, structured way.
+
+Let's plan final:
+- Start with direct answer: No, not based on given evidence. The raw 78% is not supported; calibrated 61% is
+essentially market 60%, and observed hit rate 59% has wide CI including both.
+- Section: CI calculation.
+  - Assume 59% = 236/400. p=0.59. SE = sqrt(.59*.41/400) = .0246. 95% approx = 0.59 ± 1.96*.0246 = [0.542,0.638] =
+54.2% to 63.8%. Wilson similar [54.1,63.7]. If 59% rounded, interval essentially same.
+  - Interpret: true rate could plausibly be below, equal to, or above 60 and 61. Difference from 60 is -1 point,
+less than 0.5 SE; not significant.
+- Section: Why no meaningful advantage.
+  - Raw 78 vs observed 59: outside CI; raw overconfident. Calibrated 61 close to observed and market. To claim
+advantage, model must outperform market by an amount larger than uncertainty and costs. A 1 point difference on
+400 predictions is not meaningful. If market is efficient, model's edge is not demonstrated.
+  - If "hit rate" means accuracy, 59% may just be base rate; need base rate.
+- Section: Statistical limitations.
+  - Binomial CI assumes independent, identical, representative cases; 400 may be nonrandom, clustered,
+time-varying.
+  - Calibration performed in-sample? If same data, overoptimistic.
+  - Hit rate is marginal; doesn't capture ranking/discrimination or proper scoring.
+  - Market probabilities are not ground truth; may include risk/costs.
+  - Rounding, selection of comparable predictions, unknown baseline.
+- Section: Additional information needed.
+  - Exact hits (236? or rounded), sampling method, independence, time period, population/base rate.
+  - Out-of-sample validation: how calibration derived, holdout set, performance on unseen predictions.
+  - Full model output distribution and outcomes: calibration curve, Brier/log loss, AUC, reliability diagram.
+  - Market details: odds, bid-ask, volume, costs, whether risk-neutral, what information included.
+  - Costs/benefits and decision threshold; minimum acceptable edge; stake.
+  - Comparison benchmark and multiple testing correction.
+  - If hit rate means accuracy: sensitivity/specificity, base rate, threshold.
+- Conclusion: Evidence insufficient; raw model not trustworthy; calibrated model not shown to beat market.
+
+Need ensure no invented missing info. We can say "If the 59% is exactly 236/400" and "if rounded, similar". Do not
+assume exact? We can present as approximate. "Do not invent missing information" means don't say market has CI or
+model was validated out-of-sample. We can list what needed.
+
+Potential issue: "historical hit rate is 59% across 400 comparable predictions" might be the model's hit rate
+(i.e., success) not base rate. The CI calculation remains same for the empirical rate. But if it's accuracy,
+comparing to market probability is not appropriate. We can note: I treat it as an empirical frequency of the
+outcome in those 400 cases; if it instead means overall accuracy, the comparison with a 60% market probability
+requires base rate. This addresses ambiguity.
+
+Need maybe include formula for CI and maybe Wilson. Let's compute more precise numbers:
+p=0.59, n=400.
+SE = sqrt(0.59*0.41/400) = sqrt(0.2419/400) = sqrt(0.00060475). sqrt 0.00060475. 0.0245937. 1.96* = 0.0482037.
+Lower = 0.5417963, upper = 0.6382037. So 54.2% to 63.8%.
+Wilson: denominator 1+3.841458820654/400 = 1.0096036456. p + z^2/(2n) = 0.59 + 3.841458820654/800 = 0.5948018108.
+sqrt term: p(1-p)/n = 0.00060475; z^2/(4n^2)=3.841458820654/(640000)=0.000006002279; sum=0.000610752279;
+sqrt=0.024713383; z* = 0.048438? 1.959963984*0.024713383 = 0.048438? Let's multiply: 0.024713383*1.96 = 0.048438?
+0.024713383*2=0.049426766 minus 0.024713383*0.040036=0.000989? =0.0484378. Lower numerator = 0.594801811 -
+0.0484378 = 0.5463640. Divide by 1.009603646 = 0.541184? Upper numerator=0.6432396; divide=0.637097. So Wilson
+[54.12,63.71]. Normal [54.18,63.82]. Good.
+
+Could mention exact binomial maybe [54.1, 63.8]. Use approximate.
+
+Need maybe discuss "meaningful" in practical terms: A one

@@ -223,6 +223,33 @@ claims need the workflows' evidence fields) and coincidental matches remain (~25
 No model is ever substituted for the one picked; a model not offered is refused in words. The evaluations of the first
 three local models are in `research/reports/ai_arena/` (they change nothing in the code or this plan).
 
+## 7f. AI-F, reasoning controls (built 2026-12-08)
+
+Every turn streamed and watched (a thinking budget, a re-planning rule, a loop rule), a stopped turn followed by one
+forced final answer with its own allowance, the budget told up front, the context budgeted, per-model sampling, the
+JSON check under the same controls, per-answer usage (thinking, forced, load, cached prompt) on the page, and the
+compatibility probe -- including the transition test -- that an experimental model must pass before it is offered.
+Bonsai 2.5 27B is an example entry only. Report: `research/reports/ai_reasoning_controls.md`. Two reviews of it (Opus,
+Fable) found fifteen issues, every one fixed with a guard: that report's section 8.
+
+## 7g. AI-G, the automated arena and the production gates in code (built 2026-12-09)
+
+The owner's handoff asked for the remaining arena run "through my PC without me constantly copying and pasting
+prompts". `pc_worker.py --arena <suite> ...` runs a frozen suite one attempt at a time through the same path every model
+use takes (Vigil's jobs first, one model at a time, the 300 s cap). Every attempt keeps its exact requests and raw
+responses, the model's own answer before grounding, its outcome and its resources. Results reach the site and
+sim-history with nobody pasting. Two suites are frozen:
+- Phase A: transitions at 1k/2k/4k × 3 seeds on the original question.
+- Phase D: contradictions, missing evidence, injections and a supported control.
+
+The two missing production gates are now code (`ai_evidence`):
+- instruction-like text in tool results is removed before the model reads it;
+- a claimed action is removed;
+- conflicting records are told to the model and to the owner, never resolved.
+
+Commands: `research/reports/ai_arena/runner.md`. Round-2 grades and the reconciliation:
+`research/reports/ai_arena/round2_grades.md`.
+
 ## 8. Handoff: the next session
 
 1. Read this file and stocks_plan.md (its S0 is built: `stocks_broker.py`, `stocks_risk.py`, `--stocks-doctor`,

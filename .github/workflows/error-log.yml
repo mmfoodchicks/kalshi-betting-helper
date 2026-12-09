@@ -260,6 +260,45 @@ jobs:
               json.dump(d["payload"], open(f"props/{d['key']}.json", "w"), indent=0, sort_keys=True)
           PY
           done
+          # Vigil AI's arena (ai_arena, `pc_worker.py --arena`): every run updated in the last 14 days, whole -- each
+          # attempt's exact requests and raw responses -- so a run on the PC is read here, never pasted. Benchmark
+          # data only (frozen prompts and fixtures). Best-effort.
+          mkdir -p "$ERRORS_DIR/ai-arena"
+          curl -sS -o /tmp/arena.json --max-time 60 "${AUTH[@]}" "$APP_URL/api/ai/arena" || true
+          for RUN in $(python3 - <<'PY' || true
+          import json, re, time
+          try:
+              d = json.load(open("/tmp/arena.json"))
+          except Exception:
+              d = {}
+          for r in (d.get("runs") or []) if isinstance(d, dict) else []:
+              rid = str(r.get("run") or "")
+              if re.match(r"^[A-Za-z0-9._-]{1,100}$", rid) and time.time() - float(r.get("updated") or r.get("created") or 0) < 14 * 86400:
+                  print(rid)
+          PY
+          ); do
+            rm -f /tmp/arena_run.json        # a failed fetch must never leave the previous run's file to be saved
+            curl -sS -o /tmp/arena_run.json --max-time 120 "${AUTH[@]}" "$APP_URL/api/ai/arena?run=$RUN" || true
+            RUN="$RUN" python3 - <<'PY' || true
+          import json, os
+          d = json.load(open("/tmp/arena_run.json"))
+          if (isinstance(d, dict) and "error" not in d and isinstance(d.get("manifest"), dict)
+                  and d["manifest"].get("run") == os.environ["RUN"]):
+              json.dump(d, open(os.path.join(os.environ["ERRORS_DIR"], "ai-arena", os.environ["RUN"] + ".json"), "w"),
+                        indent=1, sort_keys=True)
+          PY
+          done
+          # the remote arena's jobs (ai_arena_remote): each job's state, progress and the PC's log -- the doctor and smoke
+          # output the session reads before recommending a stage (no question, no credential: the jobs are fixed suites)
+          rm -f /tmp/arena_remote.json
+          curl -sS -o /tmp/arena_remote.json --max-time 60 "${AUTH[@]}" "$APP_URL/api/ai/arena/remote" || true
+          python3 - <<'PY' || true
+          import json, os
+          d = json.load(open("/tmp/arena_remote.json"))
+          if isinstance(d, dict) and "error" not in d and isinstance(d.get("jobs"), list):
+              json.dump(d, open(os.path.join(os.environ["ERRORS_DIR"], "ai-arena", "remote-jobs.json"), "w"),
+                        indent=1, sort_keys=True)
+          PY
           echo "changed=1" >> "$GITHUB_OUTPUT"
 
       - name: Commit

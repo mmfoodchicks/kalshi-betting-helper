@@ -56,6 +56,14 @@ section 7c). The model names a tool in a JSON shape; these hold the fence around
        the model picked; the resource indicator shows the lane's state, free RAM and VRAM, what is loaded and what
        Vigil is running; every figure drawn is escaped; the removed sentences as a count only; the question box keeps
        the queue's own limit; every storage call guarded; only the latest question's polling draws, up to poll_until
+  AI13 the lane after the 2026-12-09 reviews: a finished answer's post is retried through a site swap (and given up
+       honestly after AI_RESULT_RETRY_S); an experimental model is never loaded by idle work; every look takes in a
+       verdict another process wrote; a model use stands aside for ANOTHER process's (the arena, a CLI benchmark or
+       probe) -- idle work answers "busy", a question waits; Ctrl+C cancels the request in flight and unloads the
+       model; a JSON check the machine failed (a 5xx, Ollama down) is kept with its reason, tried again only after
+       its backoff and shown on the page; a 4xx is the setting's failure, judged
+  AI14 review 3 (Fable's N1): a question whose second look finds another process's model use waits for it with its own
+       "ai" marker RELEASED -- markers never nest, so an arena run that began in that window is not deadlocked
 
     python3 tests/guards_auto_ai.py      # exits 1 on any failed check
 """
@@ -712,8 +720,9 @@ class _Lane:
         except Exception as e:
             return f"raised: {e}"
 
-    def _answer(self, q, fetch, model=None, context=None, deadline_s=None, think=None, num_ctx=None, cancel=None):
-        self.got.update(q=q, model=model, context=context, deadline_s=deadline_s, think=think)
+    def _answer(self, q, fetch, model=None, context=None, deadline_s=None, think=None, num_ctx=None, cancel=None,
+                controls=None):
+        self.got.update(q=q, model=model, context=context, deadline_s=deadline_s, think=think, controls=controls)
         if self.answer_mode == "block":
             self.heavy_now.append({"kind": "cycle", "label": "classic board 157066", "since": time.time()})
             t0 = time.time()
@@ -724,12 +733,13 @@ class _Lane:
             time.sleep(1.5)
         return {"text": "Nothing clears.", "removed": [], "audit": [], "turns": 1, "ms": 1200, "error": None}
 
-    def _check(self, model, think=None, cancel=None):
-        self.got.update(checked=model, check_think=think)
+    def _check(self, model, think=None, cancel=None, num_ctx=None, controls=None, turn_timeout=None, timeout=None):
+        self.got.update(checked=model, check_think=think, check_ctx=num_ctx, check_controls=controls,
+                        check_turn=turn_timeout, check_total=timeout)
         return {"ok": True, "passed": 5, "n": 5, "failures": [], "reasoning_chars": 10, "ms": 100}
 
-    def _bench(self, model, think=None, timeout_s=None, num_ctx=None, cancel=None):
-        self.got.update(benched=model)
+    def _bench(self, model, think=None, timeout_s=None, num_ctx=None, cancel=None, controls=None):
+        self.got.update(benched=model, bench_controls=controls)
         return {"bench_version": 1, "model": model, "ok": True, "metrics": {"verdict_correct": 1.0}, "questions": []}
 
     def posted(self, path):
@@ -818,9 +828,11 @@ def _lane_checks(ck):
     loop_src = inspect.getsource(L)
     ck("AI10 the PC's lane stands aside while a Vigil job runs; answers with EXACTLY the job's model at the job's time "
        "limit and the model's think setting, after waiting (reporting why) for it to fit, the other approved model "
-       "unloaded and the 'ai' marker held; a model not offered is refused in words and nothing else is used; a Vigil "
+       "unloaded and the 'ai' marker held, under the model's own reasoning controls; a model not offered is refused "
+       "in words and nothing else is used; a Vigil "
        "job appearing mid-answer cancels it at once, unloads the model and sends the question back; idle, the JSON "
-       "check (recorded against the digest), then the benchmark (posted), never waiting for room; the fetch reads "
+       "check (recorded against the digest, run at the model's OWN context and controls -- it ran every model at "
+       "8,192), then the benchmark (posted, under the same controls), never waiting for room; the fetch reads "
        "only this site's /api/ paths with the token in the header and follows no redirect; pc_loop runs the lane",
        did_sim == "simulations" and [b.get("want") for b in sim.posted("/api/pc/ai/claim")] == [False]
        and sim.posted("/api/pc/ai/claim")[0]["status"]["state"] == "simulations" and not sim.got
@@ -833,7 +845,12 @@ def _lane_checks(ck):
        and did_pre == "preempted" and pre_s < 5 and pre.unloaded == ["m:1"]
        and "classic board 157066" in pre.posted("/api/pc/ai/requeue")[0]["why"] and not pre.posted("/api/pc/ai/result")
        and did_chk == "checked" and chk.got.get("checked") == "m:1" and chk.got.get("check_think") == "medium"
+       and chk.got.get("check_ctx") == 16384 and (chk.got.get("check_controls") or {}).get("num_ctx") == 16384
+       and (ok.got.get("controls") or {}).get("think") == "medium" and (bn.got.get("bench_controls") or {}).get("num_ctx")
+       == 16384
        and chk.saved and chk.saved[-1]["checks"]["m:1"]["digest"] == "d1"
+       and chk.saved[-1]["checks"]["m:1"].get("sig") and chk.got.get("check_turn") == 300
+       and chk.got.get("check_total") == 5 * 300 + 60
        and did_bn == "bench" and bn.got.get("benched") == "m:1" and bn.posted("/api/pc/ai/bench")
        and bn.ctx.state["bench"]["m:1"] == "d1"
        and did_full == "no_room" and not full.got and full.ctx.idle_after[0] > time.time()
@@ -845,6 +862,37 @@ def _lane_checks(ck):
             did_chk, chk.got, did_bn, did_full, fenced, fence_opened, no_redirect)))
     _timeout_checks(ck)
     _beat_checks(ck)
+    _review_checks(ck)
+    _marker_retry_checks(ck)
+
+
+def _marker_retry_checks(ck):
+    import contextlib
+    import types
+    import ai_provider as P
+    import pc_worker as W
+    seq = [[], [{"kind": "arena", "label": "arena t / smoke", "pid": 1}], [], []]
+    depth, events = [0], []
+
+    def marker(label):
+        @contextlib.contextmanager
+        def cm():
+            depth[0] += 1
+            events.append(depth[0])
+            yield
+            depth[0] -= 1
+        return cm()
+    ctx = types.SimpleNamespace(
+        heavy=lambda: [], rivals=lambda: seq.pop(0) if seq else [], fits=lambda n, s, r, res: (True, "", {}),
+        resources=lambda: {}, sleep=lambda s: None, clock=time.time, marker=marker, approved=lambda: {"m:1": {}},
+        loaded=lambda: [], unload=lambda n: None, Cancel=P.Cancel, api=lambda *a, **k: {}, cfg={},
+        snapshot=lambda c: {"models": []})
+    out = W._ai_work(ctx, {"models": []}, "m:1", {}, {"name": "m:1"}, lambda cancel: {"text": "ok"},
+                     job={"id": "j1", "lease": "L"})
+    ck("AI14 a question whose second look finds another process's model use waits with its own 'ai' marker released "
+       "(markers never nest: an arena run that began in that window is not deadlocked), then answers",
+       out == ("done", {"text": "ok"}) and events == [1, 1] and depth[0] == 0,
+       str((out, events, depth)))
 
 
 def _beat_checks(ck):
@@ -916,6 +964,113 @@ def _beat_checks(ck):
             snaps_after)))
 
 
+def _review_checks(ck):
+    import ai_provider as P
+    import ai_resources as R
+    import pc_worker as W
+    # (1) the result post through a site swap: two failures, then taken; and a site gone for good
+    lane = _Lane()
+    lane.job = {"id": "abc123", "lease": "L1", "question": "Which clear?", "model": "m:1", "timeout_s": 300}
+    fails = {"n": 2}
+    real_api = lane.ctx.api
+
+    def flaky_api(path, body, timeout=None):
+        if path == "/api/pc/ai/result" and fails["n"] > 0:
+            fails["n"] -= 1
+            raise OSError("swap in progress")
+        return real_api(path, body, timeout)
+    lane.ctx.api = flaky_api
+    did_retry = lane.tick()
+    gone = _Lane()
+    gone.job = dict(lane.job)
+    t = {"now": 1000.0}
+    gone.ctx.clock = lambda: t["now"]
+    gone.ctx.sleep = lambda s: t.__setitem__("now", t["now"] + s)
+    real_gone = gone.ctx.api
+    gone.ctx.api = lambda path, body, timeout=None: (_ for _ in ()).throw(OSError("site down")) \
+        if path == "/api/pc/ai/result" else real_gone(path, body, timeout)
+    did_gone = gone.tick()
+    # (2) an experimental model with no check is never loaded by idle work; (3) every look refreshes the record
+    exp = _Lane(json_ok=None, eligible=False)
+    exp.row["experimental"] = True
+    refreshed = []
+    exp.ctx.refresh_state = lambda: refreshed.append(1)
+    did_exp = exp.tick()
+    # (4) another process's model use: idle work "busy"; a question waits for it, then answers
+    busy_lane = _Lane()
+    busy_lane.ctx.rivals = lambda: [{"kind": "arena", "label": "arena t / smoke", "pid": -1}]
+    out_idle = W._ai_work(busy_lane.ctx, {"models": [], "default": None, "problems": [], "ollama": "answering",
+                                          "resources": {}}, "m:1", busy_lane.spec["m:1"], busy_lane.row,
+                          lambda c: {"text": "x"})
+    seq = [[{"kind": "arena", "label": "arena t", "pid": -1}]] * 2 + [[]] * 50
+    q_lane = _Lane()
+    q_lane.ctx.rivals = lambda: seq.pop(0) if seq else []
+    q_lane.job = {"id": "q2", "lease": "L2", "question": "q", "model": "m:1", "timeout_s": 300}
+    did_wait = q_lane.tick()
+    waited = [b for p, b in q_lane.calls if p == "/api/pc/ai/progress" and b.get("phase") == "waiting_resources"]
+    # (5) Ctrl+C mid-answer: the request is cancelled and the model unloaded before it leaves
+    kb = _Lane()
+    looks = {"n": 0}
+
+    def heavy_then_ctrl_c():                 # the beat reads heavy() too: Ctrl+C lands in the watch, model running
+        looks["n"] += 1
+        if looks["n"] > 5:
+            raise KeyboardInterrupt()
+        return []
+    kb.ctx.heavy = heavy_then_ctrl_c
+    got = {}
+
+    def long_fn(cancel):
+        got["cancel"] = cancel
+        t0 = time.time()
+        while not cancel.is_set() and time.time() - t0 < 10:
+            time.sleep(0.02)
+        return {"text": "", "error": "cancelled"}
+    try:
+        W._ai_work(kb.ctx, {"models": [], "default": None, "problems": [], "ollama": "answering", "resources": {}},
+                   "m:1", kb.spec["m:1"], kb.row, long_fn)
+        kbi = False
+    except KeyboardInterrupt:
+        kbi = True
+    # (6) a machine-failed check: kept with its reason, backed off, shown; a 4xx is judged
+    mf = _Lane(json_ok=None, eligible=False)
+    mf.ctx._check_result = {"ok": None, "passed": 0, "n": 5, "failures": ["x"], "infra": ["q: the local model is "
+                                                                                          "not answering (X)"]}
+    checked = []
+    mf.ctx.json_check = lambda model, *a, **k: (checked.append(model), dict(mf.ctx._check_result))[1]
+    did_mf = mf.tick()
+    stored = dict(mf.ctx.state["checks"].get("m:1") or {})
+    mf.ctx.idle_after[0] = 0.0
+    mf.tick()                                 # within its backoff m:1 is not checked again (the next model may be)
+    cfg = {"ai_models": {"m:1": {"label": "M"}}}
+    sig = R.settings_sig(R.approved(cfg)[0]["m:1"])
+    tags = {"models": [{"name": "m:1", "size": 6 * 1024 ** 3, "digest": "d1"}]}
+    row = R.snapshot(cfg, get=lambda p: tags if p == "/api/tags" else {"models": []}, ram_fn=lambda: None,
+                     vram_fn=lambda: None, checks={"m:1": dict(stored, digest="d1", sig=sig)})["models"][0]
+    exp_row = R.snapshot({"ai_models": {"m:1": {"label": "M", "experimental": True}}},
+                         get=lambda p: tags if p == "/api/tags" else {"models": []}, ram_fn=lambda: None,
+                         vram_fn=lambda: None, checks={})["models"][0]
+    j400 = P.json_check("m:1", post=lambda url, body, timeout: (400, b"{}"))
+    j503 = P.json_check("m:1", post=lambda url, body, timeout: (503, b"{}"))
+    ck("AI13 the lane after the reviews: a finished answer's post is retried through a site swap and given up honestly "
+       "when the site stays away; an experimental model is never loaded by idle work and every look takes in a "
+       "verdict another process wrote; a model use stands aside for another process's -- idle work answers busy, a "
+       "question waits (saying why) then answers; Ctrl+C cancels the request in flight and unloads the model; a JSON "
+       "check the machine failed is kept with its reason, not re-run inside its backoff, and its reason shown; a 4xx "
+       "is judged (failed), a 5xx is not",
+       did_retry == "answered" and lane.posted("/api/pc/ai/result") and did_gone == "undelivered"
+       and t["now"] - 1000.0 >= W.AI_RESULT_RETRY_S
+       and did_exp != "checked" and "checked" not in [did_exp] and exp.got.get("checked") is None and refreshed
+       and out_idle[0] == "busy" and did_wait == "answered" and waited
+       and "another model use" in str(waited[0].get("detail"))
+       and kbi and got.get("cancel") is not None and got["cancel"].is_set() and "m:1" in kb.unloaded
+       and did_mf == "unjudged" and stored.get("ok") is None and stored.get("infra_n") == 1
+       and checked[:1] == ["m:1"] and checked.count("m:1") == 1 and "could not run" in str(row.get("why"))
+       and "--ai-probe" in str(exp_row.get("why")) and j400["ok"] is False and j503["ok"] is None,
+       str((did_retry, did_gone, did_exp, refreshed, out_idle, did_wait, waited[:1], kbi, kb.unloaded, did_mf,
+            stored, checked, row.get("why"), exp_row.get("why"), j400.get("ok"), j503.get("ok"))))
+
+
 def _timeout_checks(ck):
     import inspect
     import ai_provider as P
@@ -923,17 +1078,40 @@ def _timeout_checks(ck):
     import ai_resources as R
     import ai_tools as T
     import pc_worker as W
+    import ai_reasoning as RS
     js = open(os.path.join(_ROOT, "static", "aiask.js"), encoding="utf-8").read()
     snap_src = inspect.getsource(R.snapshot)
+    # the deadline covers the WHOLE answer (the owner, 2026-12-09: not 300 s for each model call): every call and every
+    # tool read is given only what is left, and no call begins without MIN_TURN_S left -- measured on a real clock with
+    # a slow stand-in model that keeps asking for a tool
+    call_t, fetch_t = [], []
+
+    def slow(url, body, timeout, cancel, on_chunk):
+        call_t.append(round(timeout, 2))
+        time.sleep(1.0)
+        on_chunk({"message": {"content": json.dumps({"action": "tool", "tool": "model_record"})}, "done": False})
+        last = {"done": True, "done_reason": "stop"}
+        on_chunk(last)
+        return 200, last, None
+
+    def fetch(url, timeout):
+        fetch_t.append(round(timeout, 2))
+        return 200, b'{"buckets": []}'
+    t0 = time.time()
+    res = P.answer("q", fetch, model="m:1", controls=RS.controls({"num_ctx": 16384}), deadline_s=4.5,
+                   stream_post=slow)
+    took = time.time() - t0
     ck("AI11 one time limit end to end: the model's timeout_s is what the PC reports, what the question carries and the "
-       "lease is built on (the margin covering a 30 s tool read and a minute for the post), the answer's deadline, "
-       "the most one model turn waits, and what the page polls up to",
+       "lease is built on (the margin covering a 30 s tool read and a minute for the post), and the answer's deadline; "
+       "that deadline covers the whole answer -- each model call and each tool read gets only what is left, no call "
+       "begins with under MIN_TURN_S left, the answer ends inside its deadline; the page polls up to it",
        '"timeout_s": s["timeout_s"]' in snap_src and Q.LEASE_MARGIN_S >= 30 + 60
        and 'int(job.get("timeout_s") or spec["timeout_s"])' in inspect.getsource(W._ai_job)
        and "deadline_s=timeout" in inspect.getsource(W._ai_job)
-       and "timeout=max(5.0, deadline_s - elapsed)" in inspect.getsource(P.answer)
-       and "poll_until" in js and "until + 30" in js and "status, body = fetch(url, 30.0)" in inspect.getsource(T.call),
-       f"LEASE_MARGIN_S {Q.LEASE_MARGIN_S}")
+       and res["error"] == "deadline" and len(call_t) == 2 and call_t[0] <= 4.5 and call_t[1] < 3.6
+       and fetch_t and max(fetch_t) < 3.6 and took < 4.5 and P.MIN_TURN_S >= 1.0
+       and "poll_until" in js and "until + 30" in js and hasattr(T, "call"),
+       f"LEASE_MARGIN_S {Q.LEASE_MARGIN_S}; calls {call_t}; fetches {fetch_t}; took {took:.2f}; {res.get('error')}")
 
 
 def _page_checks(ck):
@@ -954,7 +1132,7 @@ def _page_checks(ck):
        "drawn is escaped; removed sentences as a count only; the box keeps the queue's limit; storage guarded; only "
        "the latest question draws, up to poll_until",
        tools.count('data-tab="ai"') == 1 and html.count('data-tab="ai"') == 1
-       and "ai: () => { if (typeof initVigilAI === \"function\") initVigilAI(); }," in appjs
+       and "ai: () => { if (typeof initVigilAI === \"function\") initVigilAI();" in appjs   # (the arena card's init after)
        and '<script src="/static/aiask.js' in html and 'id="aiModel"' in page and 'id="aiLight"' in page
        and urls == {"/api/ai/ask", "/api/ai/job", "/api/ai/cancel", "/api/ai/status", "/api/ai/bench"}
        and "drawModels(lane.models || []" in js and '(m.eligible ? "" : " disabled")' in js

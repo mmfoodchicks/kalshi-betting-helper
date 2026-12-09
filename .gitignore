@@ -102,6 +102,11 @@ injuries_*.csv
 # Vigil AI's question queue (ai_queue.py): the owner's questions, beside the ledger; never source
 ai_jobs.json
 ai_jobs.json.*
+# the arena runs the PC uploads (ai_arena.server_put), stored beside the ledger database
+/ai_arena/
+# the remote arena's jobs (ai_arena_remote), beside the ledger database
+/ai_arena_remote.json
+/ai_arena_remote.json.*
 
 # Vigil AI: the PC lane's status beside the queue (ai_queue), and its markers and state on the PC (pc_activity, ai lane)
 ai_status.json
