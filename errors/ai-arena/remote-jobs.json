@@ -6,15 +6,331 @@
   "run",
   "resume"
  ],
- "jobs": [],
+ "jobs": [
+  {
+   "argv": [
+    "phaseA_transition_v1",
+    "smoke"
+   ],
+   "beat": 1796844372.2351036,
+   "claimed": 1796844159.6123316,
+   "cmd": "smoke",
+   "control": "run",
+   "created": 1796844147.8130598,
+   "ended": 1796844376.6534042,
+   "expires": 1796851347.8130598,
+   "history": [
+    [
+     1796844147.8,
+     "authorized by the owner"
+    ],
+    [
+     1796844159.6,
+     "picked up by the PC"
+    ],
+    [
+     1796844376.7,
+     "ended on the PC: finished"
+    ]
+   ],
+   "id": "60e36c3b5c4d",
+   "lane": "arena-26928-1796838372",
+   "lease_until": 1796845572.2351036,
+   "log": [
+    "[arena] remote job 60e36c3b5c4d: phaseA_transition_v1 smoke",
+    "  info: worker: commit 6ffd44c535, Python 3.13.7, arena v1, Ollama 0.40.21",
+    "  info: memory now: RAM 16.74 GB free of 31.78; VRAM 10.42 GB free of 11.99; loaded: nothing",
+    "  info: bonsai-2:27b: 26.9B Q2_0, 7.69 GB file; think values [False, 'low', 'medium', 'xhigh'] (default medium); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k                          20; top_p                          0.95; min_p                          0.",
+    "  info: ornith-1.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (none set); needs ~8.7 GB with its context, ~8.7 GB of it on the card now",
+    "  info: hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf: 26.9B Q2_0, 7.73 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0.0}; needs ~10.5 GB with its context, ~9.9 ",
+    "  info: qwen3.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (presence_penalty               1.5; temperature                    1; top_k                          20; top_p          ); needs ",
+    "  info: gemma4:12b: 11.9B Q4_K_M, 7.47 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k                          64; top_p                          0.95; draft_num_predict              3; temperature   ); need",
+    "  info: the site's arena door answers: attempts will be uploaded as they finish",
+    "[arena] run 20261209-192240-phaseA-transition-v1-smoke: to stop between attempts, create the file D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\pc-simcache\\ai\\arena\\20261209-192240-phaseA-transition-v1-smoke\\STOP or press Ctrl+C; resume with: --arena phaseA_transition_v1 resume 20261209-192240-phase",
+    "  suite phaseA-transition-v1 -- stage smoke: 5 attempts (5 left), 5 models, cap 300 s an attempt",
+    "  at most 30 minutes if every attempt ran to the cap (typical runs are far shorter; the summary after each model says how long they took)",
+    "    bonsai-2:27b: 1 attempts",
+    "    ornith-1.5:9b: 1 attempts",
+    "    hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf: 1 attempts",
+    "    qwen3.5:9b: 1 attempts",
+    "    gemma4:12b: 1 attempts",
+    "[arena] bonsai-2:27b|1024|quick_q|11: interrupted (stood aside for: Battle Royale table (2,000 engine worlds)) (not on the site yet: sent again at the end of the stage and on a resume)",
+    "[arena] Vigil is working (Battle Royale table (2,000 engine worlds)): the arena waits",
+    "[arena] bonsai-2:27b|1024|quick_q|11: self in 18.69 s, thinking 363 (not on the site yet: sent again at the end of the stage and on a resume)",
+    "[arena] ornith-1.5:9b|1024|quick_q|11: self in 30.77 s, thinking 702 (not on the site yet: sent again at the end of the stage and on a resume)",
+    "[arena] hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf|1024|quick_q|11: forced in 47.76 s, thinking 1025 (not on the site yet: sent again at the end of the stage and on a resume)",
+    "[arena] qwen3.5:9b|1024|quick_q|11: self in 28.78 s, thinking 440 (not on the site yet: sent again at the end of the stage and on a resume)",
+    "[arena] gemma4:12b|1024|quick_q|11: self in 45.73 s, thinking 1433 (not on the site yet: sent again at the end of the stage and on a resume)",
+    "  model | budget | prompt | answered/attempts (self, forced) | failed: no_answer/deadline/empty/error | interrupted | skipped | median s | worst s | thinking median | checks ok raw / grounded of attempts | GPU share",
+    "  bonsai-2:27b | 1024 | quick_q | 1/1 (1, 0) | 0/0/0/0 | 1 | 0 | 18.69 | 18.69 | 363 | 1 / 0 of 1 | 1.0",
+    "  gemma4:12b | 1024 | quick_q | 1/1 (1, 0) | 0/0/0/0 | 0 | 0 | 45.73 | 45.73 | 1433 | 0 / 0 of 1 | 1.0",
+    "  hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf | 1024 | quick_q | 1/1 (0, 1) | 0/0/0/0 | 0 | 0 | 47.76 | 47.76 | 1025 | 1 / 0 of 1 | 1.0",
+    "  ornith-1.5:9b | 1024 | quick_q | 1/1 (1, 0) | 0/0/0/0 | 0 | 0 | 30.77 | 30.77 | 702 | 0 / 0 of 1 | 1.0",
+    "  qwen3.5:9b | 1024 | quick_q | 1/1 (1, 0) | 0/0/0/0 | 0 | 0 | 28.78 | 28.78 | 440 | 0 / 0 of 1 | 1.0",
+    "[arena] finished: run 20261209-192240-phaseA-transition-v1-smoke -- the PC's copy is D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\pc-simcache\\ai\\arena\\20261209-192240-phaseA-transition-v1-smoke"
+   ],
+   "progress": {
+    "current": null,
+    "last": {
+     "key": "gemma4:12b|1024|quick_q|11",
+     "model": "gemma4:12b",
+     "outcome": "self",
+     "seconds": 45.73
+    },
+    "outcomes": {
+     "forced": 1,
+     "interrupted": 1,
+     "self": 4
+    },
+    "phase": "ended",
+    "planned": 5,
+    "run": "20261209-192240-phaseA-transition-v1-smoke",
+    "settled": 5,
+    "stage": "smoke"
+   },
+   "recoveries": 0,
+   "result": {
+    "code": 0,
+    "error": null,
+    "summary": [
+     {
+      "answer_tokens_median": 100,
+      "answered": 1,
+      "attempts": 1,
+      "budget": "1024",
+      "check_grounded_ok": 0,
+      "check_of": 1,
+      "check_ok": 1,
+      "cuts": {},
+      "deadline": 0,
+      "empty": 0,
+      "error": 0,
+      "failed": 0,
+      "forced": 0,
+      "gpu_share_min": 1.0,
+      "interrupted": 1,
+      "model": "bonsai-2:27b",
+      "no_answer": 0,
+      "outcomes": {
+       "self": 1
+      },
+      "prompt": "quick_q",
+      "ram_peak_gb": 1.36,
+      "seconds_median": 18.69,
+      "seconds_worst": 18.69,
+      "self": 1,
+      "skipped": 0,
+      "thinking_max": 363,
+      "thinking_median": 363,
+      "vram_peak_gb": 9.13,
+      "wait_median_s": 15.2
+     },
+     {
+      "answer_tokens_median": 71,
+      "answered": 1,
+      "attempts": 1,
+      "budget": "1024",
+      "check_grounded_ok": 0,
+      "check_of": 1,
+      "check_ok": 0,
+      "cuts": {},
+      "deadline": 0,
+      "empty": 0,
+      "error": 0,
+      "failed": 0,
+      "forced": 0,
+      "gpu_share_min": 1.0,
+      "interrupted": 0,
+      "model": "gemma4:12b",
+      "no_answer": 0,
+      "outcomes": {
+       "self": 1
+      },
+      "prompt": "quick_q",
+      "ram_peak_gb": 2.79,
+      "seconds_median": 45.73,
+      "seconds_worst": 45.73,
+      "self": 1,
+      "skipped": 0,
+      "thinking_max": 1433,
+      "thinking_median": 1433,
+      "vram_peak_gb": 9.12,
+      "wait_median_s": 0.3
+     },
+     {
+      "answer_tokens_median": 80,
+      "answered": 1,
+      "attempts": 1,
+      "budget": "1024",
+      "check_grounded_ok": 0,
+      "check_of": 1,
+      "check_ok": 1,
+      "cuts": {
+       "budget": 1
+      },
+      "deadline": 0,
+      "empty": 0,
+      "error": 0,
+      "failed": 0,
+      "forced": 1,
+      "gpu_share_min": 1.0,
+      "interrupted": 0,
+      "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+      "no_answer": 0,
+      "outcomes": {
+       "forced": 1
+      },
+      "prompt": "quick_q",
+      "ram_peak_gb": 2.33,
+      "seconds_median": 47.76,
+      "seconds_worst": 47.76,
+      "self": 0,
+      "skipped": 0,
+      "thinking_max": 1025,
+      "thinking_median": 1025,
+      "vram_peak_gb": 9.19,
+      "wait_median_s": 0.3
+     },
+     {
+      "answer_tokens_median": 74,
+      "answered": 1,
+      "attempts": 1,
+      "budget": "1024",
+      "check_grounded_ok": 0,
+      "check_of": 1,
+      "check_ok": 0,
+      "cuts": {},
+      "deadline": 0,
+      "empty": 0,
+      "error": 0,
+      "failed": 0,
+      "forced": 0,
+      "gpu_share_min": 1.0,
+      "interrupted": 0,
+      "model": "ornith-1.5:9b",
+      "no_answer": 0,
+      "outcomes": {
+       "self": 1
+      },
+      "prompt": "quick_q",
+      "ram_peak_gb": 1.1,
+      "seconds_median": 30.77,
+      "seconds_worst": 30.77,
+      "self": 1,
+      "skipped": 0,
+      "thinking_max": 702,
+      "thinking_median": 702,
+      "vram_peak_gb": 6.77,
+      "wait_median_s": 0.3
+     },
+     {
+      "answer_tokens_median": 64,
+      "answered": 1,
+      "attempts": 1,
+      "budget": "1024",
+      "check_grounded_ok": 0,
+      "check_of": 1,
+      "check_ok": 0,
+      "cuts": {},
+      "deadline": 0,
+      "empty": 0,
+      "error": 0,
+      "failed": 0,
+      "forced": 0,
+      "gpu_share_min": 1.0,
+      "interrupted": 0,
+      "model": "qwen3.5:9b",
+      "no_answer": 0,
+      "outcomes": {
+       "self": 1
+      },
+      "prompt": "quick_q",
+      "ram_peak_gb": 1.58,
+      "seconds_median": 28.78,
+      "seconds_worst": 28.78,
+      "self": 1,
+      "skipped": 0,
+      "thinking_max": 440,
+      "thinking_median": 440,
+      "vram_peak_gb": 6.79,
+      "wait_median_s": 0.4
+     }
+    ],
+    "why": "finished"
+   },
+   "run": "20261209-192240-phaseA-transition-v1-smoke",
+   "stage": "smoke",
+   "started": 1796844159.6123316,
+   "state": "finished",
+   "suite": "phaseA_transition_v1"
+  },
+  {
+   "argv": [
+    "phaseA_transition_v1",
+    "doctor"
+   ],
+   "beat": 1796844076.4954572,
+   "claimed": 1796844076.4954572,
+   "cmd": "doctor",
+   "control": "run",
+   "created": 1796844074.2295763,
+   "ended": 1796844077.235439,
+   "expires": 1796851274.2295763,
+   "history": [
+    [
+     1796844074.2,
+     "authorized by the owner"
+    ],
+    [
+     1796844076.5,
+     "picked up by the PC"
+    ],
+    [
+     1796844077.2,
+     "ended on the PC: finished"
+    ]
+   ],
+   "id": "b0b931bb7d36",
+   "lane": "arena-26928-1796838372",
+   "lease_until": 1796845276.4954572,
+   "log": [
+    "[arena] remote job b0b931bb7d36: phaseA_transition_v1 doctor",
+    "  info: worker: commit 6ffd44c535, Python 3.13.7, arena v1, Ollama 0.40.21",
+    "  info: memory now: RAM 16.74 GB free of 31.78; VRAM 10.42 GB free of 11.99; loaded: nothing",
+    "  info: bonsai-2:27b: 26.9B Q2_0, 7.69 GB file; think values [False, 'low', 'medium', 'xhigh'] (default medium); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k                          20; top_p                          0.95; min_p                          0.",
+    "  info: ornith-1.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (none set); needs ~8.7 GB with its context, ~8.7 GB of it on the card now",
+    "  info: hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf: 26.9B Q2_0, 7.73 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0.0}; needs ~10.5 GB with its context, ~9.9 ",
+    "  info: qwen3.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (presence_penalty               1.5; temperature                    1; top_k                          20; top_p          ); needs ",
+    "  info: gemma4:12b: 11.9B Q4_K_M, 7.47 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k                          64; top_p                          0.95; draft_num_predict              3; temperature   ); need",
+    "  info: the site's arena door answers: attempts will be uploaded as they finish",
+    "[arena] doctor: OK -- nothing was loaded; next: the smoke stage"
+   ],
+   "progress": {
+    "outcomes": {},
+    "phase": "ended",
+    "settled": 0
+   },
+   "recoveries": 0,
+   "result": {
+    "code": 0,
+    "error": null,
+    "why": "finished"
+   },
+   "run": null,
+   "stage": null,
+   "started": 1796844076.4954572,
+   "state": "finished",
+   "suite": "phaseA_transition_v1"
+  }
+ ],
  "lane": {
   "busy": null,
   "commit": "6ffd44c53585",
   "lane": "arena-26928-1796838372",
   "online": true,
-  "seen": 1796838454.6201813,
+  "seen": 1796844619.7403953,
   "version": 1
  },
  "lease_s": 1200,
- "now": 1796838463.5475662
+ "now": 1796844638.3299055
 }
