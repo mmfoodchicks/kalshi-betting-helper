@@ -1828,6 +1828,14 @@ data-only `sim-history` branch (which never deploys):
       the doctor. A lane takes back its own job whose last word was lost. `"arena_remote": false` stops it.
     - The lane reaches the PC with pc_loop's own update (pull, exit, the .bat restarts it); every push restarts it
       mid-run, and the job resumes. Guards AX1-AX11.
+    - **An upload keeps the PC's own identifiers** (2026-12-09, the first remote smoke run): the key-shaped-string scrub
+      turned the run's 42-character name into "<redacted>", every attempt was refused "bad run id" and the manifest
+      landed unreadable to the workflow. `ai_arena.scrub_upload` puts back run, key, model, stage, prompt and suite as
+      the PC built them (never one holding the token). Between jobs, with no arena run alive, the lane sends what earlier
+      runs could not (`ai_arena.sweep_unsent`, every 10 minutes, uploads only; a manifest is sent again only when its
+      content changed). Only the newest `SERVER_KEEP_RUNS` (6) runs of the last 14 days: the site prunes by folder age,
+      so an older run sent again would push a complete newer one off it (Fable's review). A run's records stop at the
+      first refusal (each upload waits up to 60 s). Guard AA12, on a real Phase A run name.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

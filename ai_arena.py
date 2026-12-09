@@ -758,9 +758,34 @@ def scrub_record(obj, redact=(), depth=0):
     return obj
 
 
+# The fields the PC builds itself -- the run's name (the clock, the committed suite's name, the stage), the attempt's key,
+# model, stage and prompt id (the committed suite's own names) -- are identifiers, never secrets: an upload keeps them
+# through the key-shaped-string scrub. 2026-12-09, the first remote smoke run: a Phase A run is named
+# "20261209-192240-phaseA-transition-v1-smoke", 42 characters of letters, digits and dashes, so the scrub turned it
+# into "<redacted>"; every attempt was refused "bad run id" and the manifest landed naming no run, so the workflow
+# refused it too. The guards had named their runs "r1".
+_IDENT_FIELDS = ("run", "key", "model", "stage", "prompt", "suite")
+
+
+def scrub_upload(obj, redact=()):
+    """scrub_record, then the top-level identifiers put back as the PC built them (a run name only in the shape the
+    site accepts; nothing holding a string the caller redacts; 200 characters at most)."""
+    out = scrub_record(obj, redact)
+    if not isinstance(obj, dict) or not isinstance(out, dict):
+        return out
+    for f in _IDENT_FIELDS:
+        v = obj.get(f)
+        if not isinstance(v, str) or len(v) > 200 or (f == "run" and not _ok_run(v)):
+            continue
+        if any(t and len(t) >= 8 and t in v for t in redact):
+            continue
+        out[f] = v
+    return out
+
+
 def for_server(rec, redact=()):
-    """One record as the site keeps it: scrubbed (scrub_record), long texts trimmed (the PC's copy is whole)."""
-    r = scrub_record(dict(rec), redact)
+    """One record as the site keeps it: scrubbed (scrub_upload), long texts trimmed (the PC's copy is whole)."""
+    r = scrub_upload(dict(rec), redact)
     calls = []
     for c in r.get("calls") or []:
         c = dict(c)
@@ -892,7 +917,9 @@ def doctor(suite, io, log=print):
                 f"think values {sh.get('think_values')} (default {sh.get('think_default')}); model context "
                 f"{sh.get('context_length')}, run at num_ctx {spec['num_ctx']}; sampling "
                 + (json.dumps(spec.get("options")) if spec.get("options") else
-                   "Ollama's Modelfile defaults (" + (str(sh.get("parameters") or "none set").replace("\n", "; ")[:120])
+                   "Ollama's Modelfile defaults (" + ("; ".join(" ".join(ln.split()) for ln in
+                                                      str(sh.get("parameters") or "none set").splitlines()
+                                                      if ln.strip())[:160])
                    + ")")
                 + f"; needs ~{figs.get('need_gb')} GB with its context, ~{figs.get('on_card_gb')} GB of it on the card "
                   f"now" + ("" if fit else f" -- DOES NOT FIT NOW: {why}"))
@@ -1036,7 +1063,7 @@ def run_stage(suite, sha, stage, store, ex, models=None, log=print, on_event=Non
     m.update(status="running", attempts_planned=len(attempts),
              digests={k: (inv.get(k) or {}).get("digest") for k in suite["models"]})
     store.write_manifest(m)
-    ex.upload("manifest", m)
+    send_manifest(store, ex, m)
     _emit(on_event, "start", run=m["run"], stage=stage, planned=len(attempts), settled=len(done))
     prev, why_end, infra_run = None, "finished", 0
     state = {"said": -1e9}
@@ -1154,7 +1181,7 @@ def run_stage(suite, sha, stage, store, ex, models=None, log=print, on_event=Non
     m.update(status=why_end, ended=ex.clock(), summary=rows, records=len(store.records()),
              records_on_site=len(store.sent_keys()))
     store.write_manifest(m)
-    ex.upload("manifest", m)
+    send_manifest(store, ex, m)
     _emit(on_event, "end", run=m.get("run"), why=why_end)
     return why_end, rows
 
@@ -1203,8 +1230,104 @@ def _settle(store, ex, rec, log, on_event=None):
         + ("" if ok else " (not on the site yet: sent again at the end of the stage and on a resume)"))
 
 
-def resend(store, ex, log=print):
-    """Send every record the site has not taken (each acknowledged upload is noted in `sent`); returns how many went."""
+def _manifest_sig(m):
+    return hashlib.sha256(json.dumps(m, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def send_manifest(store, ex, m=None):
+    """Upload the run's manifest; an acknowledged one is noted by its content (`manifest_sent`), so the sweep sends a
+    manifest again only when it changed or never landed. True when the site holds this content."""
+    m = store.manifest() if m is None else m
+    sig, path = _manifest_sig(m), os.path.join(store.dir, "manifest_sent")
+    try:
+        with open(path) as fh:
+            if fh.read().strip() == sig:
+                return True
+    except OSError:
+        pass
+    if not ex.upload("manifest", m):
+        return False
+    with open(path, "w") as fh:
+        fh.write(sig)
+    return True
+
+
+SWEEP_MAX_AGE_S = 14 * 86400     # runs touched this recently are swept (the workflow pulls the same 14 days)
+SWEEP_RETRY_S = 3600             # a run the site would not take whole is looked at again this much later
+
+
+def _sweep_sig(store):
+    parts = []
+    for f in ("manifest.json", "attempts.jsonl", "sent", "manifest_sent"):
+        try:
+            st = os.stat(os.path.join(store.dir, f))
+            parts.append(f"{f}:{st.st_size}:{int(st.st_mtime)}")
+        except OSError:
+            parts.append(f"{f}:-")
+    return "|".join(parts)
+
+
+def sweep_unsent(ex, log=print, root=None, clock=time.time, max_age_s=SWEEP_MAX_AGE_S):
+    """What earlier runs could not send, sent now -- every record the site has not acknowledged and the manifest as it
+    stands (its records_on_site brought up to date) -- for runs touched in the last 14 days. A run whose files are as
+    they were after its last clean sweep is skipped; one the site would not take whole waits SWEEP_RETRY_S. Uploads
+    only: nothing is run, loaded or downloaded. The caller sweeps only while no arena run is alive on the PC.
+    Returns how many records went."""
+    root = root or runs_root()
+    if not os.path.isdir(root):
+        return 0
+    total = 0
+    # only the runs the site keeps (Fable's review of this fix): a run the site has pruned would come back as a new
+    # folder and _prune would evict the oldest COMPLETE run there, whose records the PC counts as sent and never sends
+    # again. Run names start with their UTC time, so the newest SERVER_KEEP_RUNS names are the newest runs.
+    names = [n for n in sorted(os.listdir(root)) if _ok_run(n) and os.path.isfile(os.path.join(root, n, "manifest.json"))]
+    for name in names[-SERVER_KEEP_RUNS:]:
+        d = os.path.join(root, name)
+        st = RunStore(d)
+        try:
+            if clock() - os.path.getmtime(st.mpath) > max_age_s and \
+                    clock() - os.path.getmtime(st.apath if os.path.exists(st.apath) else st.mpath) > max_age_s:
+                continue
+        except OSError:
+            continue
+        spath = os.path.join(d, "swept")
+        try:
+            with open(spath) as fh:
+                state = json.load(fh)
+        except (OSError, ValueError):
+            state = {}
+        sig = _sweep_sig(st)
+        if state.get("clean") == sig:
+            continue
+        if state.get("failed") == sig and clock() - float(state.get("at") or 0) < SWEEP_RETRY_S:
+            continue
+        n = resend(st, ex, log, stop_on_fail=True)
+        total += n
+        try:
+            m = st.manifest()
+        except (OSError, ValueError):
+            continue
+        if "records" in m or n:
+            on_site = len(st.sent_keys())
+            if m.get("records_on_site") != on_site:
+                m["records_on_site"] = on_site
+                st.write_manifest(m)
+        ok = send_manifest(st, ex, m)
+        left = sum(1 for r in st.records() if _rec_id(r) not in st.sent_keys())
+        state = {"clean": _sweep_sig(st)} if ok and not left else {"failed": _sweep_sig(st), "at": clock()}
+        with open(spath, "w") as fh:
+            json.dump(state, fh)
+        if n or not ok:
+            log(f"[arena] {name}: sent {n} stored record(s) the site had not taken"
+                + ("" if ok else "; the manifest did not land (tried again later)")
+                + (f"; {left} still waiting" if left else ""))
+    return total
+
+
+def resend(store, ex, log=print, stop_on_fail=False):
+    """Send every record the site has not taken (each acknowledged upload is noted in `sent`); returns how many went.
+    `stop_on_fail` (the lane's sweep): the first refusal ends the pass -- each upload waits up to 60 s, and the lane
+    looks for the owner's jobs only between sweeps."""
     sent = store.sent_keys()
     n = 0
     for r in store.records():
@@ -1214,6 +1337,8 @@ def resend(store, ex, log=print):
         if ex.upload("attempt", for_server(r)):
             store.mark_sent(r)
             n += 1
+        elif stop_on_fail:
+            break
     if n:
         log(f"[arena] sent {n} record(s) the site had not taken")
     return n

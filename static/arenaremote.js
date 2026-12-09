@@ -122,12 +122,25 @@
       .catch(function (e) { window.alert(e.message); });
   }
 
+  // A model's name as the owner knows it: the last path segment (an hf.co/<org>/ pull drops its prefix) with a short
+  // tag kept (gemma4:12b and gemma4:26b are different models); a long file-name tag is left to the tooltip.
+  function shortModel(m) {
+    var s = String(m || ""), base = s.slice(s.lastIndexOf("/") + 1), i = base.indexOf(":");
+    if (i < 0) return base;
+    var tag = base.slice(i + 1);
+    return tag.length <= 12 ? base : base.slice(0, i);
+  }
+
+  function modelCell(m) {
+    return '<span title="' + h(m) + '">' + h(shortModel(m)) + "</span>";
+  }
+
   function summaryTable(rows) {
     if (!rows || !rows.length) return "";
     return '<div style="overflow-x:auto"><table class="small"><tr><th>Model</th><th>Budget</th><th>Prompt</th>' +
       "<th>Attempts</th><th>Natural</th><th>Forced</th><th>Failed</th><th>Interrupted</th><th>Median s</th><th>Worst s</th></tr>" +
       rows.map(function (r) {
-        return "<tr><td>" + h(String(r.model).split(":")[0].slice(-28)) + "</td><td>" + h(r.budget) + "</td><td>" + h(r.prompt) +
+        return "<tr><td>" + modelCell(r.model) + "</td><td>" + h(r.budget) + "</td><td>" + h(r.prompt) +
           "</td><td>" + h(r.attempts) + "</td><td>" + h(r.self) + "</td><td>" + h(r.forced) + "</td><td>" + h(r.failed) +
           "</td><td>" + h(r.interrupted) + "</td><td>" + h(r.seconds_median == null ? "" : r.seconds_median) + "</td><td>" +
           h(r.seconds_worst == null ? "" : r.seconds_worst) + "</td></tr>";
@@ -148,7 +161,7 @@
       if (p.planned != null) lines.push("<div>" + h(p.settled || 0) + " of " + h(p.planned) + " attempts settled" +
         (p.outcomes ? " · " + Object.keys(p.outcomes).map(function (k) { return h(k) + " " + h(p.outcomes[k]); }).join(", ") : "") + "</div>");
       else lines.push('<div class="sub">' + (p.phase === "doctor" || j.cmd === "doctor" ? "Running the doctor…" : "Starting (the doctor runs first)…") + "</div>");
-      if (cur && cur.model) lines.push("<div>Now: <b>" + h(String(cur.model).split(":")[0].slice(-30)) + "</b> · budget " + h(cur.budget) +
+      if (cur && cur.model) lines.push("<div>Now: <b>" + modelCell(cur.model) + "</b> · budget " + h(cur.budget) +
         " · " + h(cur.prompt) + " · seed " + h(cur.seed) + ' · <span data-since="' + h(cur.started) + '"></span></div>');
       if (p.last && p.last.key) lines.push('<div class="sub">Last: ' + h(p.last.outcome) + (p.last.seconds != null ? " in " + h(p.last.seconds) + " s" : "") + "</div>");
       if (j.beat) lines.push('<div class="sub">PC last reported <span data-ago="' + h(j.beat) + '"></span> ago.</div>');

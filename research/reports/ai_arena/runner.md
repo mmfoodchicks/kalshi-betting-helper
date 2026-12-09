@@ -163,6 +163,13 @@ lane), `static/arenaremote.js`. Guards AX1–AX9 (`tests/guards_auto_ai_arena_re
   by the owner") and its model unloaded.
 - **Vigil's jobs first.** It is the same executor as the command line: room first, a Vigil job cancels an attempt
   (recorded interrupted and run again), the "arena" marker makes the site's AI lane stand aside.
+- **Results reach the site on their own.** Each attempt uploads as it finishes. One the site did not take (the site
+  away, a deploy) is sent again at the end of the stage, on a resume, and by the lane between jobs: every 10 minutes,
+  with no arena run alive, it sends any stored record and manifest the site has not acknowledged, for the newest six
+  runs of the last 14 days (the site keeps six; an older one sent again would push a newer one off). Uploads only:
+  nothing runs. The first remote smoke run (2026-12-09) needed this: the scrub that removes
+  secret-shaped strings took its 42-character run name for one, so the site refused all five attempts until the fix
+  (`ai_arena.scrub_upload`, guard AA12) reached the PC.
 - **A restart resumes.** A code update, a reboot or a closed window leaves the job "running" under a lease no one
   renews. The next lane takes it back and resumes the run: settled attempts are skipped, the attempt that was in
   flight runs again.

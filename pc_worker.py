@@ -3504,6 +3504,7 @@ def arena_main(args):
 
 
 ARENA_POLL_S = 20                   # the remote arena lane asks the site for an authorized job this often
+ARENA_SWEEP_S = 600                 # the lane sends what earlier runs could not this often, between jobs (uploads only)
 
 
 def arena_lane_main(once=False):
@@ -3529,6 +3530,10 @@ def arena_lane_main(once=False):
         me = os.getpid()
         runs = [a for a in pc_activity.active(kinds=("arena",)) if a.get("pid") != me]
         return ("an arena run from the command line: " + str(runs[0].get("label"))) if runs else None
+    import ai_arena
+    import types
+    sweeper = types.SimpleNamespace(upload=_arena_upload(url, tok))
+    swept_at = 0.0
     while True:
         ended = None
         try:
@@ -3540,9 +3545,38 @@ def arena_lane_main(once=False):
         except Exception as e:          # the site away or mid-deploy: look again next time
             import errlog
             errlog.note("ARENA-remote-lane", e)
+        # between jobs, with no arena run alive on this PC: whatever earlier runs could not send goes now (uploads only;
+        # the first remote smoke run's five attempts were refused for a scrubbed run name and wait on the PC)
+        if not ended and time.time() - swept_at >= ARENA_SWEEP_S and other_run() is None:
+            swept_at = time.time()
+            try:
+                ai_arena.sweep_unsent(sweeper, log=print)
+            except Exception as e:
+                import errlog
+                errlog.note("ARENA-sweep", e)
         if once:
             return 0
         time.sleep(2 if ended else ARENA_POLL_S)
+
+
+def _arena_upload(url, tok):
+    """The arena's upload door: one manifest or attempt to /api/pc/ai/arena, scrubbed with the identifiers kept
+    (ai_arena.scrub_upload) and the PC's token redacted wherever it might appear. True when the site took it."""
+    import ai_arena
+
+    def upload(kind, payload):
+        run = payload.get("run")
+        payload = ai_arena.scrub_upload(payload, redact=(tok,))
+        try:
+            _api(url, tok, "/api/pc/ai/arena", data=json.dumps({"run": run, "kind": kind, "data": payload},
+                                                              default=str).encode("utf-8"),
+                 headers={"Content-Type": "application/json"}, timeout=60)
+            return True
+        except Exception as e:        # the site away: the PC's copy is whole; the record says it was not sent
+            import errlog
+            errlog.note("PCAI-arena-send", e)
+            return False
+    return upload
 
 
 def _arena_executor(suite):
@@ -3592,19 +3626,7 @@ def _arena_executor(suite):
             return "busy", out[1]
         return out
 
-    def upload(kind, payload):
-        run = payload.get("run")
-        # the PC's own token is replaced wherever it might appear, beside the key-shaped-string scrub
-        payload = ai_arena.scrub_record(payload, redact=(tok,))
-        try:
-            _api(url, tok, "/api/pc/ai/arena", data=json.dumps({"run": run, "kind": kind, "data": payload},
-                                                              default=str).encode("utf-8"),
-                 headers={"Content-Type": "application/json"}, timeout=60)
-            return True
-        except Exception as e:        # the site away: the PC's copy is whole; the record says it was not sent
-            import errlog
-            errlog.note("PCAI-arena-send", e)
-            return False
+    upload = _arena_upload(url, tok)
 
     def others():
         me = os.getpid()

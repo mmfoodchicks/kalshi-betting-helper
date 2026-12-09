@@ -43,6 +43,7 @@ results when tests can't run"; "Keep global 300-second cap unless I explicitly a
   AA8  the blind packet: every attempt at one prompt shuffled under labels, the model's own answer, NO ANSWER where
        there was none, and nothing in it that names a model, budget, seed or outcome; the key maps the labels back
 """
+import inspect
 import json
 import os
 import shutil
@@ -68,6 +69,7 @@ def run(ck):
     _machine(ck)
     _executor(ck)
     _review3(ck)
+    _names(ck)
 
 
 def _mini(**kw):
@@ -815,6 +817,142 @@ def _review3(ck):
        str((why, refused, kinds, len(on_site.get("records") or []), len(recs), why2, man2.get("status"), n2,
             [r.get("wait_s") for r in done3], before, after, dots, scrub, rep6["warnings"], door, seen[-1:])))
 
+
+
+def _names(ck):
+    """AA12 (2026-12-09, the first remote smoke run): a REAL run name end to end. Phase A names its runs
+    "20261209-192240-phaseA-transition-v1-smoke" -- 42 characters the key-shaped-string scrub took for a secret -- so
+    every attempt was refused "bad run id" and the manifest landed naming "<redacted>", which the workflow refuses. The
+    guards had named their runs "r1". Here the committed suite names the run, the PC's own upload door carries it
+    through the site's route, the workflow's own step writes it, and the lane's sweep sends what an earlier run could
+    not."""
+    import subprocess
+    import ai_arena as A
+    import app as AP
+    import pc_worker as W
+    suite, sha = A.load_suite("phaseA_transition_v1")
+    pc, srv = tempfile.mkdtemp(prefix="arena_n_pc_"), tempfile.mkdtemp(prefix="arena_n_srv_")
+    saved = (AP._SIM_TOKEN, AP._pc_note_seen, A.server_dir, W._api)
+    tok = "pc-token-0123456789abcdef"
+    posts = []
+    try:
+        AP._SIM_TOKEN, AP._pc_note_seen = tok, (lambda *a, **k: None)
+        A.server_dir = lambda: srv
+        c = AP.app.test_client()
+        down = {"v": False}
+
+        tries = []
+
+        def api(url, t, path, data=None, headers=None, timeout=90):
+            import urllib.error
+            tries.append(path)
+            if down["v"]:
+                raise urllib.error.URLError("site away")
+            r = c.post(path, data=data, headers={"X-Sim-Token": t, **(headers or {})})
+            posts.append((path, r.status_code))
+            if r.status_code >= 400:
+                raise urllib.error.HTTPError(path, r.status_code, r.get_data(as_text=True)[:80], {}, None)
+            return r.get_json()
+        W._api = api
+        up = W._arena_upload("http://site", tok)
+        st = A.RunStore.create(suite, sha, "smoke", root=pc)
+        rid = os.path.basename(st.dir)
+        trap = A.scrub_record({"run": rid}).get("run")           # the scrub alone, as the first run met it
+        m = st.manifest()
+        rec = {"run": rid, "key": B25 + "|1024|quick_q|11", "model": B25, "stage": "smoke", "prompt": "quick_q",
+               "seed": 11, "status": "done", "outcome": "self", "started": 5.0,
+               "note": "a secret-shaped AbCdEf0123456789AbCdEf0123456789AbCdEf0123 stays out",
+               "leak": "the token " + tok}
+        man_ok = A.send_manifest(st, types.SimpleNamespace(upload=up), m)
+        att_ok = up("attempt", A.for_server(rec, redact=(tok,)))
+        one = json.loads(c.get("/api/ai/arena?run=" + rid, headers={"X-Sim-Token": tok}).get_data(as_text=True))
+        idx = c.get("/api/ai/arena", headers={"X-Sim-Token": tok}).get_json()
+        stored = json.dumps(one)
+        # an identifier holding the token is never put back
+        held = A.scrub_upload({"run": rid, "model": "m-" + tok}, redact=(tok,))
+        # the workflow's own step, fed the site's real answers
+        import yaml
+        wf = yaml.safe_load(open(os.path.join(_ROOT, ".github", "workflows", "error-log.yml")))
+        script = next(x["run"] for x in wf["jobs"]["snapshot"]["steps"] if "ai-arena" in (x.get("run") or ""))
+        part = script[script.index('mkdir -p "$ERRORS_DIR/ai-arena"'):script.index('echo "changed=1"')]
+        wtmp = tempfile.mkdtemp(prefix="arena_n_wf_")
+        try:
+            open(os.path.join(wtmp, "idx.json"), "w").write(json.dumps(idx))
+            open(os.path.join(wtmp, "run.json"), "w").write(json.dumps(one))
+            stub = ('curl(){ case "$*" in *"?run="*) cp ' + wtmp + '/run.json /tmp/arena_run.json;; '
+                    '*/api/ai/arena/remote*) return 7;; *) cp ' + wtmp + '/idx.json /tmp/arena.json;; esac; }\n')
+            sh = os.path.join(wtmp, "step.sh")
+            open(sh, "w").write("set -e\nexport ERRORS_DIR=" + wtmp + "/errs\nmkdir -p $ERRORS_DIR\nAUTH=()\n"
+                                "APP_URL=http://127.0.0.1:9\n" + stub + part)
+            rcw = subprocess.run(["bash", sh], capture_output=True, text=True, timeout=60).returncode
+            wrote = sorted(os.listdir(os.path.join(wtmp, "errs", "ai-arena")))
+        finally:
+            shutil.rmtree(wtmp, ignore_errors=True)
+        # the sweep: a run whose records never landed (the site away while it ran), then the site back
+        st2 = A.RunStore.create(suite, sha, "phaseA", root=pc, clock=lambda: time.time() + 2)
+        r2 = os.path.basename(st2.dir)
+        for k in range(3):
+            st2.append(dict(rec, run=r2, key=f"qwen3.5:9b|1024|q|{k}", model="qwen3.5:9b", started=float(k)))
+        m2 = dict(st2.manifest(), status="finished", records=3, records_on_site=0)
+        st2.write_manifest(m2)
+        down["v"] = True
+        sweeper = types.SimpleNamespace(upload=up)
+        t0 = len(tries)
+        n_down = A.sweep_unsent(sweeper, log=lambda x: None, root=pc)
+        down_tries = len(tries) - t0        # the first refusal ends the run's records; its manifest is tried once
+        n_wait = A.sweep_unsent(sweeper, log=lambda x: None, root=pc)          # inside SWEEP_RETRY_S: not tried
+        down["v"] = False
+        n_hold = A.sweep_unsent(sweeper, log=lambda x: None, root=pc)          # still inside the wait
+        before = len(posts)
+        n_up = A.sweep_unsent(sweeper, log=lambda x: None, root=pc, clock=lambda: time.time() + A.SWEEP_RETRY_S + 5)
+        sent_posts = len(posts) - before
+        site2 = json.loads(c.get("/api/ai/arena?run=" + r2, headers={"X-Sim-Token": tok}).get_data(as_text=True))
+        before = len(posts)
+        reads = []
+        real_records = A.RunStore.records
+        A.RunStore.records = lambda self: reads.append(self.dir) or real_records(self)
+        try:            # a run swept clean is not even read again (the lane sweeps every 10 minutes, 14 days of runs)
+            n_again = A.sweep_unsent(sweeper, log=lambda x: None, root=pc,
+                                     clock=lambda: time.time() + 2 * A.SWEEP_RETRY_S)
+        finally:
+            A.RunStore.records = real_records
+        idle_posts = len(posts) - before
+        # only the runs the site keeps are swept: seven older runs never sent (no `swept`, no `manifest_sent`) would
+        # each come back as a folder on the site and push a complete newer run out (Fable's review of this fix)
+        old = [os.path.basename(A.RunStore.create(suite, sha, "smoke", root=pc,
+                                                  clock=lambda k=k: time.time() - 86400 - 60 * k).dir)
+               for k in range(7)]
+        A.sweep_unsent(sweeper, log=lambda x: None, root=pc, clock=lambda: time.time() + 3 * A.SWEEP_RETRY_S)
+        newest = sorted(old + [rid, r2])[-A.SERVER_KEEP_RUNS:]
+        on_srv = sorted(x for x in os.listdir(srv) if os.path.isdir(os.path.join(srv, x)))
+        kept_rec = len(json.loads(c.get("/api/ai/arena?run=" + rid,          # 404 (evicted): no records
+                                        headers={"X-Sim-Token": tok}).get_data(as_text=True)).get("records") or [])
+    finally:
+        AP._SIM_TOKEN, AP._pc_note_seen, A.server_dir, W._api = saved
+        shutil.rmtree(pc, ignore_errors=True)
+        shutil.rmtree(srv, ignore_errors=True)
+    lane_src = inspect.getsource(W.arena_lane_main)
+    ck("AA12 a real run name end to end (2026-12-09: the first remote smoke run's 42-character name was scrubbed to "
+       "'<redacted>', every attempt refused 'bad run id', the manifest unreadable to the workflow): the committed suite "
+       "names the run, the PC's upload door keeps the run, key, model, stage and prompt through the scrub (a key-shaped "
+       "string elsewhere and the PC's token still go), an identifier holding the token is never put back, the site "
+       "streams the run under its own name and the workflow's own step writes it; the lane's sweep (between jobs, no "
+       "arena run alive) sends a run's unsent records and its manifest with records_on_site brought up to date, stops a "
+       "run's records at the first refusal, waits SWEEP_RETRY_S after the site was away, sends nothing for (and does not "
+       "read) a run already swept clean, and sweeps only the runs the site keeps (an older run would push a complete "
+       "newer one off the site)",
+       len(rid) >= 40 and trap == "<redacted>" and man_ok and att_ok and one["manifest"]["run"] == rid
+       and len(one["records"]) == 1 and one["records"][0]["run"] == rid and one["records"][0]["model"] == B25
+       and one["records"][0]["key"] == rec["key"] and "AbCdEf0123456789AbCdEf0123456789AbCdEf0123" not in stored
+       and tok not in stored and held["run"] == rid and tok not in json.dumps(held) and rcw == 0
+       and wrote == [rid + ".json"] and n_down == 0 and n_wait == 0 and n_hold == 0 and n_up == 3 and sent_posts == 4
+       and len(site2["records"]) == 3 and site2["manifest"]["records_on_site"] == 3
+       and site2["manifest"]["run"] == r2 and n_again == 0 and idle_posts == 0 and reads == [] and down_tries == 2
+       and on_srv == newest and kept_rec == 1
+       and "sweep_unsent" in lane_src and "other_run() is None" in lane_src,
+       str((rid, trap, man_ok, att_ok, one.get("manifest"), len(one.get("records") or []), held, rcw, wrote, n_down,
+            n_wait, n_hold, n_up, sent_posts, (site2.get("manifest"), len(site2.get("records") or [])), n_again,
+            idle_posts, reads, down_tries, on_srv, newest, kept_rec)))
 
 if __name__ == "__main__":
     PASS, FAIL = [], []
