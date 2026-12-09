@@ -1,0 +1,20 @@
+{
+ "beat_s": 10,
+ "commands": [
+  "doctor",
+  "smoke",
+  "run",
+  "resume"
+ ],
+ "jobs": [],
+ "lane": {
+  "busy": null,
+  "commit": "6ffd44c53585",
+  "lane": "arena-26928-1796838372",
+  "online": true,
+  "seen": 1796838454.6201813,
+  "version": 1
+ },
+ "lease_s": 1200,
+ "now": 1796838463.5475662
+}
