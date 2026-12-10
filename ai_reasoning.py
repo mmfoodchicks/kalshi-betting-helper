@@ -280,7 +280,8 @@ class Watch:
 WHY_TEXT = {"budget": "its thinking reached the budget", "replan": "it had settled on its answer and kept deliberating",
             "loop": "its reasoning was repeating itself", "answer_cap": "its answer passed the length limit",
             "length": "it reached the output limit",
-            "total": "its reasoning for this question reached the question's whole budget"}
+            "total": "its reasoning for this question reached the question's whole budget",
+            "refused": "its last three requests were refused, so no further tool or calculation can run"}
 
 
 def final_messages(msgs, why, notes):

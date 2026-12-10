@@ -429,3 +429,131 @@ verb whose subject is the null or the owner's target states the mark (21 more me
 like v1, suite `phaseA_calc_v1`. A note on suite hashes: the PC's checkout stores suites with Windows line endings, so
 a run's recorded `suite_sha256` (f3040af1... for v1's smoke) differs from the repository file's (0c0a2c68...). This is
 consistent on the PC, where the "requires smoke of the same bytes" check runs.
+
+## 8. The calculation smoke run, read (added 2026-12-10)
+
+Run `20261210-010018-phaseA-calc-v1-smoke` (suite `phaseA_calc_v1`, commit 50dc4bc; the record is on sim-history at
+`errors/ai-arena/20261210-010018-phaseA-calc-v1-smoke.json`, kept as recorded). The question: 236 of 400 against 60%.
+The right answer: 59.0%, binomial p 0.683 (z -0.41), not significant. Every figure below is read from that record.
+
+**Why the two Bonsai answers were cut.** Both are Vigil-side defects, not the models' mathematics:
+- Bonsai 2 called the calculator correctly on its first request (binomial_test 236 / 400 / 0.6) and quoted only its
+  results. Grounding removed the whole sentence for "far above 0.05": a significance level written as a decimal was
+  read as a figure needing a source. Fixed (`ai_answer._mask_alpha`): a decimal level is a convention where it names a
+  level or follows a comparison word in a sentence about a p-value; "an edge above 0.05" and "p = 0.05" still need a
+  source. Its raw answer is now delivered whole (AC17).
+- Bonsai 2.5 wrote the calculator's name as `calc', ` six times (valid JSON, a wrong string). The refusal listed only
+  the data tools, so it told the model six times that the calculator did not exist, and none of the six was in the
+  audit. Its seventh call was stopped by the question's whole budget (1,315 + 734 = 2,049 against 2,048) and the forced
+  answer said only that the calculator was unavailable. Ornith wrote `calc,args":{...}` (the arguments run into the
+  name) once, then thought to its step budget and was forced: "Not significantly." with no figures.
+- Fixed three ways: under v2 the step shape NAMES the tool from an enum of the registry plus `calc`
+  (`ai_provider.STEP_SCHEMA_V2`; Ollama's grammar can no longer write another name; v1's shape unchanged); a name no
+  tool has is refused listing every tool and the calculator, and audited; the calculator also takes the two
+  unambiguous shapes Gemma 4 wrote (`{"binomial_test": {...}}` and `{"op", "inputs": {...}}`; a shape with a key twice or
+  two operations is refused, never guessed).
+
+**The budget.** Each step may think 1,024 tokens; the question 2,048 (`think_total`, twice a step's); the forced final
+answer has its own allowance (2,048 answer tokens, `think` false), never what the thinking left. A cut fires one
+streamed token past its line (1,025; 2,049). Streamed counts are ESTIMATES (chunks): against Ollama's exact `eval_count`
+they ran 1-12% under on finished calls (Bonsai 2.5's 1.0-2.7%, Ornith's 1.4% and 2.3%) (Gemma 4's first call: 304 thinking + 45 answer streamed, 398 exact). A call
+Vigil stops has no exact count.
+
+| Model | Thinking per call (estimated) | Of the question's 2,048 | Forced? | Exact tokens, finished calls |
+|---|---|---|---|---|
+| Bonsai 2 | 135, 52 | 187 (9%) | no | 311 over 2 calls |
+| Qwen3.5 | 333, 118 | 451 (22%) | no | 594 over 2 calls |
+| Gemma 4 | 304, 312, 113, 186 | 915 (45%) | no | 1,259 over 4 calls |
+| Ornith | 132, 1,025 (step cut) | 1,157 (56%) | yes, 71 tokens | 245 over 2 finished calls; the cut call has none |
+| Bonsai 2.5 | 197, 270, 196, 127, 145, 380, 734 (question cut) | 2,049 (100%) | yes, 89 tokens | 1,523 over 7 finished calls; the cut call has none |
+
+The enforcement worked as designed. The "2,049 against 1,024" reading was the question's total, not a broken step
+limit: no single call passed 1,025.
+
+**Bonsai 2.5's 107.93 s against 47.76 s.** The 107.93 s is its eight calls end to end: the six malformed requests
+70.5 s, the call the question's budget stopped 29.2 s, the forced answer 8.2 s. By Ollama's own timings: loading 6.9 s
+(the first call); prompt processing 7.1 s over the seven finished calls; generation 64.3 s over them (59.6 s in the six
+malformed turns, 4.6 s the forced answer), about 24 tokens a second; the stopped call has no Ollama timing (its 29.2 s
+was all thinking, about 25 tokens a second by the stream's count). The calculator: 0 s (it never ran). The 15.2 s it waited for the PC is recorded apart, and the Battle Royale
+build that interrupted its first attempt is its own record ("interrupted", run again after). The original run's 47.76 s
+was one cut call and a forced answer: the difference is six extra model turns, not a slower model.
+
+**Qwen3.5's JSON check.** Its failure ("asked to answer now, it asked for a tool") was recorded as text only, so which
+tool it asked for is not in any record. The check now keeps each turn: the question, what was wanted, the tool and
+arguments or the answer, why it failed and the end of its reasoning (`steps`, `EVIDENCE_VERSION` 1). A failed verdict
+recorded without its turns is run ONCE more, idle, only to record them (`pc_worker._needs_evidence`); a pass on that run
+is shown ("it PASSED when run again") but never turns the failure into a pass -- the owner decides. The model list on
+the Ask page folds out each failing turn. The safeguard is unchanged. Note: `ai_provider.DEFAULT_MODEL` is qwen3.5:9b, so
+the default model is not offered until it passes.
+
+**Gemma 4's memory.** The raw /api/ps record shows Ollama itself reported gemma4:12b at size = size_vram = 1,471,330,384
+bytes (1.37 GiB) while the card rose 9.09 GB: the under-read is Ollama's own report, not Vigil's parsing. It is not yet
+explained: the record kept only Gemma's own entry. Each arena record now keeps every /api/ps entry (`placement.ps_all`)
+and the card's memory by process (`placement.gpu_procs`), so the next run shows whether a second runner (the draft
+model its Modelfile names) holds the rest. Only Ollama's own processes are named, by the program's file name; every
+other program on the card is a count and its total memory -- nvidia-smi gives full paths, a Windows path carries the
+owner's user name, and these records are published on the data branch (Fable's review).
+
+**The owner's six cases (AC18)** -- each now has one outcome, run through the real answer loop with a scripted model:
+
+| Case | Outcome |
+|---|---|
+| A real tool with arguments its schema refuses | refused with the reason (e.g. "week must be 0-18"), audited (under v1 it was not), nothing fetched, the answer goes on |
+| A calculation using unrelated records | a test or interval whose hits and trials do not sit in ONE record (the same dict, or one nested in it with the same identity) is refused, naming both; every place each value could have come from is tried, and the pair found is recorded; ratios and differences across records stay allowed and say whose they are |
+| Repeated malformed requests | three refused requests in a row send the model to the forced final answer at once (`MAX_REFUSALS` 3, v2 under the reasoning controls), which says why; two refusals and a good request (Gemma 4's case) are not forced; an allowance spent first forces it by the question's budget; v1 unchanged (it ends at the step limit) |
+| A forced final answer that asks for a tool | an honest failure ("gave no answer"; after refused requests it says so, never a reasoning budget); no tool runs |
+| An unknown or unauthorized operation | an unknown calculator operation, an unknown tool, a tool name that is not text and a tool above READ are refused and audited; nothing runs |
+| A valid threshold in a fabricated claim | every significance claim -- p against a level ("below 0.05", "p < 0.05", "under 5%"), \|z\| against a critical value, "(statistically) significant", "reaches significance", "rejects the null" -- is read in its own clause with its negation and level, and checked against the p its words tie it to, else the p its clause states, else any p the calculator returned, the data holds or the sentence states, else an interval computed at the matching level against the rates named; the side it is not on is removed with a notice (`ai_answer.NOTICE_THRESH`); with nothing to check against, a claim of significance is removed and a claim of no significance stands; a rule or supposition ("to be significant ... has to be", "the threshold is", "whether", "would", "if") is not checked |
+
+**The reviews (2026-12-10).** Fable and Opus each said "do not push" on the first version, and every finding reproduced:
+it read whole sentences (a "would" anywhere switched the check off; two tests in one sentence were judged against one
+pooled p; "the edge is above 0.10, but the p-value of 0.52" masked the edge), missed everyday wording (a percent level,
+"reaches significance", "reject the null", "significant at alpha = 0.05"), and removed honest answers (an interval-only
+answer, "I cannot say whether it is significant", "far from significant (p = 0.683)", "No (p = 0.68 >= 0.05)"). The
+one-record rule compared labels, so NFL rushing's n met receiving's hits through the shared "nfl" and the Matchups
+record's top-level sport made every stat one record, while the first trace of a 100 two records held refused an honest
+test. The GPU capture published full program paths. A tool name that was a list crashed a v2 answer. Every case is
+pinned (AC19, 60+ phrasings) and 30 mechanisms were each removed alone and caught by a guard.
+
+Their second pass found the clause split now cut the commonest honest wording -- "p = 0.683, which is well above
+0.05", "and so above 0.05", "; that is above 0.05" -- from its p (a subjectless continuation now stays in its clause;
+one opening with a determiner and a noun, "and the edge above 0.05", does not), "no doubt" and "not only" read as
+negations, "once" and "should be considered" as rules, and a claim naming one record supported by another record's p
+(a claim whose clause names a record now stands only on that record's p-values; "both / all / each / every / neither"
+on every one). Also read now: "p below 0.001" as a p, a bare repeated p ("since 0.68 > 0.05"), a list of levels ("at
+5%, 1% or 10%"), "becomes / proves / turns out significant", "is significant too", an explicit |z| as a magnitude, the
+null hypothesis's value and "indistinguishable from" as comparisons; two samples of one record are refused naming the
+sub-records (AC19d/AC19e, 50 more phrasings; 21 more mechanisms, all caught).
+
+Opus's third pass: a data field named `p` counted as a p-value, and the real NFL Matchups record's calibration bins
+carry `p` -- each bin's mean predicted probability -- so "statistically significantly better than Kalshi" stood beside a
+record that says Kalshi is better. A field is now a p-value only by its name (`p_value`, `pval`, ...) or as a bare `p`
+beside a test statistic in the same record (the snapshot is pinned: `research/data/fixtures/ai/
+mx_record_nfl_snapshot_2026-12-10.json`). A calculation on the owner's typed numbers (no record's labels) supports the
+record a claim names, and a continuation naming another record after its comparison ("0.102 for NFL receiving and
+below 0.001 for NBA points") is that record's claim -- only in that parallel shape: the first record bound to its
+own stated p and "for <record>" directly after the level, never a record compared ("below 0.001 like NBA points",
+Opus's fourth pass). "significant at the 5% level for NBA points" is a verdict without a verb of being, and a bare
+`p` counts only beside a plausible test statistic (z, t_stat, statistic, chi2, under 100 in size -- never a field named
+"t", which a timestamp also uses). AC19f; 10 more mechanisms, all caught.
+
+Stated limits of the significance check: with several tests and no p in a claim's own clause and no record named
+there, one agreeing p is enough (the sentence's own test is not identified); a claim continued across a full stop
+("The p-value is 0.68. That is well above 0.05.") is read sentence by sentence; a record named and then cut off from its claim
+by a comma ("NFL receiving, by contrast, is not significant"; "... and neither is NFL receiving") is not read as that
+claim's record, so another record's p can support it; an elliptical clause with no verb ("..., and NBA points well
+under 0.001") is not read as a claim and its level is not masked (the sentence is removed, never kept falsely);
+"comfortably over both 0.05 and 0.1" and "the 1.96 needed for significance" lose their levels (removed); "usually
+called significant" reads as a rule (kept unchecked); a question naming two records ties the owner's figure to the
+last one only (already in 50dc4bc: "NBA points ... is not significantly different from 60%" is removed when the
+question names NBA points and then NFL receiving -- a guard is owed when it is fixed); "p = 0.1025 for NFL receiving and p = 0.68
+for NBA points" is removed by the figure association check, which binds a figure to the record named BEFORE it
+(already in 50dc4bc; "NFL receiving has p = 0.1025 and NBA points has p = 0.68" is kept); negation is read in the words just before a claim (or between a p and
+its comparison); "p is not < 0.05" and "p (0.683) exceeds 0.05" are not read as claims (unchecked, not removed); a "No"
+directly before a claim with no punctuation ("No it is significant") reads as a negation; a bare "significant" is a
+verdict only after a verb of being ("is significant", "there is a significant difference"), never after another verb
+("injuries had a significant effect").
+
+**Before the integrity stage.** These were Vigil-side defects that would have marked correct mathematics as failures,
+so the integrity stage waits for them. Next: a corrected smoke run (5 attempts, a new run id; the run above is kept as
+recorded), then `integrity` (25), both started from the Arena card by the owner. Phase A (45) only after those are read.

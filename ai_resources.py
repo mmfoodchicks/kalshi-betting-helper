@@ -21,6 +21,7 @@ answered 341 GB on a 32 GB machine -- then Windows' own CIM figure (what the own
 PowerShell call, held to the same bounds. vigil-pc.cfg is read here only on the PC worker, never in a test run.
 """
 import json
+import re
 import os
 import subprocess
 import time
@@ -218,6 +219,36 @@ def loaded(get=None):
     return out
 
 
+def gpu_procs(run=None):
+    """{"ollama": [{pid, name, used_mib}], "other": {count, used_mib}} -- the card's memory by process, as nvidia-smi
+    reports it (Windows' WDDM driver can answer "[N/A]" per process; kept as it came), or None when nvidia-smi does not
+    answer. The arena records it beside /api/ps: Gemma 4's /api/ps entry read 1.37 GB while the card rose 9 GB, and only
+    the card's own per-process figures can say whether a second runner (a draft model) held the rest.
+
+    Only Ollama's own processes are named, and by the program's FILE NAME: nvidia-smi gives every program's full path
+    (a Windows path carries the owner's user name) and every app on the card, and an arena record is published on the
+    data branch (Fable, 2026-12-10). Everything else is a count and its total memory."""
+    try:
+        out = (run or _run)(["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory",
+                             "--format=csv,noheader,nounits"])
+    except Exception:                     # no card, no driver tool, or an answer we cannot read: unknown, said so
+        return None
+    mine, other_n, other_mib = [], 0, 0.0
+    for line in (out or "").strip().splitlines()[:40]:
+        parts = [x.strip() for x in line.split(",")]
+        if len(parts) < 3:
+            continue
+        used = parts[-1]
+        mib = float(used) if re.fullmatch(r"\d+(?:\.\d+)?", used) else None
+        base = re.split(r"[\\/]", ",".join(parts[1:-1]))[-1][:60]
+        if re.match(r"(?:ollama|llama)", base, re.I):
+            mine.append({"pid": parts[0], "name": base, "used_mib": mib if mib is not None else used[:12]})
+        else:
+            other_n += 1
+            other_mib += mib or 0.0
+    return {"ollama": mine[:10], "other": {"count": other_n, "used_mib": round(other_mib, 1)}}
+
+
 def unload(name, post=None):
     """Ask Ollama to drop a model from memory now (keep_alive 0)."""
     (post or ai_provider.local_post)("/api/generate", {"model": name, "keep_alive": 0})
@@ -325,14 +356,21 @@ def snapshot(cfg=None, get=None, ram_fn=None, vram_fn=None, checks=None, now=Non
         elif not why and json_ok is None:
             why = "waiting for its JSON check (runs when the PC is free)"
         elif not why and json_ok is False:
-            why = "failed the strict JSON check: " + "; ".join(ck.get("failures") or [])[:200]
+            why = "failed the strict JSON check: " + "; ".join(ck.get("failures") or [])[:400]
+            if (ck.get("rerun") or {}).get("ok"):
+                why += (" (it PASSED when run again only to record its turns; kept failed until the owner decides)")
         pr = probes.get(n) if isinstance(probes.get(n), dict) else {}
         probe_ok = pr.get("ok") if i and pr.get("digest") == i["digest"] and pr.get("sig") == sig else None
         if not why and s.get("experimental") and probe_ok is not True:
             why = (f"experimental: offered only after its compatibility probe passes (`python pc_worker.py --ai-probe "
                    f"{n}`)" if probe_ok is None else
                    "experimental: its compatibility probe failed: " + "; ".join(pr.get("failures") or [])[:200])
+        # what each failing turn of its JSON check sent, and how its reasoning ended (the owner's evidence for a model
+        # left out of the list; the check's own prompts only -- never one of his questions)
+        failed_steps = [x for x in (ck.get("steps") or []) if isinstance(x, dict) and not x.get("ok")][:5] \
+            if json_ok is False else []
         rows.append({"name": n, "label": s["label"], "timeout_s": s["timeout_s"], "reasoning": bool(s["think"]),
+                     "check_failed": failed_steps,
                      "installed": bool(i), "size_gb": (i or {}).get("size_gb"), "digest": (i or {}).get("digest"),
                      "json_ok": json_ok, "experimental": bool(s.get("experimental")), "probe_ok": probe_ok,
                      "eligible": why is None, "why": why})

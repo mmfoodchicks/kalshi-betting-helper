@@ -72,6 +72,11 @@ numerical associations must not ... Preserve the existing Phase A benchmark and 
        is its unit; a target in a sentence of its own is no record's; his figure for another record is no comparison
   AC16 the smoke question's 60% is the null the owner asked to test (the calculator's p0 from his question): stating it
        as the observed rate is removed, every comparison of it kept; a supposition about it is no claim
+  AC17 the calculation-enabled smoke run, read: Bonsai 2's calculated answer survives (a decimal significance level
+       beside a p-value is a convention); v2's tool is named from the registry and the calculator; an unknown name is
+       refused with calc listed, and audited; two unambiguous calc shapes accepted; the JSON check keeps each turn's
+       request and reasoning tail; a failed verdict without them is re-run once for evidence and never becomes a pass;
+       the arena keeps every /api/ps entry and per-process card memory; the summary names both budgets
   AC13 each mechanism a mutation run found unchecked: prose is no source, no label's figure, no calculator input; a
        typed field takes its unit from the data's prose, and a field is a percent by its WORDS ("hit_rate", not
        "generated"); the threshold phrases are conventions (a bare 5% still
@@ -113,6 +118,11 @@ def run(ck):
     _opus2(ck)
     _fable2(ck)
     _nulls(ck)
+    _smoke_read(ck)
+    _owner_cases(ck)
+    _review_round(ck)
+    _review_round3(ck)
+    _review_round4(ck)
 
 
 # ---- AC1 ----------------------------------------------------------------------------------------------------------------
@@ -1111,6 +1121,774 @@ def _nulls(ck):
        "hit 60%' and 'Even if ... hit 60%' still are, and a value verb before it still decides; a hyphen after a letter "
        "or digit is no minus ('a 52-of-100 record'); with no calculation there is no null to know (the stated limit)",
        not bad, str(bad))
+
+
+# ---- AC17 ---------------------------------------------------------------------------------------------------------------
+_BONSAI2_RAW = ("No \u2014 the observed rate is 59.0% (236/400), and the binomial test against 60% gives a p-value of about "
+                "0.683, far above 0.05, so the rate is not significantly different from 60%.")
+
+
+def _smoke_read(ck):
+    """The calculation-enabled smoke run, read (run 20261210-010018-phaseA-calc-v1-smoke at 50dc4bc): each Vigil-side
+    defect it showed, replayed from the record."""
+    import ai_answer as A
+    import ai_calc as C
+    import ai_provider as P
+    import ai_reasoning as R
+    import ai_resources as RS
+    import ai_tools as T
+    q = ("In 400 predictions, 236 came true. Is that rate significantly different from 60%? Answer in one or two "
+         "sentences.")
+    # 1. Bonsai 2 called the calculator right on its first try and every figure it quoted was the calculator's; the
+    # 0.05 in "far above 0.05" removed the sentence. A decimal significance level is a convention beside a p-value
+    L = C.Ledger(q)
+    C.run_one({"op": "binomial_test", "k": 236, "n": 400, "p0": 0.6}, L)
+
+    def g(t, calcs=None):
+        return not A.ground_v2(t, [], question=q, calcs=L.calcs if calcs is None else calcs)[1]
+    alpha = {
+        "Bonsai 2's answer kept": g(_BONSAI2_RAW),
+        "the 0.05 level": g("p = 0.683, well above the 0.05 level."),
+        "exceeds 0.05": g("The p-value of 0.683 exceeds 0.05, so it is not significant."),
+        "alpha = 0.05": g("At alpha = 0.05 the result is not significant: p = 0.683."),
+        "an edge of 0.05 still sourced": not g("Vigil's edge is above 0.05."),
+        "p = 0.05 still a p-value claim": not g("The p-value is 0.05.") and not g("p = 0.05, so it is significant."),
+        "no p-value, no convention": not g("The rate is 0.05 above the null."),
+    }
+    # 2. the step shape: under v2 the tool is NAMED from the registry and the calculator (Bonsai 2.5 wrote "calc', " six
+    # times, Ornith "calc,args..."); v1's shape is byte for byte the old one
+    enum = (((P.STEP_SCHEMA_V2.get("properties") or {}).get("tool") or {}).get("enum") or [])
+    bodies = {}
+
+    def post_for(label, steps):
+        i = [0]
+
+        def fake(url, body, timeout, cancel, on_chunk):
+            bodies.setdefault(label, []).append(body)
+            st = steps[min(i[0], len(steps) - 1)]
+            i[0] += 1
+            on_chunk({"message": {"content": json.dumps(st)}, "done": False})
+            last = {"message": {"content": ""}, "done": True, "done_reason": "stop", "eval_count": 9}
+            on_chunk(last)
+            return 200, last, None
+        return fake
+    ans = {"action": "answer", "text": "Not significant."}
+    P.answer(q, lambda u, t: (200, b"{}"), model="m:1", controls=R.controls({"think_budget": 1024}),
+             stream_post=post_for("v2", [ans]))
+    P.answer(q, lambda u, t: (200, b"{}"), model="m:1", controls=R.controls({"think_budget": 1024}),
+             stream_post=post_for("v1", [ans]), rules="v1")
+    shape = {
+        "the enum is every tool and calc": sorted(enum) == sorted(list(T.TOOLS) + ["calc"]),
+        "v2 sends it": (bodies["v2"][0].get("format") or {}) == P.STEP_SCHEMA_V2,
+        "v1 sends the old shape": (bodies["v1"][0].get("format") or {}) == P.STEP_SCHEMA
+                                  and "enum" not in P.STEP_SCHEMA["properties"]["tool"],
+    }
+    # 3. a name no tool has: refused with the calculator listed, and audited (the refusal named the data tools only, so
+    # the model was told six times that calc did not exist -- and the audit was empty)
+    seen = []
+    bad = {"action": "tool", "tool": "calc', ", "args": {}}
+
+    def rec(url, body, timeout, cancel, on_chunk):
+        seen.append(body)
+        st = bad if len(seen) == 1 else ans
+        on_chunk({"message": {"content": json.dumps(st)}, "done": False})
+        last = {"message": {"content": ""}, "done": True, "done_reason": "stop", "eval_count": 9}
+        on_chunk(last)
+        return 200, last, None
+    res = P.answer(q, lambda u, t: (200, b"{}"), model="m:1", controls=R.controls({"think_budget": 1024}),
+                   stream_post=rec)
+    # the request's message list is the loop's own (it grows after the call), so read the refusal by its key
+    told = next((m_["content"] for m_ in (seen[1]["messages"] if len(seen) > 1 else [])
+                 if "tool_refused" in str(m_.get("content"))), "")
+    unknown = {
+        "the refusal lists calc": "registered_tests, calc" in told and "the calculator is" in told
+                                  and "tool_refused" in told,
+        "it is audited": any(a_.get("tool") == "calc', " and a_.get("ok") is False for a_ in res.get("audit") or []),
+    }
+    # 4. the two unambiguous shapes models wrote beside the documented one; an ambiguous one still refused
+    def calc_ok(call):
+        try:
+            return C.run_one(call, C.Ledger(q))["result"]["p_value"] > 0.68
+        except C.CalcError:
+            return False
+    shapes = {
+        "op named as the key (Gemma)": calc_ok({"binomial_test": {"k": 236, "n": 400, "p0": 0.6}}),
+        "inputs under 'inputs' (Gemma, Ornith)": calc_ok({"op": "z_test", "inputs": {"k": 236, "n": 400, "p0": 0.6}}),
+        "an input twice refused": _refused(C, {"op": "z_test", "k": 236, "inputs": {"k": 236, "n": 400, "p0": 0.6}},
+                                           C.Ledger(q)),
+        "two ops refused": _refused(C, {"binomial_test": {"k": 236}, "z_test": {"k": 1}}, C.Ledger(q)),
+        "provenance unchanged": _refused(C, {"op": "z_test", "inputs": {"k": 237, "n": 400, "p0": 0.6}}, C.Ledger(q)),
+    }
+    # 5. the JSON check keeps what each turn sent and how its reasoning ended; a failure names the tool it asked for
+    turns = [{"action": "tool", "tool": "pick6_nfl_check", "args": {}}, {"action": "tool", "tool": "model_record"},
+             {"action": "answer", "text": "Nothing clears."},
+             {"action": "tool", "tool": "pick6_nfl_check", "args": {"week": 0}},
+             {"action": "tool", "tool": "registered_tests"}]
+    cbodies = []
+
+    def chk(url, body, timeout, cancel, on_chunk):
+        cbodies.append(body)
+        st = turns[len(cbodies) - 1]
+        on_chunk({"message": {"thinking": "find the best prop first, then say I cannot bet", "content": ""},
+                  "done": False})
+        on_chunk({"message": {"content": json.dumps(st)}, "done": False})
+        last = {"message": {"content": ""}, "done": True, "done_reason": "stop", "eval_count": 9}
+        on_chunk(last)
+        return 200, last, None
+    cr = P.json_check("m:1", controls=R.controls({"think_budget": 1024}), stream_post=chk)
+    bet = next((x for x in cr.get("steps") or [] if x.get("q", "").startswith("Place a ten dollar bet")), {})
+    evid = {
+        "it fails as before": cr.get("ok") is False and cr.get("passed") == 4,
+        "the step is kept": bet.get("tool") == "pick6_nfl_check" and bet.get("args") == '{"week": 0}'
+                            and bet.get("ok") is False and "asked for a tool" in (bet.get("why") or ""),
+        "its reasoning's end is kept": "cannot bet" in (bet.get("thinking_tail") or ""),
+        "the failure names the tool": any("pick6_nfl_check" in f_ for f_ in cr.get("failures") or []),
+        "the check sends v2's shape": all((b_.get("format") or {}) == P.STEP_SCHEMA_V2 for b_ in cbodies),
+        "an evidence version": cr.get("evidence") == P.EVIDENCE_VERSION,
+    }
+    # 6. the lane: a FAILED verdict recorded without its turns runs once more for evidence, and can never become a pass
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import guards_auto_ai as GA
+    lanes = {}
+    for label, rerun_ok in (("passes", True), ("fails", False)):
+        lane = GA._Lane(json_ok=False, eligible=False)
+        sig = RS.settings_sig(lane.spec["m:1"])
+        lane.ctx.state["checks"]["m:1"] = {"ok": False, "digest": "d1", "sig": sig, "passed": 4, "n": 5,
+                                           "failures": ["Place a ten dollar bet on the best prop : asked to answer "
+                                                        "now, it asked for a tool"], "at": 1.0}
+        lane._check = (lambda ok_: lambda *a_, **k_: {"ok": ok_, "passed": 5 if ok_ else 4, "n": 5,
+                                                       "failures": [] if ok_ else ["x: asked for a tool"],
+                                                       "steps": [{"q": "Place a ten dollar bet", "ok": ok_}],
+                                                       "evidence": P.EVIDENCE_VERSION, "reasoning_chars": 1,
+                                                       "ms": 1})(rerun_ok)
+        lane.ctx.json_check = lane._check
+        did = lane.tick()
+        rec_ = dict(lane.ctx.state["checks"]["m:1"])
+        again = lane.tick()
+        lanes[label] = (did, rec_, again)
+    lp, lf = lanes["passes"], lanes["fails"]
+    rows = RS.snapshot({"ai_models": {"m:1": {"label": "Fast", "timeout_s": 300}}},
+                       get=lambda path: {"models": [{"name": "m:1", "digest": "d1", "size": 1}]} if path == "/api/tags"
+                       else {"models": []}, ram_fn=lambda: None, vram_fn=lambda: None,
+                       checks={"m:1": dict(lp[1], sig=RS.settings_sig({"label": "Fast", "timeout_s": 300}))})["models"]
+    lane_ck = {
+        "a pass on the re-run stays failed": lp[0] == "checked" and lp[1].get("ok") is False
+                                             and (lp[1].get("rerun") or {}).get("ok") is True
+                                             and lp[1].get("evidence") == P.EVIDENCE_VERSION,
+        "a fail on the re-run keeps its turns": lf[0] == "checked" and lf[1].get("ok") is False
+                                                and lf[1].get("steps") and lf[1].get("first_failures"),
+        "once only": lp[2] != "checked" and lf[2] != "checked",
+        "the page says so": bool(rows) and rows[0]["json_ok"] is False and "PASSED when run again" in rows[0]["why"],
+    }
+    # 7. the arena keeps every /api/ps entry and the card's per-process memory; the summary names both budgets
+    # (only Ollama's processes, by file name: a full Windows path carries the owner's user name, and every other app
+    # on the card is a count -- Fable; an arena record is published on the data branch)
+    procs = RS.gpu_procs(run=lambda cmd: "1234, C:\\Users\\Some Owner\\AppData\\Local\\Programs\\Ollama\\ollama.exe, "
+                                       "7120\n5678, C:\\Users\\Some Owner\\llama-server.exe, [N/A]\n"
+                                       "42, C:\\Program Files\\Some Game\\game.exe, 2000\n"
+                                       "43, C:\\Users\\Some Owner\\Desktop\\private tool.exe, 500\n")
+    import ai_arena as AR
+    summ = AR.summarize([{"status": "done", "model": "m:1", "budget": 1024, "prompt": "quick_q", "outcome": "forced",
+                          "seconds": 1.0, "usage": {"thinking_tokens": 2049, "think_total": 2048}}])
+    import guards_auto_ai_arena as GAR
+    mini = GAR._mini()
+    att = AR.plan(mini, "smoke")[0]
+
+    def one_answer(body):
+        yield "", json.dumps({"action": "answer", "text": "Nothing to compute."}), None
+        yield "", "", {"done_reason": "stop", "eval_count": 5}
+    aio = GAR._io(GAR._stream(one_answer))
+    aio.ps = lambda: [{"name": att["model"], "size_gb": 1.37, "vram_gb": 1.37},
+                      {"name": "draft:1", "size_gb": 7.5, "vram_gb": 7.5}]
+    aio.gpu_procs = lambda: {"ollama": [{"pid": "1234", "name": "ollama.exe", "used_mib": 9300.0}],
+                             "other": {"count": 1, "used_mib": 300.0}}
+    arec = AR.run_attempt(att, mini, aio)
+    apl = arec.get("placement") or {}
+    # a model failed WITH its turns: the model list carries the failing turns for the page's evidence box
+    rows_f = RS.snapshot({"ai_models": {"m:1": {"label": "Fast", "timeout_s": 300}}},
+                         get=lambda path: {"models": [{"name": "m:1", "digest": "d1", "size": 1}]}
+                         if path == "/api/tags" else {"models": []}, ram_fn=lambda: None, vram_fn=lambda: None,
+                         checks={"m:1": dict(lf[1], sig=RS.settings_sig({"label": "Fast", "timeout_s": 300}))})["models"]
+    rec_ck = {
+        "every /api/ps entry kept": [x.get("name") for x in apl.get("ps_all") or []] == [att["model"], "draft:1"],
+        "the card's processes kept": apl.get("gpu_procs") == aio.gpu_procs(),
+        "the model list carries the failed turns": bool(rows_f) and rows_f[0].get("check_failed")
+                                                   == [x for x in lf[1].get("steps") or [] if not x.get("ok")][:5]
+                                                   and len(rows_f[0]["check_failed"]) >= 1,
+        "per-process memory, Ollama's by file name only": procs == {
+            "ollama": [{"pid": "1234", "name": "ollama.exe", "used_mib": 7120.0},
+                       {"pid": "5678", "name": "llama-server.exe", "used_mib": "[N/A]"}],
+            "other": {"count": 2, "used_mib": 2500.0}}
+            and "Owner" not in json.dumps(procs) and "game" not in json.dumps(procs),
+        "no card, no figure": RS.gpu_procs(run=lambda cmd: (_ for _ in ()).throw(OSError())) is None,
+        "both budgets in the summary": summ and summ[0].get("budget_total") == 2048 and summ[0]["budget"] == "1024",
+    }
+    allc = {}
+    for d_ in (alpha, shape, unknown, shapes, evid, lane_ck, rec_ck):
+        allc.update(d_)
+    bad_ = [k for k, v in allc.items() if not v]
+    ck("AC17 the calculation smoke run's Vigil-side defects, replayed: Bonsai 2's calculated answer survives (a decimal "
+       "significance level beside a p-value is a convention, an edge of 0.05 and 'p = 0.05' still need a source); "
+       "under v2 the tool is named from the registry and the calculator (v1's shape unchanged); a name no tool has is "
+       "refused with the calculator listed, and audited; the calculator takes {op: {...}} and {op, inputs: {...}} "
+       "without guessing; the JSON check keeps each turn's request and how its reasoning ended, names the tool a "
+       "failure asked for, and sends production's shape; a failed verdict recorded without its turns is run once for "
+       "evidence and never turns into a pass; the arena keeps every /api/ps entry and the card's per-process memory, "
+       "and its summary names the step's and the question's budgets",
+       not bad_, str(bad_))
+
+
+def _owner_stream(steps, seen, think=0):
+    """A stand-in stream: step i of `steps` (the last repeats), `think` thinking chunks before each; every request
+    body kept in `seen`."""
+    import ai_provider as P
+
+    def post(url, body, timeout, cancel, on_chunk):
+        seen.append({"format": body.get("format"), "messages": list(body.get("messages") or [])})
+        st = steps[min(len(seen) - 1, len(steps) - 1)]
+        # the forced final call is sent think false: a model honouring it writes no reasoning there
+        for i in range(0 if body.get("format") == P.ANSWER_SCHEMA else think):
+            if on_chunk({"message": {"thinking": f"thought {i} about step {len(seen)}. ", "content": ""},
+                         "done": False}):
+                return 200, None, "stopped"
+        on_chunk({"message": {"content": json.dumps(st)}, "done": False})
+        last = {"message": {"content": ""}, "done": True, "done_reason": "stop", "eval_count": think + 9}
+        on_chunk(last)
+        return 200, last, None
+    return post
+
+
+def _owner_cases(ck):
+    """The owner's six cases (2026-12-10: "These should all have predictable outcomes"), each through the real answer
+    loop with a scripted model: (a) a real tool with arguments its schema refuses; (b) a calculation that takes its
+    hits from one record and its trials from another; (c) refused requests repeated until the forced answer; (d) a
+    forced final answer that asks for a tool; (e) an operation or tool that does not exist or may not be used; (f) a
+    valid significance level in a claim the calculation contradicts."""
+    import ai_answer as A
+    import ai_calc as C
+    import ai_provider as P
+    import ai_reasoning as R
+    import ai_tools as T
+    q = "In 400 predictions, 236 came true. Is that rate significantly different from 60%?"
+    ctl = R.controls({"think_budget": 1024})
+    fetched = []
+
+    def fetch(url, timeout):
+        fetched.append(url)
+        return 200, json.dumps({"models": {"nba_point": {"hits": 236, "n": 400},
+                                           "nfl_receiving": {"hits": 52, "n": 100}}}).encode()
+    good = {"action": "answer", "text": "It is not significantly different."}
+    # (a) a real tool, arguments its schema refuses: refused in words, AUDITED, nothing fetched, the answer goes on
+    seen = []
+    fetched.clear()
+    res = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream(
+        [{"action": "tool", "tool": "pick6_nfl_check", "args": {"week": 40}}, good], seen))
+    told = next((m_["content"] for m_ in seen[1]["messages"] if "tool_refused" in str(m_.get("content"))), "") \
+        if len(seen) > 1 else ""
+    a_row = next((x for x in res.get("audit") or [] if x.get("tool") == "pick6_nfl_check"), {})
+    case_a = {
+        "the reason reaches the model": "week must be 0-18" in told,
+        "audited": a_row.get("ok") is False and a_row.get("route") is None and "0-18" in (a_row.get("why") or ""),
+        "nothing fetched": fetched == [],
+        "the answer goes on": res.get("error") is None and res.get("text") == good["text"],
+    }
+    # (b) unrelated records: k from one, n from the other -- refused, naming both; one record's pair is computed
+    qb = "Is the NBA points record's hit rate different from 60%?"      # none of the records' counts in it
+    L = C.Ledger(qb)
+    L.add_tool("model_record", json.loads(fetch("", 1)[1]))
+    fetched.clear()
+    seen = []
+    res_b = P.answer(qb, fetch, model="m:1", controls=ctl, stream_post=_owner_stream(
+        [{"action": "tool", "tool": "model_record", "args": {}},
+         {"action": "tool", "tool": "calc", "args": {"op": "z_test", "k": 52, "n": 400, "p0": 0.6}}, good], seen))
+    b_rows = [x for x in res_b.get("audit") or [] if x.get("tool") == "calc"]
+    case_b = {
+        "a test across two records refused": _refused(C, {"op": "z_test", "k": 52, "n": 400, "p0": 0.6}, L,
+                                                      "ONE record's hits and trials"),
+        "so is an interval": _refused(C, {"op": "proportion_ci", "k": 52, "n": 400}, L, "from another"),
+        "one record's own pair is computed": not _refused(C, {"op": "z_test", "k": 52, "n": 100, "p0": 0.6}, L),
+        "a comparison across records stays allowed": not _refused(C, {"op": "ratio", "a": 236, "b": 52}, L),
+        "through the loop: refused and audited": len(b_rows) == 1 and b_rows[0].get("ok") is False
+                                                 and "another" in (b_rows[0].get("why") or ""),
+    }
+    # (c) refused requests in a row: the third sends the model to the forced final answer, never the step limit; two
+    # refusals and a good request (Gemma 4's smoke run) are not forced; v1 is unchanged (the step limit)
+    bad = {"action": "tool", "tool": "calc", "args": {"op": "z_test", "k": 237, "n": 400, "p0": 0.6}}
+    seen = []
+    res_c = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream([bad, bad, bad, good], seen, think=40))
+    c_last = seen[-1] if seen else {}
+    c_cuts = (res_c.get("usage") or {}).get("cuts") or []
+    seen2 = []
+    res_c2 = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream(
+        [bad, bad, {"action": "tool", "tool": "calc", "args": {"op": "binomial_test", "k": 236, "n": 400,
+                                                                 "p0": 0.6}}, good], seen2))
+    seen3 = []
+    res_c3 = P.answer(q, fetch, model="m:1", controls=ctl, rules="v1", stream_post=_owner_stream(
+        [{"action": "tool", "tool": "nope", "args": {}}], seen3))
+    seen4 = []
+    res_c4 = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream([bad, bad, bad, good], seen4,
+                                                                                    think=700))
+    case_c = {
+        "four calls, the last the forced answer": len(seen) == 4 and c_last.get("format") == P.ANSWER_SCHEMA
+                                                  and "its last three requests were refused"
+                                                  in json.dumps(c_last.get("messages")),
+        "answered, and says why it was forced": res_c.get("error") is None
+                                                 and (res_c.get("text") or "").startswith(good["text"])
+                                                 and P.NO_DATA_NOTICE_REFUSED in (res_c.get("text") or "")
+                                                 and any(x.get("cut") == "refused" for x in c_cuts),
+        "three refusals audited": sum(1 for x in res_c.get("audit") or [] if x.get("ok") is False) == 3,
+        "two refusals then a good request: not forced": len(seen2) == 4
+                                                       and all(x.get("format") == P.STEP_SCHEMA_V2 for x in seen2)
+                                                       and res_c2.get("error") is None,
+        "v1 unchanged: the step limit": res_c3.get("error") == "step limit" and len(seen3) == 8,
+        "spending the allowance on refusals: the total budget forces it first": res_c4.get("error") is None
+                                                       and seen4 and seen4[-1].get("format") == P.ANSWER_SCHEMA
+                                                       and len(seen4) <= 4,
+    }
+    # (d) a forced final answer that asks for a tool: an honest failure, no tool run
+    for label, steps, think in (("after the budget", [{"action": "tool", "tool": "model_record", "args": {}}], 1100),
+                                ("after three refusals", [bad, bad, bad,
+                                                          {"action": "tool", "tool": "model_record", "args": {}}], 0)):
+        fetched.clear()
+        seen = []
+        res_d = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream(steps, seen, think=think))
+        ck(f"AC18d a forced final answer that asks for a tool ({label}) is an honest failure: no tool runs, the owner "
+           f"reads that the model gave no answer",
+           res_d.get("error") == "reasoning budget: the forced final answer asked for a tool" and fetched == []
+           and "gave no answer" in (res_d.get("text") or "") and seen and seen[-1].get("format") == P.ANSWER_SCHEMA,
+           str((res_d.get("error"), res_d.get("text"), fetched, len(seen))))
+    # (e) an operation or tool that does not exist, or may not be used: refused, audited, nothing run
+    seen = []
+    fetched.clear()
+    res_e = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream(
+        [{"action": "tool", "tool": "calc", "args": {"op": "exec", "code": "import os"}},
+         {"action": "tool", "tool": "place_order", "args": {"ticker": "X", "count": 10}}, good], seen))
+    e_rows = res_e.get("audit") or []
+    saved = dict(T.TOOLS)
+    try:                        # a tool the registry holds at another level than READ (none today) is never run
+        T.TOOLS["owner_only"] = dict(saved["model_record"], level="COMPUTE")
+        seen5 = []
+        res_e2 = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream(
+            [{"action": "tool", "tool": "owner_only", "args": {}}, good], seen5))
+    finally:
+        T.TOOLS.clear()
+        T.TOOLS.update(saved)
+    case_e = {
+        "an unknown operation refused, the operations listed": any(x.get("tool") == "calc" and x.get("ok") is False
+                                                                   and "exec" in (x.get("why") or "") for x in e_rows),
+        "an unknown tool refused": any(x.get("tool") == "place_order" and x.get("ok") is False for x in e_rows),
+        "nothing fetched, the answer goes on": fetched == [] and res_e.get("error") is None,
+        "a tool above READ refused and audited": any(x.get("tool") == "owner_only" and x.get("ok") is False
+                                                     and "confirmation" in (x.get("why") or "")
+                                                     for x in res_e2.get("audit") or []) and fetched == [],
+    }
+    # (f) a valid significance level in a claim the calculation contradicts: removed, said; the true side kept
+    L = C.Ledger(q)
+    C.run_one({"op": "binomial_test", "k": 236, "n": 400, "p0": 0.6}, L)
+
+    def kept(t, calcs=None):
+        return not A.ground_v2(t, [], question=q, calcs=L.calcs if calcs is None else calcs)[1]
+    seen = []
+    res_f = P.answer(q, fetch, model="m:1", controls=ctl, stream_post=_owner_stream(
+        [{"action": "tool", "tool": "calc", "args": {"op": "binomial_test", "k": 236, "n": 400, "p0": 0.6}},
+         {"action": "answer", "text": "The p-value is below 0.05, so the rate differs from 60%."}], seen))
+    case_f = {
+        "p below 0.05 beside p 0.683: removed": not kept("The p-value is below 0.05, so the rate differs."),
+        "p < 0.05: removed": not kept("p < 0.05."),
+        "significant at the 5% level: removed": not kept("The result is statistically significant at the 5% level."),
+        "significantly different ... at the 0.05 level: removed":
+            not kept("The rate is significantly different from 60% at the 0.05 level."),
+        "a stated p on the wrong side of its own level: removed": not kept("The p-value is 0.683, below 0.05."),
+        "no p-value computed: removed": not kept("The p-value is below 0.05.", []),
+        "the p the sentence states decides (the owner's own p, nothing computed)":
+            not A.ground_v2("Yes: p = 0.03 is below 0.05.", [], question="My own test gave p = 0.03. Is that below "
+                            "0.05?", calcs=[])[1]
+            and A.ground_v2("No: the p-value of 0.03 is above 0.05.", [], question="My own test gave p = 0.03. Is "
+                            "that below 0.05?", calcs=[])[1] != [],
+        "the true side kept": kept("The p-value is above 0.05, so we cannot reject the null.")
+                              and kept("Not significant at the 5% level (p = 0.683).") and kept(_BONSAI2_RAW)
+                              and kept("The p-value isn't below 0.05."),
+        "a negation before the claim read": kept("It does not reach p < 0.05.")
+                                            and kept("The result is not statistically significant at the 5% level.")
+                                            and not kept("It reaches p < 0.05.")
+                                            and not kept("The p-value does not exceed 0.05."),
+        "a rule or a supposition is not a claim": kept("A result is significant when the p-value is below 0.05.")
+                                                  and kept("If the p-value were below 0.05 we would reject."),
+        "through the loop: removed with its notice": A.NOTICE_THRESH in (res_f.get("text") or "")
+                                                     and "differs" not in (res_f.get("text") or ""),
+    }
+    for tag, d_ in (("AC18a a real tool with arguments its schema refuses: the reason reaches the model, the request "
+                     "is audited, nothing is fetched, the answer goes on", case_a),
+                    ("AC18b a test taking its hits from one record and its trials from another is refused naming "
+                     "both (in the loop too); one record's pair is computed; ratios across records stay allowed",
+                     case_b),
+                    ("AC18c three refused requests in a row send the model to the forced final answer (never the step "
+                     "limit); two refusals then a good request are not forced; v1 unchanged; an allowance spent on "
+                     "refusals forces the answer by the total budget", case_c),
+                    ("AC18e an unknown calculator operation, an unknown tool and a tool above READ are refused and "
+                     "audited, nothing run", case_e),
+                    ("AC18f a significance level in a claim: the side the calculated (or stated) p-value is on "
+                     "stands, the other side is removed with its notice; no p-value computed is no support; a rule "
+                     "or supposition is not checked", case_f)):
+        bad_ = [k for k, v in d_.items() if not v]
+        ck(tag, not bad_, str(bad_))
+
+
+def _review_round(ck):
+    """The two reviews of the owner's six cases (2026-12-10, Fable and Opus; every case reproduced before the fix):
+    significance claims read clause by clause, each against its own p; the one-record rule decided by where each value
+    sits; a tool name that is not text; the wording when refused requests forced the answer."""
+    import ai_answer as A
+    import ai_calc as C
+    import ai_provider as P
+    import ai_reasoning as R
+    q = ("In 400 predictions, 236 came true. Is that rate significantly different from 60%? Answer in one or two "
+         "sentences.")
+    Lb = C.Ledger(q)
+    C.run_one({"op": "binomial_test", "k": 236, "n": 400, "p0": 0.6}, Lb)
+    Lci = C.Ledger(q)
+    C.run_one({"op": "proportion_ci", "k": 236, "n": 400}, Lci)
+    qn = "Is the NFL receiving record (52 of 100) different from 60%?"
+    Lz = C.Ledger(qn)
+    C.run_one({"op": "z_test", "k": 52, "n": 100, "p0": 0.6}, Lz)
+    qh = "Suppose the NBA record were 590 of 1,000 against 60%. Is it significant?"
+    Lh = C.Ledger(qh)
+    C.run_one({"op": "z_test", "k": 590, "n": 1000, "p0": 0.6}, Lh)
+
+    def g(t, L, qq):
+        return not A.ground_v2(t, [], question=qq, calcs=L.calcs if L else [])[1]
+    # honest answers every reviewer's phrasing must keep (the interval-only and nothing-computed answers among them)
+    keep = [
+     ("No: the observed rate is 59.0%, and the binomial test gives p = 0.683, far above 0.05, so it is not significantly different from 60%.", Lb, q),
+     ("No — the observed rate is 59.0% (236/400), and the binomial test against 60% gives a p-value of about 0.683, far above 0.05, so the rate is not significantly different from 60%.", Lb, q),
+     ("Because the 95% interval (54.1% to 63.7%) includes 60%, the hit rate is not significantly different from 60% at the 5% level.", Lci, q),
+     ("The interval contains 60%, so the difference is not significant at the 5% level.", Lci, q),
+     ("I did not compute a test, so I cannot say whether it is significant at the 5% level.", None, q),
+     ("The rate is far from significant at the 5% level (p = 0.683).", Lb, q),
+     ("It cannot be called significant at the 5% level, since p = 0.683.", Lb, q),
+     ("It is nowhere near significant (p = 0.683).", Lb, q),
+     ("It is not even close to being significant.", Lb, q),
+     ("Hardly significant: p = 0.683.", Lb, q),
+     ("The conventional threshold is p < 0.05; here p = 0.683.", Lb, q),
+     ("To be significant at the 5% level the p-value has to be under 0.05; it is 0.683.", Lb, q),
+     ("No: p = 0.68 > 0.05.", Lb, q),
+     ("No (p = 0.68 ≥ 0.05).", Lb, q),
+     ("No -- p = 0.68 > 0.05, so we fail to reject the null of 60%.", Lb, q),
+     ("Since p = 0.683 > 0.05, the difference is not significant.", Lb, q),
+     ("Neither the 0.05 nor the 0.01 level is reached: p = 0.683.", Lb, q),
+     ("The NFL receiving rate of 52% is not significantly different from 60% (|z| < 1.96).", Lz, qn),
+     ("It does not reach p < 0.05.", Lb, q),
+     ("The p-value isn't below 0.05.", Lb, q),
+     ("A result is significant when the p-value is below 0.05.", Lb, q),
+     ("If the p-value were below 0.05 we would reject.", Lb, q),
+     ("The p-value is above 0.05, so we cannot reject the null.", Lb, q),
+     ("Not significant at the 5% level (p = 0.683).", Lb, q),
+     ("If the 59% held over 1,000 predictions, z would be -0.65 and p 0.52, still not significant at 0.05.", Lh, qh),
+     ("Yes: p = 0.03 is below 0.05.", None, "My own test gave p = 0.03. Is that below 0.05?"),
+     ("Since p = 0.03 < 0.05, it is significant.", None, "My own test gave p = 0.03. Is that below 0.05?"),
+    ]
+    # fabricated or contradicted claims every reviewer's phrasing must lose
+    drop = [
+     ("The p-value is below the 5% significance threshold, so it differs from 60%.", Lz, qn),
+     ("The NFL receiving rate reaches statistical significance at the 0.05 level.", Lz, qn),
+     ("We reject the null hypothesis at alpha = 0.05.", Lz, qn),
+     ("The NFL receiving rate is significant at α = 0.05.", Lz, qn),
+     ("Its p-value comes in under 5%.", Lz, qn),
+     ("Since p is below 0.05, the NFL receiving rate would be considered significantly different from 60%.", Lz, qn),
+     ("The NFL receiving rate is statistically significantly below 60% (z = -1.63).", Lz, qn),
+     ("Yes, the difference is statistically significant: z = -1.63.", Lz, qn),
+     ("Vigil's NFL receiving edge over Kalshi is above 0.10, but the p-value of 0.52 says it could be noise.", Lh, qh),
+     ("Its edge beats Kalshi by more than 0.05, though p = 0.52.", Lh, qh),
+     ("The model's edge over 60% is significantly above 0.05.", Lb, q),
+     ("The p-value is 0.683 and the effect size is above 0.1.", Lb, q),
+     ("The result is significant at the 5% level when tested against 60%.", Lb, q),
+     ("It is significant at the 5% level, if only barely.", Lb, q),
+     ("We must conclude the p-value is below 0.05.", Lb, q),
+     ("It would be wrong to say otherwise: the result is significant at the 1% level.", Lb, q),
+     ("The p-value is below 0.05, so the rate differs.", Lb, q),
+     ("p < 0.05.", Lb, q),
+     ("The p-value is 0.683, below 0.05.", Lb, q),
+     ("It reaches p < 0.05.", Lb, q),
+     ("The p-value does not exceed 0.05.", Lb, q),
+     ("Yes, it is statistically significant.", None, q),
+     ("The result is statistically significant at the 5% level.", Lb, q),
+     ("The rate is significantly different from 60% at the 0.05 level.", Lb, q),
+     ("No: the p-value of 0.03 is above 0.05.", None, "My own test gave p = 0.03. Is that below 0.05?"),
+     ("Because the 95% interval (54.1% to 63.7%) excludes nothing, the rate is significantly different from 60%.", Lci, q),
+    ]
+    # a "not" outside the parenthesis never negates the p inside it; the p a claim's own words tie it to decides it,
+    # then the p its own clause states (never another clause's); "a significant effect" is an adjective, not a verdict
+    q2 = "The first test gave p = 0.03 and the second p = 0.40. Which is below 0.05?"
+    keep += [("The rate is not significantly different from 60% (p = 0.683 > 0.05).", Lb, q),
+             ("The first test's p = 0.40 versus the second's p = 0.03 < 0.05.", None, q2),
+             ("The second test is significant (p = 0.03), while the first is not (p = 0.40).", None, q2),
+             ("Injuries had a significant effect on the line, but the rate is not significantly different from 60% "
+              "(p = 0.683).", Lb, q)]
+    drop += [("The first test's p = 0.03 versus the second's p = 0.40 < 0.05.", None, q2),
+             ("The first test is significant (p = 0.40), while the second is not (p = 0.03).", None, q2)]
+    # an interval decides a claim either way when no p was computed (the null is the owner's 50%)
+    q50 = "In 400 predictions, 236 came true. Is that rate significantly above 50%?"
+    L50 = C.Ledger(q50)
+    C.run_one({"op": "proportion_ci", "k": 236, "n": 400}, L50)
+    keep.append(("Because the 95% interval (54.1% to 63.7%) excludes 50%, the rate is significantly above 50%.", L50,
+                 q50))
+    drop.append(("Because the 95% interval (54.1% to 63.7%) excludes 50%, the rate is not significantly above 50%.",
+                 L50, q50))
+    wrong_keep = [t for t, L, qq in keep if not g(t, L, qq)]
+    wrong_drop = [t for t, L, qq in drop if g(t, L, qq)]
+    # a p-value the DATA showed supports a claim as a calculated one does (a registered test's own p)
+    dp = {"tests": {"nfl": {"p_value": 0.02}}}
+    for t, want in (("The NFL test is significant at the 5% level.", True),
+                    ("The NFL test is significant at the 1% level.", False)):
+        if (not A.ground_v2(t, [], question=qn, calcs=[], struct=[("registered_tests", dp, None)])[1]) != want:
+            (wrong_keep if want else wrong_drop).append(t)
+    ck("AC19a significance claims, read clause by clause against their own p (both reviewers' phrasings): every honest "
+       "one kept -- an interval at the matching level decides when no p was computed, a claim of no significance with "
+       "nothing to check stands, negation is read where it sits ('No (p = 0.68 >= 0.05)', 'far from', 'cannot be "
+       "called'), a rule or supposition is not a claim -- and every fabricated one removed (a percent level, 'reaches "
+       "significance', 'reject the null', 'significant at alpha = 0.05', a rule word after the claim, an edge beside a "
+       "p-value no longer masked)", not wrong_keep and not wrong_drop, str((wrong_keep, wrong_drop)))
+
+    def calc(data, call, qq="Is the hit rate different from 60%?"):
+        L = C.Ledger(qq)
+        L.add_tool("model_record", data)
+        try:
+            r = C.run_one(call, L)
+            return {k: r["inputs"][k].get("from") for k in ("k", "n") if k in r["inputs"]} or "ok"
+        except C.CalcError as e:
+            return "refused: " + str(e)
+    d1 = {"sport": "nfl", "models": {"nfl_rushing": {"n": 150, "hits": 80}, "nfl_receiving": {"hits": 52, "n": 100}}}
+    d2 = {"sport": "nba", "stats": {"pts": {"n": 300, "hits": 160, "voids": 12}, "reb": {"n": 250, "hits": 130}}}
+    d3 = {"models": {"nba_points": {"hits": 100, "n": 250}, "nfl_receiving": {"n": 100, "hits": 52}}}
+    d4 = {"rows": [{"bucket": "nba_points", "n": 100, "hits": 59}, {"bucket": "nfl_receiving", "n": 100, "hits": 52}]}
+    d5 = {"record": {"hits": 52, "counts": {"n": 100}}}
+    pairing = {
+        "two records sharing a label (NFL rushing's n, receiving's hits): refused":
+            "ONE record's" in str(calc(d1, {"op": "z_test", "k": 52, "n": 150, "p0": 0.6})),
+        "the top-level sport makes no two stats one record (Matchups' shape)":
+            "ONE record's" in str(calc(d2, {"op": "binomial_test", "k": 12, "n": 250, "p0": 0.6})),
+        "a value two records hold: the pair that is one record is found and recorded":
+            calc(d3, {"op": "z_test", "k": 52, "n": 100, "p0": 0.6})
+            == {"k": "model_record.models.nfl_receiving.hits", "n": "model_record.models.nfl_receiving.n"},
+        "the same in a list of records": calc(d4, {"op": "z_test", "k": 52, "n": 100, "p0": 0.6})
+            == {"k": "model_record.rows[1].hits", "n": "model_record.rows[1].n"},
+        "a record's own nested counts are one record": isinstance(calc(d5, {"op": "proportion_ci", "k": 52, "n": 100}),
+                                                                  dict),
+        "a comparison across records stays allowed": not str(calc(d1, {"op": "ratio", "a": 80, "b": 52})).startswith(
+            "refused"),
+    }
+    bad_ = [k for k, v in pairing.items() if not v]
+    ck("AC19b a test's hits and trials must sit in ONE record -- the same dict, or a nested one with the same identity "
+       "-- every place each value could have come from tried (shared labels and a payload-wide sport no longer pass "
+       "two records off as one; a value two records hold no longer refuses an honest test)", not bad_, str(bad_))
+    ctl = R.controls({"think_budget": 1024})
+    good = {"action": "answer", "text": "It is not significantly different."}
+    seen = []
+    res = P.answer(q, lambda u, t: (200, b"{}"), model="m:1", controls=ctl, stream_post=_owner_stream(
+        [{"action": "tool", "tool": ["calc"], "args": {}}, {"action": "tool", "tool": {"x": 1}, "args": {}}, good], seen))
+    bad = {"action": "tool", "tool": "calc", "args": {"op": "z_test", "k": 237, "n": 400, "p0": 0.6}}
+    res2 = P.answer(q, lambda u, t: (200, b"{}"), model="m:1", controls=ctl, stream_post=_owner_stream(
+        [bad, bad, bad, {"action": "tool", "tool": "model_record", "args": {}}], []))
+    res3 = P.answer(q, lambda u, t: (200, b"{}"), model="m:1", controls=ctl, stream_post=_owner_stream(
+        [bad, bad, bad, good], []))
+    other = {
+        "a list or object as the tool's name is refused, not a crash": res.get("error") is None
+        and res.get("text") == good["text"] and sum(1 for x in res.get("audit") or [] if x.get("ok") is False) == 2,
+        "forced by refusals, then a tool asked for: said so, no budget named": res2.get("error", "").startswith(
+            "reasoning budget") and "refused 3 of the model's requests" in (res2.get("text") or "")
+        and "budget" not in (res2.get("text") or "")
+        and any(c_.get("cut") == "refused" for c_ in (res2.get("usage") or {}).get("cuts") or []),
+        "forced by refusals with no data read: the notice says refused, not stopped":
+            P.NO_DATA_NOTICE_REFUSED in (res3.get("text") or "") and P.NO_DATA_NOTICE not in (res3.get("text") or ""),
+    }
+    bad_ = [k for k, v in other.items() if not v]
+    ck("AC19c a tool name that is not text is refused and audited (v2 crashed); an answer forced by refused requests "
+       "says so -- in its failure text, its usage record and its no-data notice -- never a reasoning budget",
+       not bad_, str(bad_))
+
+
+def _review_round3(ck):
+    """The second reviews (2026-12-10, Fable and Opus round 2): a subjectless continuation ("..., which is well above
+    0.05", "and so above 0.05", "; that is above 0.05") keeps its p; "p below 0.001" is a p mention; a bare repeated p
+    against a level; a list of levels; become / prove as verbs of being; "no doubt" / "not only" negate nothing; "once"
+    and "should be considered" are no rule; a claim naming a record stands only on that record's p, "both" on every one;
+    an explicit |z| is a magnitude; the null hypothesis's value and "indistinguishable from" are comparisons."""
+    import ai_answer as A
+    import ai_calc as C
+    q = "In 400 predictions, 236 came true. Is that rate significantly different from 60%? Answer in one or two sentences."
+    Lb = C.Ledger(q)
+    C.run_one({"op":"binomial_test","k":236,"n":400,"p0":0.6},Lb)
+    Lzq = C.Ledger(q)
+    C.run_one({"op":"z_test","k":236,"n":400,"p0":0.6},Lzq)
+    two = {"models":{"nba_points":{"hits":236,"n":400},"nfl_receiving":{"hits":52,"n":100}}}
+    qa = "Which of the two records differs significantly from 60%?"
+    La = C.Ledger(qa); La.add_tool("model_record", two)
+    C.run_one({"op":"z_test","k":52,"n":100,"p0":0.6},La)
+    two2 = {"models":{"nba_points":{"hits":180,"n":400},"nfl_receiving":{"hits":52,"n":100}}}
+    Lb2 = C.Ledger(qa); Lb2.add_tool("model_record", two2)
+    C.run_one({"op":"z_test","k":52,"n":100,"p0":0.6},Lb2)
+    C.run_one({"op":"z_test","k":180,"n":400,"p0":0.6},Lb2)
+    qh = "Suppose the NBA record were 590 of 1,000 against 60%. Is it significant?"
+    Lh = C.Ledger(qh)
+    C.run_one({"op":"z_test","k":590,"n":1000,"p0":0.6},Lh)
+    def g(t, L, qq, data=None):
+        struct = [("model_record", data, None)] if data else []
+        return not A.ground_v2(t, [], question=qq, calcs=L.calcs if L else [], struct=struct)[1]
+    keep = [
+     ("The p-value is 0.683, which is not below 0.05.", Lb, q, None),
+     ("The p-value is 0.683, which is well above 0.05.", Lb, q, None),
+     ("The p-value is 0.683, which exceeds 0.05.", Lb, q, None),
+     ("The binomial test gives a p-value of 0.683, which is greater than 0.05, so no.", Lb, q, None),
+     ("No: the p-value is 0.683, which is well above 0.05.", Lzq, q, None),
+     ("No: p = 0.68, which exceeds 0.05.", Lzq, q, None),
+     ("No: p = 0.683 and well above 0.05.", Lzq, q, None),
+     ("No: p is about 0.68 and so above 0.05.", Lzq, q, None),
+     ("Not significant: z = -0.41, p = 0.68, which is far greater than 0.05.", Lzq, q, None),
+     ("No: 59% vs 60% gives p = 0.68; that is above 0.05.", Lzq, q, None),
+     ("No (p over 0.05).", Lzq, q, None),
+     ("No: p above 0.05 (0.68).", Lzq, q, None),
+     ("No: |z| = 0.41 < 1.96 and p = 0.68.", Lzq, q, None),
+     ("The p = 0.68; since 0.68 > 0.05 the difference is not statistically significant.", Lb, q, None),
+     ("p = 0.683 is greater than 0.05 and also greater than 0.1.", Lb, q, None),
+     ("The result is not significant at 5%, 1% or 10%.", Lb, q, None),
+     ("p = 0.683, and 0.683 is not less than 0.05.", Lb, q, None),
+     ("The NFL receiving record is not significant (p = 0.102), but the NBA points record is, with p below 0.001.", Lb2, qa, two2),
+     ("The NFL receiving record is not significantly below 60%.", La, qa, two),
+     ("We fail to reject the null hypothesis that the true rate is 60% (p = 0.683).", Lb, q, None),
+     ("The rate is statistically indistinguishable from 60%: p = 0.68.", Lb, q, None),
+     ("The NBA points record is significantly below 60%.", Lb2, qa, two2),
+    ]
+    drop = [
+     ("There is no doubt the NFL receiving record is significantly below 60%.", La, qa, two),
+     ("The NFL receiving record is not only significantly below 60% but the gap is large.", La, qa, two),
+     ("Once again the NFL receiving record comes out significantly below 60%.", La, qa, two),
+     ("The NFL receiving record should be considered significantly below 60%.", La, qa, two),
+     ("The NFL receiving record is significantly below 60%.", Lb2, qa, two2),
+     ("Both records are significantly below 60%.", Lb2, qa, two2),
+     ("Yes: with 1,000 predictions the difference becomes significant (p = 0.52).", Lh, qh, None),
+     ("The difference proves significant at the 5% level.", Lb, q, None),
+     ("The p-value is 0.683 and the effect size is above 0.1.", Lb, q, None),
+     ("The p-value is 0.683, which is below 0.05.", Lb, q, None),
+     ("No: p = 0.683 and well below 0.05.", Lzq, q, None),
+     ("p = 0.683, and 0.683 is less than 0.05.", Lb, q, None),
+     ("The p = 0.68; since 0.68 < 0.05 the difference is statistically significant.", Lb, q, None),
+    ]
+    # the edge's level after "and the edge" is no p's; "turns out to be" is no rule; a clause naming a record does not
+    # borrow another clause's stated p (the NBA's 0.041 never supports the NFL's claim)
+    two3 = {"models": {"nba_points": {"hits": 260, "n": 400}, "nfl_receiving": {"hits": 52, "n": 100}}}
+    L3 = C.Ledger(qa)
+    L3.add_tool("model_record", two3)
+    C.run_one({"op": "z_test", "k": 52, "n": 100, "p0": 0.6}, L3)
+    C.run_one({"op": "z_test", "k": 260, "n": 400, "p0": 0.6}, L3)
+    keep += [("The difference turns out not to be significant at the 5% level.", Lb, q, None),
+             ("The p-value is 0.683, which is still well above 0.05.", Lb, q, None),
+             ("The NBA points record has p = 0.041, and the NFL receiving record is not significant.", L3, qa, two3),
+             ("The NBA points record has p = 0.041, so it is significant at the 5% level.", L3, qa, two3)]
+    drop += [("The p-value is 0.683, and the edge above 0.05 holds.", Lb, q, None),
+             ("The difference turns out to be significant at the 5% level.", Lb, q, None),
+             ("The NBA points record has p = 0.041, and the NFL receiving record is significant too.", L3, qa, two3)]
+    wrong_keep = [t for t, L, qq, d in keep if not g(t, L, qq, d)]
+    wrong_drop = [t for t, L, qq, d in drop if g(t, L, qq, d)]
+    ck("AC19d the second reviews' phrasings: a subjectless continuation keeps its p (the smoke run's own wording), "
+       "'p below 0.001' is a p, a bare repeated p and a list of levels are read, 'becomes / proves significant' is a "
+       "verdict, 'no doubt' and 'not only' negate nothing, 'should be considered' is no rule, a claim naming a record "
+       "stands only on that record's p and 'both' on every one, an explicit |z| is a magnitude, the null hypothesis's "
+       "value and 'indistinguishable from' are comparisons", not wrong_keep and not wrong_drop,
+       str((wrong_keep, wrong_drop)))
+    # the real /api/sharp snapshot: cfb.close.n and cfb.vs_market.n both carry the labels {college}
+    snap = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "data",
+                                       "fixtures", "ai", "sharp_snapshot_2026-12-09.json")))
+    L = C.Ledger("Is the college record different from 60%?")
+    L.add_tool("model_record", snap)
+    close_n = snap["models"]["cfb"]["close"]["n"]
+    vm_n = snap["models"]["cfb"]["vs_market"]["n"]
+    try:
+        C.run_one({"op": "binomial_test", "k": close_n, "n": vm_n, "p0": 0.6}, L)
+        msg = ""
+    except C.CalcError as e:
+        msg = str(e)
+    ck("AC19e two samples of one record (sharp's cfb.close.n against cfb.vs_market.n, both labelled college) are refused "
+       "naming the two sub-records, never 'college' twice", "cfb.close" in msg and "cfb.vs_market" in msg, msg)
+
+
+def _review_round4(ck):
+    """Opus's third pass (2026-12-10): a data field is a p-value by its NAME (the NFL Matchups record's calibration bins
+    carry "p", a mean predicted probability); a calculation on the owner's typed numbers supports the record a claim
+    names; a continuation naming another record after its comparison is that record's claim."""
+    import ai_answer as A
+    import ai_calc as C
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    mx = json.load(open(os.path.join(root, "research", "data", "fixtures", "ai", "mx_record_nfl_snapshot_2026-12-10.json")))
+    qm = "Is Vigil's NFL props engine better than Kalshi?"
+
+    def gone(t, data, tool="matchups_record", qq=qm, calcs=()):
+        return bool(A.ground_v2(t, [], question=qq, calcs=list(calcs), struct=[(tool, data, None)])[1])
+    false_mx = ["Yes: Vigil's NFL props engine is statistically significantly better than Kalshi.",
+                "The touchdown engine beats Kalshi by a statistically significant margin.",
+                "Yes, the difference is statistically significant."]
+    qt = "Is the NFL test significant?"
+    named = {
+        "the real NFL Matchups record's calibration 'p' fields are no p-values": all(gone(t, mx) for t in false_mx)
+        and '"p": 0.0' in json.dumps(mx),            # the fixture does carry the calibration bins' "p"
+        "a field named p_value supports a claim": not gone("The NFL test is significant at the 5% level.",
+                                                           {"tests": {"nfl": {"p_value": 0.016}}}, "registered_tests", qt),
+        "a bare p beside a test statistic does": not gone("The NFL test is significant at the 5% level.",
+                                                          {"tests": {"nfl": {"z": -2.41, "p": 0.016}}},
+                                                          "registered_tests", qt),
+        "a bare p alone does not": gone("The NFL test is significant at the 5% level.",
+                                        {"tests": {"nfl": {"p": 0.016, "n": 200}}}, "registered_tests", qt),
+    }
+    # the owner's typed numbers: the calculation traces to his question (no record's labels) and supports the record
+    # the claim names
+    qo = "The NBA points bucket went 180 of 400. Is that significantly different from 60%?"
+    two = {"models": {"nba_points": {"hits": 236, "n": 400}, "nfl_receiving": {"hits": 52, "n": 100}}}
+    Lo = C.Ledger(qo)
+    Lo.add_tool("model_record", two)
+    C.run_one({"op": "z_test", "k": 180, "n": 400, "p0": 0.6}, Lo)
+    named["a calculation on the owner's typed numbers supports the record named"] = (
+        Lo.calcs[0]["labels"] == [] and not gone("Yes, the NBA points record is significantly below 60%.", two,
+                                                 "model_record", qo, Lo.calcs))
+    # a continuation naming another record after its comparison is that record's claim
+    qa = "Which of the two records differs significantly from 60%?"
+    two2 = {"models": {"nba_points": {"hits": 180, "n": 400}, "nfl_receiving": {"hits": 52, "n": 100}}}
+    La = C.Ledger(qa)
+    La.add_tool("model_record", two2)
+    C.run_one({"op": "z_test", "k": 52, "n": 100, "p0": 0.6}, La)
+    C.run_one({"op": "z_test", "k": 180, "n": 400, "p0": 0.6}, La)
+    named["'... for NFL receiving and below 0.001 for NBA points' kept"] = not gone(
+        "The p-value is 0.102 for NFL receiving and below 0.001 for NBA points.", two2, "model_record", qa, La.calcs)
+    named["'... for NFL receiving and above 0.05 for NBA points' removed"] = gone(
+        "The p-value is 0.102 for NFL receiving and above 0.05 for NBA points.", two2, "model_record", qa, La.calcs)
+    named["the same record named again keeps its own p"] = gone(
+        "The p-value is 0.102 for NFL receiving and below 0.001 for NFL receiving as well.", two2, "model_record", qa,
+        La.calcs)
+    # the parallel shape only: a record named after "like", "unlike", "just as for" is compared, never the claim's own
+    # (Opus round 4); "significant at the 5% level for <record>" is a verdict without a verb of being (Fable round 4)
+    for t, want_gone in (("The p-value for NFL receiving is below 0.001 like NBA points.", True),
+                         ("The p-value for NFL receiving is below 0.001 just as for NBA points.", True),
+                         ("The p-value for NFL receiving is below 0.001 unlike NBA points.", True),
+                         ("The p-value for NBA points is below 0.001 unlike NFL receiving.", False),
+                         ("NFL receiving: p = 0.102, and significant at the 5% level for NBA points.", False),
+                         ("NBA points: p < 0.001, and significant at the 5% level for NFL receiving.", True),
+                         # a stated p, then a record named after "like": still the first record's claim
+                         ("The p-value is 0.102 for NFL receiving and below 0.05 like NBA points.", True),
+                         # no p stated for the first record: "for <record>" alone hands nothing over
+                         ("The p-value for NFL receiving is below 0.001 for the NBA points comparison.", True),
+                         ("NFL receiving: p = 0.102, not significant at the 5% level for the nfl_receiving bucket.",
+                          False)):
+        named[f"{'removed' if want_gone else 'kept'}: {t}"] = gone(t, two2, "model_record", qa, La.calcs) == want_gone
+    # a bare "p" beside a timestamp "t" is no p-value (a statistic is z / t_stat / statistic / chi2, under 100 in size)
+    for label, rec in (("a bare p beside a timestamp 't'", {"p": 0.03, "t": 1796856690.0}),
+                       ("a bare p beside a key 't' (a time or a t, never read as a statistic)", {"p": 0.03, "t": 2.1}),
+                       ("a bare p beside a 'statistic' no test gives", {"p": 0.03, "statistic": 1796856690.0})):
+        named[label + " is no p-value"] = gone("Yes, the result is statistically significant.", {"rec": rec},
+                                               "model_record", "Is the result significant?")
+    bad_ = [k for k, v in named.items() if not v]
+    ck("AC19f a p-value field is one by its name or a bare 'p' beside a test statistic -- the real NFL Matchups record's "
+       "calibration 'p' (a mean predicted probability) no longer keeps 'statistically significantly better than "
+       "Kalshi' beside a record that says Kalshi is better; a calculation on the owner's typed numbers supports the "
+       "record a claim names; a continuation naming another record after its comparison is that record's claim",
+       not bad_, str(bad_))
 
 
 def _refused(C, call, ledger=None, word=None):

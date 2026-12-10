@@ -676,9 +676,53 @@ def run_one(call, ledger):
         raise CalcError(f"the calculation could not be read ({type(e).__name__})") from None
 
 
+PAIRED = ("proportion_ci", "z_test", "binomial_test")
+
+
+def _parent(where):
+    """The record a traced field sits in: its path without the field's own key."""
+    return str(where).rsplit(".", 1)[0] if "." in str(where) else ""
+
+
+def _same_record(a, b):
+    """Two traced fields of ONE record: the same dict, or one dict nested inside the other with the same identity
+    (labels) -- a record's sub-dict of counts. Two sibling records, or a record and the payload's top level, are not."""
+    pa, pb = _parent(a["where"]), _parent(b["where"])
+    if pa == pb:
+        return True
+    nested = pa.startswith(pb + ".") or pb.startswith(pa + ".")
+    return nested and set(a.get("labels") or []) == set(b.get("labels") or [])
+
+
+def _shape(call):
+    """The two unambiguous shapes models wrote beside the documented one (2026-12-10, the calculation smoke run: Gemma
+    sent {"binomial_test": {"k": ...}} then {"op": ..., "inputs": {...}}; Ornith {"op": "z_test", "inputs": {...}}),
+    flattened to {"op": ..., inputs by name}. Nothing is guessed: an op named twice, or an input given both inside and
+    beside "inputs", stays as written and is refused with its reason."""
+    if not isinstance(call, dict):
+        return call
+    out = dict(call)
+    if "op" not in out:
+        named = [k for k in out if k in OPS]
+        if len(named) == 1 and isinstance(out[named[0]], dict):
+            inner = out.pop(named[0])
+            if not (set(inner) & set(out)):
+                out.update(inner)
+                out["op"] = named[0]
+            else:
+                return call
+    if isinstance(out.get("inputs"), dict) and "inputs" not in OPS.get(out.get("op"), ({},))[0]:
+        inner = out.pop("inputs")
+        if set(inner) & set(out):
+            return call
+        out.update(inner)
+    return out
+
+
 def _run_one(call, ledger):
     if not isinstance(call, dict):
         raise CalcError("a calculation is a JSON object: {\"op\": name, inputs by name}")
+    call = _shape(call)
     op = call.get("op")
     if not isinstance(op, str) or op not in OPS:
         raise CalcError(f"there is no op {str(op)[:30]!r}; the ops are: {', '.join(OPS)}")
@@ -712,6 +756,36 @@ def _run_one(call, ledger):
         if got is not None:
             a[name], prov = got
             inputs[name] = dict(prov, value=a[name] if not isinstance(a[name], list) else f"{len(a[name])} values")
+    if not problems and op in PAIRED:
+        # one record's hits and trials (the owner, 2026-12-10: "a valid calculation using unrelated records" must have a
+        # predictable outcome). Both read from the data: they must come from ONE record -- the same dict, or one nested
+        # inside the other with the same identity. Every place each value could have come from is tried, and the test
+        # is refused only when no pair is one record (Fable, Opus: shared labels let NFL rushing's n meet NFL
+        # receiving's hits, the top-level sport made every Matchups stat "one record", and the first trace of a 100
+        # that two records hold refused an honest test). The pair found is the one recorded. Operands that compare
+        # records (ratio, diff, pct_change) are allowed and say whose they are in the record's labels
+        lk, ln = (inputs.get("k") or {}), (inputs.get("n") or {})
+        if lk.get("kind") == "retrieved" and ln.get("kind") == "retrieved":
+            claims = call.get("from") or {}
+
+            def cands(name):
+                return [m for m in ledger.trace(a[name], "count") if m["kind"] == "retrieved"
+                        and (claims.get(name) is None or _claim_ok(m, claims[name]))]
+            ck_, cn_ = cands("k"), cands("n")
+            pair = next(((x, y) for x in ck_ for y in cn_ if _same_record(x, y)), None)
+            if pair is None:
+                def name_of(c_, o_):
+                    if not c_:
+                        return "?"
+                    lab = ", ".join(sorted(c_[0].get("labels") or [])[:3])
+                    same = o_ and set(c_[0].get("labels") or []) == set(o_[0].get("labels") or [])
+                    return (_parent(c_[0]["where"]) if same or not lab else lab)[-60:]
+                problems.append(f"k comes from one record ({name_of(ck_, cn_)}) and n from another "
+                                f"({name_of(cn_, ck_)}): a test takes ONE record's hits and trials")
+            else:
+                for prov, m in ((lk, pair[0]), (ln, pair[1])):
+                    prov["from"] = m["where"]
+                    prov["labels"] = sorted(m.get("labels") or [])
     if problems:
         raise CalcError(f"{op}: " + "; ".join(problems[:4]))
     try:

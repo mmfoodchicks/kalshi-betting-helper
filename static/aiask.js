@@ -90,6 +90,33 @@
     }).join("") : '<option value="">No models reported by the PC yet</option>';
     var ok = models.filter(function (m) { return m.eligible; }).map(function (m) { return m.name; });
     sel.value = ok.indexOf(keep) >= 0 ? keep : (ok.indexOf(dflt) >= 0 ? dflt : (ok[0] || ""));
+    drawCheckEvidence(sel, models);
+  }
+
+  // what a model left out of the list sent on its failing JSON-check turns (the check's own prompts, never a question
+  // of the owner's) and how its reasoning ended -- the evidence to judge it by, not a verdict
+  function drawCheckEvidence(sel, models) {
+    var box = $("aiModelWhy");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "aiModelWhy";
+      sel.parentNode.insertBefore(box, sel.nextSibling);
+    }
+    var parts = models.filter(function (m) { return (m.check_failed || []).length; }).map(function (m) {
+      var turns = m.check_failed.map(function (t) {
+        var sent = t.action === "tool" ? "asked for the tool <code>" + h(t.tool || "?") + "</code>" +
+          (t.args ? " with " + h(t.args) : "") : t.action === "answer" ? "answered: “" + h(t.text || "") + "”" :
+          h(t.why || "no step");
+        return "<li><b>“" + h(t.q || "") + "”</b> (wanted " + h(t.want || "?") + "): " + sent +
+          (t.why ? ' <span class="sub">— ' + h(t.why) + "</span>" : "") +
+          (t.thinking_tail ? '<br><span class="sub">its reasoning ended: “…' + h(t.thinking_tail) + "”</span>" : "") +
+          "</li>";
+      }).join("");
+      return "<details><summary>Why " + h(m.label) + " is not offered (its JSON check)</summary><ul>" + turns +
+        "</ul></details>";
+    });
+    box.innerHTML = parts.join("");
+    box.style.display = parts.length ? "" : "none";
   }
 
   function loadStatus() {

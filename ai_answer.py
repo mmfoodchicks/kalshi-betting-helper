@@ -15,6 +15,7 @@ month only counts when a real month name stands before the day, and never before
 ("seventy percent") are not caught -- a known limit.
 """
 import json
+import math
 import re
 
 # A percent is "%" or the word ("58 percent", "per cent", "pct"): an Opus review measured "It reads N percent." accepted
@@ -220,9 +221,371 @@ def _blank(m):
     return " " * len(m.group(0))
 
 
+# ---- significance: levels as conventions, and claims about which side of a level a result fell (v2) -----------------
+# 2026-12-10, the calculation smoke run and its two reviews. A significance level ("0.05", "the 5% level", "alpha =
+# 0.05", a critical z of 1.96) is a CONVENTION: it needs no source -- Bonsai 2's fully calculated "p of about 0.683, far
+# above 0.05" was removed for its 0.05. But which side of the level a result fell is a CLAIM about this answer's result
+# (the owner: "a valid statistical threshold used in a fabricated factual claim" must have a predictable outcome), and
+# with the level blanked nothing was left for grounding to hold: "The p-value is below 0.05, so the rate differs" stood
+# beside a calculated p of 0.683.
+#
+# Everything here is read CLAUSE by clause (split at ; : , dashes and the joining words below): the first version read
+# whole sentences, so a "would" anywhere switched the check off, two tests in one sentence were judged against one
+# pooled p, and "the edge is above 0.10, but the p-value of 0.52 ..." masked the edge's figure (Opus, Fable).
+# - A level is masked only where it is one: named as a level ("the 0.05 level", "alpha = 0.05", "the 5% significance
+#   threshold", "neither the 0.05 nor the 0.01 level"), after "significant ... at", or after a comparison word or
+#   symbol in a clause whose subject is a p-value ("p = 0.683 > 0.05", "the p-value is far above 0.05"); a critical z
+#   beside |z| or "±". "The edge is above 0.05" and "p = 0.05" still need their source.
+# - A claim: the p-value against a level (a word or a symbol), |z| against a critical value, "(statistically)
+#   significant(ly)", "reach(es) significance", "reject the null" -- each read with the negation in its own clause
+#   before it ("not", "cannot", "far from", "nowhere near", "hardly", "fails to", "no", "in-/non-significant") and with
+#   its level ("at the 1% level") or, named nowhere, the conventional 0.05.
+# - Its support, in order: the p its own clause ties to it ("the p-value of 0.683 is above 0.05"); any p its clause
+#   states; then any p-value Vigil's calculator returned, the data holds (a p-value field) or the sentence states (one
+#   that agrees is enough: with several tests the sentence's own is not identified -- a stated limit); then an interval
+#   the calculator computed at the matching level, against the rates the sentence or the question names (inside: not
+#   significant; outside: significant). With none of these, a claim of significance is removed and a claim of NO
+#   significance is kept (it cannot be checked, and it claims nothing found -- Fable: "I cannot say whether it is
+#   significant" and an interval-only answer were removed).
+# - A clause that states a rule or supposes is not checked: a rule or conditional word before the claim in its own
+#   clause ("to be significant ... has to be under 0.05", "the threshold is p < 0.05", "whether", "would", "if"), or a
+#   sentence opening with a condition. "We must conclude p is below 0.05" is a claim ("must" counts only as "must be").
+_ALPHA = r"0?\.(?:05|01|001|1|10)\b"
+_LEVEL_PCT = r"(?:1|5|10)\s*(?:%|percent)"
+_LEVEL = r"(?:" + _ALPHA + "|" + _LEVEL_PCT + ")"
+_CRIT = r"(?:1\.96|2\.576|2\.58|1\.645|1\.64|2\.326|2\.33|3\.29)\b"
+_CRIT_LEVEL = {"1.96": 0.05, "2.576": 0.01, "2.58": 0.01, "1.645": 0.10, "1.64": 0.10, "2.326": 0.02, "2.33": 0.02,
+               "3.29": 0.001}
+_NUM_P = r"(?P<v>\d*\.\d+|\d+(?:\.\d+)?)(?!\s*%|\d)"
+_CMP_BELOW = r"below|under|beneath|less\s+than|lower\s+than|smaller\s+than|short\s+of"
+_CMP_ABOVE = r"above|over|greater\s+than|higher\s+than|larger\s+than|more\s+than|exceeds?|exceeding|exceeded|beyond|past"
+_P_WORD = re.compile(r"\bp[\s-]*values?\b|\bp\b(?=\s*(?:=|<|>|≤|≥|≈|:|\(|of\b|is\b|was\b|at\b|comes?\b|came\b|falls?\b|"
+                     r"fell\b|sits?\b|stays?\b|remains?\b|\d|(?:" + _CMP_BELOW + "|" + _CMP_ABOVE + r")\b))", re.I)
+_P_STATED = re.compile(r"\bp(?:[\s-]*values?)?\s*(?:=|≈|:|\bis\b|\bwas\b|\bof\b)?\s*(?:about\s+|around\s+|roughly\s+|"
+                       r"approximately\s+|~\s*)?" + _NUM_P, re.I)
+_Z_STATED = re.compile(r"(?:\|z\||\bz)\s*(?:=|≈|:|\bis\b|\bwas\b|\bof\b)\s*(?:about\s+|around\s+|roughly\s+|~\s*)?"
+                       r"(?P<v>[-−]?\d*\.\d+|[-−]?\d+(?:\.\d+)?)", re.I)
+_SYM = r"(?P<sym><=|>=|<|>|≤|≥)"
+_LEVEL_PHRASE = (r"(?:the\s+)?(?:conventional\s+|usual\s+|standard\s+|customary\s+)?(?:significance\s+)?"
+                 r"(?:(?:level|threshold|cutoff|alpha|α)\s*(?:of\s+|=\s*)?)?")
+_THR_WORD = re.compile(r"\b(?P<cmp>" + _CMP_BELOW + "|" + _CMP_ABOVE + r")\s+" + _LEVEL_PHRASE + "(?P<a>" + _LEVEL + ")",
+                       re.I)
+_THR_SYM = re.compile(_SYM + r"\s*(?P<a>" + _ALPHA + ")")
+_THR_Z = re.compile(r"\|z\|\s*(?:=\s*[-−]?\d*\.?\d+\s*)?" + _SYM + r"\s*(?P<c>" + _CRIT + ")", re.I)
+_SIG_PHRASE = re.compile(
+    r"\bstatistically\s+(?P<neg1>in|non-?)?significant(?:ly)?\b"
+    r"|\bsignificantly\s+(?:different|differs?|differed|higher|lower|above|below|better|worse|greater|smaller|more|"
+    r"less|from|over|under)\b"
+    r"|\b(?P<neg2>in|non-?)significant\b"
+    r"|\b(?:reach|achiev|attain|show|demonstrat|establish|find|found|hit)\w*\s+(?:\w+\s+){0,2}?significance\b"
+    r"|\breject(?:s|ed|ing)?\s+(?:the\s+)?(?:null|h0|h₀)\b"
+    r"|\bsignificant\b(?=\s*(?:[.,;:)(]|$|\s+at\b|\s+(?:here|either|evidence|difference|result|effect|too|as\s+well)"
+    r"\b))", re.I)
+_BE_BEFORE = re.compile(r"\b(?:is|are|was|were|be|been|being|isn't|aren't|wasn't|weren't|not|nor|neither|called|"
+                        r"deemed|considered|remains?|stays?|looks?|seems?|becomes?|became|proves?|proved|proven|"
+                        r"turns?\s+out|turned\s+out|ends?\s+up|ended\s+up)\s+(?:\w+\s+){0,3}$", re.I)
+_AT_LEVEL = re.compile(r"\bat\s+(?:the\s+)?(?:(?:α|alpha)\s*(?:=|of)?\s*)?(?P<a>" + _LEVEL + r")", re.I)
+_NEG_WIN = re.compile(r"\bnot\b(?!\s+(?:only|just|merely)\b)|\bno\b(?!\s+(?:doubt|question)\b)|"
+                      r"\bwithout\b(?!\s+(?:a\s+|any\s+)?doubt\b)|\b(?:never|cannot|nor|neither|hardly)\b|n't\b|"
+                      r"\bfar\s+from\b|\bnowhere\s+near\b|\bfail(?:s|ed|ing)?\s+to\b|\bnot\b.{0,25}\bclose\b", re.I)
+_RULE_WIN = re.compile(r"\b(?:if|would|could|might|whether|unless|when|whenever|suppose\w*|assum\w*|"
+                       r"should\s+be\s+(?:below|under|less|lower|smaller|above|over|greater|higher|larger)|"
+                       r"hypothetical\w*|conventionally|typically|usually|generally|convention|rule|criterion|"
+                       r"(?:threshold|cutoff|level|bar)\s+(?:is|of)|needs?|needed|must\s+be|has\s+to|have\s+to|"
+                       r"required?|requires|(?<!turns out )(?<!turned out )(?<!turn out )(?<!proves )(?<!proved )(?<!prove )to\s+be|"
+                       r"to\s+reach|to\s+call)\b", re.I)
+_CONT_VERB = (r"(?:is|was|are|were|remains?|stays?|sits?|comes?\s+in|came\s+in|falls?|fell|lies|being|exceeds?|"
+              r"exceeding|exceeded)")
+_CONTINUES = (r"(?!\s*(?:(?:and|so|thus|hence|it|this|that|which)\s+)*(?:" + _CONT_VERB + r"\s+)?"
+              r"(?:(?!(?:the|a|an|its|their|his|her|our|your)\b)\w+\s+){0,2}(?:" + _CMP_BELOW + "|" + _CMP_ABOVE +
+              r")\b)(?!\s*(?:\w+\s+){0,2}[<>≤≥])")
+_CLAUSE = re.compile(r"(?:[;:]|,(?!\d{3}\b)|\s[—–]\s|\s--?\s|\b(?:but|while|whereas|though|although|so|because|"
+                     r"since|and|yet|hence|thus|therefore|meaning|which)\b)" + _CONTINUES, re.I)
+# a data field is a p-value by its NAME, never a bare "p" alone (Opus, 2026-12-10: the NFL Matchups record's calibration
+# bins carry "p" -- each bin's mean predicted probability -- and 0.0375 kept "statistically significantly better than
+# Kalshi" beside a record that says Kalshi is better); a bare "p" counts only beside a test statistic in the same record
+_P_KEY = re.compile(r"^(?:p_?val(?:ue)?|pvalue|p_two(?:_sided)?|p_one(?:_sided)?|p_2s|p_two_tailed)$", re.I)
+_STAT_KEY = re.compile(r"^(?:z|z_?stat|z_?score|t_?stat|t_?score|statistic|chi2|chi_?sq)$", re.I)
+
+
+def _data_ps(lv):
+    """[(p, labels)] of every p-value field the data showed: named as one, or a bare "p" beside a test statistic."""
+    def parent(lf):
+        return str(lf.get("path") or "").rsplit(".", 1)[0]
+    # (a plausible statistic: finite and under 100 in size -- Opus: a bare "t" beside "p" was a timestamp)
+    with_stat = {parent(lf) for lf in lv if _STAT_KEY.match(str(lf.get("key") or ""))
+                 and isinstance(lf.get("value"), float) and abs(lf["value"]) < 100.0}
+    out = []
+    for lf in lv:
+        key = str(lf.get("key") or "")
+        if not isinstance(lf.get("value"), float) or not 0.0 <= lf["value"] <= 1.0:
+            continue
+        if _P_KEY.match(key) or (key.lower() == "p" and parent(lf) in with_stat):
+            out.append((lf["value"], lf.get("labels") or set()))
+    return out
+NOTICE_THRESH = ("A sentence was removed because what it says about significance does not match Vigil's calculation "
+                 "(or Vigil computed nothing that supports it).")
+
+
+_P_LEAD = re.compile(r"\bp(?:[\s-]*values?)?\s*(?:=|≈|:|\bis\b|\bwas\b|\bof\b)?\s*(?:about\s+|around\s+|"
+                     r"roughly\s+|approximately\s+|~\s*)?$", re.I)
+_BARE_SYM = re.compile(r"(?<![\w.])(?P<v>\d*\.\d+)\s*" + _SYM + r"\s*(?P<a>" + _ALPHA + ")")
+_BARE_WORD = re.compile(r"(?<![\w.])(?P<v>\d*\.\d+)\s+(?:is|was|remains|stays|sits)\s+(?P<mid>(?:\w+\s+){0,2}?)"
+                        r"(?P<cmp>" + _CMP_BELOW + "|" + _CMP_ABOVE + r")\s+" + _LEVEL_PHRASE + "(?P<a>" + _LEVEL + ")",
+                        re.I)
+
+
+def _bare(sent):
+    """Every bare number compared with a level that repeats a p the sentence states elsewhere: [(match, kind)]."""
+    stated = {m.group("v").lstrip("0") for m in _P_STATED.finditer(sent)}
+    out = []
+    for rx, kind in ((_BARE_SYM, "sym"), (_BARE_WORD, "word")):
+        for m in rx.finditer(sent):
+            if m.group("v").lstrip("0") in stated and not _P_LEAD.search(sent[max(0, m.start() - 30):m.start()]):
+                out.append((m, kind))
+    return out
+
+
+_LEVEL_NEXT = re.compile(r"(?:\s*,\s*(?:or\s+|and\s+|nor\s+)?|\s+(?:or|and|nor)\s+)(?:the\s+)?(" + _LEVEL + ")", re.I)
+
+
+def _clauses(s):
+    """[(start, end)] of each clause of a sentence."""
+    cuts = [0] + [m.start() for m in _CLAUSE.finditer(s)] + [len(s)]
+    return [(a, b) for a, b in zip(cuts, cuts[1:]) if b > a]
+
+
+def _blank_group(s, a, b):
+    return s[:a] + " " * (b - a) + s[b:]
+
+
+def _mask_alpha(s):
+    """Every significance level used as one, blanked (lengths kept: positions are read)."""
+    spans = []
+    for m in re.finditer(r"\b(?:alpha|α)\s*(?:=|of|at)?\s*" + _ALPHA, s, re.I):
+        spans.append(m.span())
+    for m in re.finditer(_ALPHA + r"(?=\s+(?:significance\s+)?(?:level|threshold|cutoff|alpha|significance)|\s+(?:nor|or|"
+                         r"and)\s+(?:the\s+)?" + _ALPHA + r"\s+(?:significance\s+)?(?:levels?|thresholds?))", s, re.I):
+        spans.append(m.span())
+    for m in re.finditer(r"(?:\|z\|\s*(?:=\s*[-−]?\d*\.?\d+\s*)?[<>≤≥]=?|±|\+/-|\bcritical\s+(?:z\s+)?values?\s+(?:of\s+)?"
+                         r"(?:±\s*)?)\s*(" + _CRIT + ")", s, re.I):
+        spans.append(m.span(1))
+    for m in re.finditer(r"\bsignifican\w*\s+(?:\w+\s+){0,3}?" + _AT_LEVEL.pattern, s, re.I):
+        spans.append(m.span("a"))
+        k_ = m.end("a")
+        while True:
+            m2 = _LEVEL_NEXT.match(s, k_)
+            if not m2:
+                break
+            spans.append(m2.span(1))
+            k_ = m2.end()
+    for a, b in _clauses(s):
+        c = s[a:b]
+        pm = _P_WORD.search(c)
+        if not pm:
+            continue
+        tail = c[pm.end():]
+        off = a + pm.end()
+        for m in _THR_WORD.finditer(tail):
+            spans.append((off + m.start("a"), off + m.end("a")))
+        for m in _THR_SYM.finditer(tail):
+            spans.append((off + m.start("a"), off + m.end("a")))
+        for m in re.finditer(r"(?:versus|vs\.?|against|compared\s+(?:to|with))\s+" + _LEVEL_PHRASE + "(?P<a>" + _ALPHA + ")",
+                             tail, re.I):
+            spans.append((off + m.start("a"), off + m.end("a")))
+    for m, _k in _bare(s):
+        spans.append(m.span("a"))
+    for x, y in spans:
+        s = _blank_group(s, x, y)
+    return s
+
+
+def _level(txt):
+    t = txt.strip().lower()
+    if "%" in t or "percent" in t:
+        return float(re.match(r"\d+", t).group(0)) / 100.0
+    return float(t)
+
+
+def _negated(win):
+    """Whether `win` -- the words a claim's negation can sit in (see each claim kind) -- negates it. A "No" answering
+    the question never reaches one: "No:" / "No," / "No --" end a clause, and "No (p = 0.68 >= 0.05)" reads only inside
+    its parenthesis."""
+    return bool(_NEG_WIN.search(win))
+
+
+def _near_win(before, words=4):
+    """The last few words before a claim, inside its own parenthesis ("(|z| < 1.96)" is not negated by a "not" outside)."""
+    tail = before.rsplit("(", 1)[-1]
+    return " ".join(tail.split()[-words:]) + " "
+
+
+def _signif_claims(sent):
+    """Every significance claim of a sentence: [{op, level, clause, pos, tied}] -- `op` what the sentence says the
+    p-value is against `level` ("<", "<=", ">", ">="), `tied` the p its clause ties to it (or None). A sentence opening
+    with a condition, and a claim with a rule or conditional word before it in its clause, give none."""
+    if _HYPO_START.search(sent):
+        return []
+    out = []
+    flip = {"<": ">=", "<=": ">", ">": "<=", ">=": "<"}
+    bare = _bare(sent)
+    for a, b in _clauses(sent):
+        c = sent[a:b]
+        found = []
+        for pm in _P_WORD.finditer(c):            # the p-value against a level, by a word or a symbol
+            seg_end = len(c)
+            nxt = _P_WORD.search(c, pm.end())
+            if nxt:
+                seg_end = nxt.start()
+            seg = c[pm.end():seg_end]
+            st = _P_STATED.match(c, pm.start())
+            tied = float(st.group("v")) if st and 0.0 <= float(st.group("v")) <= 1.0 else None
+            for m in _THR_SYM.finditer(seg):       # negated only just before the p ("does not reach p < 0.05")
+                op = {"<": "<", "≤": "<=", "<=": "<=", ">": ">", "≥": ">=", ">=": ">="}[m.group("sym")]
+                found.append((pm.end() + m.start(), op, _level(m.group("a")), tied, c[:pm.end() + m.start()],
+                              _near_win(c[:pm.start()])))
+            for m in _THR_WORD.finditer(seg):      # negated between the p and its comparison ("p is not below")
+                below = re.fullmatch(_CMP_BELOW, m.group("cmp"), re.I) is not None
+                found.append((pm.end() + m.start(), "<" if below else ">", _level(m.group("a")), tied,
+                              c[:pm.end() + m.start()], c[pm.end():pm.end() + m.start()]))
+        for m in _THR_Z.finditer(c):               # |z| against a critical value: |z| < 1.96 is p > 0.05
+            lvl = _CRIT_LEVEL.get(m.group("c"))
+            op = {"<": ">", "≤": ">=", "<=": ">=", ">": "<", "≥": "<=", ">=": "<="}[m.group("sym")]
+            zt = _Z_STATED.match(c, m.start())
+            tied = math.erfc(abs(float(zt.group("v").replace("−", "-"))) / math.sqrt(2.0)) if zt else None
+            found.append((m.start(), op, lvl, tied, c[:m.start()], _near_win(c[:m.start()])))
+        for m in _SIG_PHRASE.finditer(c):          # significant / reaches significance / rejects the null
+            word = m.group(0).lower()
+            at = _AT_LEVEL.search(c, m.end(), min(len(c), m.end() + 60))
+            if word.startswith("significant") and not word.startswith("significantly") and \
+                    not _BE_BEFORE.search(c[:m.start()]) and not at:
+                continue                               # "a significant edge": an adjective, not a verdict
+            lvl = _level(at.group("a")) if at else 0.05
+            neg = bool(m.group("neg1") or m.group("neg2"))
+            found.append((m.start(), ">=" if neg else "<", lvl, None, c[:m.start()],
+                          c[:m.start()].rsplit("(", 1)[-1][-45:]))
+        for m, kind in bare:                     # "since 0.68 > 0.05": a p the sentence states, repeated
+            if not a <= m.start() < b:
+                continue
+            pre = sent[a:m.start()]
+            if kind == "sym":
+                op = {"<": "<", "≤": "<=", "<=": "<=", ">": ">", "≥": ">=", ">=": ">="}[m.group("sym")]
+                found.append((m.start() - a, op, _level(m.group("a")), float(m.group("v")), pre, _near_win(pre)))
+            else:
+                below = re.fullmatch(_CMP_BELOW, m.group("cmp"), re.I) is not None
+                found.append((m.start() - a, "<" if below else ">", _level(m.group("a")), float(m.group("v")), pre,
+                              m.group("mid")))
+        for pos, op, lvl, tied, before, negwin in found:
+            if lvl is None or _RULE_WIN.search(before):
+                continue
+            if _negated(negwin):
+                op = flip[op]
+            out.append({"op": op, "level": lvl, "clause": (a, b), "pos": a + pos, "tied": tied})
+    return out
+
+
+def _stated_ps(txt):
+    return [float(m.group("v")) for m in _P_STATED.finditer(txt) if 0.0 <= float(m.group("v")) <= 1.0] + \
+        [math.erfc(abs(float(m.group("v").replace("−", "-"))) / math.sqrt(2.0)) for m in _Z_STATED.finditer(txt)]
+
+
+def _rates(txt):
+    """The rates a text names, as fractions (60% -> 0.6, 0.6 -> 0.6)."""
+    out = []
+    for m in re.finditer(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(?:%|percent)|(?<![\w.])(0?\.\d+)(?![\d%])", txt):
+        out.append(float(m.group(1)) / 100.0 if m.group(1) else float(m.group(2)))
+    return out
+
+
+_ABS_Z = re.compile(r"\|\s*z\s*\|\s*(?:=|≈|of|is|was)?\s*(?:about\s+|around\s+|roughly\s+)?$", re.I)
+_ALL_WORDS = re.compile(r"\b(?:both|all|each|every|neither)\b", re.I)
+
+
+def _signif_ok(sent, question, calcs, data_ps, toks=(), same=None):
+    """Whether every significance claim in `sent` is supported (see the section's head). `data_ps`: [(p, labels)] of
+    the data's p-value fields; `toks`: the sentence's record names with their positions (_tok_pos); `same(a, b)`: two
+    names of one record."""
+    claims = _signif_claims(sent)
+    if not claims:
+        return True
+    recs_all = [(float(r["result"]["p_value"]), set(r.get("labels") or [])) for r in calcs
+                if isinstance((r.get("result") or {}).get("p_value"), (int, float))] + \
+        [(float(p), set(lb or [])) for p, lb in data_ps]
+    sent_ps = _stated_ps(sent)
+    same = same or (lambda x, y: x == y)
+
+    def holds(p, op, lv):
+        return {"<": p < lv, "<=": p <= lv, ">": p > lv, ">=": p >= lv}[op]
+    for cl in claims:
+        op, lv = cl["op"], cl["level"]
+        a, b = cl["clause"]
+        ct = [(t, q) for t, q in toks if a <= q < b]
+        named = _named(ct, cl["pos"]) if ct else None
+        # "The p-value is 0.102 for NFL receiving and below 0.001 for NBA points" (Opus): a continuation that names
+        # ANOTHER record after its comparison is that record's claim -- the p stated for the first is not its own
+        # Only that parallel shape: the first record bound to its own stated p, and "for <record>" directly after the
+        # claim's level -- never a record named after "like", "unlike", "as", "than" (Opus: "below 0.001 like NBA
+        # points" handed NFL's claim to the NBA's p)
+        other = None
+        pms = list(_P_WORD.finditer(sent, a, cl["pos"]))
+        lvm = re.compile(_LEVEL, re.I).search(sent, cl["pos"], b)
+        if pms and cl["tied"] is not None and lvm:
+            between = [t for t, q in ct if pms[-1].start() < q < cl["pos"]]
+            nxt = [(t, q) for t, q in ct if q >= lvm.end()]
+            if between and nxt and re.fullmatch(r"\s+for\s+(?:the\s+)?", sent[lvm.end():nxt[0][1]], re.I) \
+                    and not same(nxt[0][0], between[-1]):
+                other = named = nxt[0][0]
+        if cl["tied"] is not None and other is None:
+            if not holds(cl["tied"], op, lv):
+                return False
+            continue
+        own = _stated_ps(sent[a:b]) if other is None else []
+        if own:
+            if not any(holds(p, op, lv) for p in own):
+                return False
+            continue
+        # (a calculation on the owner's typed numbers carries no record's labels: it may support the record the claim
+        # names -- Opus: "180 of 400" typed in the question, the claim naming the NBA points record, was removed)
+        recs = [(p, lb) for p, lb in recs_all if named is None or not lb or any(same(named, x) for x in lb)]
+        pool = [p for p, _lb in recs] + (sent_ps if named is None else [])
+        if _ALL_WORDS.search(sent[a:b]) and recs:
+            if not all(holds(p, op, lv) for p, _lb in recs):
+                return False                    # "both records are significant": every one must be
+            continue
+        if pool:
+            if not any(holds(p, op, lv) for p in pool):
+                return False
+            continue
+        # an interval at the matching level, against the rates the sentence or the question names
+        verdict = None
+        for r in calcs:
+            res = r.get("result") or {}
+            if r.get("op") != "proportion_ci" or not isinstance(res.get("lo"), (int, float)):
+                continue
+            conf = (r.get("inputs") or {}).get("level", {}).get("value", 0.95)
+            if abs((1.0 - float(conf)) - lv) > 1e-9:
+                continue
+            own_figs = [res.get(k_) for k_ in ("lo", "hi", "p_hat")] + [float(conf), 1.0 - float(conf), lv]
+            nulls = [x for x in _rates(sent) + _rates(question)
+                     if not any(isinstance(f, (int, float)) and abs(x - f) < 0.0015 for f in own_figs)]
+            inside = [res["lo"] <= x <= res["hi"] for x in nulls]
+            if inside:
+                verdict = (verdict or False) or (any(not i for i in inside) if op in ("<", "<=") else any(inside))
+        if verdict is None:
+            if op in ("<", "<="):
+                return False                    # significance claimed, nothing computed supports it
+            continue                            # no significance claimed: nothing to check it against
+        if not verdict:
+            return False
+    return True
+
+
+NOTICES = NOTICES + (NOTICE_THRESH,)
+
+
 def _mask_v2(s):
     """Dates, times, weeks, quarters, names and threshold phrases blanked, LENGTH KEPT (positions are read)."""
-    return _EXEMPT.sub(_blank, _THRESH.sub(_blank, _IDENT.sub(_blank, s)))
+    return _mask_alpha(_EXEMPT.sub(_blank, _THRESH.sub(_blank, _IDENT.sub(_blank, s))))
 
 
 def _minus(s):
@@ -496,7 +859,8 @@ _CMP_WORD = re.compile(r"^(?:than|against|versus|vs|your|short|below|above|under
                        r"clear|clears|cleared|clearing|beat\w*|miss\w*|cutoff|threshold|target\w*|benchmark|hurdle|goal|null|compared|"
                        r"relative|differ\w*|different|break-?even|line|bar|mark|includ\w*|contain\w*|cover\w*|"
                        r"span\w*|within|inside|outside|near|close|consistent|compatible|reject\w*|rul\w*|"
-                       r"plausible|excludes?|excluding|trail\w*|lag\w*|behind|shy|gap|distance)$", re.I)
+                       r"plausible|excludes?|excluding|trail\w*|lag\w*|behind|shy|gap|distance|"
+                       r"indistinguish\w*|distinguish\w*)$", re.I)
 _VALUE_VERB = re.compile(r"^(?:is|was|were|are|be|been|being|hit|hits|came|comes|come|reach\w*|finish\w*|went|goes|"
                          r"sits?|sat|stands?|stood|reads?|scored?|scores|landed|lands?|posted|posts?|recorded|ran|runs?|"
                          r"rated|stays?|stayed|ended|ends?|got|gets|made|makes|has|had|have|shows?|showed|shown|"
@@ -548,7 +912,7 @@ def _owner_compares(text, pos, end):
             j = len(words) - len(tail) + i              # the verb's place in the whole clause
             if any(_MODAL.search(x) for x in words[max(0, j - 3):j]):
                 return True                             # "would need to be 60%", "could be 60%"
-            if any(_CMP_NOUN.match(x) for x in words[max(0, j - 4):j]):
+            if any(_CMP_NOUN.match(x) for x in words[max(0, j - 6):j]):
                 return True                             # "Your target is 60%", "The null hit rate is 60%"
             return False
         if _MODAL.search(w):
@@ -576,6 +940,8 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
         lv += [lf for lf in leaves(ent[1], ent[2]) if not lf["long"]]
         if len(ent) > 3 and ent[3]:
             notes.append(str(ent[3]))
+    # every p-value field the data showed (a significance claim may stand on one, as on a calculated p)
+    data_ps = _data_ps(lv)
     # the data's figures (the question's are read apart, just below: his figure is a source only as a comparison)
     base = _leaf_sources(lv, notes, "") if struct else Sources(shown, "")
     qsrc = Sources([], question)
@@ -682,8 +1048,9 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
                 elif dsrc.has(v, d, pct):
                     cands, ids = calc_labels(v, d, pct, real, False)
                 elif unsigned and not pct and dabs.has(abs(v), d, False):
-                    if not ((_near(_NEG_DIR, masked, pos) or _near(_UNSIGNED, masked, pos))
-                            and not _near(_POS_DIR, masked, pos)):
+                    if not (_ABS_Z.search(masked[max(0, pos - 24):pos])
+                            or ((_near(_NEG_DIR, masked, pos) or _near(_UNSIGNED, masked, pos))
+                                and not _near(_POS_DIR, masked, pos))):
                         why = "unsourced"           # a magnitude for a negative result says "below", never "above"
                         break
                     cands, ids = calc_labels(v, d, pct, real, True)
@@ -707,6 +1074,8 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
                     why = "association"
                     break
                 sent_used += ids
+            if not why and not _signif_ok(sent, question, real, data_ps, toks, same_rec):
+                why = "threshold"                   # "p is below 0.05" beside a calculated p of 0.683
             if why:
                 removed.append(sent)
                 reasons.append(why)
@@ -717,7 +1086,7 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
             lines_out.append(" ".join(kept))
     out = "\n".join(lines_out).strip()
     notes_out = [n for r, n in (("unsourced", NOTICE_V2), ("hypothetical", NOTICE_HYPO),
-                                ("association", NOTICE_ASSOC)) if r in reasons]
+                                ("association", NOTICE_ASSOC), ("threshold", NOTICE_THRESH)) if r in reasons]
     if notes_out:
         out = (out + "\n\n" if out else "") + " ".join(notes_out)
     if info is not None:

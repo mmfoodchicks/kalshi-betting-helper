@@ -1901,6 +1901,31 @@ data-only `sim-history` branch (which never deploys):
       The v2 prompt fits `PROMPT_ROOM_MIN` with 43 characters to spare (RS5 measures both). Every arena record keeps
       Ollama's raw /api/ps fields (`placement.ps_raw`): Gemma 4's 1.37 GB is under its 7.47 GB weights, and its
       Modelfile alone sets `draft_num_predict` (a draft model) -- the leading, unconfirmed, explanation.
+    - **The calculation smoke run, read** (2026-12-10, run `20261210-010018-phaseA-calc-v1-smoke`; runner.md section 8,
+      guards AC17-AC18). Both Bonsai answers were cut by VIGIL: Bonsai 2's calculated answer for "far above 0.05" (a
+      decimal significance level is now a convention beside a p-value, `_mask_alpha`); Bonsai 2.5 (six times) and
+      Ornith (once) wrote the calculator's name malformed and the refusal listed only the data tools, unaudited. Under v2
+      the step shape names the tool from an enum (`STEP_SCHEMA_V2`; v1's unchanged), an unknown name is refused listing
+      `calc` and audited, the calculator takes `{op: {...}}` and `{op, inputs: {...}}` (never guessed). The budget held
+      (no call past 1,025; Bonsai 2.5's 2,049 was the question's 2,048 + 1). The JSON check keeps each turn (`steps`,
+      `EVIDENCE_VERSION` 1): a failure recorded without them is run ONCE more to record them and a pass then never lifts
+      the failure (`pc_worker._needs_evidence`); the Ask page folds out the failing turns. Arena records keep every
+      /api/ps entry (`ps_all`) and nvidia-smi's per-process memory (`gpu_procs`): Ollama itself reported Gemma 4 at 1.37
+      GiB beside a 9.09 GB card rise. The owner's six cases each have one outcome (AC18): a tool's refused arguments
+      audited (v2); a test or interval whose k and n come from two records refused (`ai_calc.PAIRED`); three refused
+      requests in a row force the final answer (`ai_provider.MAX_REFUSALS`, v2 under the controls; v1 still ends at the
+      step limit); a forced answer asking for a tool is an honest failure; unknown operations, tools and non-READ tools
+      refused and audited; every significance claim (p against a level, |z| against a critical value, "significant",
+      "reaches significance", "rejects the null") is read in its OWN clause and checked against the p its words tie it to,
+      its clause's p, any calculated / data / stated p, or an interval at the matching level -- the wrong side is removed
+      (`NOTICE_THRESH`); with nothing to check, significance is removed and no-significance stands; a rule or
+      supposition is unchecked. A level is masked as a convention only in its own p-clause (an edge "above 0.10" beside
+      a p-value still needs a source). A test's k and n must sit in ONE record (`ai_calc._same_record`, every trace
+      tried). Arena records name only Ollama's processes, by file name (`gpu_procs`: paths carry the owner's user name;
+      the records are public). A data field is a p-value only by its name, or a bare `p` beside a test statistic (the
+      Matchups record's calibration `p` is a mean predicted probability). Three review rounds; every finding pinned
+      (AC19a-f); the stated limits are in runner.md section 8. Next: a corrected smoke run, then the
+      integrity stage, each started by the owner; Phase A after those are read.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

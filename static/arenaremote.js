@@ -140,7 +140,9 @@
     return '<div style="overflow-x:auto"><table class="small"><tr><th>Model</th><th>Budget</th><th>Prompt</th>' +
       "<th>Attempts</th><th>Natural</th><th>Forced</th><th>Failed</th><th>Interrupted</th><th>Median s</th><th>Worst s</th></tr>" +
       rows.map(function (r) {
-        return "<tr><td>" + modelCell(r.model) + "</td><td>" + h(r.budget) + "</td><td>" + h(r.prompt) +
+        return "<tr><td>" + modelCell(r.model) + "</td><td>" + h(r.budget) +
+          (r.budget_total ? ' <span class="sub">a step, ' + h(r.budget_total) + " the question</span>" : "") +
+          "</td><td>" + h(r.prompt) +
           "</td><td>" + h(r.attempts) + "</td><td>" + h(r.self) + "</td><td>" + h(r.forced) + "</td><td>" + h(r.failed) +
           "</td><td>" + h(r.interrupted) + "</td><td>" + h(r.seconds_median == null ? "" : r.seconds_median) + "</td><td>" +
           h(r.seconds_worst == null ? "" : r.seconds_worst) + "</td></tr>";

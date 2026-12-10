@@ -369,7 +369,11 @@ def _provider_checks(ck):
        and unseen["removed"] == ["The tail reads 77.7."] and no_proxy
        and sent.get("stream") is False and sent.get("keep_alive") == "2m" and sent["options"]["temperature"] == 0
        and res["error"] is None and "58.8%" in res["text"] and "91%" not in res["text"]
-       and res["removed"] == ["It is a 91% lock."] and len(res["audit"]) == 1 and res["audit"][0]["tool"] == "pick6_nfl_check"
+       and res["removed"] == ["It is a 91% lock."] and res["audit"][0]["tool"] == "pick6_nfl_check"
+       # since 2026-12-10 (v2) a request for a tool that does not exist is in the audit too, refused (the calculation
+       # smoke run: Bonsai 2.5's six malformed requests were nowhere) -- and still never run
+       and len(res["audit"]) == 2 and res["audit"][1]["tool"] == "place_order" and res["audit"][1]["ok"] is False
+       and res["audit"][1].get("route") is None
        and "tool_refused" in seen_msgs[2] and not any(TOKEN in m for m in seen_msgs)
        and down["error"] and "could not answer" in down["text"] and loop["error"] == "step limit",
        str((refused, calls, shape_err, res, down.get("error"), loop.get("error"), sizes, sizes2,

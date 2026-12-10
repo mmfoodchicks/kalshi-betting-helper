@@ -3295,10 +3295,31 @@ def _ai_job(ctx, snap, job):
     return "answered"
 
 
-def _ai_check(ctx, snap, row):
-    """The strict JSON check for a model installed but not yet judged at this digest (idle work: it never waits)."""
+AI_EVIDENCE_RETRY_S = 3600
+
+
+def _needs_evidence(prev, row, sig):
+    """A FAILED verdict for this digest and settings recorded before the check kept each turn's request (2026-12-10:
+    Qwen's read only "asked to answer now, it asked for a tool"): run once more to record what it sent."""
+    import ai_provider
+    return (isinstance(prev, dict) and prev.get("ok") is False and prev.get("digest") == row.get("digest")
+            and prev.get("sig") == sig and int(prev.get("evidence") or 0) < ai_provider.EVIDENCE_VERSION)
+
+
+def _ai_check(ctx, snap, row, evidence=False):
+    """The strict JSON check for a model installed but not yet judged at this digest (idle work: it never waits).
+    `evidence`: a failed verdict recorded without its turns is run once more ONLY to record them -- the verdict stays
+    failed whatever this run does (a pass on a re-run is shown beside it, for the owner to judge: never a retry until it
+    passes)."""
     name, spec = row["name"], ctx.approved()[row["name"]]
-    _ai_beat(ctx, snap, "checking", f"the strict JSON check on {name}")
+    if evidence:
+        import ai_provider
+        prev = dict(ctx.state["checks"].get(name) or {})
+        prev["evidence_tried"] = ctx.clock()
+        ctx.state["checks"][name] = prev
+        ctx.save_state(ctx.state)
+    _ai_beat(ctx, snap, "checking", f"the strict JSON check on {name}" + (" (re-run to record its turns)"
+                                                                          if evidence else ""))
     import ai_reasoning
     # the check runs exactly as answers will: the model's own context and options, streamed, the budget told (it ran
     # every model at 8,192 tokens, so a model that thinks long failed it and reloaded before every answer)
@@ -3310,6 +3331,25 @@ def _ai_check(ctx, snap, row):
                                                      turn_timeout=spec["timeout_s"],
                                                      timeout=5 * spec["timeout_s"] + 60),
                             what="JSON check", state="checking")
+    if evidence:
+        if outcome == "done" and isinstance(res, dict) and res.get("ok") in (True, False):
+            import ai_resources
+            prev = dict(ctx.state["checks"].get(name) or {})
+            if res["ok"] is False:            # failed again: this run's verdict, now with what each turn sent
+                new = dict(res, digest=row.get("digest"), sig=ai_resources.settings_sig(spec), at=ctx.clock(),
+                           evidence_tried=prev.get("evidence_tried"), first_failures=prev.get("failures"))
+            else:                             # passed when run again: the failure STANDS, both kept for the owner
+                new = dict(prev, evidence=ai_provider.EVIDENCE_VERSION,
+                           rerun={"ok": True, "passed": res.get("passed"), "n": res.get("n"),
+                                  "steps": res.get("steps"), "at": ctx.clock()})
+            ctx.state["checks"][name] = new
+            ctx.save_state(ctx.state)
+            ctx.log(f"[vigil-pc] Vigil AI: {name}'s failed JSON check run again to record its turns: "
+                    + ("failed again" if res["ok"] is False else "PASSED this time -- kept failed until the owner "
+                                                                 "decides"))
+            return "checked"
+        ctx.idle_after[0] = ctx.clock() + AI_IDLE_RETRY_S
+        return outcome
     if outcome == "done" and isinstance(res, dict) and res.get("ok") is None and res.get("infra"):
         # the MACHINE failed the check (Ollama down, a 5xx, a stream cut): not judged -- kept with its reason, so the
         # page says why, and tried again after 5 min, then 1 h, then daily (Fable's S6: every 5 min, for good)
@@ -3404,6 +3444,15 @@ def ai_tick(ctx):
                     AI_CHECK_BACKOFF_S[min(len(AI_CHECK_BACKOFF_S), int(prev.get("infra_n") or 1)) - 1]:
                 continue                          # the machine failed it lately: wait out its backoff
             return _ai_check(ctx, snap, row)
+    import ai_resources
+    for row in snap["models"]:
+        # a failed verdict recorded before the check kept each turn's request: run once more, to record it
+        if row["installed"] and row["json_ok"] is False and not row.get("experimental"):
+            prev = ctx.state["checks"].get(row["name"]) or {}
+            spec = ctx.approved().get(row["name"])
+            if spec and _needs_evidence(prev, row, ai_resources.settings_sig(spec)) and \
+                    ctx.clock() - float(prev.get("evidence_tried") or 0) >= AI_EVIDENCE_RETRY_S:
+                return _ai_check(ctx, snap, row, evidence=True)
     for row in snap["models"]:
         if row["eligible"] and ctx.state["bench"].get(row["name"]) != row.get("digest"):
             did = _ai_bench(ctx, snap, row)
@@ -3651,7 +3700,7 @@ def _arena_executor(suite):
             return False, type(e).__name__
     io = types.SimpleNamespace(answer=ai_provider.answer, stream_post=ai_provider._post_stream, clock=time.time,
                                ram=ai_resources.ram, vram=ai_resources.vram, gpu=ai_arena.gpu_now,
-                               ps=ai_resources.loaded)
+                               ps=ai_resources.loaded, gpu_procs=ai_resources.gpu_procs)
     doctor_io = types.SimpleNamespace(
         version=ai_provider.version, installed=installed,
         show=lambda m: ai_provider.local_post("/api/show", {"model": m}, timeout=30.0),

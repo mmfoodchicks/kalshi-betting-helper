@@ -823,7 +823,7 @@ def summarize(records):
             "model": r["model"], "budget": str(r["budget"]), "prompt": r["prompt"], "attempts": 0, "interrupted": 0,
             "skipped": 0, "outcomes": {}, "seconds": [], "thinking": [], "answer_tokens": [], "cuts": {},
             "checks_ok": 0, "checks_grounded_ok": 0, "gpu_share": [], "placement_suspect": 0, "vram_peak": [],
-            "ram_peak": [], "wait": []})
+            "ram_peak": [], "wait": [], "total": None})
         if r["status"] == "interrupted":
             g["interrupted"] += 1
             continue
@@ -838,6 +838,8 @@ def summarize(records):
             g["wait"].append(r["wait_s"])
         u = r.get("usage") or {}
         g["thinking"].append(int(u.get("thinking_tokens") or 0))
+        if isinstance(u.get("think_total"), int):       # v2: the question's whole thinking budget beside each step's
+            g["total"] = u["think_total"]
         g["answer_tokens"].append(int(u.get("answer_tokens") or 0))
         for cu in u.get("cuts") or []:
             why = str(cu.get("cut") or "?")
@@ -871,6 +873,9 @@ def summarize(records):
                     "seconds_worst": max([x for x in g["seconds"] if x is not None], default=None),
                     "wait_median_s": _q(g["wait"], 0.5),
                     "thinking_median": _q(g["thinking"], 0.5), "thinking_max": max(g["thinking"], default=None),
+                    # 2026-12-10: "2,049 against 1,024" read as 200%: the 1,024 is each STEP's budget, the whole
+                    # question's is budget_total (2,048), and a cut lands one streamed token past the line it stops at
+                    "budget_total": g["total"],
                     "answer_tokens_median": _q(g["answer_tokens"], 0.5), "cuts": g["cuts"],
                     "check_ok": g["checks_ok"], "check_grounded_ok": g["checks_grounded_ok"], "check_of": n,
                     "gpu_share_min": min(g["gpu_share"], default=None), "placement_suspect": g["placement_suspect"],
@@ -1025,13 +1030,23 @@ def run_attempt(a, suite, io, cancel=None):
     ps = getattr(io, "ps", None)
     if ps is not None:                                 # the model is still loaded: how much of it sits on the card
         try:
-            row = next((x for x in ps() or [] if x.get("name") == a["model"]), None)
+            listed = ps() or []
+            row = next((x for x in listed if x.get("name") == a["model"]), None)
             if row:
                 placement = {"size_gb": row.get("size_gb"), "vram_gb": row.get("vram_gb"),
                              "gpu_share": round(row["vram_gb"] / row["size_gb"], 3) if row.get("size_gb") else None,
                              "num_ctx": c["num_ctx"]}
                 if isinstance(row.get("raw"), dict):
                     placement["ps_raw"] = row["raw"]
+            # EVERY model /api/ps lists right now, and each process holding card memory (2026-12-10: Gemma 4's own
+            # entry read 1.37 GB beside a 9 GB card rise, and the record could not show whether a second runner --
+            # the draft model its Modelfile names -- held the rest)
+            if placement is not None:
+                placement["ps_all"] = [{"name": x.get("name"), "size_gb": x.get("size_gb"),
+                                        "vram_gb": x.get("vram_gb")} for x in listed][:8]
+                procs = getattr(io, "gpu_procs", None)
+                if procs is not None:
+                    placement["gpu_procs"] = procs()
         except Exception as e:                         # Ollama's /api/ps unreadable: unknown, said so
             placement = {"error": type(e).__name__}
     pv, rise = (placement or {}).get("vram_gb"), resources.get("peak_vram_gb")

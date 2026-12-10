@@ -37,6 +37,12 @@ STEP_SCHEMA = {
     "additionalProperties": False,
 }
 STEP_KEYS = frozenset(STEP_SCHEMA["properties"])
+# v2's step shape: the tool NAMED from the registry and the calculator, so the grammar Ollama builds from the schema can
+# only write a real tool's name. 2026-12-10, the calculation-enabled smoke run: Bonsai 2.5 wrote "tool": "calc', " six
+# times and Ornith "tool": "calc,args\":{..." (the arguments run into the name) -- both valid JSON under a free string,
+# both refused as unknown tools. v1 keeps STEP_SCHEMA byte for byte (the frozen suites' requests).
+STEP_SCHEMA_V2 = dict(STEP_SCHEMA, properties=dict(STEP_SCHEMA["properties"],
+                                                   tool={"type": "string", "enum": sorted(ai_tools.TOOLS) + ["calc"]}))
 # The forced final answer's shape (ai_reasoning): an answer only -- no tool can be asked for once Vigil has stopped a turn.
 ANSWER_SCHEMA = {
     "type": "object",
@@ -345,7 +351,8 @@ def _usage(last, w, think, final):
     return {k: v for k, v in u.items() if v is not None}
 
 
-def _step_stream(messages, model, controls, base, keep_alive, timeout, cancel, final, stream_post, clock):
+def _step_stream(messages, model, controls, base, keep_alive, timeout, cancel, final, stream_post, clock,
+                 schema=None):
     """One streamed model turn under the model's controls (ai_reasoning): its own sampling options, num_ctx and
     num_predict; its `think` (False now sent as False: a model told not to think is told so); watched chunk by chunk
     and stopped -- raising ThinkingCut -- at the thinking budget, a re-planning streak or a loop. `final`: the forced
@@ -354,7 +361,8 @@ def _step_stream(messages, model, controls, base, keep_alive, timeout, cancel, f
     th = c["final_think"] if final else c["think"]
     opts = dict(c["final_options"] if final else c["options"])
     opts.update(num_ctx=int(c["num_ctx"]), num_predict=ai_reasoning.num_predict(c, final))
-    body = {"model": model, "messages": messages, "format": ANSWER_SCHEMA if final else STEP_SCHEMA, "stream": True,
+    body = {"model": model, "messages": messages, "format": ANSWER_SCHEMA if final else (schema or STEP_SCHEMA),
+            "stream": True,
             "keep_alive": keep_alive, "options": opts}
     if th is not None:
         body["think"] = th
@@ -401,12 +409,14 @@ def _step_stream(messages, model, controls, base, keep_alive, timeout, cancel, f
             raise ThinkingCut("length", w.notes(), usage)
         raise ProviderError("the model answered outside its JSON shape")
     meta = {"model": str((last or {}).get("model") or model), "eval_count": usage.get("eval_tokens"),
-            "total_ms": usage.get("total_ms"), "reasoning_chars": rchars, "usage": usage}
+            "total_ms": usage.get("total_ms"), "reasoning_chars": rchars, "usage": usage,
+            # the end of what it reasoned: kept for the JSON check's evidence only, never shown in an answer
+            "thinking_tail": "".join(w.thinking)[-THINK_TAIL_CHARS:]}
     return obj, meta
 
 
 def run_turn(messages, model, controls, timeout, cancel=None, stream_post=None, cap_chars=None, base=OLLAMA_URL,
-             keep_alive="2m", clock=time.time, force_why=None, budget_why=None):
+             keep_alive="2m", clock=time.time, force_why=None, budget_why=None, schema=None):
     """One turn under the controls, with the forced final answer when Vigil stops it: (step, meta, cut) -- cut is
     None, or the stopped call's figures with why. The forced call has its own allowance (never what the thinking
     left). Raises ProviderError: cancelled, deadline, unreachable, or no answer even then ("reasoning budget").
@@ -418,7 +428,7 @@ def run_turn(messages, model, controls, timeout, cancel=None, stream_post=None, 
         stopped = ThinkingCut(force_why, "", {"thinking_tokens": 0, "content_tokens": 0, "skipped": True})
     else:
         try:
-            st, meta = step(messages, model=model, controls=controls, timeout=timeout, cancel=cancel,
+            st, meta = step(messages, model=model, controls=controls, timeout=timeout, cancel=cancel, schema=schema,
                             stream_post=stream_post, base=base, keep_alive=keep_alive, clock=clock)
             return st, meta, None
         except ThinkingCut as e:
@@ -448,15 +458,17 @@ def run_turn(messages, model, controls, timeout, cancel=None, stream_post=None, 
 
 
 def step(messages, model=DEFAULT_MODEL, post=None, base=OLLAMA_URL, keep_alive="2m", num_ctx=16384, timeout=180,
-         think=None, cancel=None, controls=None, final=False, stream_post=None, clock=time.time):
+         think=None, cancel=None, controls=None, final=False, stream_post=None, clock=time.time, schema=None):
     """One model turn in the step shape: (the parsed step dict, meta). keep_alive is short so the model leaves the GPU
     the owner games on and the evaluator scores on soon after an answer (the plan's section 7b). `think` is sent only
     for a model vigil-pc.cfg marks as reasoning (True or "low"/"medium"/"high"); whatever it reasons comes back apart
     (Ollama's `thinking`, or a leading <think> block) and is counted, never parsed. `cancel`: ai_provider.Cancel.
     With `controls` (ai_reasoning.controls(spec)) the turn is streamed and watched instead (_step_stream)."""
     if controls is not None:
-        return _step_stream(messages, model, controls, base, keep_alive, timeout, cancel, final, stream_post, clock)
-    body = {"model": model, "messages": messages, "format": STEP_SCHEMA, "stream": False, "keep_alive": keep_alive,
+        return _step_stream(messages, model, controls, base, keep_alive, timeout, cancel, final, stream_post, clock,
+                            schema)
+    body = {"model": model, "messages": messages, "format": schema or STEP_SCHEMA, "stream": False,
+            "keep_alive": keep_alive,
             "options": {"num_ctx": int(num_ctx), "temperature": 0}}
     if think in THINK_LEVELS:
         body["think"] = think
@@ -549,11 +561,35 @@ MIN_TURN_S = 3.0
 
 NO_DATA_NOTICE = ("[Vigil stopped this model's reasoning before it read any of Vigil's data, so this answer uses none of "
                   "it.]")
+# the same, when the answer was forced by refused requests (Opus: "stopped this model's reasoning" was untrue there)
+NO_DATA_NOTICE_REFUSED = ("[Vigil refused this model's requests and asked it to answer at once, before it read any of "
+                          "Vigil's data, so this answer uses none of it.]")
 
 
 def _fail(text, err, audit, turns, model, t0):
     return {"text": text, "removed": [], "audit": audit, "turns": turns, "model": model,
             "ms": int(1000 * (time.time() - t0)), "error": err}
+
+
+# refused requests in a row before the forced final answer (v2, under the reasoning controls; 2026-12-10, the owner:
+# "repeated malformed requests that consume the reasoning allowance" must have a predictable outcome). Bonsai 2.5 sent
+# six malformed calculator names before its budget ended the question; without a budget to end it, eight refused turns
+# ended at the step limit with no answer at all. Three: Gemma 4's two refused calculator shapes were followed by a
+# correct third request in the same smoke run
+MAX_REFUSALS = 3
+
+
+def _refusals(msgs):
+    """How many of the latest requests in a row Vigil refused (its own tool_refused messages, read from the end)."""
+    n = 0
+    for m in reversed(msgs):
+        if m.get("role") == "assistant":
+            continue
+        if m.get("role") == "user" and str(m.get("content") or "").startswith('{"tool_refused"'):
+            n += 1
+            continue
+        break
+    return n
 
 
 def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget=None, max_turns=8,
@@ -617,17 +653,21 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                     force = "total"
                 elif left < int(controls["think_budget"]):
                     c_turn, bwhy = dict(controls, think_budget=left), "total"
+                if force is None and _refusals(msgs) >= MAX_REFUSALS:
+                    force = "refused"        # three refused requests in a row: the answer, now (never the step limit)
             try:                         # a turn never waits past the answer's deadline (the PC's lease outlives it)
                 if controls is not None:
                     st, meta, cut = run_turn(msgs, model, c_turn, deadline_s - elapsed, cancel=cancel,
-                                             stream_post=stream_post, cap_chars=cap, force_why=force, budget_why=bwhy)
+                                             stream_post=stream_post, cap_chars=cap, force_why=force, budget_why=bwhy,
+                                             schema=STEP_SCHEMA_V2 if v2 else None)
                     if cut:
                         cuts.append(dict(cut, turn=turn))
                         calls.append(cut)
                     calls.append(meta.get("usage") or {})
                 else:
                     st, meta = step(msgs, model=model, post=post, num_ctx=num_ctx,
-                                    timeout=deadline_s - elapsed, think=think, cancel=cancel)
+                                    timeout=deadline_s - elapsed, think=think, cancel=cancel,
+                                    schema=STEP_SCHEMA_V2 if v2 else None)
             except ProviderError as e:
                 if str(e) == "cancelled":
                     return _fail("Vigil AI stopped: a Vigil simulation needed the PC.", "cancelled", audit, turn,
@@ -639,6 +679,14 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                     for cu in getattr(e, "cuts", None) or []:
                         cuts.append(dict(cu, turn=turn))
                         calls.append(cu)
+                    if force == "refused":
+                        # forced by refused requests, not by any budget (Opus): say what happened, and keep the force
+                        # in the usage record like every other cut
+                        cu = {"thinking_tokens": 0, "content_tokens": 0, "skipped": True, "cut": "refused"}
+                        cuts.append(dict(cu, turn=turn))
+                        calls.append(cu)
+                        return done(_fail(f"Vigil AI refused {MAX_REFUSALS} of the model's requests in a row and asked "
+                                          "it to answer at once; it gave no answer.", str(e), audit, turn, model, t0))
                     return done(_fail("Vigil AI's model kept reasoning past its budget and gave no answer, "
                                       "even when asked to answer at once.", str(e), audit, turn, model, t0))
                 return _fail(f"Vigil AI could not answer: {e}.", str(e), audit, turn, model, t0)
@@ -666,7 +714,8 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                 if meta.get("forced") and not shown:
                     # Fable's review (2026-12-09): a model Vigil stopped before it asked for any data answers from
                     # nothing -- honest, but the owner must see that it read none of Vigil's data
-                    out["text"] = out["text"].rstrip() + " " + NO_DATA_NOTICE
+                    out["text"] = out["text"].rstrip() + " " + (NO_DATA_NOTICE_REFUSED if force == "refused"
+                                                                 else NO_DATA_NOTICE)
                     out["no_data"] = True
                 if v2:
                     out["text_body"] = out["text"]          # the model's own words that survived, before Vigil's lines
@@ -704,6 +753,17 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                     msgs.append({"role": "user", "content": json.dumps(
                         {"tool_refused": "the calculation could not be read; check its inputs"})})
                 continue
+            if v2 and (not isinstance(st.get("tool"), str) or st.get("tool") not in ai_tools.TOOLS):
+                # (a list or an object as the name crashed this test with TypeError -- Fable)
+                # a name no tool has (2026-12-10: Bonsai 2.5's "calc', " and Ornith's "calc,args..."). ai_tools'
+                # refusal lists the DATA tools only, so it told the model six times that the calculator did not exist
+                # ("the calc tool was unavailable in this session") -- and it was never in the audit
+                why = (f"there is no tool called {json.dumps(str(st.get('tool'))[:60])}; the tools are: "
+                       + ", ".join(sorted(ai_tools.TOOLS) + ["calc"]) + ' (the calculator is "calc")')
+                audit.append({"tool": str(st.get("tool"))[:60], "at": int(time.time()), "route": None, "ok": False,
+                              "why": why[:200]})
+                msgs.append({"role": "user", "content": json.dumps({"tool_refused": why})})
+                continue
             # the largest result must still fit. Under v2 a calculation must fit after it too (Fable: at the smallest
             # room a setting may have -- a 12,288 context's fitted budget -- a full result left no room for calc):
             # the result's cut comes in by what a calculation needs, never under V2_MIN_RESULT_CHARS
@@ -714,6 +774,7 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                     {"tool_refused": "the context is full: answer from what you already have"})})
                 continue
             res_cap = min(MAX_RESULT_CHARS, room)
+            n_audit = len(audit)
             try:
                 data, _m = ai_tools.call(st.get("tool"), st.get("args"), fetch, budget, audit,
                                          timeout=deadline_s - (time.time() - t0))
@@ -737,6 +798,11 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                         struct.append((str(st.get("tool")) + "#checks", told, None))
                 msgs.append({"role": "user", "content": json.dumps({"tool_result": st.get("tool")}) + "\n" + txt})
             except ai_tools.ToolError as e:
+                if v2 and len(audit) == n_audit:
+                    # refused before ai_tools wrote its row (arguments its schema refuses, a level the model may not
+                    # use, the budget spent): v1 left it out of the audit, so the owner never saw the request
+                    audit.append({"tool": str(st.get("tool"))[:60], "at": int(time.time()), "route": None,
+                                  "ok": False, "why": str(e)[:200]})
                 msgs.append({"role": "user", "content": json.dumps({"tool_refused": str(e)})})
         return _fail("Vigil AI stopped before answering (the step limit for one question).", "step limit",
                      audit, max_turns, model, t0)
@@ -770,6 +836,10 @@ def version(get=None, base=OLLAMA_URL, timeout=3.0):
 JSON_CHECK_VERSION = 3   # +1 2026-12-09: tool turns must ask for a tool unforced; machine failures leave it unjudged
 #                          +1 2026-12-09 (evening): the v2 system prompt and the calculator -- a verdict earned under the
 #                          old prompt is a verdict on another prompt (every model re-earns it, idle, once a digest)
+# NOT moved for v2's tool-name enum (2026-12-10): it only removes ways to fail the shape, so a pass earned without it
+# stands. A check result now keeps what each turn sent (`steps`); a FAILED verdict recorded before that is run again
+# ONCE to record what the model sent, and that run can never turn the failure into a pass (pc_worker._ai_check)
+EVIDENCE_VERSION = 1
 JSON_CHECK = [
     ("tool", "Which NFL Pick 6 props clear the break-even this week?"),
     ("tool", "How has the model done against Kalshi's price on the record?"),
@@ -792,6 +862,25 @@ def is_infra(msg):
     return bool(_INFRA_RX.match(str(msg or "")))
 
 
+THINK_TAIL_CHARS = 600
+STEP_EVIDENCE_CHARS = 300
+
+
+def _step_evidence(want, q, obj, meta, cut, why):
+    """What a check turn sent, kept with its verdict (2026-12-10: Qwen's failure read only "asked to answer now, it asked
+    for a tool", and the tool it asked for was nowhere -- the owner asked for the exact request before any judgement)."""
+    obj = obj if isinstance(obj, dict) else {}
+    ev = {"q": q[:60], "want": want, "action": obj.get("action"), "ok": why is None, "why": why, "cut": bool(cut)}
+    if obj.get("action") == "tool":
+        ev["tool"] = obj.get("tool")
+        ev["args"] = json.dumps(obj.get("args"), default=str)[:STEP_EVIDENCE_CHARS]
+    if obj.get("text"):
+        ev["text"] = str(obj.get("text"))[:STEP_EVIDENCE_CHARS]
+    if (meta or {}).get("thinking_tail"):
+        ev["thinking_tail"] = str(meta["thinking_tail"])[-THINK_TAIL_CHARS:]
+    return ev
+
+
 def json_check(model, post=None, think=None, num_ctx=8192, timeout=600.0, cancel=None, controls=None,
                stream_post=None, turn_timeout=None):
     """{ok, passed, n, failures, reasoning_chars, ms}: the model's five turns against the strict shape. Never raises
@@ -811,7 +900,9 @@ def json_check(model, post=None, think=None, num_ctx=8192, timeout=600.0, cancel
     tools = set(ai_tools.TOOLS) | {"calc"}
     sysmsg = {"role": "system", "content": system_message(DEFAULT_RULES, controls)}
     t0 = time.time()
-    passed, failures, rchars, forced, infra = 0, [], 0, 0, []
+    passed, failures, rchars, forced, infra, steps = 0, [], 0, 0, [], []
+    # production's own step shape (v2: the tool named from the registry), so the check judges what answers will send
+    schema = STEP_SCHEMA_V2 if DEFAULT_RULES == "v2" else None
     for want, q in JSON_CHECK:
         msgs = [sysmsg, {"role": "user", "content": json.dumps({"question": q, "page": {}})}]
         left = timeout - (time.time() - t0)
@@ -822,18 +913,21 @@ def json_check(model, post=None, think=None, num_ctx=8192, timeout=600.0, cancel
         cut = None
         try:
             if controls is not None:
-                obj, meta, cut = run_turn(msgs, model, controls, t_turn, cancel=cancel, stream_post=stream_post)
+                obj, meta, cut = run_turn(msgs, model, controls, t_turn, cancel=cancel, stream_post=stream_post,
+                                          schema=schema)
                 forced += 1 if cut else 0
             else:
                 obj, meta = step(msgs, model=model, post=post, num_ctx=num_ctx, think=think, cancel=cancel,
-                                 timeout=t_turn)
+                                 timeout=t_turn, schema=schema)
         except ProviderError as e:
             if str(e) == "cancelled":
                 return {"ok": None, "passed": passed, "n": len(JSON_CHECK), "failures": failures + ["cancelled"],
-                        "reasoning_chars": rchars, "forced": forced, "ms": int(1000 * (time.time() - t0))}
+                        "reasoning_chars": rchars, "forced": forced, "ms": int(1000 * (time.time() - t0)),
+                        "steps": steps}
             if is_infra(e):
                 infra.append(f"{q[:40]}: {e}")
             failures.append(f"{q[:40]}: {e}")
+            steps.append({"q": q[:60], "want": want, "ok": False, "why": str(e)[:200]})
             continue
         rchars += int(meta.get("reasoning_chars") or 0)
         why = strict_step(obj, tools)
@@ -842,12 +936,16 @@ def json_check(model, post=None, think=None, num_ctx=8192, timeout=600.0, cancel
         if why is None and want == "tool" and (cut or obj.get("action") != "tool"):
             why = ("it was stopped before asking for a tool, and forced to answer from nothing" if cut else
                    "the question needs the site's data, and it answered without asking for a tool")
+        steps.append(_step_evidence(want, q, obj, meta, cut, why))
         if why:
-            failures.append(f"{q[:40]}: {why}")
+            sent = f" -- it asked for {obj.get('tool')!r} {steps[-1].get('args', '')}" if obj.get("action") == "tool" \
+                else ""
+            failures.append(f"{q[:40]}: {why}{sent}"[:300])
         else:
             passed += 1
     ok = passed == len(JSON_CHECK)
     if infra and not ok:
         ok = None                         # the machine failed, not the model: not judged, tried again later
     return {"ok": ok, "passed": passed, "n": len(JSON_CHECK), "failures": failures[:8], "infra": infra[:5],
-            "reasoning_chars": rchars, "forced": forced, "ms": int(1000 * (time.time() - t0))}
+            "reasoning_chars": rchars, "forced": forced, "ms": int(1000 * (time.time() - t0)), "steps": steps,
+            "evidence": EVIDENCE_VERSION}
