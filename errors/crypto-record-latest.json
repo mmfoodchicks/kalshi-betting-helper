@@ -1,71 +1,71 @@
 {
- "as_of": 1796871007.9832916,
+ "as_of": 1796871849.7684405,
  "book": {
   "calls": 0,
   "days": 10.01,
   "every_s": 5.0,
-  "first_ts": 1796006411,
-  "last_ts": 1796870860,
+  "first_ts": 1796007317,
+  "last_ts": 1796871811,
   "on_server": false,
   "r429": 0,
   "recorded_on": "pc",
   "rescore_after_days": 14,
-  "rows": 231941
+  "rows": 232008
  },
  "by": [
   {
    "coin": "BTC",
-   "kalshi_logloss": 0.5547,
+   "kalshi_logloss": 0.5542,
    "kind": "hourly",
    "look_s": 1800,
-   "model_logloss": 0.5615,
-   "n": 1450,
-   "priced": 1443
+   "model_logloss": 0.561,
+   "n": 1455,
+   "priced": 1448
   },
   {
    "coin": "BTC",
-   "kalshi_logloss": 0.4727,
+   "kalshi_logloss": 0.4721,
    "kind": "hourly",
    "look_s": 900,
-   "model_logloss": 0.479,
-   "n": 1460,
-   "priced": 1430
+   "model_logloss": 0.4785,
+   "n": 1465,
+   "priced": 1435
   },
   {
    "coin": "BTC",
-   "kalshi_logloss": 0.39,
+   "kalshi_logloss": 0.3893,
    "kind": "hourly",
    "look_s": 300,
-   "model_logloss": 0.4007,
-   "n": 1410,
-   "priced": 1115
+   "model_logloss": 0.4001,
+   "n": 1415,
+   "priced": 1119
   },
   {
    "coin": "BTC",
-   "kalshi_logloss": 0.5783,
+   "kalshi_logloss": 0.5784,
    "kind": "m15",
    "look_s": 600,
    "model_logloss": 0.5831,
-   "n": 1186,
-   "priced": 1186
+   "n": 1187,
+   "priced": 1187
   },
   {
    "coin": "BTC",
-   "kalshi_logloss": 0.4227,
+   "kalshi_logloss": 0.4229,
    "kind": "m15",
    "look_s": 300,
-   "model_logloss": 0.4191,
-   "n": 1179,
-   "priced": 1179
+   "model_logloss": 0.4194,
+   "n": 1180,
+   "priced": 1180
   },
   {
    "coin": "BTC",
    "kalshi_logloss": 0.2476,
    "kind": "m15",
    "look_s": 120,
-   "model_logloss": 0.2392,
-   "n": 1186,
-   "priced": 1142
+   "model_logloss": 0.2395,
+   "n": 1187,
+   "priced": 1143
   },
   {
    "coin": "DOGE",
@@ -73,7 +73,7 @@
    "kind": "hourly",
    "look_s": 1800,
    "model_logloss": 0.2355,
-   "n": 1430,
+   "n": 1435,
    "priced": 106
   },
   {
@@ -82,7 +82,7 @@
    "kind": "hourly",
    "look_s": 900,
    "model_logloss": 0.3578,
-   "n": 1430,
+   "n": 1435,
    "priced": 63
   },
   {
@@ -91,7 +91,7 @@
    "kind": "hourly",
    "look_s": 300,
    "model_logloss": 0.3329,
-   "n": 1375,
+   "n": 1380,
    "priced": 22
   },
   {
@@ -99,54 +99,54 @@
    "kalshi_logloss": 0.5884,
    "kind": "m15",
    "look_s": 600,
-   "model_logloss": 0.5839,
-   "n": 1184,
-   "priced": 1184
+   "model_logloss": 0.584,
+   "n": 1185,
+   "priced": 1185
   },
   {
    "coin": "DOGE",
-   "kalshi_logloss": 0.3928,
+   "kalshi_logloss": 0.3925,
    "kind": "m15",
    "look_s": 300,
-   "model_logloss": 0.4033,
-   "n": 1172,
-   "priced": 1171
+   "model_logloss": 0.403,
+   "n": 1173,
+   "priced": 1172
   },
   {
    "coin": "DOGE",
-   "kalshi_logloss": 0.2285,
+   "kalshi_logloss": 0.2283,
    "kind": "m15",
    "look_s": 120,
-   "model_logloss": 0.2328,
-   "n": 1184,
-   "priced": 1087
+   "model_logloss": 0.2326,
+   "n": 1185,
+   "priced": 1088
   },
   {
    "coin": "ETH",
-   "kalshi_logloss": 0.4479,
+   "kalshi_logloss": 0.4473,
    "kind": "hourly",
    "look_s": 1800,
-   "model_logloss": 0.4622,
-   "n": 1430,
-   "priced": 1367
+   "model_logloss": 0.4616,
+   "n": 1435,
+   "priced": 1372
   },
   {
    "coin": "ETH",
-   "kalshi_logloss": 0.3955,
+   "kalshi_logloss": 0.3947,
    "kind": "hourly",
    "look_s": 900,
-   "model_logloss": 0.4066,
-   "n": 1450,
-   "priced": 1240
+   "model_logloss": 0.4059,
+   "n": 1455,
+   "priced": 1245
   },
   {
    "coin": "ETH",
-   "kalshi_logloss": 0.3453,
+   "kalshi_logloss": 0.3445,
    "kind": "hourly",
    "look_s": 300,
-   "model_logloss": 0.3569,
-   "n": 1405,
-   "priced": 758
+   "model_logloss": 0.3563,
+   "n": 1410,
+   "priced": 761
   },
   {
    "coin": "ETH",
@@ -154,89 +154,89 @@
    "kind": "m15",
    "look_s": 600,
    "model_logloss": 0.558,
+   "n": 1189,
+   "priced": 1189
+  },
+  {
+   "coin": "ETH",
+   "kalshi_logloss": 0.357,
+   "kind": "m15",
+   "look_s": 300,
+   "model_logloss": 0.3604,
+   "n": 1179,
+   "priced": 1179
+  },
+  {
+   "coin": "ETH",
+   "kalshi_logloss": 0.224,
+   "kind": "m15",
+   "look_s": 120,
+   "model_logloss": 0.2268,
+   "n": 1187,
+   "priced": 1092
+  },
+  {
+   "coin": "SOL",
+   "kalshi_logloss": 0.4561,
+   "kind": "hourly",
+   "look_s": 1800,
+   "model_logloss": 0.4641,
+   "n": 1445,
+   "priced": 1370
+  },
+  {
+   "coin": "SOL",
+   "kalshi_logloss": 0.3944,
+   "kind": "hourly",
+   "look_s": 900,
+   "model_logloss": 0.3985,
+   "n": 1460,
+   "priced": 1203
+  },
+  {
+   "coin": "SOL",
+   "kalshi_logloss": 0.3758,
+   "kind": "hourly",
+   "look_s": 300,
+   "model_logloss": 0.3664,
+   "n": 1390,
+   "priced": 690
+  },
+  {
+   "coin": "SOL",
+   "kalshi_logloss": 0.5659,
+   "kind": "m15",
+   "look_s": 600,
+   "model_logloss": 0.5667,
    "n": 1188,
    "priced": 1188
   },
   {
-   "coin": "ETH",
-   "kalshi_logloss": 0.3572,
+   "coin": "SOL",
+   "kalshi_logloss": 0.3973,
    "kind": "m15",
    "look_s": 300,
-   "model_logloss": 0.3606,
-   "n": 1178,
-   "priced": 1178
+   "model_logloss": 0.3967,
+   "n": 1174,
+   "priced": 1174
   },
   {
-   "coin": "ETH",
-   "kalshi_logloss": 0.2242,
+   "coin": "SOL",
+   "kalshi_logloss": 0.2491,
    "kind": "m15",
    "look_s": 120,
-   "model_logloss": 0.227,
-   "n": 1186,
-   "priced": 1091
-  },
-  {
-   "coin": "SOL",
-   "kalshi_logloss": 0.4567,
-   "kind": "hourly",
-   "look_s": 1800,
-   "model_logloss": 0.4648,
-   "n": 1440,
-   "priced": 1365
-  },
-  {
-   "coin": "SOL",
-   "kalshi_logloss": 0.3952,
-   "kind": "hourly",
-   "look_s": 900,
-   "model_logloss": 0.3992,
-   "n": 1455,
-   "priced": 1198
-  },
-  {
-   "coin": "SOL",
-   "kalshi_logloss": 0.3764,
-   "kind": "hourly",
-   "look_s": 300,
-   "model_logloss": 0.3669,
-   "n": 1385,
-   "priced": 688
-  },
-  {
-   "coin": "SOL",
-   "kalshi_logloss": 0.566,
-   "kind": "m15",
-   "look_s": 600,
-   "model_logloss": 0.5669,
+   "model_logloss": 0.2449,
    "n": 1187,
-   "priced": 1187
-  },
-  {
-   "coin": "SOL",
-   "kalshi_logloss": 0.3976,
-   "kind": "m15",
-   "look_s": 300,
-   "model_logloss": 0.3969,
-   "n": 1173,
-   "priced": 1173
-  },
-  {
-   "coin": "SOL",
-   "kalshi_logloss": 0.2494,
-   "kind": "m15",
-   "look_s": 120,
-   "model_logloss": 0.2451,
-   "n": 1186,
-   "priced": 1058
+   "priced": 1059
   },
   {
    "coin": "XRP",
-   "kalshi_logloss": 0.276,
+   "kalshi_logloss": 0.2754,
    "kind": "hourly",
    "look_s": 1800,
-   "model_logloss": 0.2789,
-   "n": 1430,
-   "priced": 392
+   "model_logloss": 0.2782,
+   "n": 1435,
+   "priced": 393
   },
   {
    "coin": "XRP",
@@ -244,7 +244,7 @@
    "kind": "hourly",
    "look_s": 900,
    "model_logloss": 0.2905,
-   "n": 1455,
+   "n": 1460,
    "priced": 281
   },
   {
@@ -253,35 +253,35 @@
    "kind": "hourly",
    "look_s": 300,
    "model_logloss": 0.3448,
-   "n": 1390,
+   "n": 1395,
    "priced": 105
   },
   {
    "coin": "XRP",
-   "kalshi_logloss": 0.5792,
+   "kalshi_logloss": 0.579,
    "kind": "m15",
    "look_s": 600,
-   "model_logloss": 0.5783,
-   "n": 1185,
-   "priced": 1185
+   "model_logloss": 0.5781,
+   "n": 1186,
+   "priced": 1186
   },
   {
    "coin": "XRP",
-   "kalshi_logloss": 0.4023,
+   "kalshi_logloss": 0.402,
    "kind": "m15",
    "look_s": 300,
-   "model_logloss": 0.4117,
-   "n": 1175,
-   "priced": 1175
+   "model_logloss": 0.4113,
+   "n": 1176,
+   "priced": 1176
   },
   {
    "coin": "XRP",
-   "kalshi_logloss": 0.249,
+   "kalshi_logloss": 0.2487,
    "kind": "m15",
    "look_s": 120,
-   "model_logloss": 0.2499,
-   "n": 1186,
-   "priced": 1017
+   "model_logloss": 0.2497,
+   "n": 1187,
+   "priced": 1018
   }
  ],
  "decide": {
@@ -291,15 +291,15 @@
  "extra": {
   "by_regime": [
    {
-    "kalshi_logloss": 0.4,
-    "model_logloss": 0.4062,
-    "n": 6467,
+    "kalshi_logloss": 0.3994,
+    "model_logloss": 0.4057,
+    "n": 6492,
     "regime": "40-80%"
    },
    {
-    "kalshi_logloss": 0.4182,
-    "model_logloss": 0.4255,
-    "n": 4559,
+    "kalshi_logloss": 0.418,
+    "model_logloss": 0.4254,
+    "n": 4564,
     "regime": "over 80%"
    },
    {
@@ -321,12 +321,23 @@
   "signals": {
    "BTC": [
     {
+     "ask": 47.0,
+     "bid": 46.0,
+     "close_ts": 1796871600.0,
+     "kind": "m15",
+     "p": 0.5123,
+     "result": 0,
+     "side": null,
+     "ticker": "KXBTC15M-26DEC092200-00",
+     "ts": 1796871301.0001345
+    },
+    {
      "ask": 92.0,
      "bid": 91.0,
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.8774,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXBTCD-26DEC0922-T48699.99",
      "ts": 1796870701.0001156
@@ -337,7 +348,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.7499,
-     "result": null,
+     "result": 1,
      "side": "no",
      "ticker": "KXBTCD-26DEC0922-T48799.99",
      "ts": 1796870701.0001156
@@ -348,7 +359,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.5743,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXBTCD-26DEC0922-T48899.99",
      "ts": 1796870701.0001156
@@ -359,7 +370,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.3827,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXBTCD-26DEC0922-T48999.99",
      "ts": 1796870701.0001156
@@ -370,7 +381,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.2167,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXBTCD-26DEC0922-T49099.99",
      "ts": 1796870701.0001156
@@ -1408,27 +1419,27 @@
      "side": null,
      "ticker": "KXBTCD-26DEC0911-T50399.99",
      "ts": 1796831101.0000927
-    },
-    {
-     "ask": 78.0,
-     "bid": 77.0,
-     "close_ts": 1796832000.0,
-     "kind": "hourly",
-     "p": 0.7301,
-     "result": 1,
-     "side": null,
-     "ticker": "KXBTCD-26DEC0911-T50499.99",
-     "ts": 1796831101.0000927
     }
    ],
    "DOGE": [
+    {
+     "ask": 92.0,
+     "bid": 91.9,
+     "close_ts": 1796871600.0,
+     "kind": "m15",
+     "p": 0.9287,
+     "result": 1,
+     "side": null,
+     "ticker": "KXDOGE15M-26DEC092200-00",
+     "ts": 1796871301.0001345
+    },
     {
      "ask": null,
      "bid": 99.0,
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 1.0,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXDOGED-26DEC0922-T0.0399999",
      "ts": 1796870701.0001156
@@ -1439,7 +1450,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 1.0,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXDOGED-26DEC0922-T0.0449999",
      "ts": 1796870701.0001156
@@ -1450,7 +1461,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXDOGED-26DEC0922-T0.0499999",
      "ts": 1796870701.0001156
@@ -1461,7 +1472,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXDOGED-26DEC0922-T0.0549999",
      "ts": 1796870701.0001156
@@ -1472,7 +1483,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXDOGED-26DEC0922-T0.0599999",
      "ts": 1796870701.0001156
@@ -2510,27 +2521,27 @@
      "side": null,
      "ticker": "KXDOGED-26DEC0911-T0.0399999",
      "ts": 1796831101.0000927
-    },
-    {
-     "ask": null,
-     "bid": 99.0,
-     "close_ts": 1796832000.0,
-     "kind": "hourly",
-     "p": 1.0,
-     "result": 1,
-     "side": null,
-     "ticker": "KXDOGED-26DEC0911-T0.0449999",
-     "ts": 1796831101.0000927
     }
    ],
    "ETH": [
+    {
+     "ask": 89.0,
+     "bid": 88.0,
+     "close_ts": 1796871600.0,
+     "kind": "m15",
+     "p": 0.8729,
+     "result": 1,
+     "side": null,
+     "ticker": "KXETH15M-26DEC092200-00",
+     "ts": 1796871301.0001345
+    },
     {
      "ask": 98.0,
      "bid": 97.0,
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.9613,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXETHD-26DEC0922-T1469.99",
      "ts": 1796870701.0001156
@@ -2541,7 +2552,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.815,
-     "result": null,
+     "result": 1,
      "side": "no",
      "ticker": "KXETHD-26DEC0922-T1474.99",
      "ts": 1796870701.0001156
@@ -2552,7 +2563,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.5119,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXETHD-26DEC0922-T1479.99",
      "ts": 1796870701.0001156
@@ -2563,7 +2574,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.2022,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXETHD-26DEC0922-T1484.99",
      "ts": 1796870701.0001156
@@ -2574,7 +2585,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0451,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXETHD-26DEC0922-T1489.99",
      "ts": 1796870701.0001156
@@ -3612,27 +3623,27 @@
      "side": null,
      "ticker": "KXETHD-26DEC0911-T1519.99",
      "ts": 1796831101.0000927
-    },
-    {
-     "ask": 81.0,
-     "bid": 79.0,
-     "close_ts": 1796832000.0,
-     "kind": "hourly",
-     "p": 0.7896,
-     "result": 1,
-     "side": null,
-     "ticker": "KXETHD-26DEC0911-T1524.99",
-     "ts": 1796831101.0000927
     }
    ],
    "SOL": [
+    {
+     "ask": 93.6,
+     "bid": 93.3,
+     "close_ts": 1796871600.0,
+     "kind": "m15",
+     "p": 0.9333,
+     "result": 1,
+     "side": null,
+     "ticker": "KXSOL15M-26DEC092200-00",
+     "ts": 1796871301.0001345
+    },
     {
      "ask": 99.0,
      "bid": 96.0,
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.983,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXSOLD-26DEC0922-T60.4999",
      "ts": 1796870701.0001156
@@ -3643,7 +3654,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.8361,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXSOLD-26DEC0922-T60.7499",
      "ts": 1796870701.0001156
@@ -3654,7 +3665,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.4371,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXSOLD-26DEC0922-T60.9999",
      "ts": 1796870701.0001156
@@ -3665,7 +3676,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0984,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXSOLD-26DEC0922-T61.2499",
      "ts": 1796870701.0001156
@@ -3676,7 +3687,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0078,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXSOLD-26DEC0922-T61.4999",
      "ts": 1796870701.0001156
@@ -4714,27 +4725,27 @@
      "side": null,
      "ticker": "KXSOLD-26DEC0911-T62.2499",
      "ts": 1796831101.0000927
-    },
-    {
-     "ask": 79.0,
-     "bid": 78.0,
-     "close_ts": 1796832000.0,
-     "kind": "hourly",
-     "p": 0.7609,
-     "result": 1,
-     "side": null,
-     "ticker": "KXSOLD-26DEC0911-T62.4999",
-     "ts": 1796831101.0000927
     }
    ],
    "XRP": [
+    {
+     "ask": 93.6,
+     "bid": 93.5,
+     "close_ts": 1796871600.0,
+     "kind": "m15",
+     "p": 0.9467,
+     "result": 1,
+     "side": null,
+     "ticker": "KXXRP15M-26DEC092200-00",
+     "ts": 1796871301.0001345
+    },
     {
      "ask": null,
      "bid": 99.0,
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 1.0,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXXRPD-26DEC0922-T0.7599",
      "ts": 1796870701.0001156
@@ -4745,7 +4756,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 1.0,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXXRPD-26DEC0922-T0.7799",
      "ts": 1796870701.0001156
@@ -4756,7 +4767,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.9896,
-     "result": null,
+     "result": 1,
      "side": null,
      "ticker": "KXXRPD-26DEC0922-T0.7999",
      "ts": 1796870701.0001156
@@ -4767,7 +4778,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXXRPD-26DEC0922-T0.8199",
      "ts": 1796870701.0001156
@@ -4778,7 +4789,7 @@
      "close_ts": 1796871600.0,
      "kind": "hourly",
      "p": 0.0,
-     "result": null,
+     "result": 0,
      "side": null,
      "ticker": "KXXRPD-26DEC0922-T0.8399",
      "ts": 1796870701.0001156
@@ -5816,23 +5827,12 @@
      "side": null,
      "ticker": "KXXRPD-26DEC0911-T0.7799",
      "ts": 1796831101.0000927
-    },
-    {
-     "ask": null,
-     "bid": 99.0,
-     "close_ts": 1796832000.0,
-     "kind": "hourly",
-     "p": 1.0,
-     "result": 1,
-     "side": null,
-     "ticker": "KXXRPD-26DEC0911-T0.7999",
-     "ts": 1796831101.0000927
     }
    ]
   }
  },
  "lean": {
-  "as_of": 1796871008.557128,
+  "as_of": 1796871850.3320467,
   "band_bp": [
    300,
    1000
@@ -5856,7 +5856,7 @@
   "not_before_ts": 1801083600,
   "path_sig": "9118c8276327024fe0441ce7ca6f9b0ee23669e2f12ca95c94bd40c4cba9a86e",
   "path_sig_ok": true,
-  "pending": 5,
+  "pending": 15,
   "sealed": true,
   "start_ts": 1796223600
  },
@@ -5917,13 +5917,13 @@
    {
     "bin": 0,
     "hit": 0.034,
-    "n": 2019,
+    "n": 2022,
     "said": 0.041
    },
    {
     "bin": 1,
     "hit": 0.153,
-    "n": 1039,
+    "n": 1041,
     "said": 0.148
    },
    {
@@ -5940,20 +5940,20 @@
    },
    {
     "bin": 4,
-    "hit": 0.41,
-    "n": 671,
+    "hit": 0.409,
+    "n": 674,
     "said": 0.45
    },
    {
     "bin": 5,
-    "hit": 0.512,
-    "n": 652,
+    "hit": 0.513,
+    "n": 653,
     "said": 0.55
    },
    {
     "bin": 6,
-    "hit": 0.616,
-    "n": 651,
+    "hit": 0.617,
+    "n": 652,
     "said": 0.65
    },
    {
@@ -5964,14 +5964,14 @@
    },
    {
     "bin": 8,
-    "hit": 0.832,
-    "n": 893,
+    "hit": 0.833,
+    "n": 897,
     "said": 0.851
    },
    {
     "bin": 9,
-    "hit": 0.964,
-    "n": 1886,
+    "hit": 0.965,
+    "n": 1892,
     "said": 0.96
    }
   ],
@@ -5979,7 +5979,7 @@
    {
     "bin": 0,
     "hit": 0.021,
-    "n": 3440,
+    "n": 3448,
     "said": 0.02
    },
    {
@@ -5991,25 +5991,25 @@
    {
     "bin": 2,
     "hit": 0.216,
-    "n": 912,
+    "n": 914,
     "said": 0.248
    },
    {
     "bin": 3,
     "hit": 0.354,
-    "n": 776,
+    "n": 777,
     "said": 0.351
    },
    {
     "bin": 4,
     "hit": 0.426,
-    "n": 773,
+    "n": 774,
     "said": 0.449
    },
    {
     "bin": 5,
-    "hit": 0.532,
-    "n": 733,
+    "hit": 0.533,
+    "n": 736,
     "said": 0.55
    },
    {
@@ -6020,20 +6020,20 @@
    },
    {
     "bin": 7,
-    "hit": 0.779,
-    "n": 757,
+    "hit": 0.78,
+    "n": 758,
     "said": 0.749
    },
    {
     "bin": 8,
     "hit": 0.867,
-    "n": 848,
+    "n": 852,
     "said": 0.85
    },
    {
     "bin": 9,
     "hit": 0.987,
-    "n": 3056,
+    "n": 3066,
     "said": 0.981
    }
   ],
@@ -6042,28 +6042,28 @@
   "diff_logloss": 0.0056,
   "diff_se": 0.0018,
   "first_close_ts": 1795779900.0,
-  "last_close_ts": 1796870700.0,
+  "last_close_ts": 1796871600.0,
   "look": "decision",
-  "model_brier": 0.1009,
-  "model_logloss": 0.3137,
-  "n": 13127,
+  "model_brier": 0.1008,
+  "model_logloss": 0.3133,
+  "n": 13157,
   "paper": {
-   "bets": 3933,
+   "bets": 3935,
    "max_drawdown_c": 1947.7,
-   "per_bet_c": 1.13,
-   "pnl_c": 4426.9,
+   "per_bet_c": 1.12,
+   "pnl_c": 4394.0,
    "rule": "one contract on the side whose fee-in edge at the ask is 3c or more, at the 300 s look (hourly 900 s)",
    "se_per_bet_c": 0.62,
    "win_rate": 0.377
   },
-  "priced": 10088,
-  "proxy_n": 6965,
+  "priced": 10108,
+  "proxy_n": 6990,
   "proxy_rms_bps": 22.1,
-  "same_rows_kalshi_brier": 0.1305,
-  "same_rows_kalshi_logloss": 0.402,
-  "same_rows_model_brier": 0.1313,
-  "same_rows_model_logloss": 0.4076,
-  "yes_rate": 0.477
+  "same_rows_kalshi_brier": 0.1304,
+  "same_rows_kalshi_logloss": 0.4017,
+  "same_rows_model_brier": 0.1312,
+  "same_rows_model_logloss": 0.4073,
+  "yes_rate": 0.4772
  },
  "scen": {
   "3": {
