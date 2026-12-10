@@ -1,0 +1,37 @@
+{
+ "manifest": {
+  "arena_version": 1,
+  "attempts_planned": 5,
+  "cap_s": 300,
+  "created": 1796871432.798973,
+  "digests": {
+   "bonsai-2:27b": "f3c4f42086593225d8be9bb4270658d0e05f5232fb2b5e8faa49ef74d2cc843a",
+   "gemma4:12b": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+   "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf": "375cda5fea5dffea47a9e98615d8292ea5152c48ce3ce3eea09afd5072909f03",
+   "ornith-1.5:9b": "e5df7dcdd8a263994df62d610317e07be0d6af23f96fcbd8543273058fce575e",
+   "qwen3.5:9b": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90"
+  },
+  "run": "20261210-025712-phaseA-calc-v1-smoke",
+  "stage": "smoke",
+  "status": "running",
+  "suite": "phaseA-calc-v1",
+  "suite_sha256": "06c8adba8a2aa5dfa0da06ecdba8817cc5792c0843634229d567642e32b67bc2"
+ },
+ "records": [
+  {
+   "arena_version": 1,
+   "budget": 1024,
+   "calls": [],
+   "key": "bonsai-2:27b|1024|quick_q|11",
+   "model": "bonsai-2:27b",
+   "outcome": "interrupted",
+   "prompt": "quick_q",
+   "run": "20261210-025712-phaseA-calc-v1-smoke",
+   "seed": 11,
+   "stage": "smoke",
+   "started": 1796871437.7163448,
+   "status": "interrupted",
+   "why": "stood aside for: Battle Royale table (2,000 engine worlds)"
+  }
+ ]
+}

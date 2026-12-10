@@ -12,6 +12,140 @@
     "phaseA_calc_v1",
     "smoke"
    ],
+   "beat": 1796871461.5113254,
+   "claimed": 1796871431.2045608,
+   "cmd": "smoke",
+   "control": "run",
+   "created": 1796871431.0530481,
+   "expires": 1796878631.0530481,
+   "history": [
+    [
+     1796871431.1,
+     "authorized by the owner"
+    ],
+    [
+     1796871431.2,
+     "picked up by the PC"
+    ]
+   ],
+   "id": "7923b4dc6911",
+   "lane": "arena-34568-1796871086",
+   "lease_until": 1796872661.5113254,
+   "log": [
+    "[arena] remote job 7923b4dc6911: phaseA_calc_v1 smoke",
+    "  info: worker: commit 69750549fc, Python 3.13.7, arena v1, Ollama 0.40.21",
+    "  info: memory now: RAM 16.73 GB free of 31.78; VRAM 9.29 GB free of 11.99; loaded: nothing",
+    "  info: bonsai-2:27b: 26.9B Q2_0, 7.69 GB file; think values [False, 'low', 'medium', 'xhigh'] (default medium); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k 20; top_p 0.95; min_p 0.05; temperature 1); needs ~10.5 GB with its context, ~8.8 GB of it on the card now",
+    "  info: ornith-1.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (none set); needs ~8.7 GB with its context, ~8.7 GB of it on the card now",
+    "  info: hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf: 26.9B Q2_0, 7.73 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0.0}; needs ~10.5 GB with its context, ~8.8 GB of it on the card now",
+    "  info: qwen3.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (presence_penalty 1.5; temperature 1; top_k 20; top_p 0.95); needs ~8.7 GB with its context, ~8.7 GB of it on the card now",
+    "  info: gemma4:12b: 11.9B Q4_K_M, 7.47 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k 64; top_p 0.95; draft_num_predict 3; temperature 1); needs ~10.2 GB with its context, ~8.8 GB of it on the card now",
+    "  info: the site's arena door answers: attempts will be uploaded as they finish",
+    "[arena] run 20261210-025712-phaseA-calc-v1-smoke: to stop between attempts, create the file D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\pc-simcache\\ai\\arena\\20261210-025712-phaseA-calc-v1-smoke\\STOP or press Ctrl+C; resume with: --arena phaseA_calc_v1 resume 20261210-025712-phaseA-calc-v1-smoke",
+    "  suite phaseA-calc-v1 -- stage smoke: 5 attempts (5 left), 5 models, cap 300 s an attempt",
+    "  at most 30 minutes if every attempt ran to the cap (typical runs are far shorter; the summary after each model says how long they took)",
+    "    bonsai-2:27b: 1 attempts",
+    "    ornith-1.5:9b: 1 attempts",
+    "    hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf: 1 attempts",
+    "    qwen3.5:9b: 1 attempts",
+    "    gemma4:12b: 1 attempts",
+    "[arena] bonsai-2:27b|1024|quick_q|11: interrupted (stood aside for: Battle Royale table (2,000 engine worlds))",
+    "[arena] Vigil is working (Battle Royale table (2,000 engine worlds)): the arena waits"
+   ],
+   "progress": {
+    "current": {
+     "budget": 1024,
+     "key": "bonsai-2:27b|1024|quick_q|11",
+     "model": "bonsai-2:27b",
+     "prompt": "quick_q",
+     "seed": 11,
+     "started": 1796871452.7969792
+    },
+    "last": {
+     "key": "bonsai-2:27b|1024|quick_q|11",
+     "model": "bonsai-2:27b",
+     "outcome": "interrupted",
+     "seconds": null
+    },
+    "outcomes": {
+     "interrupted": 1
+    },
+    "phase": "attempt",
+    "planned": 5,
+    "run": "20261210-025712-phaseA-calc-v1-smoke",
+    "settled": 0,
+    "stage": "smoke"
+   },
+   "recoveries": 0,
+   "run": "20261210-025712-phaseA-calc-v1-smoke",
+   "stage": "smoke",
+   "started": 1796871431.2045608,
+   "state": "running",
+   "suite": "phaseA_calc_v1"
+  },
+  {
+   "argv": [
+    "phaseA_calc_v1",
+    "doctor"
+   ],
+   "beat": 1796871408.4073899,
+   "claimed": 1796871408.4073899,
+   "cmd": "doctor",
+   "control": "run",
+   "created": 1796871392.510871,
+   "ended": 1796871409.0654743,
+   "expires": 1796878592.510871,
+   "history": [
+    [
+     1796871392.5,
+     "authorized by the owner"
+    ],
+    [
+     1796871408.4,
+     "picked up by the PC"
+    ],
+    [
+     1796871409.1,
+     "ended on the PC: finished"
+    ]
+   ],
+   "id": "4535b1bb0819",
+   "lane": "arena-34568-1796871086",
+   "lease_until": 1796872608.4073899,
+   "log": [
+    "[arena] remote job 4535b1bb0819: phaseA_calc_v1 doctor",
+    "  info: worker: commit 69750549fc, Python 3.13.7, arena v1, Ollama 0.40.21",
+    "  info: memory now: RAM 16.76 GB free of 31.78; VRAM 9.29 GB free of 11.99; loaded: nothing",
+    "  info: bonsai-2:27b: 26.9B Q2_0, 7.69 GB file; think values [False, 'low', 'medium', 'xhigh'] (default medium); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k 20; top_p 0.95; min_p 0.05; temperature 1); needs ~10.5 GB with its context, ~8.8 GB of it on the card now",
+    "  info: ornith-1.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (none set); needs ~8.7 GB with its context, ~8.7 GB of it on the card now",
+    "  info: hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf: 26.9B Q2_0, 7.73 GB file; think values None (default None); model context 262144, run at num_ctx 16384; sampling {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0.0}; needs ~10.5 GB with its context, ~8.8 GB of it on the card now",
+    "  info: qwen3.5:9b: 9.0B Q4_K_M, 6.1 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (presence_penalty 1.5; temperature 1; top_k 20; top_p 0.95); needs ~8.7 GB with its context, ~8.7 GB of it on the card now",
+    "  info: gemma4:12b: 11.9B Q4_K_M, 7.47 GB file; think values [False, True] (default True); model context 262144, run at num_ctx 16384; sampling Ollama's Modelfile defaults (top_k 64; top_p 0.95; draft_num_predict 3; temperature 1); needs ~10.2 GB with its context, ~8.8 GB of it on the card now",
+    "  info: the site's arena door answers: attempts will be uploaded as they finish",
+    "[arena] doctor: OK -- nothing was loaded; next: the smoke stage"
+   ],
+   "progress": {
+    "outcomes": {},
+    "phase": "ended",
+    "settled": 0
+   },
+   "recoveries": 0,
+   "result": {
+    "code": 0,
+    "error": null,
+    "why": "finished"
+   },
+   "run": null,
+   "stage": null,
+   "started": 1796871408.4073899,
+   "state": "finished",
+   "suite": "phaseA_calc_v1"
+  },
+  {
+   "argv": [
+    "phaseA_calc_v1",
+    "smoke"
+   ],
    "beat": 1796865093.5277514,
    "claimed": 1796864418.0021007,
    "cmd": "smoke",
@@ -654,13 +788,13 @@
   }
  ],
  "lane": {
-  "busy": null,
-  "commit": "50dc4bc6526d",
-  "lane": "arena-31880-1796862808",
+  "busy": "remote job 7923b4dc6911",
+  "commit": "69750549fc56",
+  "lane": "arena-34568-1796871086",
   "online": true,
-  "seen": 1796865964.535934,
+  "seen": 1796871461.5113254,
   "version": 1
  },
  "lease_s": 1200,
- "now": 1796865978.442666
+ "now": 1796871464.326955
 }
