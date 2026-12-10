@@ -1845,6 +1845,62 @@ data-only `sim-history` branch (which never deploys):
       did not return" conflicts with the arena's arithmetic questions: Qwen3.5 and Gemma 4 declined, Bonsai 2.5 spent its
       budget deciding, and grounding removed every computed figure (and a sentence for the "6" in "pick6": a grounding
       fix to make). `SWEEP_RETRY_S` is 540 s, under the 600 s sweep (a deploy's sweep lands in the swap).
+  - **The calculator and architecture v2** (2026-12-09 evening; the owner held Phase A for it: "make Vigil reliably
+    calculate, verify, interpret and explain its own data without inventing anything"; `ai_calc.py`,
+    `ai_answer.ground_v2`, guards `tests/guards_auto_ai_calc.py` AC1-AC16, runner.md section 7; reviewed by Fable and
+    an adversarial Opus pass (three rounds), every finding reproduced and fixed, every mechanism mutation-checked).
+    - **The calculator.** A fixed table of 22 operations (`ai_calc.OPS`): no eval and no I/O, 12 a question, 6 a
+      call. It reuses `prop_dist`'s Wilson / Brier / log loss / calibration error and `prop_value.ev_buy` (Kalshi's
+      fee; a price is a whole-cent tick, 1-99). Every input is traced (`Ledger.trace`) to a tool field the model SAW
+      (`ai_answer.leaves`, json.dumps' own order, past the cut is no source; figures inside prose -- a string over
+      `LONG_TEXT` 60 -- never), the owner's question or an earlier calculation. A count only EXACTLY and only from a
+      field that is not a percent; anything else may be rounded only when the input has decimals, and is then
+      computed from the EXACT source (`given` / `rounded` recorded). An untraced input is refused unless named
+      `hypothetical`; only `p0` may be `assume`d, with its reason; a malformed call is a refusal in words.
+    - **Grounding v2.** A calculation's RESULT is a source; an assumed input is not (only beside "assuming" or its
+      reason's words). A hypothetical result stands only in its own clause's supposition ("if", "would", ... -- not
+      "were", "the null", "even if"). Wrong arithmetic is removed, never corrected. A magnitude of a negative result
+      only beside "below"-type words; an en dash after "=" and U+2212 are minuses. "p = ..." must be a p-value and
+      "z = ..." a z; "the 5% level", "p < 0.05", "95% confidence" are conventions. Digits inside names ("pick6",
+      "qwen3.5", "gemma4:12b") are not figures; "x3.7" still is. A field is a percent by its name's WORDS ("hit_rate",
+      not "generated") or when the data's own prose writes its value with "%". **The association check**: a figure
+      must belong to the record the sentence names nearest before it (else after) -- records told apart by their
+      collection keys ("models.cfb_book"; a dict is a collection when its records share their fields, or -- with 4+
+      records -- three quarters share a core, so one odd record such as the sealed `ufc_reg` bucket hides nothing:
+      checked on the real /api/sharp snapshot, `research/data/fixtures/ai/`) and identity fields (player, team, stat,
+      ...) -- or to no record in particular; a ROUNDED match to a figure no record owns lifts no check. The owner's
+      figure is the record's VALUE by default (the data must then hold it: "Yes, roughly 60%.", "the bucket's 60% hit
+      rate leads" are removed) and a comparison only when its clause says so (`_owner_compares`): a denial before it
+      ("did not hit 60%"), a comparison or asking word walking back before any value verb ("short of your 60%",
+      "consistent with a true rate of 60%"; "it hit 60%" stays a value), or, with nothing before governing it, a
+      denial, comparison or asking word in the six words after it ("A 60% hit rate cannot be ruled out", "the 60% you
+      asked about"); a supposition is no claim (a clause opening "If" / "Assuming" / "Under the null", a modal in the
+      verb chain before it -- "would need to be 60%", never one elsewhere in the clause -- a supposition word after
+      it), nor is a value verb whose subject is the null or his target ("The null is 60%; z = -1.63"). The NULL his question asked to test (a calculation's `p0` from his question)
+      is held to the same rule even in a question naming no record (the smoke question: "Yes: the rate is 60%."
+      removed). A size beside "gap" / "difference" stands like one beside "below", never beside "above"; a hyphen
+      after a letter or digit is no minus ("a 52-of-100 record"). It is tied to a record only when its OWN sentence of the
+      question names one ("I need 60%" belongs to none), and for another record it is never a comparison. A sentence
+      naming no record names the one the question attached it to; two names of one record are one record; a word right
+      after a figure is its unit ("8 points below" names no points record). Vigil's evidence note is a source, and each conflict it told the
+      model is passed as a record (`ai_evidence.note_data`: the field's own name, so a percent stays one). A "Calculated
+      by Vigil" line (one per distinct calculation) names every quoted calculation.
+    - **Known limits** (stated to the owner): the association check reads names, not meaning (a sentence naming no
+      record is not checked; a figure every record shares is no one's); a low-precision figure can alias ("5%" is
+      sourced by any 4.9 the calculator returned); a calculation may mix operands from different records (its inputs
+      are shown, not judged); "top10" reads as a name; at the smallest prompt room a data read is cut to leave one
+      calculation room (never under `V2_MIN_RESULT_CHARS` 6,000).
+    - **The prompt and budget.** The v2 prompt tells the model to call `calc`, never to work a figure out itself. The
+      question's whole thinking budget is `think_total` (2x a step's, settable per model in vigil-pc.cfg): a step is
+      cut to what is left, and under `MIN_STEP_THINK` left the forced final answer comes at once with its own
+      allowance. Usage names the streamed counts an ESTIMATE, beside Ollama's exact count from finished calls only.
+    - **Versions.** Production runs v2 (`ai_provider.DEFAULT_RULES`). A suite with no `"architecture"` key runs v1
+      byte for byte: never use `"rules"` for it, the frozen suites use that key for their written rules. Under v1 the
+      old prompt rebuilds the smoke run's hash 55af57d0... `phaseA_calc_v1` is the calculation-enabled suite (smoke 5
+      matched to v1's, integrity 25, Phase A 45). `JSON_CHECK_VERSION` 3 and `PROBE_VERSION` 3 (verdicts re-earned).
+      The v2 prompt fits `PROMPT_ROOM_MIN` with 43 characters to spare (RS5 measures both). Every arena record keeps
+      Ollama's raw /api/ps fields (`placement.ps_raw`): Gemma 4's 1.37 GB is under its 7.47 GB weights, and its
+      Modelfile alone sets `draft_num_predict` (a draft model) -- the leading, unconfirmed, explanation.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

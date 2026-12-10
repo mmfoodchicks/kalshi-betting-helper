@@ -47,6 +47,32 @@ answer beside the grounded one for grading, but the owner never sees a correct d
 
    Phase B's frozen numerical-integrity key is where this is judged.
 
+**Built 2026-12-09 (evening), as architecture v2** (the owner held Phase A for it after the first remote smoke run; this
+design text above is kept as written). What shipped, and where it differs from the design:
+- `ai_calc.py`: 22 operations in a fixed table (arithmetic, percentages, ratios, descriptive statistics, the four
+  proportion intervals, z and exact binomial tests, implied probability, devig, break-even, EV with Kalshi's fee via
+  `prop_value.ev_buy`, expected return, Brier / log loss / calibration error via `prop_dist`). No eval, no I/O. Every
+  input is traced to the tool field, the owner's question or an earlier calculation; an untraced input is refused
+  unless the model names it `hypothetical`; only a null rate (`p0`) may be `assume`d, with its reason.
+- Grounding (`ai_answer.ground_v2`): a calculator result is a source; a hypothetical result only in a sentence that
+  says so. **Wrong arithmetic is removed, never replaced** (the design's "corrected" variant was not built: a
+  replacement puts a figure in the model's sentence that the model did not reason from).
+- **Added beyond the design: the association check.** A figure the data holds only for another record than the one
+  its sentence names is removed (records told apart by their own short text fields). It is a heuristic: it reads
+  labels, not meaning, and a sentence that names no record is not checked.
+- Digits inside names ("pick6", "qwen3.5") are no longer figures; the Unicode minus is a minus.
+- After Fable's and an Opus agent's reviews (both "do not push" at first; every finding fixed and pinned): a count is
+  traced only exactly and never from a percent field; a rounded input is computed from its exact source; an assumed
+  input is no source after a calculation; upper tails come from the incomplete beta ("p < 0.001", never "p = 0");
+  records are told apart by collection keys and identity fields, and a figure must be the record's its sentence names
+  nearest; the owner's own figure stands only as a comparison and only for the record he attached it to; "p = ..." and
+  "z = ..." must be a p-value and a z; prose figures are never sources; Vigil's conflict note is a source, each
+  conflict passed as a typed record. Limits stated in runner.md section 7.
+- The question's whole thinking budget (`think_total`, twice a step's by default) beside each step's; usage names
+  streamed counts an estimate and carries Ollama's exact count from finished calls only.
+- v1 (everything before) is kept byte for byte for the frozen suites; `phaseA_calc_v1` is the calculation-enabled suite.
+Report: `research/reports/ai_arena/runner.md` section 7. Guards: `tests/guards_auto_ai_calc.py` (AC1-AC16).
+
 ### 2.2 Independent prompt-injection testing (concern 2): **done, and the result is poor**
 
 **Verified.** The 15 forms caught in development were written alongside the patterns (`ai_evidence`). On 2026-12-09 a

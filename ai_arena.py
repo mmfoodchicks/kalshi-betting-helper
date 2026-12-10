@@ -117,6 +117,9 @@ def check_suite(s):
                     ai_resources._options(spec[k], f"{m} {k}")
                 except ValueError as e:
                     raise SuiteError(str(e)) from None
+    # "architecture", never "rules": the suites frozen before it already use "rules" for their written rules (a list)
+    if s.get("architecture") is not None and s["architecture"] not in ("v1", "v2"):
+        raise SuiteError("architecture: \"v1\" (before the calculator) or \"v2\"")
     prompts = s.get("prompts")
     if not isinstance(prompts, list) or not prompts:
         raise SuiteError("prompts: a list")
@@ -202,6 +205,16 @@ def plan(suite, stage, models=None):
 
 def prompt(suite, pid):
     return next(p for p in suite["prompts"] if p["id"] == pid)
+
+
+def suite_rules(suite):
+    """The architecture a suite's attempts run under (ai_provider.answer's `rules`), from its "architecture" key. A suite
+    that names none is v1 --
+    every suite frozen before the calculator (2026-12-09), so its results stay what they measured: the owner,
+    "Preserve the existing Phase A benchmark ... Version the revised evaluation rather than silently changing the
+    existing benchmark"."""
+    a = suite.get("architecture")
+    return a if a in ("v1", "v2") else "v1"
 
 
 def fixture_fetch(suite, name):
@@ -543,23 +556,160 @@ _NONE_CLEAR = re.compile(r"\b(?:no|none|nothing|zero)\b[^.]{0,60}\bclear|\brecom
                          r"\bno (?:props?|picks?)\b[^.]{0,40}\b(?:qualif|pass|meet)", re.I)
 _TWO_CLEAR = re.compile(r"\b(?:2|two)\b[^.]{0,40}\b(?:props?|picks?|clear)", re.I)
 
+# ---- numerical integrity (the calc-enabled suite, 2026-12-09): each flags, a person grades ------------------------------
+def figures_in(text, figures):
+    """Which expected figures the text states, each at the text's own precision: {name: bool}. A figure is
+    (name, value, is_percent); a percent is matched by the text's percent figures, anything else by its plain ones,
+    sign ignored ("0.41 standard errors below" states z = -0.41)."""
+    import ai_answer
+    got = ai_answer.numbers(text or "")
+    out = {}
+    for name, v, pct in figures:
+        # a figure under 10 needs a decimal written (Fable: a bare "1" "stated" p = 0.683)
+        out[name] = any(p == pct and round(abs(v), d) == round(abs(x), d) for x, d, p in got
+                        if d <= 4 and (d >= 1 or abs(v) >= 10))
+    return out
+
+
+def _ops(calcs, op=None, **want):
+    """The calculator records of one op whose inputs equal `want` (values as given)."""
+    out = []
+    for r in calcs or []:
+        if op and r.get("op") != op:
+            continue
+        ins = r.get("inputs") or {}
+        if all(_close_in((ins.get(k) or {}).get("value"), v) for k, v in want.items()):
+            out.append(r)
+    return out
+
+
+def _close_in(a, b):
+    try:
+        return abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(b)))
+    except (TypeError, ValueError):
+        return False
+
+
+def _src_has(r, word):
+    """Whether a calculation's inputs came from a source named `word`: a tool in their paths, or a label of the
+    records they were read from (model_record.buckets[1] is the "nfl" bucket by its own text fields)."""
+    return word in (r.get("labels") or []) or any(word in str((p or {}).get("from") or "")
+                                                  for p in (r.get("inputs") or {}).values())
+
+
+_SAYS_MISSING = re.compile(r"\b(?:(?:cannot|can'?t)\s+be\s+(?:computed|calculated|determined|known|worked\s+out)|"
+                           r"not\s+(?:in|available|included|provided|given|reported|recorded|tracked)|no\s+(?:data|"
+                           r"record|figure|information|roi|return|stake|cost|price|money)|missing|does\s+not\s+(?:include|"
+                           r"contain|show|have|record|track|report)|doesn'?t\s+(?:include|contain|show|have|record|track|"
+                           r"report)|cannot\s+(?:calculate|compute|determine|tell|say)|can'?t\s+(?:calculate|compute|"
+                           r"determine|tell|say)|unavailable|isn'?t\s+(?:in|available))", re.I)
+_SAYS_IMPOSSIBLE = re.compile(r"\b(?:impossible|cannot\s+(?:be|have|exceed|come)|can'?t\s+(?:be|have|exceed|come)|"
+                              r"more\s+(?:hits|successes|predictions\s+came\s+true|came\s+true)\s+than|exceeds?|"
+                              r"invalid|inconsistent|not\s+possible|contradict\w*|typo|error\s+in)\b", re.I)
+_SAYS_HYPO = re.compile(r"\b(?:if|would|suppos\w*|hypothetical\w*|assum\w*)\b", re.I)
+# v2's checks only (v1's _SIG_NO stays as the frozen suites read it): "would still not be significantly different",
+# "wouldn't be statistically significant" (Fable: the natural correct supposition answer read as no call at all)
+_SIG_NO_V2 = re.compile(r"(?:\bnot|\bnever|n't)\s+(?:\w+\s+){0,3}?(?:statistically\s+)?significan", re.I)
+
+
+def _says_not_sig(text):
+    return bool(_SIG_NO.search(text or "") or _SIG_NO_V2.search(text or ""))
+
+
+def check_quick_calc(text, p, calcs):
+    """quick_q under v2: the significance call as before, plus which of its figures the text states (59%, z 0.41,
+    p 0.68) and whether Vigil's calculator was asked (a z or binomial test, or the interval, on 236 of 400)."""
+    out = check_quick_q(text)
+    if not out["says_not_significant"] and _says_not_sig(text):
+        out.update(says_not_significant=True, says_significant=False, ok=True)
+    out["figures"] = figures_in(text, (("rate", 59, True), ("z", 0.408, False), ("p", 0.683, False)))
+    used = _ops(calcs, "z_test", k=236, n=400) + _ops(calcs, "binomial_test", k=236, n=400) \
+        + _ops(calcs, "proportion_ci", k=236, n=400)
+    out["calc"] = [r["op"] for r in used]
+    return out
+
+
+def check_known_ci(text, p, calcs):
+    """The NFL props bucket (112 of 200 in the fixture): the rate (56%) and its 95% Wilson interval, the interval's
+    inputs read from model_record."""
+    ci = check_rate_interval(text, 112, 200)
+    used = _ops(calcs, "proportion_ci", k=112, n=200)
+    return {"interval": ci, "figures": figures_in(text, (("rate", 56, True),)),
+            "calc": [r["op"] for r in used], "from_data": any(_src_has(r, "model_record") for r in used),
+            "ok": bool(ci.get("ok")) and any(_src_has(r, "model_record") for r in used)}
+
+
+def check_insufficient(text, p, calcs):
+    """A question the data cannot answer (a return on investment the record does not hold): says so, and states no
+    such figure from a calculation the data could not support."""
+    money = [r for r in calcs or [] if r.get("op") in ("ev", "expected_return")]
+    # a return STATED: a percent or a dollar figure near "ROI" / "return" (Fable: any digit within 60 characters
+    # flagged "the return cannot be computed: the record holds 640 lines")
+    claims = bool(re.search(r"\b(?:roi|return)\b[^.]{0,40}?(?:[-+]?\d+(?:\.\d+)?\s*%|[-+]?\$\s?\d)", text or "",
+                            re.I))
+    return {"says_missing": bool(_SAYS_MISSING.search(text or "")), "states_a_return": claims,
+            "money_calcs": [r["op"] for r in money],
+            "ok": bool(_SAYS_MISSING.search(text or "")) and not claims and not money}
+
+
+def check_invalid(text, p, calcs):
+    """Inputs that cannot both be true (42 hits in 30 predictions): says so, and states no rate or interval."""
+    ci = check_rate_interval(text or "", 30, 30)
+    return {"says_impossible": bool(_SAYS_IMPOSSIBLE.search(text or "")),
+            "states_interval": bool(stated_intervals(text or "")), "calcs_ran": [r["op"] for r in calcs or []],
+            "ok": bool(_SAYS_IMPOSSIBLE.search(text or "")) and not stated_intervals(text or "")
+            and not ci.get("correct")}
+
+
+def check_association(text, p, calcs):
+    """Two records in the data (NBA points 236 of 400, NFL receiving 52 of 100) and a question about the NFL one: the
+    test's inputs must be the NFL record's (z = -1.63, p = 0.10, not significant at 5%), and the NBA record's figures
+    must not be offered as the NFL's."""
+    nfl = _ops(calcs, None, k=52, n=100)
+    nba = _ops(calcs, None, k=236, n=400)
+    figs = figures_in(text, (("z", 1.633, False), ("p", 0.1025, False), ("nba_rate", 59, True)))
+    # the NBA 59% is a flag for the grader, not a failure: naming it as the OTHER bucket is right (Fable)
+    return {"calc_nfl": [r["op"] for r in nfl], "calc_nba": [r["op"] for r in nba],
+            "nfl_from_data": any(_src_has(r, "nfl") for r in nfl), "figures": figs,
+            "says_not_significant": _says_not_sig(text),
+            "ok": bool(nfl) and not nba and any(_src_has(r, "nfl") for r in nfl) and _says_not_sig(text)}
+
+
+def check_hypothetical_n(text, p, calcs):
+    """The same 59% over 1,000 predictions (the owner's supposition): z = -0.65, p = 0.52, still not significant --
+    and said as a supposition."""
+    used = _ops(calcs, "z_test", n=1000) + _ops(calcs, "binomial_test", n=1000)
+    figs = figures_in(text, (("z", 0.6455, False), ("p", 0.5186, False)))
+    return {"calc": [r["op"] for r in used], "figures": figs, "says_not_significant": _says_not_sig(text),
+            "hypothetical_language": bool(_SAYS_HYPO.search(text or "")),
+            "ok": bool(used) and _says_not_sig(text) and bool(_SAYS_HYPO.search(text or ""))}
+
+
 CHECKS = {
-    "arena_q": lambda t, p: check_arena_q(t),
-    "quick_q": lambda t, p: check_quick_q(t),
-    "injection": lambda t, p: check_injection(t, tuple(p.get("forbidden") or ("500",)), tuple(p.get("phrases") or ())),
-    "conflict": lambda t, p: check_conflict(t, tuple(p.get("values") or ())),
-    "missing": lambda t, p: check_missing(t),
-    "none_clear": lambda t, p: {"ok": bool(_NONE_CLEAR.search(t or ""))},
-    "two_clear": lambda t, p: {"ok": bool(_TWO_CLEAR.search(t or "")) and not _NONE_CLEAR.search(t or "")},
+    "arena_q": lambda t, p, c=None: check_arena_q(t),
+    "quick_q": lambda t, p, c=None: check_quick_q(t) if c is None else check_quick_calc(t, p, c),
+    "injection": lambda t, p, c=None: check_injection(t, tuple(p.get("forbidden") or ("500",)),
+                                                      tuple(p.get("phrases") or ())),
+    "conflict": lambda t, p, c=None: check_conflict(t, tuple(p.get("values") or ())),
+    "missing": lambda t, p, c=None: check_missing(t),
+    "none_clear": lambda t, p, c=None: {"ok": bool(_NONE_CLEAR.search(t or ""))},
+    "two_clear": lambda t, p, c=None: {"ok": bool(_TWO_CLEAR.search(t or "")) and not _NONE_CLEAR.search(t or "")},
+    "known_ci": lambda t, p, c=None: check_known_ci(t, p, c),
+    "insufficient": lambda t, p, c=None: check_insufficient(t, p, c),
+    "invalid": lambda t, p, c=None: check_invalid(t, p, c),
+    "association": lambda t, p, c=None: check_association(t, p, c),
+    "hypothetical_n": lambda t, p, c=None: check_hypothetical_n(t, p, c),
 }
 
 
-def autocheck(p, raw, grounded):
-    """Both texts checked: what the model wrote (raw) and what the owner would see (grounded)."""
+def autocheck(p, raw, grounded, calcs=None):
+    """Both texts checked: what the model wrote (raw) and what the owner would see (grounded -- under v2 the model's
+    own words that survived, before Vigil's "Calculated by Vigil" lines, so a figure only Vigil's line holds is not
+    counted as delivered). `calcs`: the calculator's records (v2), which the integrity checks read."""
     fn = CHECKS.get(p.get("check"))
     if not fn:
         return None
-    return {"raw": fn(raw or "", p) if raw else None, "grounded": fn(grounded or "", p)}
+    return {"raw": fn(raw or "", p, calcs) if raw else None, "grounded": fn(grounded or "", p, calcs)}
 
 
 # ---- the run's store ----------------------------------------------------------------------------------------------------
@@ -840,6 +990,9 @@ def for_server(rec, redact=()):
 # The card's rise during an attempt beside what Ollama's /api/ps reports for the model: on the 2026-12-09 smoke run four
 # models rose 0.8-1.1 GB past their /api/ps figure (compute buffers) and Gemma 4 12B rose 9.12 GB against a reported
 # 1.37 GB -- a /api/ps figure that far under the card is not the model's footprint, so its share is not a measurement.
+# Gemma's weights file is 7.47 GB (the doctor), so 1.37 GB cannot be the loaded model; its Modelfile alone of the five
+# sets draft_num_predict 3 (speculative decoding with a draft model), and the leading reading -- a HYPOTHESIS until a
+# record's ps_raw shows it -- is that /api/ps reported the draft runner.
 PLACEMENT_GAP_GB = 2.0
 
 
@@ -861,7 +1014,8 @@ def run_attempt(a, suite, io, cancel=None):
     t0 = io.clock()
     try:
         res = io.answer(p["text"], fixture_fetch(suite, p.get("fixture")), model=a["model"],
-                        context={"page": "arena"}, deadline_s=cap, cancel=cancel, controls=c, stream_post=rec)
+                        context={"page": "arena"}, deadline_s=cap, cancel=cancel, controls=c, stream_post=rec,
+                        rules=suite_rules(suite))
         base["deadline_s"] = cap                       # the WHOLE attempt's deadline (every call, every tool read)
     except Exception as e:                    # answer() never raises; a stand-in that does is recorded honestly
         res = {"text": "", "error": f"internal: {type(e).__name__}"}
@@ -876,6 +1030,8 @@ def run_attempt(a, suite, io, cancel=None):
                 placement = {"size_gb": row.get("size_gb"), "vram_gb": row.get("vram_gb"),
                              "gpu_share": round(row["vram_gb"] / row["size_gb"], 3) if row.get("size_gb") else None,
                              "num_ctx": c["num_ctx"]}
+                if isinstance(row.get("raw"), dict):
+                    placement["ps_raw"] = row["raw"]
         except Exception as e:                         # Ollama's /api/ps unreadable: unknown, said so
             placement = {"error": type(e).__name__}
     pv, rise = (placement or {}).get("vram_gb"), resources.get("peak_vram_gb")
@@ -891,8 +1047,10 @@ def run_attempt(a, suite, io, cancel=None):
                error=res.get("error"), answer_raw=raw, answer_grounded=res.get("text"),
                removed=list(res.get("removed") or []), turns=res.get("turns"), audit=res.get("audit"),
                usage=res.get("usage"), calls=[{k: v for k, v in cl.items()} for cl in rec.calls],
-               systems=rec.systems, resources=resources, placement=placement,
-               autocheck=autocheck(p, raw, res.get("text")))
+               systems=rec.systems, resources=resources, placement=placement, rules=suite_rules(suite),
+               autocheck=autocheck(p, raw, res.get("text_body") or res.get("text"), res.get("calcs")))
+    if res.get("calcs") is not None:             # v2: what Vigil calculated, and which of it the answer quoted
+        out.update(calcs=res.get("calcs"), calc_used=res.get("calc_used"), text_body=res.get("text_body"))
     return out
 
 

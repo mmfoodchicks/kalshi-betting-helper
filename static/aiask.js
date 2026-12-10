@@ -125,6 +125,28 @@
                      h(a.why || "refused") + "</span>" : "ok") + (a.ms != null ? " · " + h(a.ms) + " ms" : "") + "</li>";
                  }).join("") + "</ul></details>");
     }
+    var calcs = r.calcs || [];
+    if (calcs.length) {
+      // every calculation Vigil's calculator made for this answer (ai_calc): what, from what, the result's kind --
+      // the inputs' sources are the provenance the owner asked for ("retrieved", "your question", an earlier one)
+      parts.push('<details class="aiFold"><summary>Calculated by Vigil (' + calcs.length + ")</summary><ul>" +
+        calcs.map(function (c) {
+          var ins = Object.keys(c.inputs || {}).filter(function (k) {
+            var p = c.inputs[k] || {};
+            return p.kind !== "default" && p.kind !== "setting";
+          }).map(function (k) {
+            var p = c.inputs[k] || {};
+            var from = Array.isArray(p.from) ? p.from.join(", ") : (p.from || p.kind || "?");
+            return h(k) + " = " + h(p.value) + " <span class=\"sub\">(" + h(p.kind === "question" ? "your question" :
+              p.kind === "assumed" ? "assumed: " + (p.why || "") : p.kind === "hypothetical" ? "hypothetical" : from) +
+              (p.rounded ? ", rounded" : "") + ")</span>";
+          }).join("; ");
+          var used = (r.calc_used || []).indexOf(c.id) >= 0;
+          return "<li>" + (c.kind === "hypothetical" ? '<span class="badge no">hypothetical</span> ' : "") +
+            h(c.summary || c.op) + (ins ? "<br><span class=\"sub\">" + ins + "</span>" : "") +
+            (used ? "" : ' <span class="sub">(not quoted in the answer)</span>') + "</li>";
+        }).join("") + "</ul></details>");
+    }
     var u = r.usage;
     if (u && (u.thinking_tokens || u.forced)) {
       var calls = u.calls || [];
@@ -133,7 +155,12 @@
         return {t: a.t + (Number(c.prompt_tokens) || 0), c: a.c + (Number(c.prompt_cached) || 0)};
       }, {t: 0, c: 0});
       var load = calls.reduce(function (a, c) { return a + (Number(c.load_ms) || 0); }, 0);
-      var bits = ["Thinking " + Number(u.thinking_tokens || 0).toLocaleString() + " tokens"];
+      // the thinking count is Vigil's STREAMED estimate (one chunk = one token); Ollama's own count is exact but only a
+      // call that finished carries it -- each is named as what it is (the owner: "Do not present estimates as exact")
+      var bits = ["Thinking \u2248" + Number(u.thinking_tokens || 0).toLocaleString() + " tokens (streamed estimate)"];
+      if (u.generated_exact != null) bits.push(Number(u.generated_exact).toLocaleString() +
+        " generated (Ollama's exact count" + (u.calls_without_exact ? ", " + u.calls_without_exact +
+        " stopped call" + (u.calls_without_exact === 1 ? "" : "s") + " not counted" : "") + ")");
       if (u.forced) bits.push("answer forced: " + h(CUT[cut && cut.cut] || (cut && cut.cut) || "stopped"));
       if (pr.t || pr.c) bits.push("prompt " + (pr.t + pr.c).toLocaleString() + " tokens, " + pr.c.toLocaleString() +
                                   " from the cache");

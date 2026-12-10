@@ -955,15 +955,6 @@ def _names(ck):
             n_wait, n_hold, n_up, sent_posts, (site2.get("manifest"), len(site2.get("records") or [])), n_again,
             idle_posts, reads, down_tries, on_srv, newest, kept_rec)))
 
-if __name__ == "__main__":
-    PASS, FAIL = [], []
-
-    def ck(name, cond, detail=""):
-        (PASS if cond else FAIL).append((name, detail))
-        print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"   {detail}"))
-    run(ck)
-    print(f"{len(PASS)} passed, {len(FAIL)} failed")
-    sys.exit(1 if FAIL else 0)
 
 
 def _smoke_read(ck):
@@ -1043,3 +1034,14 @@ def _smoke_read(ck):
        and rows2["2048"]["gpu_share_min"] is None and rows2["2048"]["placement_suspect"] == 0
        and noise == [[], [], []] and ends == [True, True, True],
        str((q, pm, between, hypo, both, pp, noise, gem.get("placement"), fine.get("placement"), rows, rows2)))
+
+
+if __name__ == "__main__":
+    PASS, FAIL = [], []
+
+    def ck(name, cond, detail=""):
+        (PASS if cond else FAIL).append((name, detail))
+        print(("PASS " if cond else "FAIL ") + name + ("" if cond else f"   {detail}"))
+    run(ck)
+    print(f"{len(PASS)} passed, {len(FAIL)} failed")
+    sys.exit(1 if FAIL else 0)

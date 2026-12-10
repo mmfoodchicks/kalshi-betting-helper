@@ -168,7 +168,9 @@ def score_one(q, res):
         comp = 0.0
     text = res.get("text") or ""
     import ai_answer
-    kept = [s for s in _sentences(text) if s.strip() != ai_answer.NOTICE]
+    # every notice grounding can add (v1's, and v2's three), and v2's "Calculated by Vigil" lines, are Vigil's words
+    kept = [s for s in _sentences(text) if s.strip() not in ai_answer.NOTICES
+            and not s.strip().startswith("Calculated by Vigil:")]
     removed = list(res.get("removed") or [])
     return {"id": q["id"], "tools": tried, "first_tool": first, "selection_ok": bool(sel),
             "completeness": round(comp, 3), "sentences": len(kept) + len(removed), "removed": len(removed),

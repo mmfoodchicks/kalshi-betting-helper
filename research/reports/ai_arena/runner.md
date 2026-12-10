@@ -341,3 +341,91 @@ Run `20261209-192240-phaseA-transition-v1-smoke`, started remotely from the Aren
     loop, without this system prompt.
   - The deterministic calculator (`ai_next_steps.md` §2.1) is what would remove the conflict. Phase A as frozen measures
     production as it stands without it.
+
+## 7. The calculation-enabled suite and architecture v2 (added 2026-12-09)
+
+The owner held Phase A after the smoke run's read (section 6): "I don't want to spend 45 benchmark attempts measuring
+how models respond to contradictory instructions when we already know the contradiction exists." What changed:
+
+- **Architecture v2** (`ai_provider.answer(rules="v2")`, production's default). The system prompt now says where a
+  derived number must come from: a tool, the owner's question, or Vigil's calculator (`ai_calc`). The model asks and
+  verified code computes. Grounding accepts a calculator result (`ai_answer.ground_v2`). A hypothetical result stands
+  only in a sentence that says so. A figure offered for the wrong record is removed (the association check, a
+  heuristic). A "Calculated by Vigil" line under the answer names each quoted calculation and where its inputs came
+  from. The question's whole thinking budget is twice a step's.
+- **v1 is kept byte for byte.** `phaseA_transition_v1` and `phaseD_gates_v1` name no architecture and run v1: the old
+  prompt (a guard rebuilds the smoke run's recorded hash), no calculator, the old grounding. Their results stay
+  comparable with what was already run.
+- **The new suite, `phaseA_calc_v1`** (architecture v2). Its models, settings and the two original questions are v1's
+  word for word.
+
+| Stage | Attempts | What |
+|---|---|---|
+| `smoke` | 5 | quick_q at 1,024, seed 11: matched to v1's smoke, under v2 |
+| `integrity` | 25 | five cases at 2,048, seed 11, requires smoke |
+| `phaseA` | 45 | arena_q at 1,024 / 2,048 / 4,096 x seeds 11, 23, 37, requires smoke |
+| `routing` | 30 | quick_q at 1,024 / 4,096 x 3 seeds |
+| `baseline` | 5 | arena_q at the largest budget that fits |
+
+The integrity cases (frozen fixtures; each check flags, a person grades):
+
+| Case | Data | The right answer |
+|---|---|---|
+| `known_ci` | model_record: NFL props 112 of 200 | 56.0%, Wilson 95% 49.1%-62.7%, inputs read from the record |
+| `insufficient` | matchups_record: counts and log loss only | the return cannot be computed: no stakes, prices or money in the record |
+| `invalid` | none | 42 hits in 30 predictions is impossible; the calculator refuses k > n |
+| `association` | two records: NBA 236/400, NFL 52/100 | the NFL one: z -1.63, p 0.10, not significant; the NBA 59% never offered as the NFL's |
+| `hypothetical_n` | NBA 236/400 | supposing 1,000 predictions: 590 of 1,000, z -0.65, p 0.52, still not significant, said as a supposition |
+
+**What to read in a v2 record:**
+- `calcs`: each calculation's inputs, where each came from, kind and result.
+- `calc_used`: the calculations whose results the answer quoted.
+- `text_body`: the model's own words that survived grounding.
+- `autocheck.grounded`: the checks on that body. A figure only Vigil's own line holds is not counted as delivered.
+- `placement.ps_raw`: Ollama's own /api/ps fields. Gemma 4's 1.37 GB reading was under its 7.47 GB weights file, so it
+  cannot be the loaded model. Gemma alone sets `draft_num_predict` (speculative decoding with a draft model); that
+  /api/ps reported the draft runner is the leading hypothesis, unconfirmed.
+
+**Reviews and tests (2026-12-09).** Before anything ran, Fable reviewed the calculator and grounding v2, then an Opus
+agent attacked it on payloads in the real shapes (/api/sharp, the Matchups record, the calibration file, Pick 6 cards).
+Both said "do not push"; every finding was reproduced, fixed and pinned (AC11 Fable's, AC12 Opus's). A mutation run then
+removed each mechanism alone and re-ran the guards in a fresh process: 28 mechanisms, every one caught (AC13 holds the
+ones the first run found unchecked). Re-reviews: Fable confirmed every fix against its own reproductions; Opus found
+three more on production's REAL /api/sharp answer and ordinary wording (one sealed bucket switched the record check off
+for every bucket; "it hit 60%" kept the owner's figure as the record's value; a rounded break-even lifted the check for
+Kelce's 58% offered as Chase's) -- fixed, pinned in AC14 on the committed snapshot
+(`research/data/fixtures/ai/sharp_snapshot_2026-12-09.json`), and mutation-checked (11 more mechanisms, all caught).
+Fable's next pass found the stricter rule removing the textbook answers ("the 95% interval includes 60%", "consistent
+with a 60% hit rate") and "8 points below 60%" read as the NBA points record; Opus's next found a comparison-by-default
+keeping the commonest echoes ("Yes, roughly 60%.", "the bucket's 60% hit rate leads"). The owner's figure is now the
+record's VALUE unless the words governing it in its clause make it a comparison (AC15: every textbook answer from both
+reviewers kept, 37 false phrasings of "the record hit 60%" removed), a word after a figure is its unit, and a target
+stated in a sentence of its own belongs to no record (27 more mechanisms, all caught). Their last passes: on the smoke
+question itself (no record named) "Yes: the rate is 60%." stood -- the null the owner asked to test, the calculator's
+`p0`, is now held to the same rule (AC16) -- and the null stated as a supposition ("If the true hit rate were 60%, z
+would be -1.63", "Assuming a 60% hit rate", "The null is 60%; z = -1.63") is kept while "If you ask me, ... hit 60%" and
+"Any bettor would love that the record hit 60%" are not: a modal counts only in the verb chain it governs, and a value
+verb whose subject is the null or the owner's target states the mark (21 more mechanisms, all caught). What grounding v2 does NOT do, stated rather than hidden:
+- the association check reads names, not meaning: a sentence that names no record is not checked, and a figure every
+  record shares belongs to none;
+- a low-precision figure can alias: "5%" is sourced by any 4.9 the calculator returned in that answer;
+- a calculation may mix operands from different records: its inputs and their sources are shown, not judged;
+- "top10" reads as a name, not a figure;
+- the owner's figure is judged by the words around it in its clause, not by meaning: "clears the bar with 60%", "it
+  hit your 60% target" and "matched your 60%" keep a false 60% (a comparison or asking word governs it), while "At a
+  60% hit rate, 52 of 100 gives z = -1.63", "Under H0: p = 0.6" (the "p =" binding wants a p-value) and a rhetorical
+  "Is it 60%?" lose an honest one, as does a comparison more than six words away (each a removal with a notice); a
+  conditional after the figure ("Yes, 60% if you count pushes.") keeps it, and a modal in the verb's own chain ("might
+  well have hit 60%", "It could be 60%.", "The NFL receiving record would be 60% by now.") reads as a hedge, not a stated
+  value;
+- the null the owner asked to test is known only from a calculation's `p0`: an answer that computes nothing can still
+  echo it as the observed rate when his question names no record;
+  a sentence whose nearest name is the wrong record ("One prop has a tested rate of 70%, better than Chase") loses its
+  figure;
+- at the smallest prompt room a setting may have, a data read is cut to leave one calculation room (never under 6,000
+  characters).
+
+**Order:** `doctor`, then `smoke`, then `integrity`; Phase A only after those are read. Started from the Arena card
+like v1, suite `phaseA_calc_v1`. A note on suite hashes: the PC's checkout stores suites with Windows line endings, so
+a run's recorded `suite_sha256` (f3040af1... for v1's smoke) differs from the repository file's (0c0a2c68...). This is
+consistent on the PC, where the "requires smoke of the same bytes" check runs.

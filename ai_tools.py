@@ -80,13 +80,29 @@ _SECRET_KEY = re.compile(r"token|secret|app_pass|key_id|cookie|authorization|pas
 _SECRETISH = re.compile(r"[A-Za-z0-9/+_-]{40,}")
 
 
-def describe():
-    """The tool list as the model sees it: names, levels, descriptions and parameters -- never a route or a token."""
+def describe(rules="v1"):
+    """The tool list as the model sees it: names, levels, descriptions and parameters -- never a route or a token.
+    "v1" is the list every answer was given until 2026-12-09, byte for byte (the frozen arena suites run under it);
+    "v2" is compact -- every data tool is READ, so its level goes; each argument is one short text -- and adds Vigil's
+    calculator (ai_calc), which is no route: the system prompt's fixed room (ai_reasoning.PROMPT_ROOM_MIN) has to hold
+    it beside the largest tool result."""
     out = []
     for name, t in sorted(TOOLS.items()):
+        specs = {**t["params"], **t.get("wparams", {})}
+        if rules == "v2":
+            args = {}
+            for k, sp in specs.items():
+                rng = "|".join(sp["values"]) if sp["type"] == "enum" else f"{sp['type']} {sp['min']:g}-{sp['max']:g}"
+                args[k] = rng + (f", default {sp['default']:g}" if isinstance(sp.get("default"), (int, float))
+                                 else f", default {sp['default']}" if sp.get("default") is not None else "")
+            out.append(dict({"name": name, "description": t["desc"]}, **({"args": args} if args else {})))
+            continue
         out.append({"name": name, "level": t["level"], "description": t["desc"],
                     "parameters": {k: {kk: vv for kk, vv in spec.items() if vv is not None}
-                                   for k, spec in {**t["params"], **t.get("wparams", {})}.items()}})
+                                   for k, spec in specs.items()}})
+    if rules == "v2":
+        import ai_calc
+        out.append(ai_calc.describe())
     return out
 
 

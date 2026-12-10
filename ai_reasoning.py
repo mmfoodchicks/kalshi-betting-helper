@@ -42,6 +42,8 @@ import re
 THINK_BUDGET = 4096          # thinking tokens a turn before Vigil stops it
 ANSWER_TOKENS = 2048         # the visible JSON step's tokens (an arena-length answer ran ~2,400 in Bonsai's run 2)
 REPLAN_MAX = 3               # final-answer announcements before Vigil stops the deliberation (0 = off)
+TOTAL_FACTOR = 2             # the question's whole thinking budget (v2), in steps' budgets, unless think_total is set
+MIN_STEP_THINK = 256         # a step is not begun with less of the total left: the forced final answer comes instead
 MIN_THINK = 1024             # never stopped for re-planning before this many thinking tokens
 FINAL_THINK_BUDGET = 768     # what the forced final call may still think (a model that cannot turn thinking off)
 NOTES_CHARS = 4000           # the tail of the stopped thinking handed to the forced final call
@@ -87,7 +89,11 @@ def controls(spec=None):
     opts.update(s.get("options") or {})
     fopts = dict(opts)
     fopts.update(s.get("final_options") or {})
-    return {"think": s.get("think"), "think_budget": int(s.get("think_budget") or THINK_BUDGET),
+    tb = int(s.get("think_budget") or THINK_BUDGET)
+    return {"think": s.get("think"), "think_budget": tb,
+            # the whole question's thinking across every call (v2 answers only; ai_provider.answer): Gemma's two calls
+            # on the first smoke run were 630 and 803 tokens -- each under its 1,024 a call, 1,433 together
+            "think_total": int(s.get("think_total") or TOTAL_FACTOR * tb),
             "answer_tokens": int(s.get("answer_tokens") or ANSWER_TOKENS),
             "replan_max": int(REPLAN_MAX if s.get("replan_max") is None else s.get("replan_max")),
             "final_think": s.get("final_think", False), "options": opts, "final_options": fopts,
@@ -108,8 +114,12 @@ def prompt_room(c):
     return int(c["num_ctx"]) - num_predict(c)
 
 
-def budget_note(c):
-    """The sentence every turn carries, so a model can finish on its own before Vigil has to stop it."""
+def budget_note(c, rules="v1"):
+    """The sentence every turn carries, so a model can finish on its own before Vigil has to stop it. v1 is the text
+    every answer carried until 2026-12-09, byte for byte; v2 also names the question's whole budget."""
+    if rules == "v2":
+        return (f" Think briefly: about {c['think_budget']} tokens of reasoning a step and {c['think_total']} for the "
+                "whole question. As soon as you know the answer, stop reasoning and give it; do not re-plan it.")
     return (f" Think briefly: you have about {c['think_budget']} tokens of reasoning for each step. As soon as you know "
             "the answer, stop reasoning and give it; do not restate or re-plan a finished answer.")
 
@@ -269,7 +279,8 @@ class Watch:
 
 WHY_TEXT = {"budget": "its thinking reached the budget", "replan": "it had settled on its answer and kept deliberating",
             "loop": "its reasoning was repeating itself", "answer_cap": "its answer passed the length limit",
-            "length": "it reached the output limit"}
+            "length": "it reached the output limit",
+            "total": "its reasoning for this question reached the question's whole budget"}
 
 
 def final_messages(msgs, why, notes):

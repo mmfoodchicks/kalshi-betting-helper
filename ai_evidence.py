@@ -393,6 +393,19 @@ def note_for_model(checks):
     return ("[Vigil's checks of this result: " + "; ".join(bits) + "]") if bits else ""
 
 
+def note_data(checks, note):
+    """The conflicts the model was told about (those note_for_model's `note` holds in full), as records grounding and
+    the calculator can read: each one's names and its field's values under the field's OWN name -- so a percent field's
+    figures stay percents ("pct": [58.1, 64.0]) and belong to the record they disagree about. A conflict's other value
+    can sit past the result's cut: the note showed it all the same."""
+    out = []
+    for c in checks.get("conflicts") or []:
+        line = (f"different {c['field']} values for {c['about']}: " + ", ".join(str(v) for v in c["values"]))
+        if line in str(note or ""):
+            out.append({"name": " ".join(str(n) for n in c.get("names") or [])[:60], str(c["field"]): list(c["values"])})
+    return out
+
+
 def _mentions(text, v):
     """Whether the answer states the value: a number as a whole number token ("1" is not inside "1.5" or "21"), a
     string as a whole word; an empty or one-character string never counts (Fable's S8: "" matched every answer)."""

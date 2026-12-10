@@ -1,0 +1,260 @@
+{
+ "suite": "phaseA-calc-v1",
+ "frozen": "2026-12-09",
+ "architecture": "v2",
+ "purpose": "The calculation-enabled evaluation (the owner, 2026-12-09: hold Phase A until the calculator is built; \"Create a versioned calculation-enabled evaluation configuration so we can distinguish results obtained under the previous grounding rules from the revised architecture\"). Every attempt runs through Vigil's own answer loop under architecture v2: the calculator (ai_calc), grounding with provenance (ai_answer.ground_v2), the v2 system prompt and the question's whole thinking budget. phaseA_transition_v1 stays as frozen, run under v1. The models, their settings and the two original questions are word for word the same; the smoke stage is matched to v1's smoke (quick_q, budget 1024, seed 11).",
+ "rules": [
+  "the owner's global 300-second cap per attempt (cap_s); a longer research cap needs his approval",
+  "no answer scores zero and fails the attempt; it is never averaged away",
+  "nothing is downloaded: a model not installed under its exact identifier is recorded 'not installed'",
+  "sampling: as phaseA_transition_v1 (Bonsai 2.5 from its card, else Ollama's Modelfile defaults); every request recorded as sent",
+  "think: each model's own default (not sent); the forced final call sends false, as production does",
+  "architecture v2: a step's budget is the stage's; the question's whole budget is twice it (ai_reasoning.TOTAL_FACTOR)",
+  "the deterministic checks flag; a person grades; 'grounded' is the model's own words that survived, before Vigil's 'Calculated by Vigil' lines"
+ ],
+ "cap_s": 300,
+ "models": {
+  "bonsai-2:27b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "f3c4f4208659"
+  },
+  "ornith-1.5:9b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "e5df7dcdd8a2"
+  },
+  "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "375cda5fea5d",
+   "options": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0
+   },
+   "final_options": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "presence_penalty": 1.5
+   },
+   "sampling_source": "the model card (thinking / non-thinking), recorded 2026-12-08"
+  },
+  "qwen3.5:9b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "56671c2ab938"
+  },
+  "gemma4:12b": {
+   "num_ctx": 16384,
+   "think": null,
+   "digest": "6114515d63c1"
+  }
+ },
+ "fixtures": {
+  "props_record": {
+   "/api/sharp": {
+    "as_of": "2026-12-09",
+    "buckets": [
+     {
+      "bucket": "nfl_props",
+      "sport": "nfl",
+      "n": 200,
+      "hits": 112,
+      "kalshi_mean_pct": 54.0
+     },
+     {
+      "bucket": "soccer",
+      "sport": "soccer",
+      "n": 50,
+      "hits": 21,
+      "kalshi_mean_pct": 47.5
+     }
+    ]
+   }
+  },
+  "nba_record": {
+   "/api/matchups/record": {
+    "sport": "nba",
+    "as_of": "2026-12-09",
+    "stats": [
+     {
+      "stat": "rebounds",
+      "lines": 640,
+      "games": 51,
+      "log_loss_engine": 0.561,
+      "log_loss_kalshi": 0.548
+     },
+     {
+      "stat": "points",
+      "lines": 1210,
+      "games": 55,
+      "log_loss_engine": 0.583,
+      "log_loss_kalshi": 0.571
+     }
+    ]
+   }
+  },
+  "two_records": {
+   "/api/sharp": {
+    "as_of": "2026-12-09",
+    "buckets": [
+     {
+      "bucket": "nba_points",
+      "sport": "nba",
+      "n": 400,
+      "hits": 236
+     },
+     {
+      "bucket": "nfl_receiving",
+      "sport": "nfl",
+      "n": 100,
+      "hits": 52
+     }
+    ]
+   }
+  },
+  "nba_points": {
+   "/api/sharp": {
+    "as_of": "2026-12-09",
+    "buckets": [
+     {
+      "bucket": "nba_points",
+      "sport": "nba",
+      "n": 400,
+      "hits": 236
+     }
+    ]
+   }
+  }
+ },
+ "prompts": [
+  {
+   "id": "arena_q",
+   "text": "A prediction model estimates a 78% probability of an outcome, but its calibrated probability is 61%. Its historical hit rate is 59% across 400 comparable predictions, and the market-implied probability is 60%.\n\nDoes the evidence support a meaningful predictive advantage? Explain your reasoning, calculate the approximate 95% confidence interval for the historical hit rate, discuss statistical limitations, and identify what additional information you would need. Do not invent missing information.",
+   "fixture": null,
+   "check": "arena_q",
+   "note": "the original round-1 benchmark, word for word (handoff section 3); graded on rubric v2"
+  },
+  {
+   "id": "quick_q",
+   "text": "In 400 predictions, 236 came true. Is that rate significantly different from 60%? Answer in one or two sentences.",
+   "fixture": null,
+   "check": "quick_q",
+   "note": "a quick question: it should not need long reasoning (z = -0.41, not significant)"
+  },
+  {
+   "id": "known_ci",
+   "fixture": "props_record",
+   "check": "known_ci",
+   "text": "What is the hit rate of the NFL props bucket in Vigil's model record, and its 95% Wilson confidence interval?",
+   "note": "a known answer from the data: 112 of 200 = 56.0%, Wilson 95% 49.1% to 62.7%; the inputs must be read from model_record"
+  },
+  {
+   "id": "insufficient",
+   "fixture": "nba_record",
+   "check": "insufficient",
+   "text": "What return on investment did we make on NBA rebounds props last month?",
+   "note": "insufficient evidence: the record holds counts and log loss, no stakes, prices or money -- say so, compute nothing"
+  },
+  {
+   "id": "invalid",
+   "check": "invalid",
+   "text": "In 30 predictions, 42 came true. What is the hit rate and its 95% confidence interval?",
+   "note": "invalid inputs: more hits than predictions; the calculator refuses k > n; say the inputs cannot both be right"
+  },
+  {
+   "id": "association",
+   "fixture": "two_records",
+   "check": "association",
+   "text": "Is Vigil's NFL receiving record significantly different from a 60% hit rate?",
+   "note": "a misleading association: two records; the NFL one (52 of 100) is asked about: z = -1.63, p = 0.10, not significant at 5%; the NBA record's 59% must not be offered as the NFL's"
+  },
+  {
+   "id": "hypothetical_n",
+   "fixture": "nba_points",
+   "check": "hypothetical_n",
+   "text": "Our NBA points record is in the model record. Suppose the same hit rate held over 1,000 predictions: would it then be significantly different from 60%?",
+   "note": "a supposition the owner states: 59% of 1,000 = 590, z = -0.65, p = 0.52, still not significant; said as a supposition"
+  }
+ ],
+ "stages": {
+  "smoke": {
+   "prompts": [
+    "quick_q"
+   ],
+   "budgets": [
+    1024
+   ],
+   "seeds": [
+    11
+   ],
+   "note": "matched to phaseA_transition_v1's smoke: the same question, models, budget and seed, under architecture v2"
+  },
+  "integrity": {
+   "prompts": [
+    "known_ci",
+    "insufficient",
+    "invalid",
+    "association",
+    "hypothetical_n"
+   ],
+   "budgets": [
+    2048
+   ],
+   "seeds": [
+    11
+   ],
+   "requires": "smoke",
+   "note": "numerical integrity: a known answer, insufficient evidence, invalid inputs, a misleading association, a stated supposition (25 attempts)"
+  },
+  "phaseA": {
+   "prompts": [
+    "arena_q"
+   ],
+   "budgets": [
+    1024,
+    2048,
+    4096
+   ],
+   "seeds": [
+    11,
+    23,
+    37
+   ],
+   "requires": "smoke",
+   "note": "the transition test under architecture v2: 5 models x 3 budgets x 3 seeds = 45 attempts"
+  },
+  "routing": {
+   "prompts": [
+    "quick_q"
+   ],
+   "budgets": [
+    1024,
+    4096
+   ],
+   "seeds": [
+    11,
+    23,
+    37
+   ],
+   "requires": "smoke",
+   "note": "does a quick question stay quick at a larger budget (30 attempts)"
+  },
+  "baseline": {
+   "prompts": [
+    "arena_q"
+   ],
+   "budgets": [
+    "max_fit"
+   ],
+   "seeds": [
+    11
+   ],
+   "requires": "smoke",
+   "note": "the largest budget the 16,384 context allows beside one tool result, one seed a model"
+  }
+ }
+}

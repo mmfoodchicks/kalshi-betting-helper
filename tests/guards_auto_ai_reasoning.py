@@ -413,8 +413,10 @@ def _settings(ck):
     res = P.answer("How has the model done against Kalshi?", lambda *a: (200, big), model="small:1", controls=c,
                    stream_post=fake)
     cap = int(R.prompt_room(c) * P.CONTEXT_CHARS_PER_TOKEN)
-    need = (len(P.SYSTEM + json.dumps(ai_tools.describe()) + R.budget_note(c)) + 2100 + 200 + P.MAX_RESULT_CHARS
-            + P.RESULT_OVERHEAD)
+    # both architectures' system prompts (2026-12-09): v2 carries the calculator, and its prompt must fit too
+    need = (max(len(P.SYSTEM + json.dumps(ai_tools.describe()) + R.budget_note(c)),
+                len(P.system_message("v1", c)), len(P.system_message("v2", c)))
+            + 2100 + 200 + P.MAX_RESULT_CHARS + P.RESULT_OVERHEAD)
     ck("RS5 the settings: the prompt room kept (PROMPT_ROOM_MIN) holds the system prompt, the question and ONE tool "
        "result at its largest, and the smallest approved setting really reads one (a 60,000-character payload cut to "
        "12,000, every prompt inside the cap); a budget that leaves less is refused with the reason (an 8,192 context "

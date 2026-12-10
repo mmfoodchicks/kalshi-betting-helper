@@ -38,7 +38,8 @@ import time
 import ai_provider
 import ai_reasoning
 
-PROBE_VERSION = 2   # +1 2026-12-09: an empty or failed attempt is no answer; raw answers kept; a total time cap
+PROBE_VERSION = 3   # +1 2026-12-09: an empty or failed attempt is no answer; raw answers kept; a total time cap
+#                   +1 2026-12-09 (evening): answers run under the v2 rules (the calculator, provenance grounding)
 PROBE_MAX_S = 5400  # the whole probe: steps past it are recorded "skipped" (the Opus review: ~22 calls, each up to the
 #                     model's time limit, had no overall cap while the probe held the AI lane's marker)
 SEEDS = (11, 23, 37)                  # three seeded attempts per setting: the median and the worst are both reported

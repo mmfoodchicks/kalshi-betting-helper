@@ -104,10 +104,16 @@ def _reasoning_spec(spec, ctx):
     if why:
         raise ValueError(why)
     rp = _whole(spec, "replan_max", 0, 20)
+    # the question's whole thinking budget (v2 answers): at least one step's, at most 16 steps'; unset is
+    # ai_reasoning.TOTAL_FACTOR steps' (Fable: the docs said it was settable and this refused to read it)
+    tt = _whole(spec, "think_total", 256, 16 * 65536)
+    if tt is not None and tt < tb:
+        raise ValueError(f"think_total {tt} is under think_budget {tb}: the question's budget holds at least one step")
     ft = spec.get("final_think", False)
     if not (type(ft) is bool or ft in ("low", "medium", "high")):       # 0 == False: a number is not a setting
         raise ValueError('final_think must be false, true, "low", "medium" or "high"')
-    return {"think_budget": tb, "answer_tokens": ans, "replan_max": RS.REPLAN_MAX if rp is None else rp,
+    return {"think_budget": tb, "think_total": tt or RS.TOTAL_FACTOR * tb, "answer_tokens": ans,
+            "replan_max": RS.REPLAN_MAX if rp is None else rp,
             "final_think": ft, "options": _options(spec.get("options"), "options"),
             "final_options": _options(spec.get("final_options"), "final_options")}
 
@@ -201,8 +207,14 @@ def loaded(get=None):
     out = []
     for m in (got or {}).get("models") or []:
         if isinstance(m, dict) and m.get("name"):
+            # `raw`: Ollama's own fields as it gave them (2026-12-09: /api/ps read Gemma 4 at 1.37 GB beside a 7.47 GB
+            # weights file and a 9.12 GB card rise -- the next reader needs what Ollama said, not only our rounding)
+            raw = {k: m.get(k) for k in ("size", "size_vram", "context_length", "expires_at") if k in m}
+            det = m.get("details") if isinstance(m.get("details"), dict) else {}
+            raw.update({k: det.get(k) for k in ("family", "families", "parameter_size", "quantization_level")
+                        if k in det})
             out.append({"name": norm(m["name"]), "size_gb": round(float(m.get("size") or 0) / _GB, 2),
-                        "vram_gb": round(float(m.get("size_vram") or 0) / _GB, 2)})
+                        "vram_gb": round(float(m.get("size_vram") or 0) / _GB, 2), "raw": raw})
     return out
 
 
