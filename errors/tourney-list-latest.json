@@ -1,8 +1,8 @@
 {
  "boards": [
   {
-   "age_s": 21622,
-   "built_ts": 1796850297,
+   "age_s": 3945,
+   "built_ts": 1796938138,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (MIN @ NE)",
    "dg": 157854,
    "ends_ts": 1796966100,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 183904,
+   "age_s": 254066,
    "built_ts": 1796688006,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (DAL @ SEA)",
    "dg": 157416,
@@ -37,7 +37,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 267543,
+   "age_s": 337705,
    "built_ts": 1796604379,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (HOU @ PIT)",
    "dg": 157415,
@@ -55,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 292812,
+   "age_s": 362974,
    "built_ts": 1796579109,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st]",
    "dg": 157298,
@@ -71,7 +71,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 527838,
+   "age_s": 598000,
    "built_ts": 1796344080,
    "contest": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
    "dg": 157403,
