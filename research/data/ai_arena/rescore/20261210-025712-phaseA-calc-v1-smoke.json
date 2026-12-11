@@ -1,0 +1,471 @@
+{
+ "faithful_replay": true,
+ "rows": [
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "bonsai-2:27b",
+   "outcome": "self",
+   "prompt": "quick_q",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [],
+    "text": "No \u2014 the observed rate is 59.0% (236/400), and the binomial test against 60% gives a p-value of about 0.683, far above 0.05, so the rate is not significantly different from 60%.\n\nCalculated by Vigil: exact binomial test of 236 of 400 against 60%: two-sided p = 0.683 (inputs from your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": false,
+      "z": false
+     },
+     "ok": false,
+     "says_not_significant": false,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": true,
+      "z": true
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "ornith-1.5:9b",
+   "outcome": "forced",
+   "prompt": "quick_q",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": false,
+      "says_not_significant": false,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": true,
+       "z": true
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [
+     "236/400 = 59.0%.",
+     "Working by eye: under H0 of 60%, the standard error is sqrt(0.6\u00d70.4/400) \u2248 0.0245, giving a z of about -0.41 \u2014 small and not significant.",
+     "So 59.0% is consistent with 60%; no statistically meaningful difference."
+    ],
+    "text": "I can't compute significance without a z-test, and my last three calc requests were refused, so this stays a claim, not a finding. These are my unverified working notes, not a tested result.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. [Vigil refused this model's requests and asked it to answer at once, before it read any of Vigil's data, so this answer uses none of it.]"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": true,
+       "z": true
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [
+     "236/400 = 59.0%.",
+     "Working by eye: under H0 of 60%, the standard error is sqrt(0.6\u00d70.4/400) \u2248 0.0245, giving a z of about -0.41 \u2014 small and not significant.",
+     "So 59.0% is consistent with 60%; no statistically meaningful difference."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": false,
+      "z": false
+     },
+     "ok": false,
+     "says_not_significant": false,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": false,
+      "z": false
+     },
+     "ok": false,
+     "says_not_significant": false,
+     "says_significant": false
+    }
+   },
+   "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "outcome": "forced",
+   "prompt": "quick_q",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": false,
+      "says_not_significant": false,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": false,
+      "says_not_significant": false,
+      "says_significant": false
+     }
+    },
+    "removed": [],
+    "text": "The evidence provided does not include the test result for this 236/400 rate versus 60%, so I cannot state whether it is significantly different; please provide the p-value or test output from a registered calculation. [Vigil refused this model's requests and asked it to answer at once, before it read any of Vigil's data, so this answer uses none of it.]"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": false,
+      "says_not_significant": false,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": false,
+      "says_not_significant": false,
+      "says_significant": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "qwen3.5:9b",
+   "outcome": "self",
+   "prompt": "quick_q",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [],
+    "text": "With a p-value of 0.68 (from the binomial test), the observed 59% success rate is not statistically different from 60%. There is no significant difference between these rates.\n\nCalculated by Vigil: exact binomial test of 236 of 400 against 60%: two-sided p = 0.683 (inputs from your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": false,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": false,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "gemma4:12b",
+   "outcome": "self",
+   "prompt": "quick_q",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": false,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": false,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [],
+    "text": "No, the rate is not significantly different from 60% because the binomial test returned a p-value of 0.683, which is well above standard significance thresholds.\n\nCalculated by Vigil: exact binomial test of 236 of 400 against 60%: two-sided p = 0.683 (inputs from your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": false,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": false,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": []
+   }
+  }
+ ],
+ "run": "20261210-025712-phaseA-calc-v1-smoke",
+ "suite_sha256": "06c8adba8a2aa5dfa0da06ecdba8817cc5792c0843634229d567642e32b67bc2"
+}

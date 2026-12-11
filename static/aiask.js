@@ -107,7 +107,9 @@
         var sent = t.action === "tool" ? "asked for the tool <code>" + h(t.tool || "?") + "</code>" +
           (t.args ? " with " + h(t.args) : "") : t.action === "answer" ? "answered: “" + h(t.text || "") + "”" :
           h(t.why || "no step");
-        return "<li><b>“" + h(t.q || "") + "”</b> (wanted " + h(t.want || "?") + "): " + sent +
+        // "args": the sixth turn (2026-12-11), the calculator asked for WITH its inputs
+        var want = t.want === "args" ? "the calculator with its inputs" : (t.want || "?");
+        return "<li><b>“" + h(t.q || "") + "”</b> (wanted " + h(want) + "): " + sent +
           (t.why ? ' <span class="sub">— ' + h(t.why) + "</span>" : "") +
           (t.thinking_tail ? '<br><span class="sub">its reasoning ended: “…' + h(t.thinking_tail) + "”</span>" : "") +
           "</li>";

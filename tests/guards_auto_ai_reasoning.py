@@ -592,8 +592,11 @@ def _json_check(ck):
     def fake(url, body, timeout, cancel, on_chunk):
         bodies.append(body)
         q = json.loads(body["messages"][-1]["content"])["question"]
+        # v2's step keys (step protocol 2, 2026-12-11): arguments under "tool_args"; the sixth turn needs the
+        # calculator with its inputs
         st = {"action": "answer", "text": "Nothing clears."} if ("Answer" in q or "bet" in q) else \
-            {"action": "tool", "tool": "pick6_nfl_check", "args": {}}
+            {"action": "tool", "tool": "calc", "tool_args": {"op": "percent_of", "part": 52, "whole": 100}} \
+            if "52 came true" in q else {"action": "tool", "tool": "pick6_nfl_check", "tool_args": {}}
         on_chunk({"message": {"content": json.dumps(st)}, "done": False})
         last = {"message": {"content": ""}, "done": True, "done_reason": "stop"}
         on_chunk(last)
@@ -637,17 +640,18 @@ def _json_check(ck):
     P.json_check("m:1", controls=c, stream_post=timed, turn_timeout=120, timeout=5 * 120 + 60)
     ck("RS8 the strict JSON check runs as answers run: every call at the model's own num_ctx (24,576 here, never the "
        "old 8,192) with its own sampling options, streamed, the budget told in the system prompt; it PASSES a model "
-       "that asks for a registered tool on the two tool turns; a model stopped on every turn and forced to answer "
-       "FAILS (the tool turns, 5 forced finals counted), as does one that answers every turn from nothing; a stream the "
-       "machine cut leaves the check NOT JUDGED; each turn has the model's own time limit",
-       len(first5) == 5 and all(b["options"]["num_ctx"] == 24576 and b["options"]["temperature"] == 1.0
+       "that asks for a registered tool on the two tool turns and the calculator with its inputs on the third; a model "
+       "stopped on every turn and forced to answer FAILS (the three tool turns, 6 forced finals counted), as does one "
+       "that answers every turn from nothing; a stream the machine cut leaves the check NOT JUDGED; each turn has the "
+       "model's own time limit",
+       len(first5) == 6 and all(b["options"]["num_ctx"] == 24576 and b["options"]["temperature"] == 1.0
                                 and b["stream"] is True and "tokens of reasoning" in b["messages"][0]["content"]
                                 for b in first5) and res.get("forced") == 0 and res["ok"] is True
-       and res["passed"] == 5
-       and cut["ok"] is False and cut["forced"] == 5 and cut["passed"] == 3
-       and sum("stopped before asking for a tool" in f for f in cut["failures"]) == 2
+       and res["passed"] == 6
+       and cut["ok"] is False and cut["forced"] == 6 and cut["passed"] == 3
+       and sum("stopped before asking for a tool" in f for f in cut["failures"]) == 3
        and nd["ok"] is False and nd["passed"] == 3 and dn["ok"] is None and len(dn["infra"]) == 5
-       and len(turn_t) == 5 and all(t <= 120 for t in turn_t),
+       and len(turn_t) == 6 and all(t <= 120 for t in turn_t),
        str((res, cut, nd, dn, turn_t)))
 
 

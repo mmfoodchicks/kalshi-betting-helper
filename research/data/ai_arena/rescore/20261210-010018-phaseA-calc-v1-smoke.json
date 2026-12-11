@@ -1,0 +1,317 @@
+{
+ "faithful_replay": false,
+ "rows": [
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": false,
+      "rate": false,
+      "z": false
+     },
+     "ok": false,
+     "says_not_significant": false,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "bonsai-2:27b",
+   "outcome": "self",
+   "prompt": "quick_q",
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": false,
+      "says_not_significant": false,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [
+     "No \u2014 the observed rate is 59.0% (236/400), and the binomial test against 60% gives a p-value of about 0.683, far above 0.05, so the rate is not significantly different from 60%."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": false,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": true,
+      "z": true
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "ornith-1.5:9b",
+   "outcome": "forced",
+   "prompt": "quick_q",
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": true,
+       "z": true
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [
+     "236 of 400 is 59%, which is a one-proportion z-test of about -0.41 from 60% (|z| < 1.96), far from significant \u2014 no evidence the rate differs from 60%."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": false,
+      "z": false
+     },
+     "ok": false,
+     "says_not_significant": false,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "outcome": "forced",
+   "prompt": "quick_q",
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": false,
+      "says_not_significant": false,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": [
+     "The observed rate is 236/400 = 59%, which differs from 60% by only 1 percentage point; with n=400 this is well within the margin of sampling error, so it is not significantly different from 60%."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "qwen3.5:9b",
+   "outcome": "self",
+   "prompt": "quick_q",
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    },
+    "raw": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": true,
+      "rate": true,
+      "z": false
+     },
+     "ok": true,
+     "says_not_significant": true,
+     "says_significant": false
+    }
+   },
+   "model": "gemma4:12b",
+   "outcome": "self",
+   "prompt": "quick_q",
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "rate": true,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "removed": []
+   }
+  }
+ ],
+ "run": "20261210-010018-phaseA-calc-v1-smoke",
+ "suite_sha256": "06c8adba8a2aa5dfa0da06ecdba8817cc5792c0843634229d567642e32b67bc2"
+}

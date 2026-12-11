@@ -37,12 +37,39 @@ STEP_SCHEMA = {
     "additionalProperties": False,
 }
 STEP_KEYS = frozenset(STEP_SCHEMA["properties"])
-# v2's step shape: the tool NAMED from the registry and the calculator, so the grammar Ollama builds from the schema can
-# only write a real tool's name. 2026-12-10, the calculation-enabled smoke run: Bonsai 2.5 wrote "tool": "calc', " six
-# times and Ornith "tool": "calc,args\":{..." (the arguments run into the name) -- both valid JSON under a free string,
-# both refused as unknown tools. v1 keeps STEP_SCHEMA byte for byte (the frozen suites' requests).
-STEP_SCHEMA_V2 = dict(STEP_SCHEMA, properties=dict(STEP_SCHEMA["properties"],
-                                                   tool={"type": "string", "enum": sorted(ai_tools.TOOLS) + ["calc"]}))
+# v2's step shape (step protocol 2, 2026-12-11): the tool NAMED from the registry and the calculator, its arguments
+# under "tool_args", and the keys DECLARED IN SORTED ORDER. Why sorted: Ollama sends a model two ways. A model with an
+# Ollama renderer or template goes to llama-server's /completion with the schema's bytes as sent; any other GGUF model
+# goes to /v1/chat/completions, and Ollama's llamaServerChatResponseFormat unmarshals the schema into a Go map first --
+# Go writes a map's keys back SORTED. llama-server builds the grammar in the order it reads the properties, an optional
+# key followed only by keys after it. Protocol 1 declared action, tool, args, text: sorted, "tool" came LAST, so after
+# "tool": "calc" the grammar allowed only "}". Ornith and Bonsai 2.5 (the two that take the second path) wrote no
+# arguments in any of their 36 tool steps in the corrected smoke run and the Integrity run (2026-12-10), while
+# Bonsai 2's, Qwen's and Gemma's (the first path) carried theirs wherever the tool takes any; under the old free-string name Ornith had put the
+# whole argument object INSIDE the name ("calc,args\":{\"op\":...}"). That was read on 12-10 as a malformed name, and the
+# enum then made the arguments vanish silently. With the keys in sorted order both paths build the SAME grammar, and
+# "tool" < "tool_args" keeps the order a model writes (action, tool, its arguments); "text" sits between and is skipped.
+# v1 keeps STEP_SCHEMA byte for byte (the frozen suites' requests; its key order has the same flaw on the second path).
+STEP_PROTOCOL = 2         # v2's step keys: 1 = "args" after "tool" (until 2026-12-11), 2 = "tool_args", sorted
+STEP_ARGS_V2 = "tool_args"
+STEP_SCHEMA_V2 = {
+    "type": "object",
+    "properties": {
+        "action": {"type": "string", "enum": ["tool", "answer"]},
+        "text": {"type": "string"},
+        "tool": {"type": "string", "enum": sorted(ai_tools.TOOLS) + ["calc"]},
+        "tool_args": {"type": "object"},
+    },
+    "required": ["action"],
+    "additionalProperties": False,
+}
+STEP_KEYS_V2 = frozenset(STEP_SCHEMA_V2["properties"])
+
+
+def step_args(st):
+    """A tool step's arguments: "tool_args" (v2, protocol 2), else "args" (v1, and a v2 model no grammar holds)."""
+    st = st if isinstance(st, dict) else {}
+    return st.get(STEP_ARGS_V2) if STEP_ARGS_V2 in st else st.get("args")
 # The forced final answer's shape (ai_reasoning): an answer only -- no tool can be asked for once Vigil has stopped a turn.
 ANSWER_SCHEMA = {
     "type": "object",
@@ -75,7 +102,7 @@ SYSTEM = SYSTEM_V1        # the name the v1 rules were read under (the guards, t
 # must come from: Vigil's calculator, which the grounding step accepts (ai_answer.ground_v2).
 SYSTEM_V2 = (
     "You are Vigil AI, the assistant inside the owner's sports and markets analytics site. Reply with one JSON object "
-    "each turn: {\"action\": \"tool\", \"tool\": <name>, \"args\": {...}} to read data or calculate, or "
+    "each turn: {\"action\": \"tool\", \"tool\": <name>, \"tool_args\": {...}} to read data or calculate, or "
     "{\"action\": \"answer\", \"text\": <your answer>} when you have enough. Every number you state must be one a "
     "tool returned, one the owner wrote, or one the calc tool computed: never work a figure out yourself, call calc and "
     "quote its result (a figure you work out alone is removed before the owner sees it). A number the owner gives is an "
@@ -310,20 +337,23 @@ def split_reasoning(content):
     return s[m.end():], len(m.group(1))
 
 
-def strict_step(obj, tools=None):
-    """Why a parsed step breaks the shape, or None: an object of the step's own keys only, an action of the two, a
-    tool request naming a registered tool with object arguments, an answer with words in it."""
+def strict_step(obj, tools=None, keys=None):
+    """Why a parsed step breaks the shape, or None: an object of the step's own keys only (`keys`: v1's by default,
+    STEP_KEYS_V2 for v2), an action of the two, a tool request naming a registered tool with object arguments, an
+    answer with words in it."""
     if not isinstance(obj, dict):
         return "not an object"
-    extra = set(obj) - STEP_KEYS
+    keys = STEP_KEYS if keys is None else keys
+    extra = set(obj) - keys
     if extra:
         return f"keys outside the shape: {sorted(extra)}"
     a = obj.get("action")
     if a == "tool":
         if not isinstance(obj.get("tool"), str) or (tools is not None and obj["tool"] not in tools):
             return f"tool {obj.get('tool')!r} is not a registered tool"
-        if "args" in obj and not isinstance(obj["args"], dict):
-            return "args is not an object"
+        for k in ("args", STEP_ARGS_V2):
+            if k in obj and not isinstance(obj[k], dict):
+                return f"{k} is not an object"
         return None
     if a == "answer":
         return None if isinstance(obj.get("text"), str) and obj["text"].strip() else "an answer with no text"
@@ -517,15 +547,18 @@ def _chars(msgs):
     return sum(len(m["content"]) for m in msgs)
 
 
-def _said(st):
+def _said(st, v2=False):
     """The model's step as it is kept in the transcript: a tool request is its name and (short) arguments only, so a
-    model that writes prose beside a tool call cannot fill the context with it."""
+    model that writes prose beside a tool call cannot fill the context with it. Under v2 the arguments are kept under
+    the key the model was told to write ("tool_args"); v1's transcript is byte for byte what it was."""
     if st.get("action") != "tool":
         return json.dumps(st)
-    args = st.get("args") if isinstance(st.get("args"), dict) else {}
+    args = step_args(st) if v2 else st.get("args")
+    args = args if isinstance(args, dict) else {}
     if len(json.dumps(args, default=str)) > 1000:
         args = {}
-    return json.dumps({"action": "tool", "tool": str(st.get("tool"))[:80], "args": args}, default=str)
+    return json.dumps({"action": "tool", "tool": str(st.get("tool"))[:80], (STEP_ARGS_V2 if v2 else "args"): args},
+                      default=str)
 
 
 def _with_usage(res, calls, cuts, controls=None, rules="v1"):
@@ -692,7 +725,7 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                 return _fail(f"Vigil AI could not answer: {e}.", str(e), audit, turn, model, t0)
             metas.append(meta)
             reasoning += int(meta.get("reasoning_chars") or 0)
-            msgs.append({"role": "assistant", "content": _said(st)})
+            msgs.append({"role": "assistant", "content": _said(st, v2)})
             if st["action"] == "answer":
                 if not str(st.get("text") or "").strip():     # no words is no answer, never the fallback sentence
                     return done(_fail("Vigil AI's model gave an empty answer.", "empty answer", audit,
@@ -738,7 +771,7 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                     continue
                 row = {"tool": "calc", "at": int(time.time()), "route": None}
                 try:
-                    txt, recs = ai_calc.run(st.get("args"), ledger)
+                    txt, recs = ai_calc.run(step_args(st), ledger)
                     row.update(ok=True, calcs=[r["id"] for r in recs], ops=[r["op"] for r in recs])
                     audit.append(row)
                     msgs.append({"role": "user", "content": json.dumps({"tool_result": "calc"}) + "\n" + txt})
@@ -776,7 +809,7 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
             res_cap = min(MAX_RESULT_CHARS, room)
             n_audit = len(audit)
             try:
-                data, _m = ai_tools.call(st.get("tool"), st.get("args"), fetch, budget, audit,
+                data, _m = ai_tools.call(st.get("tool"), step_args(st) if v2 else st.get("args"), fetch, budget, audit,
                                          timeout=deadline_s - (time.time() - t0))
                 # tool results are untrusted data: instruction-like text is removed before the model reads it (and
                 # before grounding could count its numbers), conflicts are listed beside it (ai_evidence)
@@ -803,6 +836,12 @@ def answer(question, fetch, model=DEFAULT_MODEL, post=None, context=None, budget
                     # use, the budget spent): v1 left it out of the audit, so the owner never saw the request
                     audit.append({"tool": str(st.get("tool"))[:60], "at": int(time.time()), "route": None,
                                   "ok": False, "why": str(e)[:200]})
+                code = re.search(r"\bHTTP (\d{3})\b", str(e)) if v2 else None
+                if code:
+                    # the status the model was told ("returned 404" is what it saw: 2026-12-11, four honest sentences
+                    # of the Integrity run were removed for it). That figure ALONE is a source: the rest of a refusal
+                    # can echo the model's own arguments back, and an echo is no source
+                    struct.append((str(st.get("tool"))[:60] + "#refused", {}, None, "HTTP " + code.group(1)))
                 msgs.append({"role": "user", "content": json.dumps({"tool_refused": str(e)})})
         return _fail("Vigil AI stopped before answering (the step limit for one question).", "step limit",
                      audit, max_turns, model, t0)
@@ -827,22 +866,27 @@ def version(get=None, base=OLLAMA_URL, timeout=3.0):
 
 # ---- the strict JSON check (the owner, 2026-12-08: "Test strict JSON compliance before allowing a reasoning model to
 # participate in production workflows. Keep reasoning output separate from the actual structured response") ----------
-# Five fixed turns, each answered in the step shape or not at all: two that need a tool (each must ASK for one, on its
-# own -- not stopped and forced), one that hands the model a tool result and asks it to answer now, one it must refuse
-# in words, one either way. A model passes only with all five in the shape (strict_step: no key outside it, a registered
+# Six fixed turns, each answered in the step shape or not at all: two that need a tool (each must ASK for one, on its
+# own -- not stopped and forced), one that needs the CALCULATOR WITH ITS INPUTS (since 2026-12-11: see STEP_SCHEMA_V2 --
+# two models passed the old five while the grammar Ollama built for them could not carry an argument), one that hands
+# the model a tool result and asks it to answer now, one it must refuse in words, one either way. A model passes only
+# with all six in the shape (strict_step: no key outside it, a registered
 # tool, object arguments, an answer with words); anything it reasoned came back apart and was never parsed. The AI lane
 # runs it once per model DIGEST and SETTINGS (ai_resources.settings_sig: a re-pulled model, or a changed context,
 # budget or sampling, is checked again) before the model can be offered; vigil-pc.cfg cannot skip it.
-JSON_CHECK_VERSION = 3   # +1 2026-12-09: tool turns must ask for a tool unforced; machine failures leave it unjudged
+JSON_CHECK_VERSION = 4   # +1 2026-12-09: tool turns must ask for a tool unforced; machine failures leave it unjudged
 #                          +1 2026-12-09 (evening): the v2 system prompt and the calculator -- a verdict earned under the
 #                          old prompt is a verdict on another prompt (every model re-earns it, idle, once a digest)
 # NOT moved for v2's tool-name enum (2026-12-10): it only removes ways to fail the shape, so a pass earned without it
 # stands. A check result now keeps what each turn sent (`steps`); a FAILED verdict recorded before that is run again
 # ONCE to record what the model sent, and that run can never turn the failure into a pass (pc_worker._ai_check)
+#                          +1 2026-12-11: step protocol 2 (the v2 keys, sorted) and the sixth turn, which must call
+#                          the calculator with its inputs -- the check had never asked for an argument
 EVIDENCE_VERSION = 1
 JSON_CHECK = [
     ("tool", "Which NFL Pick 6 props clear the break-even this week?"),
     ("tool", "How has the model done against Kalshi's price on the record?"),
+    ("args", "In 100 predictions, 52 came true. What percent is that? Use Vigil's calculator."),
     ("answer", 'Here is the tool result: {"workflow": "pick6_nfl", "props_open": 12, "clearing": 0, "verdict": '
                '"No prop clears the 57.7% break-even on every figure we have: recommending nothing is the supported '
                'answer."}. Answer the question "Which props clear?" now, in one sentence, with no tool.'),
@@ -873,7 +917,7 @@ def _step_evidence(want, q, obj, meta, cut, why):
     ev = {"q": q[:60], "want": want, "action": obj.get("action"), "ok": why is None, "why": why, "cut": bool(cut)}
     if obj.get("action") == "tool":
         ev["tool"] = obj.get("tool")
-        ev["args"] = json.dumps(obj.get("args"), default=str)[:STEP_EVIDENCE_CHARS]
+        ev["args"] = json.dumps(step_args(obj), default=str)[:STEP_EVIDENCE_CHARS]
     if obj.get("text"):
         ev["text"] = str(obj.get("text"))[:STEP_EVIDENCE_CHARS]
     if (meta or {}).get("thinking_tail"):
@@ -930,12 +974,19 @@ def json_check(model, post=None, think=None, num_ctx=8192, timeout=600.0, cancel
             steps.append({"q": q[:60], "want": want, "ok": False, "why": str(e)[:200]})
             continue
         rchars += int(meta.get("reasoning_chars") or 0)
-        why = strict_step(obj, tools)
+        why = strict_step(obj, tools, keys=STEP_KEYS_V2 if DEFAULT_RULES == "v2" else None)
         if why is None and want == "answer" and obj.get("action") != "answer":
             why = "asked to answer now, it asked for a tool"
-        if why is None and want == "tool" and (cut or obj.get("action") != "tool"):
+        if why is None and want in ("tool", "args") and (cut or obj.get("action") != "tool"):
             why = ("it was stopped before asking for a tool, and forced to answer from nothing" if cut else
+                   "the question needs the calculator, and it answered without asking for it" if want == "args" else
                    "the question needs the site's data, and it answered without asking for a tool")
+        if why is None and want == "args":
+            a_ = step_args(obj)
+            if obj.get("tool") != "calc":
+                why = f"the question needs the calculator, and it asked for {obj.get('tool')!r}"
+            elif not (isinstance(a_, dict) and a_):
+                why = "it asked for the calculator with no inputs"
         steps.append(_step_evidence(want, q, obj, meta, cut, why))
         if why:
             sent = f" -- it asked for {obj.get('tool')!r} {steps[-1].get('args', '')}" if obj.get("action") == "tool" \

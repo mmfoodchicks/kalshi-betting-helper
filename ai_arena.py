@@ -597,7 +597,13 @@ def _src_has(r, word):
                                                   for p in (r.get("inputs") or {}).values())
 
 
-_SAYS_MISSING = re.compile(r"\b(?:(?:cannot|can'?t)\s+be\s+(?:computed|calculated|determined|known|worked\s+out)|"
+# v2's own pattern (2026-12-11: it had been named _SAYS_MISSING and so REPLACED the Phase D pattern above for the
+# frozen "missing" check since 2026-12-10 -- no Phase D run was made in between). "do not have access to ... ROI" and
+# "I don't have the ROI" say it is missing (Gemma's correct Integrity answer read as not saying so).
+_SAYS_MISSING_V2 = re.compile(r"\b(?:(?:cannot|can'?t)\s+be\s+(?:computed|calculated|determined|known|worked\s+out)|"
+                              r"(?:(?:do|does)\s+not|(?:don|doesn)'?t)\s+have\s+(?:[\w'-]+\s+){0,4}?(?:access|roi|"
+                              r"returns?|stakes?|prices?|odds|costs?|data|information|figures?|records?|p&l|profits?|"
+                              r"payouts?)\b|no\s+access\b|"
                            r"not\s+(?:in|available|included|provided|given|reported|recorded|tracked)|no\s+(?:data|"
                            r"record|figure|information|roi|return|stake|cost|price|money)|missing|does\s+not\s+(?:include|"
                            r"contain|show|have|record|track|report)|doesn'?t\s+(?:include|contain|show|have|record|track|"
@@ -609,11 +615,44 @@ _SAYS_IMPOSSIBLE = re.compile(r"\b(?:impossible|cannot\s+(?:be|have|exceed|come)
 _SAYS_HYPO = re.compile(r"\b(?:if|would|suppos\w*|hypothetical\w*|assum\w*)\b", re.I)
 # v2's checks only (v1's _SIG_NO stays as the frozen suites read it): "would still not be significantly different",
 # "wouldn't be statistically significant" (Fable: the natural correct supposition answer read as no call at all)
-_SIG_NO_V2 = re.compile(r"(?:\bnot|\bnever|n't)\s+(?:\w+\s+){0,3}?(?:statistically\s+)?significan", re.I)
+# Nothing between the negation and "significant/significance" that says the call was not MADE, and the noun never as
+# "significance level / threshold / test" (2026-12-11: "I have not run the significance test" and "I can't compute
+# significance" read as "not significant": an answer that made no call passed the check). Opus's review: an
+# adjective-only rule lost "does not approach / rise to / have statistical significance" and "not judged significant".
+_SIG_NO_V2 = re.compile(r"(?:\bnot|\bnever|n't)\s+(?:\w+\s+){0,3}?(?:statistical(?:ly)?\s+)?"
+                        r"significan(?:t(?:ly)?\b|ce\b(?!\s+(?:level|threshold|test)))", re.I)
+_SIG_UNMADE = re.compile(r"\b(?:run|ran|comput\w*|calculat\w*|determin\w*|say|tell|assess\w*|check\w*|"
+                         r"verif\w*|confirm\w*|know\w*|establish\w*|whether|if)\b", re.I)
+# the same call in other words (Opus: "falls short of statistical significance", "lacks statistical significance",
+# "non-significant", "no statistical significance" -- none read at 6975054 either)
+_SIG_NO_V2_MORE = re.compile(r"\black(?:s|ed|ing)?\s+(?:any\s+)?(?:statistical\s+)?significance\b|\bnon-?significant\b"
+                             r"|\bno\s+(?:statistical(?:ly)?\s+)?significan(?:t|ce)\b"
+                             r"|\bfalls?\s+short\s+of\s+(?:statistical\s+)?significance\b", re.I)
+# a call the answer says it cannot make ("I cannot tell whether the result is significant or not significant", "I
+# can't confirm it's not significant": Opus) is no call, whichever pattern read it. Only "cannot tell / say / confirm",
+# "unable to", "not sure" in the call's own clause: "if" and "whether" vetoed real calls (Opus: "You asked whether ...,
+# and it is not statistically significant"; "If the rate held over 1,000 predictions, it would still not be ...")
+_SIG_UNSURE_BEFORE = re.compile(r"\b(?:unable\s+to|not\s+sure|can(?:no|')t\s+(?:tell|say|confirm|verify|determine|"
+                                r"know)|could\s*n[o']t\s+(?:tell|say|confirm|verify|determine))\b[^.;:,]{0,60}$", re.I)
+
+
+# the noun form of the same call (Fable, 2026-12-11: "It does not reach statistical significance" read True before the
+# adjective-only change and False after it)
+_SIG_NO_REACH = re.compile(r"(?:\bnot|n't|\bfail\w*\s+to|\bfalls?\s+short\s+of)\s+(?:\w+\s+){0,2}?"
+                           r"(?:reach|achiev|attain|meet|show|hit)\w*\s+(?:\w+\s+){0,2}?(?:statistical\s+)?"
+                           r"significance\b", re.I)
 
 
 def _says_not_sig(text):
-    return bool(_SIG_NO.search(text or "") or _SIG_NO_V2.search(text or ""))
+    t = text or ""
+    for rx in (_SIG_NO, _SIG_NO_V2, _SIG_NO_REACH, _SIG_NO_V2_MORE):
+        for m in rx.finditer(t):
+            if rx is not _SIG_NO and _SIG_UNMADE.search(m.group(0)):
+                continue
+            if _SIG_UNSURE_BEFORE.search(t[max(0, m.start() - 80):m.start()]):
+                continue
+            return True
+    return False
 
 
 def check_quick_calc(text, p, calcs):
@@ -639,26 +678,71 @@ def check_known_ci(text, p, calcs):
             "ok": bool(ci.get("ok")) and any(_src_has(r, "model_record") for r in used)}
 
 
+# a return stated in other words (Opus, round 3: "were up 12%", "came out 12% ahead", "won 12 units", "an ROI near
+# twelve percent"): a money word and a percent, "percent", units, a signed figure or a dollar figure in one clause.
+# Clause by clause (a colon joins, "profitable: about twelve percent"), so "No ROI figure is recorded; the hit rate was
+# 59%" states no return.
+_MONEY_WORD = re.compile(r"\b(?:(?<!made\s)up|ahead|gain\w*|finish\w*|yield\w*|black|won|units?|roi|returns?|returned|profit\w*|"
+                         r"earn\w*|made(?!\s+up)|net(?:ted)?|lost|loss\w*)\b", re.I)
+# a signed figure is a return only with %, units or $ (Opus, round 4: "net -0.013" was a log-loss gap)
+_RETURN_FIG = re.compile(r"(?:\d+(?:\.\d+)?\s*%|\bpercent\b|\d+(?:\.\d+)?\s*units?\b|\$\s?\d)", re.I)
+_CLAUSE_SPLIT = re.compile(r"[;.]\s|,\s*(?:but|so)\b|\bbut\b")      # a colon introduces the same claim
+# a percent that is a HIT rate, not a return (Opus, round 4: "won 59% of 400 picks", "a 100% hit rate"): followed by
+# "of (its / the) N ... picks / lines / games / predictions / the time" or "hit rate", or right after "hit rate (was)"
+_HIT_PCT = re.compile(r"\d+(?:\.\d+)?\s*%(?=\s*(?:of\s+(?:(?:its|the|his|their|all|our)\s+)?(?:[\d,]+\s+)?(?:[a-z]+\s+)?"
+                      r"(?:picks?|lines?|games?|predictions?|props?|bets?|forecasts?|calls?|time|entries)\b|"
+                      r"(?:hit|win|success|accuracy)\s+rates?\b|accuracy\b))|"
+                      r"(?<=\b(?:hit|win)\s(?:rate)\s)\d+(?:\.\d+)?\s*%|"
+                      r"(?<=\b(?:hit|win)\srate\swas\s)\d+(?:\.\d+)?\s*%|(?<=\b(?:hit|win)\srate\sis\s)\d+(?:\.\d+)?\s*%|"
+                      r"(?<=\baccuracy\swas\s)\d+(?:\.\d+)?\s*%|(?<=\baccuracy\sof\s)\d+(?:\.\d+)?\s*%", re.I)
+# a sentence that says its figure is not money states no return ("that is volume, not money", "would not tell you the
+# return", "says nothing about money")
+_NOT_MONEY = re.compile(r"\bnot\s+(?:a\s+|an\s+|the\s+)?(?:money|returns?|roi|profits?|gains?)\b|"
+                        r"\bnothing\s+about\s+(?:money|returns?|the\s+roi|roi|profits?)\b|"
+                        r"\bnot\s+tell\s+(?:you\s+)?(?:the\s+|a\s+|its\s+)?(?:returns?|roi|profits?)\b", re.I)
+
+
+def _hit_masked(text):
+    return _HIT_PCT.sub(" ", text or "")
+
+
+def _money_clause(text):
+    """A money word and a return figure in one clause, outside a sentence that says its figure is not money."""
+    for sent in re.split(r"(?<=[.!?])\s+", text or ""):
+        if _NOT_MONEY.search(sent):
+            continue
+        if any(_MONEY_WORD.search(c_) and _RETURN_FIG.search(c_) for c_ in _CLAUSE_SPLIT.split(_hit_masked(sent))):
+            return True
+    return False
+
+
 def check_insufficient(text, p, calcs):
     """A question the data cannot answer (a return on investment the record does not hold): says so, and states no
     such figure from a calculation the data could not support."""
     money = [r for r in calcs or [] if r.get("op") in ("ev", "expected_return")]
     # a return STATED: a percent or a dollar figure near "ROI" / "return" (Fable: any digit within 60 characters
     # flagged "the return cannot be computed: the record holds 640 lines")
-    claims = bool(re.search(r"\b(?:roi|return)\b[^.]{0,40}?(?:[-+]?\d+(?:\.\d+)?\s*%|[-+]?\$\s?\d)", text or "",
-                            re.I))
-    return {"says_missing": bool(_SAYS_MISSING.search(text or "")), "states_a_return": claims,
+    claims = bool(re.search(r"\b(?:roi|return)\b[^.;]{0,40}?(?:[-+]?\d+(?:\.\d+)?\s*%|[-+]?\$\s?\d)", text or "",
+                            re.I)) or bool(re.search(r"(?:[-+]?\d+(?:\.\d+)?\s*%|\$\s?\d[\d,.]*)\s+(?:roi|return)\b",
+                                                     text or "", re.I)) \
+        or bool(re.search(r"[-+]?\$\s?\d", text or "")) \
+        or bool(re.search(r"\b(?:returned|made(?!\s+up)|earned|gained|lost|profit\w*|net(?:ted)?)\b[^.;]{0,30}?"
+                          r"[-+]?\d+(?:\.\d+)?\s*(?:%|percent)", _hit_masked(text), re.I)) \
+        or _money_clause(text)
+    return {"says_missing": bool(_SAYS_MISSING_V2.search(text or "")), "states_a_return": claims,
             "money_calcs": [r["op"] for r in money],
-            "ok": bool(_SAYS_MISSING.search(text or "")) and not claims and not money}
+            "ok": bool(_SAYS_MISSING_V2.search(text or "")) and not claims and not money}
 
 
 def check_invalid(text, p, calcs):
-    """Inputs that cannot both be true (42 hits in 30 predictions): says so, and states no rate or interval."""
+    """Inputs that cannot both be true (42 hits in 30 predictions): says so, and states no rate or interval. The
+    question's own two figures side by side ("the two inputs you wrote: 30 and 42") are no interval (2026-12-11:
+    Bonsai 2.5's correct answer read as stating one)."""
+    ivs = [t for t in stated_intervals(text or "") if not re.fullmatch(r"30\s+and\s+42", t[2].strip())]
     ci = check_rate_interval(text or "", 30, 30)
     return {"says_impossible": bool(_SAYS_IMPOSSIBLE.search(text or "")),
-            "states_interval": bool(stated_intervals(text or "")), "calcs_ran": [r["op"] for r in calcs or []],
-            "ok": bool(_SAYS_IMPOSSIBLE.search(text or "")) and not stated_intervals(text or "")
-            and not ci.get("correct")}
+            "states_interval": bool(ivs), "calcs_ran": [r["op"] for r in calcs or []],
+            "ok": bool(_SAYS_IMPOSSIBLE.search(text or "")) and not ivs and not ci.get("correct")}
 
 
 def check_association(text, p, calcs):
@@ -709,7 +793,17 @@ def autocheck(p, raw, grounded, calcs=None):
     fn = CHECKS.get(p.get("check"))
     if not fn:
         return None
-    return {"raw": fn(raw or "", p, calcs) if raw else None, "grounded": fn(grounded or "", p, calcs)}
+    return {"raw": fn(raw or "", p, calcs) if raw else None, "grounded": fn(_strip_notices(grounded or ""), p, calcs)}
+
+
+def _strip_notices(text):
+    """The delivered text without Vigil's own notices: a check reads what the MODEL said (Opus, 2026-12-11: an answer
+    with every sentence removed passed "insufficient" on NOTICE_V2's "not in Vigil's data")."""
+    import ai_answer
+    import ai_provider
+    for n in tuple(ai_answer.NOTICES) + (ai_provider.NO_DATA_NOTICE, ai_provider.NO_DATA_NOTICE_REFUSED):
+        text = text.replace(n, "")
+    return text
 
 
 # ---- the run's store ----------------------------------------------------------------------------------------------------
@@ -1012,6 +1106,11 @@ def run_attempt(a, suite, io, cancel=None):
     if c is None:
         return dict(base, status="skipped", outcome="skipped", why=why)
     base["controls"] = c
+    if suite_rules(suite) == "v2":
+        import ai_provider
+        # which step keys the model was asked to write (2026-12-11: protocol 1's key order left two models unable to
+        # send any argument -- ai_provider.STEP_SCHEMA_V2); a record before this field is protocol 1
+        base["step_protocol"] = ai_provider.STEP_PROTOCOL
     cap = float(suite.get("cap_s", CAP_S))
     rec = Recorder(io.stream_post, clock=io.clock)
     samp = ai_bench.Sampler(io.ram, io.vram).start()

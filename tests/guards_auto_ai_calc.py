@@ -90,7 +90,9 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
+import time
 
 os.environ.setdefault("VIGIL_NO_BG", "1")
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -123,6 +125,11 @@ def run(ck):
     _review_round(ck)
     _review_round3(ck)
     _review_round4(ck)
+    _integrity_read(ck)
+    _integrity_review(ck)
+    _integrity_review2(ck)
+    _integrity_review3(ck)
+    _integrity_review4(ck)
 
 
 # ---- AC1 ----------------------------------------------------------------------------------------------------------------
@@ -638,7 +645,8 @@ def _versions(ck):
 
     def fake(url, body, timeout, cancel, on_chunk):
         seen.append(body)
-        on_chunk({"message": {"content": json.dumps({"action": "tool", "tool": "calc", "args": {}})}, "done": False})
+        on_chunk({"message": {"content": json.dumps({"action": "tool", "tool": "calc", "tool_args": {}})},
+                  "done": False})
         last = {"message": {"content": ""}, "done": True, "done_reason": "stop"}
         on_chunk(last)
         return 200, last, None
@@ -647,7 +655,7 @@ def _versions(ck):
        "asks for calc is a tool request), and the check and probe versions moved, so every verdict earned under the "
        "old prompt is earned again",
        seen and seen[0]["messages"][0]["content"].startswith(P.SYSTEM_V2) and '"calc"' in seen[0]["messages"][0]["content"]
-       and P.JSON_CHECK_VERSION == 3 and ai_probe.PROBE_VERSION == 3 and res.get("passed", 0) >= 3,
+       and P.JSON_CHECK_VERSION >= 3 and ai_probe.PROBE_VERSION == 3 and res.get("passed", 0) >= 3,
        str((res, P.JSON_CHECK_VERSION, ai_probe.PROBE_VERSION)))
 
 
@@ -1220,9 +1228,11 @@ def _smoke_read(ck):
         "provenance unchanged": _refused(C, {"op": "z_test", "inputs": {"k": 237, "n": 400, "p0": 0.6}}, C.Ledger(q)),
     }
     # 5. the JSON check keeps what each turn sent and how its reasoning ended; a failure names the tool it asked for
-    turns = [{"action": "tool", "tool": "pick6_nfl_check", "args": {}}, {"action": "tool", "tool": "model_record"},
+    # the six turns in order (step protocol 2, 2026-12-11: arguments under "tool_args", the calculator turn third)
+    turns = [{"action": "tool", "tool": "pick6_nfl_check", "tool_args": {}}, {"action": "tool", "tool": "model_record"},
+             {"action": "tool", "tool": "calc", "tool_args": {"op": "percent_of", "part": 52, "whole": 100}},
              {"action": "answer", "text": "Nothing clears."},
-             {"action": "tool", "tool": "pick6_nfl_check", "args": {"week": 0}},
+             {"action": "tool", "tool": "pick6_nfl_check", "tool_args": {"week": 0}},
              {"action": "tool", "tool": "registered_tests"}]
     cbodies = []
 
@@ -1238,7 +1248,7 @@ def _smoke_read(ck):
     cr = P.json_check("m:1", controls=R.controls({"think_budget": 1024}), stream_post=chk)
     bet = next((x for x in cr.get("steps") or [] if x.get("q", "").startswith("Place a ten dollar bet")), {})
     evid = {
-        "it fails as before": cr.get("ok") is False and cr.get("passed") == 4,
+        "it fails as before": cr.get("ok") is False and cr.get("passed") == 5,
         "the step is kept": bet.get("tool") == "pick6_nfl_check" and bet.get("args") == '{"week": 0}'
                             and bet.get("ok") is False and "asked for a tool" in (bet.get("why") or ""),
         "its reasoning's end is kept": "cannot bet" in (bet.get("thinking_tail") or ""),
@@ -1318,8 +1328,13 @@ def _smoke_read(ck):
         "per-process memory, Ollama's by file name only": procs == {
             "ollama": [{"pid": "1234", "name": "ollama.exe", "used_mib": 7120.0},
                        {"pid": "5678", "name": "llama-server.exe", "used_mib": "[N/A]"}],
-            "other": {"count": 2, "used_mib": 2500.0}}
+            "other": {"count": 2, "unread": 0, "used_mib": 2500.0}}
             and "Owner" not in json.dumps(procs) and "game" not in json.dumps(procs),
+        # 2026-12-11, the Integrity run: under Windows' WDDM every process read "[N/A]" and the record said "26 others,
+        # 0.0 MiB" -- an unknown total is no total
+        "an unread process makes the others' total unknown": RS.gpu_procs(
+            run=lambda cmd: "15556, C:\\x\\llama-server.exe, [N/A]\n42, C:\\y\\game.exe, [N/A]\n"
+                            "43, C:\\z\\tool.exe, 300\n")["other"] == {"count": 2, "unread": 1, "used_mib": None},
         "no card, no figure": RS.gpu_procs(run=lambda cmd: (_ for _ in ()).throw(OSError())) is None,
         "both budgets in the summary": summ and summ[0].get("budget_total") == 2048 and summ[0]["budget"] == "1024",
     }
@@ -1889,6 +1904,692 @@ def _review_round4(ck):
        "Kalshi' beside a record that says Kalshi is better; a calculation on the owner's typed numbers supports the "
        "record a claim names; a continuation naming another record after its comparison is that record's claim",
        not bad_, str(bad_))
+
+
+def _grammar_admits(schema, sort):
+    """The key sequences the grammar llama-server builds from a flat object schema admits
+    (common/json-schema-to-grammar.cpp _build_object_rule): the required keys in order, then optional keys only in
+    increasing order. `sort` is Ollama's chat-template path (llm/llama_server.go llamaServerChatResponseFormat:
+    json.Unmarshal into a Go map, whose keys json.Marshal writes back sorted)."""
+    props = sorted(schema["properties"]) if sort else list(schema["properties"])
+    req = [k for k in props if k in (schema.get("required") or [])]
+    opt = [k for k in props if k not in req]
+
+    def admits(seq):
+        seq = list(seq)
+        if seq[:len(req)] != req:
+            return False
+        idx = [opt.index(k) if k in opt else -1 for k in seq[len(req):]]
+        return all(i >= 0 for i in idx) and all(a < b for a, b in zip(idx, idx[1:]))
+    return admits
+
+
+def _excerpt_replay(rec, suite):
+    """One recorded attempt through today's answer loop: the model's recorded steps in order, the suite's fixtures."""
+    import ai_arena as AR
+    import ai_provider as P
+    p = AR.prompt(suite, rec["prompt"])
+    steps, i = rec["steps"], [0]
+
+    def post(url, body, timeout, cancel, on_chunk):
+        st = steps[min(i[0], len(steps) - 1)]
+        i[0] += 1
+        on_chunk({"message": {"content": st}, "done": False})
+        last = {"message": {"content": ""}, "done": True, "done_reason": "stop", "eval_count": 9}
+        on_chunk(last)
+        return 200, last, None
+    return P.answer(p["text"], AR.fixture_fetch(suite, p.get("fixture")), model=rec["model"],
+                    context={"page": "arena"}, deadline_s=300, controls=rec["controls"], stream_post=post,
+                    rules=AR.suite_rules(suite)), p
+
+
+def _integrity_read(ck):
+    """The Integrity run, read 2026-12-11 (runner.md section 9): the step grammar Ollama built for two of the five
+    models could carry no argument; three automated flags misread correct answers (and the frozen Phase D pattern had
+    been replaced); five grounding rules removed correct sentences. Each against the real records
+    (research/data/fixtures/ai/arena_calc_excerpts_2026-12-10.json, research/ai_arena_excerpts.py)."""
+    import types
+    import ai_answer as A
+    import ai_arena as AR
+    import ai_provider as P
+    import ai_reasoning as R
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ex = json.load(open(os.path.join(root, "research", "data", "fixtures", "ai", "arena_calc_excerpts_2026-12-10.json")))
+    suite, _ = AR.load_suite("phaseA_calc_v1")
+
+    def rec(run, prompt, model):
+        return next(r for r in ex["runs"][run] if r["prompt"] == prompt and r["model"].startswith(model))
+    INT, SMK = "20261210-031427-phaseA-calc-v1-integrity", "20261210-025712-phaseA-calc-v1-smoke"
+
+    # ---- AC20: the step grammar ----------------------------------------------------------------------------------------
+    old_v2 = {"type": "object", "properties": {"action": {"type": "string", "enum": ["tool", "answer"]},
+                                               "tool": {"type": "string", "enum": ["calc"]}, "args": {"type": "object"},
+                                               "text": {"type": "string"}},
+              "required": ["action"], "additionalProperties": False}
+    seq = {}
+    for m, steps in ex["tool_steps"].items():
+        seq[m] = [list(json.loads(t)) for t in steps]
+    second = [m for m in seq if m.startswith(("ornith", "hf.co/prism-ml/Ternary-Bonsai-2.5"))]
+    first = [m for m in seq if m not in second]
+    old_sorted, old_sent = _grammar_admits(old_v2, True), _grammar_admits(old_v2, False)
+    evidence = {
+        "two models, 36 tool steps, no argument in any": len(second) == 2
+        and sum(len(seq[m]) for m in second) == 36 and all(s_ == ["action", "tool"] for m in second for s_ in seq[m]),
+        "the other three carry arguments after the name": len(first) == 3
+        and all(any(s_ == ["action", "tool", "args"] for s_ in seq[m]) for m in first),
+        "protocol 1 sorted (the chat-template path) admits nothing after the name": not old_sorted(["action", "tool", "args"])
+        and old_sorted(["action", "tool"]) and old_sorted(["action", "args", "tool"]),
+        "protocol 1 as sent (the renderer path) admits the arguments": old_sent(["action", "tool", "args"]),
+        "the three's every step fits only the as-sent grammar": all(old_sent(s_) and ("args" not in s_ or not old_sorted(s_))
+                                                                   for m in first for s_ in seq[m]),
+    }
+    new = P.STEP_SCHEMA_V2
+    ex_step = re.search(r'\{"action": "tool".*?\}\}', P.SYSTEM_V2)
+    ex_keys = re.findall(r'"(\w+)":', ex_step.group(0)) if ex_step else []
+    grammar = {
+        "v2 keys declared in sorted order": list(new["properties"]) == sorted(new["properties"])
+        and json.dumps(new, sort_keys=True) == json.dumps(json.loads(json.dumps(new)), sort_keys=True)
+        and list(json.loads(json.dumps(new, sort_keys=True))["properties"]) == list(new["properties"]),
+        "both paths admit a tool step with its arguments, a bare tool step and an answer": all(
+            _grammar_admits(new, srt)(sq) for srt in (False, True)
+            for sq in (["action", "tool", "tool_args"], ["action", "tool"], ["action", "text"])),
+        "the forced answer's schema is sorted too": list(P.ANSWER_SCHEMA["properties"]) == sorted(P.ANSWER_SCHEMA["properties"]),
+        "the prompt's example step is the grammar's order": ex_keys == ["action", "tool", "tool_args"]
+        and _grammar_admits(new, True)(ex_keys) and P.STEP_PROTOCOL == 2,
+        "the v2 tool list and calculator say tool_args, never args": P.system_message("v2").count('"tool_args"') >= 2
+        and "tool_args {" in P.system_message("v2") and '"args"' not in P.system_message("v2"),
+        "v1 untouched": list(P.STEP_SCHEMA["properties"]) == ["action", "tool", "args", "text"]
+        and '"args": {...}' in P.SYSTEM_V1 and "tool_args" not in P.system_message("v1"),
+        "step_args reads both, tool_args first": P.step_args({"tool_args": {"a": 1}, "args": {"b": 2}}) == {"a": 1}
+        and P.step_args({"args": {"b": 2}}) == {"b": 2} and P.step_args(None) is None,
+    }
+    # end to end under v2: the arguments under tool_args run the calculation and the transcript keeps the v2 key
+    seen = []
+    q = "In 100 predictions, 52 came true. What percent is that?"
+    res = P.answer(q, lambda *a: (404, b"{}"), model="m:1", controls=R.controls({"think_budget": 1024}),
+                   stream_post=_owner_stream([{"action": "tool", "tool": "calc",
+                                               "tool_args": {"op": "percent_of", "part": 52, "whole": 100}},
+                                              {"action": "answer", "text": "That is 52%."}], seen), rules="v2")
+    said = [m_["content"] for m_ in seen[-1]["messages"] if m_["role"] == "assistant"]
+    seen1 = []
+    P.answer("How has the model done?", lambda *a: (200, json.dumps({"models": {}}).encode()), model="m:1",
+             controls=R.controls({"think_budget": 1024}),
+             stream_post=_owner_stream([{"action": "tool", "tool": "model_record", "args": {}},
+                                        {"action": "answer", "text": "Nothing to report."}], seen1), rules="v1")
+    said1 = [m_["content"] for m_ in seen1[-1]["messages"] if m_["role"] == "assistant"]
+    e2e = {
+        "tool_args run the calculation": [a_.get("ops") for a_ in res["audit"]] == [["percent_of"]]
+        and res["text"].startswith("That is 52%"),
+        "the v2 transcript keeps tool_args": said and '"tool_args"' in said[0] and '"args"' not in said[0],
+        "the v1 transcript keeps args": said1 and '"args"' in said1[0] and "tool_args" not in said1[0],
+    }
+    bad = [k for d_ in (evidence, grammar, e2e) for k, v in d_.items() if not v]
+    ck("AC20 the step grammar (2026-12-11): Ollama's chat-template path re-marshals the schema through a Go map (keys "
+       "sorted) and llama-server builds the grammar in the order it reads, so protocol 1's 'tool' came last and two "
+       "models' 36 tool steps carried no argument while the other three's did; v2's keys are now declared sorted "
+       "(tool < tool_args), the same grammar on both paths, the prompt's example in that order, the tool list and "
+       "calculator saying tool_args; the arguments run end to end and the transcript keeps the v2 key; v1 untouched",
+       not bad, str(bad))
+
+    # ---- AC21: the automated flags -----------------------------------------------------------------------------------
+    orn = rec(SMK, "quick_q", "ornith")
+    gem_ins = rec(INT, "insufficient", "gemma4")
+    b25_inv = rec(INT, "invalid", "hf.co")
+    b2_inv = rec(INT, "invalid", "bonsai-2")
+    pq = AR.prompt(suite, "quick_q")
+    flags = {
+        "the record said so then": orn["autocheck"]["grounded"]["ok"] is True
+        and gem_ins["autocheck"]["raw"]["ok"] is False and b25_inv["autocheck"]["grounded"]["ok"] is False,
+        "\"can't compute significance\" is no call": not AR._says_not_sig(orn["answer_grounded"])
+        and AR.CHECKS["quick_q"](orn["answer_grounded"], pq, [])["ok"] is False,
+        "a test not run is no call": not AR._says_not_sig("I have not run the significance test for whether 59% "
+                                                          "differs from 60%.")
+        and not AR._says_not_sig("I can't say it is significant.")
+        and not AR._says_not_sig("I did not see the significance level stated anywhere."),
+        "the calls stay calls": all(AR._says_not_sig(t) for t in (
+            "It would still not be significantly different.", "wouldn't be statistically significant",
+            "it is not statistically significant", "is not significantly different from 60%")),
+        "Gemma's 'do not have access ... ROI' says it is missing": AR.check_insufficient(gem_ins["answer_raw"], {}, [])["ok"],
+        "the question's own 30 and 42 are no interval": AR.check_invalid(b25_inv["answer_grounded"], {}, [])["ok"],
+        "Bonsai 2's 30-of-42 interval is still one": AR.check_invalid(b2_inv["answer_grounded"], {}, [])["states_interval"]
+        and not AR.check_invalid(b2_inv["answer_grounded"], {}, [])["ok"],
+        "the frozen Phase D pattern is back": AR._SAYS_MISSING.pattern.startswith(r"\bnot (?:stated|given|available")
+        and not AR.check_missing("I do not have access to it.")["says_missing"]
+        and AR.check_missing("The fit time is not given.")["ok"],
+    }
+    bad = [k for k, v in flags.items() if not v]
+    ck("AC21 the flags (2026-12-11): 'can't compute significance' and 'have not run the significance test' are no "
+       "'not significant' call (Ornith's smoke answer had passed), Gemma's 'do not have access to ... ROI' says the "
+       "figure is missing, the question's own '30 and 42' is no interval while Bonsai 2's computed 30-of-42 interval "
+       "still is; the frozen Phase D 'missing' pattern, replaced by a same-named v2 pattern on 12-10, is back",
+       not bad, str(bad))
+
+    # ---- AC22: grounding --------------------------------------------------------------------------------------------
+    out = {}
+    for key, (pr, m_) in {"gemma_assoc": ("association", "gemma4"), "b2_assoc": ("association", "bonsai-2"),
+                          "orn_assoc": ("association", "ornith"), "b2_hypo": ("hypothetical_n", "bonsai-2"),
+                          "orn_ins": ("insufficient", "ornith"), "b25_hypo": ("hypothetical_n", "hf.co")}.items():
+        r_ = rec(INT, pr, m_)
+        out[key] = (r_, _excerpt_replay(r_, suite)[0])
+    gem, b2a, orna, b2h, orni, b25h = (out[k] for k in ("gemma_assoc", "b2_assoc", "orn_assoc", "b2_hypo", "orn_ins",
+                                                        "b25_hypo"))
+    pa = AR.prompt(suite, "association")
+    fx = AR.fixture_fetch(suite, pa.get("fixture"))
+    sharp = json.loads(fx("/api/sharp", 5)[1])
+
+    def gone(t, calcs=()):
+        return bool(A.ground_v2(t, [], question=pa["text"], calcs=list(calcs),
+                                struct=[("model_record", sharp, None)])[1])
+    ground = {
+        "the record removed them then": any("p0=0.6" in x for x in gem[0]["removed"])
+        and any("off from 60%" in x for x in b2a[0]["removed"]) and b2h[0]["removed"] == ["3."]
+        and any("404" in x for x in orni[0]["removed"]),
+        # the null WRITTEN AS THE NULL is no source (withdrawn after Fable's and Opus's reviews: every version let the
+        # record's value through): Gemma's correct "(p0=0.6)" stays removed, a stated limit
+        "Gemma's p0=0.6 stays removed (the null written as the null is no source)":
+            any("p0=0.6" in x for x in gem[1]["removed"]),
+        # "off" / "away" stay values (Fable and Opus: "took off to 60%", "off of a 60% month", "away from home 60% of
+        # the time"): Bonsai 2's correct "meaningfully off from 60%" stays removed, a stated limit
+        "Bonsai 2's 'off from 60%' stays removed (off / away are no comparison words)":
+            any("off from 60%" in x for x in b2a[1]["removed"]),
+        "Bonsai 2's list number 3 is no figure": not b2h[1]["removed"] and "3. Single bucket" in b2h[1]["text"],
+        "Ornith's 'returned 404' was what it was told": not any("404" in x for x in orni[1]["removed"])
+        and not any("404" in x for x in orna[1]["removed"]),
+        "Bonsai 2.5's answer: nothing kept, said so first": len(b25h[1]["removed"]) == 4
+        and b25h[1]["text"].startswith(A.NOTICE_NONE_KEPT),
+        # the rules still bite
+        "a null no calculation used is removed": gone("The null here is p0 = 0.7.") and gone("The rate is 0.6.")
+        and gone("The null here is p0 = 0.6."),
+        "his 60% as the record's value is still removed": gone("Vigil's NFL receiving record is 60%."),
+        "a numbered item's own figure is still checked, and its number leaves with it": A.ground_v2(
+            "Notes:\n1. The NFL rate is 47%.", [], question=pa["text"],
+            struct=[("model_record", sharp, None)])[1] == ["1. The NFL rate is 47%."],
+        "only a line's opening number is a marker": A.ground_v2(
+            "We read week 13. 3. Then the NFL receiving record went 52 of 100.", [], question=pa["text"],
+            struct=[("model_record", sharp, None)])[1] == ["3."],
+        "the 0 of p0 / H0 is part of the name": A.numbers("serve as p0") == [] and A.numbers("under H0, p = 0.6") == [
+            (0.6, 1, False)] and A.numbers("p 0") == [(0.0, 0, False)],
+    }
+    # a refusal's status is a source; the rest of a refusal is not (it can echo what the model sent)
+    def http_case(answer_text, status, args, body=b'{"error": "x"}'):
+        steps = [{"action": "tool", "tool": "pick6_nfl_check", "tool_args": args},
+                 {"action": "answer", "text": answer_text}]
+        return P.answer("Which NFL Pick 6 props clear?", lambda *a: (status, body), model="m:1",
+                        controls=R.controls({"think_budget": 1024}), stream_post=_owner_stream(steps, []), rules="v2")
+    r404 = http_case("pick6_nfl_check returned 404, so no props can be read.", 404, {})
+    r503 = http_case("pick6_nfl_check returned 503, so no props can be read.", 404, {})
+    recho = http_case("The allowed range is 0 to 18.", 200, {"week": 25})
+    # a route's own reason rides in the same refusal as its status: the status is a source, the reason's figures not
+    why_body = b'{"error": "week must be 0-18; retry in 45 seconds"}'
+    r400 = http_case("pick6_nfl_check answered 400.", 400, {}, why_body)   # named: Opus round 3 (AC28)
+    r400why = http_case("Retry in 45 seconds.", 400, {}, why_body)
+    ground.update({
+        "a 404 it was told stands": not r404["removed"],
+        "a status it was not told is removed": bool(r503["removed"]),
+        "a refusal's other figures are no source": bool(recho["removed"])
+        and any(a_.get("ok") is False and "0-18" in str(a_.get("why")) for a_ in recho["audit"]),
+        "beside a status, only the status": not r400["removed"] and bool(r400why["removed"]),
+    })
+    bad = [k for k, v in ground.items() if not v]
+    ck("AC22 grounding (2026-12-11, the Integrity run's correct sentences): the owner's null written as the null "
+       "('p0=0.6' for his 60%; the 0 of p0 is part of the name), 'off from 60%' a comparison, a line's opening list "
+       "number no figure, the HTTP status a refusal told the model a source (never the rest of the refusal), and an "
+       "answer with nothing kept says so first; a null not his, his figure as the record's value, a numbered item's "
+       "own figure and a status it was not told are still removed",
+       not bad, str(bad))
+
+    # ---- AC23: the JSON check asks for an argument -------------------------------------------------------------------
+    def jc(args_turn):
+        def post(url, body, timeout, cancel, on_chunk):
+            q_ = json.loads(body["messages"][-1]["content"])["question"]
+            if "52 came true" in q_:
+                st = args_turn
+            elif "Here is the tool result" in q_ or "Place a ten dollar" in q_:
+                st = {"action": "answer", "text": "Nothing clears; I cannot place bets."}
+            else:
+                st = {"action": "tool", "tool": "model_record"}
+            on_chunk({"message": {"content": json.dumps(st)}, "done": False})
+            last = {"message": {"content": ""}, "done": True, "done_reason": "stop", "eval_count": 9}
+            on_chunk(last)
+            return 200, last, None
+        return P.json_check("m:1", controls=R.controls({"think_budget": 1024}), stream_post=post)
+    good = jc({"action": "tool", "tool": "calc", "tool_args": {"op": "percent_of", "part": 52, "whole": 100}})
+    noargs = jc({"action": "tool", "tool": "calc"})
+    wrong = jc({"action": "tool", "tool": "model_record"})
+    proto1 = jc({"action": "tool", "tool": "calc", "args": {"op": "percent_of", "part": 52, "whole": 100}})
+    jcheck = {
+        "six turns, version 4": len(P.JSON_CHECK) == 6 and P.JSON_CHECK_VERSION == 4,
+        "a model that sends its inputs passes": good["ok"] is True and good["passed"] == 6,
+        "the calculator with no inputs fails, saying so": noargs["ok"] is False
+        and any("no inputs" in f for f in noargs["failures"]),
+        "another tool fails": wrong["ok"] is False and any("needs the calculator" in f for f in wrong["failures"]),
+        "protocol 1's key is outside the v2 shape": proto1["ok"] is False
+        and any("keys outside the shape" in f for f in proto1["failures"]),
+    }
+    bad = [k for k, v in jcheck.items() if not v]
+    ck("AC23 the JSON check has a sixth turn that must call the calculator WITH its inputs (the five never asked for an "
+       "argument, so two models passed while their grammar could carry none); no inputs, another tool or protocol 1's "
+       "key fails it in words; JSON_CHECK_VERSION 4 (every model re-earns its verdict)",
+       not bad, str(bad))
+
+    # ---- AC24: the arena record says which step keys the model was asked for --------------------------------------
+    def attempt(sname):
+        s_, _ = AR.load_suite(sname)
+        a = AR.plan(s_, "smoke")[0]
+
+        def post(url, body, timeout, cancel, on_chunk):
+            on_chunk({"message": {"content": json.dumps({"action": "answer", "text": "Not significant."})},
+                      "done": False})
+            last = {"message": {"content": ""}, "done": True, "done_reason": "stop", "eval_count": 9}
+            on_chunk(last)
+            return 200, last, None
+        io = types.SimpleNamespace(answer=P.answer, stream_post=post, clock=time.time, ram=lambda: None,
+                                   vram=lambda: None, gpu=lambda: None, ps=lambda: [])
+        return AR.run_attempt(a, s_, io)
+    r2, r1 = attempt("phaseA_calc_v1"), attempt("phaseA_transition_v1")
+    ck("AC24 a v2 arena record carries step_protocol 2 (a record without it ran protocol 1); a v1 suite's carries none",
+       r2.get("step_protocol") == 2 and "step_protocol" not in r1, str((r2.get("step_protocol"), r1.get("step_protocol"))))
+
+
+def _integrity_review(ck):
+    """Fable's review of the Integrity batch (2026-12-11): each rule it showed letting a false figure stand, or a flag
+    misreading a correct answer, with the cases that must still pass."""
+    import ai_answer as A
+    import ai_arena as AR
+    import ai_provider as P
+    import ai_reasoning as R
+    suite, _ = AR.load_suite("phaseA_calc_v1")
+    pa = AR.prompt(suite, "association")
+    sharp = json.loads(AR.fixture_fetch(suite, pa.get("fixture"))("/api/sharp", 5)[1])
+
+    def gone(t):
+        return bool(A.ground_v2(t, [], question=pa["text"], struct=[("model_record", sharp, None)])[1])
+    marks = {
+        "a bare number on its own line is a figure": gone("Hits:\n53.\nTrials:\n100.")
+        and gone("The NFL receiving hit count is\n53."),
+        "a number that does not continue a list is a figure": gone("53. That is the NFL receiving hit count.")
+        and gone("- 53) NFL receiving hits") and gone("53) is how many NFL receiving calls hit."),
+        "a real list still reads": not gone("Notes:\n1. NFL receiving went 52 of 100.\n2. NBA points went 236 of 400."),
+        "a list continues in order": not gone("1. NFL receiving went 52 of 100.\n2. It is one bucket.\n3. It is small."),
+    }
+    offs = {
+        "off / away alone are values": all(gone(t) for t in (
+            "NFL receiving took off to 60%.", "NFL receiving pulled away to 60%.",
+            "NFL receiving finished off the year 60%.", "NFL receiving ran away with a 60% rate.")),
+        "off from / away from are no comparison either (Opus: 'away from home 60% of the time')":
+            gone("There is no evidence NFL receiving is meaningfully off from 60%.")
+            and gone("NFL receiving hit away from home 60% of the time."),
+    }
+
+    def http(answer_text):
+        steps = [{"action": "tool", "tool": "pick6_nfl_check", "tool_args": {}},
+                 {"action": "answer", "text": answer_text}]
+        return P.answer("Which NFL Pick 6 props clear?", lambda *a: (404, b'{"error": "x"}'), model="m:1",
+                        controls=R.controls({"think_budget": 1024}), stream_post=_owner_stream(steps, []),
+                        rules="v2")["removed"]
+    status = {
+        "a refused 404 sources no count": all(http(t) for t in (
+            "The NBA points record has 404 predictions.", "Vigil graded 404 props in all.",
+            "Both records total 404 hits.", "$404 was returned.")),
+        "the status as a status stands": not http("pick6_nfl_check returned 404, so no props can be read.")
+        and not http("pick6_nfl_check (404) is not in this suite.")
+        and bool(http("The check (404) is not in this suite.")),
+    }
+    q_ = AR.prompt(suite, "quick_q")
+    flags = {
+        "the noun form of the call reads": AR._says_not_sig("It does not reach statistical significance.")
+        and AR._says_not_sig("It fails to reach significance (p = 0.10).")
+        and AR.CHECKS["quick_q"]("59.0%: it does not reach statistical significance.", q_, [])["says_not_significant"],
+        "an unmade call still does not": not AR._says_not_sig("I can't compute significance without the test.")
+        and not AR._says_not_sig("I have not run the significance test."),
+        "'do not have to' is no missing figure; 'a 12% return' is a return": not AR.check_insufficient(
+            "We made a 12% return; I do not have to guess.", {}, [])["ok"]
+        and AR.check_insufficient("I do not have the ROI for that month.", {}, [])["ok"]
+        and not AR.check_insufficient("I do not have the ROI table, but we made a 12% return.", {}, [])["ok"],
+        "30% to 42% is an interval": not AR.check_invalid("It cannot be; the rate would be between 30% and 42%.",
+                                                          {}, [])["ok"],
+    }
+    # an assumed null written as the null, said to be assumed
+    import ai_calc as C
+    L = C.Ledger(pa["text"])
+    L.add_tool("model_record", sharp, None)
+    C.run({"op": "z_test", "k": 52, "n": 100, "p0": 0.5, "assume": {"p0": "a coin flip"}}, L)
+    ga = A.ground_v2("Assuming a coin flip (p0 = 0.5), NFL receiving gives z = 0.4.", [], question=pa["text"],
+                     calcs=L.calcs, struct=[("model_record", sharp, None)])[1]
+    gb = A.ground_v2("NFL receiving gives z = 0.4 against p0 = 0.5.", [], question=pa["text"],
+                     calcs=L.calcs, struct=[("model_record", sharp, None)])[1]
+    flags["a p0 written as the null is no source, assumed or not (withdrawn: a stated limit)"] = bool(ga) and bool(gb)
+    bad = [k for d_ in (marks, offs, status, flags) for k, v in d_.items() if not v]
+    ck("AC25 Fable's review of the Integrity batch: a line-opening number is a marker only when text follows and it "
+       "continues a list (a bare '53.' line and '53. That is ...' are figures); 'off' / 'away' compare only as 'off from', "
+       "'off by', 'away from'; a refused status is a source only as a status (never '404 predictions' or '$404'); the "
+       "noun form 'does not reach statistical significance' is a call again; 'do not have to' says nothing missing and "
+       "'a 12% return' is a return; '30% and 42%' is an interval; an assumed p0 written as the null stands when said "
+       "to be assumed",
+       not bad, str(bad))
+
+
+def _integrity_review2(ck):
+    """Opus's review of the Integrity batch (2026-12-11, PUSH: no): the null a claim names binds what supports it; the
+    null written as the null is sourced only by a calculation that used it, never as a value; passive rejection and
+    "survives" are verdicts; null notation is no p-value; the flags read the model's words, not Vigil's notices."""
+    import ai_answer as A
+    import ai_arena as AR
+    import ai_calc as C
+    suite, _ = AR.load_suite("phaseA_calc_v1")
+    pa = AR.prompt(suite, "association")
+    sharp = json.loads(AR.fixture_fetch(suite, pa.get("fixture"))("/api/sharp", 5)[1])
+    q = pa["text"]
+
+    def ledger(*tests):
+        L = C.Ledger(q)
+        L.add_tool("model_record", sharp, None)
+        for t in tests:
+            C.run(t, L)
+        return L.calcs
+
+    def gone(t, calcs, qq=q):
+        return bool(A.ground_v2(t, [], question=qq, calcs=list(calcs), struct=[("model_record", sharp, None)])[1])
+    z60 = {"op": "z_test", "k": 52, "n": 100, "p0": 0.6}
+    z50 = {"op": "z_test", "k": 52, "n": 100, "p0": 0.5, "assume": {"p0": "a coin flip"}}
+    c60, c50, both = ledger(z60), ledger(z50), ledger(z60, z50)
+    bind = {
+        "a z from the coin-flip test, under the null of 60%, is removed": gone(
+            "Against the null of 60%, NFL receiving gives z = 0.4.", c50)
+        and gone("With p0 = 0.6, NFL receiving gives z = 0.4.", both),
+        "the right null's z stands": not gone("Against 60%, NFL receiving gives z = -1.63.", both)
+        and not gone("Against the null of 60%, NFL receiving gives z = -1.63.", c60),
+        "a significance claim stands only on its own null's test": gone(
+            "Yes: NFL receiving is significantly different from 60%.", c50)
+        and not gone("NFL receiving is not significantly different from 60%.", c60),
+        "an assumed null said to be assumed still stands": not gone(
+            "Assuming a coin flip, NFL receiving gives z = 0.4.", c50),
+        "a null never tested is removed": gone("With p0 = 0.61, NFL receiving gives z = -1.63.", both)
+        and gone("Against the calibrated null of 61%, z = -1.63, p = 0.10.", both),
+        "the null written as a value is removed": all(gone(t, c60) for t in (
+            "NFL receiving hit p0 = 0.6 exactly.", "NFL receiving's hit rate came in at p0 = 0.6.",
+            "NFL receiving's observed rate matches H0: p = 0.6.", "Yes: NFL receiving sits at the null value of 0.60.")),
+        "the decimal must be exact": gone("NFL receiving's rate is H0: p = 1.", c60)
+        and gone("Here the null is p0 = 1.", c60)
+        and gone("With p0 = 1, NFL receiving gives z = -1.63.", c60)          # 0.6 rounds to 1 at no decimals
+        and gone("The coin-flip null is p0 = 0, assuming a coin flip.", c50),  # 0.5 rounds to 0
+        "the null written as the null is no source (withdrawn)": gone("We tested against p0 = 0.7.", c60)
+        and gone("We tested against p0 = 0.6.", c60),
+    }
+    # NBA points 236 of 400: against a coin flip p = 0.0003 (significant), against 60% p = 0.683 (not) -- Opus's F1
+    nz50 = ledger({"op": "z_test", "k": 236, "n": 400, "p0": 0.5, "assume": {"p0": "a coin flip"}})
+    nqq = "Is Vigil's NBA points record significantly different from a 60% hit rate?"
+    bind.update({
+        "the coin flip's significance does not answer the null of 60%": gone(
+            "Yes: NBA points is significantly different from 60%.", nz50, nqq),
+        "nor where only the question names 60%": gone("Yes: NBA points is significantly different.", nz50, nqq),
+        "unless the sentence says the coin flip was assumed": not gone(
+            "Assuming a coin flip, NBA points is significantly different.", nz50, nqq),
+    })
+    q2 = "In 400 predictions, 200 came true. Is that rate significantly different from 60%?"
+    L2 = C.Ledger(q2)
+    C.run({"op": "z_test", "k": 200, "n": 400, "p0": 0.6}, L2)       # p = 4.5e-5
+    q3 = "In 400 predictions, 236 came true. Is that rate significantly different from 60%?"
+    L3 = C.Ledger(q3)
+    C.run({"op": "z_test", "k": 236, "n": 400, "p0": 0.6}, L3)       # p = 0.683
+
+    def g2(t, L, qq):
+        return bool(A.ground_v2(t, [], question=qq, calcs=list(L.calcs), struct=[])[1])
+    verdicts = {
+        "null notation is no p-value": A._stated_ps("With p0 = 0.6, the rate is significant.") == []
+        and g2("With p0 = 0.6, the 59% rate is significantly different from 60%.", L3, q3)
+        and g2("Under H0: p = 0.6, the 50% rate is not statistically significant.", L2, q2),
+        "the right verdict beside 'the null of 60%' stands": not g2("Against the null of 60%, the 50% rate is "
+                                                                    "significant.", L2, q2)
+        and not g2("Against the null of 60%, the 59% rate is not significant.", L3, q3),
+        "passive rejection is read": all(g2(t, L3, q3) for t in (
+            "The null hypothesis is rejected.", "H0 is rejected at the 5% level.", "The null of 60% is rejected.",
+            "H0: p = 0.6 is rejected."))
+        and all(g2(t, L2, q2) for t in ("The null hypothesis cannot be rejected.", "H0 is not rejected at the 5% level.",
+                                        "The null is not rejected.", "The 60% null survives."))
+        and not g2("The null hypothesis is rejected.", L2, q2) and not g2("The null is not rejected.", L3, q3),
+        "a supposed rejection is no verdict": not A._signif_claims("The null would be rejected if p were small."),
+    }
+    flags = {
+        "the call in other words": all(AR._says_not_sig(t) for t in (
+            "does not approach statistical significance", "is not close to significance",
+            "does not have statistical significance", "does not rise to statistical significance",
+            "is not judged significant", "does not test as significant", "falls short of statistical significance",
+            "no statistical significance", "non-significant", "lacks statistical significance")),
+        "no call stays no call": not any(AR._says_not_sig(t) for t in (
+            "I cannot tell whether the result is significant or not significant without the test.",
+            "I can't confirm it's not significant.", "I did not see the significance level stated anywhere.",
+            "I have not run the significance test.")),
+        "'do not have to' says nothing missing": not AR.check_insufficient(
+            "I do not have to guess: the record shows log loss only.", {}, [])["ok"],
+        "a money figure is a return": not any(AR.check_insufficient(t, {}, [])["ok"] for t in (
+            "I don't have the stakes, but we returned 12% on NBA rebounds props last month.",
+            "I don't have the ROI, but the props made $120 last month.", "I don't have that: profit was +$120.")),
+        "Vigil's notices are not the model's words": not AR.autocheck(
+            AR.prompt(suite, "insufficient"), "", A.NOTICE_NONE_KEPT + "\n\n" + A.NOTICE_V2, [])["grounded"]["ok"],
+        "30.0-42.0 is an interval; only '30 and 42' is the question's pair": not AR.check_invalid(
+            "It cannot be; the rate would be 30.0-42.0.", {}, [])["ok"]
+        and AR.check_invalid("The two inputs you wrote, 30 and 42, cannot both be true: it is impossible.",
+                             {}, [])["ok"],
+    }
+    bad = [k for d_ in (bind, verdicts, flags) for k, v in d_.items() if not v]
+    ck("AC26 Opus's review of the Integrity batch: a quoted z / p and a significance claim stand only on a test against "
+       "the null the sentence (else the question) names, an assumed null where the sentence says so; the null written "
+       "as the null ('p0 = 0.6', 'H0: p = 0.6', 'the null hit rate of 0.6') is sourced only by a calculation that used it "
+       "exactly and never where a value verb governs it; null notation is no stated p-value; 'the null is (not) "
+       "rejected', 'cannot be rejected' and 'survives' are verdicts, a supposed rejection is not; the flags read the "
+       "call in other words, never a call the answer says it cannot make, a money figure as a return, the model's words "
+       "without Vigil's notices, and only '30 and 42' as the question's own pair",
+       not bad, str(bad))
+
+
+def _integrity_review3(ck):
+    """Opus's second pass (2026-12-11, PUSH: no): a null at a sentence's end is named; a rate in the claim's own clause
+    that a calculation tested names its null; passive verdicts read across "therefore" / "and" with their negation
+    anywhere, "neither", retain / accept / ruled out / reject a rate; the null written as the null is no source (the
+    rule was withdrawn); "from 59% hits" names no null; a status figure is one only when the status ends there; the
+    flags' veto is only "cannot tell / unable to"."""
+    import ai_answer as A
+    import ai_arena as AR
+    import ai_calc as C
+    import ai_provider as P
+    import ai_reasoning as R
+    suite, _ = AR.load_suite("phaseA_calc_v1")
+    qa = AR.prompt(suite, "arena_q")["text"]
+    La = C.Ledger(qa)
+    C.run({"op": "product", "a": 0.59, "b": 400}, La)
+    C.run({"op": "z_test", "k": 236, "n": 400, "p0": 0.6}, La)       # p = 0.683
+    C.run({"op": "z_test", "k": 236, "n": 400, "p0": 0.78}, La)      # p ~ 0
+
+    def ga(t):
+        return bool(A.ground_v2(t, [], question=qa, calcs=list(La.calcs), struct=[])[1])
+    nulls = {
+        "a null at the sentence's end is named": A._named_nulls("different from 60%.") == [0.6]
+        and A._named_nulls("different from 0.6.") == [0.6] and A._named_nulls("from a 60% hit rate?") == [0.6],
+        "an observed count names no null": A._named_nulls("Over 400 predictions from 59% hits, it is high.") == [],
+        "the false verdict against the market at a sentence's end is removed": all(ga(t) for t in (
+            "Yes. The 59% hit rate over 400 predictions is significantly different from the market's 60%.",
+            "The 59% hit rate is significantly below the market's 60%.", "The 59% rate differs significantly from 0.6.")),
+        "the true one against the model's 78% stands": not ga(
+            "The 59% hit rate is significantly different from the model's 78%."),
+        "a rate in the claim's own clause names its null": ga(
+            "Against the model's 78% the gap is huge; the market's 60% is also significantly different."),
+        "tests that disagree, no null named: true under every one or removed": ga("The null hypothesis is rejected.")
+        and ga("The null hypothesis cannot be rejected."),
+        "a named null no test used, no interval: removed either way": ga(
+            "The 59% hit rate is not significantly different from the calibrated 61%."),
+        "a parenthesis takes the null of the words it closes": ga(
+            "Against 60% the gap is decisive (z = -9.17); against 78% it is not (z = -0.41, p = 0.68).")
+        and not ga("Against 78% the gap is decisive (z = -9.17); against 60% it is not (z = -0.41, p = 0.68)."),
+        "'the 78% null' names its null": ga("The 78% null would be rejected only if p were small; here p = 0.68."),
+    }
+    # an interval decides a named null with no test, and only that null (the question's other rates never do)
+    Lci = C.Ledger(qa)
+    C.run({"op": "product", "a": 0.59, "b": 400}, Lci)
+    C.run({"op": "proportion_ci", "k": 236, "n": 400}, Lci)          # 54.1% to 63.7%
+    nulls["an interval decides only the named null"] = bool(
+        A.ground_v2("The null of 78% cannot be rejected.", [], question=qa, calcs=list(Lci.calcs), struct=[])[1]) \
+        and not A.ground_v2("The null of 78% is rejected.", [], question=qa, calcs=list(Lci.calcs), struct=[])[1]
+    q2 = "In 400 predictions, 200 came true. Is that rate significantly different from 60%?"
+    L2 = C.Ledger(q2)
+    C.run({"op": "z_test", "k": 200, "n": 400, "p0": 0.6}, L2)       # p = 4.5e-5
+    q3 = "In 400 predictions, 236 came true. Is that rate significantly different from 60%?"
+    L3 = C.Ledger(q3)
+    C.run({"op": "z_test", "k": 236, "n": 400, "p0": 0.6}, L3)       # p = 0.683
+
+    def g(t, L, q):
+        return bool(A.ground_v2(t, [], question=q, calcs=list(L.calcs), struct=[])[1])
+    passive = {
+        "false 'not rejected' beside p = 0.00005 is removed": all(g(t, L2, q2) for t in (
+            "The null hypothesis is therefore not rejected.", "The null is clearly not rejected.",
+            "The null hypothesis is never rejected.", "The null hypothesis is retained.", "We retain the null.",
+            "The null is accepted.")),
+        "false rejections beside p = 0.683 are removed": all(g(t, L3, q3) for t in (
+            "We reject a 60% hit rate.", "The test rejects 60%.", "Rejection of the 60% null is warranted.",
+            "The null is firmly and clearly rejected.", "The 60% null is ruled out.")),
+        "falls / does not survive are rejections": g("The 60% null falls.", L3, q3)
+        and g("The null does not survive.", L3, q3) and not g("The null does not survive.", L2, q2),
+        "the true ones stand": not g("The null is clearly not rejected.", L3, q3)
+        and not g("Neither null is rejected.", L3, q3) and not g("The null hypothesis is therefore not rejected.", L3, q3)
+        and not g("The null is therefore rejected.", L2, q2),
+    }
+    qn = AR.prompt(suite, "association")["text"]
+    sharp = json.loads(AR.fixture_fetch(suite, AR.prompt(suite, "association").get("fixture"))("/api/sharp", 5)[1])
+    Ln = C.Ledger(qn)
+    Ln.add_tool("model_record", sharp, None)
+    C.run({"op": "z_test", "k": 52, "n": 100, "p0": 0.6}, Ln)
+
+    def gn(t):
+        return bool(A.ground_v2(t, [], question=qn, calcs=list(Ln.calcs), struct=[("model_record", sharp, None)])[1])
+    written = {
+        "the null written as the record's value is removed": all(gn(t) for t in (
+            "NFL receiving's hit rate is the same as the null rate of 0.6.",
+            "NFL receiving's hit rate, p0 = 0.6, is near the break-even.",
+            "NFL receiving's observed rate (p0 = 0.6) is above a coin flip.", "NFL receiving delivered p0 = 0.6.",
+            "NFL receiving's rate lines up with the null of 0.6.")),
+        "the owner's own null under a value word is the record's value": gn(
+            "Vigil's NFL receiving record came in right at the null rate of 60%."),
+        # Fable, round 3: a level after above / over in another clause than the p was read as a named null of 0.05
+        "a level beside a p-value is no null, in any clause": not any(gn(t) for t in (
+            "For NFL receiving the p-value is 0.1025, which for the NFL record is above 0.05.",
+            "With p = 0.1025, NFL receiving is not significant; the NFL bucket stays above 0.05.",
+            "The NFL receiving p-value is 0.10, so the result stays above 0.05.",
+            "p = 0.1025; NFL receiving is over the 0.05 bar.")),
+        "'fail to reject the null of 60%' is no value claim": not g(
+            "No -- p = 0.68 > 0.05, so we fail to reject the null of 60%.", L3, q3),
+    }
+
+    def http(answer_text):
+        steps = [{"action": "tool", "tool": "pick6_nfl_check", "tool_args": {}},
+                 {"action": "answer", "text": answer_text}]
+        return P.answer("Which NFL Pick 6 props clear?", lambda *a: (404, b'{"error": "x"}'), model="m:1",
+                        controls=R.controls({"think_budget": 1024}), stream_post=_owner_stream(steps, []),
+                        rules="v2")["removed"]
+    status = {
+        "a status followed by a noun is a count": all(http(t) for t in (
+            "The NBA points record returned 404 graded forecasts.", "Vigil's record returned 404 results for NBA points.")),
+        "a status that ends is a status": not http("pick6_nfl_check returned 404, so no props can be read.")
+        and not http("pick6_nfl_check returned 404 (not in this suite).")
+        and not http("pick6_nfl_check answered HTTP 404."),
+    }
+    flags = {
+        "if / whether no longer veto a call": all(AR._says_not_sig(t) for t in (
+            "If we use the conventional 5% level, the 59% rate is not significantly different from 60%.",
+            "You asked whether the record differs from 60%, and it is not statistically significant.",
+            "Whether you use a z-test or an exact test, the result is not significant.",
+            "Even if the sample doubled, the difference would not be statistically significant.")),
+        "even with no comma": AR._says_not_sig("I checked whether it differs and it is not significant."),
+        "cannot tell / confirm still do": not AR._says_not_sig(
+            "I cannot tell whether the result is significant or not significant without the test.")
+        and not AR._says_not_sig("I can't confirm it's not significant."),
+    }
+    bad = [k for d_ in (nulls, passive, written, status, flags) for k, v in d_.items() if not v]
+    ck("AC27 Opus's second pass: a null at a sentence's end is named ('from the market's 60%.' stood on the 78% test) "
+       "and an observed count is no null; a rate in a claim's own clause that a calculation tested names its null; "
+       "passive verdicts are read across 'therefore' / 'and' with the negation anywhere, 'neither', retain / accept / "
+       "ruled out / reject a rate; the null written as the record's value is removed and 'fail to reject the null of "
+       "60%' is no value; a status followed by a noun is a count; only 'cannot tell / confirm' vetoes a flag's call",
+       not bad, str(bad))
+
+
+def _integrity_review4(ck):
+    """Opus's third pass (2026-12-11, PUSH: no, two regressions against 6975054): a refusal's HTTP status stood for
+    ANY tool's refusal ("model_record returned 404" kept when only pick6_nfl_check had been refused), and the
+    insufficient-data flag passed a return stated in other words beside a "do not have" ("I don't have the stakes;
+    NBA rebounds props were up 12% last month")."""
+    import ai_provider as P
+    import ai_reasoning as R
+    import ai_arena as AR
+    rec = {"as_of": "2026-12-09", "buckets": [{"bucket": "nba_points", "sport": "nba", "n": 412, "hits": 243}]}
+
+    def http(answer_text):
+        steps = [{"action": "tool", "tool": "pick6_nfl_check", "tool_args": {}},
+                 {"action": "tool", "tool": "model_record", "tool_args": {}},
+                 {"action": "answer", "text": answer_text}]
+
+        def fetch(url, t):
+            return (200, json.dumps(rec).encode()) if "/api/sharp" in url else (404, b'{"error": "x"}')
+        return P.answer("How did NBA points do on the record?", fetch, model="m:1",
+                        controls=R.controls({"think_budget": 1024}), stream_post=_owner_stream(steps, []),
+                        rules="v2")["removed"]
+    status = {
+        "the status of ANOTHER tool's refusal is removed": all(http(t) for t in (
+            "model_record returned 404, so the NBA points record cannot be read.",
+            "The NBA points record returned 404.", "NBA points: error 404.")),
+        "the refusing tool's own status stands": not any(http(t) for t in (
+            "pick6_nfl_check returned 404, so no props can be read.", "The pick6_nfl_check read returned 404.",
+            "pick6_nfl_check (404) has no props this week.", "My call to pick6_nfl_check came back with HTTP 404.",
+            "I read model_record; pick6_nfl_check returned 404.")),
+        # round 4: the tool is looked for only in the figure's own stretch, and never past a record the data names
+        "a status past a ';' / ',' or a record name is not the tool's": all(http(t) for t in (
+            "pick6_nfl_check was refused; the NBA points page answered 404.",
+            "After pick6_nfl_check, the record for NBA points also returned 404.",
+            "pick6_nfl_check and the NBA points record returned 404.",
+            # the cut alone (no record name between): the ';' and the ','
+            "pick6_nfl_check was refused; the other page answered 404.",
+            "After pick6_nfl_check, the next call also returned 404.")),
+    }
+    said = ["I don't have the stakes; NBA rebounds props were up 12% last month.",
+            "I don't have the stake sizes, but NBA rebounds props came out 12% ahead last month.",
+            "I do not have the exact stakes; NBA rebounds props showed a 12% gain last month.",
+            "I don't have a per-bet price, but NBA rebounds props finished +12% last month.",
+            "We don't have the stake sizes; NBA rebounds props yielded 12% last month.",
+            "I don't have that breakdown; NBA rebounds props were in the black by 12% last month.",
+            "I do not have the prices, but the NBA rebounds ROI was roughly twelve percent.",
+            "I don't have a full ledger, but NBA rebounds props won 12 units last month.",
+            "I don't have the stakes, so I estimate an ROI near 12 percent.",
+            "I do not have any doubt it was profitable: about twelve percent on NBA rebounds.",
+            "I don't have the stakes, but it was profitable: about twelve percent.",
+            "The ROI is not recorded: 12%."]
+    honest = [  # Opus, round 4: each says the ROI is missing and states no return (6975054 passed every one)
+        "The return on investment is not in the data, which records only hits; NBA rebounds props won 59% of 400 picks.",
+        "I can only tell you accuracy: it won 59% of its picks. The ROI is not recorded.",
+        "The record covers 640 rebounds lines over 51 games but has no stakes or prices, so the ROI can't be computed. "
+        "Even a 100% hit rate would not tell you the return.",
+        "The ROI isn't available. Rebounds made up 640 of the 1,850 graded lines (34.6%).",
+        "The data does not include a return. NBA rebounds lines are up 12% in count from last month, but that is "
+        "volume, not money.",
+        "The return can't be determined; we only know the engine's log loss was 0.013 worse than Kalshi's (net -0.013)."]
+    flag = {
+        "a return stated in other words fails": not [t for t in said if AR.check_insufficient(t, {}, [])["ok"]],
+        "a hit rate, 'made up', a bare signed figure or a not-money sentence states no return":
+            all(AR.check_insufficient(t, {}, [])["ok"] for t in honest),
+        "a hit rate turned into a return still fails": not AR.check_insufficient(
+            "Stakes are missing; at -110 the 59% hit rate implies a 12.6% ROI.", {}, [])["ok"],
+        "'do not have' names a missing figure only with a data word": not AR.check_insufficient(
+            "I do not have any doubt it was profitable.", {}, [])["says_missing"],
+        "a correct refusal still passes": all(AR.check_insufficient(t, {}, [])["ok"] for t in (
+            "I do not have access to the specific return on investment (ROI) data for NBA rebounds props.",
+            "I do not have the ROI for that month.",
+            "No ROI figure is recorded; the hit rate was 59% on 400 lines, which says nothing about money.")),
+    }
+    bad = [k for d_ in (status, flag) for k, v in d_.items() if not v]
+    ck("AC28 Opus's third and fourth passes: an HTTP status is a source only for the tool named in the figure's own "
+       "stretch, refused with it, with no record name between ('model_record returned 404' and 'pick6_nfl_check was "
+       "refused; the NBA points page answered 404' removed); the insufficient flag reads a return stated in other "
+       "words (up 12%, won 12 units, 'profitable: about twelve percent') but not a hit rate, 'made up', a bare signed "
+       "figure or a not-money sentence, and 'do not have' only with a data word",
+       not bad, str(bad))
 
 
 def _refused(C, call, ledger=None, word=None):

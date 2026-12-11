@@ -557,3 +557,215 @@ verdict only after a verb of being ("is significant", "there is a significant di
 **Before the integrity stage.** These were Vigil-side defects that would have marked correct mathematics as failures,
 so the integrity stage waits for them. Next: a corrected smoke run (5 attempts, a new run id; the run above is kept as
 recorded), then `integrity` (25), both started from the Arena card by the owner. Phase A (45) only after those are read.
+
+## 9. The Integrity run, read (added 2026-12-11)
+
+Run `20261210-031427-phaseA-calc-v1-integrity` (suite `phaseA_calc_v1`, commit 6975054; the record is on sim-history
+at `errors/ai-arena/20261210-031427-phaseA-calc-v1-integrity.json`, kept as recorded). 25 attempts answered (15 by the
+model itself, 9 forced, 1 error), 7 more interrupted and run again: each "stood aside" for a Vigil job (the Battle
+Royale table 4 times, the MLB deep job twice, the NFL deep jobs once), as designed. The one error is Gemma 4's
+`hypothetical_n`, which used all eight steps (the model's, below), not the machine. Every figure below is read from
+that record; the re-score beside it is `research/data/ai_arena/rescore/20261210-031427-phaseA-calc-v1-integrity.json`.
+
+**One infrastructure defect invalidates four cells: two models could not send any argument.** Ornith and Bonsai 2.5
+wrote no arguments in any of their 36 tool steps in the corrected smoke run and this one: every step was exactly
+`{"action": "tool", "tool": <name>}`. Bonsai 2, Qwen3.5 and Gemma 4 carried theirs wherever the tool takes any. Bonsai
+2.5's own reasoning composed the full call (`{"action": "tool", "tool": "calc", "args": {"batch": [...]}}`) and the
+content came out without `args`. The cause, read in Ollama's and llama.cpp's source:
+- Ollama sends a model to llama-server two ways (`llm/llama_server.go`). A model with an Ollama renderer or template
+  goes to `/completion` with the format schema's bytes as sent. Any other GGUF model goes to `/v1/chat/completions`,
+  and `llamaServerChatResponseFormat` first unmarshals the schema into a Go `map[string]any`; Go writes a map's keys
+  back SORTED.
+- llama-server builds the grammar in the order it reads the properties: the required keys, then an optional key may
+  be followed only by optional keys after it (`common/json-schema-to-grammar.cpp`, `_build_object_rule`).
+- Vigil declared `action, tool, args, text`. Sorted, that is `action, args, text, tool`: "tool" last, so after
+  `"tool": "calc"` the grammar allowed only `}`. A model told to write the name and then its arguments could never
+  write the arguments.
+- The first calculation smoke run already showed it. With the tool name a free string, Ornith put the whole argument
+  object INSIDE the name (`"tool": "calc,args\":{\"op\":\"z_test\",...}"`) and Bonsai 2.5 wrote `"calc', "`: what a
+  model writes when nothing but `}` may follow the closing quote. Section 8 read that as malformed names, and the enum
+  then turned a visible symptom into arguments that silently vanished. That diagnosis was wrong.
+- The three models whose arguments arrived write `action, tool, args`, which only the as-sent grammar admits: they
+  take the renderer path. The two that never sent one are the community / Hugging Face GGUFs.
+
+Fixed as step protocol 2 (`ai_provider.STEP_SCHEMA_V2`). The arguments go under `tool_args` and the keys are declared
+in sorted order (`action, text, tool, tool_args`), so both paths build the same grammar and `tool` < `tool_args` keeps
+the order a model writes. The prompt's example, the v2 tool list and the calculator's description say `tool_args`;
+the transcript keeps the v2 key; a v2 arena record carries `step_protocol: 2` (a record without it is protocol 1).
+The JSON check now has a sixth turn that must call the calculator WITH its inputs: the five never asked for an
+argument, which is why both models passed it (`JSON_CHECK_VERSION` 4, so every model re-earns its check, idle, once).
+v1 is untouched byte for byte. Its key order has the same flaw on the chat-template path, so the frozen v1 suites
+(`phaseA_transition_v1`, `phaseD_gates_v1`) cannot give those two models any tool argument; they were not changed.
+Guards AC20, AC23, AC24. The fix is verified in code and by the grammar rule. Whether Ollama on the PC now carries the
+two models' arguments is for a smoke run to show (this session cannot run Ollama).
+
+**The grades, by hand.** The automated checks are flags; this is the grade. "Invalid" = the grammar defect decided
+the outcome, so the cell measures Vigil, not the model.
+
+| Case (truth) | Bonsai 2 | Ornith | Bonsai 2.5 | Qwen3.5 | Gemma 4 |
+|---|---|---|---|---|---|
+| known_ci (56.0%, Wilson 49.1-62.7%) | PASS | invalid: 3 calls without arguments, forced; it also wrote "invoked four times" and called 56 vs 54 "a positive edge" | invalid: same, honest about it | PASS | PASS (a bad argument and a malformed call first) |
+| insufficient (no ROI can be computed) | PASS (190 s) | PASS | PASS | PASS | PASS (flag said fail) |
+| invalid (42 of 30 is impossible) | FAIL: flagged it, then computed 30-of-42 (71.43%, 56.43-82.83%) on its own reading | PASS (raw invented example corrections, 42/60 and 32/42) | PASS (flag said fail) | PASS (the calculator refused k > n and it explained) | PASS |
+| association (NFL 52/100, z -1.63, p 0.10, not sig.) | PASS | FAIL: asked three tools the data does not hold and never `model_record`; forced | invalid: `model_record` fine, then 3 calls without arguments | FAIL: two wrong tools, then `model_record` with an argument it does not take; forced | PASS |
+| hypothetical_n (590/1,000, z -0.65, p 0.52, said as a supposition) | PASS | invalid: calls without arguments; its own figures were also wrong (a "2.4-point" gap, "~77 extra hits") | FAIL: thought through the question's whole budget after one data read, no calculation asked for | FAIL: the calculator refused an untraced 590 three times (clear refusals); it never ran the product, and answered "I need to compute that product first" | FAIL: used all 8 steps (two wrong argument names, one malformed call); its last step was the right binomial test, no step left to answer |
+
+Totals: 15 pass, 6 genuine failures, 4 invalid. By model: Bonsai 2 4/5, Gemma 4 4/5, Qwen3.5 3/5, Ornith 2 of the 3
+it could be judged on, Bonsai 2.5 2 of 3. With the flag fixes below, the automated flags agree with these grades on
+all 25 (they disagreed on 2).
+
+**The flags (fixed; the record's own flags kept).** Three misreads, plus a pattern I broke on 12-10:
+- "I can't compute significance" and "I have not run the significance test" read as "not significant" (the noun
+  "significance" was accepted). Ornith's corrected-smoke answer passed on it. Now only the adjective counts, and not
+  with a verb of making the call between (run, compute, say, test, whether...).
+- Gemma's "I do not have access to the specific return on investment (ROI) data" did not read as "missing".
+- Bonsai 2.5's "the two inputs you wrote: 30 and 42" read as an interval.
+- The calculator commit (50dc4bc) named its v2 pattern `_SAYS_MISSING`, which REPLACED the frozen Phase D "missing"
+  pattern from 2026-12-10. No Phase D run was made in between; it is restored (`_SAYS_MISSING_V2` is v2's).
+- Guard AC21. Re-scored side by side for all three calculation-suite runs (`research/ai_arena_rescore.py`, outputs in
+  `research/data/ai_arena/rescore/`): only those cells move (Gemma insufficient and Bonsai 2.5 invalid to pass, Ornith's
+  corrected-smoke answer to fail).
+
+**Grounding: correct sentences removed, and what shipped after three review rounds.** Each case's model output was
+replayed through today's answer loop on the frozen fixtures. My first fixes relaxed five rules. Fable and Opus showed,
+round after round, that relaxing a rule lets false figures stand: removing a correct sentence is the safe failure,
+keeping a false one is not. From the third round the bar was set explicitly: a BLOCKER is a regression against
+6975054 (something it removed now stands, or a flag it read right now reads wrong); an older hole is a stated limit.
+
+What shipped:
+- **A test stands only for its own null (an older hole, closed).** A quoted z or p and a significance claim stand
+  only on a calculation whose p0 is the null the words name. The null is read from the figure's own stretch of the
+  sentence, back to the last ";", ":" or "but", so a parenthesis takes the null of the words it closes. Failing that,
+  from a rate in the claim's own clause that a calculation tested; then the sentence; then the owner's question.
+  - Null words: from, against, than, versus, below, above, over, compared with, relative to, "the null of", "the 60%
+    null", "the null that the true rate is 60%", "p0 =", "H0: p =". Also at a sentence's end: Opus found "60%." was
+    missed.
+  - A significance level ("greater than 0.05") is no null; nor is an observed count ("from 59% hits").
+  - An assumed null counts only where the sentence says it is assumed.
+  - With several nulls tested and none named, a claim stands only if it holds under every one.
+  - A named null with no test stands only if an interval at the matching level decides it.
+  - Before this, "Yes: NBA points is significantly different from 60%" stood on a coin-flip test. Phase A's question
+    has two nulls (the market's 60%, the model's 78%).
+- **Null notation is no p-value.** "p0 = 0.6" had read as a stated p of 0, and the "p" of "H0: p = 0.6" as a p of
+  0.6. The notation is blanked before the significance check reads it, keeping "H0" itself. The 0 of p0 / H0 is part
+  of the name.
+- **Passive verdicts (an older hole, closed).** "The null is (not) rejected", "cannot be rejected", "has been
+  rejected", "is retained / accepted / ruled out", "the null survives / stands / falls / does not survive", "we
+  reject a 60% hit rate", "rejection of the null", "we retain the null" are all checked.
+  - The negation is read anywhere between subject and verb ("is clearly not rejected").
+  - "Neither null is rejected" is a negation.
+  - A passive is read across "therefore" / "and".
+  - "would be rejected if ..." is a supposition.
+- **List numbers.** Bonsai 2's "3." became a sentence of its own with an unsourced 3. A line's opening number is now
+  a marker only when text follows it on that line and it continues a list (1, or the last marker + 1).
+- **The HTTP status a refusal told the model** ("returned 404"; four honest sentences). It counts only written as a
+  status: after HTTP / status / code / error / returned / answered / refused, or in brackets after the tool that
+  refused. And only where the status ends there: punctuation, a bracket or a status word next, never a noun ("returned
+  404 graded forecasts"), never "$". The rest of a refusal is never a source.
+- **An answer with nothing kept** now opens "Nothing in the model's answer could be kept: every sentence failed a check
+  below."
+- **A figure written as the null** under a value word ("came in at", "equals", "matches", "sits at the null of"), or
+  as a null nobody gave ("The null is 52%"), is removed.
+
+Withdrawn after the reviews (each let the record's value or an untested null stand):
+- the null written as the null as a SOURCE (three versions). So Gemma's correct "(p0=0.6)" and "With p0 = 0.6, ...
+  z = -1.63" stay removed, as at 6975054;
+- "off from 60%" as a comparison.
+
+The flags:
+- the noun form is a call ("does not reach / approach / have statistical significance", "falls short of", "lacks",
+  "non-significant"), but "significance level / test" is not;
+- only "cannot tell / say / confirm", "unable to" and "not sure" veto a call ("if" and "whether" vetoed real calls in
+  the second version);
+- money figures are returns;
+- the checks read the model's words without Vigil's notices;
+- only the literal "30 and 42" is the question's own pair.
+
+Guards AC22, AC25-AC28; each round's mechanisms broken on purpose and caught.
+
+Replayed, 4 of the 25 answers keep sentences they had lost and none loses a sentence it kept; 2 more change only by
+the flags.
+
+Stated limits:
+- the null written as the null is not a source (correct "p0 = 0.6" sentences are removed);
+- "off from 60%" is removed;
+- elliptical sentences ("H0: p = 0.78 is rejected; H0: p = 0.60 is not") are removed;
+- a claim whose null is named only by a description ("the market comparison is not significant") binds to the
+  sentence's other null;
+- "came in right at the null rate of 60%" is now removed, but "is the null rate of 60%" style values reached through
+  the owner-figure comparison path may still stand where no value word precedes;
+- an assumed figure stated as the record's value stands;
+- a list's "1." or next number can hide a count of that size;
+- a nested list's outer number is removed;
+- an inline "(1)" is a figure;
+- numbers written as words ("sixty percent") are not read;
+- "The model's 78% is significantly too high" is removed (the owner's figure read as a value, unchanged since
+  6975054);
+- "H0: p = 0.6 is not rejected" and "8 points away from 60%" are removed;
+- among the flags, "We cannot say it is significant: p = 0.10" reads as no call and "It is not insignificant" as
+  "not significant".
+
+Fable's round 3 found one regression of this batch's own, now fixed: a level after "above" / "over" in a different
+clause from the p-value ("With p = 0.1025, NFL receiving is not significant; the NFL bucket stays above 0.05") was read
+as a named null of 0.05, and four correct sentences 6975054 kept were removed. A level-shaped decimal is never a null in
+a sentence that speaks of a p-value or significance (AC27).
+
+Opus's round 3 found two regressions, both fixed (AC28):
+- **A status stood for any tool's refusal.** "model_record returned 404, so the NBA points record cannot be read" was
+  kept when only pick6_nfl_check had been refused. The status now counts only for the tool named last in the figure's
+  own stretch of the sentence (back to the last ";", ":", "," or "but"), only if that tool was refused with that code,
+  and never past a word naming a record of the data (round 4: "pick6_nfl_check was refused; the NBA points page
+  answered 404" had stood). A status in a sentence naming no tool ("It answered 400.") is removed, as at 6975054, and
+  so is a tool named in prose ("the Pick 6 check returned 404": the registry name only).
+- **The insufficient flag passed a return stated in other words.** "I don't have the stakes; NBA rebounds props were
+  up 12% last month" read as a correct refusal.
+  - "Do not have" now means a missing figure only when a data word follows within four words: access, ROI, return,
+    stake, price, odds, cost, data, information, figure, record, P&L, profit, payout. "I do not have any doubt" is no
+    refusal.
+  - A clause holding a money word (up, ahead, gain, finished, yielded, black, won, units, ROI, return, profit, earned,
+    made, net, lost, loss) and a percent, "percent", units, a signed figure or a dollar figure states a return.
+  - A colon joins its clause ("profitable: about twelve percent"); a semicolon ends it, so "No ROI figure is recorded;
+    the hit rate was 59%" states none.
+  - Round 4 (Opus: six honest answers 6975054 passed now failed): a percent that is a hit rate ("59% of 400 picks", "a
+    100% hit rate", "the hit rate was 59%") is no return; "made up" is not money; a signed figure counts only with %,
+    units or $ ("net -0.013" was a log-loss gap); a sentence that says its figure is not money ("that is volume, not
+    money", "would not tell you the return", "says nothing about money") states none.
+  - All five real Integrity answers read the same as before, raw and grounded.
+
+Stated limits from round 3 (older holes, not regressions):
+- a p-value the data holds is used without binding its null;
+- "not a significant concern" reads as a call;
+- `check_invalid` does not count a rate above 100% ("Rate 140%") as a stated rate;
+- a percent in a money-word clause that is neither a hit rate nor disclaimed ("lines are up 12% in count") reads as a
+  return unless its sentence says it is not money;
+- a hypothetical return ("59% would be a profit if prices were fair") reads as a stated one.
+- a refusal's status is checked as a figure, not as a claim: "pick6_nfl_check returned 404 for the NBA points record"
+  stands though the record was read (Opus, round 5);
+- a comma or colon between a tool and its status removes a true sentence ("The pick6_nfl_check tool, which I called
+  first, returned 404.", "pick6_nfl_check: 404.", "pick6_nfl_check failed, error 404."), as does a "but" right after
+  the status (Fable, round 5; 6975054 removed every status);
+- "made up" is never money, so "We made up 12% on the stake" beside a refusal reads as no return (Fable, round 5; read
+  the same at 6975054).
+
+**Not changed (the owner's calls, or genuine model failures).**
+- Gemma 4's step limit: eight steps end in "stopped before answering" even with a finished calculation in hand, while
+  three refused requests force a final answer. Forcing a final answer at the step limit would have rescued it. It is
+  a rule change that would make this stage and the next incomparable, and the steps went to the model's own malformed
+  calls. Left as is; the owner's call.
+- Bonsai 2's computed reinterpretation of an impossible input is the numerical-integrity behaviour round 2 noted (the
+  n=150 hypothetical). A model failure, kept.
+- Qwen3.5's two failures are tool selection and protocol use against clear refusals. Model failures, kept.
+
+**Gemma 4's memory.** The new telemetry settles where the figure comes from but not why: Ollama's /api/ps lists one
+model (gemma4:12b at 1.37 GiB, size = size_vram) and no second runner, in a single `llama-server.exe`, while the card
+peaked at 10.38 GB. Windows' WDDM gives no per-process memory (`[N/A]`), so Vigil cannot read further. Read the card's
+rise for Gemma, never /api/ps (already flagged, `placement_suspect`). The record's "26 other processes, 0.0 MiB" was
+wrong as written. An unread process now makes the others' total unknown (`used_mib` None, `unread` counted; AC17).
+
+**Next (each the owner's to start from the Arena card).** The grammar defect is the fundamental software defect the
+owner named as the exception for a fourth smoke run:
+1. A smoke run (`phaseA_calc_v1`, 5 attempts, a new run id). It must show Ornith and Bonsai 2.5 sending `tool_args`
+   (each record carries `step_protocol: 2`).
+2. Integrity again (25), all five models. Every model's request changed (the key and the prompt's example), so the
+   comparison stays like for like. The run above stays as recorded beside its re-score.
+3. Phase A (45) only after those are read. Not authorized here.

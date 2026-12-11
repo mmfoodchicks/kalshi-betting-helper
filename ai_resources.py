@@ -233,7 +233,7 @@ def gpu_procs(run=None):
                              "--format=csv,noheader,nounits"])
     except Exception:                     # no card, no driver tool, or an answer we cannot read: unknown, said so
         return None
-    mine, other_n, other_mib = [], 0, 0.0
+    mine, other_n, other_mib, other_unread = [], 0, 0.0, 0
     for line in (out or "").strip().splitlines()[:40]:
         parts = [x.strip() for x in line.split(",")]
         if len(parts) < 3:
@@ -245,8 +245,13 @@ def gpu_procs(run=None):
             mine.append({"pid": parts[0], "name": base, "used_mib": mib if mib is not None else used[:12]})
         else:
             other_n += 1
+            if mib is None:
+                other_unread += 1
             other_mib += mib or 0.0
-    return {"ollama": mine[:10], "other": {"count": other_n, "used_mib": round(other_mib, 1)}}
+    # 2026-12-11: on Windows every process read "[N/A]" and the record said "26 others, 0.0 MiB" -- unknown is not zero.
+    # The total is given only when every other process reported one
+    return {"ollama": mine[:10], "other": {"count": other_n, "unread": other_unread,
+                                           "used_mib": round(other_mib, 1) if not other_unread else None}}
 
 
 def unload(name, post=None):

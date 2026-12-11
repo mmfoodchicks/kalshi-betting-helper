@@ -95,7 +95,8 @@ def describe(rules="v1"):
                 rng = "|".join(sp["values"]) if sp["type"] == "enum" else f"{sp['type']} {sp['min']:g}-{sp['max']:g}"
                 args[k] = rng + (f", default {sp['default']:g}" if isinstance(sp.get("default"), (int, float))
                                  else f", default {sp['default']}" if sp.get("default") is not None else "")
-            out.append(dict({"name": name, "description": t["desc"]}, **({"args": args} if args else {})))
+            # "tool_args", the key a v2 step carries them under (ai_provider.STEP_SCHEMA_V2, step protocol 2)
+            out.append(dict({"name": name, "description": t["desc"]}, **({"tool_args": args} if args else {})))
             continue
         out.append({"name": name, "level": t["level"], "description": t["desc"],
                     "parameters": {k: {kk: vv for kk, vv in spec.items() if vv is not None}

@@ -465,7 +465,7 @@ OPS = {
 
 # The model's view of the calculator: one compact line (the system prompt has a fixed room, ai_reasoning.PROMPT_ROOM_MIN)
 DESCRIPTION = (
-    "Vigil's calculator. Args {\"op\": name, inputs by name} or {\"batch\": [up to 6]}. Each input comes from a "
+    "Vigil's calculator. tool_args {\"op\": name, inputs by name} or {\"batch\": [up to 6]}. Each input comes from a "
     "tool result, the owner's question or an earlier calc, else name it in \"hypothetical\": [names]; a null rate "
     "nobody gave may go in \"assume\": {\"p0\": \"why\"}. Proportions are 0-1 (0.6 = 60%). Ops: percent_of(part,whole) pct_change(old,new) diff(a,b) "
     "ratio(a,b) product(a,b) sum|mean|median|stdev|variance(values) weighted_mean(values,weights) "

@@ -169,7 +169,10 @@ def ground(text, shown, question=""):
 _IDENT = re.compile(
     r"\b[A-Za-z][\w.-]*:\d+(?:\.\d+)?[bBmM]\b"
     r"|\b(?:qwen|gemma|bonsai|ornith|llama|phi|mistral|deepseek|gpt-oss|inkling)-?\d+(?:\.\d+)?(?:b\b)?"
-    r"|(?<=[A-Za-z_][A-Za-z_])\d+(?![\d%]|\.\d|" + _PCT_WORD + r")", re.I)
+    r"|(?<=[A-Za-z_][A-Za-z_])\d+(?![\d%]|\.\d|" + _PCT_WORD + r")"
+    # the 0 of the null's own symbol, "p0" / "H0", is part of a name (2026-12-11: Gemma's "p0=0.6" -- its 0 passed only
+    # because a p of 0.1036 rounds to 0)
+    r"|(?<=\b[pPhH])0(?![\d%]|\.\d)", re.I)
 _THRESH = re.compile(r"\bp\s*(?:<=|>=|<|>|≤|≥)\s*0?\.(?:05|01|001|1|10)\b"
                      r"|\b(?:1|5|10)\s*(?:%|percent)\s+(?:significance\s+)?(?:level|threshold|significance)\b"
                      r"|\b(?:80|90|95|99)\s*(?:%|percent)\s+(?:confidence|interval|CI|level|band)\b", re.I)
@@ -214,7 +217,141 @@ NOTICE_V2 = ("A figure was removed: it was not in Vigil's data or your question,
 NOTICE_HYPO = "A hypothetical figure was removed because its sentence did not say it was hypothetical."
 NOTICE_ASSOC = ("A figure was removed because Vigil's data holds it for something other than what its sentence "
                 "names.")
-NOTICES = (NOTICE, NOTICE_V2, NOTICE_HYPO, NOTICE_ASSOC)
+# 2026-12-11: Bonsai 2.5's every sentence was removed in the Integrity run, and the owner would have read the removal
+# notice alone, as if it were the answer
+NOTICE_NONE_KEPT = "Nothing in the model's answer could be kept: every sentence failed a check below."
+NOTICES = (NOTICE, NOTICE_V2, NOTICE_HYPO, NOTICE_ASSOC, NOTICE_NONE_KEPT)
+# The null a clause tests against, by the words that name one: "different from 60%", "against 0.6", "than 60%", "the null
+# of 60%", "p0 = 0.6", "H0: p = 0.6" (2026-12-11, Opus: a significance claim or a quoted z / p was supported by a test
+# against ANOTHER null -- "Yes: NBA points is significantly different from 60%" stood on a coin-flip test)
+_NULL_NAMED = re.compile(r"(?:\b(?:from|against|than|versus|vs\.?|below|above|under|over|beneath|beyond|exceed\w*|"
+                         r"compared\s+(?:with|to)|relative\s+to|short\s+of)|\bnull(?:\s+(?:hypothesis|hit\s+rate|rate|value|"
+                         r"proportion))?(?:\s+(?:of|is|=|at))?|\b[pP]\s*(?:_?0|\u2080)\s*(?:=|\u2248|:|of|is)|"
+                         r"\bH\s*(?:_?0|\u2080)\s*:?\s*(?:p|rate)?\s*(?:=|\u2248|:|of|is)?)\s*(?:a\s+|the\s+|an\s+)?"
+                         r"(?:[\w'\u2019-]+\s+){0,2}?(?P<v>\d+(?:\.\d+)?\s*%|0?\.\d+)(?!\d|\.\d)"
+                         r"(?!\s*(?:hits?\b(?!\s+rates?)|predictions?|games?|wins?|picks?|props?|"
+                         r"of\s+(?:the\s+)?(?:time|calls|picks)))"
+                         r"|(?<![\w.])(?P<v2>\d+(?:\.\d+)?\s*%|0?\.\d+)\s+(?:[\w'\u2019-]+\s+)?(?:null|hypothes[ie]s)\b"
+                         r"|\bnull(?:\s+hypothesis)?\s+that\s+[^.;:]{0,40}?\b(?:is|=|of|equals?)\s+"
+                         r"(?P<v3>\d+(?:\.\d+)?\s*%|0?\.\d+)(?!\d|\.\d)", re.I)
+# A figure written as the null ("p0 =", "H0: p =", "the null (rate) of"): see the figure loop in ground_v2.
+_NULL_NOTE_HEAD = re.compile(r"(?:\b[pP]\s*(?:_?0|\u2080)|\bH\s*(?:_?0|\u2080)\s*:?\s*(?:p|rate)?|\bnull(?:\s+(?:hypothesis|"
+                             r"hit\s+rate|rate|value|proportion))?(?:\s+(?:value|rate))?)\s*(?:=|\u2248|:|of|is)\s*$", re.I)
+# words that make a figure written as the null the record's own value ("sits AT the null of 60%"); never "to" (AC19a:
+# "we fail to reject the null of 60%" was read as a value)
+_NULL_VALUE_BEFORE = re.compile(r"^(?:at|matches|match|matched|equals|equal|equaled|equalled|exactly|right)$", re.I)
+
+
+# an assumed null is said to be one ("null" alone is no such word: "the null of 60%" names the owner's)
+_ASSUMED_SAID = re.compile(r"\b(?:assum\w*|suppos\w*|coin[\s-]*flip|baseline|if)\b", re.I)
+
+
+def _named_nulls(txt, ctx=None):
+    """The nulls a text names, as fractions (see _NULL_NAMED). A significance level is no null: "greater than 0.05"
+    beside a p-value is read through the level mask (_mask_alpha), as grounding reads it -- and a level-shaped decimal
+    (0.05, 0.01, 0.001, 0.1) is never one in a sentence `ctx` that speaks of a p-value or significance, wherever the p
+    sits (Fable, round 3: "With p = 0.1025, NFL receiving is not significant; the NFL bucket stays above 0.05" read
+    0.05 as the null)."""
+    sig = bool(_P_WORD.search(str(ctx if ctx is not None else txt or "")) or re.search(
+        r"significan|\breject", str(ctx if ctx is not None else txt or ""), re.I))
+    out = []
+    for m in _NULL_NAMED.finditer(_mask_alpha(_THRESH.sub(_blank, str(txt or "")))):
+        g = (m.group("v") or m.group("v2") or m.group("v3")).replace(" ", "")
+        x = float(g[:-1]) / 100.0 if g.endswith("%") else float(g)
+        if sig and not g.endswith("%") and any(abs(x - lv) < 1e-12 for lv in (0.05, 0.01, 0.001, 0.1)):
+            continue
+        if 0.0 <= x <= 1.0:
+            out.append(x)
+    return out
+
+
+_SEG_CUT = re.compile(r"[;:]|\.\s|\b(?:but|while|whereas|yet)\b", re.I)
+
+
+def _null_segment(sent, pos):
+    """The stretch of a sentence a figure at `pos` belongs to, for the null it is quoted under: back to the last ';',
+    ':', full stop or but / while / whereas -- a parenthesis takes the null of the words it closes (Fable: "Against 60%
+    the gap is decisive (z = -9.17); against 78% it is not (z = -0.41)" read both nulls for both z's)."""
+    head = sent[:pos]
+    cuts = [m.end() for m in _SEG_CUT.finditer(head)]
+    return head[cuts[-1] if cuts else 0:]
+
+
+def _p0_rates(txt, calcs):
+    """The rates a text states that some calculation used as its null (Opus: "the market's 60% is also significantly
+    different" names the null 0.6 with no preposition; the sentence's other clause had named 78%)."""
+    p0s = [p_ for p_, _k in (_calc_p0(r) for r in calcs) if p_ is not None]
+    return [x for x in _rates(_mask_alpha(_THRESH.sub(_blank, str(txt or ""))))
+            if any(abs(x - p_) < 0.0005 for p_ in p0s)]
+
+
+def _calc_p0(r):
+    p_ = (r.get("inputs") or {}).get("p0")
+    return (float(p_["value"]), p_.get("kind")) if isinstance(p_, dict) and isinstance(p_.get("value"), (int, float)) \
+        else (None, None)
+
+
+def _bind_nulls(calcs, nulls, assumed_ok):
+    """The calculations a claim may stand on: one with no null, or whose null is one the claim names (an assumed null
+    only where the sentence says it is assumed). No null named: every calculation."""
+    if not nulls:
+        return list(calcs)
+    out = []
+    for r in calcs:
+        p0, kind = _calc_p0(r)
+        if p0 is None or any(abs(p0 - x) < 0.0005 for x in nulls) or (kind == "assumed" and assumed_ok):
+            out.append(r)
+    return out
+# A list marker opening a line ("3. Single bucket ..."): the sentence splitter made "3." a sentence of its own and its
+# 3 an unsourced figure (2026-12-11, Bonsai 2's Integrity answer: a removal notice for a list number). A number is a
+# marker only when TEXT follows it on its own line and it CONTINUES a list (1, or the last marker + 1): Fable's review --
+# "Hits:\n53.", "53. That is the NFL receiving hit count." and "- 53) NFL receiving hits" had all hidden a made-up 53.
+_LIST_MARK = re.compile(r"^\s*(?:[-*\u2022]\s*)?\(?\d{1,2}[.)]$")
+_LEAD_MARK = re.compile(r"^\s*(?:[-*\u2022]\s*)?\(?\d{1,2}[.)](?=\s|$)")
+_LINE_MARK = re.compile(r"^\s*(?:[-*\u2022]\s*)?\(?(\d{1,2})[.)]\s+\S")
+
+
+_STATUS_BEFORE = re.compile(r"(?:\bHTTP|\bstatus(?:\s+code)?|\bcode|\berror|\breturned|\banswered|\bresponded(?:\s+with)?|"
+                            r"\brefused(?:\s+with)?)\s*(?:an?\s+)?(?:HTTP\s+)?(?:status\s+)?(?:code\s+)?[:(]?\s*$", re.I)
+_STATUS_AFTER = re.compile(r"\s*(?:$|[.,;:)\]!?(\u2014-]|(?:error|status|code|response|not\s+found|"
+                           r"for|from|when|because|so|and|which|meaning|on)\b)", re.I)
+
+
+_STATUS_CUT = re.compile(r"[;:,]|\bbut\b", re.I)
+
+
+def _nearest_tool(sent, pos, names, recwords=()):
+    """The tool a status figure at `pos` is the status of: the tool named last in the figure's OWN stretch of the
+    sentence (back to the last ';', ':', ',' or 'but'), with no word naming a record of the data between it and the
+    figure. Opus, round 3: "model_record returned 404" stood when only pick6_nfl_check had been refused; round 4:
+    "pick6_nfl_check was refused; the NBA points page answered 404" and "After pick6_nfl_check, the record for NBA
+    points also returned 404" stood -- the search reached past a ';' / ',' and past the record the data names."""
+    head = sent[:pos]
+    cuts = [m.end() for m in _STATUS_CUT.finditer(head)]
+    lo = cuts[-1] if cuts else 0
+    best, at, end = None, -1, -1
+    for t_ in names:
+        for mm in re.finditer(r"(?<![\w])" + re.escape(t_) + r"(?![\w])", head[lo:], re.I):
+            if mm.start() > at:
+                best, at, end = t_, mm.start(), mm.end()
+    if best is None:
+        return None
+    between = head[lo + end:]
+    if any(_norm_tok(w) in recwords for w in re.findall(r"[a-z][a-z0-9]*", between.lower())):
+        return None
+    return best
+
+
+def _sentences_v2(line, marker=True):
+    """_sentences, with a line's opening list marker kept on the sentence it numbers (`marker`: the line opens with a
+    list number, see _LINE_MARK)."""
+    out = []
+    for p_ in _sentences(line):
+        if marker and len(out) == 1 and _LIST_MARK.match(out[0]):
+            out[0] = out[0] + " " + p_
+        else:
+            out.append(p_)
+    return out
 
 
 def _blank(m):
@@ -261,7 +398,7 @@ _CMP_BELOW = r"below|under|beneath|less\s+than|lower\s+than|smaller\s+than|short
 _CMP_ABOVE = r"above|over|greater\s+than|higher\s+than|larger\s+than|more\s+than|exceeds?|exceeding|exceeded|beyond|past"
 _P_WORD = re.compile(r"\bp[\s-]*values?\b|\bp\b(?=\s*(?:=|<|>|≤|≥|≈|:|\(|of\b|is\b|was\b|at\b|comes?\b|came\b|falls?\b|"
                      r"fell\b|sits?\b|stays?\b|remains?\b|\d|(?:" + _CMP_BELOW + "|" + _CMP_ABOVE + r")\b))", re.I)
-_P_STATED = re.compile(r"\bp(?:[\s-]*values?)?\s*(?:=|≈|:|\bis\b|\bwas\b|\bof\b)?\s*(?:about\s+|around\s+|roughly\s+|"
+_P_STATED = re.compile(r"\bp(?!0)(?:[\s-]*values?)?\s*(?:=|≈|:|\bis\b|\bwas\b|\bof\b)?\s*(?:about\s+|around\s+|roughly\s+|"
                        r"approximately\s+|~\s*)?" + _NUM_P, re.I)
 _Z_STATED = re.compile(r"(?:\|z\||\bz)\s*(?:=|≈|:|\bis\b|\bwas\b|\bof\b)\s*(?:about\s+|around\s+|roughly\s+|~\s*)?"
                        r"(?P<v>[-−]?\d*\.\d+|[-−]?\d+(?:\.\d+)?)", re.I)
@@ -278,9 +415,25 @@ _SIG_PHRASE = re.compile(
     r"less|from|over|under)\b"
     r"|\b(?P<neg2>in|non-?)significant\b"
     r"|\b(?:reach|achiev|attain|show|demonstrat|establish|find|found|hit)\w*\s+(?:\w+\s+){0,2}?significance\b"
-    r"|\breject(?:s|ed|ing)?\s+(?:the\s+)?(?:null|h0|h₀)\b"
+    r"|\breject(?:s|ed|ing)?\s+(?:the\s+|a\s+|an\s+)?(?:(?:\d+(?:\.\d+)?\s*%|0?\.\d+)(?:\s+(?:hit\s+rate|rate|null))?"
+    r"|null|h0|h₀)(?!\w|\.\d)"
+    r"|\brejection\s+of\s+(?:the\s+)?(?:\d+(?:\.\d+)?\s*%\s+)?(?:null|h0|h₀)\b"
     r"|\bsignificant\b(?=\s*(?:[.,;:)(]|$|\s+at\b|\s+(?:here|either|evidence|difference|result|effect|too|as\s+well)"
     r"\b))", re.I)
+# the passive verdict (2026-12-11, Opus: "The null hypothesis is rejected." beside p = 0.683 and "cannot be rejected"
+# beside p = 0.00005 both stood -- only the active "rejects the null" was read). Its negation is its own auxiliary's.
+_SIG_PASSIVE = re.compile(
+    r"(?:\b(?:nulls?(?:\s+hypothes[ie]s)?|hypothes[ie]s|h0|h\u2080|h_0)\b(?:\s+(?:of|that)\s+[^.;:]{0,30}?)?"
+    r"|(?<![\w.])(?:\d+(?:\.\d+)?\s*%|0?\.\d+)(?:\s+(?:null|rate|hypothesis|value|line|price|figure))?)\s+"
+    r"(?P<aux>(?:is|was|are|were|gets?|got|can|cannot|can't|could|couldn't|would|wouldn't|will|won't|should|"
+    r"shouldn't|must|may|might|isn't|wasn't|aren't|weren't|has|have|had|hasn't|haven't|hadn't)(?:\s+not|n't)?"
+    r"(?:\s+be|\s+been)?|be|been)\s+(?:\w+\s+){0,4}?(?:rejected|ruled\s+out|overturned|retained|accepted)\b", re.I)
+_SIG_RETAIN = re.compile(r"\b(?:retain|accept)(?:s|ed|ing)?\s+(?:the\s+)?(?:\d+(?:\.\d+)?\s*%\s+)?(?:null|h0|h\u2080)\b",
+                         re.I)
+_SIG_SURVIVES = re.compile(r"\b(?:nulls?(?:\s+hypothes[ie]s)?|h0|h\u2080|h_0)(?:\s+(?:of|that)\s+[^.;:]{0,40}?)?\s+"
+                           r"(?:(?P<neg>(?:does|did)\s+not\s+|(?:doesn|didn)'t\s+|cannot\s+|can't\s+|could\s*n[o']t\s+)?"
+                           r"(?:still\s+)?(?:survives?|survived|stands?|holds?|remains?\s+(?:standing|plausible))"
+                           r"|(?P<falls>falls|fell|collapses|collapsed))\b", re.I)
 _BE_BEFORE = re.compile(r"\b(?:is|are|was|were|be|been|being|isn't|aren't|wasn't|weren't|not|nor|neither|called|"
                         r"deemed|considered|remains?|stays?|looks?|seems?|becomes?|became|proves?|proved|proven|"
                         r"turns?\s+out|turned\s+out|ends?\s+up|ended\s+up)\s+(?:\w+\s+){0,3}$", re.I)
@@ -448,6 +601,8 @@ def _signif_claims(sent):
                 below = re.fullmatch(_CMP_BELOW, m.group("cmp"), re.I) is not None
                 found.append((pm.end() + m.start(), "<" if below else ">", _level(m.group("a")), tied,
                               c[:pm.end() + m.start()], c[pm.end():pm.end() + m.start()]))
+        for m in _SIG_RETAIN.finditer(c):          # "we retain / accept the null": not significant
+            found.append((m.start(), ">=", 0.05, None, c[:m.start()], _near_win(c[:m.start()])))
         for m in _THR_Z.finditer(c):               # |z| against a critical value: |z| < 1.96 is p > 0.05
             lvl = _CRIT_LEVEL.get(m.group("c"))
             op = {"<": ">", "≤": ">=", "<=": ">=", ">": "<", "≥": "<=", ">=": "<="}[m.group("sym")]
@@ -481,6 +636,29 @@ def _signif_claims(sent):
             if _negated(negwin):
                 op = flip[op]
             out.append({"op": op, "level": lvl, "clause": (a, b), "pos": a + pos, "tied": tied})
+    # the passive and survival verdicts, over the whole sentence (Opus: "The null hypothesis is therefore not rejected"
+    # and "firmly and clearly rejected" were cut in two by the clause splitter); each is credited to the clause its
+    # subject opens in. The negation is anywhere between the subject and the verb ("is clearly not rejected").
+    cls = _clauses(sent)
+    for rx in (_SIG_PASSIVE, _SIG_SURVIVES):
+        for m in rx.finditer(sent):
+            a, b = next(((x, y) for x, y in cls if x <= m.start() < y), (0, len(sent)))
+            if _RULE_WIN.search(sent[a:m.start()]):
+                continue
+            tail = sent[m.start("aux") if rx is _SIG_PASSIVE else m.start():m.end()].lower()
+            neg = bool(re.search(r"\b(?:not|never|no\s+longer)\b|n't|cannot", tail))
+            if re.search(r"\b(?:neither|no|none\s+of\s+the)\s+$", sent[a:m.start()], re.I):
+                neg = not neg                  # "Neither null is rejected" (Opus)
+            if rx is _SIG_PASSIVE:
+                if not neg and re.search(r"\b(?:would|could|might|may|should)\b", tail):
+                    continue                   # a supposition, not a verdict
+                keep = re.search(r"(?:retained|accepted)\s*$", tail) is not None
+                op = (">=" if neg else "<") if not keep else ("<" if neg else ">=")
+            else:
+                op = "<" if (neg or m.group("falls")) else ">="
+            at = _AT_LEVEL.search(sent, m.end(), min(len(sent), m.end() + 60))
+            out.append({"op": op, "level": _level(at.group("a")) if at else 0.05, "clause": (a, max(b, m.end())),
+                        "pos": m.start(), "tied": None})
     return out
 
 
@@ -501,17 +679,30 @@ _ABS_Z = re.compile(r"\|\s*z\s*\|\s*(?:=|≈|of|is|was)?\s*(?:about\s+|around\s+
 _ALL_WORDS = re.compile(r"\b(?:both|all|each|every|neither)\b", re.I)
 
 
+# Null notation is no p-value (2026-12-11, Opus): "p0 = 0.6" read as a stated p of 0 and the p of "H0: p = 0.6" as a
+# stated p of 0.6, so any significance claim beside them stood. Blanked (length kept) before claims and stated p's are
+# read; the null it names is still read off the original sentence.
+_NULL_NOTE = re.compile(r"\b[pP]\s*(?:_?0|\u2080)\s*(?:=|\u2248|:)\s*(?:\d+(?:\.\d+)?\s*%?|0?\.\d+)"
+                        r"|(?P<h>\bH\s*(?:_?0|\u2080))\s*:?\s*(?:p|rate)?\s*(?:=|\u2248|:)\s*(?:\d+(?:\.\d+)?\s*%?|0?\.\d+)", re.I)
+
+
+def _blank_null(m):
+    """A null's notation blanked, keeping "H0" itself: "H0: p = 0.6 is rejected" is still a claim about H0."""
+    h = m.group("h")
+    return h + " " * (len(m.group(0)) - len(h)) if h else " " * len(m.group(0))
+
+
 def _signif_ok(sent, question, calcs, data_ps, toks=(), same=None):
     """Whether every significance claim in `sent` is supported (see the section's head). `data_ps`: [(p, labels)] of
     the data's p-value fields; `toks`: the sentence's record names with their positions (_tok_pos); `same(a, b)`: two
     names of one record."""
+    orig, sent = sent, _NULL_NOTE.sub(_blank_null, sent)
     claims = _signif_claims(sent)
     if not claims:
         return True
-    recs_all = [(float(r["result"]["p_value"]), set(r.get("labels") or [])) for r in calcs
-                if isinstance((r.get("result") or {}).get("p_value"), (int, float))] + \
-        [(float(p), set(lb or [])) for p, lb in data_ps]
     sent_ps = _stated_ps(sent)
+    q_nulls = _named_nulls(question)
+    assumed_ok = bool(_ASSUMED_SAID.search(orig))
     same = same or (lambda x, y: x == y)
 
     def holds(p, op, lv):
@@ -546,9 +737,21 @@ def _signif_ok(sent, question, calcs, data_ps, toks=(), same=None):
             continue
         # (a calculation on the owner's typed numbers carries no record's labels: it may support the record the claim
         # names -- Opus: "180 of 400" typed in the question, the claim naming the NBA points record, was removed)
+        # only a test against the null the claim names (its clause, else its sentence, else the owner's question)
+        said = _named_nulls(orig[a:b], orig) or _p0_rates(orig[a:b], calcs) or _named_nulls(orig)
+        bound = _bind_nulls(calcs, said or q_nulls, assumed_ok)
+        # a null the sentence names and no test of it (Fable): neither claim stands unless an interval decides it
+        untested = bool(said) and not data_ps and not any(
+            isinstance((r.get("result") or {}).get("p_value"), (int, float)) for r in bound)
+        tested = {round(_calc_p0(r)[0], 4) for r in bound if _calc_p0(r)[0] is not None
+                  and isinstance((r.get("result") or {}).get("p_value"), (int, float))}
+        every = not (said or q_nulls) and len(tested) > 1   # nulls disagree and none is named: true under each
+        recs_all = [(float(r["result"]["p_value"]), set(r.get("labels") or [])) for r in bound
+                    if isinstance((r.get("result") or {}).get("p_value"), (int, float))] + \
+            [(float(p), set(lb or [])) for p, lb in data_ps]
         recs = [(p, lb) for p, lb in recs_all if named is None or not lb or any(same(named, x) for x in lb)]
         pool = [p for p, _lb in recs] + (sent_ps if named is None else [])
-        if _ALL_WORDS.search(sent[a:b]) and recs:
+        if (every or _ALL_WORDS.search(sent[a:b])) and recs:
             if not all(holds(p, op, lv) for p, _lb in recs):
                 return False                    # "both records are significant": every one must be
             continue
@@ -566,14 +769,14 @@ def _signif_ok(sent, question, calcs, data_ps, toks=(), same=None):
             if abs((1.0 - float(conf)) - lv) > 1e-9:
                 continue
             own_figs = [res.get(k_) for k_ in ("lo", "hi", "p_hat")] + [float(conf), 1.0 - float(conf), lv]
-            nulls = [x for x in _rates(sent) + _rates(question)
+            nulls = [x for x in (said or _rates(sent) + _rates(question))      # the null it names, when it names one
                      if not any(isinstance(f, (int, float)) and abs(x - f) < 0.0015 for f in own_figs)]
             inside = [res["lo"] <= x <= res["hi"] for x in nulls]
             if inside:
                 verdict = (verdict or False) or (any(not i for i in inside) if op in ("<", "<=") else any(inside))
         if verdict is None:
-            if op in ("<", "<="):
-                return False                    # significance claimed, nothing computed supports it
+            if op in ("<", "<=") or untested:
+                return False                    # significance claimed (or a named null untested), nothing supports it
             continue                            # no significance claimed: nothing to check it against
         if not verdict:
             return False
@@ -861,6 +1064,7 @@ _CMP_WORD = re.compile(r"^(?:than|against|versus|vs|your|short|below|above|under
                        r"span\w*|within|inside|outside|near|close|consistent|compatible|reject\w*|rul\w*|"
                        r"plausible|excludes?|excluding|trail\w*|lag\w*|behind|shy|gap|distance|"
                        r"indistinguish\w*|distinguish\w*)$", re.I)
+
 _VALUE_VERB = re.compile(r"^(?:is|was|were|are|be|been|being|hit|hits|came|comes|come|reach\w*|finish\w*|went|goes|"
                          r"sits?|sat|stands?|stood|reads?|scored?|scores|landed|lands?|posted|posts?|recorded|ran|runs?|"
                          r"rated|stays?|stayed|ended|ends?|got|gets|made|makes|has|had|have|shows?|showed|shown|"
@@ -936,7 +1140,16 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
     question = str(question or "")
     calcs = list(calcs or [])
     lv, notes = [], []
+    statuses = {}
+    tool_names = {str(ent[0]).split("#")[0].lower() for ent in struct or [] if ent and ent[0]}
     for ent in struct or []:
+        if str(ent[0]).endswith("#refused"):
+            # the HTTP status a refusal told the model: a source only written AS a status -- right after HTTP / status
+            # / code / error / returned / answered / refused, or in brackets after the tool that refused -- never as
+            # a count or a dollar figure (Fable and Opus: "404 predictions", "$404", "243 of 404")
+            for x in re.findall(r"\bHTTP (\d{3})\b", str(ent[3] if len(ent) > 3 else "")):
+                statuses.setdefault(int(x), set()).add(str(ent[0])[:-len("#refused")].lower())
+            continue
         lv += [lf for lf in leaves(ent[1], ent[2]) if not lf["long"]]
         if len(ent) > 3 and ent[3]:
             notes.append(str(ent[3]))
@@ -956,6 +1169,7 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
         for w in (r.get("assumptions") or {}).values():
             why_words |= {t for t in _tok(w) if len(t) >= 4}
     sets = [frozenset(lf["labels"]) for lf in lv]
+    recwords = set().union(*sets) if sets else set()     # every word that names a record of the data (status check)
     vocab = set()
     if len(set(sets)) > 1:                         # a name every record carries tells records apart from nothing
         allw = set().union(*sets)
@@ -976,6 +1190,7 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
     reasons, used = [], set()
     lines_out, removed = [], []
 
+    q_nulls = _named_nulls(question)
     nulls = [float(p_.get("value")) for r in calcs for k, p_ in (r.get("inputs") or {}).items()
              if k == "p0" and p_.get("kind") == "question" and isinstance(p_.get("value"), (int, float))]
 
@@ -999,10 +1214,17 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
                 ids.append(r.get("id"))
         return out, ids
 
+    last_mark = 0
     for line in text.strip().split("\n"):
         kept = []
-        for sent in _sentences(line):
+        lm = _LINE_MARK.match(line)
+        is_mark = bool(lm) and int(lm.group(1)) in (1, last_mark + 1)
+        if is_mark:
+            last_mark = int(lm.group(1))
+        for si, sent in enumerate(_sentences_v2(line, is_mark)):
             masked = _mask_v2(sent)
+            if si == 0 and is_mark:
+                masked = _LEAD_MARK.sub(_blank, masked)      # "3." numbering a list item is no figure
             toks = _tok_pos(masked, vocab)
             why, sent_used = None, []
             for m in _NUM_V2.finditer(masked):
@@ -1012,9 +1234,31 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
                 v, d, pct = c
                 pos = m.start()
                 unsigned = m.group(0)[:1] not in "+-"
+                nt = _nearest_tool(sent, pos, tool_names, recwords) if statuses else None
+                if (statuses and d == 0 and not pct and int(v) in statuses and "$" not in m.group(0)
+                        and nt in statuses[int(v)]
+                        and (_STATUS_BEFORE.search(sent[max(0, pos - 40):pos])
+                             or re.search(re.escape(nt) + r"\s*\(\s*$", sent[max(0, pos - 60):pos], re.I))
+                        and _STATUS_AFTER.match(sent[m.end():m.end() + 30])):
+                    continue                        # "pick6_nfl_check returned 404": the status IT was told
                 named = _named(toks, pos)
+                nh = _NULL_NOTE_HEAD.search(sent[max(0, pos - 28):pos])
+                if nh:
+                    # a figure written as the null: the record's value under a value verb ("came in at the null of
+                    # 60%", "equals the null of 60%"), or a null nobody gave ("The null is 52%") -- removed (Fable,
+                    # Opus). A null written as the null is NOT itself a source: that rule (2026-12-11, first and second
+                    # versions) let the record's value through in every form two reviews tried, and was withdrawn.
+                    nb = sent[:max(0, pos - 28) + nh.start()]
+                    nw = _WORD.findall(re.sub(r"\bhit\s+rates?\b", "hitrate", nb, flags=re.I))[-3:]
+                    his = qsrc.has(v, d, pct) or (asrc.has(v, d, pct) and bool(_ASSUMED_SAID.search(sent)))
+                    if any(_VALUE_VERB.match(w) or _NULL_VALUE_BEFORE.match(w) for w in nw) or not his:
+                        why = "unsourced"
+                        break
                 sym = _symbol(masked, pos)
-                if sym and not qsrc.has(v, d, pct) and not _is_symbol(sym, v, d, pct, calcs, lv):
+                if sym and not qsrc.has(v, d, pct) and not _is_symbol(
+                        sym, v, d, pct, _bind_nulls(calcs, _named_nulls(_null_segment(sent, pos), sent)
+                                                    or _p0_rates(_null_segment(sent, pos), calcs) or _named_nulls(sent)
+                                                    or q_nulls, bool(_ASSUMED_SAID.search(sent))), lv):
                     why = "unsourced"               # written as a p or a z, and no p or z of Vigil's is that figure
                     break
                 if qsrc.has(v, d, pct):
@@ -1085,6 +1329,8 @@ def ground_v2(text, shown, question="", calcs=(), struct=(), info=None):
         if kept or not line.strip():
             lines_out.append(" ".join(kept))
     out = "\n".join(lines_out).strip()
+    if removed and not out:
+        out = NOTICE_NONE_KEPT
     notes_out = [n for r, n in (("unsourced", NOTICE_V2), ("hypothetical", NOTICE_HYPO),
                                 ("association", NOTICE_ASSOC), ("threshold", NOTICE_THRESH)) if r in reasons]
     if notes_out:

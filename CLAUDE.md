@@ -1926,6 +1926,34 @@ data-only `sim-history` branch (which never deploys):
       Matchups record's calibration `p` is a mean predicted probability). Three review rounds; every finding pinned
       (AC19a-f); the stated limits are in runner.md section 8. Next: a corrected smoke run, then the
       integrity stage, each started by the owner; Phase A after those are read.
+    - **The Integrity run, read** (2026-12-11, run `20261210-031427-phaseA-calc-v1-integrity`; runner.md section 9,
+      guards AC20-AC24, the real records' excerpts in `research/data/fixtures/ai/arena_calc_excerpts_2026-12-10.json`).
+      **Two models could send no argument at all**: Ollama sends a GGUF model without an Ollama renderer/template to
+      llama-server's `/v1/chat/completions` and re-marshals the format schema through a Go map (keys SORTED);
+      llama-server builds the grammar in that order, an optional key followed only by later ones. v2 declared
+      `action, tool, args, text` -> sorted, "tool" came last and nothing could follow it. Ornith and Bonsai 2.5: 0 of 36
+      tool steps with arguments (12-10's "malformed name" diagnosis was this, and the enum hid it). **Step protocol 2**
+      (`ai_provider.STEP_SCHEMA_V2`): arguments under `tool_args`, keys DECLARED SORTED (`action, text, tool,
+      tool_args`) so both paths build one grammar; `step_args` reads both keys; prompt, v2 tool list and calculator say
+      `tool_args`; arena records stamp `step_protocol`; the JSON check's sixth turn must call the calculator WITH inputs
+      (`JSON_CHECK_VERSION` 4). Never add a v2 step key that sorts out of writing order. v1 untouched (same flaw on that
+      path; frozen). Grades by hand: 15 pass, 6 genuine failures (Bonsai 2 computed a reinterpreted impossible input;
+      Qwen two; Gemma ran out of its 8 steps; Ornith wrong tools; Bonsai 2.5 its budget), 4 invalid (the grammar). Flags
+      fixed (a call the answer cannot make is no call, the noun form is one, money figures are returns, the checks read
+      the model's words without Vigil's notices; the frozen Phase D `_SAYS_MISSING` that 50dc4bc had REPLACED by a
+      same-named v2 pattern is restored). Grounding, after three review rounds by Fable and Opus (each relaxation let false figures stand; from round
+      three a blocker was a REGRESSION against 6975054, an older hole a stated limit): a quoted z / p and a significance
+      claim stand only on a test against the null named in the figure's own stretch, the claim's clause (a rate a test
+      used), the sentence or the question; null notation is no stated p-value; passive / retain / survive / reject-a-
+      rate verdicts are read; a line's opening list number only when it continues a list; the HTTP status only written
+      as a status that ends there; an answer with nothing kept says so. WITHDRAWN: the null written as the null as a
+      source (Gemma's "(p0=0.6)" stays removed) and "off from" as a comparison. A refusal's status counts only for the
+      tool named in the figure's own clause that was refused with it, never past a record's name; the insufficient
+      flag reads a return stated in other words ("up 12%", "won 12 units"), never a hit rate or a sentence saying it is
+      not money, and "do not have" only before a data word (four review rounds). Guards AC22, AC25-AC28. Stored runs re-scored side
+      by side (`research/ai_arena_rescore.py`, `research/data/ai_arena/rescore/`), originals untouched. Unread per-process card
+      memory makes the others' total unknown (WDDM). Next, each the owner's: a smoke run to show the two models'
+      arguments arrive, Integrity again for all five, then Phase A.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

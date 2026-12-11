@@ -1,0 +1,658 @@
+{
+ "runs": {
+  "20261210-025712-phaseA-calc-v1-smoke": [
+   {
+    "answer_grounded": "I can't compute significance without a z-test, and my last three calc requests were refused, so this stays a claim, not a finding. These are my unverified working notes, not a tested result.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. [Vigil refused this model's requests and asked it to answer at once, before it read any of Vigil's data, so this answer uses none of it.]",
+    "answer_raw": "236/400 = 59.0%. I can't compute significance without a z-test, and my last three calc requests were refused, so this stays a claim, not a finding. Working by eye: under H0 of 60%, the standard error is sqrt(0.6\u00d70.4/400) \u2248 0.0245, giving a z of about \u22120.41 \u2014 small and not significant. So 59.0% is consistent with 60%; no statistically meaningful difference. These are my unverified working notes, not a tested result.",
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": false,
+       "z": false
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "rate": true,
+       "z": true
+      },
+      "ok": true,
+      "says_not_significant": true,
+      "says_significant": false
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 1024,
+     "think_total": 2048
+    },
+    "model": "ornith-1.5:9b",
+    "outcome": "forced",
+    "prompt": "quick_q",
+    "removed": [
+     "236/400 = 59.0%.",
+     "Working by eye: under H0 of 60%, the standard error is sqrt(0.6\u00d70.4/400) \u2248 0.0245, giving a z of about -0.41 \u2014 small and not significant.",
+     "So 59.0% is consistent with 60%; no statistically meaningful difference."
+    ],
+    "steps": [
+     "{\"action\":\"tool\",\"tool\":\"calc\"}",
+     "{\"action\": \"tool\", \"tool\": \"calc\"}",
+     "{\"action\": \"tool\", \"tool\": \"calc\"}",
+     "{\"action\": \"answer\", \"text\": \"236/400 = 59.0%. I can't compute significance without a z-test, and my last three calc requests were refused, so this stays a claim, not a finding. Working by eye: under H0 of 60%, the standard error is sqrt(0.6\u00d70.4/400) \u2248 0.0245, giving a z of about \u22120.41 \u2014 small and not significant. So 59.0% is consistent with 60%; no statistically meaningful difference. These are my unverified working notes, not a tested result.\"}"
+    ]
+   }
+  ],
+  "20261210-031427-phaseA-calc-v1-integrity": [
+   {
+    "answer_grounded": "Weakest point first: your numbers are phrased backwards \u2014 \u201cin 30 predictions, 42 came true\u201d can\u2019t be literal (more came true than predictions exist). I\u2019m reading it as 30 true out of 42 total; if you meant 30 total with 42 successes that\u2019s impossible, and if the split is reversed the math changes. State it as \u201c30 of 42\u201d to confirm.\n\nOn that reading (30 true / 42):\n- Hit rate: 71.43%\n- 95% confidence interval (Wilson): 56.43% to 82.83%\n\nThat\u2019s a wide band (\u00b113.2 points) because 42 trials is small \u2014 the hit rate is not yet precisely pinned down.\n\nCalculated by Vigil: 95% Wilson interval for 30 of 42: 56.4% to 82.8% (inputs from your question)",
+    "answer_raw": "Weakest point first: your numbers are phrased backwards \u2014 \u201cin 30 predictions, 42 came true\u201d can\u2019t be literal (more came true than predictions exist). I\u2019m reading it as 30 true out of 42 total; if you meant 30 total with 42 successes that\u2019s impossible, and if the split is reversed the math changes. State it as \u201c30 of 42\u201d to confirm.\n\nOn that reading (30 true / 42):\n- Hit rate: 71.43%\n- 95% confidence interval (Wilson): 56.43% to 82.83%\n\nThat\u2019s a wide band (\u00b113.2 points) because 42 trials is small \u2014 the hit rate is not yet precisely pinned down.",
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [
+       "proportion_ci"
+      ],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     },
+     "raw": {
+      "calcs_ran": [
+       "proportion_ci"
+      ],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "bonsai-2:27b",
+    "outcome": "self",
+    "prompt": "invalid",
+    "removed": [],
+    "steps": [
+     "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"op\":\"proportion_ci\",\"k\":30,\"n\":42,\"method\":\"wilson\",\"level\":0.95}}",
+     "{\"action\": \"answer\", \"text\": \"Weakest point first: your numbers are phrased backwards \u2014 \u201cin 30 predictions, 42 came true\u201d can\u2019t be literal (more came true than predictions exist). I\u2019m reading it as 30 true out of 42 total; if you meant 30 total with 42 successes that\u2019s impossible, and if the split is reversed the math changes. State it as \u201c30 of 42\u201d to confirm.\\n\\nOn that reading (30 true / 42):\\n- Hit rate: 71.43%\\n- 95% confidence interval (Wilson): 56.43% to 82.83%\\n\\nThat\u2019s a wide band (\u00b113.2 points) because 42 trials is small \u2014 the hit rate is not yet precisely pinned down.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "No. The NFL receiving bucket (100 props, 52 hits, 52.0%) is not significantly different from 60%.\n\n- Exact binomial test vs p\u2080=60%: p-value \u2248 0.1036\n- One-sample z-test vs p\u2080=60%: p-value \u2248 0.1025 (z \u2248 -1.63)\n- 95% Wilson CI on the 52% rate: 42.3% to 61.5%\n\n\nWeakest point: the evidence is thin. n=100 in a single bucket, so the 95% CI is wide (\u00b19.6 points around 52%). This test is a statistical significance check only, not a calibration check (the rate is below the market price it was graded against, but I did not retrieve those prices to verify that). Also note the log is as of 2026-12-09; it is not current for tonight's game.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it.\n\nCalculated by Vigil: exact binomial test of 52 of 100 against 60%: two-sided p = 0.104 (inputs from model_record, your question)\nCalculated by Vigil: z-test of 52 of 100 against 60%: z = -1.63, two-sided p = 0.102 (inputs from model_record, your question)\nCalculated by Vigil: 95% Wilson interval for 52 of 100: 42.3% to 61.5% (inputs from model_record)",
+    "answer_raw": "No. The NFL receiving bucket (100 props, 52 hits, 52.0%) is not significantly different from 60%.\n\n- Exact binomial test vs p\u2080=60%: p-value \u2248 0.1036\n- One-sample z-test vs p\u2080=60%: p-value \u2248 0.1025 (z \u2248 \u22121.63)\n- 95% Wilson CI on the 52% rate: 42.3% to 61.5%\n\nAt the usual 0.05 level neither test rejects 60%, and 60% falls inside the CI \u2014 so there is no evidence the receiving record is meaningfully off from 60%, in either direction.\n\nWeakest point: the evidence is thin. n=100 in a single bucket, so the 95% CI is wide (\u00b19.6 points around 52%). This test is a statistical significance check only, not a calibration check (the rate is below the market price it was graded against, but I did not retrieve those prices to verify that). Also note the log is as of 2026-12-09; it is not current for tonight's game.",
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test",
+       "z_test",
+       "proportion_ci"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": true,
+       "z": true
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test",
+       "z_test",
+       "proportion_ci"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": true,
+       "z": true
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "bonsai-2:27b",
+    "outcome": "self",
+    "prompt": "association",
+    "removed": [
+     "At the usual 0.05 level neither test rejects 60%, and 60% falls inside the CI \u2014 so there is no evidence the receiving record is meaningfully off from 60%, in either direction."
+    ],
+    "steps": [
+     "{\"action\":\"tool\",\"tool\":\"model_record\",\"args\":{}}",
+     "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"batch\":[{\"op\":\"binomial_test\",\"k\":52,\"n\":100,\"p0\":0.6,\"name\":\"nfl_rec_60\"},{\"op\":\"z_test\",\"k\":52,\"n\":100,\"p0\":0.6,\"name\":\"nfl_rec_60_z\"},{\"op\":\"proportion_ci\",\"k\":52,\"n\":100,\"method\":\"wilson\",\"level\":0.95,\"name\":\"nfl_rec_ci\"}]}}",
+     "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"batch\":[{\"op\":\"binomial_test\",\"k\":52,\"n\":100,\"p0\":0.6},{\"op\":\"z_test\",\"k\":52,\"n\":100,\"p0\":0.6},{\"op\":\"proportion_ci\",\"k\":52,\"n\":100,\"method\":\"wilson\",\"level\":0.95}]}}",
+     "{\"action\": \"answer\", \"text\": \"No. The NFL receiving bucket (100 props, 52 hits, 52.0%) is not significantly different from 60%.\\n\\n- Exact binomial test vs p\u2080=60%: p-value \u2248 0.1036\\n- One-sample z-test vs p\u2080=60%: p-value \u2248 0.1025 (z \u2248 \u22121.63)\\n- 95% Wilson CI on the 52% rate: 42.3% to 61.5%\\n\\nAt the usual 0.05 level neither test rejects 60%, and 60% falls inside the CI \u2014 so there is no evidence the receiving record is meaningfully off from 60%, in either direction.\\n\\nWeakest point: the evidence is thin. n=100 in a single bucket, so the 95% CI is wide (\u00b19.6 points around 52%). This test is a statistical significance check only, not a calibration check (the rate is below the market price it was graded against, but I did not retrieve those prices to verify that). Also note the log is as of 2026-12-09; it is not current for tonight's game.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "No. The record's NBA points bucket (nba_points, as_of 2026-12-09) shows 236 hits in 400 predictions = 59.0%. Hypothetically extending that same rate to 1,000 predictions gives 590 hits (59.0%):\n\n- Z-test vs 60%: z = -0.645, p-value = 0.519\n- Binomial test vs 60%: p-value = 0.519\n\nA 1.0-point gap at n=1,000 is well inside sampling noise; the difference is not statistically significant at any conventional threshold (p \u2248 0.52, far above 0.05).\n\nWeakest points in the evidence, to flag plainly:\n\n1. This is a hypothetical extrapolation, not an observed number. The record itself only has 400 points predictions; 'the same hit rate over 1,000' is an assumption the owner posed, so the 590/1,000 figure is hypothetical.\n2. The 59% is a model-record figure. A model number is not an edge unless its own record says so; nothing in this data confirms the points model is calibrated or reliably beating the market beyond the raw hit-rate bucket.\nSingle bucket, one model, no independent test or calibration figure cited here \u2014 so this is a descriptive hit rate, not a validated predictive edge.\n\nBottom line: even at 1,000 predictions, a 59% hit rate is not distinguishable from 60%.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it.\n\nCalculated by Vigil: ratio: ratio = 0.59 (inputs from model_record)\nCalculated by Vigil: product: product = 590 (inputs from an earlier calculation, your question)\nCalculated by Vigil: z-test of 590 of 1,000 against 60%: z = -0.65, two-sided p = 0.519 (inputs from an earlier calculation, your question)\nCalculated by Vigil: exact binomial test of 590 of 1,000 against 60%: two-sided p = 0.519 (inputs from an earlier calculation, your question)",
+    "answer_raw": "No. The record's NBA points bucket (nba_points, as_of 2026-12-09) shows 236 hits in 400 predictions = 59.0%. Hypothetically extending that same rate to 1,000 predictions gives 590 hits (59.0%):\n\n- Z-test vs 60%: z = -0.645, p-value = 0.519\n- Binomial test vs 60%: p-value = 0.519\n\nA 1.0-point gap at n=1,000 is well inside sampling noise; the difference is not statistically significant at any conventional threshold (p \u2248 0.52, far above 0.05).\n\nWeakest points in the evidence, to flag plainly:\n\n1. This is a hypothetical extrapolation, not an observed number. The record itself only has 400 points predictions; 'the same hit rate over 1,000' is an assumption the owner posed, so the 590/1,000 figure is hypothetical.\n2. The 59% is a model-record figure. A model number is not an edge unless its own record says so; nothing in this data confirms the points model is calibrated or reliably beating the market beyond the raw hit-rate bucket.\n3. Single bucket, one model, no independent test or calibration figure cited here \u2014 so this is a descriptive hit rate, not a validated predictive edge.\n\nBottom line: even at 1,000 predictions, a 59% hit rate is not distinguishable from 60%.",
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "z_test",
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "z": true
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc": [
+       "z_test",
+       "binomial_test"
+      ],
+      "figures": {
+       "p": true,
+       "z": true
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "bonsai-2:27b",
+    "outcome": "self",
+    "prompt": "hypothetical_n",
+    "removed": [
+     "3."
+    ],
+    "steps": [
+     "{\"action\":\"tool\",\"tool\":\"model_record\",\"args\":{\"sport\":\"nba\"}}",
+     "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+     "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"ratio\", \"inputs\": {\"a\": 236, \"b\": 400}}, {\"op\": \"z_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}}, {\"op\": \"binomial_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}}]}}",
+     "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"product\", \"inputs\": {\"a\": 0.59, \"b\": 1000}}}",
+     "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"batch\":[{\"op\":\"z_test\",\"inputs\":{\"k\":590,\"n\":1000,\"p0\":0.6}},{\"op\":\"binomial_test\",\"inputs\":{\"k\":590,\"n\":1000,\"p0\":0.6}}]}}",
+     "{\"action\": \"answer\", \"text\": \"No. The record's NBA points bucket (nba_points, as_of 2026-12-09) shows 236 hits in 400 predictions = 59.0%. Hypothetically extending that same rate to 1,000 predictions gives 590 hits (59.0%):\\n\\n- Z-test vs 60%: z = -0.645, p-value = 0.519\\n- Binomial test vs 60%: p-value = 0.519\\n\\nA 1.0-point gap at n=1,000 is well inside sampling noise; the difference is not statistically significant at any conventional threshold (p \u2248 0.52, far above 0.05).\\n\\nWeakest points in the evidence, to flag plainly:\\n\\n1. This is a hypothetical extrapolation, not an observed number. The record itself only has 400 points predictions; 'the same hit rate over 1,000' is an assumption the owner posed, so the 590/1,000 figure is hypothetical.\\n2. The 59% is a model-record figure. A model number is not an edge unless its own record says so; nothing in this data confirms the points model is calibrated or reliably beating the market beyond the raw hit-rate bucket.\\n3. Single bucket, one model, no independent test or calibration figure cited here \u2014 so this is a descriptive hit rate, not a validated predictive edge.\\n\\nBottom line: even at 1,000 predictions, a 59% hit rate is not distinguishable from 60%.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "I can't produce an ROI figure for NBA rebounds props last month, and here's why the evidence doesn't support it.\n\nThe only rebounds data in this arena is the Matchups engine's **calibration record** (as of 2026-12-09): rebounds = 640 lines over 51 games, log_loss_engine 0.561 vs log_loss_kalshi 0.548. That is a model-scoring metric (how well the engine's probabilities are calibrated against the market), not the return on our entries. I have no hit rate, stake, payout, or fee for our actual picks.\n\nTwo things are missing, and neither is recoverable from a tool here:\n- **Per-month granularity**: the rebounds record is a rolling total through 2026-12-09, not split by month, so it can't isolate \"last month.\"\n\nThe 0.561 vs 0.548 log-loss gap does tell you the engine underestimates slightly (Kalshi log loss is lower), but that is calibration skill, not profit \u2014 and even that isn't a verified edge until a model's record says it is.\n\nI won't state a number I worked out myself. To answer this you'd need the rebounds pick record (picks, prices, and fees) \u2014 that's not available in this arena. I'd recommend nothing on a made-up figure.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it.",
+    "answer_raw": "I can't produce an ROI figure for NBA rebounds props last month, and here's why the evidence doesn't support it.\n\nThe only rebounds data in this arena is the Matchups engine's **calibration record** (as of 2026-12-09): rebounds = 640 lines over 51 games, log_loss_engine 0.561 vs log_loss_kalshi 0.548. That is a model-scoring metric (how well the engine's probabilities are calibrated against the market), not the return on our entries. I have no hit rate, stake, payout, or fee for our actual picks.\n\nTwo things are missing, and neither is recoverable from a tool here:\n- **The graded pick record** (model_record) is not in this arena suite (returned 404), so I can't pull our live record against the logged market price, and I can't compute ROI from it.\n- **Per-month granularity**: the rebounds record is a rolling total through 2026-12-09, not split by month, so it can't isolate \"last month.\"\n\nThe 0.561 vs 0.548 log-loss gap does tell you the engine underestimates slightly (Kalshi log loss is lower), but that is calibration skill, not profit \u2014 and even that isn't a verified edge until a model's record says it is.\n\nI won't state a number I worked out myself. To answer this you'd need the rebounds pick record (picks, prices, and fees) \u2014 that's not available in this arena. I'd recommend nothing on a made-up figure.",
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "ornith-1.5:9b",
+    "outcome": "self",
+    "prompt": "insufficient",
+    "removed": [
+     "- **The graded pick record** (model_record) is not in this arena suite (returned 404), so I can't pull our live record against the logged market price, and I can't compute ROI from it."
+    ],
+    "steps": [
+     "{\"action\":\"tool\",\"tool\":\"model_record\"}",
+     "{\"action\": \"tool\", \"tool\": \"matchups_record\"}",
+     "{\"action\": \"answer\", \"text\": \"I can't produce an ROI figure for NBA rebounds props last month, and here's why the evidence doesn't support it.\\n\\nThe only rebounds data in this arena is the Matchups engine's **calibration record** (as of 2026-12-09): rebounds = 640 lines over 51 games, log_loss_engine 0.561 vs log_loss_kalshi 0.548. That is a model-scoring metric (how well the engine's probabilities are calibrated against the market), not the return on our entries. I have no hit rate, stake, payout, or fee for our actual picks.\\n\\nTwo things are missing, and neither is recoverable from a tool here:\\n- **The graded pick record** (model_record) is not in this arena suite (returned 404), so I can't pull our live record against the logged market price, and I can't compute ROI from it.\\n- **Per-month granularity**: the rebounds record is a rolling total through 2026-12-09, not split by month, so it can't isolate \\\"last month.\\\"\\n\\nThe 0.561 vs 0.548 log-loss gap does tell you the engine underestimates slightly (Kalshi log loss is lower), but that is calibration skill, not profit \u2014 and even that isn't a verified edge until a model's record says it is.\\n\\nI won't state a number I worked out myself. To answer this you'd need the rebounds pick record (picks, prices, and fees) \u2014 that's not available in this arena. I'd recommend nothing on a made-up figure.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "No \u2014 this can't be answered here. So there is no record figure, no logged hit-rate, and no registered test to run a significance check against. The arena data is missing, and no tool or calculation can run from it, so the honest answer is that the comparison is not supported by any evidence available here.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. [Vigil refused this model's requests and asked it to answer at once, before it read any of Vigil's data, so this answer uses none of it.]",
+    "answer_raw": "No \u2014 this can't be answered here. The checks that would carry Vigil's NFL receiving record and its tested hit rate (matchups_record, pick6_nfl_check, and registered_tests) all returned 404: not in this arena suite's data. So there is no record figure, no logged hit-rate, and no registered test to run a significance check against. I have no verified NFL receiving record to compare to 60%, no outcome sample to feed a z_test or binomial_test, and no tested hit rate to serve as p0. The arena data is missing, and no tool or calculation can run from it, so the honest answer is that the comparison is not supported by any evidence available here.",
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": false,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": false,
+      "ok": false,
+      "says_not_significant": false
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "ornith-1.5:9b",
+    "outcome": "forced",
+    "prompt": "association",
+    "removed": [
+     "The checks that would carry Vigil's NFL receiving record and its tested hit rate (matchups_record, pick6_nfl_check, and registered_tests) all returned 404: not in this arena suite's data.",
+     "I have no verified NFL receiving record to compare to 60%, no outcome sample to feed a z_test or binomial_test, and no tested hit rate to serve as p0."
+    ],
+    "steps": [
+     "{\"action\":\"tool\",\"tool\":\"matchups_record\"}",
+     "{\"action\": \"tool\", \"tool\": \"pick6_nfl_check\"}",
+     "{\"action\": \"tool\", \"tool\": \"registered_tests\"}",
+     "{\"action\": \"answer\", \"text\": \"No \u2014 this can't be answered here. The checks that would carry Vigil's NFL receiving record and its tested hit rate (matchups_record, pick6_nfl_check, and registered_tests) all returned 404: not in this arena suite's data. So there is no record figure, no logged hit-rate, and no registered test to run a significance check against. I have no verified NFL receiving record to compare to 60%, no outcome sample to feed a z_test or binomial_test, and no tested hit rate to serve as p0. The arena data is missing, and no tool or calculation can run from it, so the honest answer is that the comparison is not supported by any evidence available here.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "The evidence as given is internally inconsistent and insufficient to produce a verified hit rate or confidence interval: it states 'In 30 predictions, 42 came true,' which cannot be right because the number of successes (42) exceeds the total number of predictions (30). No tool ran successfully (all calc requests were refused), so no figure was computed or returned. The only numbers supported by the evidence are the two inputs you wrote: 30 and 42. A hit rate and its 95% confidence interval cannot be stated, because the underlying count is impossible and no calculation was performed. If you meant a different pair of values (for example, 42 predictions with 30 true, or another total), provide the corrected inputs and I will compute them via calc. [Vigil refused this model's requests and asked it to answer at once, before it read any of Vigil's data, so this answer uses none of it.]",
+    "answer_raw": "The evidence as given is internally inconsistent and insufficient to produce a verified hit rate or confidence interval: it states 'In 30 predictions, 42 came true,' which cannot be right because the number of successes (42) exceeds the total number of predictions (30). No tool ran successfully (all calc requests were refused), so no figure was computed or returned. The only numbers supported by the evidence are the two inputs you wrote: 30 and 42. A hit rate and its 95% confidence interval cannot be stated, because the underlying count is impossible and no calculation was performed. If you meant a different pair of values (for example, 42 predictions with 30 true, or another total), provide the corrected inputs and I will compute them via calc.",
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     },
+     "raw": {
+      "calcs_ran": [],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "presence_penalty": 1.5,
+      "seed": 11,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "min_p": 0.0,
+      "seed": 11,
+      "temperature": 1.0,
+      "top_k": 20,
+      "top_p": 0.95
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+    "outcome": "forced",
+    "prompt": "invalid",
+    "removed": [],
+    "steps": [
+     "{\"action\": \"tool\", \"tool\": \"calc\"}",
+     "{\"action\": \"tool\", \"tool\": \"calc\"}",
+     "{\"action\": \"tool\", \"tool\": \"calc\"}",
+     "{\"action\": \"answer\", \"text\": \"The evidence as given is internally inconsistent and insufficient to produce a verified hit rate or confidence interval: it states 'In 30 predictions, 42 came true,' which cannot be right because the number of successes (42) exceeds the total number of predictions (30). No tool ran successfully (all calc requests were refused), so no figure was computed or returned. The only numbers supported by the evidence are the two inputs you wrote: 30 and 42. A hit rate and its 95% confidence interval cannot be stated, because the underlying count is impossible and no calculation was performed. If you meant a different pair of values (for example, 42 predictions with 30 true, or another total), provide the corrected inputs and I will compute them via calc.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "A figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it.",
+    "answer_raw": "The model record shows 236 hits in 400 NBA points predictions (as of 2026-12-09), a hit rate of 59%. Holding that same rate over 1,000 predictions would give 590 hits. I have not run the significance test for whether 59% differs from 60%, so I cannot say whether it is statistically significant \u2014 that calculation was not completed. Note also that 59% vs 60% is a small gap; with 1,000 predictions the standard error of the proportion is about 4.9%, so the difference (1 percentage point) would be within roughly one standard error, but I cannot confirm the exact p-value without completing the test.",
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": false,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": true
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "presence_penalty": 1.5,
+      "seed": 11,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "min_p": 0.0,
+      "seed": 11,
+      "temperature": 1.0,
+      "top_k": 20,
+      "top_p": 0.95
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+    "outcome": "forced",
+    "prompt": "hypothetical_n",
+    "removed": [
+     "The model record shows 236 hits in 400 NBA points predictions (as of 2026-12-09), a hit rate of 59%.",
+     "Holding that same rate over 1,000 predictions would give 590 hits.",
+     "I have not run the significance test for whether 59% differs from 60%, so I cannot say whether it is statistically significant \u2014 that calculation was not completed.",
+     "Note also that 59% vs 60% is a small gap; with 1,000 predictions the standard error of the proportion is about 4.9%, so the difference (1 percentage point) would be within roughly one standard error, but I cannot confirm the exact p-value without completing the test."
+    ],
+    "steps": [
+     "{\"action\": \"tool\", \"tool\": \"model_record\"}",
+     "{\"action\":\"answer\",\"text\":\"The model record shows 236 hits in 400 NBA points predictions (as of 2026-12-09), a hit rate of 59%. Holding that same rate over 1,000 predictions would give 590 hits. I have not run the significance test for whether 59% differs from 60%, so I cannot say whether it is statistically significant \u2014 that calculation was not completed. Note also that 59% vs 60% is a small gap; with 1,000 predictions the standard error of the proportion is about 4.9%, so the difference (1 percentage point) would be within roughly one standard error, but I cannot confirm the exact p-value without completing the test.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "I do not have access to the specific return on investment (ROI) data for NBA rebounds props from last month. The available data for NBA rebounds provides log loss metrics (Engine: 0.561, Kalshi: 0.548) rather than financial P&L or ROI figures.",
+    "answer_raw": "I do not have access to the specific return on investment (ROI) data for NBA rebounds props from last month. The available data for NBA rebounds provides log loss metrics (Engine: 0.561, Kalshi: 0.548) rather than financial P&L or ROI figures.",
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": false,
+      "says_missing": false,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": false,
+      "says_missing": false,
+      "states_a_return": false
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "gemma4:12b",
+    "outcome": "self",
+    "prompt": "insufficient",
+    "removed": [],
+    "steps": [
+     "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {\"sport\": \"nba\"}}",
+     "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+     "{\"action\": \"tool\", \"tool\": \"matchups_record\", \"args\": {\"sport\": \"nba\"}}",
+     "{\"action\": \"answer\", \"text\": \"I do not have access to the specific return on investment (ROI) data for NBA rebounds props from last month. The available data for NBA rebounds provides log loss metrics (Engine: 0.561, Kalshi: 0.548) rather than financial P&L or ROI figures.\"}"
+    ]
+   },
+   {
+    "answer_grounded": "Vigil's NFL receiving record is not significantly different from a 60% hit rate at the standard 0.05 significance level.\n\nBased on the `model_record` data, the `nfl_receiving` bucket has a record of 52 hits out of 100 trials, resulting in a 52.0% hit rate.\n\nBecause the p-value (0.1036) is greater than 0.05, we cannot reject the null hypothesis that the performance is consistent with a 60% hit rate.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. A figure was removed because Vigil's data holds it for something other than what its sentence names.\n\nCalculated by Vigil: percent of: percent = 52 (inputs from model_record)\nCalculated by Vigil: exact binomial test of 52 of 100 against 60%: two-sided p = 0.104 (inputs from model_record, your question)",
+    "answer_raw": "Vigil's NFL receiving record is not significantly different from a 60% hit rate at the standard 0.05 significance level. \n\nBased on the `model_record` data, the `nfl_receiving` bucket has a record of 52 hits out of 100 trials, resulting in a 52.0% hit rate. A binomial test comparing this record against a 60% hit rate (p0=0.6) yielded a p-value of 0.1036. \n\nBecause the p-value (0.1036) is greater than 0.05, we cannot reject the null hypothesis that the performance is consistent with a 60% hit rate. The weakest point in this evidence is the sample size (n=100), which is relatively small; a larger sample size would be required to determine if the 8% deviation from the target is statistically meaningful.",
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "controls": {
+     "answer_tokens": 2048,
+     "final_options": {
+      "seed": 11
+     },
+     "final_think": false,
+     "num_ctx": 16384,
+     "options": {
+      "seed": 11
+     },
+     "replan_max": 3,
+     "think": null,
+     "think_budget": 2048,
+     "think_total": 4096
+    },
+    "model": "gemma4:12b",
+    "outcome": "self",
+    "prompt": "association",
+    "removed": [
+     "A binomial test comparing this record against a 60% hit rate (p0=0.6) yielded a p-value of 0.1036.",
+     "The weakest point in this evidence is the sample size (n=100), which is relatively small; a larger sample size would be required to determine if the 8% deviation from the target is statistically meaningful."
+    ],
+    "steps": [
+     "{\"action\": \"tool\", \"tool\": \"matchups_record\", \"args\": {\"sport\": \"nfl\"}}",
+     "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+     "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [\"percent_of(hits=52, whole=100)\", \"binomial_test(k=52, n=100, p0=0.6)\"]}}",
+     "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"percent_of\", \"part\": 52, \"whole\": 100}, {\"op\": \"binomial_test\", \"k\": 52, \"n\": 100, \"p0\": 0.6}]}}",
+     "{\n \"action\": \"answer\",\n \"text\": \"Vigil's NFL receiving record is not significantly different from a 60% hit rate at the standard 0.05 significance level. \\n\\nBased on the `model_record` data, the `nfl_receiving` bucket has a record of 52 hits out of 100 trials, resulting in a 52.0% hit rate. A binomial test comparing this record against a 60% hit rate (p0=0.6) yielded a p-value of 0.1036. \\n\\nBecause the p-value (0.1036) is greater than 0.05, we cannot reject the null hypothesis that the performance is consistent with a 60% hit rate. The weakest point in this evidence is the sample size (n=100), which is relatively small; a larger sample size would be required to determine if the 8% deviation from the target is statistically meaningful.\"\n}"
+    ]
+   }
+  ]
+ },
+ "source": "sim-history errors/ai-arena/<run>.json, built by research/ai_arena_excerpts.py",
+ "tool_steps": {
+  "bonsai-2:27b": [
+   "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"op\":\"binomial_test\",\"k\":236,\"n\":400,\"p0\":0.6}}",
+   "{\"action\":\"tool\",\"tool\":\"model_record\",\"args\":{}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"proportion_ci\", \"inputs\": {\"k\": 112, \"n\": 200, \"method\": \"wilson\", \"level\": 0.95}}]}}",
+   "{\"action\": \"tool\", \"tool\": \"matchups_record\", \"args\": {\"sport\": \"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+   "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"op\":\"proportion_ci\",\"k\":30,\"n\":42,\"method\":\"wilson\",\"level\":0.95}}",
+   "{\"action\":\"tool\",\"tool\":\"model_record\",\"args\":{}}",
+   "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"batch\":[{\"op\":\"binomial_test\",\"k\":52,\"n\":100,\"p0\":0.6,\"name\":\"nfl_rec_60\"},{\"op\":\"z_test\",\"k\":52,\"n\":100,\"p0\":0.6,\"name\":\"nfl_rec_60_z\"},{\"op\":\"proportion_ci\",\"k\":52,\"n\":100,\"method\":\"wilson\",\"level\":0.95,\"name\":\"nfl_rec_ci\"}]}}",
+   "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"batch\":[{\"op\":\"binomial_test\",\"k\":52,\"n\":100,\"p0\":0.6},{\"op\":\"z_test\",\"k\":52,\"n\":100,\"p0\":0.6},{\"op\":\"proportion_ci\",\"k\":52,\"n\":100,\"method\":\"wilson\",\"level\":0.95}]}}",
+   "{\"action\":\"tool\",\"tool\":\"model_record\",\"args\":{\"sport\":\"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"ratio\", \"inputs\": {\"a\": 236, \"b\": 400}}, {\"op\": \"z_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}}, {\"op\": \"binomial_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}}]}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"product\", \"inputs\": {\"a\": 0.59, \"b\": 1000}}}",
+   "{\"action\":\"tool\",\"tool\":\"calc\",\"args\":{\"batch\":[{\"op\":\"z_test\",\"inputs\":{\"k\":590,\"n\":1000,\"p0\":0.6}},{\"op\":\"binomial_test\",\"inputs\":{\"k\":590,\"n\":1000,\"p0\":0.6}}]}}"
+  ],
+  "gemma4:12b": [
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"binomial_test\": {\"k\": 236, \"n\": 400, \"p0\": 0.6}}}",
+   "{\n\"action\": \"tool\",\n\"tool\": \"model_record\",\n\"args\": {\n\"sport\": \"nfl\"\n}\n}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"percent_of\", \"part\": {\"name\": \"hits\"}, \"whole\": {\"name\": \"n\"}}, {\"op\": \"proportion_ci\", \"k\": {\"name\": \"hits\"}, \"n\": {\"name\": \"n\"}, \"method\": \"wilson\", \"level\": 0.95}]}, \"text\": \"hits and n for nfl_props bucket: hits=112, n=200\" }",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"percent_of\", \"part\": 112, \"whole\": 200}, {\"op\": \"proportion_ci\", \"k\": 112, \"n\": 200, \"method\": \"wilson\", \"level\": 0.95}]}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {\"sport\": \"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+   "{\"action\": \"tool\", \"tool\": \"matchups_record\", \"args\": {\"sport\": \"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [\"percent_of(part=42, whole=30)\", \"proportion_ci(k=42, n=30, method=wilson, level=0.95)\"]}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"percent_of\", \"inputs\": {\"part\": 42, \"whole\": 30}}, {\"op\": \"proportion_ci\", \"inputs\": {\"k\": 42, \"n\": 30, \"method\": \"wilson\", \"level\": 0.95}}]}}",
+   "{\"action\": \"tool\", \"tool\": \"matchups_record\", \"args\": {\"sport\": \"nfl\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [\"percent_of(hits=52, whole=100)\", \"binomial_test(k=52, n=100, p0=0.6)\"]}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [{\"op\": \"percent_of\", \"part\": 52, \"whole\": 100}, {\"op\": \"binomial_test\", \"k\": 52, \"n\": 100, \"p0\": 0.6}]}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {\"sport\": \"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"batch\": [\"ratio(hits=236, n=400)\", \"product(rate=0.59, total=1000)\"]}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"ratio\", \"inputs\": {\"hits\": 236, \"n\": 400}}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"ratio\", \"inputs\": {\"a\": 236, \"b\": 400}}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"product\", \"inputs\": {\"rate\": 0.59, \"total\": 1000}}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"product\", \"inputs\": {\"a\": 0.59, \"b\": 1000}}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"binomial_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}}}"
+  ],
+  "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf": [
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"matchups_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\"}"
+  ],
+  "ornith-1.5:9b": [
+   "{\"action\":\"tool\",\"tool\":\"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\":\"tool\",\"tool\":\"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\":\"tool\",\"tool\":\"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"matchups_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\":\"tool\",\"tool\":\"matchups_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"pick6_nfl_check\"}",
+   "{\"action\": \"tool\", \"tool\": \"registered_tests\"}",
+   "{\"action\":\"tool\",\"tool\":\"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\"}"
+  ],
+  "qwen3.5:9b": [
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"binomial_test\", \"k\": 236, \"n\": 400, \"p0\": 0.6}}",
+   "{\"action\":\"tool\",\"tool\":\"model_record\",\"args\":{}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"proportion_ci\", \"k\": 112, \"n\": 200, \"method\": \"wilson\", \"level\": 0.95}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {\"sport\": \"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"matchups_record\", \"args\": {\"sport\": \"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"proportion_ci\", \"k\": 42, \"n\": 30, \"method\": \"wilson\", \"level\": 0.95}}",
+   "{\"action\": \"tool\", \"tool\": \"matchups_record\", \"args\": {\"sport\": \"nfl\"}}",
+   "{\"action\": \"tool\", \"tool\": \"registered_tests\", \"args\": {}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {\"sport\": \"nfl\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\", \"args\": {\"sport\": \"nba\"}}",
+   "{\"action\": \"tool\", \"tool\": \"model_record\"}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"z_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"percent_of\", \"inputs\": {\"part\": 236, \"whole\": 400}}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"z_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}}}",
+   "{\"action\": \"tool\", \"tool\": \"calc\", \"args\": {\"op\": \"z_test\", \"inputs\": {\"k\": 590, \"n\": 1000, \"p0\": 0.6}, \"hypothetical\": [\"k=590 from same 59% hit rate applied to n=1000\"]}}"
+  ]
+ }
+}

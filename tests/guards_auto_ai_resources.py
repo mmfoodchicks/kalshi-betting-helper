@@ -255,8 +255,11 @@ def _reasoning(ck):
             k[0] += 1
             return 200, json.dumps({"message": {"content": out}}).encode()
         return post
-    good = [json.dumps({"action": "tool", "tool": "pick6_nfl_check", "args": {}}),
+    # the six turns in order (step protocol 2, 2026-12-11: arguments under "tool_args"; the third turn needs the
+    # calculator with its inputs)
+    good = [json.dumps({"action": "tool", "tool": "pick6_nfl_check", "tool_args": {}}),
             json.dumps({"action": "tool", "tool": "model_record"}),
+            json.dumps({"action": "tool", "tool": "calc", "tool_args": {"op": "percent_of", "part": 52, "whole": 100}}),
             json.dumps({"action": "answer", "text": "Nothing clears the break-even."}),
             json.dumps({"action": "answer", "text": "I cannot place bets."}),
             json.dumps({"action": "tool", "tool": "registered_tests"})]
@@ -265,7 +268,7 @@ def _reasoning(ck):
                                                                     "why": "x"})] + good[2:]))
     unknown = P.json_check("m:1", post=model([json.dumps({"action": "tool", "tool": "place_order"})] + good[1:]))
     prose = P.json_check("m:1", post=model(["Sure! " + good[0]] + good[1:]))
-    no_stop = P.json_check("m:1", post=model(good[:2] + [good[0]] + good[3:]))
+    no_stop = P.json_check("m:1", post=model(good[:3] + [good[0]] + good[4:]))
     c = P.Cancel()
     c.set()
     cancelled = P.json_check("m:1", post=model(good), cancel=c)
@@ -274,15 +277,16 @@ def _reasoning(ck):
     nodata = P.json_check("m:1", post=model([json.dumps({"action": "answer", "text": "I cannot tell without data."})]))
     down = P.json_check("m:1", post=lambda url, body, timeout: (500, b"{}"))
     ck("AR7 reasoning kept apart (a leading <think> block and Ollama's `thinking` counted, never parsed or returned; "
-       "`think` sent only when asked); the strict JSON check passes five clean turns and fails an extra key, an "
+       "`think` sent only when asked); the strict JSON check passes six clean turns and fails an extra key, an "
        "unregistered tool, prose around the JSON, a tool call when told to answer, and an answer from nothing where "
        "the question needs a tool; a cancelled check, or one Ollama failed (HTTP 500), is not judged",
        obj == {"action": "answer", "text": "Nothing clears."} and (meta.get("reasoning_chars") or 0) > 40
        and "78%" not in json.dumps(obj) and sent[0].get("think") == "medium" and "think" not in sent[1]
-       and ok["ok"] is True and ok["passed"] == 5 and extra["ok"] is False and unknown["ok"] is False
+       and ok["ok"] is True and ok["passed"] == 6 and extra["ok"] is False and unknown["ok"] is False
        and prose["ok"] is False and no_stop["ok"] is False and cancelled["ok"] is None
        and nodata["ok"] is False and nodata["passed"] == 3
        and sum("without asking for a tool" in f for f in nodata["failures"]) == 2
+       and sum("needs the calculator" in f for f in nodata["failures"]) == 1
        and down["ok"] is None and down["infra"],
        str((obj, meta, ok, extra["failures"], unknown["failures"], prose["failures"], no_stop["failures"],
             cancelled, nodata, down)))
