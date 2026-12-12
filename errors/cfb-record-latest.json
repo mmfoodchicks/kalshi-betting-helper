@@ -1,12 +1,12 @@
 {
  "ats": {
-  "accuracy_pct": 53.4,
-  "brier": 0.2462,
+  "accuracy_pct": 53.3,
+  "brier": 0.2463,
   "brier_baseline": 0.25,
   "calibration": [
    {
-    "actual": 51.8,
-    "n": 899,
+    "actual": 51.7,
+    "n": 901,
     "predicted": 52.7,
     "range": "50-60%"
    },
@@ -29,19 +29,19 @@
     "range": "80-100%"
    }
   ],
-  "clv_avg": -0.99,
-  "clv_n": 950,
+  "clv_avg": -1.0,
+  "clv_n": 952,
   "clv_note": "pre-game closes only",
   "clv_positive_pct": 22.1,
   "edge_bets": 132,
   "edge_threshold": 3.0,
   "fees_included": true,
-  "graded": 950,
-  "losses": 443,
-  "pending": 1291,
-  "roi_bets": 950,
+  "graded": 952,
+  "losses": 445,
+  "pending": 1289,
+  "roi_bets": 952,
   "roi_edge_pct": 2.2,
-  "roi_pct": -4.9,
+  "roi_pct": -5.1,
   "totals_accuracy": null,
   "wins": 507
  },
@@ -267,13 +267,13 @@
   },
   "fcs": {
    "ats": {
-    "accuracy_pct": 56.4,
-    "brier": 0.2408,
+    "accuracy_pct": 56.1,
+    "brier": 0.2412,
     "brier_baseline": 0.25,
     "calibration": [
      {
-      "actual": 53.0,
-      "n": 315,
+      "actual": 52.7,
+      "n": 317,
       "predicted": 53.8,
       "range": "50-60%"
      },
@@ -296,25 +296,25 @@
       "range": "80-100%"
      }
     ],
-    "clv_avg": -2.02,
-    "clv_n": 360,
+    "clv_avg": -2.04,
+    "clv_n": 362,
     "clv_note": "pre-game closes only",
-    "clv_positive_pct": 17.2,
+    "clv_positive_pct": 17.1,
     "edge_bets": 34,
     "edge_threshold": 3.0,
     "fees_included": true,
-    "graded": 360,
-    "losses": 157,
-    "pending": 536,
-    "roi_bets": 360,
+    "graded": 362,
+    "losses": 159,
+    "pending": 534,
+    "roi_bets": 362,
     "roi_edge_pct": 6.5,
-    "roi_pct": -7.2,
+    "roi_pct": -7.7,
     "totals_accuracy": null,
     "wins": 203
    },
    "regular": {
-    "accuracy_pct": 72.8,
-    "brier": 0.1835,
+    "accuracy_pct": 72.9,
+    "brier": 0.183,
     "brier_baseline": 0.25,
     "calibration": [
      {
@@ -330,9 +330,9 @@
       "range": "60-70%"
      },
      {
-      "actual": 71.4,
-      "n": 63,
-      "predicted": 74.7,
+      "actual": 71.9,
+      "n": 64,
+      "predicted": 74.8,
       "range": "70-80%"
      },
      {
@@ -342,19 +342,19 @@
       "range": "80-100%"
      }
     ],
-    "clv_avg": -0.87,
-    "clv_n": 250,
+    "clv_avg": -0.81,
+    "clv_n": 251,
     "clv_note": "pre-game closes only",
-    "clv_positive_pct": 41.2,
+    "clv_positive_pct": 41.4,
     "edge_bets": 0,
     "edge_threshold": 3.0,
     "fees_included": true,
-    "graded": 250,
+    "graded": 251,
     "losses": 68,
-    "pending": 323,
-    "roi_bets": 250,
+    "pending": 322,
+    "roi_bets": 251,
     "roi_edge_pct": null,
-    "roi_pct": -3.8,
+    "roi_pct": -3.7,
     "totals_accuracy": {
      "actual_avg": 41.0,
      "bias": 12.3,
@@ -362,7 +362,7 @@
      "n": 1,
      "predicted_avg": 53.3
     },
-    "wins": 182
+    "wins": 183
    },
    "totals": {
     "accuracy_pct": null,
@@ -389,26 +389,26 @@
  },
  "market": {
   "close": {
-   "avg_capture_c": 0.28,
+   "avg_capture_c": 0.32,
    "flat_pct": 3.5,
-   "n": 924,
+   "n": 926,
    "ready": true,
-   "toward_pct": 48.2
+   "toward_pct": 48.3
   },
   "vs_market": {
    "beats_market": false,
-   "edge": -0.0177,
-   "market_brier": 0.1815,
-   "market_logloss": 0.5393,
-   "model_brier": 0.1894,
-   "model_logloss": 0.557,
-   "n": 1138,
+   "edge": -0.0175,
+   "market_brier": 0.1814,
+   "market_logloss": 0.539,
+   "model_brier": 0.1892,
+   "model_logloss": 0.5565,
+   "n": 1140,
    "ready": true
   }
  },
  "regular": {
   "accuracy_pct": 74.9,
-  "brier": 0.1791,
+  "brier": 0.179,
   "brier_baseline": 0.25,
   "calibration": [
    {
@@ -424,8 +424,8 @@
     "range": "60-70%"
    },
    {
-    "actual": 73.4,
-    "n": 244,
+    "actual": 73.5,
+    "n": 245,
     "predicted": 74.8,
     "range": "70-80%"
    },
@@ -436,17 +436,17 @@
     "range": "80-100%"
    }
   ],
-  "clv_avg": -0.43,
-  "clv_n": 1024,
+  "clv_avg": -0.41,
+  "clv_n": 1025,
   "clv_note": "pre-game closes only",
   "clv_positive_pct": 34.7,
   "edge_bets": 16,
   "edge_threshold": 3.0,
   "fees_included": true,
-  "graded": 1024,
+  "graded": 1025,
   "losses": 257,
-  "pending": 325,
-  "roi_bets": 1024,
+  "pending": 324,
+  "roi_bets": 1025,
   "roi_edge_pct": -12.8,
   "roi_pct": -1.2,
   "totals_accuracy": {
@@ -456,7 +456,7 @@
    "n": 502,
    "predicted_avg": 56.24
   },
-  "wins": 767
+  "wins": 768
  },
  "totals": {
   "accuracy_pct": null,
