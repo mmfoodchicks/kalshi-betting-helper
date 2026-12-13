@@ -1,8 +1,8 @@
 {
  "boards": [
   {
-   "age_s": 3698,
-   "built_ts": 1797131977,
+   "age_s": 13344,
+   "built_ts": 1797183925,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157848,
    "ends_ts": 1797213600,
@@ -17,7 +17,23 @@
    "worlds": 180000
   },
   {
-   "age_s": 20610,
+   "age_s": 25487,
+   "built_ts": 1797171779,
+   "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+   "dg": 157848,
+   "ends_ts": 1797213600,
+   "entries": 117647,
+   "entry_fee": 25.0,
+   "kind": "classic",
+   "label": "Your build: Sunday main (12 games) -- Jahmyr Gibbs out",
+   "n_contests": 3,
+   "pick": true,
+   "starts": "2026-12-13T18:00:00.0000000Z",
+   "teams": null,
+   "worlds": 180000
+  },
+  {
+   "age_s": 82201,
    "built_ts": 1797115060,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
    "dg": 157868,
@@ -35,7 +51,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 72599,
+   "age_s": 134191,
    "built_ts": 1797063079,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
    "dg": 157867,
@@ -53,7 +69,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 188556,
+   "age_s": 250147,
    "built_ts": 1796947122,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (MIN @ NE)",
    "dg": 157854,
@@ -71,7 +87,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 447661,
+   "age_s": 509252,
    "built_ts": 1796688006,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (DAL @ SEA)",
    "dg": 157416,
@@ -89,7 +105,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 531299,
+   "age_s": 592890,
    "built_ts": 1796604379,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (HOU @ PIT)",
    "dg": 157415,
@@ -107,7 +123,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 556569,
+   "age_s": 618160,
    "built_ts": 1796579109,
    "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st]",
    "dg": 157298,
