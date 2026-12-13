@@ -1,408 +1,408 @@
 {
- "age_s": 587660,
+ "age_s": 25589,
  "capture": {
   "button_leverage_seed": 1236,
-  "candidates": 132,
-  "captured_ts": 1796480135,
-  "dk_start_ts": 1796482800,
-  "dk_starts": "2026-12-05T15:00:00.0000000Z",
-  "draft_group_id": 157215,
-  "event": "UFC Fight Night: Adesanya vs Kopylov",
-  "event_date": "2026-12-05",
-  "event_key": "ufc:2026-12-05:157215",
-  "field_hash": "7f03c9b8f5e9",
+  "candidates": 107,
+  "captured_ts": 1797110108,
+  "dk_start_ts": 1797112800,
+  "dk_starts": "2026-12-12T22:00:00.0000000Z",
+  "draft_group_id": 157887,
+  "event": "UFC 335: Oliveira vs. Lopes",
+  "event_date": "2026-12-12",
+  "event_key": "ufc:2026-12-12:157887",
+  "field_hash": "91e123833008",
   "field_n": 400,
-  "first_start": 1796482800,
-  "inputs_sig": "d4fa3c3d09e7a4df",
+  "first_start": 1797112800,
+  "inputs_sig": "c5bd82b5117a144a",
   "log": {
    "btn_cash": {
-    "note": "{\"fresh\": {\"cash_pct\": 72.2, \"top1_pct\": 8.0, \"mean\": 492.3}, \"same_bout_pairs\": 0, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 496.8,
+    "note": "{\"fresh\": {\"cash_pct\": 77.2, \"top1_pct\": 5.4, \"mean\": 485.2}, \"same_bout_pairs\": 0, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 488.5,
     "rows": [
      {
-      "name": "Akbar Abdullaev",
+      "name": "Chase Hooper",
       "pos": "F",
-      "proj": 87.2,
-      "salary": 9100.0,
-      "team": "Santos vs Abdullaev"
+      "proj": 66.3,
+      "salary": 7300.0,
+      "team": "Hooper vs Padilla"
      },
      {
-      "name": "Islam Dulatov",
+      "name": "Damian Pinas",
       "pos": "F",
-      "proj": 76.4,
-      "salary": 8700.0,
-      "team": "Chokheli vs Dulatov"
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
      },
      {
-      "name": "Marco Tulio",
+      "name": "Diego Lopes",
       "pos": "F",
-      "proj": 80.6,
-      "salary": 8600.0,
-      "team": "Tulio vs Park"
+      "proj": 82.0,
+      "salary": 7900.0,
+      "team": "Oliveira vs Lopes"
      },
      {
-      "name": "Mateusz Rebecki",
+      "name": "King Green",
       "pos": "F",
-      "proj": 77.2,
-      "salary": 8300.0,
-      "team": "Rebecki vs Brener"
+      "proj": 84.2,
+      "salary": 9000.0,
+      "team": "Green vs Gordon"
      },
      {
-      "name": "Roman Kopylov",
+      "name": "Nilson Rojas",
       "pos": "F",
-      "proj": 77.5,
-      "salary": 7600.0,
-      "team": "Adesanya vs Kopylov"
-     },
-     {
-      "name": "Yaroslav Amosov",
-      "pos": "F",
-      "proj": 97.9,
+      "proj": 65.0,
       "salary": 7500.0,
-      "team": "Machado Garry vs Amosov"
+      "team": "Conceicao vs Rojas"
+     },
+     {
+      "name": "Sergei Pavlovich",
+      "pos": "F",
+      "proj": 86.5,
+      "salary": 8600.0,
+      "team": "Pereira vs Pavlovich"
      }
     ],
-    "salary": 49800
+    "salary": 50000
    },
    "btn_ceiling": {
-    "note": "{\"fresh\": {\"cash_pct\": 66.8, \"top1_pct\": 6.4, \"mean\": 483.3}, \"same_bout_pairs\": 0, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 490.5,
+    "note": "{\"fresh\": {\"cash_pct\": 77.2, \"top1_pct\": 8.0, \"mean\": 486.1}, \"same_bout_pairs\": 0, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 488.1,
     "rows": [
      {
-      "name": "Akbar Abdullaev",
+      "name": "Chase Hooper",
       "pos": "F",
-      "proj": 87.2,
-      "salary": 9100.0,
-      "team": "Santos vs Abdullaev"
+      "proj": 66.3,
+      "salary": 7300.0,
+      "team": "Hooper vs Padilla"
      },
      {
-      "name": "Islam Dulatov",
+      "name": "Cody Haddon",
       "pos": "F",
-      "proj": 76.4,
-      "salary": 8700.0,
-      "team": "Chokheli vs Dulatov"
+      "proj": 89.6,
+      "salary": 9300.0,
+      "team": "Gutierrez vs Haddon"
      },
      {
-      "name": "Marco Tulio",
+      "name": "Damian Pinas",
       "pos": "F",
-      "proj": 80.6,
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
+     },
+     {
+      "name": "Diego Lopes",
+      "pos": "F",
+      "proj": 82.0,
+      "salary": 7900.0,
+      "team": "Oliveira vs Lopes"
+     },
+     {
+      "name": "Jared Gordon",
+      "pos": "F",
+      "proj": 59.2,
+      "salary": 7200.0,
+      "team": "Green vs Gordon"
+     },
+     {
+      "name": "Sergei Pavlovich",
+      "pos": "F",
+      "proj": 86.5,
       "salary": 8600.0,
-      "team": "Tulio vs Park"
-     },
-     {
-      "name": "Modestino Rodrigues",
-      "pos": "F",
-      "proj": 70.9,
-      "salary": 7700.0,
-      "team": "Rodrigues vs Letho-Duclos"
-     },
-     {
-      "name": "Roman Kopylov",
-      "pos": "F",
-      "proj": 77.5,
-      "salary": 7600.0,
-      "team": "Adesanya vs Kopylov"
-     },
-     {
-      "name": "Yaroslav Amosov",
-      "pos": "F",
-      "proj": 97.9,
-      "salary": 7500.0,
-      "team": "Machado Garry vs Amosov"
+      "team": "Pereira vs Pavlovich"
      }
     ],
-    "salary": 49200
+    "salary": 50000
    },
    "btn_confident": {
-    "note": "{\"fresh\": {\"cash_pct\": 67.6, \"top1_pct\": 4.6, \"mean\": 482.6}, \"same_bout_pairs\": 0, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 486.4,
+    "note": "{\"fresh\": {\"cash_pct\": 68.4, \"top1_pct\": 8.2, \"mean\": 475.9}, \"same_bout_pairs\": 0, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 470.8,
     "rows": [
      {
-      "name": "Akbar Abdullaev",
+      "name": "Charles Oliveira",
       "pos": "F",
-      "proj": 87.2,
-      "salary": 9100.0,
-      "team": "Santos vs Abdullaev"
-     },
-     {
-      "name": "Gabriel Santos",
-      "pos": "F",
-      "proj": 70.6,
-      "salary": 7800.0,
-      "team": "Riley vs Santos"
-     },
-     {
-      "name": "Israel Adesanya",
-      "pos": "F",
-      "proj": 72.9,
-      "salary": 8600.0,
-      "team": "Adesanya vs Kopylov"
-     },
-     {
-      "name": "Marco Tulio",
-      "pos": "F",
-      "proj": 80.6,
-      "salary": 8600.0,
-      "team": "Tulio vs Park"
-     },
-     {
-      "name": "Mateusz Rebecki",
-      "pos": "F",
-      "proj": 77.2,
+      "proj": 71.1,
       "salary": 8300.0,
-      "team": "Rebecki vs Brener"
+      "team": "Oliveira vs Lopes"
      },
      {
-      "name": "Yaroslav Amosov",
+      "name": "Chase Hooper",
       "pos": "F",
-      "proj": 97.9,
+      "proj": 66.3,
+      "salary": 7300.0,
+      "team": "Hooper vs Padilla"
+     },
+     {
+      "name": "Cody Haddon",
+      "pos": "F",
+      "proj": 89.6,
+      "salary": 9300.0,
+      "team": "Gutierrez vs Haddon"
+     },
+     {
+      "name": "Damian Pinas",
+      "pos": "F",
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
+     },
+     {
+      "name": "Junior Tafa",
+      "pos": "F",
+      "proj": 52.8,
+      "salary": 6800.0,
+      "team": "Pasley vs Tafa"
+     },
+     {
+      "name": "Sergei Pavlovich",
+      "pos": "F",
+      "proj": 86.5,
+      "salary": 8600.0,
+      "team": "Pereira vs Pavlovich"
+     }
+    ],
+    "salary": 50000
+   },
+   "btn_leverage": {
+    "note": "{\"fresh\": {\"cash_pct\": 39.4, \"top1_pct\": 2.4, \"mean\": 416.9}, \"same_bout_pairs\": 0, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 414.0,
+    "rows": [
+     {
+      "name": "Alex Pereira",
+      "pos": "F",
+      "proj": 54.6,
+      "salary": 7600.0,
+      "team": "Pereira vs Pavlovich"
+     },
+     {
+      "name": "Chris Padilla",
+      "pos": "F",
+      "proj": 76.7,
+      "salary": 8900.0,
+      "team": "Hooper vs Padilla"
+     },
+     {
+      "name": "Damian Pinas",
+      "pos": "F",
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
+     },
+     {
+      "name": "Jared Gordon",
+      "pos": "F",
+      "proj": 59.2,
+      "salary": 7200.0,
+      "team": "Green vs Gordon"
+     },
+     {
+      "name": "Junior Tafa",
+      "pos": "F",
+      "proj": 52.8,
+      "salary": 6800.0,
+      "team": "Pasley vs Tafa"
+     },
+     {
+      "name": "Malcolm Wellmaker",
+      "pos": "F",
+      "proj": 66.2,
+      "salary": 8500.0,
+      "team": "Wellmaker vs Yannis"
+     }
+    ],
+    "salary": 48700
+   },
+   "dk_proj": {
+    "note": "{\"fresh\": {\"cash_pct\": 77.2, \"top1_pct\": 5.4, \"mean\": 485.2}, \"same_bout_pairs\": 0, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 488.5,
+    "rows": [
+     {
+      "name": "Chase Hooper",
+      "pos": "F",
+      "proj": 66.3,
+      "salary": 7300.0,
+      "team": "Hooper vs Padilla"
+     },
+     {
+      "name": "Damian Pinas",
+      "pos": "F",
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
+     },
+     {
+      "name": "Diego Lopes",
+      "pos": "F",
+      "proj": 82.0,
+      "salary": 7900.0,
+      "team": "Oliveira vs Lopes"
+     },
+     {
+      "name": "King Green",
+      "pos": "F",
+      "proj": 84.2,
+      "salary": 9000.0,
+      "team": "Green vs Gordon"
+     },
+     {
+      "name": "Nilson Rojas",
+      "pos": "F",
+      "proj": 65.0,
       "salary": 7500.0,
-      "team": "Machado Garry vs Amosov"
+      "team": "Conceicao vs Rojas"
+     },
+     {
+      "name": "Sergei Pavlovich",
+      "pos": "F",
+      "proj": 86.5,
+      "salary": 8600.0,
+      "team": "Pereira vs Pavlovich"
+     }
+    ],
+    "salary": 50000
+   },
+   "house_proj": {
+    "note": "{\"fresh\": {\"cash_pct\": 77.2, \"top1_pct\": 5.4, \"mean\": 485.2}, \"same_bout_pairs\": 0, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 488.5,
+    "rows": [
+     {
+      "name": "Chase Hooper",
+      "pos": "F",
+      "proj": 66.3,
+      "salary": 7300.0,
+      "team": "Hooper vs Padilla"
+     },
+     {
+      "name": "Damian Pinas",
+      "pos": "F",
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
+     },
+     {
+      "name": "Diego Lopes",
+      "pos": "F",
+      "proj": 82.0,
+      "salary": 7900.0,
+      "team": "Oliveira vs Lopes"
+     },
+     {
+      "name": "King Green",
+      "pos": "F",
+      "proj": 84.2,
+      "salary": 9000.0,
+      "team": "Green vs Gordon"
+     },
+     {
+      "name": "Nilson Rojas",
+      "pos": "F",
+      "proj": 65.0,
+      "salary": 7500.0,
+      "team": "Conceicao vs Rojas"
+     },
+     {
+      "name": "Sergei Pavlovich",
+      "pos": "F",
+      "proj": 86.5,
+      "salary": 8600.0,
+      "team": "Pereira vs Pavlovich"
+     }
+    ],
+    "salary": 50000
+   },
+   "joint_cash": {
+    "note": "{\"fresh\": {\"cash_pct\": 76.8, \"top1_pct\": 2.0, \"mean\": 476.7}, \"same_bout_pairs\": 1, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 481.0,
+    "rows": [
+     {
+      "name": "Chase Hooper",
+      "pos": "F",
+      "proj": 66.3,
+      "salary": 7300.0,
+      "team": "Hooper vs Padilla"
+     },
+     {
+      "name": "Chris Padilla",
+      "pos": "F",
+      "proj": 76.7,
+      "salary": 8900.0,
+      "team": "Hooper vs Padilla"
+     },
+     {
+      "name": "Damian Pinas",
+      "pos": "F",
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
+     },
+     {
+      "name": "Diego Lopes",
+      "pos": "F",
+      "proj": 82.0,
+      "salary": 7900.0,
+      "team": "Oliveira vs Lopes"
+     },
+     {
+      "name": "Nilson Rojas",
+      "pos": "F",
+      "proj": 65.0,
+      "salary": 7500.0,
+      "team": "Conceicao vs Rojas"
+     },
+     {
+      "name": "Sergei Pavlovich",
+      "pos": "F",
+      "proj": 86.5,
+      "salary": 8600.0,
+      "team": "Pereira vs Pavlovich"
      }
     ],
     "salary": 49900
    },
-   "btn_leverage": {
-    "note": "{\"fresh\": {\"cash_pct\": 35.8, \"top1_pct\": 2.0, \"mean\": 417.9}, \"same_bout_pairs\": 0, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 422.7,
-    "rows": [
-     {
-      "name": "Abdul Hussein",
-      "pos": "F",
-      "proj": 68.5,
-      "salary": 8800.0,
-      "team": "Hussein vs Sosa"
-     },
-     {
-      "name": "Ian Machado Garry",
-      "pos": "F",
-      "proj": 78.7,
-      "salary": 8700.0,
-      "team": "Machado Garry vs Amosov"
-     },
-     {
-      "name": "Islam Dulatov",
-      "pos": "F",
-      "proj": 76.4,
-      "salary": 8700.0,
-      "team": "Chokheli vs Dulatov"
-     },
-     {
-      "name": "Jafel Filho",
-      "pos": "F",
-      "proj": 62.2,
-      "salary": 8400.0,
-      "team": "Silva vs Filho"
-     },
-     {
-      "name": "JunYong Park",
-      "pos": "F",
-      "proj": 59.4,
-      "salary": 7600.0,
-      "team": "Tulio vs Park"
-     },
-     {
-      "name": "Roman Kopylov",
-      "pos": "F",
-      "proj": 77.5,
-      "salary": 7600.0,
-      "team": "Adesanya vs Kopylov"
-     }
-    ],
-    "salary": 49800
-   },
-   "dk_proj": {
-    "note": "{\"fresh\": {\"cash_pct\": 76.2, \"top1_pct\": 5.0, \"mean\": 496.0}, \"same_bout_pairs\": 1, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 499.1,
-    "rows": [
-     {
-      "name": "Akbar Abdullaev",
-      "pos": "F",
-      "proj": 87.2,
-      "salary": 9100.0,
-      "team": "Santos vs Abdullaev"
-     },
-     {
-      "name": "Ian Machado Garry",
-      "pos": "F",
-      "proj": 78.7,
-      "salary": 8700.0,
-      "team": "Machado Garry vs Amosov"
-     },
-     {
-      "name": "Marco Tulio",
-      "pos": "F",
-      "proj": 80.6,
-      "salary": 8600.0,
-      "team": "Tulio vs Park"
-     },
-     {
-      "name": "Mateusz Rebecki",
-      "pos": "F",
-      "proj": 77.2,
-      "salary": 8300.0,
-      "team": "Rebecki vs Brener"
-     },
-     {
-      "name": "Roman Kopylov",
-      "pos": "F",
-      "proj": 77.5,
-      "salary": 7600.0,
-      "team": "Adesanya vs Kopylov"
-     },
-     {
-      "name": "Yaroslav Amosov",
-      "pos": "F",
-      "proj": 97.9,
-      "salary": 7500.0,
-      "team": "Machado Garry vs Amosov"
-     }
-    ],
-    "salary": 49800
-   },
-   "house_proj": {
-    "note": "{\"fresh\": {\"cash_pct\": 72.2, \"top1_pct\": 8.0, \"mean\": 492.3}, \"same_bout_pairs\": 0, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 496.8,
-    "rows": [
-     {
-      "name": "Akbar Abdullaev",
-      "pos": "F",
-      "proj": 87.2,
-      "salary": 9100.0,
-      "team": "Santos vs Abdullaev"
-     },
-     {
-      "name": "Islam Dulatov",
-      "pos": "F",
-      "proj": 76.4,
-      "salary": 8700.0,
-      "team": "Chokheli vs Dulatov"
-     },
-     {
-      "name": "Marco Tulio",
-      "pos": "F",
-      "proj": 80.6,
-      "salary": 8600.0,
-      "team": "Tulio vs Park"
-     },
-     {
-      "name": "Mateusz Rebecki",
-      "pos": "F",
-      "proj": 77.2,
-      "salary": 8300.0,
-      "team": "Rebecki vs Brener"
-     },
-     {
-      "name": "Roman Kopylov",
-      "pos": "F",
-      "proj": 77.5,
-      "salary": 7600.0,
-      "team": "Adesanya vs Kopylov"
-     },
-     {
-      "name": "Yaroslav Amosov",
-      "pos": "F",
-      "proj": 97.9,
-      "salary": 7500.0,
-      "team": "Machado Garry vs Amosov"
-     }
-    ],
-    "salary": 49800
-   },
-   "joint_cash": {
-    "note": "{\"fresh\": {\"cash_pct\": 72.0, \"top1_pct\": 3.6, \"mean\": 487.1}, \"same_bout_pairs\": 1, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 492.8,
-    "rows": [
-     {
-      "name": "Akbar Abdullaev",
-      "pos": "F",
-      "proj": 87.2,
-      "salary": 9100.0,
-      "team": "Santos vs Abdullaev"
-     },
-     {
-      "name": "Ian Machado Garry",
-      "pos": "F",
-      "proj": 78.7,
-      "salary": 8700.0,
-      "team": "Machado Garry vs Amosov"
-     },
-     {
-      "name": "Marco Tulio",
-      "pos": "F",
-      "proj": 80.6,
-      "salary": 8600.0,
-      "team": "Tulio vs Park"
-     },
-     {
-      "name": "Modestino Rodrigues",
-      "pos": "F",
-      "proj": 70.9,
-      "salary": 7700.0,
-      "team": "Rodrigues vs Letho-Duclos"
-     },
-     {
-      "name": "Roman Kopylov",
-      "pos": "F",
-      "proj": 77.5,
-      "salary": 7600.0,
-      "team": "Adesanya vs Kopylov"
-     },
-     {
-      "name": "Yaroslav Amosov",
-      "pos": "F",
-      "proj": 97.9,
-      "salary": 7500.0,
-      "team": "Machado Garry vs Amosov"
-     }
-    ],
-    "salary": 49200
-   },
    "joint_top1": {
-    "note": "{\"fresh\": {\"cash_pct\": 62.8, \"top1_pct\": 5.8, \"mean\": 474.6}, \"same_bout_pairs\": 0, \"field_hash\": \"7f03c9b8f5e9\", \"inputs_sig\": \"d4fa3c3d09e7a4df\", \"worlds\": 1000}",
-    "proj": 480.8,
+    "note": "{\"fresh\": {\"cash_pct\": 77.2, \"top1_pct\": 5.4, \"mean\": 485.2}, \"same_bout_pairs\": 0, \"field_hash\": \"91e123833008\", \"inputs_sig\": \"c5bd82b5117a144a\", \"worlds\": 1000}",
+    "proj": 488.5,
     "rows": [
      {
-      "name": "Akbar Abdullaev",
+      "name": "Chase Hooper",
       "pos": "F",
-      "proj": 87.2,
-      "salary": 9100.0,
-      "team": "Santos vs Abdullaev"
+      "proj": 66.3,
+      "salary": 7300.0,
+      "team": "Hooper vs Padilla"
      },
      {
-      "name": "Islam Dulatov",
+      "name": "Damian Pinas",
       "pos": "F",
-      "proj": 76.4,
-      "salary": 8700.0,
-      "team": "Chokheli vs Dulatov"
+      "proj": 104.5,
+      "salary": 9700.0,
+      "team": "Pinas vs Ewert"
      },
      {
-      "name": "Luke Riley",
+      "name": "Diego Lopes",
       "pos": "F",
-      "proj": 67.8,
-      "salary": 8400.0,
-      "team": "Riley vs Santos"
+      "proj": 82.0,
+      "salary": 7900.0,
+      "team": "Oliveira vs Lopes"
      },
      {
-      "name": "Marco Tulio",
+      "name": "King Green",
       "pos": "F",
-      "proj": 80.6,
-      "salary": 8600.0,
-      "team": "Tulio vs Park"
+      "proj": 84.2,
+      "salary": 9000.0,
+      "team": "Green vs Gordon"
      },
      {
-      "name": "Modestino Rodrigues",
+      "name": "Nilson Rojas",
       "pos": "F",
-      "proj": 70.9,
-      "salary": 7700.0,
-      "team": "Rodrigues vs Letho-Duclos"
-     },
-     {
-      "name": "Yaroslav Amosov",
-      "pos": "F",
-      "proj": 97.9,
+      "proj": 65.0,
       "salary": 7500.0,
-      "team": "Machado Garry vs Amosov"
+      "team": "Conceicao vs Rojas"
+     },
+     {
+      "name": "Sergei Pavlovich",
+      "pos": "F",
+      "proj": 86.5,
+      "salary": 8600.0,
+      "team": "Pereira vs Pavlovich"
      }
     ],
     "salary": 50000
@@ -412,157 +412,157 @@
   "seed": 1234,
   "ufc": {
    "available": true,
-   "blend_note": "win chances follow Kalshi's price (model weight 0) on 14 of 14 bouts: each bout's simulated fights are reweighted to it",
-   "bouts": 14,
-   "bouts_blended": 14,
-   "bouts_priced": 14,
-   "event": "UFC Fight Night: Adesanya vs Kopylov",
-   "fighters": 28,
-   "matched": 27,
+   "blend_note": "win chances follow Kalshi's price (model weight 0) on 11 of 13 bouts: each bout's simulated fights are reweighted to it",
+   "bouts": 13,
+   "bouts_blended": 11,
+   "bouts_priced": 11,
+   "event": "UFC 335: Oliveira vs. Lopes",
+   "fighters": 26,
+   "matched": 26,
    "sim_used": true
   },
   "versions": {
    "btn_cash": {
     "fresh": {
-     "cash_pct": 72.2,
-     "mean": 492.3,
-     "top1_pct": 8.0
+     "cash_pct": 77.2,
+     "mean": 485.2,
+     "top1_pct": 5.4
     },
     "names": [
-     "Akbar Abdullaev",
-     "Islam Dulatov",
-     "Marco Tulio",
-     "Mateusz Rebecki",
-     "Roman Kopylov",
-     "Yaroslav Amosov"
+     "Chase Hooper",
+     "Damian Pinas",
+     "Diego Lopes",
+     "King Green",
+     "Nilson Rojas",
+     "Sergei Pavlovich"
     ],
-    "proj": 496.8,
-    "salary": 49800,
+    "proj": 488.5,
+    "salary": 50000,
     "same_bout_pairs": 0
    },
    "btn_ceiling": {
     "fresh": {
-     "cash_pct": 66.8,
-     "mean": 483.3,
-     "top1_pct": 6.4
+     "cash_pct": 77.2,
+     "mean": 486.1,
+     "top1_pct": 8.0
     },
     "names": [
-     "Akbar Abdullaev",
-     "Islam Dulatov",
-     "Marco Tulio",
-     "Modestino Rodrigues",
-     "Roman Kopylov",
-     "Yaroslav Amosov"
+     "Chase Hooper",
+     "Cody Haddon",
+     "Damian Pinas",
+     "Diego Lopes",
+     "Jared Gordon",
+     "Sergei Pavlovich"
     ],
-    "proj": 490.5,
-    "salary": 49200,
+    "proj": 488.1,
+    "salary": 50000,
     "same_bout_pairs": 0
    },
    "btn_confident": {
     "fresh": {
-     "cash_pct": 67.6,
-     "mean": 482.6,
-     "top1_pct": 4.6
+     "cash_pct": 68.4,
+     "mean": 475.9,
+     "top1_pct": 8.2
     },
     "names": [
-     "Akbar Abdullaev",
-     "Gabriel Santos",
-     "Israel Adesanya",
-     "Marco Tulio",
-     "Mateusz Rebecki",
-     "Yaroslav Amosov"
+     "Charles Oliveira",
+     "Chase Hooper",
+     "Cody Haddon",
+     "Damian Pinas",
+     "Junior Tafa",
+     "Sergei Pavlovich"
     ],
-    "proj": 486.4,
-    "salary": 49900,
+    "proj": 470.8,
+    "salary": 50000,
     "same_bout_pairs": 0
    },
    "btn_leverage": {
     "fresh": {
-     "cash_pct": 35.8,
-     "mean": 417.9,
-     "top1_pct": 2.0
+     "cash_pct": 39.4,
+     "mean": 416.9,
+     "top1_pct": 2.4
     },
     "names": [
-     "Abdul Hussein",
-     "Ian Machado Garry",
-     "Islam Dulatov",
-     "Jafel Filho",
-     "JunYong Park",
-     "Roman Kopylov"
+     "Alex Pereira",
+     "Chris Padilla",
+     "Damian Pinas",
+     "Jared Gordon",
+     "Junior Tafa",
+     "Malcolm Wellmaker"
     ],
-    "proj": 422.7,
-    "salary": 49800,
+    "proj": 414.0,
+    "salary": 48700,
     "same_bout_pairs": 0
    },
    "dk_proj": {
     "fresh": {
-     "cash_pct": 76.2,
-     "mean": 496.0,
-     "top1_pct": 5.0
+     "cash_pct": 77.2,
+     "mean": 485.2,
+     "top1_pct": 5.4
     },
     "names": [
-     "Akbar Abdullaev",
-     "Ian Machado Garry",
-     "Marco Tulio",
-     "Mateusz Rebecki",
-     "Roman Kopylov",
-     "Yaroslav Amosov"
+     "Chase Hooper",
+     "Damian Pinas",
+     "Diego Lopes",
+     "King Green",
+     "Nilson Rojas",
+     "Sergei Pavlovich"
     ],
-    "proj": 499.1,
-    "salary": 49800,
-    "same_bout_pairs": 1
+    "proj": 488.5,
+    "salary": 50000,
+    "same_bout_pairs": 0
    },
    "house_proj": {
     "fresh": {
-     "cash_pct": 72.2,
-     "mean": 492.3,
-     "top1_pct": 8.0
+     "cash_pct": 77.2,
+     "mean": 485.2,
+     "top1_pct": 5.4
     },
     "names": [
-     "Akbar Abdullaev",
-     "Islam Dulatov",
-     "Marco Tulio",
-     "Mateusz Rebecki",
-     "Roman Kopylov",
-     "Yaroslav Amosov"
+     "Chase Hooper",
+     "Damian Pinas",
+     "Diego Lopes",
+     "King Green",
+     "Nilson Rojas",
+     "Sergei Pavlovich"
     ],
-    "proj": 496.8,
-    "salary": 49800,
+    "proj": 488.5,
+    "salary": 50000,
     "same_bout_pairs": 0
    },
    "joint_cash": {
     "fresh": {
-     "cash_pct": 72.0,
-     "mean": 487.1,
-     "top1_pct": 3.6
+     "cash_pct": 76.8,
+     "mean": 476.7,
+     "top1_pct": 2.0
     },
     "names": [
-     "Akbar Abdullaev",
-     "Ian Machado Garry",
-     "Marco Tulio",
-     "Modestino Rodrigues",
-     "Roman Kopylov",
-     "Yaroslav Amosov"
+     "Chase Hooper",
+     "Chris Padilla",
+     "Damian Pinas",
+     "Diego Lopes",
+     "Nilson Rojas",
+     "Sergei Pavlovich"
     ],
-    "proj": 492.8,
-    "salary": 49200,
+    "proj": 481.0,
+    "salary": 49900,
     "same_bout_pairs": 1
    },
    "joint_top1": {
     "fresh": {
-     "cash_pct": 62.8,
-     "mean": 474.6,
-     "top1_pct": 5.8
+     "cash_pct": 77.2,
+     "mean": 485.2,
+     "top1_pct": 5.4
     },
     "names": [
-     "Akbar Abdullaev",
-     "Islam Dulatov",
-     "Luke Riley",
-     "Marco Tulio",
-     "Modestino Rodrigues",
-     "Yaroslav Amosov"
+     "Chase Hooper",
+     "Damian Pinas",
+     "Diego Lopes",
+     "King Green",
+     "Nilson Rojas",
+     "Sergei Pavlovich"
     ],
-    "proj": 480.8,
+    "proj": 488.5,
     "salary": 50000,
     "same_bout_pairs": 0
    }

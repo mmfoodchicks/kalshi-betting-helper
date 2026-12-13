@@ -1,29 +1,6 @@
 {
  "runs": [
   {
-   "commit": "f99497fd17a79b4f813b0b63031f0c31642b7ace",
-   "key": "775b910d62d096ea",
-   "real_data": false,
-   "received_ts": 1795960896.769768,
-   "results": [
-    {
-     "config": {
-      "batches": "250",
-      "cands": 20000,
-      "field": 300000,
-      "kernel": "score",
-      "name": "score",
-      "require_kind": "classic",
-      "worlds": 160000
-     },
-     "error": "Traceback (most recent call last):\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 537, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 410, in main\n    X, idx, w, label = inputs(args, np)\n                       ~~~~~~^^^^^^^^^^\n  File \"D:\\Games\\Kalshi Betting\\kalshi-betting-helper\\research\\gpu_bench.py\", line 198, in inputs\n    raise RuntimeError(\"no real slate to benchmark: a board built since 2026-11-26 leaves both its \"\n                       \"cached worlds and its evaluator artifact\")\nRuntimeError: no real slate to benchmark: a board built since 2026-11-26 leaves both its cached worlds and its evaluator artifact\n[bench] no cached worlds hold this artifact's slate\n",
-     "report": null,
-     "wall_s": 5.3
-    }
-   ],
-   "ts": 1795960895.6754794
-  },
-  {
    "kind": "build_memory",
    "real_data": true,
    "received_ts": 1795972869.886869,
@@ -860,6 +837,60 @@
      "tree_scope": "this process and every descendant alive at a sample (the build's pool workers), from the process list, not the machine's counters. tree_peak_gb sums working sets: memory several workers map (the shared score matrix) is counted once per worker -- an upper bound. tree_private_peak_gb counts private memory only, no shared mapping -- a lower bound",
      "tree_unreadable_samples": 0,
      "ts": 1797013677,
+     "worlds": 180000
+    }
+   ]
+  },
+  {
+   "kind": "build_memory",
+   "real_data": true,
+   "received_ts": 1797131980.6052992,
+   "results": [
+    {
+     "build": "classic",
+     "build_added_gb": 4.52,
+     "dg": 157848,
+     "error": null,
+     "estimate_gb": 6.2,
+     "players": 263,
+     "process_peak_gb": 3.59,
+     "process_scope": "this process only; the build's pool workers are child processes",
+     "process_start_gb": 0.07,
+     "profile": "standard",
+     "sample_s": 1.0,
+     "seconds": 181.9,
+     "system_peak_used_gb": 13.99,
+     "system_readers": {
+      "GetPerformanceInfo": {
+       "CommitLimit": 20913155,
+       "CommitTotal": 4165078,
+       "PageSize": 4096,
+       "PhysicalAvailable": 5846937,
+       "PhysicalTotal": 8330243,
+       "cb": 104
+      },
+      "GlobalMemoryStatusEx": {
+       "dwLength": 64,
+       "dwMemoryLoad": 32,
+       "refused": null,
+       "total_gb": 31.777,
+       "ullAvailPageFile": 67895975936,
+       "ullAvailPhys": 23170002944,
+       "ullTotalPageFile": 85660282880,
+       "ullTotalPhys": 34120675328,
+       "used_gb": 10.199
+      },
+      "installed_gb": 32.0
+     },
+     "system_start_used_gb": 9.47,
+     "system_total_gb": 31.78,
+     "system_unreadable_samples": 0,
+     "tree_peak_gb": 7.81,
+     "tree_peak_processes": 14,
+     "tree_private_peak_gb": 13.78,
+     "tree_scope": "this process and every descendant alive at a sample (the build's pool workers), from the process list, not the machine's counters. tree_peak_gb sums working sets: memory several workers map (the shared score matrix) is counted once per worker -- an upper bound. tree_private_peak_gb counts private memory only, no shared mapping -- a lower bound",
+     "tree_unreadable_samples": 0,
+     "ts": 1797131978,
      "worlds": 180000
     }
    ]
