@@ -967,10 +967,10 @@
    "b": 1.0,
    "days": 22,
    "family": "identity",
-   "fitted_ts": 1797229595,
+   "fitted_ts": 1797252164,
    "gain": null,
-   "n": 1742,
-   "n_eff": 198.0,
+   "n": 1761,
+   "n_eff": 200.0,
    "se": null,
    "why": "below the floors"
   },
@@ -979,17 +979,17 @@
    "b": 1.0,
    "blend_report": {
     "applied": false,
-    "gain_over_platt": 0.018540977759298093,
-    "n_eff": 934.3,
-    "se": 0.00528510840603963
+    "gain_over_platt": 0.01928600818304135,
+    "n_eff": 943.5,
+    "se": 0.005246934987216788
    },
    "days": 22,
    "family": "identity",
-   "fitted_ts": 1797229595,
-   "gain": -8.78999579957195e-05,
-   "n": 7850,
-   "n_eff": 1262.0,
-   "se": 0.0008398192069538522,
+   "fitted_ts": 1797252164,
+   "gain": -0.00010525443215922433,
+   "n": 7924,
+   "n_eff": 1273.0,
+   "se": 0.0008270582739432981,
    "why": "did not beat the identity out of sample"
   },
   "rec_yd": {
@@ -997,54 +997,54 @@
    "b": 1.0,
    "blend_report": {
     "applied": false,
-    "gain_over_platt": 0.011529601260255077,
-    "n_eff": 1064.0,
-    "se": 0.0036662028907029965
+    "gain_over_platt": 0.011936407592207519,
+    "n_eff": 1074.7,
+    "se": 0.003622455102148529
    },
    "days": 22,
    "family": "identity",
-   "fitted_ts": 1797229596,
-   "gain": 0.0015869498350393628,
-   "n": 12244,
-   "n_eff": 1273.0,
-   "se": 0.001631409157778031,
+   "fitted_ts": 1797252165,
+   "gain": 0.0013788374542802466,
+   "n": 12362,
+   "n_eff": 1284.0,
+   "se": 0.0016197711518821723,
    "why": "did not beat the identity out of sample"
   },
   "rush_yd": {
-   "a": -0.1579,
-   "b": 0.7664,
+   "a": -0.155,
+   "b": 0.7637,
    "blend_report": {
     "applied": false,
-    "gain_over_platt": 0.024387720070898174,
-    "n_eff": 535.0,
-    "se": 0.010349308555234051
+    "gain_over_platt": 0.026122235793967805,
+    "n_eff": 542.6,
+    "se": 0.010242582986524392
    },
    "damp": 0.733,
    "days": 22,
    "family": "platt",
-   "fitted_ts": 1797229598,
-   "gain": 0.011317655230533826,
+   "fitted_ts": 1797252167,
+   "gain": 0.011891944405486446,
    "kept": false,
-   "n": 5168,
-   "n_eff": 600.0,
-   "se": 0.005058139475807644
+   "n": 5232,
+   "n_eff": 608.0,
+   "se": 0.004972166906509686
   },
   "td": {
    "a": 0.0,
    "b": 1.0,
    "blend_report": {
     "applied": false,
-    "gain_over_platt": 0.006953660317468893,
-    "n_eff": 1831.3,
-    "se": 0.003541972015685404
+    "gain_over_platt": 0.006929230596936124,
+    "n_eff": 1850.3,
+    "se": 0.0034775864665985362
    },
    "days": 22,
    "family": "identity",
-   "fitted_ts": 1797229599,
-   "gain": -0.0002291728364045397,
-   "n": 3335,
-   "n_eff": 1882.0,
-   "se": 0.0012208305237331946,
+   "fitted_ts": 1797252168,
+   "gain": -0.0003635009237686354,
+   "n": 3372,
+   "n_eff": 1901.0,
+   "se": 0.0012067377433492312,
    "why": "did not beat the identity out of sample"
   }
  }
