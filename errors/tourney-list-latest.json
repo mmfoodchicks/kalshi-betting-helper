@@ -1,7 +1,43 @@
 {
  "boards": [
   {
-   "age_s": 48066,
+   "age_s": 43289,
+   "built_ts": 1797299479,
+   "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
+   "dg": 158286,
+   "ends_ts": 1797570900,
+   "entries": 58823,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "label": "LAC vs SF",
+   "pick": false,
+   "starts": "2026-12-18T01:15:00.0000000Z",
+   "teams": [
+    "LAC",
+    "SF"
+   ],
+   "worlds": 60000
+  },
+  {
+   "age_s": 47523,
+   "built_ts": 1797295247,
+   "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
+   "dg": 157868,
+   "ends_ts": 1797311700,
+   "entries": 58823,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "label": "JAX vs PIT",
+   "pick": false,
+   "starts": "2026-12-15T01:15:00.0000000Z",
+   "teams": [
+    "JAX",
+    "PIT"
+   ],
+   "worlds": 60000
+  },
+  {
+   "age_s": 134161,
    "built_ts": 1797208616,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
    "dg": 157867,
@@ -19,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 72758,
+   "age_s": 158854,
    "built_ts": 1797183925,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157848,
@@ -35,7 +71,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 84901,
+   "age_s": 170996,
    "built_ts": 1797171779,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157848,
@@ -51,25 +87,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 141614,
-   "built_ts": 1797115060,
-   "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
-   "dg": 157868,
-   "ends_ts": 1797311700,
-   "entries": 58823,
-   "entry_fee": 20.0,
-   "kind": "showdown",
-   "label": "JAX vs PIT",
-   "pick": false,
-   "starts": "2026-12-15T01:15:00.0000000Z",
-   "teams": [
-    "JAX",
-    "PIT"
-   ],
-   "worlds": 60000
-  },
-  {
-   "age_s": 309561,
+   "age_s": 395656,
    "built_ts": 1796947122,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (MIN @ NE)",
    "dg": 157854,
@@ -87,7 +105,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 568665,
+   "age_s": 654761,
    "built_ts": 1796688006,
    "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (DAL @ SEA)",
    "dg": 157416,
@@ -103,40 +121,6 @@
     "SEA"
    ],
    "worlds": 60000
-  },
-  {
-   "age_s": 652304,
-   "built_ts": 1796604379,
-   "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (HOU @ PIT)",
-   "dg": 157415,
-   "ends_ts": 1796620800,
-   "entries": 47058,
-   "entry_fee": 25.0,
-   "kind": "showdown",
-   "label": "HOU vs PIT",
-   "pick": false,
-   "starts": "2026-12-07T01:20:00.0000000Z",
-   "teams": [
-    "HOU",
-    "PIT"
-   ],
-   "worlds": 60000
-  },
-  {
-   "age_s": 677574,
-   "built_ts": 1796579109,
-   "contest": "NFL $2.5M MEGA Millionaire [$1M to 1st]",
-   "dg": 157298,
-   "ends_ts": 1796608800,
-   "entries": 634,
-   "entry_fee": 4444.0,
-   "kind": "classic",
-   "label": "Sunday main (11 games)",
-   "n_contests": 3,
-   "pick": false,
-   "starts": "2026-12-06T18:00:00.0000000Z",
-   "teams": null,
-   "worlds": 180000
   }
  ],
  "pending": [],

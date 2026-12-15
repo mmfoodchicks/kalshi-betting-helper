@@ -273,9 +273,9 @@
    "close_mkt_ts": null,
    "close_time": 1797288000,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.426,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.626,
    "shadow": {
     "ufc_reg": {
@@ -292,9 +292,9 @@
    "close_mkt_ts": null,
    "close_time": 1797295200,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.324,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.35200000000000004,
    "shadow": {
     "ufc_reg": {
@@ -311,9 +311,9 @@
    "close_mkt_ts": null,
    "close_time": 1797286200,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.255,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.305,
    "shadow": {
     "ufc_reg": {
@@ -330,9 +330,9 @@
    "close_mkt_ts": null,
    "close_time": 1797294000,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.6759999999999999,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.685,
    "shadow": {
     "ufc_reg": {
@@ -349,9 +349,9 @@
    "close_mkt_ts": null,
    "close_time": 1797302400,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.317,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.467,
    "shadow": {
     "ufc_reg": {
@@ -368,9 +368,9 @@
    "close_mkt_ts": null,
    "close_time": 1797304800,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.44,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.7040000000000001,
    "shadow": {
     "ufc_reg": {
@@ -387,7 +387,7 @@
    "close_mkt_ts": null,
    "close_time": 1797295200,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 3,
    "mkt": 0.33299999999999996,
    "outcome": null,
    "prob": 0.462,
@@ -406,9 +406,9 @@
    "close_mkt_ts": null,
    "close_time": 1797303600,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.63,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.665,
    "shadow": {
     "ufc_reg": {
@@ -425,9 +425,9 @@
    "close_mkt_ts": null,
    "close_time": 1797300000,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.713,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.514,
    "shadow": {
     "ufc_reg": {
@@ -444,9 +444,9 @@
    "close_mkt_ts": null,
    "close_time": 1797297600,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.129,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.332,
    "shadow": {
     "ufc_reg": {
@@ -463,9 +463,9 @@
    "close_mkt_ts": null,
    "close_time": 1797286800,
    "event_ts": 1797051600,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.608,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.509,
    "shadow": {
     "ufc_reg": {
