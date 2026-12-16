@@ -307,10 +307,13 @@ function _ndCfmForm() {
   return `<div class="nd-cfm"><b>Confirm ${_ndEsc(c.team)}</b> -- read its report first (${_ndOfficialLink(_ND.live)}), then tick who it says plays.
     <ul>${rows || "<li>No player of this club left before his tip.</li>"}</ul>
     <div class="nd-ctl">${_ndSrcForm()}</div>
-    <div class="nd-ctl"><button type="button" class="pk-btn" data-nd="cfmgo" data-kind="available"${_ND.busy || !c.ids.length ? " disabled" : ""}>Ticked: available</button>
+    <div class="nd-ctl"><span class="small">${c.ids.length} ticked</span>
+      <button type="button" class="pk-btn" data-nd="cfmgo" data-kind="available"${_ND.busy || !c.ids.length ? " disabled" : ""}>Ticked: available</button>
+      <button type="button" class="pk-btn" data-nd="cfmgo" data-kind="starting"${_ND.busy || c.ids.length !== 5 ? " disabled" : ""} title="the club's five starters, as the source names them">Ticked: the starting five</button>
       <button type="button" class="pk-btn" data-nd="cfmgo" data-kind="out"${_ND.busy || !c.ids.length ? " disabled" : ""}>Ticked: out</button>
+      <button type="button" class="pk-btn" data-nd="cfmnone">Untick all</button>
       <button type="button" class="pk-btn" data-nd="cfmcancel">Close</button></div>
-    <p class="nd-muted">Recorded as YOUR word (OWNER-CONFIRMED) with the source and its time, until each game's tip. "Available" lets a doubtful or questionable man in; it never lifts an OUT.</p></div>`;
+    <p class="nd-muted">Recorded as YOUR word (OWNER-CONFIRMED) with the source and its time, until each game's tip. "Available" lets a doubtful or questionable man in; it never lifts an OUT. "The starting five" takes exactly five: they are recorded as starting (in play); the model's minutes are its own either way -- it does not use confirmed starters.</p></div>`;
 }
 function _ndTeamReports(v) {
   const reps = (v && v.team_reports) || [];
@@ -528,6 +531,8 @@ function _ndClick(el, ev) {
     if (_ND.cfm) _ndToggle(_ND.cfm.ids, id);
   } else if (act === "cfmcancel") {
     _ND.cfm = null;
+  } else if (act === "cfmnone") {
+    if (_ND.cfm) _ND.cfm.ids = [];
   } else if (act === "cfmgo") {
     _ndConfirmTeam(el, b.dataset.kind); return;
   } else if (act === "rebuild") {
@@ -744,7 +749,7 @@ function _ndDetail(p) {
   return `<div class="nd-breakdown small">
     <div>Availability: <b>${_ndEsc(_ndStatusWord(p, _ND.confirmed.includes(p.id)).word)}</b> -- ${_ndEsc(_ndStatusWord(p, _ND.confirmed.includes(p.id)).title)}${(p.gate || {}).read_ts ? ` (read ${_ndMT(p.gate.read_ts)})` : " (no read time)"}${p.avail === "confirm" ? " · enters a lineup only once you confirm him" : p.avail === "out" ? " · never enters a lineup" : ""}</div>
     <div>${_ndEsc(p.game)} · tip ${_ndMT(p.start_ts)} · DraftKings slots ${_ndEsc((p.slots || []).join("/") || "CPT/UTIL")} · upload id ${_ndEsc(p.id)}${p.cpt_id ? ` (CPT ${_ndEsc(p.cpt_id)})` : ""}</div>
-    ${p.projected ? `<div>Minutes ${_ndNum(m.p10)} / ${_ndNum(m.p50)} / ${_ndNum(m.p90)} (p10 / p50 / p90) · fantasy points p10 ${_ndNum(p.p10)}, p25 ${_ndNum(p.floor)}, median ${_ndNum(p.median)}, mean ${_ndNum(p.mean)}, p90 ${_ndNum(p.ceiling)}, p95 ${_ndNum(p.p95)}, sd ${_ndNum(p.sd)}${p.fp_per_min != null ? ` · ${_ndNum(p.fp_per_min, 2)} per minute` : ""}</div>
+    ${p.projected ? `<div>Minutes ${_ndNum(m.mean)} expected, ${_ndNum(m.p10)} / ${_ndNum(m.p50)} / ${_ndNum(m.p90)} (p10 / p50 / p90)${m.p_play != null ? ` · plays in ${_ndNum(100 * m.p_play, 0)}% of worlds` : ""} · fantasy points p10 ${_ndNum(p.p10)}, p25 ${_ndNum(p.floor)}, median ${_ndNum(p.median)}, mean ${_ndNum(p.mean)}, p90 ${_ndNum(p.ceiling)}, p95 ${_ndNum(p.p95)}, sd ${_ndNum(p.sd)}${p.fp_per_min != null ? ` · ${_ndNum(p.fp_per_min, 2)} per minute` : ""}</div>
     ${p.frozen ? `<div class="nd-muted">Frozen at lock ${_ndMT(p.frozen.staged_ts)} (projection made ${_ndMT(p.frozen.source_ts)})</div>` : ""}
     ${st ? `<div>Projected box: ${st}</div>` : ""}
     <div>Double-double ${p.dd_prob == null ? "–" : _ndNum(100 * p.dd_prob, 0) + "%"} · triple-double ${p.td_prob == null ? "–" : _ndNum(100 * p.td_prob, 0) + "%"}${p.uncertain ? " · rotation role uncertain" : ""}</div>

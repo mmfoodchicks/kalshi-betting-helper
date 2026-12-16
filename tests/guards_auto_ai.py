@@ -351,8 +351,25 @@ def _provider_checks(ck):
     import urllib.request as _ur
     # an empty ProxyHandler is dropped from the opener AND keeps the default (environment / registry) one out, so
     # the opener holds no proxy handler at all -- while a default opener does
-    no_proxy = (not any(isinstance(h, _ur.ProxyHandler) for h in P._OPENER.handlers)
-                and any(isinstance(h, _ur.ProxyHandler) for h in _ur.build_opener().handlers))
+    # Under a proxy set in the environment (as this sandbox has, and the owner's PC may): the provider's own
+    # construction holds none, while a default opener built the same moment does. The proxy is SET here, so the check
+    # means the same on a runner with no proxy at all (CI had failed it since the AI work: GitHub's runners have none,
+    # so the default opener had no proxy handler either and the comparison could not pass).
+    _saved_env = {k: os.environ.get(k) for k in ("http_proxy", "HTTP_PROXY")}
+    os.environ["http_proxy"] = os.environ["HTTP_PROXY"] = "http://127.0.0.1:9"
+    try:
+        no_proxy = (not any(isinstance(h, _ur.ProxyHandler) for h in P._OPENER.handlers)
+                    and not any(isinstance(h, _ur.ProxyHandler)
+                                for h in _ur.build_opener(_ur.ProxyHandler({})).handlers)
+                    and any(isinstance(h, _ur.ProxyHandler) for h in _ur.build_opener().handlers)
+                    and "_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))"
+                    in open(P.__file__, encoding="utf-8").read())
+    finally:
+        for k, v in _saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
     ck("AI6 the local model is reached at 127.0.0.1 only (another host, https, credentials or 'localhost' refused "
        "before any request) through an opener with NO proxy; asked for the step shape with streaming off, temperature 0 and a short keep_alive; a reply outside "
        "the shape is an error; the loop runs the tool, feeds back the refusal of a bad one, grounds the final words "

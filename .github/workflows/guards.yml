@@ -17,7 +17,9 @@ on:
 jobs:
   suite:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 60 (was 25): with numpy installed every guard file runs, ~27 minutes on a 4-core box (the 25-minute cap was
+    # never reached only because ~15 files died at import)
+    timeout-minutes: 60
     steps:
       # The whole history (2026-11-28): the registered reads run from their registration commits, and the
       # guards check every registration's pins AT those commits (research/registered_pins.py, option (c)) --
@@ -29,7 +31,12 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements.txt pyflakes
+      # The PC's packages too (numpy): the guards test the PC's engines, and without numpy ~15 guard files could not
+      # import, so CI had been red on every commit while every local suite was green (found 2026-12-16; the server's
+      # own image still never installs numpy -- requirements-pc.txt says why). pyyaml for the arena suite guards.
+      # numpy pinned to the version the last green local suite ran (2.4.6): several guards compare floats bit for
+      # bit, and a new numpy release must not turn an unrelated commit red. Move it deliberately, with a local run.
+      - run: pip install -r requirements.txt -r requirements-pc.txt pyflakes pyyaml numpy==2.4.6
       # Some functional guards touch live public APIs (Kalshi index shapes,
       # ESPN). They were deflaked to pinned/unpriced modes where flakiness
       # bit; if a residual flake appears here, deflake the guard -- don't

@@ -232,13 +232,18 @@ jobs:
                       "ufc-reg-pairs:/api/predlog/paired?owner=ufc&shadow=ufc_reg" \
                       "ufc-distance:/api/ufc/distance" "ufc-dfs-compare:/api/ufc/dfs/compare" \
                       "pc-bench:/api/pc/bench" "sd-captures:/api/pc/captures" \
-                      "crypto-record:/api/crypto/record"; do
+                      "crypto-record:/api/crypto/record" "version:/api/version/full"; do
             curl -sS -o /tmp/rec.json --max-time 60 "${AUTH[@]}" "$APP_URL${spec#*:}" || true
             NAME="${spec%%:*}" python3 - <<'PY' || true
           import json, os
           d = json.load(open("/tmp/rec.json"))
           if isinstance(d, dict) and "error" not in d:
               d.pop("generated_ts", None)
+              if isinstance(d.get("pc"), dict):
+                  d["pc"].pop("seen_s", None)   # the version route: the heartbeat's age moves every look
+                  # git's first line can carry the remote URL: this branch is public, so only whether there was one
+                  d["pc"]["pull_error"] = bool(d["pc"].get("pull_error"))
+              d.pop("process_started_ts", None)  # one per gunicorn worker: changes with whichever worker answered
               json.dump(d, open(os.path.join(os.environ["ERRORS_DIR"], f"{os.environ['NAME']}-latest.json"), "w"),
                         indent=1, sort_keys=True)
           PY

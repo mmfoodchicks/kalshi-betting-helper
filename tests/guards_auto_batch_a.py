@@ -22,6 +22,9 @@ The owner's handoff (2026-12-16) after the 12-15 / 12-16 NBA slates:
        (before: one request on file for 80 minutes, "about a minute" on the card).
   BA10 the boardshare sweep keeps the watch's small state (its reads, the owner's words, his files, the requests owed)
        for 8 days; a night's large stores still go after a day.
+  BA12 CI runs the whole suite: it installs the PC's packages (numpy) and pyyaml beside the server's, with time to finish
+       (found 2026-12-16: CI had been red on every commit for days -- ~15 guard files died at import without numpy, and
+       AI6 compared against a proxy only a proxied box has -- while every local suite was green).
   BA11 the owner's word carries where he read it and when (the owner, 2026-12-16: "a streamlined manual confirmation
        system with source attribution and timestamps"): a source from a fixed list, that source's own time (two days
        back at most, never ahead), a short note; the same word again keeps its first time (nothing recalculated) and
@@ -196,6 +199,9 @@ _ND.cfm = {team: "SAS", ids: _ND.slate.players.filter((p) => p.team === "SAS" &&
            ["none", "stale"].includes(_ndStatusWord(p, false).kind)).map((p) => p.id)};
 out.cfmIds = _ND.cfm.ids;
 out.cfm = _ndCfmForm();
+_ND.cfm = {team: "SAS", ids: ["1", "2", "3", "5", "6"]};
+out.cfm5 = _ndCfmForm();
+_ND.cfm = {team: "SAS", ids: out.cfmIds};
 out.reports = _ndTeamReports(_ND.live);
 // "HH:MM" in MT -> epoch: 2026-12-16 10:00 MT is 17:00 UTC; a time still ahead is yesterday's
 const now = Date.UTC(2026, 11, 16, 17, 0);
@@ -239,11 +245,16 @@ console.log(JSON.stringify(out));
        json.dumps({k: o[k] for k in keys})[:1200])
     ck("BA11 the card links the league's own injury report (opened by the owner, never fetched), prints the four "
        "status words' legend, and the club form ticks by default only the players with no designation or a stale "
-       "read -- a reported word stays unticked and an ESPN OUT cannot be ticked; each team line offers it",
+       "read -- a reported word stays unticked and an ESPN OUT cannot be ticked; each team line offers it; 'the "
+       "starting five' records exactly five (disabled otherwise), with a count and untick-all; the breakdown shows "
+       "the share of worlds a man plays",
        'href="https://www.nba.com/players/injury-report"' in o["reports"] and 'rel="noopener noreferrer"' in o["reports"]
        and "Status words: Reported" in o["reports"] and 'data-team="SAS"' in o["reports"]
        and o["cfmIds"] == ["1", "2"] and 'data-id="4" disabled' in o["cfm"] and "an OUT is never overridden" in o["cfm"]
        and 'data-nd="srcsel"' in o["cfm"] and 'data-nd="cfmgo" data-kind="available"' in o["cfm"]
+       and re.search(r'data-kind="starting" disabled', o["cfm"]) and 'data-kind="starting" title' in o["cfm5"]
+       and "5 ticked" in o["cfm5"] and 'data-nd="cfmnone"' in o["cfm"]
+       and "plays in ${_ndNum(100 * m.p_play, 0)}% of worlds" in js
        and "fetch(" not in _js_fn(js, "_ndOfficialLink"), json.dumps({k: o[k] for k in ("cfmIds",)}) + o["cfm"][:400])
     ck("BA11 the source's time the owner types (HH:MM, Mountain) becomes the epoch of that time today in MT -- "
        "yesterday when it is still ahead (a report filed the evening before) -- and anything else is no time",
@@ -649,7 +660,19 @@ def _attribution_checks(ck):
                   default=str)[:800])
 
 
+def _ci_checks(ck):
+    wf = open(os.path.join(_ROOT, ".github", "workflows", "guards.yml"), encoding="utf-8").read()
+    m = re.search(r"timeout-minutes:\s*(\d+)", wf)
+    pc = open(os.path.join(_ROOT, "requirements-pc.txt"), encoding="utf-8").read()
+    ck("BA12 CI installs what the guards import: the server's requirements, the PC's (numpy) and pyyaml, and gives the "
+       "whole suite 60 minutes; the server's own requirements still hold no numpy (requirements-pc.txt says why)",
+       "-r requirements.txt" in wf and "-r requirements-pc.txt" in wf and "pyyaml" in wf and "numpy" in pc
+       and m is not None and int(m.group(1)) >= 60
+       and "numpy" not in open(os.path.join(_ROOT, "requirements.txt"), encoding="utf-8").read(), wf[-600:])
+
+
 def run(ck):
+    _ci_checks(ck)
     _report_checks(ck)
     _watch_checks(ck)
     _card_checks(ck)

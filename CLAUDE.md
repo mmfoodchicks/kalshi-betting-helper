@@ -89,7 +89,10 @@ data-only `sim-history` branch (which never deploys):
   was logged beside), `nfl-record-latest.json`, `cfb-record-latest.json`,
   `mx-record-{nba,nfl}-latest.json` (the Matchups record) and
   `calib-params-latest.json` (the shared calibration file) -- read them before
-  judging any model change against the live record.
+  judging any model change against the live record. Since 2026-12-16 also
+  `errors/version-latest.json` (`/api/version/full`): the commit Render runs,
+  the PC's commit from its heartbeat and whether they agree -- the proof a
+  push is live, never inferred from the push.
 - `.github/workflows/nightly-history.yml` — nightly deep-sim history.
 - `/healthz` and `/robots.txt` are the only anonymous routes; everything else is
   behind HTTP Basic auth. `X-Sim-Token` (SIM_TOKEN) is the automation door.
@@ -1999,6 +2002,11 @@ data-only `sim-history` branch (which never deploys):
     simulation shown (`_ndFresh`).
   - `/api/version/full` and the footer: the server's commit, the PC's from its heartbeat and whether they agree, and
     the engine versions read from source (never imported; `/api/version` stays the minute poll's small token).
+  - **CI had been red on every commit for days** while every local suite was green (found 2026-12-16):
+    - The runner installed only requirements.txt, so ~15 guard files died importing numpy or yaml.
+    - AI6 compared against a proxy that only a proxied box has.
+    - `guards.yml` now installs requirements-pc.txt and pyyaml and allows 60 minutes. AI6 sets its own proxy.
+    - Guard BA12 holds this. Read the CI run (`gh api .../commits/<sha>/check-runs`), never assume it.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 
