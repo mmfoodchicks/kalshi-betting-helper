@@ -828,6 +828,13 @@ data-only `sim-history` branch (which never deploys):
     against the brute force) and its multi-entry the caps (`SheetCaps`). Every portfolio, capped or not, carries
     `concentration` (display only; `static/dfspick.js` dfsConcentration is the same definition for the prefix on
     screen). Guards: `tests/guards_auto_portfolio.py`.
+  - **Exposure diagnostics** (2026-12-16, handoff 8.2; guards `tests/guards_auto_exposure.py` EX1-EX5). Every
+    tournament portfolio also carries `exposure` (`dfs_portfolio.exposure_diagnostics`, the card's "Why these
+    players?" fold): per player his projection, best-lineup share, field ownership, exposure, the top-1% coverage
+    lost without every entry holding him (`dfs_tourney.leave_out`, from the cover's own rows AFTER the cover:
+    `portfolio_vs_field(diag=)` moves no pick; skipped past `DIAG_MAX_ENTRIES` 40) and reasons by fixed rules.
+    In-sample, display only. A player's exposure can exceed his best-lineup share by design: the cover buys top-1%
+    finishes, not single best lineups.
 - **Player eligibility** (2026-11-27, `dfs_eligibility.py`, `research/reports/dfs_eligibility.md`; the owner:
   "let the simulator determine whether a player belongs in a lineup rather than ... an occasionally inaccurate depth
   chart"). Three modes; production stays `conservative` (today's depth gate; guard EL1). `adaptive` admits a

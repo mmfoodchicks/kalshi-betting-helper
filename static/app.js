@@ -9286,6 +9286,7 @@ function renderDfsTourney(d) {
     <div style="margin-top:8px"><b>Portfolio</b> <span class="small" style="color:var(--muted)">- each entry adds the games the ones before it do not cover; the first k rows are the best k</span><div class="small" style="margin-top:2px">${sizeBtns}</div>${typeof vigilBudgetSpot === "function" ? vigilBudgetSpot(portRows.length, c.entry_fee, "portfolio") : ""}${typeof dfsPortCal === "function" ? dfsPortCal(calK) : ""}</div>
     ${table(portRows, "portfolio")}
     ${typeof dfsConcentrationHtml === "function" ? dfsConcentrationHtml(dfsConcentration(portRows, (d.pick || {}).force, ((d.pick || {}).portfolio || {}).player_pct), classic ? ((((d.results || {})[_dfsTourneyCid] || {}).portfolio || {}).limits) : ((((d.portfolio || {})[_dfsTourneyK]) || {}).limits)) : ""}
+    ${typeof dfsExposureHtml === "function" ? dfsExposureHtml(classic ? ((((d.results || {})[_dfsTourneyCid] || {}).portfolio || {}).exposure) : ((((d.portfolio || {})[_dfsTourneyK]) || {}).exposure), portRows.length) : ""}
     <div style="margin-top:8px"><b>Single entries</b> <span class="small" style="margin-left:6px">${listBtns}</span></div>
     ${moneyNote}
     ${_dfsTourneyList === "top_money" && !rr.hasMoney ? "" : table((rr.lists[_dfsTourneyList] || []).slice(0, 8), _dfsTourneyList)}

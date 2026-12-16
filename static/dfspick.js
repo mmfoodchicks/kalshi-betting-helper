@@ -573,6 +573,29 @@ function dfsConcentrationHtml(c, lim) {
     + (flags ? `<ul style="margin:2px 0 0 16px;padding:0;color:var(--no)">${flags}</ul>` : "")
     + `</div>`;
 }
+// Why each player is in the portfolio as often as he is (dfs_portfolio.exposure_diagnostics; handoff 8.2): his
+// projection, his share of the simulated best lineups, the field's expected ownership, his exposure, the top-1%
+// coverage the portfolio loses without every entry holding him, whether a cap binds, and the build's reasons. A fold,
+// shown for the portfolio it was computed on (`shownN` the entries on screen).
+function dfsExposureHtml(ex, shownN) {
+  if (!ex || !ex.rows || !ex.rows.length) return "";
+  const n = ex.n;
+  const f1 = (v, suf) => (v == null ? '<span class="pk-faint">-</span>' : `${_pkEsc(v)}${suf || ""}`);
+  const rows = ex.rows.map((r) => `<tr style="border-top:1px solid var(--line,#333);text-align:right">`
+    + `<td style="text-align:left">${_pkEsc(r.name)}${r.forced ? ' <span class="pk-faint">forced</span>' : ""}${r.at_cap ? ' <span class="pk-faint">at cap</span>' : ""}</td>`
+    + `<td>${_pkEsc(r.entries)} · <b>${_pkEsc(r.exposure_pct)}%</b></td><td>${f1(r.proj)}</td><td>${f1(r.opt_pct, "%")}</td>`
+    + `<td>${f1(r.field_pct, "%")}</td><td>${r.drop_pts == null ? '<span class="pk-faint">not computed</span>' : `${_pkEsc(r.drop_pts)} pts`}</td></tr>`
+    + (r.reasons && r.reasons.length ? `<tr><td colspan="6" style="text-align:left;color:var(--muted);padding:0 0 4px 10px">${r.reasons.map(_pkEsc).join("; ")}</td></tr>` : "")).join("");
+  const other = shownN != null && shownN !== n
+    ? `<div class="pk-faint">These figures are for the whole ${_pkEsc(n)}-entry portfolio, not the ${_pkEsc(shownN)} shown.</div>` : "";
+  return `<details class="small" style="margin-top:6px"><summary><b>Why these players?</b> <span class="pk-faint">exposure diagnostics for the ${_pkEsc(n)}-entry portfolio${ex.coverage_pct != null ? ` · top-1% coverage ${_pkEsc(ex.coverage_pct)}%` : ""}</span></summary>`
+    + other
+    + `<div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;width:100%;margin-top:4px">`
+    + `<tr style="color:var(--muted);text-align:right"><th style="text-align:left">player</th><th title="entries holding him, and the share">in entries</th><th>proj</th>`
+    + `<th title="share of simulated worlds whose single best lineup holds him">best-lineup share</th><th title="the field model's expected ownership">field</th>`
+    + `<th title="the portfolio's top-1% coverage lost without every entry holding him (percentage points)">coverage lost without him</th></tr>${rows}</table></div>`
+    + `<div class="pk-faint" style="margin-top:2px">${_pkEsc(ex.basis || "")}. ${_pkEsc(ex.rules || "")}.</div></details>`;
+}
 document.addEventListener("focusin", (e) => {
   const t = e.target;
   if (t && t.getAttribute && t.getAttribute("data-pk-search") === "sheet") {

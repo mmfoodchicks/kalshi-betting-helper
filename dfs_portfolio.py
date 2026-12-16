@@ -730,3 +730,79 @@ def apply_masks(allowed, masks):
         if first is None and not run.any():
             first = label
     return run, first
+
+
+# ---- exposure diagnostics (handoff 8.2, 2026-12-16) --------------------------------------------------------------
+# The owner, 2026-12-11: why did the portfolio hold Pollard in 75% of its entries when he was in 22.7% of the
+# simulated best lineups (and Mendoza 35% against 14.4%)? Not automatically an error: the cover picks entries
+# that reach the TOP 1% in different worlds, and being in the single best lineup of a world is a different event.
+# Each portfolio player gets the figures that answer it, read off the build, and reasons by fixed rules.
+DIAG_BASIS = ("in-sample: the portfolio was chosen on these worlds, so its coverage and every player's share of "
+              "it read high (S4 measured +2.7% relative on average for the top-1% coverage)")
+# the fixed rules' thresholds, set before any board was read (round numbers, not fitted)
+DIAG_CARRY_SHARE = 0.25          # losing him costs a quarter or more of the coverage: his entries carry it
+DIAG_RIDE_SHARE = 0.10           # in 40%+ of entries yet losing him costs under a tenth: the rest already cover it
+DIAG_RIDE_EXPO = 40.0
+DIAG_ABOVE_OPT = 2.0             # exposure at least twice his best-lineup share (and 30%+)
+DIAG_ABOVE_OPT_MIN = 30.0
+DIAG_LEVERAGE = 0.67             # the field plays him at two thirds or less of his best-lineup share
+DIAG_CHALK = 1.5                 # the field plays him at 1.5x his best-lineup share or more
+
+
+def exposure_diagnostics(entries, players, coverage=None, drops=None, caps=None, forced=()):
+    """Per-player exposure diagnostics for one portfolio (display only).
+
+    `entries` the portfolio rows ({names}); `players` {name: {proj, salary, opt_pct, field_pct}} (None where the
+    board does not have it -- a showdown sums the captain and flex shares, which are disjoint); `coverage` the
+    portfolio's top-1% coverage (0-1) and `drops` {name: coverage lost without every entry holding him}
+    (dfs_tourney.leave_out; None when not computed); `caps` {name: the most entries he may be in} from the
+    owner's caps (None: no caps); `forced` the owner's forced men. Returns {n, coverage_pct, basis, rules, rows}
+    with rows sorted by exposure: name, entries, exposure_pct, proj, salary, opt_pct, field_pct, drop_pts
+    (percentage points of coverage), drop_share (of the coverage), cap, at_cap, reasons."""
+    sets = [frozenset(r.get("names") or [p.get("name") for p in (r.get("lineup") or [])]) for r in entries or []]
+    n = len(sets)
+    cnt = collections.Counter(nm for s in sets for nm in s)
+    forced = set(forced or ())
+    rows = []
+    for nm, c in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0])):
+        info = (players or {}).get(nm) or {}
+        expo = 100.0 * c / n if n else 0.0
+        opt, fld = info.get("opt_pct"), info.get("field_pct")
+        d = None if drops is None else drops.get(nm)
+        share = (d / coverage) if (d is not None and coverage) else None
+        cap = None if caps is None else caps.get(nm)
+        at_cap = cap is not None and c >= cap
+        why = []
+        if nm in forced:
+            why.append("you forced him into every entry")
+        if at_cap:
+            why.append(f"your cap binds: he is in {c} of {n} entries, the most it allows")
+        if share is not None and share >= DIAG_CARRY_SHARE:
+            why.append(f"his entries carry the portfolio: without every entry holding him its top-1% coverage falls "
+                       f"from {100 * coverage:.1f}% to {100 * (coverage - d):.1f}%")
+        elif share is not None and expo >= DIAG_RIDE_EXPO and share < DIAG_RIDE_SHARE:
+            why.append(f"he rides along: in {expo:.0f}% of entries, yet the others already cover all but "
+                       f"{100 * d:.1f} points of the coverage his entries reach")
+        if opt is not None and expo >= DIAG_ABOVE_OPT_MIN and expo >= DIAG_ABOVE_OPT * max(opt, 1e-9):
+            why.append(f"his exposure ({expo:.0f}%) is above his share of the simulated best lineups ({opt:.1f}%): "
+                       f"the portfolio is chosen to reach the top 1% in as many worlds as it can, and a lineup can "
+                       f"reach the top 1% without being that world's best")
+        if opt and fld is not None:
+            if fld <= DIAG_LEVERAGE * opt:
+                why.append(f"leverage: the field is expected to play him in {fld:.1f}% of lineups against his "
+                           f"{opt:.1f}% share of the best lineups, so a top finish with him is shared with fewer "
+                           f"entrants")
+            elif fld >= DIAG_CHALK * opt:
+                why.append(f"chalk: the field is expected to play him in {fld:.1f}% of lineups, more than his "
+                           f"{opt:.1f}% share of the best lineups")
+        rows.append({"name": nm, "entries": c, "exposure_pct": round(expo, 1),
+                     "proj": info.get("proj"), "salary": info.get("salary"),
+                     "opt_pct": opt, "field_pct": fld,
+                     "drop_pts": None if d is None else round(100.0 * d, 2),
+                     "drop_share": None if share is None else round(share, 3),
+                     "cap": cap, "at_cap": at_cap, "forced": nm in forced, "reasons": why})
+    return {"n": n, "coverage_pct": None if coverage is None else round(100.0 * coverage, 2),
+            "basis": DIAG_BASIS,
+            "rules": ("reasons are read off the figures beside them by fixed rules (dfs_portfolio.exposure_diagnostics);"
+                      " they describe how the build chose, and are not evidence that the exposure is right"),
+            "rows": rows}

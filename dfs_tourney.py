@@ -1627,7 +1627,56 @@ class _CoverStep:
         return int(win[int(np.argmax(g))])
 
 
-def portfolio_vs_field(Wc, Wf, wf, X, grids, cand_idx, k, chunk=500, rank="top1", workers=1, limits=None):
+# The exposure diagnostics' leave-out (handoff 8.2, 2026-12-16; display only): for each player in a portfolio, the
+# top-1% coverage it keeps without EVERY entry holding him. Computed after the cover is final, from the same make-it
+# rows the cover read, so it moves no pick and no figure. Cost is (players x entries x worlds): a 20-entry classic
+# portfolio at 160,000 worlds is ~3e8 maxima, well under a second; past DIAG_MAX_ENTRIES entries it is skipped.
+DIAG_MAX_ENTRIES = 40
+
+
+def leave_out(R, chosen, groups):
+    """(coverage, {player: coverage lost}) for the portfolio `chosen` (row positions of R, the cover's packed
+    rows or a dense matrix), `groups` the player indices each chosen entry holds. Coverage is the cover's own
+    figure -- the mean over worlds of the best entry's make-it probability -- so `coverage` equals the cover's
+    last p_any exactly; a player's loss is that minus the same figure over the entries WITHOUT him (all of
+    them gone: 0). In-sample: the cover chose these entries on these worlds."""
+    chosen = [int(j) for j in chosen]
+    if not chosen:
+        return 0.0, {}
+    D = R.dense(chosen) if isinstance(R, PackedRows) else np.asarray(R, dtype=np.float64)[chosen]
+    cov = np.zeros(D.shape[1], dtype=np.float64)
+    for r in D:                                     # the cover's own order and arithmetic (np.maximum, then mean)
+        cov = np.maximum(cov, r)
+    full = float(cov.mean())
+    sets = [frozenset(int(x) for x in g) for g in groups]
+    out = {}
+    for pl in sorted(set().union(*sets)):
+        keep = [i for i, g in enumerate(sets) if pl not in g]
+        c = np.zeros(D.shape[1], dtype=np.float64)
+        for i in keep:
+            c = np.maximum(c, D[i])
+        out[pl] = full - float(c.mean()) if keep else full
+    return full, out
+
+
+def _diag_fill(diag, P, covers):
+    """portfolio_vs_field's display-only leave-out per contest and reported size into diag["out"]; a failure is
+    ledgered and leaves None, never a failed build."""
+    diag["out"] = []
+    for gi, (ch_, _pa) in enumerate(covers):
+        per = {}
+        try:
+            for kk in sorted({min(int(x), len(ch_)) for x in (diag.get("sizes") or (len(ch_),))}):
+                if 0 < kk <= DIAG_MAX_ENTRIES:
+                    per[kk] = leave_out(P[gi], ch_[:kk], [diag["groups"][j] for j in ch_[:kk]])
+        except Exception as e:
+            errlog.note("TOURN-diag", e)
+            per = None
+        diag["out"].append(per)
+
+
+def portfolio_vs_field(Wc, Wf, wf, X, grids, cand_idx, k, chunk=500, rank="top1", workers=1, limits=None,
+                       diag=None):
     """Greedy cover over candidate lineups, per contest: each pick adds the
     most `rank` probability (top1 or top01) in the worlds the picks so far
     leave uncovered. Returns, per contest, (chosen candidate positions best
@@ -1704,7 +1753,10 @@ def portfolio_vs_field(Wc, Wf, wf, X, grids, cand_idx, k, chunk=500, rank="top1"
         del parts[:]
         # `limits` (the owner's portfolio caps, dfs_portfolio.Limits) binds every contest's cover; each
         # appends its own report, in contest order
-        return [greedy_cover(P[gi], k, limits=limits) for gi in range(len(grids))]
+        covers = [greedy_cover(P[gi], k, limits=limits) for gi in range(len(grids))]
+        if diag is not None:                 # display only, after every pick is made (`leave_out`)
+            _diag_fill(diag, P, covers)
+        return covers
     finally:
         P = parts = None
         for fp in files:
@@ -1907,10 +1959,11 @@ def _make_it_rows(job):
     return out
 
 
-def portfolio(W, X, f, grid, cand_idx, k, chunk=500, workers=1, limits=None):
+def portfolio(W, X, f, grid, cand_idx, k, chunk=500, workers=1, limits=None, diag=None):
     """Showdown form of portfolio_vs_field: one contest, the field is every
     legal lineup. Returns (chosen, p_any per prefix)."""
-    return portfolio_vs_field(W, W, f, X, [grid], cand_idx, k, chunk=chunk, workers=workers, limits=limits)[0]
+    return portfolio_vs_field(W, W, f, X, [grid], cand_idx, k, chunk=chunk, workers=workers, limits=limits,
+                              diag=diag)[0]
 
 
 # ---- NFL showdown adapter ----------------------------------------------------
@@ -2371,7 +2424,10 @@ def build_nfl_showdown(dg, contest_id=None, n_sims=60000, n_worlds=None, chunk=5
     lim, lim_notes = (dfs_portfolio.limits_for(idx[cand], ents, pk.port, forced, sizes=portfolio_sizes,
                                                lead_forced=[pk.captain] if pk.captain else [])
                       if (pk and pk.port and len(cand)) else (None, []))
-    chosen, p_any = portfolio(W, X, f, grid, cand, kmax, chunk=chunk, workers=_workers(workers), limits=lim)
+    # the exposure diagnostics' leave-out at every reported size (display only, after the cover; leave_out)
+    pdiag = {"groups": [tuple(int(x) for x in idx[c]) for c in cand], "sizes": tuple(portfolio_sizes)}
+    chosen, p_any = portfolio(W, X, f, grid, cand, kmax, chunk=chunk, workers=_workers(workers), limits=lim,
+                              diag=pdiag)
     ports = {}
     for k in portfolio_sizes:
         kk = min(k, len(chosen))
@@ -2447,6 +2503,23 @@ def build_nfl_showdown(dg, contest_id=None, n_sims=60000, n_worlds=None, chunk=5
                             "opt_cpt_pct": round(100.0 * float(opt_c[i]) / res["n_worlds"], 2),
                             "opt_flex_pct": round(100.0 * float(opt_f[i]) / res["n_worlds"], 2)})
     players_out.sort(key=lambda p: -(p["opt_cpt_pct"] + p["opt_flex_pct"]))
+    # display-only: why each player is in the portfolio as often as he is (handoff 8.2; dfs_portfolio). A man is
+    # captain OR flex in a lineup, never both, so his shares of the best lineups and of the field are the sums.
+    _dplayers = {e["name"]: {"proj": e["proj"], "salary": e["salary"],
+                             "opt_pct": round(100.0 * float(opt_c[i] + opt_f[i]) / res["n_worlds"], 2),
+                             "field_pct": round(float(own_c[i]) + float(own_f[i]), 1)} for i, e in enumerate(ents)}
+    _per = ((pdiag.get("out") or [None])[0] or {}) if len(cand) else {}
+    for _k, _port in ports.items():
+        _ents = _port["entries"]
+        _lo = _per.get(len(_ents))
+        _dcaps = None
+        if lim is not None:
+            _cc = lim._caps(lim.pcap, len(_ents))
+            _dcaps = {ents[i]["name"]: int(_cc[i]) for i in range(len(ents)) if int(lim.pcap[i]) >= 0}
+        _port["exposure"] = dfs_portfolio.exposure_diagnostics(
+            _ents, _dplayers, coverage=(_lo[0] if _lo else None),
+            drops=({ents[pl]["name"]: d for pl, d in _lo[1].items()} if _lo else None),
+            caps=_dcaps, forced=forced)
     try:
         st_sig, st_cls = status_sig([e["name"] for e in ents])
     except Exception as e:
@@ -4648,8 +4721,10 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
     lim, lim_notes = (dfs_portfolio.limits_for(idx_k[cand], ents, pk.port, pk.force,
                                                sizes=tuple(x for x in (5, 10) if x < k_port) + (k_port,))
                       if (pk and pk.port and len(cand)) else (None, []))
+    # the exposure diagnostics' leave-out (display only, computed after the cover; leave_out)
+    pdiag = {"groups": [tuple(int(x) for x in idx_k[c]) for c in cand], "sizes": (k_port,)}
     ports = portfolio_vs_field(Wc, Wf, wf, Xe, grids, cand, k_port, chunk=ch, limits=lim,
-                               workers=_workers(workers)) if len(cand) else []
+                               workers=_workers(workers), diag=pdiag) if len(cand) else []
     t6 = time.time()
     bands = LineupBands(Wc, Xe)            # each shown lineup's own simulated score, over the evaluation worlds
 
@@ -4708,6 +4783,23 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
         rs["portfolio"]["concentration"] = dfs_portfolio.concentration(
             rs["portfolio"]["entries"], forced=(pk.force if pk else ()),
             warn_pct=(pk.port.player_pct if (pk and pk.port) else None))
+    # display-only: why each player is in the portfolio as often as he is (handoff 8.2; dfs_portfolio)
+    _dplayers = {e["name"]: {"proj": e["proj"], "salary": e["salary"],
+                             "opt_pct": round(100.0 * float(opt_player[i]) / n_opt, 2),
+                             "field_pct": round(float(field_pct[i]), 1)} for i, e in enumerate(ents)}
+    _dcaps = None
+    if lim is not None:
+        _cc = lim._caps(lim.pcap, int(k_port))
+        _dcaps = {ents[i]["name"]: int(_cc[i]) for i in range(len(ents)) if int(lim.pcap[i]) >= 0}
+    for gi, c in enumerate(contests):
+        rs = results[str(c["id"])]
+        _per = (pdiag.get("out") or [None] * len(contests))[gi] if ports else None
+        _ents = rs["portfolio"]["entries"]
+        _lo = (_per or {}).get(len(_ents)) if _per else None
+        rs["portfolio"]["exposure"] = dfs_portfolio.exposure_diagnostics(
+            _ents, _dplayers, coverage=(_lo[0] if _lo else None),
+            drops=({ents[pl]["name"]: d for pl, d in _lo[1].items()} if _lo else None),
+            caps=_dcaps, forced=(pk.force if pk else ()))
     port_notes = list(lim_notes)
     if lim is not None:
         short = [c["name"] for c, rep_ in zip(contests, lim.reports) if rep_["short"]]

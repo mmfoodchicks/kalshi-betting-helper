@@ -33,21 +33,23 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
-def _rows_of(board):
-    lists = ("top_win", "top_ev", "top_top1", "top_money")
-    if board.get("kind") == "classic":
+def _rows_of(board, portfolio_only=False):
+    """Every listed lineup and every portfolio entry on a board: a classic board's `results[cid]["portfolio"]
+    ["entries"]`, a showdown board's `portfolio[size]["entries"]` (this read `portfolios` / `lineups` until
+    2026-12-16, keys no board has, so the portfolio half of BD2/BD3 checked nothing)."""
+    lists = () if portfolio_only else ("top_win", "top_ev", "top_top1", "top_money")
+    if board.get("kind") == "classic" or board.get("results"):
         out = []
         for r in (board.get("results") or {}).values():
             for k in lists:
                 out += r.get(k) or []
-            for p in (r.get("portfolios") or {}).values():
-                out += (p.get("lineups") or []) if isinstance(p, dict) else []
+            out += (r.get("portfolio") or {}).get("entries") or []
         return out
     out = []
     for k in lists:
         out += board.get(k) or []
-    for p in (board.get("portfolios") or {}).values():
-        out += (p.get("lineups") or []) if isinstance(p, dict) else []
+    for p in (board.get("portfolio") or {}).values():
+        out += (p.get("entries") or []) if isinstance(p, dict) else []
     return out
 
 
@@ -132,7 +134,8 @@ def run(ck):
     ck("BD2 a showdown board gives every listed and portfolio lineup its own band over all its worlds (p10 <= median "
        "<= p90, labelled in-sample), each equal to its weights row (captain at 1.5x) times the worlds the board "
        "scored; the GPU-validated scoring path's signature is unchanged",
-       bool(sd_rows) and sd_worlds == 800 and all(_band_ok(r.get("band"), sd_worlds) for r in sd_rows) and sd_exact
+       bool(sd_rows) and bool(_rows_of(sb or {}, portfolio_only=True))
+       and sd_worlds == 800 and all(_band_ok(r.get("band"), sd_worlds) for r in sd_rows) and sd_exact
        and T.score_path_sig() == sig0,
        json.dumps({"rows": len(sd_rows), "worlds": sd_worlds, "bad": [r.get("band") for r in sd_rows
                                                                       if not _band_ok(r.get("band"), sd_worlds)][:3]}))
@@ -140,7 +143,7 @@ def run(ck):
     cl_worlds = cl_spy.X.shape[1] if cl_spy is not None else None
     ck("BD3 a classic board gives every contest's listed and portfolio lineups a band over its EVALUATION worlds (the "
        "worlds it was scored and chosen on), labelled in-sample",
-       bool(cl_rows) and cl_worlds and 0 < cl_worlds <= 1200
+       bool(cl_rows) and bool(_rows_of(cb or {}, portfolio_only=True)) and cl_worlds and 0 < cl_worlds <= 1200
        and all(_band_ok(r.get("band"), cl_worlds) for r in cl_rows),
        json.dumps({"rows": len(cl_rows), "worlds": cl_worlds}))
 
