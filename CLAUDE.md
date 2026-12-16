@@ -100,10 +100,15 @@ data-only `sim-history` branch (which never deploys):
   `tests/guards_auto_security.py` SEC1-SEC9, DEPLOY.md "The login's protections"):
   - A production host (`RENDER`, or `VIGIL_PRODUCTION`) with no password, or a blank one, answers 503 everywhere but the
     probes; `VIGIL_ALLOW_OPEN` no longer opens it. `VIGIL_TRUSTED_IPS` is ignored there.
-  - A request another site's page starts is refused 403 (`Sec-Fetch-Site`, else `Origin`); a tapped link and the
-    token pass.
-  - Failed passwords are limited per address and over all addresses, per worker. The cookie and the token are never
-    blocked; the token is not limited (entropy), a wrong one is ledgered `SEC-bad-token`.
+  - A request another site's page starts is refused 403 (`Sec-Fetch-Site`, else `Origin`, scheme and host); a tapped
+    link to a PAGE and the token pass -- never a cross-site navigation into `/api/` or to `/logout` (some API GETs start
+    work or file a slip).
+  - Failed passwords are limited per client (Cloudflare's `CF-Connecting-IP`, else `remote_addr`) and over every
+    client, in `login_limit.db` beside the ledger -- shared by the workers and kept across restarts (Fable: counted in
+    memory, the attacker's own requests recycled the workers and wiped the blocks). The cookie and the token are never
+    blocked; the token is not limited (entropy); a wrong one is ledgered `SEC-bad-token` with the route's name, never
+    the sender's path. `VIGIL_LOGIN_GLOBAL_FAILS=0` turns the every-client tier off.
+  - Every secret compare is `app._same_secret` (UTF-8 bytes): a non-ASCII token or cookie raised a 500.
   - Every answer says `X-Robots-Tag: noindex`; the cookie is Secure on production.
   - `/api/security/status` is owner only (yes/no only). `/api/version/full`'s `proxy` block (counts and yes/no) says
     whether ProxyFix's address is the client's -- read it from `errors/version-latest.json` before trusting the limiter

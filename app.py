@@ -613,7 +613,7 @@ def _pc_auth_ok():
     """The upload door REQUIRES the shared secret even when the app has no
     password set -- writes must never be open."""
     tok = request.headers.get("X-Sim-Token") or ""
-    ok = bool(_SIM_TOKEN and tok and hmac.compare_digest(tok, _SIM_TOKEN))
+    ok = bool(_SIM_TOKEN and tok and _same_secret(tok, _SIM_TOKEN))
     if ok:
         # Every authenticated PC call refreshes the light; only the PC's
         # endpoints use this door, so a workflow can never impersonate it.
@@ -1133,7 +1133,13 @@ def _api_version_full():
                     "process_started_ts": round(_PROC_START), "pc": {k: st.get(k) for k in (
                         "state", "commit", "seen_s", "behind", "task", "pull_error")},
                     "same_code": (None if not (srv and pc) else bool(srv.startswith(pc) or pc.startswith(srv))),
-                    "engines": _engine_versions(), "proxy": _proxy_shape()})
+                    "engines": _engine_versions(), "proxy": _proxy_shape(),
+                    # yes/no a workflow may publish: nothing here says how strong a secret is (the owner's
+                    # /api/security/status does, and refuses the token)
+                    "security": {"production": _production(), "login_configured": bool(APP_PASSWORD),
+                                 "secret_key_set": bool(os.environ.get("SECRET_KEY")),
+                                 "trusted_ips_honoured": bool((os.environ.get("VIGIL_TRUSTED_IPS") or "").strip())
+                                 and not _production()}})
 
 
 def _proxy_shape():
@@ -1218,7 +1224,7 @@ def _remember_ok(tok):
     if exp < time.time():
         return False
     want = hmac.new(_auth_key(), str(exp).encode(), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(sig, want)
+    return _same_secret(sig, want)
 
 
 def _trusted_ip(addr):
@@ -1305,10 +1311,10 @@ def _cross_site_refusal():
         if site in ("same-origin", "none"):
             return None
         # onrender.com is a public suffix, so another *.onrender.com service is "same-site" to the browser: refused.
-        if (request.method in ("GET", "HEAD")
+        if (request.method in ("GET", "HEAD") and _page_path(request.path)
                 and (request.headers.get("Sec-Fetch-Mode") or "").lower() == "navigate"
                 and (request.headers.get("Sec-Fetch-Dest") or "document").lower() == "document"):
-            return None                       # the owner tapped a link to Vigil from somewhere else
+            return None                       # the owner tapped a link to a Vigil PAGE from somewhere else
         return _refuse_cross_site()
     if request.method in _SAFE_METHODS:
         return None
@@ -1317,11 +1323,18 @@ def _cross_site_refusal():
         return None
     from urllib.parse import urlsplit
     o = origin.strip().lower()
-    host = (urlsplit(o).netloc if o != "null" else "")
+    u = urlsplit(o) if o != "null" else None
     allowed = {h.strip().lower() for h in (os.environ.get("VIGIL_ALLOWED_ORIGINS") or "").split(",") if h.strip()}
-    if host and (host == (request.host or "").lower() or host in allowed):
-        return None
+    if u is not None and u.netloc and not u.username and u.path in ("", "/"):
+        if (u.scheme == request.scheme and u.netloc == (request.host or "").lower()) or u.netloc in allowed:
+            return None                       # the site's own origin, scheme and host both (Fable: http != https)
     return _refuse_cross_site()
+
+
+def _page_path(path):
+    """A page the owner may open from a link elsewhere: never the API (some of its GETs start work or file a slip)
+    and never /logout (a hostile page could sign him out) -- Fable's review of 23c73bd."""
+    return not (path.startswith("/api/") or path == "/api" or path == "/logout")
 
 
 def _refuse_cross_site():
@@ -1329,75 +1342,257 @@ def _refuse_cross_site():
 
 
 # ---- failed logins (2026-12-16) -----------------------------------------------------------------------------------
-# A password tried and refused is counted per client address; LOGIN_MAX_FAILS inside LOGIN_WINDOW_S blocks that
-# address's password attempts for LOGIN_BLOCK_S, doubling with each block to LOGIN_BLOCK_MAX_S, the right password
-# included (a block that let the right one through would tell a guesser when he had it). A request with no
-# credentials (the browser's first visit) is not a failure. Every worker process counts alone (three on Render), so
-# the real ceiling is up to three times these. The address is ProxyFix's (the last proxy's word, not the client's);
-# should Render's proxy chain make that a shared address, LOGIN_GLOBAL_FAILS across every address blocks password
-# attempts for LOGIN_GLOBAL_BLOCK_S too. The remember cookie and the token never pass through here: a block costs
-# the owner nothing on a device that is already signed in. The token is not limited (a long random token is not
-# guessable, and a block would stop the PC); a wrong one is ledgered.
+# A password tried and refused is counted per client; LOGIN_MAX_FAILS inside LOGIN_WINDOW_S blocks that client's
+# password attempts for LOGIN_BLOCK_S, doubling with each block to LOGIN_BLOCK_MAX_S (an hour quiet starts the doubling
+# over), the right password included (a block that let the right one through would tell a guesser when he had it).
+# LOGIN_GLOBAL_FAILS across every client blocks all password attempts for LOGIN_GLOBAL_BLOCK_S (many addresses
+# guessing at once); VIGIL_LOGIN_GLOBAL_FAILS=0 switches that tier off -- it is also the one an attacker can hold to
+# keep a NEW device from signing in, which is the trade: the remember cookie and the token never pass through here, so
+# a device already signed in is never locked out (the recovery: use it, or wait). A request with no credentials (the
+# browser's first visit) is not a failure. The token is not limited (a long random token is not guessable, and a block
+# would stop the PC); a wrong one is ledgered.
+#
+# The counts live in SQLite beside the ledger, shared by every worker and kept across restarts (Fable's review of
+# 23c73bd: counted in process memory, an attacker's own requests recycled the workers -- gunicorn --max-requests 600 --
+# and every recycle wiped the blocks, about 60 guesses per 600 requests whatever the clock said; and three workers
+# counted apart). If the file cannot be used the counts fall back to this process's memory, ledgered SEC-limit-db.
+#
+# The client is Cloudflare's CF-Connecting-IP where it is present (Render's edge is Cloudflare, which sets that header
+# itself on every request), else ProxyFix's remote_addr -- which is the last proxy's word and can be a shared edge
+# address (/api/version/full's proxy block says which). Keying on a shared address would let ten failures by anyone
+# block everyone; the global tier backstops a forged key either way.
+def _env_int(name, default):
+    try:
+        v = os.environ.get(name)
+        return int(v) if v not in (None, "") else default
+    except ValueError:
+        return default
+
+
 LOGIN_MAX_FAILS = 10
 LOGIN_WINDOW_S = 600
 LOGIN_BLOCK_S = 60
 LOGIN_BLOCK_MAX_S = 3600
-LOGIN_GLOBAL_FAILS = 60
+LOGIN_GLOBAL_FAILS = _env_int("VIGIL_LOGIN_GLOBAL_FAILS", 60)
 LOGIN_GLOBAL_BLOCK_S = 300
 LOGIN_KEYS_MAX = 4096
-_login_state = {}                 # address -> {"fails": [ts...], "until": ts, "strikes": n, "seen": ts}
+LOGIN_FAIL_ROWS_MAX = 20000
+_LOGIN_GLOBAL_KEY = "*"
+_LOGIN_DB = os.environ.get("VIGIL_LOGIN_DB") or os.path.join(os.path.dirname(os.path.abspath(errlog._DB)),
+                                                               "login_limit.db")
+_login_state = {}                 # the fallback: client -> {"fails": [ts...], "until": ts, "strikes": n, "seen": ts}
 _login_global = {"fails": [], "until": 0.0}
 _login_lock = threading.Lock()
+_login_db_ready = [None]          # the path whose tables exist
+
+
+def _login_client():
+    cf = (request.headers.get("CF-Connecting-IP") or "").strip()
+    if cf:
+        import ipaddress
+        try:
+            return str(ipaddress.ip_address(cf))
+        except ValueError:
+            pass                   # not an address: never a key someone can fill with text
+    return request.remote_addr or ""
+
+
+def _login_db():
+    import sqlite3
+    path = _LOGIN_DB
+    con = sqlite3.connect(path, timeout=5, isolation_level=None)
+    if _login_db_ready[0] != path:
+        con.execute("CREATE TABLE IF NOT EXISTS login_fail (k TEXT NOT NULL, ts REAL NOT NULL)")
+        con.execute("CREATE INDEX IF NOT EXISTS login_fail_k ON login_fail (k, ts)")
+        con.execute("CREATE TABLE IF NOT EXISTS login_block (k TEXT PRIMARY KEY, until REAL NOT NULL, "
+                    "strikes INTEGER NOT NULL, seen REAL NOT NULL)")
+        _login_db_ready[0] = path
+    return con
 
 
 def _login_blocked(addr, now=None):
-    """Seconds this address (or every address) must still wait before a password is tried; 0 = go ahead."""
+    """Seconds this client (or every client) must still wait before a password is tried; 0 = go ahead."""
     now = time.time() if now is None else now
-    with _login_lock:
-        st = _login_state.get(addr)
-        wait = max((st["until"] - now) if st else 0.0, _login_global["until"] - now)
+    try:
+        con = _login_db()
+        try:
+            row = con.execute("SELECT MAX(until) FROM login_block WHERE k IN (?, ?)", (addr, _LOGIN_GLOBAL_KEY)).fetchone()
+        finally:
+            con.close()
+        wait = (row[0] or 0.0) - now
+    except Exception as e:
+        errlog.note("SEC-limit-db", e)
+        with _login_lock:
+            st = _login_state.get(addr)
+            wait = max((st["until"] - now) if st else 0.0, _login_global["until"] - now)
     return max(0, int(wait + 0.999))
 
 
 def _login_failed(addr, now=None):
     now = time.time() if now is None else now
-    blocked = None
+    try:
+        blocked = _login_failed_db(addr, now)
+    except Exception as e:
+        errlog.note("SEC-limit-db", e)
+        blocked = _login_failed_mem(addr, now)
+    for code, msg in blocked:
+        errlog.note(code, msg=msg)              # never the client: the ledger is copied to a public branch
+
+
+def _login_failed_db(addr, now):
+    out = []
+    con = _login_db()
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        con.execute("DELETE FROM login_fail WHERE ts < ?", (now - LOGIN_WINDOW_S,))
+        row = con.execute("SELECT until, strikes, seen FROM login_block WHERE k = ?", (addr,)).fetchone()
+        until, strikes, seen = row if row else (0.0, 0, now)
+        if until <= now and now - seen > LOGIN_BLOCK_MAX_S:
+            strikes = 0                          # an hour quiet: the doubling starts over
+        con.execute("INSERT INTO login_fail (k, ts) VALUES (?, ?)", (addr, now))
+        n = con.execute("SELECT COUNT(*) FROM login_fail WHERE k = ?", (addr,)).fetchone()[0]
+        if n >= LOGIN_MAX_FAILS:
+            strikes += 1
+            secs = min(LOGIN_BLOCK_S * (2 ** (strikes - 1)), LOGIN_BLOCK_MAX_S)
+            until = now + secs
+            con.execute("DELETE FROM login_fail WHERE k = ?", (addr,))
+            out.append(("SEC-login-block", f"password attempts from one client blocked {secs} s after "
+                                           f"{LOGIN_MAX_FAILS} failures (block {strikes})"))
+        con.execute("INSERT OR REPLACE INTO login_block (k, until, strikes, seen) VALUES (?, ?, ?, ?)",
+                    (addr, until, strikes, now))
+        if LOGIN_GLOBAL_FAILS > 0:
+            con.execute("INSERT INTO login_fail (k, ts) VALUES (?, ?)", (_LOGIN_GLOBAL_KEY, now))
+            g_n = con.execute("SELECT COUNT(*) FROM login_fail WHERE k = ?", (_LOGIN_GLOBAL_KEY,)).fetchone()[0]
+            if g_n >= LOGIN_GLOBAL_FAILS:
+                con.execute("DELETE FROM login_fail WHERE k = ?", (_LOGIN_GLOBAL_KEY,))
+                con.execute("INSERT OR REPLACE INTO login_block (k, until, strikes, seen) VALUES (?, ?, 0, ?)",
+                            (_LOGIN_GLOBAL_KEY, now + LOGIN_GLOBAL_BLOCK_S, now))
+                out.append(("SEC-login-global", f"password attempts from every client blocked {LOGIN_GLOBAL_BLOCK_S} s "
+                                                f"after {LOGIN_GLOBAL_FAILS} failures in {LOGIN_WINDOW_S} s"))
+        # bounded: clients whose block is over and who have been quiet an hour go first, then the least recently seen
+        if con.execute("SELECT COUNT(*) FROM login_block").fetchone()[0] > LOGIN_KEYS_MAX:
+            con.execute("DELETE FROM login_block WHERE until <= ? AND seen < ? AND k != ?",
+                        (now, now - LOGIN_BLOCK_MAX_S, _LOGIN_GLOBAL_KEY))
+            con.execute("DELETE FROM login_block WHERE k IN (SELECT k FROM login_block WHERE k != ? AND until <= ? "
+                        "ORDER BY seen LIMIT MAX(0, (SELECT COUNT(*) FROM login_block) - ?))",
+                        (_LOGIN_GLOBAL_KEY, now, LOGIN_KEYS_MAX))
+        if con.execute("SELECT COUNT(*) FROM login_fail").fetchone()[0] > LOGIN_FAIL_ROWS_MAX:
+            con.execute("DELETE FROM login_fail WHERE rowid IN (SELECT rowid FROM login_fail ORDER BY ts LIMIT "
+                        "(SELECT COUNT(*) FROM login_fail) - ?)", (LOGIN_FAIL_ROWS_MAX,))
+        con.execute("COMMIT")
+    except Exception:
+        try:
+            con.execute("ROLLBACK")
+        except Exception as e2:
+            errlog.note("SEC-limit-db-rollback", e2)
+        raise
+    finally:
+        con.close()
+    return out
+
+
+def _login_failed_mem(addr, now):
+    out = []
     with _login_lock:
         if len(_login_state) >= LOGIN_KEYS_MAX and addr not in _login_state:
             _login_prune(now)
         st = _login_state.setdefault(addr, {"fails": [], "until": 0.0, "strikes": 0, "seen": now})
         if st["until"] <= now and now - st["seen"] > LOGIN_BLOCK_MAX_S:
-            st["strikes"] = 0                         # an hour quiet: the doubling starts over
+            st["strikes"] = 0
         st["seen"] = now
         st["fails"] = [t for t in st["fails"] if now - t < LOGIN_WINDOW_S] + [now]
         if len(st["fails"]) >= LOGIN_MAX_FAILS:
             st["strikes"] += 1
             secs = min(LOGIN_BLOCK_S * (2 ** (st["strikes"] - 1)), LOGIN_BLOCK_MAX_S)
             st["until"], st["fails"] = now + secs, []
-            blocked = ("SEC-login-block", f"password attempts from one address blocked {secs} s after "
-                                          f"{LOGIN_MAX_FAILS} failures (block {st['strikes']})")
-        gf = _login_global["fails"] = [t for t in _login_global["fails"] if now - t < LOGIN_WINDOW_S] + [now]
-        if len(gf) >= LOGIN_GLOBAL_FAILS:
-            _login_global["until"], _login_global["fails"] = now + LOGIN_GLOBAL_BLOCK_S, []
-            blocked = ("SEC-login-global", f"password attempts from every address blocked {LOGIN_GLOBAL_BLOCK_S} s "
-                                           f"after {LOGIN_GLOBAL_FAILS} failures in {LOGIN_WINDOW_S} s")
-    if blocked:
-        errlog.note(blocked[0], msg=blocked[1])       # never the address: the ledger is copied to a public branch
+            out.append(("SEC-login-block", f"password attempts from one client blocked {secs} s after "
+                                           f"{LOGIN_MAX_FAILS} failures (block {st['strikes']}; this worker's memory)"))
+        if LOGIN_GLOBAL_FAILS > 0:
+            gf = _login_global["fails"] = [t for t in _login_global["fails"] if now - t < LOGIN_WINDOW_S] + [now]
+            if len(gf) >= LOGIN_GLOBAL_FAILS:
+                _login_global["until"], _login_global["fails"] = now + LOGIN_GLOBAL_BLOCK_S, []
+                out.append(("SEC-login-global", f"password attempts from every client blocked {LOGIN_GLOBAL_BLOCK_S} s "
+                                                f"after {LOGIN_GLOBAL_FAILS} failures (this worker's memory)"))
+    return out
 
 
 def _login_succeeded(addr):
     with _login_lock:
         _login_state.pop(addr, None)
+    try:
+        con = _login_db()
+        try:
+            con.execute("DELETE FROM login_fail WHERE k = ?", (addr,))
+            con.execute("DELETE FROM login_block WHERE k = ? AND until <= ?", (addr, time.time()))
+        finally:
+            con.close()
+    except Exception as e:
+        errlog.note("SEC-limit-db", e)
+
+
+def _login_counts(now=None):
+    """(clients tracked, clients blocked, everyone blocked) -- counts only, for the owner's status page."""
+    now = time.time() if now is None else now
+    try:
+        con = _login_db()
+        try:
+            tracked = con.execute("SELECT COUNT(*) FROM login_block WHERE k != ?", (_LOGIN_GLOBAL_KEY,)).fetchone()[0]
+            blocked = con.execute("SELECT COUNT(*) FROM login_block WHERE k != ? AND until > ?",
+                                  (_LOGIN_GLOBAL_KEY, now)).fetchone()[0]
+            glob = con.execute("SELECT COUNT(*) FROM login_block WHERE k = ? AND until > ?",
+                               (_LOGIN_GLOBAL_KEY, now)).fetchone()[0] > 0
+        finally:
+            con.close()
+        return tracked, blocked, glob
+    except Exception as e:
+        errlog.note("SEC-limit-db", e)
+        with _login_lock:
+            return (len(_login_state), sum(1 for st in _login_state.values() if st["until"] > now),
+                    _login_global["until"] > now)
+
+
+def _login_store():
+    """Where the counts are kept right now: the file every worker shares, or (it failing) this worker's memory."""
+    try:
+        _login_db().close()
+        return "shared file"
+    except Exception as e:
+        errlog.note("SEC-limit-db", e)
+        return "this worker's memory"
+
+
+def _login_reset():
+    """Every count and block, in the file and in memory (the guards; the owner's recovery from a Python shell)."""
+    with _login_lock:
+        _login_state.clear()
+        _login_global["fails"], _login_global["until"] = [], 0.0
+    try:
+        con = _login_db()
+        try:
+            con.execute("DELETE FROM login_fail")
+            con.execute("DELETE FROM login_block")
+        finally:
+            con.close()
+    except Exception as e:
+        errlog.note("SEC-limit-db", e)
 
 
 def _login_prune(now):
-    """Bounded: drop addresses whose block is over and whose failures are old, then the least recently seen."""
+    """The memory fallback, bounded: drop clients whose block is over and who have been quiet, then the least recent."""
     for a in [a for a, st in _login_state.items()
               if st["until"] <= now and not [t for t in st["fails"] if now - t < LOGIN_WINDOW_S]
               and now - st["seen"] > LOGIN_BLOCK_MAX_S]:
         _login_state.pop(a, None)
     while len(_login_state) >= LOGIN_KEYS_MAX:
         _login_state.pop(min(_login_state, key=lambda a: _login_state[a]["seen"]), None)
+
+
+def _same_secret(given, want):
+    """Constant-time compare of two strings as UTF-8 bytes: compare_digest raises on a non-ASCII str (a 500 that wrote
+    the ledger for anyone who sent one, Fable's review), and bytes of different lengths compare False in constant time
+    for the shorter's length, which is all hmac promises."""
+    return hmac.compare_digest(str(given or "").encode("utf-8", "surrogatepass"),
+                               str(want or "").encode("utf-8", "surrogatepass"))
 
 
 def _too_many(wait):
@@ -1419,26 +1614,27 @@ def _auth():
         return _cross_site_refusal()                  # a dev box is open, but never to another site's page
     tok = request.headers.get("X-Sim-Token") or ""
     if tok:
-        if _SIM_TOKEN and hmac.compare_digest(tok, _SIM_TOKEN):
+        if _SIM_TOKEN and _same_secret(tok, _SIM_TOKEN):
             return                                    # the workflows' door (no browser can send this header)
-        errlog.note("SEC-bad-token", msg="a request carried a wrong X-Sim-Token", path=request.path)
+        # the route's own name, never the path: the path is the sender's text and the ledger is published (Fable)
+        errlog.note("SEC-bad-token", msg="a request carried a wrong X-Sim-Token", path=request.endpoint or "-")
     refused = _cross_site_refusal()
     if refused is not None:
         return refused
-    addr = request.remote_addr or ""
-    if not _production() and _trusted_ip(addr):
+    if not _production() and _trusted_ip(request.remote_addr or ""):
         return                                        # never on a production host: the address is a proxy's word
     if _remember_ok(request.cookies.get(_REMEMBER_COOKIE)):
         return
     a = request.authorization
     if a is None:
         return _login_challenge()                     # no credentials offered: a first visit, not a failure
+    addr = _login_client()
     wait = _login_blocked(addr)
     if wait:
         return _too_many(wait)
     # Constant-time compares, BOTH always made, so neither the name nor the password can be teased out by timing.
-    user_ok = hmac.compare_digest(str(a.username or "").encode(), APP_USER.encode())
-    pass_ok = hmac.compare_digest(str(a.password or "").encode(), APP_PASSWORD.encode())
+    user_ok = _same_secret(a.username, APP_USER)
+    pass_ok = _same_secret(a.password, APP_PASSWORD)
     if not (user_ok and pass_ok and (a.type or "").lower() == "basic"):
         _login_failed(addr)
         return _login_challenge()
@@ -1461,11 +1657,7 @@ def _api_security_status():
     an address. Owner only: the automation token is refused on its presence (the workflows publish what they pull)."""
     if request.headers.get("X-Sim-Token"):
         return jsonify({"error": "owner only"}), 403
-    now = time.time()
-    with _login_lock:
-        blocked = sum(1 for st in _login_state.values() if st["until"] > now)
-        tracked = len(_login_state)
-        glob = _login_global["until"] > now
+    tracked, blocked, glob = _login_counts()
     trusted = bool((os.environ.get("VIGIL_TRUSTED_IPS") or "").strip())
     return jsonify({
         "production": _production(), "login_configured": bool(APP_PASSWORD),
@@ -1477,9 +1669,10 @@ def _api_security_status():
         "open_override_set": bool(os.environ.get("VIGIL_ALLOW_OPEN")), "open_override_honoured": False,
         "remember_days": _REMEMBER_DAYS, "secure_cookie": bool(request.is_secure) or _production(),
         "login_limit": {"max_fails": LOGIN_MAX_FAILS, "window_s": LOGIN_WINDOW_S, "block_s": LOGIN_BLOCK_S,
-                        "block_max_s": LOGIN_BLOCK_MAX_S, "addresses_tracked_this_worker": tracked,
-                        "addresses_blocked_this_worker": blocked, "all_blocked_this_worker": glob},
-        "proxy": _proxy_shape(),
+                        "block_max_s": LOGIN_BLOCK_MAX_S, "global_fails": LOGIN_GLOBAL_FAILS,
+                        "global_block_s": LOGIN_GLOBAL_BLOCK_S, "clients_tracked": tracked,
+                        "clients_blocked": blocked, "everyone_blocked": glob},
+        "limiter_store": _login_store(), "proxy": _proxy_shape(),
         "notes": [n for n, on in (
             ("SECRET_KEY is not set: the remember cookie is keyed by the password", not os.environ.get("SECRET_KEY")),
             ("the password is shorter than 12 characters", bool(APP_PASSWORD) and len(APP_PASSWORD) < 12),

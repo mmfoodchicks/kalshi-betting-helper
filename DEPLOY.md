@@ -44,13 +44,19 @@ everyone out, and you lose the ability to revoke without changing it.
   production host; a dev box with no password is open as before.
 - **No trusted addresses on production.** `VIGIL_TRUSTED_IPS` is ignored there: the client address is a proxy's word
   (ProxyFix trusts one `X-Forwarded-For` hop) and cannot prove who is asking. Use the remember cookie.
-- **Failed logins are limited.** 10 wrong passwords from one address inside 10 minutes block that address's password
-  attempts (the right one too) for 60 s, doubling to an hour; 60 failures across every address block all password
-  attempts for 5 minutes. Per worker process. A visit with no credentials is not a failure; the remember cookie and the
-  token are never blocked. Blocks are ledgered `SEC-login-block` / `SEC-login-global`, never with an address.
+- **Failed logins are limited.** 10 wrong passwords from one client inside 10 minutes block that client's password
+  attempts (the right one too) for 60 s, doubling to an hour; 60 failures across every client block all password
+  attempts for 5 minutes (`VIGIL_LOGIN_GLOBAL_FAILS=0` switches that tier off). The counts live in `login_limit.db`
+  beside the error ledger (`/data` on Render; `VIGIL_LOGIN_DB` moves it), shared by every worker and kept across
+  restarts; if the file cannot be used, each worker counts in memory (ledgered `SEC-limit-db`). The client is
+  Cloudflare's `CF-Connecting-IP` where present, else the proxy's address. A visit with no credentials is not a
+  failure; the remember cookie and the token are never blocked, so a device already signed in is the recovery if
+  someone keeps the global tier tripped. Blocks are ledgered `SEC-login-block` / `SEC-login-global`, never with an
+  address.
 - **Other sites cannot act as you.** A request another site's page starts is refused 403 (the browser's
-  `Sec-Fetch-Site`, else `Origin`), except a top-level link you tap. The `X-Sim-Token` callers are exempt (no page can
-  add that header without a preflight this server never answers).
+  `Sec-Fetch-Site`, else `Origin`, scheme and host both), except a top-level link you tap to a PAGE -- never into
+  `/api/` or to `/logout`. The `X-Sim-Token` callers are exempt (no page can add that header without a preflight this
+  server never answers).
 - **Not indexed.** Every answer carries `X-Robots-Tag: noindex, nofollow, noarchive` beside `robots.txt`.
 - **The remember cookie** is HttpOnly, SameSite=Lax, and Secure on a production host whatever the request's scheme.
 - **`/api/security/status`** (owner only; the token is refused) says, as yes/no only, whether the login, `SECRET_KEY`

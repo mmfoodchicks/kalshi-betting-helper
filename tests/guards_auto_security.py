@@ -27,6 +27,7 @@ tokens and accidental public exposure."
         never names an address, the table is bounded
   SEC8  owner-only answers refuse the automation token; the security status and version answers carry no secret and no
         address
+  SEC10 ProxyFix's one hop pinned; the counts' file beside the ledger; the API and /logout never a cross-site page
   SEC9  nothing private is tracked by git: the PC's config and caches, the owner's budget, his AI questions, the
         databases, .env, standings exports -- and no tracked file holds a credential-shaped string
 
@@ -40,6 +41,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 os.environ.setdefault("VIGIL_NO_BG", "1")
@@ -49,6 +51,7 @@ sys.path.insert(0, _ROOT)
 _PW = "guard-pass-Secure-1234"
 _TOK = "guard-token-" + "x" * 40
 _ENVS = ("RENDER", "VIGIL_PRODUCTION", "VIGIL_ALLOW_OPEN", "VIGIL_TRUSTED_IPS", "VIGIL_ALLOWED_ORIGINS")
+_LDB = os.path.join(tempfile.mkdtemp(prefix="sec_login_"), "login_limit.db")   # never the real ledger's folder
 
 
 class _Gate(object):
@@ -60,8 +63,8 @@ class _Gate(object):
     def __enter__(self):
         import app as A
         self.A = A
-        self.saved = (A.APP_PASSWORD, A._SIM_TOKEN, {k: os.environ.get(k) for k in _ENVS})
-        A.APP_PASSWORD, A._SIM_TOKEN = self.password, self.token
+        self.saved = (A.APP_PASSWORD, A._SIM_TOKEN, {k: os.environ.get(k) for k in _ENVS}, A._LOGIN_DB)
+        A.APP_PASSWORD, A._SIM_TOKEN, A._LOGIN_DB = self.password, self.token, _LDB
         for k in _ENVS:
             os.environ.pop(k, None)
         os.environ.update({k: v for k, v in self.env.items() if v is not None})
@@ -70,19 +73,30 @@ class _Gate(object):
 
     def __exit__(self, *a):
         A = self.A
-        A.APP_PASSWORD, A._SIM_TOKEN = self.saved[0], self.saved[1]
+        _clear(A)
+        A.APP_PASSWORD, A._SIM_TOKEN, A._LOGIN_DB = self.saved[0], self.saved[1], self.saved[3]
         for k, v in self.saved[2].items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
-        _clear(A)
 
 
 def _clear(A):
-    with A._login_lock:
-        A._login_state.clear()
-        A._login_global["fails"], A._login_global["until"] = [], 0.0
+    A._login_reset()
+
+
+def _fails(A, key, blocked_key=None):
+    """Rows in the shared file: a client's failures in the window, or (blocked_key) whether it is blocked now."""
+    import sqlite3
+    con = sqlite3.connect(A._LOGIN_DB)
+    try:
+        if blocked_key is not None:
+            return con.execute("SELECT COUNT(*) FROM login_block WHERE k = ? AND until > ?",
+                               (blocked_key, time.time())).fetchone()[0] == 1
+        return con.execute("SELECT COUNT(*) FROM login_fail WHERE k = ?", (key,)).fetchone()[0]
+    finally:
+        con.close()
 
 
 def _basic(user, pw):
@@ -147,6 +161,9 @@ def run(ck):
             "wrong user": {"headers": _basic("someone", _PW)},
             "empty password": {"headers": _basic(A.APP_USER, "")},
             "bearer": {"headers": {"Authorization": "Bearer " + _PW}},
+            "non-ascii token": {"headers": {"X-Sim-Token": "caf\xe9"}},
+            "non-ascii cookie": {"headers": {"Cookie": "vigil_auth=9999999999.\xe9"}},
+            "non-ascii password": {"headers": {"Authorization": "Basic " + base64.b64encode("kalshi:p\u00e4ss".encode()).decode()}},
         }
         bad = []
         sample = [(p, m) for p, m in routes if p not in public]
@@ -167,15 +184,19 @@ def run(ck):
         sc = ok.headers.get("Set-Cookie") or ""
         again = c3.get("/api/version").status_code
         tok_ok = c.get("/api/version", headers={"X-Sim-Token": _TOK}).status_code
+        # _pc_auth_ok's own compare: reached only past the gate, so by a signed-in browser carrying a stray token
+        pc_door = c3.get("/api/pc/ping", headers={"X-Sim-Token": "caf\xe9"}).status_code
     with _Gate(RENDER="true") as A:
         prod_sc = A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, _PW)).headers.get("Set-Cookie") or ""
     ck("SEC2 every wrong credential is refused on every route (a wrong token, password or user, an empty password, a "
-       "Bearer header, a forged, expired or junk remember cookie); the right password gets in and is remembered "
+       "Bearer header, a forged, expired or junk remember cookie, a non-ASCII token, cookie or password -- a 401, "
+       "never a 500, on the PC's door too); the right password gets in and is remembered "
        "(HttpOnly, SameSite=Lax; Secure on a production host even when the request itself arrived as plain HTTP); "
        "the token gets in",
        not bad and ok.status_code == 200 and "vigil_auth=" in sc and "HttpOnly" in sc and "SameSite=Lax" in sc
-       and again == 200 and tok_ok == 200 and "Secure" in prod_sc and "Secure" not in sc,
-       json.dumps({"bad": bad[:12], "ok": ok.status_code, "again": again, "tok": tok_ok, "prod_sc": prod_sc[:120]}))
+       and again == 200 and tok_ok == 200 and "Secure" in prod_sc and "Secure" not in sc and pc_door == 403,
+       json.dumps({"bad": bad[:12], "ok": ok.status_code, "again": again, "tok": tok_ok, "pc": pc_door,
+                   "prod_sc": prod_sc[:120]}))
 
     # ---- SEC3: production fails closed ---------------------------------------------------------------------------
     c = A.app.test_client()        # no cookie carried over from a section before
@@ -249,14 +270,26 @@ def run(ck):
                                               "Sec-Fetch-Dest": "iframe"}).status_code,
                 "nav_post": post({"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",
                                   "Sec-Fetch-Dest": "document"}).status_code,
+                # a hostile page navigating the top window: never to the API (GETs there start work) nor /logout
+                "nav_api": cl.get("/api/version", headers={"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",
+                                                           "Sec-Fetch-Dest": "document"}).status_code,
+                "nav_logout": cl.get("/logout", headers={"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",
+                                                         "Sec-Fetch-Dest": "document"}).status_code,
+                "delete": cl.delete("/api/bets/1", headers={"Origin": "https://evil.example"}).status_code,
+                "put": cl.put("/api/bets/1", headers={"Origin": "https://evil.example"}).status_code,
+                "origin_scheme": post({"Origin": "https://localhost"}).status_code,
+                "origin_suffix": post({"Origin": "http://localhost.evil.example"}).status_code,
+                "origin_path": post({"Origin": "http://evil.example/localhost"}).status_code,
+                "origin_user": post({"Origin": "http://user@localhost"}).status_code,
+                "origin_port": post({"Origin": "http://localhost:8080"}).status_code,
             }
             refused_calls = len(calls)
             res.update({
                 "same_origin": post({"Sec-Fetch-Site": "same-origin", "Origin": "http://localhost"}).status_code,
                 "own_origin": post({"Origin": "http://localhost"}).status_code,
                 "no_headers": post({}).status_code,
-                "link": cl.get("/api/version", headers={"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",
-                                                        "Sec-Fetch-Dest": "document"}).status_code,
+                "link": cl.get("/", headers={"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",
+                                             "Sec-Fetch-Dest": "document"}).status_code,
                 "typed": cl.get("/api/version", headers={"Sec-Fetch-Site": "none"}).status_code,
                 "token": c.get("/api/version", headers={"X-Sim-Token": _TOK, "Sec-Fetch-Site": "cross-site",
                                                         "Origin": "https://evil.example"}).status_code,
@@ -269,11 +302,15 @@ def run(ck):
                                                         headers={"Origin": "https://evil.example"}).status_code
     finally:
         D.import_manual = real_import
-    refused = ("xsite", "samesite", "origin", "null", "form", "img", "frame", "nav_post", "unauth_xsite", "dev_xsite")
+    refused = ("xsite", "samesite", "origin", "null", "form", "img", "frame", "nav_post", "nav_api", "nav_logout",
+               "delete", "put", "origin_scheme", "origin_suffix", "origin_path", "origin_user", "origin_port",
+               "unauth_xsite", "dev_xsite")
     passed = ("same_origin", "own_origin", "no_headers", "allowed")
     ck("SEC5 another site's page cannot act as the owner: a POST it starts (Sec-Fetch-Site cross-site or same-site, a "
-       "foreign or null Origin, a plain form, even a top-level form navigation) is refused 403 before the route runs, "
-       "and so is a cross-site subresource or frame load; the page's own requests, a typed address, a tapped link "
+       "foreign or null Origin -- another scheme, port, a look-alike host, a host in the path, a user part -- a plain "
+       "form, a DELETE or PUT, even a top-level form navigation) is refused 403 before the route runs, and so is a "
+       "cross-site subresource or frame load, and a top-level navigation into the API or to /logout (Fable); the "
+       "page's own requests, a typed address, a tapped link to a page "
        "and the token pass; an allowed origin passes; an open dev box refuses other sites too",
        all(res[k] == 403 for k in refused) and refused_calls == 0
        and all(res[k] not in (401, 403) for k in passed) and len(calls) == len(passed)
@@ -341,34 +378,91 @@ def run(ck):
                 A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, "bad"), environ_base=other)
             A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, _PW), environ_base=other)
             after_ok = A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, "bad"), environ_base=other).status_code
-            cleared = len(A._login_state.get("198.51.100.8", {}).get("fails", []))
+            cleared = _fails(A, "198.51.100.8")
             _clear(A)
             # every address together
             for i in range(A.LOGIN_GLOBAL_FAILS):
                 A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, "bad"), environ_base={"REMOTE_ADDR": "10.9.%d.%d" % (i // 200, i % 200)})
             glob = A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, _PW), environ_base={"REMOTE_ADDR": "10.99.0.1"}).status_code
             _clear(A)
-            # bounded
-            for i in range(A.LOGIN_KEYS_MAX + 50):
-                A._login_failed("10.%d.%d.%d" % (i // 65536, (i // 256) % 256, i % 256), now=t0 - 50_000)
-            size = len(A._login_state)
+            # the global tier can be switched off (VIGIL_LOGIN_GLOBAL_FAILS=0)
+            saved_g = A.LOGIN_GLOBAL_FAILS
+            A.LOGIN_GLOBAL_FAILS = 0
+            try:
+                for i in range(saved_g + 1):
+                    A._login_failed("10.8.%d.%d" % (i // 200, i % 200))
+                glob_off = A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, _PW), environ_base={"REMOTE_ADDR": "10.99.0.2"}).status_code
+            finally:
+                A.LOGIN_GLOBAL_FAILS = saved_g
             _clear(A)
+            # bounded (the cap made small so the check is quick)
+            saved_k = A.LOGIN_KEYS_MAX
+            A.LOGIN_KEYS_MAX = 50
+            try:
+                for i in range(120):
+                    A._login_failed("10.7.%d.%d" % (i // 200, i % 200), now=t0 - 50_000 + i)
+                size = A._login_counts(now=t0 - 50_000 + 200)[0]
+            finally:
+                A.LOGIN_KEYS_MAX = saved_k
+            _clear(A)
+            # kept in the shared file: a recycled worker (its memory and its table check gone) still sees the block
+            for i in range(A.LOGIN_MAX_FAILS):
+                A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, "bad"), environ_base=ip)
+            with A._login_lock:
+                A._login_state.clear()
+            A._login_db_ready[0] = None
+            survives = A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, _PW), environ_base=ip).status_code
+            in_file = _fails(A, None, blocked_key="198.51.100.7")
+            _clear(A)
+            # the client is Cloudflare's CF-Connecting-IP where present: one client behind many proxy addresses is one
+            # client, and two clients behind one proxy address are two
+            for i in range(A.LOGIN_MAX_FAILS):
+                A.app.test_client().get("/api/version", headers=dict(_basic(A.APP_USER, "bad"), **{"CF-Connecting-IP": "198.51.100.50"}),
+                                        environ_base={"REMOTE_ADDR": "172.16.0.%d" % (i + 1)})
+            cf_same = A.app.test_client().get("/api/version", headers=dict(_basic(A.APP_USER, _PW), **{"CF-Connecting-IP": "198.51.100.50"}),
+                                              environ_base={"REMOTE_ADDR": "172.16.0.99"}).status_code
+            cf_other = A.app.test_client().get("/api/version", headers=dict(_basic(A.APP_USER, _PW), **{"CF-Connecting-IP": "198.51.100.51"}),
+                                               environ_base={"REMOTE_ADDR": "172.16.0.1"}).status_code
+            with A.app.test_request_context("/api/version", headers={"CF-Connecting-IP": "x; drop table"},
+                                            environ_base={"REMOTE_ADDR": "192.0.2.9"}):
+                cf_junk = A._login_client()
+            _clear(A)
+            # the shared file unusable: this worker's memory carries the count, ledgered
+            saved_db = A._LOGIN_DB
+            A._LOGIN_DB, A._login_db_ready[0] = "/nonexistent-vigil-dir/login_limit.db", None
+            try:
+                for i in range(A.LOGIN_MAX_FAILS):
+                    A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, "bad"), environ_base=other)
+                mem_blk = A.app.test_client().get("/api/version", headers=_basic(A.APP_USER, _PW), environ_base=other).status_code
+            finally:
+                A._LOGIN_DB, A._login_db_ready[0] = saved_db, None
+            _clear(A)
+            # a wrong token's ledger row names the route, never the sender's path
+            A.app.test_client().get("/attacker-text-0-<b>", headers={"X-Sim-Token": "x"})
     finally:
         errlog.note = real_note
     leaks = [n for n in notes if n[0].startswith("SEC-login") and re.search(r"\d+\.\d+\.\d+\.\d+", n[1] + n[2])]
+    bad_tok = [n for n in notes if n[0] == "SEC-bad-token"]
+    tok_leak = [n for n in bad_tok if "attacker" in n[1] + n[2]]
     ck("SEC7 failed logins are limited: a visit with no credentials is no failure; 10 wrong passwords from an address "
        "block it -- the right password too -- 429 with Retry-After, the block doubling (60 s, 120 s) and starting "
        "over after an hour quiet; another address, the remember cookie and the token still get in from it; a "
-       "success clears the count; 60 failures across every address block all password attempts; the ledger names "
-       "no address; the table stays bounded",
+       "success clears the count; 60 failures across every address block all password attempts (a tier that can be "
+       "switched off); the counts are in a file every worker shares and outlive a recycled worker; the client is "
+       "Cloudflare's CF-Connecting-IP when it is an address; an unusable file falls back to memory, ledgered; the "
+       "ledger names no address and no path a sender chose; the table stays bounded",
        all(b == 401 for b in bare) and all(f == 401 for f in fails) and blk.status_code == 429
        and int(blk.headers.get("Retry-After") or 0) > 0 and elsewhere == 200 and cookie_in == 200 and tok_in == 200
        and w1 == A.LOGIN_BLOCK_S and w2 == 2 * A.LOGIN_BLOCK_S and w3 == A.LOGIN_BLOCK_S
-       and after_ok == 401 and cleared == 1 and glob == 429 and size <= A.LOGIN_KEYS_MAX and not leaks
+       and after_ok == 401 and cleared == 1 and glob == 429 and glob_off == 200 and 0 < size <= 50 and not leaks
+       and survives == 429 and in_file and cf_same == 429 and cf_other == 200 and cf_junk == "192.0.2.9"
+       and mem_blk == 429 and any(n[0] == "SEC-limit-db" for n in notes) and bad_tok and not tok_leak
        and any(n[0] == "SEC-login-block" for n in notes) and any(n[0] == "SEC-login-global" for n in notes),
        json.dumps({"bare": sorted(set(bare)), "fails": sorted(set(fails)), "blk": blk.status_code, "elsewhere": elsewhere,
                    "cookie": cookie_in, "tok": tok_in, "w": [w1, w2, w3], "after_ok": after_ok, "cleared": cleared,
-                   "glob": glob, "size": size, "leaks": leaks[:3]}))
+                   "glob": glob, "glob_off": glob_off, "size": size, "survives": survives, "in_file": in_file,
+                   "cf": [cf_same, cf_other, cf_junk], "mem": mem_blk, "bad_tok": bad_tok, "tok_leak": tok_leak,
+                   "leaks": leaks[:3]}))
 
     # ---- SEC8: owner-only answers and what the token may read ----------------------------------------------------
     c = A.app.test_client()        # no cookie carried over from a section before
@@ -384,15 +478,60 @@ def run(ck):
         text = mine.get_data(as_text=True) + full.get_data(as_text=True)
         js = mine.get_json() or {}
         fj = full.get_json() or {}
+    want_keys = {"production", "login_configured", "password_at_least_12", "secret_key_set", "token_configured",
+                 "token_at_least_32", "token_differs_from_password", "trusted_ips_set", "trusted_ips_honoured",
+                 "open_override_set", "open_override_honoured", "remember_days", "secure_cookie", "login_limit",
+                 "limiter_store", "proxy", "notes"}
+
+    def _leaves(v):
+        if isinstance(v, dict):
+            for x in v.values():
+                yield from _leaves(x)
+        elif isinstance(v, list):
+            for x in v:
+                yield from _leaves(x)
+        else:
+            yield v
+    leaves = list(_leaves(js))
+    clauses = {
+        "token refused on owner routes": all(v == 403 for v in owner.values()),
+        "answers": mine.status_code == 200 and full.status_code == 200,
+        "no secret or address in either": _PW not in text and _TOK not in text and "203.0.113" not in text
+        and "10.1.2.3" not in text,
+        "status keys exactly": set(js) == want_keys,
+        "status values bool/int/None or a fixed note": all(isinstance(x, (bool, int, type(None))) or
+                                                           (isinstance(x, str) and len(x) < 120) for x in leaves),
+        "no figure equal to a secret's length": not any(type(x) is int and x in (len(_PW), len(_TOK)) for x in leaves),
+        "status facts": js.get("login_configured") is True and js.get("production") is True
+        and js.get("open_override_honoured") is False and js.get("limiter_store") in ("shared file", "this worker's memory"),
+        "version proxy block": isinstance(fj.get("proxy"), dict) and fj["proxy"].get("xff_entries") == 2
+        and fj["proxy"].get("cf_connecting_ip") is True,
+        "version security block yes/no only": set(fj.get("security") or {}) == {"production", "login_configured",
+                                                                                "secret_key_set", "trusted_ips_honoured"}
+        and all(isinstance(v, bool) for v in (fj.get("security") or {}).values()),
+    }
     ck("SEC8 the owner's answers refuse the automation token on its presence (the security status, the contest center, "
-       "his manual entries, his budget); the security status and the version answer (which a workflow publishes) "
-       "carry yes/no and counts -- never the password, the token, a length or an address",
-       all(v == 403 for v in owner.values()) and mine.status_code == 200 and full.status_code == 200
-       and _PW not in text and _TOK not in text and "203.0.113" not in text and "10.1.2.3" not in text
-       and js.get("login_configured") is True and js.get("production") is True
-       and js.get("open_override_honoured") is False and isinstance(fj.get("proxy"), dict)
-       and fj["proxy"].get("xff_entries") == 2 and fj["proxy"].get("cf_connecting_ip") is True,
-       json.dumps({"owner": owner, "mine": mine.status_code, "proxy": fj.get("proxy")}))
+       "his manual entries, his budget); the security status (a fixed set of keys, yes/no and counts) and the version "
+       "answer (which a workflow publishes) never carry the password, the token, a secret's length or an address",
+       all(clauses.values()),
+       json.dumps({"failed": [k for k, v in clauses.items() if not v], "owner": owner, "keys": sorted(js),
+                   "proxy": fj.get("proxy")}))
+
+    # ---- SEC10: the proxy settings the address rules assume, and where the counts live -------------------------
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    import errlog as _el
+    wa = A.app.wsgi_app
+    pf = isinstance(wa, ProxyFix) and (wa.x_for, wa.x_proto, wa.x_host, wa.x_port, wa.x_prefix) == (1, 1, 1, 0, 0)
+    beside = (os.path.dirname(os.path.abspath(A._LOGIN_DB)) if not os.environ.get("VIGIL_LOGIN_DB")
+              else os.path.dirname(os.path.abspath(_el._DB)))
+    ck("SEC10 ProxyFix trusts exactly one hop for the address, scheme and host (a second X-Forwarded-For hop would "
+       "let any client name its own address); the failed-login counts live in a .db file beside the ledger (git "
+       "ignores *.db); the API and /logout are never a page another site may navigate to",
+       pf and beside == os.path.dirname(os.path.abspath(_el._DB)) and str(A._LOGIN_DB).endswith(".db")
+       and not A._page_path("/api/version") and not A._page_path("/logout") and not A._page_path("/api")
+       and A._page_path("/") and A._page_path("/static/app.js"),
+       json.dumps({"proxyfix": [getattr(wa, k, None) for k in ("x_for", "x_proto", "x_host", "x_port", "x_prefix")],
+                   "db": str(A._LOGIN_DB)}))
 
     # ---- SEC9: nothing private tracked ---------------------------------------------------------------------------
     try:

@@ -9,9 +9,12 @@
 # lands a red X on the commit and an email, which is the alarm that matters
 # for a single-owner repo.
 name: guards
+# The deploy branch only (2026-12-16): the session branch is pushed with the SAME commit, and a check run belongs to
+# the commit, so a second run there bought nothing but ~20 runner minutes a push -- which a private repository pays
+# from its monthly allowance (the owner's security hardening; research/reports/security_2026_12_16.md).
 on:
   push:
-    branches: ["**"]
+    branches: ["claude/kalshi-crypto-predictor-ckutwm"]
   workflow_dispatch:
 
 jobs:
