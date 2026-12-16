@@ -15980,8 +15980,9 @@ try:
     if _dev17 == 401:
         ck("(a login is configured on this box, so the fail-closed path cannot be exercised here; CI runs it open)", True)
     else:
-        ck("with no login configured, a production host answers 503 (health checks still pass), VIGIL_ALLOW_OPEN=1 or a dev box opens it",
-           _dev17 == 200 and _closed17 == (503, 200) and _open17 == 200,
+        ck("with no login configured, a production host answers 503 (health checks still pass) and VIGIL_ALLOW_OPEN=1 no longer "
+           "opens it (2026-12-16, the owner: production fails closed; tests/guards_auto_security.py SEC3); a dev box is open",
+           _dev17 == 200 and _closed17 == (503, 200) and _open17 == 503,
            "forgetting an environment variable must fail closed, not publicly open")
     ck("the fail-closed switch reads the host at request time and names the remedy",
        "def _open_ok" in _apy14 and 'os.environ.get("RENDER")' in _insp.getsource(_app14._open_ok)

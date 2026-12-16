@@ -24,7 +24,9 @@ login also sets a signed cookie (`vigil_auth`) and that carries you afterwards.
 | Setting | Default | What it does |
 |---|---|---|
 | `VIGIL_REMEMBER_DAYS` | `90` | How long a device stays logged in. |
-| `VIGIL_TRUSTED_IPS` | unset | Comma-separated IPs/CIDRs that skip the password entirely. |
+| `VIGIL_TRUSTED_IPS` | unset | Comma-separated IPs/CIDRs that skip the password entirely -- **on a dev box only; ignored on a production host since 2026-12-16** (below). |
+| `VIGIL_ALLOWED_ORIGINS` | unset | Extra hosts (comma-separated, e.g. `vigil.example.org`) whose pages may send writes, beside the site's own host. |
+| `VIGIL_PRODUCTION` | unset | Marks a non-Render host as production: the login can never be switched off and no address is trusted. Render sets `RENDER` itself. |
 
 The cookie is an HMAC over its own expiry, keyed by `SECRET_KEY` — there is no
 password in it and nothing to forge. It is HttpOnly, Secure over HTTPS, and
@@ -35,7 +37,26 @@ Set `SECRET_KEY`. Without it the signing key is derived from the password so
 that all workers still agree — but then changing the password also signs
 everyone out, and you lose the ability to revoke without changing it.
 
-**On `VIGIL_TRUSTED_IPS`:** reasonable for a home connection with a stable
+### The login's protections (2026-12-16, `tests/guards_auto_security.py`)
+
+- **Production fails closed.** On Render (or with `VIGIL_PRODUCTION`) a missing, empty or whitespace-only
+  `APP_PASSWORD` answers 503 on every route except `/healthz` and `/robots.txt`. `VIGIL_ALLOW_OPEN` no longer opens a
+  production host; a dev box with no password is open as before.
+- **No trusted addresses on production.** `VIGIL_TRUSTED_IPS` is ignored there: the client address is a proxy's word
+  (ProxyFix trusts one `X-Forwarded-For` hop) and cannot prove who is asking. Use the remember cookie.
+- **Failed logins are limited.** 10 wrong passwords from one address inside 10 minutes block that address's password
+  attempts (the right one too) for 60 s, doubling to an hour; 60 failures across every address block all password
+  attempts for 5 minutes. Per worker process. A visit with no credentials is not a failure; the remember cookie and the
+  token are never blocked. Blocks are ledgered `SEC-login-block` / `SEC-login-global`, never with an address.
+- **Other sites cannot act as you.** A request another site's page starts is refused 403 (the browser's
+  `Sec-Fetch-Site`, else `Origin`), except a top-level link you tap. The `X-Sim-Token` callers are exempt (no page can
+  add that header without a preflight this server never answers).
+- **Not indexed.** Every answer carries `X-Robots-Tag: noindex, nofollow, noarchive` beside `robots.txt`.
+- **The remember cookie** is HttpOnly, SameSite=Lax, and Secure on a production host whatever the request's scheme.
+- **`/api/security/status`** (owner only; the token is refused) says, as yes/no only, whether the login, `SECRET_KEY`
+  and the token are set and long enough, and what the proxy chain looks like. It never shows a secret or an address.
+
+**On `VIGIL_TRUSTED_IPS` (dev boxes only since 2026-12-16):** reasonable for a home connection with a stable
 address, and a bad idea for a phone. Mobile IPs rotate and sit behind
 carrier-grade NAT, so an allowlist would both break often and admit everyone
 sharing that carrier pool. Use the cookie for the phone.

@@ -208,6 +208,10 @@ def _security_headers(resp):
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    # Every answer, the login challenge included, asks search engines not to index, follow or cache it. robots.txt
+    # alone only asks crawlers not to FETCH; a page linked from elsewhere could still be listed by its address. Not a
+    # substitute for the login (2026-12-16).
+    resp.headers.setdefault("X-Robots-Tag", "noindex, nofollow, noarchive")
     # Only assert HSTS once we're actually being served over HTTPS.
     if request.is_secure:
         resp.headers.setdefault("Strict-Transport-Security",
@@ -1129,7 +1133,19 @@ def _api_version_full():
                     "process_started_ts": round(_PROC_START), "pc": {k: st.get(k) for k in (
                         "state", "commit", "seen_s", "behind", "task", "pull_error")},
                     "same_code": (None if not (srv and pc) else bool(srv.startswith(pc) or pc.startswith(srv))),
-                    "engines": _engine_versions()})
+                    "engines": _engine_versions(), "proxy": _proxy_shape()})
+
+
+def _proxy_shape():
+    """How the platform's proxies present the client, as counts and yes/no only (never an address: this answer is
+    pulled to a branch). Login limiting keys on ProxyFix's remote_addr; this says whether that is the client's own
+    address (Cloudflare's CF-Connecting-IP agrees with it) or a proxy's (2026-12-16)."""
+    xff = [x.strip() for x in (request.headers.get("X-Forwarded-For") or "").split(",") if x.strip()]
+    cf = (request.headers.get("CF-Connecting-IP") or "").strip()
+    ra = request.remote_addr or ""
+    return {"xff_entries": len(xff), "cf_connecting_ip": bool(cf),
+            "remote_is_client": (None if not cf else cf == ra),
+            "xff_first_is_client": (None if not (cf and xff) else xff[0] == cf)}
 
 
 @app.route("/api/version")
@@ -1148,7 +1164,15 @@ def _robots():
 # Optional password protection (recommended when exposing it over a tunnel).
 # Set APP_PASSWORD (and optionally APP_USER) in the environment to turn it on.
 APP_USER = os.environ.get("APP_USER", "kalshi")
-APP_PASSWORD = os.environ.get("APP_PASSWORD")
+
+
+def _configured_password(v):
+    """A blank or whitespace-only APP_PASSWORD is NO password -- closed on a production host, never "any password
+    matches" (2026-12-16). Anything else is the password exactly as set (spaces inside or around it are kept)."""
+    return v if (v is not None and v.strip()) else None
+
+
+APP_PASSWORD = _configured_password(os.environ.get("APP_PASSWORD"))
 
 
 # ---- staying logged in ------------------------------------------------------
@@ -1242,39 +1266,183 @@ _SIM_TOKEN = os.environ.get("SIM_TOKEN") or ""
 
 
 _CLOSED_MSG = ("Login is not configured and this is a production host: refusing to serve "
-               "openly. Configure the login (see .env.example), or set VIGIL_ALLOW_OPEN=1 "
-               "to run open on purpose.")
+               "openly. Configure the login (APP_PASSWORD, see .env.example). VIGIL_ALLOW_OPEN "
+               "no longer opens a production host (2026-12-16); it never needed to on a dev box.")
+
+# Only these answer without credentials (the platform's probes). Kept tiny on purpose: /healthz says "ok" and
+# nothing else, robots.txt asks every crawler to stay out (guards SEC1, SEC6).
+_PUBLIC_PATHS = ("/healthz", "/robots.txt")
+
+
+def _production():
+    """A production host: Render (it sets RENDER on every service) or a host that says so with VIGIL_PRODUCTION.
+    On one, the login can never be switched off and no address is trusted without a login (2026-12-16)."""
+    return bool(os.environ.get("RENDER") or os.environ.get("VIGIL_PRODUCTION"))
 
 
 def _open_ok():
-    """No login configured: open on a dev box, CLOSED on Render unless
-    VIGIL_ALLOW_OPEN=1 says open on purpose. Forgetting an environment
-    variable must fail closed, not publicly open (the 2026-09-10 audit)."""
-    return bool(os.environ.get("VIGIL_ALLOW_OPEN")) or not os.environ.get("RENDER")
+    """No login configured: open on a dev box, CLOSED on a production host -- always. Forgetting an environment
+    variable must fail closed, not publicly open (the 2026-09-10 audit); since 2026-12-16 VIGIL_ALLOW_OPEN does not
+    open a production host either (the owner: "Ensure production fails closed if authentication is missing or
+    misconfigured")."""
+    return not (os.environ.get("RENDER") or os.environ.get("VIGIL_PRODUCTION"))
+
+
+# ---- cross-site requests (2026-12-16) -----------------------------------------------------------------------------
+# A browser that holds Vigil's login (the remember cookie, or Basic credentials it has cached) attaches it to a
+# request ANOTHER site makes it send -- and many routes read their body with get_json(force=True), so a plain HTML
+# form on any page could POST to them as the owner. The browser itself says where a request came from: Sec-Fetch-Site
+# (every current browser) or, older, Origin. A request another site started is refused unless it is a top-level
+# navigation the owner made (a link he tapped). The workflows and the PC carry X-Sim-Token, which no other site can
+# add without a CORS preflight this server never answers, so they are exempt. A request with neither header (curl,
+# the PC, the test client) is not from a browser page and is judged by its credentials alone.
+_SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+
+
+def _cross_site_refusal():
+    site = (request.headers.get("Sec-Fetch-Site") or "").strip().lower()
+    if site:
+        if site in ("same-origin", "none"):
+            return None
+        # onrender.com is a public suffix, so another *.onrender.com service is "same-site" to the browser: refused.
+        if (request.method in ("GET", "HEAD")
+                and (request.headers.get("Sec-Fetch-Mode") or "").lower() == "navigate"
+                and (request.headers.get("Sec-Fetch-Dest") or "document").lower() == "document"):
+            return None                       # the owner tapped a link to Vigil from somewhere else
+        return _refuse_cross_site()
+    if request.method in _SAFE_METHODS:
+        return None
+    origin = request.headers.get("Origin")
+    if origin is None:
+        return None
+    from urllib.parse import urlsplit
+    o = origin.strip().lower()
+    host = (urlsplit(o).netloc if o != "null" else "")
+    allowed = {h.strip().lower() for h in (os.environ.get("VIGIL_ALLOWED_ORIGINS") or "").split(",") if h.strip()}
+    if host and (host == (request.host or "").lower() or host in allowed):
+        return None
+    return _refuse_cross_site()
+
+
+def _refuse_cross_site():
+    return Response("Cross-site request refused: open Vigil itself to do this.", 403, {"Cache-Control": "no-store"})
+
+
+# ---- failed logins (2026-12-16) -----------------------------------------------------------------------------------
+# A password tried and refused is counted per client address; LOGIN_MAX_FAILS inside LOGIN_WINDOW_S blocks that
+# address's password attempts for LOGIN_BLOCK_S, doubling with each block to LOGIN_BLOCK_MAX_S, the right password
+# included (a block that let the right one through would tell a guesser when he had it). A request with no
+# credentials (the browser's first visit) is not a failure. Every worker process counts alone (three on Render), so
+# the real ceiling is up to three times these. The address is ProxyFix's (the last proxy's word, not the client's);
+# should Render's proxy chain make that a shared address, LOGIN_GLOBAL_FAILS across every address blocks password
+# attempts for LOGIN_GLOBAL_BLOCK_S too. The remember cookie and the token never pass through here: a block costs
+# the owner nothing on a device that is already signed in. The token is not limited (a long random token is not
+# guessable, and a block would stop the PC); a wrong one is ledgered.
+LOGIN_MAX_FAILS = 10
+LOGIN_WINDOW_S = 600
+LOGIN_BLOCK_S = 60
+LOGIN_BLOCK_MAX_S = 3600
+LOGIN_GLOBAL_FAILS = 60
+LOGIN_GLOBAL_BLOCK_S = 300
+LOGIN_KEYS_MAX = 4096
+_login_state = {}                 # address -> {"fails": [ts...], "until": ts, "strikes": n, "seen": ts}
+_login_global = {"fails": [], "until": 0.0}
+_login_lock = threading.Lock()
+
+
+def _login_blocked(addr, now=None):
+    """Seconds this address (or every address) must still wait before a password is tried; 0 = go ahead."""
+    now = time.time() if now is None else now
+    with _login_lock:
+        st = _login_state.get(addr)
+        wait = max((st["until"] - now) if st else 0.0, _login_global["until"] - now)
+    return max(0, int(wait + 0.999))
+
+
+def _login_failed(addr, now=None):
+    now = time.time() if now is None else now
+    blocked = None
+    with _login_lock:
+        if len(_login_state) >= LOGIN_KEYS_MAX and addr not in _login_state:
+            _login_prune(now)
+        st = _login_state.setdefault(addr, {"fails": [], "until": 0.0, "strikes": 0, "seen": now})
+        if st["until"] <= now and now - st["seen"] > LOGIN_BLOCK_MAX_S:
+            st["strikes"] = 0                         # an hour quiet: the doubling starts over
+        st["seen"] = now
+        st["fails"] = [t for t in st["fails"] if now - t < LOGIN_WINDOW_S] + [now]
+        if len(st["fails"]) >= LOGIN_MAX_FAILS:
+            st["strikes"] += 1
+            secs = min(LOGIN_BLOCK_S * (2 ** (st["strikes"] - 1)), LOGIN_BLOCK_MAX_S)
+            st["until"], st["fails"] = now + secs, []
+            blocked = ("SEC-login-block", f"password attempts from one address blocked {secs} s after "
+                                          f"{LOGIN_MAX_FAILS} failures (block {st['strikes']})")
+        gf = _login_global["fails"] = [t for t in _login_global["fails"] if now - t < LOGIN_WINDOW_S] + [now]
+        if len(gf) >= LOGIN_GLOBAL_FAILS:
+            _login_global["until"], _login_global["fails"] = now + LOGIN_GLOBAL_BLOCK_S, []
+            blocked = ("SEC-login-global", f"password attempts from every address blocked {LOGIN_GLOBAL_BLOCK_S} s "
+                                           f"after {LOGIN_GLOBAL_FAILS} failures in {LOGIN_WINDOW_S} s")
+    if blocked:
+        errlog.note(blocked[0], msg=blocked[1])       # never the address: the ledger is copied to a public branch
+
+
+def _login_succeeded(addr):
+    with _login_lock:
+        _login_state.pop(addr, None)
+
+
+def _login_prune(now):
+    """Bounded: drop addresses whose block is over and whose failures are old, then the least recently seen."""
+    for a in [a for a, st in _login_state.items()
+              if st["until"] <= now and not [t for t in st["fails"] if now - t < LOGIN_WINDOW_S]
+              and now - st["seen"] > LOGIN_BLOCK_MAX_S]:
+        _login_state.pop(a, None)
+    while len(_login_state) >= LOGIN_KEYS_MAX:
+        _login_state.pop(min(_login_state, key=lambda a: _login_state[a]["seen"]), None)
+
+
+def _too_many(wait):
+    return Response(f"Too many failed logins. Try again in {wait} seconds.", 429,
+                    {"Retry-After": str(wait), "Cache-Control": "no-store"})
+
+
+def _login_challenge():
+    return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="Vigil"', "Cache-Control": "no-store"})
 
 
 @app.before_request
 def _auth():
+    if request.path in _PUBLIC_PATHS:                 # platform probes, no creds
+        return
     if not APP_PASSWORD:
-        if request.path in ("/healthz", "/robots.txt") or _open_ok():
-            return
-        return Response(_CLOSED_MSG, 503)
-    if request.path in ("/healthz", "/robots.txt"):   # platform probes, no creds
-        return
+        if not _open_ok():
+            return Response(_CLOSED_MSG, 503)
+        return _cross_site_refusal()                  # a dev box is open, but never to another site's page
     tok = request.headers.get("X-Sim-Token") or ""
-    if _SIM_TOKEN and tok and hmac.compare_digest(tok, _SIM_TOKEN):
-        return                                        # the workflows' door
-    if _trusted_ip(request.remote_addr or ""):
-        return
+    if tok:
+        if _SIM_TOKEN and hmac.compare_digest(tok, _SIM_TOKEN):
+            return                                    # the workflows' door (no browser can send this header)
+        errlog.note("SEC-bad-token", msg="a request carried a wrong X-Sim-Token", path=request.path)
+    refused = _cross_site_refusal()
+    if refused is not None:
+        return refused
+    addr = request.remote_addr or ""
+    if not _production() and _trusted_ip(addr):
+        return                                        # never on a production host: the address is a proxy's word
     if _remember_ok(request.cookies.get(_REMEMBER_COOKIE)):
         return
     a = request.authorization
-    # Constant-time compare so a wrong password can't be teased out by timing.
-    ok = a and hmac.compare_digest(str(a.username or ""), APP_USER) \
-           and hmac.compare_digest(str(a.password or ""), APP_PASSWORD)
-    if not ok:
-        return Response("Login required", 401,
-                        {"WWW-Authenticate": 'Basic realm="Vigil"'})
+    if a is None:
+        return _login_challenge()                     # no credentials offered: a first visit, not a failure
+    wait = _login_blocked(addr)
+    if wait:
+        return _too_many(wait)
+    # Constant-time compares, BOTH always made, so neither the name nor the password can be teased out by timing.
+    user_ok = hmac.compare_digest(str(a.username or "").encode(), APP_USER.encode())
+    pass_ok = hmac.compare_digest(str(a.password or "").encode(), APP_PASSWORD.encode())
+    if not (user_ok and pass_ok and (a.type or "").lower() == "basic"):
+        _login_failed(addr)
+        return _login_challenge()
+    _login_succeeded(addr)
     g._mint_remember = True        # logged in properly -> remember this device
 
 
@@ -1283,8 +1451,42 @@ def _set_remember(resp):
     if getattr(g, "_mint_remember", False):
         resp.set_cookie(_REMEMBER_COOKIE, _mint_remember(),
                         max_age=_REMEMBER_DAYS * 86400, httponly=True,
-                        secure=bool(request.is_secure), samesite="Lax")
+                        secure=bool(request.is_secure) or _production(), samesite="Lax")
     return resp
+
+
+@app.route("/api/security/status")
+def _api_security_status():
+    """The owner's view of the login's configuration, as yes/no and counts -- never a secret, never its length, never
+    an address. Owner only: the automation token is refused on its presence (the workflows publish what they pull)."""
+    if request.headers.get("X-Sim-Token"):
+        return jsonify({"error": "owner only"}), 403
+    now = time.time()
+    with _login_lock:
+        blocked = sum(1 for st in _login_state.values() if st["until"] > now)
+        tracked = len(_login_state)
+        glob = _login_global["until"] > now
+    trusted = bool((os.environ.get("VIGIL_TRUSTED_IPS") or "").strip())
+    return jsonify({
+        "production": _production(), "login_configured": bool(APP_PASSWORD),
+        "password_at_least_12": bool(APP_PASSWORD and len(APP_PASSWORD) >= 12),
+        "secret_key_set": bool(os.environ.get("SECRET_KEY")),
+        "token_configured": bool(_SIM_TOKEN), "token_at_least_32": len(_SIM_TOKEN) >= 32,
+        "token_differs_from_password": bool(_SIM_TOKEN) and _SIM_TOKEN != (APP_PASSWORD or ""),
+        "trusted_ips_set": trusted, "trusted_ips_honoured": trusted and not _production(),
+        "open_override_set": bool(os.environ.get("VIGIL_ALLOW_OPEN")), "open_override_honoured": False,
+        "remember_days": _REMEMBER_DAYS, "secure_cookie": bool(request.is_secure) or _production(),
+        "login_limit": {"max_fails": LOGIN_MAX_FAILS, "window_s": LOGIN_WINDOW_S, "block_s": LOGIN_BLOCK_S,
+                        "block_max_s": LOGIN_BLOCK_MAX_S, "addresses_tracked_this_worker": tracked,
+                        "addresses_blocked_this_worker": blocked, "all_blocked_this_worker": glob},
+        "proxy": _proxy_shape(),
+        "notes": [n for n, on in (
+            ("SECRET_KEY is not set: the remember cookie is keyed by the password", not os.environ.get("SECRET_KEY")),
+            ("the password is shorter than 12 characters", bool(APP_PASSWORD) and len(APP_PASSWORD) < 12),
+            ("the automation token is shorter than 32 characters", bool(_SIM_TOKEN) and len(_SIM_TOKEN) < 32),
+            ("VIGIL_TRUSTED_IPS is set and ignored on this production host", trusted and _production()),
+            ("VIGIL_ALLOW_OPEN is set and ignored", bool(os.environ.get("VIGIL_ALLOW_OPEN")) and _production()),
+        ) if on]})
 
 
 @app.route("/logout")

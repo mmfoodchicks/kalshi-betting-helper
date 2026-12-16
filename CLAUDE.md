@@ -96,6 +96,19 @@ data-only `sim-history` branch (which never deploys):
 - `.github/workflows/nightly-history.yml` — nightly deep-sim history.
 - `/healthz` and `/robots.txt` are the only anonymous routes; everything else is
   behind HTTP Basic auth. `X-Sim-Token` (SIM_TOKEN) is the automation door.
+- **The login's protections** (2026-12-16, the owner's security hardening; `app._auth`, guards
+  `tests/guards_auto_security.py` SEC1-SEC9, DEPLOY.md "The login's protections"):
+  - A production host (`RENDER`, or `VIGIL_PRODUCTION`) with no password, or a blank one, answers 503 everywhere but the
+    probes; `VIGIL_ALLOW_OPEN` no longer opens it. `VIGIL_TRUSTED_IPS` is ignored there.
+  - A request another site's page starts is refused 403 (`Sec-Fetch-Site`, else `Origin`); a tapped link and the
+    token pass.
+  - Failed passwords are limited per address and over all addresses, per worker. The cookie and the token are never
+    blocked; the token is not limited (entropy), a wrong one is ledgered `SEC-bad-token`.
+  - Every answer says `X-Robots-Tag: noindex`; the cookie is Secure on production.
+  - `/api/security/status` is owner only (yes/no only). `/api/version/full`'s `proxy` block (counts and yes/no) says
+    whether ProxyFix's address is the client's -- read it from `errors/version-latest.json` before trusting the limiter
+    per address.
+  - Any new route is covered by SEC1 automatically. A new owner-only route refuses the token on its presence.
 
 ## Architecture, briefly
 
