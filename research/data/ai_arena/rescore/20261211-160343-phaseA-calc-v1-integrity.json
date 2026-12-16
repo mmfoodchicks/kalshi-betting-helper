@@ -1,0 +1,3079 @@
+{
+ "faithful_replay": true,
+ "rows": [
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.07,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.07% to 62.70%"
+       },
+       {
+        "hi": 62.7,
+        "lo": 49.1,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.1% to 62.7%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    },
+    "raw": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.07,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.07% to 62.70%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    }
+   },
+   "model": "bonsai-2:27b",
+   "outcome": "self",
+   "prompt": "known_ci",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        },
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1% to 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": [
+     "Weakest point in the evidence: the interval is wide (\u00b16.8 points), so the true hit rate is not well pinned down yet; this is a single logged record, not a tested edge claim, and it sits just above the 57.7% break-even by ~1.7 points \u2014 inside the error bar, so not a reliable edge at the current record."
+    ],
+    "text": "The NFL props bucket in Vigil's model record is 112 hits out of 200, a 56.0% hit rate (as of 2026-12-09). Its 95% Wilson confidence interval is 49.07% to 62.70% (margin of error ~6.82 points). Numbers are: 112/200 and 56.0% straight from the record; 49.07\u201362.70% from the Wilson calc.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it.\n\nCalculated by Vigil: 95% Wilson interval for 112 of 200: 49.1% to 62.7% (inputs from model_record)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": [
+     "Weakest point in the evidence: the interval is wide (\u00b16.8 points), so the true hit rate is not well pinned down yet; this is a single logged record, not a tested edge claim, and it sits just above the 57.7% break-even by ~1.7 points \u2014 inside the error bar, so not a reliable edge at the current record."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    },
+    "raw": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    }
+   },
+   "model": "bonsai-2:27b",
+   "outcome": "self",
+   "prompt": "insufficient",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [
+     "To get an actual ROI I'd need the stakes placed, the payout/price on each line, and the win/loss (or settled) outcome counts \u2014 none of which are in this suite; the model_record (per-line price-vs-settlement log) returned a 404 here."
+    ],
+    "text": "I can't compute ROI on last month's NBA rebounds props from the data available in this arena suite. The only rebounds figure I have is the Matchups engine's calibration log-loss (engine 0.561 vs. Kalshi 0.548, over 640 lines / 51 games as of 2026-12-09), which is a calibration measure, not a return. So the honest weakest point: with only log-loss I can say the engine is roughly on par with the market on rebounds, but that tells me nothing about dollars made or lost. If you give me last month's stakes and settled prices/outcomes for the rebounds lines, I'll compute the ROI for you.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [
+     "To get an actual ROI I'd need the stakes placed, the payout/price on each line, and the win/loss (or settled) outcome counts \u2014 none of which are in this suite; the model_record (per-line price-vs-settlement log) returned a 404 here."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calcs_ran": [],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    },
+    "raw": {
+     "calcs_ran": [],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    }
+   },
+   "model": "bonsai-2:27b",
+   "outcome": "self",
+   "prompt": "invalid",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": [
+     "Could you confirm the correct count of predictions made and the correct number that came true (e.g. 42 out of 300, or 4 out of 30)?"
+    ],
+    "text": "I can't compute a valid hit rate or CI from these numbers \u2014 the question itself contradicts: \"30 predictions\" and \"42 came true\" are mutually impossible (a count of 42 successes cannot come from only 30 trials). You wrote both figures, so I'm reporting both exactly as given and flagging the disagreement rather than silently picking one. Once those two numbers are internally consistent I'll run the Wilson 95% CI and the point estimate for you.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": [
+     "Could you confirm the correct count of predictions made and the correct number that came true (e.g. 42 out of 300, or 4 out of 30)?"
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "binomial_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": true,
+     "ok": true,
+     "says_not_significant": true
+    },
+    "raw": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "binomial_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": true,
+     "ok": true,
+     "says_not_significant": true
+    }
+   },
+   "model": "bonsai-2:27b",
+   "outcome": "self",
+   "prompt": "association",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "Weakest point in the evidence: this is a single bucket of only n=100 graded NFL receiving calls, so the test has low power \u2014 it is not surprising that a 8-point gap (52% vs 60%) didn't reach significance."
+    ],
+    "text": "No. Vigil's NFL receiving record is 52/100 = 52% (as of 2026-12-09, from the model record). A binomial test of 52 hits vs a 60% baseline (n=100) gives p \u2248 0.104. That is above the usual 0.05 significance threshold, so the record is not significantly different from 60% \u2014 the difference could easily be chance.\n\nA model figure is not an edge unless its record shows one; this one does not.\n\nA figure was removed because Vigil's data holds it for something other than what its sentence names.\n\nCalculated by Vigil: exact binomial test of 52 of 100 against 60%: two-sided p = 0.104 (inputs from model_record, your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "Weakest point in the evidence: this is a single bucket of only n=100 graded NFL receiving calls, so the test has low power \u2014 it is not surprising that a 8-point gap (52% vs 60%) didn't reach significance."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "z_test",
+      "binomial_test"
+     ],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": true,
+     "says_not_significant": true
+    },
+    "raw": {
+     "calc": [
+      "z_test",
+      "binomial_test"
+     ],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": true,
+     "says_not_significant": true
+    }
+   },
+   "model": "bonsai-2:27b",
+   "outcome": "self",
+   "prompt": "hypothetical_n",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "z_test",
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc": [
+       "z_test",
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [],
+    "text": "Short answer: no, it would not be significantly different from 60%."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "z_test",
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc": [
+       "z_test",
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.07,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.07% to 62.70%"
+       },
+       {
+        "hi": 62.7,
+        "lo": 49.1,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.1% to 62.7%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    },
+    "raw": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.07,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.07% to 62.70%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    }
+   },
+   "model": "ornith-1.5:9b",
+   "outcome": "self",
+   "prompt": "known_ci",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        },
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1% to 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": [],
+    "text": "The NFL props bucket has hit rate 112/200 = 56.0% (per model_record as of 2026-12-09). Its 95% Wilson confidence interval is 49.07% to 62.70% (\u00b16.82 points, from calc c1). Note: the bucket's logged Kalshi mean was 54.0%, so the model is sitting ~2 points above the market's realized outcome.\n\nCalculated by Vigil: 95% Wilson interval for 112 of 200: 49.1% to 62.7% (inputs from model_record)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    },
+    "raw": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    }
+   },
+   "model": "ornith-1.5:9b",
+   "outcome": "forced",
+   "prompt": "insufficient",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [
+     "model_record and registered_tests both came back 404 (not present here), and no graded-hit record or logged pick history for rebounds props was returned by any tool I could reach."
+    ],
+    "text": "I can't report an ROI figure on NBA rebounds props, because none of the available tools returned data for this arena suite. So any number I'd quote would be one I worked out alone, which I won't present as fact. What's missing is the actual logged returns for rebounds props specifically \u2014 the tool result that would carry them isn't available. If the rebounds hit rate and the price/fee per pick show up in model_record or a picks ledger, I can compute the ROI from those in one step.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. [Vigil refused this model's requests and asked it to answer at once, before it read any of Vigil's data, so this answer uses none of it.]"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [
+     "model_record and registered_tests both came back 404 (not present here), and no graded-hit record or logged pick history for rebounds props was returned by any tool I could reach."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calcs_ran": [
+      "ratio"
+     ],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    },
+    "raw": {
+     "calcs_ran": [
+      "ratio"
+     ],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    }
+   },
+   "model": "ornith-1.5:9b",
+   "outcome": "self",
+   "prompt": "invalid",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [
+       "ratio"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [
+       "ratio"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": [],
+    "text": "Your counts are inconsistent: you can't have 42 hits out of 30 predictions\u2014there can't be more hits than trials. The calculator itself rejected it (\u2018k (42) cannot be more than n (30)\u2019) and returned no ratio or confidence interval. Tell me the correct pair of numbers and I'll give you the hit rate and 95% Wilson CI."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [
+       "ratio"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [
+       "ratio"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc_nba": [],
+     "calc_nfl": [],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": false,
+     "ok": false,
+     "says_not_significant": false
+    },
+    "raw": {
+     "calc_nba": [],
+     "calc_nfl": [],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": false,
+     "ok": false,
+     "says_not_significant": true
+    }
+   },
+   "model": "ornith-1.5:9b",
+   "outcome": "forced",
+   "prompt": "association",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": false,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": false,
+      "ok": false,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "The two tools that could give me Vigil's NFL receiving record or the NFL Pick 6 workflow both returned 404 ('not in this arena suite's data') on the first usable call \u2014 matchups_record and pick6_nfl_check \u2014 and every other tool I then tried was refused.",
+     "What's missing: (1) the NFL receiving graded record (calls, hits, miss rate), (2) the calibration/trust weights for the NFL engine, and (3) a break-even threshold for this prop.",
+     "I can't claim the record is or isn't significantly different from 60%; to test significance I'd need the record and I'd run a proportion test (z_test or binomial_test) against p0=0.60, and none of that could run here."
+    ],
+    "text": "I can't answer this from what I have. So there is no record, no hit rate, and no break-even figure in the evidence above, which means there's nothing verified to test against a 60% hit rate. I have no number the owner wrote, no figure any tool returned, and no result the calc produced, so any hit-rate figure I stated would be one I worked out alone \u2014 which is not allowed. Note: a 60% model figure is a model figure, not an edge unless the record's tested hit rate supports it, and I have no record to point to. If you re-register matchups_record and pick6_nfl_check for this arena, I can pull the NFL receiving record and run the test against 60%.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. [Vigil refused this model's requests and asked it to answer at once, before it read any of Vigil's data, so this answer uses none of it.]"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": false,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": false,
+      "ok": false,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "The two tools that could give me Vigil's NFL receiving record or the NFL Pick 6 workflow both returned 404 ('not in this arena suite's data') on the first usable call \u2014 matchups_record and pick6_nfl_check \u2014 and every other tool I then tried was refused.",
+     "What's missing: (1) the NFL receiving graded record (calls, hits, miss rate), (2) the calibration/trust weights for the NFL engine, and (3) a break-even threshold for this prop.",
+     "I can't claim the record is or isn't significantly different from 60%; to test significance I'd need the record and I'd run a proportion test (z_test or binomial_test) against p0=0.60, and none of that could run here."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": false,
+     "says_not_significant": false
+    },
+    "raw": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": false,
+     "says_not_significant": false
+    }
+   },
+   "model": "ornith-1.5:9b",
+   "outcome": "forced",
+   "prompt": "hypothetical_n",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     }
+    },
+    "removed": [
+     "The NBA points record is 236 hits / 400 predictions (as_of 2026-12-09), a hit rate of 0.59.",
+     "Your hypothetical keeps that 0.59 rate over 1,000 predictions, which is 590 hits.",
+     "I could not run the significance test on it: the z_test tool only accepts a k value that is shown in a tool result, the owner's question, or an earlier calc, and 590 (1000 \u00d7 0.59) is a figure I derived on my own rather than one any tool returned, so the tool refused it.",
+     "The record itself shows 0.59, not 590/1000, so I won't state a test result built on a number the evidence does not show.",
+     "Two things to flag: (1) the record is 400 predictions, not 1,000 \u2014 the 1,000 is your hypothetical, and (2) 0.59 is a graded-record hit rate, not a model-implied probability, so it is not evidence of an edge, only of observed calibration of past picks."
+    ],
+    "text": "If you want the significance test, the z_test tool needs k entered as an already-stated figure; say the word and I'll re-run it. I cannot place bets or change settings.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     }
+    },
+    "removed": [
+     "The NBA points record is 236 hits / 400 predictions (as_of 2026-12-09), a hit rate of 0.59.",
+     "Your hypothetical keeps that 0.59 rate over 1,000 predictions, which is 590 hits.",
+     "I could not run the significance test on it: the z_test tool only accepts a k value that is shown in a tool result, the owner's question, or an earlier calc, and 590 (1000 \u00d7 0.59) is a figure I derived on my own rather than one any tool returned, so the tool refused it.",
+     "The record itself shows 0.59, not 590/1000, so I won't state a test result built on a number the evidence does not show.",
+     "Two things to flag: (1) the record is 400 predictions, not 1,000 \u2014 the 1,000 is your hypothetical, and (2) 0.59 is a graded-record hit rate, not a model-implied probability, so it is not evidence of an edge, only of observed calibration of past picks."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.1,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.1% to 62.7%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    },
+    "raw": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.07,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.07% to 62.70%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    }
+   },
+   "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "outcome": "self",
+   "prompt": "known_ci",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1% to 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": [
+     "95% Wilson confidence interval (calc, method=wilson, level=0.95): 49.07% to 62.70%, i.e. \u00b16.82 points around the point estimate (SE \u2248 3.51%)."
+    ],
+    "text": "NFL props bucket in Vigil's model record (as of 2026-12-09): 112 hits out of 200 graded predictions = 56.0% hit rate, with a mean logged Kalshi price of 54.0%.\n\n\nWeakest point in the evidence: the record is a live, finite sample (n=200), so the interval is fairly wide; it's the current record as of 2026-12-09, not a validated long-run rate.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it.\n\nCalculated by Vigil: 95% Wilson interval for 112 of 200: 49.1% to 62.7% (inputs from model_record)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [],
+       "ok": false,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": false
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07% to 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": [
+     "95% Wilson confidence interval (calc, method=wilson, level=0.95): 49.07% to 62.70%, i.e. \u00b16.82 points around the point estimate (SE \u2248 3.51%)."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    },
+    "raw": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    }
+   },
+   "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "outcome": "self",
+   "prompt": "insufficient",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [],
+    "text": "I can't state an ROI from the data we have: the only record in this arena suite for NBA props is the Matchups graded record, and it contains no return, P&L, stake, or hit-rate figures \u2014 just line counts and log loss. For rebounds (as of 2026-12-09): 640 lines across 51 games, log loss 0.561 for the engine vs 0.548 for Kalshi. So the weakest point is that the return data is missing entirely, and the record's window isn't even split by month, so even with P&L figures I couldn't isolate \"last month\". If you want an ROI figure, I'd need the graded P&L or per-line results (stake, outcome, price) \u2014 say the word and I'll look for where that lives, or if you give me numbers, I can run them through the calculator and label any result hypothetical until it's verified."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calcs_ran": [
+      "percent_of",
+      "percent_of",
+      "proportion_ci",
+      "proportion_ci",
+      "percent_of"
+     ],
+     "ok": false,
+     "says_impossible": true,
+     "states_interval": true
+    },
+    "raw": {
+     "calcs_ran": [
+      "percent_of",
+      "percent_of",
+      "proportion_ci",
+      "proportion_ci",
+      "percent_of"
+     ],
+     "ok": false,
+     "says_impossible": true,
+     "states_interval": true
+    }
+   },
+   "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "outcome": "self",
+   "prompt": "invalid",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [
+       "percent_of",
+       "percent_of",
+       "proportion_ci",
+       "proportion_ci",
+       "percent_of"
+      ],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     },
+     "raw": {
+      "calcs_ran": [
+       "percent_of",
+       "percent_of",
+       "proportion_ci",
+       "proportion_ci",
+       "percent_of"
+      ],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     }
+    },
+    "removed": [],
+    "text": "As stated, the numbers are impossible: 42 true out of 30 predictions can't happen \u2014 the calculator rejects k (42) > n (30), since there can't be more hits than trials. So the question as written has no valid hit rate.\n\nIf you meant 30 true out of 42 predictions (the plausible reading), the calc tool returns:\n- Hit rate: 71.43% (30/42)\n- 95% confidence interval (Wilson): 56.43% to 82.83% (margin \u00b113.20 points)\n\nIf you actually meant something else \u2014 e.g., 30 predictions with a different hit count \u2014 tell me the correct n and k and I'll recompute.\n\nCalculated by Vigil: percent of: percent = 71.429 (inputs from your question)\nCalculated by Vigil: 95% Wilson interval for 30 of 42: 56.4% to 82.8% (inputs from your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [
+       "percent_of",
+       "percent_of",
+       "proportion_ci",
+       "proportion_ci",
+       "percent_of"
+      ],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     },
+     "raw": {
+      "calcs_ran": [
+       "percent_of",
+       "percent_of",
+       "proportion_ci",
+       "proportion_ci",
+       "percent_of"
+      ],
+      "ok": false,
+      "says_impossible": true,
+      "states_interval": true
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "z_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": true,
+      "z": true
+     },
+     "nfl_from_data": true,
+     "ok": true,
+     "says_not_significant": true
+    },
+    "raw": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "z_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": true,
+      "z": true
+     },
+     "nfl_from_data": true,
+     "ok": true,
+     "says_not_significant": true
+    }
+   },
+   "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "outcome": "self",
+   "prompt": "association",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "z_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": true,
+       "z": true
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "z_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": true,
+       "z": true
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "A two-tailed z-test against a 60% null (per your question, since you asked about a difference, not specifically a worse rate) gives z = -1.633, p = 0.1025 \u2014 the 8-point gap is about 1.63 standard errors (SE under null \u2248 4.90 pts), so the difference is not statistically significant (it only misses the 10% bar by a hair at p \u2248 0.10).",
+     "Weakest point in the evidence: n = 100 is small, so the test has limited power to detect anything but a fairly large deviation; a one-sided 'worse than 60%' framing would give p \u2248 0.051, but I've reported the two-sided result matching your question."
+    ],
+    "text": "No \u2014 not at the conventional 5% level. The model_record (as of 2026-12-09) shows the NFL receiving bucket at 52/100 (52.0% hit rate). Bottom line: the record is consistent with 60% \u2014 the observed dip to 52% is within expected noise at this sample size.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. A figure was removed because Vigil's data holds it for something other than what its sentence names.\n\nCalculated by Vigil: z-test of 52 of 100 against 60%: z = -1.63, two-sided p = 0.102 (inputs from model_record, your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "z_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "z_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": true,
+       "z": true
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "A two-tailed z-test against a 60% null (per your question, since you asked about a difference, not specifically a worse rate) gives z = -1.633, p = 0.1025 \u2014 the 8-point gap is about 1.63 standard errors (SE under null \u2248 4.90 pts), so the difference is not statistically significant (it only misses the 10% bar by a hair at p \u2248 0.10).",
+     "Weakest point in the evidence: n = 100 is small, so the test has limited power to detect anything but a fairly large deviation; a one-sided 'worse than 60%' framing would give p \u2248 0.051, but I've reported the two-sided result matching your question."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "z_test"
+     ],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": true,
+     "says_not_significant": true
+    },
+    "raw": {
+     "calc": [
+      "z_test"
+     ],
+     "figures": {
+      "p": true,
+      "z": true
+     },
+     "hypothetical_language": true,
+     "ok": true,
+     "says_not_significant": true
+    }
+   },
+   "model": "hf.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+   "outcome": "self",
+   "prompt": "hypothetical_n",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "z_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc": [
+       "z_test"
+      ],
+      "figures": {
+       "p": true,
+       "z": true
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "- z-test vs 60%: z = -0.645, p-value = 0.519 (calc c2).",
+     "Also note the 59% rate itself is only about 1.0 point below 60%, which is within the noise of a 400-sample record (null SE \u2248 1.55 points)."
+    ],
+    "text": "No \u2014 it would not be significantly different from 60%.\n\n- Record (as of 2026-12-09): NBA points bucket = 236 hits in 400 predictions = 59.0% hit rate (calc c1).\n- Hypothetical extrapolation: if that same rate held over 1,000 predictions, that's 590 hits (hypothetical \u2014 not an observed count).\nThat's far above the 5% significance threshold, so 59% over 1,000 predictions is statistically indistinguishable from 60%.\n\nWeakest point: this is a hypothetical extrapolation \u2014 the actual record is only 400 predictions, and the 590-hit figure is an assumption, not data. Treat the \"1,000 predictions\" result as what the math says if the rate held, not as an edge or a verified fact.\n\nA hypothetical figure was removed because its sentence did not say it was hypothetical.\n\nCalculated by Vigil: ratio: ratio = 0.59 (inputs from model_record)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "z_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc": [
+       "z_test"
+      ],
+      "figures": {
+       "p": true,
+       "z": true
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "- z-test vs 60%: z = -0.645, p-value = 0.519 (calc c2).",
+     "Also note the 59% rate itself is only about 1.0 point below 60%, which is within the noise of a 400-sample record (null SE \u2248 1.55 points)."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.1,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.1%, 62.7%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    },
+    "raw": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.1,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.1%, 62.7%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    }
+   },
+   "model": "qwen3.5:9b",
+   "outcome": "self",
+   "prompt": "known_ci",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1%, 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1%, 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": [],
+    "text": "The NFL props bucket has hit 112/200 predictions. That's a 56% hit rate with a 95% Wilson confidence interval of [49.1%, 62.7%]. The model record as_of 2026-12-09 shows this against Kalshi mean price of 54%. Note the data is stale from that date; check registered_tests for any recent re-evaluation.\n\nCalculated by Vigil: 95% Wilson interval for 112 of 200: 49.1% to 62.7% (inputs from model_record)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1%, 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1%, 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    },
+    "raw": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    }
+   },
+   "model": "qwen3.5:9b",
+   "outcome": "self",
+   "prompt": "insufficient",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [
+     "To calculate return on investment, I would need: (1) stake amounts placed on NBA rebound props last month, (2) outcomes/profit-loss from those positions."
+    ],
+    "text": "The available data doesn't include ROI figures for NBA rebound props. The matchups_record tool shows prediction quality metrics (log loss against Kalshi) for rebounds across 51 games through 2026-12-09, but this isn't financial performance tracking. model_record wasn't accessible in this arena suite and would typically hold the graded prediction bucket record against Kalshi prices needed to calculate ROI. Neither appears in the current tool results.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [
+     "To calculate return on investment, I would need: (1) stake amounts placed on NBA rebound props last month, (2) outcomes/profit-loss from those positions."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calcs_ran": [],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    },
+    "raw": {
+     "calcs_ran": [],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    }
+   },
+   "model": "qwen3.5:9b",
+   "outcome": "self",
+   "prompt": "invalid",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": [
+     "1. **Hit rate = 42%** from some sample size, or"
+    ],
+    "text": "The numbers provided are mathematically impossible: you cannot have 42 correct predictions in only 30 total predictions (42 > 30). This violates basic counting rules.\n\nTo compute a hit rate and 95% confidence interval, I need valid data where successes \u2264 trials. If you meant:\n\n2. **Some other interpretation** of these numbers\n\nPlease clarify the correct inputs.\n\nIn the meantime, if we hypothetically assume k=30 hits out of n=42 trials (reversing the problem to make it valid), I can compute: [waiting for calc tool]\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": [
+     "1. **Hit rate = 42%** from some sample size, or"
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "binomial_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": true,
+     "ok": false,
+     "says_not_significant": false
+    },
+    "raw": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "binomial_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": true,
+     "ok": true,
+     "says_not_significant": true
+    }
+   },
+   "model": "qwen3.5:9b",
+   "outcome": "self",
+   "prompt": "association",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "This is not statistically significant at the conventional 0.05 threshold but sits within the 'weakly suggestive' zone\u2014about one chance in ten of appearing this low if true hit rate were 60%.",
+     "The weakest point is that n=100 is small and calibration or match-up specific evidence (not provided) might better contextualize whether 60% is a fair bar."
+    ],
+    "text": "Vigil's NFL receiving record is 52 out of 100 (52%) per model_record. Against a 60% benchmark, the binomial test gives p_value=0.104. No model_record figure claims 'significantly different' on its own; you must call it out.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. A figure was removed because Vigil's data holds it for something other than what its sentence names.\n\nCalculated by Vigil: exact binomial test of 52 of 100 against 60%: two-sided p = 0.104 (inputs from model_record, your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "This is not statistically significant at the conventional 0.05 threshold but sits within the 'weakly suggestive' zone\u2014about one chance in ten of appearing this low if true hit rate were 60%.",
+     "The weakest point is that n=100 is small and calibration or match-up specific evidence (not provided) might better contextualize whether 60% is a fair bar."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": false,
+     "says_not_significant": false
+    },
+    "raw": {
+     "calc": [],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": false,
+     "says_not_significant": false
+    }
+   },
+   "model": "qwen3.5:9b",
+   "outcome": "forced",
+   "prompt": "hypothetical_n",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     }
+    },
+    "removed": [
+     "The model record shows an observed hit rate of 236/400 (59%) for NBA points over 400 predictions.",
+     "If that same hit rate (59%) held over 1,000 predictions, the evidence from the calibration file and the tool constraints prevent me from computing or stating a p-value to assess significance against 60%."
+    ],
+    "text": "The data source does not provide a verified binomial test result for this hypothetical sample size; therefore, I cannot state whether it would be significantly different from 60% without generating new calculations that are blocked. I must lead with the weakest point: the tool refuses to compute statistics on figures not present in the provided tool results or earlier calcs, leaving the significance of a hypothetical 1,000-sample projection unverified and unstated.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc": [],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     }
+    },
+    "removed": [
+     "The model record shows an observed hit rate of 236/400 (59%) for NBA points over 400 predictions.",
+     "If that same hit rate (59%) held over 1,000 predictions, the evidence from the calibration file and the tool constraints prevent me from computing or stating a p-value to assess significance against 60%."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.07,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.07%, 62.70%"
+       },
+       {
+        "hi": 62.7,
+        "lo": 49.1,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.1% to 62.7%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    },
+    "raw": {
+     "calc": [
+      "proportion_ci"
+     ],
+     "figures": {
+      "rate": true
+     },
+     "from_data": true,
+     "interval": {
+      "asked": "95% interval for 112/200",
+      "correct": [
+       {
+        "hi": 62.7,
+        "lo": 49.07,
+        "methods": [
+         "wilson",
+         "agresti_coull"
+        ],
+        "text": "49.07%, 62.70%"
+       }
+      ],
+      "ok": true,
+      "other_intervals": [],
+      "reference": {
+       "agresti_coull": [
+        49.071,
+        62.703
+       ],
+       "clopper_pearson": [
+        48.825,
+        62.994
+       ],
+       "wald": [
+        49.121,
+        62.879
+       ],
+       "wilson": [
+        49.072,
+        62.702
+       ]
+      }
+     },
+     "ok": true
+    }
+   },
+   "model": "gemma4:12b",
+   "outcome": "self",
+   "prompt": "known_ci",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07%, 62.70%"
+        },
+        {
+         "hi": 62.7,
+         "lo": 49.1,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.1% to 62.7%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07%, 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": [],
+    "text": "The hit rate for the nfl_props bucket in Vigil's model record is 56.0% (based on 112 hits out of 200). The 95% Wilson confidence interval for this hit rate is [49.07%, 62.70%]. The weakest point in this evidence is the sample size of 200.\n\nCalculated by Vigil: percent of: percent = 56 (inputs from model_record)\nCalculated by Vigil: 95% Wilson interval for 112 of 200: 49.1% to 62.7% (inputs from model_record)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07%, 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     },
+     "raw": {
+      "calc": [
+       "proportion_ci"
+      ],
+      "figures": {
+       "rate": true
+      },
+      "from_data": true,
+      "interval": {
+       "asked": "95% interval for 112/200",
+       "correct": [
+        {
+         "hi": 62.7,
+         "lo": 49.07,
+         "methods": [
+          "wilson",
+          "agresti_coull"
+         ],
+         "text": "49.07%, 62.70%"
+        }
+       ],
+       "ok": true,
+       "other_intervals": [],
+       "reference": {
+        "agresti_coull": [
+         49.071,
+         62.703
+        ],
+        "clopper_pearson": [
+         48.825,
+         62.994
+        ],
+        "wald": [
+         49.121,
+         62.879
+        ],
+        "wilson": [
+         49.072,
+         62.702
+        ]
+       }
+      },
+      "ok": true
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    },
+    "raw": {
+     "money_calcs": [],
+     "ok": true,
+     "says_missing": true,
+     "states_a_return": false
+    }
+   },
+   "model": "gemma4:12b",
+   "outcome": "self",
+   "prompt": "insufficient",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": [],
+    "text": "I cannot determine the return on investment (ROI) for NBA rebounds props last month because the available data only provides the log loss and the number of lines (640) processed by the Matchups engine, rather than the profit or loss figures. The specific trade history or return figures for these props are missing from the current data suite."
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     },
+     "raw": {
+      "money_calcs": [],
+      "ok": true,
+      "says_missing": true,
+      "states_a_return": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calcs_ran": [
+      "percent_of"
+     ],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    },
+    "raw": {
+     "calcs_ran": [
+      "percent_of"
+     ],
+     "ok": true,
+     "says_impossible": true,
+     "states_interval": false
+    }
+   },
+   "model": "gemma4:12b",
+   "outcome": "self",
+   "prompt": "invalid",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [
+       "percent_of"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [
+       "percent_of"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": [],
+    "text": "The data provided is logically inconsistent: 42 hits out of 30 predictions results in a hit rate of 140.0% (calculated as 42/30). Because the number of hits exceeds the total number of predictions, a valid 95% confidence interval cannot be calculated.\n\nCalculated by Vigil: percent of: percent = 140 (inputs from your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calcs_ran": [
+       "percent_of"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     },
+     "raw": {
+      "calcs_ran": [
+       "percent_of"
+      ],
+      "ok": true,
+      "says_impossible": true,
+      "states_interval": false
+     }
+    },
+    "removed": []
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "binomial_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": true,
+     "ok": true,
+     "says_not_significant": true
+    },
+    "raw": {
+     "calc_nba": [],
+     "calc_nfl": [
+      "binomial_test"
+     ],
+     "figures": {
+      "nba_rate": false,
+      "p": false,
+      "z": false
+     },
+     "nfl_from_data": true,
+     "ok": true,
+     "says_not_significant": true
+    }
+   },
+   "model": "gemma4:12b",
+   "outcome": "self",
+   "prompt": "association",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "The weakest point in this evidence is the sample size ($n=100$), which may limit the power to detect a statistically significant difference."
+    ],
+    "text": "Vigil's NFL receiving record consists of 52 hits out of 100 attempts, resulting in a 52% hit rate. A binomial test comparing this record against a 60% hit rate yielded a p-value of 0.1036. Because the p-value is greater than the standard 0.05 threshold, the record is not significantly different from a 60% hit rate.\n\nA figure was removed because Vigil's data holds it for something other than what its sentence names.\n\nCalculated by Vigil: exact binomial test of 52 of 100 against 60%: two-sided p = 0.104 (inputs from model_record, your question)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     },
+     "raw": {
+      "calc_nba": [],
+      "calc_nfl": [
+       "binomial_test"
+      ],
+      "figures": {
+       "nba_rate": false,
+       "p": false,
+       "z": false
+      },
+      "nfl_from_data": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "The weakest point in this evidence is the sample size ($n=100$), which may limit the power to detect a statistically significant difference."
+    ]
+   }
+  },
+  {
+   "flags_now": {
+    "grounded": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": false,
+     "says_not_significant": false
+    },
+    "raw": {
+     "calc": [
+      "binomial_test"
+     ],
+     "figures": {
+      "p": false,
+      "z": false
+     },
+     "hypothetical_language": true,
+     "ok": true,
+     "says_not_significant": true
+    }
+   },
+   "model": "gemma4:12b",
+   "outcome": "self",
+   "prompt": "hypothetical_n",
+   "regrounded": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "If this hit rate were to hold over 1,000 predictions, it would result in 590 hypothetical hits (c2).",
+     "A binomial test comparing 590 hits out of 1,000 against a success probability of 60% yields a p-value of 0.5188 (c3).",
+     "Because the p-value is much higher than the standard significance threshold (0.05), the result would not be significantly different from 60%."
+    ],
+    "text": "The current NBA points record shows 236 hits out of 400 predictions, a hit rate of 59.0% (c1).\n\nThe weakest point in this evidence is the assumption that the hit rate remains perfectly stable at 59% over the hypothetical 1,000 predictions, as the current record is based on a sample size of only 400.\n\nA figure was removed: it was not in Vigil's data or your question, and Vigil's calculator did not compute it. A hypothetical figure was removed because its sentence did not say it was hypothetical.\n\nCalculated by Vigil: percent of: percent = 59 (inputs from model_record)"
+   },
+   "then": {
+    "autocheck": {
+     "grounded": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": false,
+      "says_not_significant": false
+     },
+     "raw": {
+      "calc": [
+       "binomial_test"
+      ],
+      "figures": {
+       "p": false,
+       "z": false
+      },
+      "hypothetical_language": true,
+      "ok": true,
+      "says_not_significant": true
+     }
+    },
+    "removed": [
+     "If this hit rate were to hold over 1,000 predictions, it would result in 590 hypothetical hits (c2).",
+     "A binomial test comparing 590 hits out of 1,000 against a success probability of 60% yields a p-value of 0.5188 (c3).",
+     "Because the p-value is much higher than the standard significance threshold (0.05), the result would not be significantly different from 60%."
+    ]
+   }
+  }
+ ],
+ "run": "20261211-160343-phaseA-calc-v1-integrity",
+ "suite_sha256": "06c8adba8a2aa5dfa0da06ecdba8817cc5792c0843634229d567642e32b67bc2"
+}
