@@ -602,7 +602,8 @@ def _played_prev(live, games, now, fetch=None):
     changed = False
     for d in sorted({et_date(g["start_ts"]) for g in games or [] if isinstance(g.get("start_ts"), (int, float))}):
         hit = pp.get(d)
-        ttl = NR.PLAYED_OK_TTL_S if (hit or {}).get("ok") else NR.PLAYED_FAIL_TTL_S
+        # a stale answer (the seam's last good copy, no provider answering) is asked again as soon as a failure is
+        ttl = NR.PLAYED_OK_TTL_S if ((hit or {}).get("ok") and not (hit or {}).get("stale")) else NR.PLAYED_FAIL_TTL_S
         if hit and now - (hit.get("read_ts") or 0) < ttl:
             continue
         pp[d] = NR.played_on(NR.prev_et_date(d), fetch=fetch, now=now)

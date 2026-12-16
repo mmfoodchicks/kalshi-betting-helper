@@ -1753,6 +1753,8 @@ def build(slate, proj_joined, settings=None, n=None, now=None, diagnostics=True)
     used = collections.Counter()
     team_hits, game_hits = collections.Counter(), collections.Counter()
     lineups, prev = [], []
+    all_teams = {p["team"] for p in slate["players"]}
+    all_games = {p["game"] for p in slate["players"]}
     w_totals = []                  # the first REPORT_WORLD_LINEUPS lineups' world totals (the portfolio report)
     worlds = proj_joined.get("worlds")
     n_w = proj_joined.get("n_worlds") or 0
@@ -1760,11 +1762,13 @@ def build(slate, proj_joined, settings=None, n=None, now=None, diagnostics=True)
     for i in range(n):
         left = n - i
         excl = set(ex_pids)
-        for pid, c in used.items():
+        # every capped player, counted or not: a 0% cap keeps a man out of lineup 1 too (Opus's review: the loop ran
+        # over `used` only, so a man at 0% made the first lineup and the report called him "at his cap")
+        for pid in set(used) | set(max_n):
             cap_p = max_n.get(pid, g_cap)
             if pid in lock_pids or pid in cpt_pids:
                 continue
-            if cap_p is not None and c >= cap_p:
+            if cap_p is not None and used[pid] >= cap_p:
                 excl.add(pid)
         force = list(lock_pids) + list(cpt_pids)
         for pid, need in min_n.items():
@@ -1772,13 +1776,13 @@ def build(slate, proj_joined, settings=None, n=None, now=None, diagnostics=True)
                 force.append(pid)
         team_caps = {}
         if team_cap_n is not None:
-            for t, c in team_hits.items():
-                if c >= team_cap_n:
+            for t in set(team_hits) | (all_teams if team_cap_n <= 0 else set()):
+                if team_hits[t] >= team_cap_n:          # 0%: no team may hold a stack, from lineup 1 on
                     team_caps[t] = S["team_stack"] - 1
         game_caps = {}
         if game_cap_n is not None and not showdown:
-            for gm, c in game_hits.items():
-                if c >= game_cap_n:
+            for gm in set(game_hits) | (all_games if game_cap_n <= 0 else set()):
+                if game_hits[gm] >= game_cap_n:
                     game_caps[gm] = S["game_stack"] - 1
         sol, how = _solve_one(slate, proj, S, opts, excl, force, cpt_pids, team_caps, game_caps, prev,
                               min(S["time_s"], max(0.2, deadline - time.time())), team_cap_n)
@@ -1832,7 +1836,8 @@ def build(slate, proj_joined, settings=None, n=None, now=None, diagnostics=True)
         conc = dfs_portfolio.concentration([{"lineup": lu["lineup"]} for lu in lineups])
         try:
             report = portfolio_report(lineups, w_totals if len(w_totals) == min(len(lineups),
-                                                                                REPORT_WORLD_LINEUPS) else [])
+                                                                                REPORT_WORLD_LINEUPS) else [],
+                                      mode=slate["mode"], n_games=len(all_games))
         except Exception as e:                    # display only: a failed report never costs the lineups
             errlog.note("NBADFS-report", e)
     held = [slate["players"][pid]["name"] for pid, g in gates.items() if g["decision"] == "confirm" and not g["allowed"]
@@ -1942,7 +1947,8 @@ def restriction_report(slate, proj, S, opts, ex_pids, force, cpt_pids, lineups, 
     r = {"key": "max_exposure", "value": S.get("max_exposure"),
          "active": (g_cap is not None and g_cap < n) or bool(caps), "help": SETTING_HELP["max_exposure"]}
     at = []
-    for pid, c in used.items():
+    for pid in set(used) | set(caps):                # a 0% cap binds a man who never entered
+        c = used.get(pid, 0)
         cap = caps.get(pid, g_cap if pid not in max_n else None)
         if cap is not None and cap < n and c >= cap and pid not in force:
             at.append(slate["players"][pid]["name"])
@@ -1960,6 +1966,9 @@ def restriction_report(slate, proj, S, opts, ex_pids, force, cpt_pids, lineups, 
         r = {"key": k, "value": S.get(k), "active": cap_n is not None, "help": SETTING_HELP[k]}
         if cap_n is None:
             r["effect"] = "off"
+        elif cap_n <= 0:
+            r["effect"] = "bound"
+            r["detail"] = "0%: no lineup may hold one"
         else:
             full = sorted(str(t) for t, c in hits.items() if c >= cap_n)
             r["effect"] = "bound" if full else "not binding"
@@ -2066,7 +2075,7 @@ def _q(sorted_vals, x):
     return round(sorted_vals[min(n - 1, max(0, int(round(x * (n - 1)))))], 2)
 
 
-def portfolio_report(lineups, totals=()):
+def portfolio_report(lineups, totals=(), mode=None, n_games=None):
     """The portfolio diagnostics the handoff's 5.5 asks for, for the lineups a build returned (display only; it
     changes no lineup):
 
@@ -2151,9 +2160,12 @@ def portfolio_report(lineups, totals=()):
         if hi >= SHARED_WARN_PCT and len(warnings) < 12:
             warnings.append(f"lineups {p['a']} and {p['b']} share {p['shared_n']} players carrying "
                             f"{p['shared_pct_a']:g}% / {p['shared_pct_b']:g}% of their projections")
-    if n >= 3:
+    # "in every entry" only where the slate does not force it: a showdown holds both teams of its one game, and a
+    # classic slate of two games holds both (DraftKings' two-game rule) -- those always fire and say nothing
+    if n >= 3 and mode != "showdown":
         warnings += [f"{t['team']} is in every entry" for t in teams if t["entries"] == n][:6]
-        warnings += [f"{g['game']} is in every entry" for g in games if g["entries"] == n][:6]
+        if not (isinstance(n_games, int) and n_games <= CLASSIC_MIN_GAMES):
+            warnings += [f"{g['game']} is in every entry" for g in games if g["entries"] == n][:6]
     return {"entries": n, "teams": teams, "games": games, "pairs": shown, "pairs_total": len(pairs),
             "pairs_every": every,
             "summary": {"mean_shared": round(sum(p["shared_n"] for p in pairs) / len(pairs), 2) if pairs else None,

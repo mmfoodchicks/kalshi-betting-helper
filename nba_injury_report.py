@@ -210,7 +210,9 @@ def team_reports(games, played_prev, reads=None, now=None, code=None):
             b2b = (e in prev) if known else None
             r = team_report(e, g.get("start_ts"), b2b, rd.get("read_ts"), rd.get("listed"), rd.get("ok"), now,
                             label=str(t or ""), source=(played_prev or {}).get("source") if known else None,
-                            source_age_s=(played_prev or {}).get("age_s")
+                            # the age at THIS drawing, from the original read (Opus's review: a fixed age went
+                            # stale itself)
+                            source_age_s=max(0.0, now - float((played_prev or {}).get("read_ts") or now))
                             if known and (played_prev or {}).get("stale") else None)
             r["espn"] = e
             out.append(r)

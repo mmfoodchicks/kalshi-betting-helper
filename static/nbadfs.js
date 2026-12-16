@@ -393,7 +393,7 @@ async function _ndReadSlate(el) {
   if (d.error) { _ND.slate = null; _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   if (_ND.slate && _ND.slate.signature !== d.signature) {
     _ND.res = null; _ND.lineups = []; _ND.checks = []; _ND.locks = []; _ND.excludes = []; _ND.captains = []; _ND.exposure = {};
-    _ND.confirmed = []; _ND.builtTs = null; _ND.live = null;
+    _ND.confirmed = []; _ND.builtTs = null; _ND.live = null; _ND.cmp = null; _ND.prevExpo = null;
   }
   _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60;
   _ndDraw(el);
@@ -516,7 +516,12 @@ function _ndClick(el, ev) {
   } else if (act === "arrange") {
     // the rearrangement _ndFind proposed: every player in his new slot, then DraftKings' rules checked on the server
     const e = _ND.edit;
-    if (e && b.dataset.arr) { _ND.lineups[e.i] = b.dataset.arr.split(","); _ND.checks[e.i] = null; _ND.edit = null; _ndCheck(el, e.i); }
+    if (e && b.dataset.arr) {
+      const lu = b.dataset.arr.split(",");
+      _ND.lineups[e.i] = lu; _ND.checks[e.i] = null;
+      const next = lu.indexOf("");                 // a lineup by hand: on to its next empty slot, checked once full
+      if (next >= 0) { _ND.edit = { i: e.i, k: next }; _ndDraw(el); } else { _ND.edit = null; _ndCheck(el, e.i); }
+    }
     return;
   } else if (act === "check") {
     _ndCheck(el, i); return;
@@ -919,7 +924,7 @@ function _ndLineups() {
     }).join("");
     // a built lineup carries its spread; one typed or edited by hand gets it from Check, on the same worlds (7.4)
     const sObj = built && !edited ? lu.simulated : (ck && ck.simulated) || null;
-    const sim = sObj ? `<div class="small">Simulated${built && !edited ? "" : " (your lineup, as checked)"} (${Number(sObj.n_worlds).toLocaleString()} worlds): mean ${_ndNum(sObj.mean)}, p10 ${_ndNum(sObj.p10)}, p25 ${_ndNum(sObj.p25)}, median ${_ndNum(sObj.p50)}, p90 ${_ndNum(sObj.p90)}, p95 ${_ndNum(sObj.p95)}</div>` : "";
+    const sim = sObj ? `<div class="small">Simulated (${Number(sObj.n_worlds).toLocaleString()} worlds${built && !edited ? "" : ", your lineup as checked"}): mean ${_ndNum(sObj.mean)}, p10 ${_ndNum(sObj.p10)}, p25 ${_ndNum(sObj.p25)}, median ${_ndNum(sObj.p50)}, p90 ${_ndNum(sObj.p90)}, p95 ${_ndNum(sObj.p95)}</div>` : "";
     const whyHtml = built && !edited && lu.explain ? `<ul class="nd-why small">${lu.explain.map((x) => `<li>${_ndEsc(x)}</li>`).join("")}</ul>` : "";
     const objTxt = lu.objective === "mean" ? "" : ` · ${_ndEsc(lu.objective)} ${_ndNum(lu.objective_value, 2)}`;
     const head = !built ? `by hand` : edited ? `edited by you` : `${lu.proven ? "proven optimal" : "NOT proven optimal (time limit)"}${objTxt}`;
@@ -1002,14 +1007,15 @@ function _ndArrange(slots, men, fixed) {
   // assignment of the men to the slots, the one with the FEWEST moves first, then the most later-game flexibility
   // (a later start in UTIL, then G/F -- 4.3), as {slotIndex: manIndex}, or null.
   const flex = (sl) => (sl === "UTIL" ? 3 : sl === "G" || sl === "F" ? 2 : 1);
-  const order = men.map((_, i) => i).sort((a, b) => men[a].slots.length - men[b].slots.length);
+  // an empty slot (a lineup started by hand) is a null man: nobody to place there (Opus's review)
+  const order = men.map((_, i) => i).filter((i) => men[i]).sort((a, b) => men[a].slots.length - men[b].slots.length);
   let best = null, bestKey = null;
   const used = new Array(slots.length).fill(-1);
-  const rank = men.map((m) => m.start || 0);
+  const rank = men.map((m) => (m && m.start) || 0);
   function go(k) {
     if (k === order.length) {
       let moves = 0, fl = 0;
-      used.forEach((mi, si) => { if (men[mi].cur !== si) moves += 1; fl += flex(slots[si]) * rank[mi]; });
+      used.forEach((mi, si) => { if (mi === -1) return; if (men[mi].cur !== si) moves += 1; fl += flex(slots[si]) * rank[mi]; });
       const key = [moves, -fl];
       if (!bestKey || key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) { bestKey = key; best = used.slice(); }
       return;
@@ -1045,14 +1051,14 @@ function _ndFind(el, inp) {
     if (out && startedP(out)) return `<div class="small">${head} · <span class="nd-q">${_ndEsc(out.name)}'s game has started: that slot is locked</span></div>`;
     const sal = ids.reduce((t, id, k) => t + (k === e.k || !byId[id] ? 0 : byId[id].salary), 0) + p.salary;
     if (sal > 50000) return `<div class="small">${head} · <span class="nd-q">over the cap by ${_ndMoney(sal - 50000)}: not legal</span></div>`;
-    const men = ids.map((id, k) => (k === e.k ? { id: p.id, slots: p.slots || [], cur: -1, start: p.start_ts } : { id, slots: (byId[id] || {}).slots || [], cur: k, start: (byId[id] || {}).start_ts }));
+    const men = ids.map((id, k) => (k === e.k ? { id: p.id, slots: p.slots || [], cur: -1, start: p.start_ts } : !id ? null : { id, slots: (byId[id] || {}).slots || [], cur: k, start: (byId[id] || {}).start_ts }));
     const fixed = {};
-    men.forEach((m, k) => { if (k !== e.k && startedP(byId[m.id])) fixed[k] = k; });
+    men.forEach((m, k) => { if (m && k !== e.k && startedP(byId[m.id])) fixed[k] = k; });
     const arr = _ndArrange(slots, men, fixed);
     if (!arr) return `<div class="small">${head} · <span class="nd-q">cannot fit: not eligible at ${_ndEsc(slots[e.k])}${Object.keys(fixed).length ? ", and with the started players fixed" : ""} no arrangement frees one of his slots</span></div>`;
-    const moved = arr.map((mi, si) => [mi, si]).filter(([mi, si]) => men[mi].cur !== si && mi !== e.k).map(([mi, si]) => `${(byId[men[mi].id] || {}).name || ""} → ${slots[si]}`);   // raw: escaped once below
+    const moved = arr.map((mi, si) => [mi, si]).filter(([mi, si]) => mi !== -1 && men[mi].cur !== si && mi !== e.k).map(([mi, si]) => `${(byId[men[mi].id] || {}).name || ""} → ${slots[si]}`);   // raw: escaped once below
     const at = slots[arr.indexOf(e.k)];
     const how = moved.length ? `rearranged: ${p.name} → ${at}; ${moved.join(", ")}` : `at ${at}`;
-    return `<div class="small">${head} · <button type="button" class="track-mini" data-nd="arrange" data-arr="${_ndEsc(arr.map((mi) => men[mi].id).join(","))}">Put him in ${_ndEsc(how)}</button></div>`;
+    return `<div class="small">${head} · <button type="button" class="track-mini" data-nd="arrange" data-arr="${_ndEsc(arr.map((mi) => (mi === -1 ? "" : men[mi].id)).join(","))}">Put him in ${_ndEsc(how)}</button></div>`;
   }).join("") : `<div class="small nd-muted">No player in this file matches.</div>`;
 }

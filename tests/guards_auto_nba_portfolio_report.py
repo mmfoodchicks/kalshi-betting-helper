@@ -302,11 +302,44 @@ def run(ck):
     vsrc = vsrc[vsrc.index("def api_nba_dfs_validate"):vsrc.index("def api_nba_dfs_lateswap")]
     ck("PR9 a lineup typed or edited by hand is scored on the same worlds as a built one: score_lineups on a built "
        "lineup's upload ids gives exactly its build-time spread, an id not in the file gives none, no worlds give "
-       "none; the Check route attaches it and the card shows it as 'your lineup, as checked'",
+       "none; the Check route attaches it and the card shows it as 'your lineup as checked'",
        sc[0] == b1["lineups"][0]["simulated"] and sc[1] == b1["lineups"][1]["simulated"] and sc[2] is None
        and none_w == [None] and "nba_dfs.score_lineups(slate, pj, lineups)" in vsrc
        and N.score_lineups(slate, J, ids * 2) == [None] * 4     # an Export of more than SCORE_MAX_LINEUPS: unscored
-       and "(ck && ck.simulated)" in js and "your lineup, as checked" in js, str([sc[0], b1["lineups"][0].get("simulated")]))
+       and "(ck && ck.simulated)" in js and "your lineup as checked" in js, str([sc[0], b1["lineups"][0].get("simulated")]))
+
+    # PR10: the Opus review's findings -- a 0% cap binds lineup 1; forced "in every entry" warnings stay quiet;
+    # find-by-name works on a lineup started by hand (blank slots)
+    r0 = N.build(slate, J0, {"n": 3})
+    top = r0["lineups"][0]["lineup"][0]
+    ident = next(p["id"] for p in slate["players"] if p["pid"] == top["pid"])
+    rz = N.build(slate, J0, {"n": 3, "exposure": {ident: {"min": 0, "max": 0}}})
+    inz = sum(any(x["pid"] == top["pid"] for x in lu["lineup"]) for lu in rz["lineups"])
+    rt = N.build(slate, J0, {"n": 3, "team_exposure": 0, "team_stack": 2})
+    import collections as _c
+    stack_max = max(max(_c.Counter(x["team"] for x in lu["lineup"]).values()) for lu in rt["lineups"])
+    fake = [{"lineup": [{"pid": f"p{k}", "name": f"P{k}", "team": "AAA" if k % 2 else "BBB", "game": "AAA@BBB",
+                         "mean": 10.0} for k in range(6)]} for _ in range(3)]
+    sd_rep = N.portfolio_report(fake, [], mode="showdown", n_games=1)
+    cl2 = N.portfolio_report(fake, [], mode="classic", n_games=2)
+    blank = None
+    if node:
+        prog = (arr_src + "\nconst SL = " + _json.dumps(SL) + ";\n"
+                "const men = [null, null, null, null, {id:'x', slots:['SF','F','UTIL'], cur:-1, start:5}, null, null, "
+                "null];\nconst a = _ndArrange(SL, men, {});\nconsole.log(JSON.stringify(a));")
+        try:
+            blank = _json.loads(subprocess.run([node, "-e", prog], capture_output=True, text=True, timeout=60).stdout)
+        except Exception:
+            blank = "error"
+    ck("PR10 a 0% player cap keeps him out of lineup 1 and the report says the cap bound; a 0% team-stack exposure "
+       "allows no stack from lineup 1 on; a showdown or two-game slate does not warn that its forced teams and games "
+       "are in every entry; find-by-name on a lineup started by hand (blank slots) places the man where he is "
+       "eligible instead of 'cannot fit'",
+       inz == 0 and any(x["key"] == "max_exposure" and x["effect"] == "bound" for x in rz["restrictions"]["rows"])
+       and stack_max < 2 and not any("every entry" in w for w in sd_rep["warnings"])
+       and not any("@" in w and "every entry" in w for w in cl2["warnings"])
+       and (node is None or (isinstance(blank, list) and SL[blank.index(4)] in ("SF", "F", "UTIL"))),
+       str([inz, stack_max, sd_rep["warnings"], cl2["warnings"], blank]))
 
 
 if __name__ == "__main__":

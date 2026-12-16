@@ -507,8 +507,7 @@ def run_layer(ck):
        "but /api/data/sources and /api/data/import (no other site, no provider); entries are written as JSON",
        'id="dsCard"' in research and 'id="dsForm"' in research and "/static/datasources.js" in html
        and "initDataSources()" in app_js and urls == {"/api/data/sources", "/api/data/import"}
-       and '"Content-Type": "application/json"' in js_src and "http" not in js_src.replace("https://", "")
-       .split("//", 1)[0], str(urls))
+       and '"Content-Type": "application/json"' in js_src and not re_findall(r"https?://", js_src), str(urls))
 
     # DS14: the review's findings (Fable, 2026-12-16), each pinned
     class _Clock(object):
@@ -592,6 +591,57 @@ def run_layer(ck):
        and got["source"] == "owner" and out["after_delete"] == "nosource" and out["off_lkg"] == "nosource"
        and out["kind"] == "refused" and tok2.get("manual") == [] and len(mine.get("manual") or []) >= 1
        and "manual_note" in tok, json.dumps({k: v for k, v in out.items() if k != "first"}, default=str)[:600])
+
+    # DS15: the Opus review's findings
+    out = {}
+    with _Env(VIGIL_BDL_KEY="k") as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            D._ADAPTERS[("espn", "nba.scores")] = lambda date: G1
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-24", cache=False)      # ESPN's last good copy
+            os.environ["VIGIL_SOURCES"] = json.dumps({"nba.scores": ["balldontlie", "espn"]})
+            D._ADAPTERS[("balldontlie", "nba.scores")] = lambda date: (_ for _ in ()).throw(RuntimeError("down"))
+            try:
+                r = D.fetch("nba.scores", empty_ok=True, date="2026-12-24", cache=False)
+                out["behind"] = r.get("source")
+            except D.NoSource:
+                out["behind"] = "nosource"
+            os.environ.pop("VIGIL_SOURCES")
+            D._FAILS.clear()
+            D._ADAPTERS[("espn", "nba.scores")] = lambda date: (_ for _ in ()).throw(RuntimeError("down"))
+            os.environ.pop("VIGIL_BDL_KEY")         # nobody permitted is asked: only the exclusion can hold it back
+            try:
+                r = D.fetch("nba.scores", empty_ok=True, date="2026-12-24", cache=False, exclude=("espn",))
+                out["excluded"] = r.get("source")
+            except D.NoSource:
+                out["excluded"] = "nosource"
+            # an entry removed by ANOTHER worker (the shared file rewritten behind this process's back)
+            D._FAILS.clear()
+            D.import_manual("nba.scores", G2, "TV", params={"date": "2026-12-25"})
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-25", cache=False)        # the owner's answer, kept
+            with open(D.manual_path(), "w") as fh:
+                json.dump([], fh)
+            D._FAILS.clear()
+            try:
+                r = D.fetch("nba.scores", empty_ok=True, date="2026-12-25", cache=False)
+                out["other_worker"] = r.get("source")
+            except D.NoSource:
+                out["other_worker"] = "nosource"
+            st = D.status()
+        finally:
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+    with _Env() as D:
+        os.environ["VIGIL_SOURCES"] = json.dumps({"nba.scores": ["owner", "espn"]})
+        st2 = D.status()
+        os.environ.pop("VIGIL_SOURCES")
+    esp2 = next(p for k in st2["kinds"] if k["kind"] == "nba.scores" for p in k["providers"] if p["provider"] == "espn")
+    ck("DS15 the stale path keeps the rules (Opus's review): ESPN's last good copy is NOT served behind a permitted "
+       "provider that failed, nor for a caller that excluded ESPN; an entry removed in another worker (the shared "
+       "file) is not served stale; the status page marks ESPN blocked only behind a provider fetch would ask (the "
+       "owner's entries or a keyless provider ahead do not count)",
+       out["behind"] == "nosource" and out["excluded"] == "nosource" and out["other_worker"] == "nosource"
+       and esp2["blocked_as_fallback"] is False, json.dumps(out))
 
 
 def re_findall(pat, s):

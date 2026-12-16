@@ -52,6 +52,7 @@ each piece lives here, around the same fetch():
               records it. Every answer carries its provider's `terms`. (The owner: "Do not introduce silent fallback
               to a restricted source.")
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -402,7 +403,7 @@ def fetch(kind, exclude=(), empty_ok=False, cache=True, stale_ok=True, **params)
     if holding:
         o, tried = [], [("all", f"no provider answered {int(now - held)} s ago (held {FAIL_HOLD_S} s)")]
     behind_unrestricted = False
-    skipped_ahead = []                 # permitted providers ahead that were never asked (off, excluded, no key)
+    skipped_ahead = []                 # permitted providers ahead that were never asked (switched off, no key)
     for p in o:
         terms = _terms(p)
         if p in exclude:
@@ -438,6 +439,9 @@ def fetch(kind, exclude=(), empty_ok=False, cache=True, stale_ok=True, **params)
                                 f"{[q for q, _w in tried]} (allowed by the configuration)")
                 if sc:
                     prev = _LKG.get(pk)
+                    win = sc.get("max_stale_s") or 0
+                    if prev is not None and win and now - prev["ts"] > win:
+                        prev = None    # an answer older than the window is history, not a record to contradict
                     conf = _conflict(kind, res, prev)
                     if conf:
                         res["conflict"] = conf
@@ -452,8 +456,16 @@ def fetch(kind, exclude=(), empty_ok=False, cache=True, stale_ok=True, **params)
     if sc and not holding:
         _keep(_FAILS, ck, now)         # only a read that ASKED stamps the hold (Fable: re-stamping kept it forever)
     prev = _LKG.get(pk) if stale_ok else None
-    if prev is not None and _is_off(prev["source"], kind, dead):
-        prev = None                    # a last good answer from a provider switched off since is not served
+    if prev is not None and (_is_off(prev["source"], kind, dead) or prev["source"] in exclude):
+        prev = None                    # a last good answer from a provider switched off or excluded is not served
+    if (prev is not None and _terms(prev["source"]) == "restricted" and behind_unrestricted
+            and not allow_restricted_fallback()):
+        prev = None                    # nor a restricted one's behind a permitted provider that failed (Opus's review:
+        #                                the stale path served ESPN's copy where the rule would not ask ESPN)
+    if prev is not None and prev["source"] == "owner":
+        eid = (prev.get("owner_entry") or {}).get("id")
+        if not any(e.get("id") == eid for e in manual_entries(kind)):
+            prev = None                # removed in ANOTHER worker: the shared file is the truth, not this process
     win = sc.get("max_stale_s") or 0
     if prev is not None and win and now - prev["ts"] <= win:
         _count(kind, "stale")
@@ -627,9 +639,26 @@ def delete_manual(entry_id):
     return bool(hit and hit[0])
 
 
+@contextlib.contextmanager
+def _file_lock(path):
+    """An OS lock across the web workers on Linux (fcntl); elsewhere the process lock alone (the PC never writes)."""
+    try:
+        import fcntl
+    except ImportError:
+        yield
+        return
+    with open(path + ".lock", "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
 def _manual_write(change):
     path = manual_path()
-    with _lock:
+    with _lock, _file_lock(path):
+        _manual_cache[0] = _manual_cache[1] = None      # read the file as it is now, not this worker's copy
         rows = manual_entries()
         rows = change(list(rows))[:MANUAL_MAX]
         tmp = f"{path}.tmp{os.getpid()}"
@@ -665,8 +694,9 @@ def status():
                           "blocked_as_fallback": bool(terms == "restricted" and behind
                                                       and not allow_restricted_fallback()),
                           **(_health.get((p, k)) or {})})
-            if terms != "restricted":
-                behind = True
+            if (terms not in ("restricted", "owner") and not _is_off(p, k, dead) and (p, k) in _ADAPTERS
+                    and not (PROVIDERS[p].get("key") and not _key(p))):
+                behind = True              # only a provider fetch would actually ASK puts a restricted one behind it
         rows.append({"kind": k, "order": o, "default": DEFAULT_ORDER.get(k, []), "providers": provs,
                      "schema": sc.get("help"), "params": list(sc.get("params") or ()),
                      "ttl_s": sc.get("ttl_s"), "max_stale_s": sc.get("max_stale_s"),
