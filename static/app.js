@@ -2325,10 +2325,7 @@ const _PAGE_OPEN = {
   combine: () => loadCombineCats(),
   futures: () => initFutures(),
   ledger: () => loadLedger(),
-  research: () => {
-    if (typeof initResearch === "function") initResearch();
-    if (typeof initDataSources === "function") initDataSources();
-  },
+  research: () => { if (typeof initResearch === "function") initResearch(); },
   ai: () => { if (typeof initVigilAI === "function") initVigilAI(); if (typeof initArenaRemote === "function") initArenaRemote(); },
 };
 function setupTabs() {

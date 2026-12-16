@@ -499,7 +499,7 @@ def run_layer(ck):
     root = os.path.join(_ROOT)
     html = open(os.path.join(root, "templates", "index.html"), encoding="utf-8").read()
     js_src = open(os.path.join(root, "static", "datasources.js"), encoding="utf-8").read()
-    app_js = open(os.path.join(root, "static", "app.js"), encoding="utf-8").read()
+    app_js = open(os.path.join(root, "static", "research.js"), encoding="utf-8").read()     # the tab's opener
     i = html.index('<div id="tab-research"')
     research = html[i:html.index("<!-- /tab-research -->", i)]
     urls = set(re_findall(r'fetch\("([^"]+)"', js_src))

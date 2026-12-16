@@ -57,6 +57,8 @@
   }
 
   window.initResearch = function () {
+    // the Data sources card on the same tab (static/datasources.js) loads with it
+    if (typeof window.initDataSources === "function") window.initDataSources();
     if (_loaded) return;
     _loaded = true;
     var el = document.getElementById("rsList");
