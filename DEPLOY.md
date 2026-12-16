@@ -46,7 +46,9 @@ everyone out, and you lose the ability to revoke without changing it.
   (ProxyFix trusts one `X-Forwarded-For` hop) and cannot prove who is asking. Use the remember cookie.
 - **Failed logins are limited.** 10 wrong passwords from one client inside 10 minutes block that client's password
   attempts (the right one too) for 60 s, doubling to an hour; 60 failures across every client block all password
-  attempts for 5 minutes (`VIGIL_LOGIN_GLOBAL_FAILS=0` switches that tier off). The counts live in `login_limit.db`
+  attempts for 5 minutes (`VIGIL_LOGIN_GLOBAL_FAILS=0` switches that tier off -- which leaves the per-client tier
+  alone, and that one is only as sound as Cloudflare's overwriting of `CF-Connecting-IP`). Each attempt is checked and
+  counted in one step, so a burst of simultaneous guesses gets no more answers than the limit. The counts live in `login_limit.db`
   beside the error ledger (`/data` on Render; `VIGIL_LOGIN_DB` moves it), shared by every worker and kept across
   restarts; if the file cannot be used, each worker counts in memory (ledgered `SEC-limit-db`). The client is
   Cloudflare's `CF-Connecting-IP` where present, else the proxy's address. A visit with no credentials is not a

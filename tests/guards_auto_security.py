@@ -437,6 +437,21 @@ def run(ck):
             finally:
                 A._LOGIN_DB, A._login_db_ready[0] = saved_db, None
             _clear(A)
+            # a burst: 40 wrong passwords at once from one client -- exactly LOGIN_MAX_FAILS get an answer, the rest wait
+            import threading
+            burst, gate = [], threading.Barrier(40)
+
+            def _hit():
+                cl_b = A.app.test_client()
+                gate.wait()
+                burst.append(cl_b.get("/api/version", headers=_basic(A.APP_USER, "bad"),
+                                      environ_base={"REMOTE_ADDR": "198.51.100.77"}).status_code)
+            ths = [threading.Thread(target=_hit) for _ in range(40)]
+            for th in ths:
+                th.start()
+            for th in ths:
+                th.join(60)
+            _clear(A)
             # a wrong token's ledger row names the route, never the sender's path
             A.app.test_client().get("/attacker-text-0-<b>", headers={"X-Sim-Token": "x"})
     finally:
@@ -448,7 +463,8 @@ def run(ck):
        "block it -- the right password too -- 429 with Retry-After, the block doubling (60 s, 120 s) and starting "
        "over after an hour quiet; another address, the remember cookie and the token still get in from it; a "
        "success clears the count; 60 failures across every address block all password attempts (a tier that can be "
-       "switched off); the counts are in a file every worker shares and outlive a recycled worker; the client is "
+       "switched off); a burst of 40 at once gets exactly 10 answers (checked and counted in one step); the counts "
+       "are in a file every worker shares and outlive a recycled worker; the client is "
        "Cloudflare's CF-Connecting-IP when it is an address; an unusable file falls back to memory, ledgered; the "
        "ledger names no address and no path a sender chose; the table stays bounded",
        all(b == 401 for b in bare) and all(f == 401 for f in fails) and blk.status_code == 429
@@ -457,11 +473,12 @@ def run(ck):
        and after_ok == 401 and cleared == 1 and glob == 429 and glob_off == 200 and 0 < size <= 50 and not leaks
        and survives == 429 and in_file and cf_same == 429 and cf_other == 200 and cf_junk == "192.0.2.9"
        and mem_blk == 429 and any(n[0] == "SEC-limit-db" for n in notes) and bad_tok and not tok_leak
+       and burst.count(401) == A.LOGIN_MAX_FAILS and burst.count(429) == 40 - A.LOGIN_MAX_FAILS
        and any(n[0] == "SEC-login-block" for n in notes) and any(n[0] == "SEC-login-global" for n in notes),
        json.dumps({"bare": sorted(set(bare)), "fails": sorted(set(fails)), "blk": blk.status_code, "elsewhere": elsewhere,
                    "cookie": cookie_in, "tok": tok_in, "w": [w1, w2, w3], "after_ok": after_ok, "cleared": cleared,
                    "glob": glob, "glob_off": glob_off, "size": size, "survives": survives, "in_file": in_file,
-                   "cf": [cf_same, cf_other, cf_junk], "mem": mem_blk, "bad_tok": bad_tok, "tok_leak": tok_leak,
+                   "cf": [cf_same, cf_other, cf_junk], "mem": mem_blk, "burst": [burst.count(401), burst.count(429)], "bad_tok": bad_tok, "tok_leak": tok_leak,
                    "leaks": leaks[:3]}))
 
     # ---- SEC8: owner-only answers and what the token may read ----------------------------------------------------
@@ -507,7 +524,7 @@ def run(ck):
         "version proxy block": isinstance(fj.get("proxy"), dict) and fj["proxy"].get("xff_entries") == 2
         and fj["proxy"].get("cf_connecting_ip") is True,
         "version security block yes/no only": set(fj.get("security") or {}) == {"production", "login_configured",
-                                                                                "secret_key_set", "trusted_ips_honoured"}
+                                                                                "trusted_ips_honoured"}
         and all(isinstance(v, bool) for v in (fj.get("security") or {}).values()),
     }
     ck("SEC8 the owner's answers refuse the automation token on its presence (the security status, the contest center, "

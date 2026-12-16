@@ -1136,8 +1136,9 @@ def _api_version_full():
                     "engines": _engine_versions(), "proxy": _proxy_shape(),
                     # yes/no a workflow may publish: nothing here says how strong a secret is (the owner's
                     # /api/security/status does, and refuses the token)
+                    # (not whether SECRET_KEY is set -- Fable: a published "no" says a stolen cookie is worth
+                    # cracking for the password)
                     "security": {"production": _production(), "login_configured": bool(APP_PASSWORD),
-                                 "secret_key_set": bool(os.environ.get("SECRET_KEY")),
                                  "trusted_ips_honoured": bool((os.environ.get("VIGIL_TRUSTED_IPS") or "").strip())
                                  and not _production()}})
 
@@ -1400,7 +1401,7 @@ def _login_client():
 def _login_db():
     import sqlite3
     path = _LOGIN_DB
-    con = sqlite3.connect(path, timeout=5, isolation_level=None)
+    con = sqlite3.connect(path, timeout=2, isolation_level=None)   # a stuck writer costs a login 2 s, then memory
     if _login_db_ready[0] != path:
         con.execute("CREATE TABLE IF NOT EXISTS login_fail (k TEXT NOT NULL, ts REAL NOT NULL)")
         con.execute("CREATE INDEX IF NOT EXISTS login_fail_k ON login_fail (k, ts)")
@@ -1428,22 +1429,36 @@ def _login_blocked(addr, now=None):
     return max(0, int(wait + 0.999))
 
 
-def _login_failed(addr, now=None):
+def _login_attempt(addr, now=None):
+    """One password attempt, checked and counted in ONE step: the seconds to wait if this client (or everyone) is
+    blocked -- then nothing is counted -- else 0, the attempt already counted as a failure. A success takes it back
+    (_login_succeeded). Checking first and counting after the compare let a burst of simultaneous wrong passwords past
+    the limit (Fable: 49 of 120 answered 401 against a limit of 10); one transaction serializes them."""
     now = time.time() if now is None else now
     try:
-        blocked = _login_failed_db(addr, now)
+        wait, notes = _login_attempt_db(addr, now)
     except Exception as e:
         errlog.note("SEC-limit-db", e)
-        blocked = _login_failed_mem(addr, now)
-    for code, msg in blocked:
+        wait, notes = _login_attempt_mem(addr, now)
+    for code, msg in notes:
         errlog.note(code, msg=msg)              # never the client: the ledger is copied to a public branch
+    return max(0, int(wait + 0.999)) if wait > 0 else 0
 
 
-def _login_failed_db(addr, now):
+def _login_failed(addr, now=None):
+    """Count one failure (the attempt path, its wait ignored): the guards drive the clock through this."""
+    _login_attempt(addr, now)
+
+
+def _login_attempt_db(addr, now):
     out = []
     con = _login_db()
     try:
         con.execute("BEGIN IMMEDIATE")
+        held = con.execute("SELECT MAX(until) FROM login_block WHERE k IN (?, ?)", (addr, _LOGIN_GLOBAL_KEY)).fetchone()
+        if (held[0] or 0.0) > now:
+            con.execute("COMMIT")
+            return held[0] - now, out
         con.execute("DELETE FROM login_fail WHERE ts < ?", (now - LOGIN_WINDOW_S,))
         row = con.execute("SELECT until, strikes, seen FROM login_block WHERE k = ?", (addr,)).fetchone()
         until, strikes, seen = row if row else (0.0, 0, now)
@@ -1457,7 +1472,7 @@ def _login_failed_db(addr, now):
             until = now + secs
             con.execute("DELETE FROM login_fail WHERE k = ?", (addr,))
             out.append(("SEC-login-block", f"password attempts from one client blocked {secs} s after "
-                                           f"{LOGIN_MAX_FAILS} failures (block {strikes})"))
+                                           f"{LOGIN_MAX_FAILS} attempts that did not succeed (block {strikes})"))
         con.execute("INSERT OR REPLACE INTO login_block (k, until, strikes, seen) VALUES (?, ?, ?, ?)",
                     (addr, until, strikes, now))
         if LOGIN_GLOBAL_FAILS > 0:
@@ -1488,12 +1503,16 @@ def _login_failed_db(addr, now):
         raise
     finally:
         con.close()
-    return out
+    return 0.0, out
 
 
-def _login_failed_mem(addr, now):
+def _login_attempt_mem(addr, now):
     out = []
     with _login_lock:
+        st0 = _login_state.get(addr)
+        held = max((st0["until"] - now) if st0 else 0.0, _login_global["until"] - now)
+        if held > 0:
+            return held, out
         if len(_login_state) >= LOGIN_KEYS_MAX and addr not in _login_state:
             _login_prune(now)
         st = _login_state.setdefault(addr, {"fails": [], "until": 0.0, "strikes": 0, "seen": now})
@@ -1513,17 +1532,19 @@ def _login_failed_mem(addr, now):
                 _login_global["until"], _login_global["fails"] = now + LOGIN_GLOBAL_BLOCK_S, []
                 out.append(("SEC-login-global", f"password attempts from every client blocked {LOGIN_GLOBAL_BLOCK_S} s "
                                                 f"after {LOGIN_GLOBAL_FAILS} failures (this worker's memory)"))
-    return out
+    return 0.0, out
 
 
 def _login_succeeded(addr):
+    """The right password: this client's count and any block its own last attempt set are taken back (that attempt
+    passed the check before it was counted). The every-client tier keeps it: one success in 60 cannot matter."""
     with _login_lock:
         _login_state.pop(addr, None)
     try:
         con = _login_db()
         try:
             con.execute("DELETE FROM login_fail WHERE k = ?", (addr,))
-            con.execute("DELETE FROM login_block WHERE k = ? AND until <= ?", (addr, time.time()))
+            con.execute("DELETE FROM login_block WHERE k = ?", (addr,))
         finally:
             con.close()
     except Exception as e:
@@ -1629,15 +1650,14 @@ def _auth():
     if a is None:
         return _login_challenge()                     # no credentials offered: a first visit, not a failure
     addr = _login_client()
-    wait = _login_blocked(addr)
+    wait = _login_attempt(addr)                       # checked and counted together: no burst gets past the limit
     if wait:
         return _too_many(wait)
     # Constant-time compares, BOTH always made, so neither the name nor the password can be teased out by timing.
     user_ok = _same_secret(a.username, APP_USER)
     pass_ok = _same_secret(a.password, APP_PASSWORD)
     if not (user_ok and pass_ok and (a.type or "").lower() == "basic"):
-        _login_failed(addr)
-        return _login_challenge()
+        return _login_challenge()                     # already counted
     _login_succeeded(addr)
     g._mint_remember = True        # logged in properly -> remember this device
 
