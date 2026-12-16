@@ -7214,18 +7214,41 @@ function renderMlbDfs(d) {
   </div>`;
 }
 
+// The UFC / racing / LoL contest sims (simulate._contest_sim, lol_dfs.contest_sim):
+// which payout table priced the figures, what the sampled field can read, and that
+// none of it is validated against a real contest (handoff 9.1: a UFC card printed
+// the modelled curve's paid count and ROI while DraftKings' own table sat unused).
+function dfsCsSource(cs) {
+  if (!cs) return "";
+  return cs.payouts_from === "draftkings" ? " (DraftKings' table)"
+    : " (modelled payout curve - pick the contest to use its own)";
+}
+function dfsCsUnread(cs, k) {
+  const r = cs && cs.resolved;
+  return !!(r && r[k] === false);
+}
+function dfsCsTrust(cs) {
+  if (!cs) return "";
+  const r = cs.resolved || {};
+  const bits = [];
+  if (r.note) bits.push(escapeHtml(r.note));
+  if (cs.validation) bits.push(`<b>ROI and win figures are ${escapeHtml(cs.validation)}.</b>`);
+  return bits.length ? `<div class="small" style="color:var(--muted);margin:2px 0 6px">${bits.join(" ")}</div>` : "";
+}
+const _dfsCsNR = (label) => `<span title="the sampled field cannot read this line - see the note">${label} <b style="color:var(--muted)">not readable</b></span>`;
+
 function renderLolDfs(d) {
   const money = (v) => "$" + Math.round(v).toLocaleString();
   const cs = d.contest_sim;
   const objName = { projection: "Cash (max projection)", ceiling: "GPP (max ceiling)", leverage: "GPP leverage" }[d.objective] || d.objective;
   const winOdds = (cs && cs.win_pct) ? Math.round(Math.min(cs.entries, 100 / cs.win_pct)) : null;
   const csHead = cs
-    ? `<div class="dfs-note">🏆 ${nf(cs.entries)}-entry ${cs.contest === "double_up" ? "double-up" : "GPP"} · ${money(cs.prize_pool)} pool · ${money(cs.first_prize)} to 1st · ${cs.places_paid} paid · ${money(cs.entry_fee)} entry. <i>Modeled estimate.</i></div>
+    ? `<div class="dfs-note">🏆 ${nf(cs.entries)}-entry ${cs.contest === "double_up" ? "double-up" : "GPP"} · ${money(cs.prize_pool)} pool · ${money(cs.first_prize)} to 1st · ${nf(cs.places_paid)} paid${dfsCsSource(cs)} · ${money(cs.entry_fee)} entry. <i>Modeled estimate.</i></div>
        <div class="cnums" style="margin:6px 0">
-         <span>win <b>~1 in ${winOdds}</b></span><span>cash <b>${cs.cash_pct}%</b></span>
-         <span>top 1% <b>${cs.top1_pct}%</b></span>
-         <span>ROI <b class="${cs.roi_pct >= 0 ? "ev pos" : "ev neg"}">${cs.roi_pct >= 0 ? "+" : ""}${cs.roi_pct}%</b></span>
-       </div>` : "";
+         ${dfsCsUnread(cs, "win") ? _dfsCsNR("win") : `<span>win <b>~1 in ${winOdds}</b></span>`}<span>cash <b>${cs.cash_pct}%</b></span>
+         ${dfsCsUnread(cs, "top1") ? _dfsCsNR("top 1%") : `<span>top 1% <b>${cs.top1_pct}%</b></span>`}
+         ${dfsCsUnread(cs, "roi") ? _dfsCsNR("ROI") : `<span>ROI <b class="${cs.roi_pct >= 0 ? "ev pos" : "ev neg"}">${cs.roi_pct >= 0 ? "+" : ""}${cs.roi_pct}%</b></span>`}
+       </div>${dfsCsTrust(cs)}` : "";
   const rows = d.lineup.map((p) => {
     const own = p.own != null ? `<span class="small" style="color:var(--faint)"> · own ${p.own}%</span>` : "";
     const cptTag = p.slot === "CPT" ? ` <span class="small" style="color:var(--accent)">1.5×</span>` : "";
@@ -7488,7 +7511,7 @@ async function runDfsSim() {
     const cs = d.contest_sim;
     if (cs && !cs.error) {
       const money = (v) => "$" + Math.round(v).toLocaleString();
-      csBanner = `<div class="dfs-note" style="margin-top:6px">🏆 ${cs.entries.toLocaleString()}-entry ${cs.contest === "double_up" ? "double-up" : "GPP"}${cs.prize_pool ? ` · ${money(cs.prize_pool)} pool · ${money(cs.first_prize)} to 1st · ${(cs.places_paid || 0).toLocaleString()} paid` : ""} · ${money(cs.entry_fee)} entry. Strength gauged vs a ${cs.sample_size}-lineup opponent field (scales with your sims setting), extrapolated to the full contest. <i>Modeled estimate.</i></div>`;
+      csBanner = `<div class="dfs-note" style="margin-top:6px">🏆 ${cs.entries.toLocaleString()}-entry ${cs.contest === "double_up" ? "double-up" : "GPP"}${cs.prize_pool ? ` · ${money(cs.prize_pool)} pool · ${money(cs.first_prize)} to 1st · ${(cs.places_paid || 0).toLocaleString()} paid${dfsCsSource(cs)}` : ""} · ${money(cs.entry_fee)} entry. Strength gauged vs a ${cs.sample_size}-lineup opponent field (scales with your sims setting), extrapolated to the full contest. <i>Modeled estimate.</i></div>${dfsCsTrust(cs)}`;
     } else if (cs && cs.error) {
       csBanner = `<div class="dfs-note" style="margin-top:6px">${cs.error}</div>`;
     }
@@ -7497,7 +7520,7 @@ async function runDfsSim() {
       const l = cs && !cs.error && cs.lineups && cs.lineups[i];
       if (!l) return "";
       const winTxt = l.win_pct >= 1 ? `${l.win_pct}%` : l.win_pct > 0 ? `~1 in ${Math.round(100 / l.win_pct).toLocaleString()}` : "<1 in 1M";
-      return `<div class="dfs-csrow"><span title="chance this lineup wins the whole field">win <b>${winTxt}</b></span><span>cash <b>${l.cash_pct}%</b></span><span>ROI <b class="${l.roi_pct >= 0 ? "ev pos" : "ev neg"}">${l.roi_pct >= 0 ? "+" : ""}${l.roi_pct}%</b></span></div>`;
+      return `<div class="dfs-csrow">${dfsCsUnread(cs, "win") ? _dfsCsNR("win") : `<span title="chance this lineup wins the whole field">win <b>${winTxt}</b></span>`}<span>cash <b>${l.cash_pct}%</b></span>${dfsCsUnread(cs, "roi") ? _dfsCsNR("ROI") : `<span>ROI <b class="${l.roi_pct >= 0 ? "ev pos" : "ev neg"}">${l.roi_pct >= 0 ? "+" : ""}${l.roi_pct}%</b></span>`}</div>`;
     };
     const lineupCards = lineups.map((L, i) => {
       const best = cs && !cs.error && cs.best_lineup_index === i;

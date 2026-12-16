@@ -900,10 +900,96 @@ def _field_hash(field):
                         .encode()).hexdigest()[:12]
 
 
+def _dk_payout_table(tiers, contest_size=None):
+    """(payout(rank), places_paid, first, pool) from DraftKings' own payout
+    table (dk.contest_detail's `payouts`: [{from, to, prize}]), or None when
+    the table is missing or malformed. A copy of nfl_dfs.payout_table, line
+    for line (guard UP1 holds the two equal): the UFC / racing builder imports
+    only this module, and importing nfl_dfs costs a web worker ~9 MB (measured
+    2026-12-16). The UFC builder priced every GPP off mlb_dfs._gpp_curve --
+    20% of the field paid on a fitted power law -- even when the tab had sent
+    DraftKings' own table for the contest picked (handoff 9.1: the card's
+    paid count and its ROI were the curve's, never the contest's)."""
+    import bisect
+    rows = []
+    for t in tiers or []:
+        try:
+            lo, hi, pr = int(t["from"]), int(t["to"]), float(t["prize"])
+        except (KeyError, TypeError, ValueError):
+            return None
+        if lo < 1 or hi < lo or pr < 0:
+            return None
+        if pr > 0:
+            rows.append((lo, hi, pr))
+    if not rows:
+        return None
+    rows.sort()
+    for (a_lo, a_hi, _a), (b_lo, _b_hi, _b) in zip(rows, rows[1:]):
+        if b_lo <= a_hi:
+            return None                       # overlapping tiers: not a table we can trust
+    places = rows[-1][1]
+    if contest_size and places > int(contest_size):
+        return None
+    starts = [r[0] for r in rows]
+
+    def payout(r):
+        i = bisect.bisect_right(starts, int(r)) - 1
+        if i < 0:
+            return 0.0
+        lo, hi, pr = rows[i]
+        return pr if lo <= int(r) <= hi else 0.0
+    pool = sum((hi - lo + 1) * pr for lo, hi, pr in rows)
+    return payout, places, payout(1), pool
+
+
+# The same readability rule as nfl_dfs.resolution (its _READ_MIN and
+# _ROI_UNREAD_MAX, both round floors set before any measurement): a finishing
+# line is READ off the sampled field only when at least 10 sampled lineups sit
+# above it; past that it is the fitted normal curve's thin tail. ROI is readable
+# when no more than 10% of the prize money is paid above the deepest line read.
+_READ_MIN = 10
+_ROI_UNREAD_MAX = 0.10
+
+
+def _resolution(sample, C, places, payout, pool):
+    """What a `sample`-lineup field can say about a C-entry contest (the
+    figures of nfl_dfs.resolution, with this builder's own note): {sample,
+    entries, per_sample, best_rank_read, win, top1, cash, roi,
+    prize_above_share, note}. Each flag is True when that figure is read off
+    the field rather than off the normal curve's tail."""
+    sample = max(1, int(sample or 0))
+    C = max(2, int(C))
+    r_read = _READ_MIN * C / float(sample)
+    k = min(int(places), int(math.ceil(r_read)) - 1)
+    above = sum(payout(r) for r in range(1, k + 1)) if k >= 1 else 0.0
+    share = above / pool if pool else 0.0
+    out = {"sample": sample, "entries": C, "per_sample": round(C / float(sample), 1),
+           "best_rank_read": max(1, int(math.ceil(r_read))),
+           "win": r_read <= 1.0, "top1": r_read <= 0.01 * C, "cash": r_read <= places,
+           "roi": share <= _ROI_UNREAD_MAX, "prize_above_share": round(share, 3)}
+    if not out["roi"] or not out["win"]:
+        out["note"] = (f"{sample:,} sampled lineups against {C:,} entries: one sampled lineup stands for "
+                       f"{C / float(sample):,.0f} real ones, so the field is read down to rank "
+                       f"{out['best_rank_read']:,} and no higher. "
+                       + ("First place cannot be read off it" if not out["win"] else "")
+                       + (f"{' and ' if not out['win'] else ''}{100 * share:.0f}% of the prize money is paid "
+                          f"above that line, so the ROI cannot either" if not out["roi"] else "")
+                       + ".")
+    return out
+
+
+# Every UFC / racing contest figure is a model output: the UFC DFS projection
+# correlates 0.277 with the real points (the book's win chance alone 0.450,
+# research/reports/ufc_deep_dive.md) and no contest sim here has been checked
+# against a real contest's results. Stamped on every answer (handoff 9.1).
+CONTEST_VALIDATION = ("not validated: the field, the score fit and the projections are modelled and no "
+                      "figure here has been checked against a real contest's results")
+
+
 def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fee=1.0,
                  contest_size=None, prize_pool=None, first_prize=None,
                  exclusive_group=None, n_iter=400, field_n=500, seed=None,
-                 ref_total=None, field_dk_rules=False):
+                 ref_total=None, field_dk_rules=False, payouts=None):
     """Win% / cash% / ROI for lineups in a contest of ANY size. Ownership-weighted
     sample field + analytic extrapolation to the real entry count with a top-heavy
     payout curve -- the same approach as the MLB contest sim, generalized to
@@ -944,14 +1030,25 @@ def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fe
         return None
     by = {p["name"]: p for p in players}
     C = max(2, int(contest_size or (len(field) + 1)))
-    pool = float(prize_pool) if prize_pool else entry_fee * C * 0.85
-    if contest == "double_up":
-        places = max(1, int(round(0.45 * C)))
-        du = pool / places
-        payout, first = (lambda r: du if r <= places else 0.0), du
+    # DraftKings' own table for the contest the tab picked, when it came with
+    # the build (a double-up's table is flat: every paid place the same prize,
+    # priced through the tiers like any other); else the modelled rules
+    tab = _dk_payout_table(payouts, C) if payouts else None
+    if tab:
+        payout, places, first, pool = tab
+        du = None
+        contest_kind = "table"
     else:
-        first = float(first_prize) if first_prize else 0.20 * pool
-        payout, places = mlb_dfs._gpp_curve(C, pool, first, entry_fee)
+        pool = float(prize_pool) if prize_pool else entry_fee * C * 0.85
+        if contest == "double_up":
+            places = max(1, int(round(0.45 * C)))
+            du = pool / places
+            payout, first = (lambda r: du if r <= places else 0.0), du
+        else:
+            du = None
+            first = float(first_prize) if first_prize else 0.20 * pool
+            payout, places = mlb_dfs._gpp_curve(C, pool, first, entry_fee)
+        contest_kind = contest
     grid = mlb_dfs._rank_grid(places)
     ncdf, npdf = mlb_dfs._ncdf, mlb_dfs._npdf
     your = [[p["name"] for p in ln] for ln in your_lineups]
@@ -981,7 +1078,7 @@ def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fe
             mr = 1.0 + (C - 1) * q
             sr = math.sqrt(max(1e-9, (C - 1) * q * (1.0 - q)))
             st["cash"] += ncdf((places - mr) / sr)
-            if contest == "double_up":
+            if contest_kind == "double_up":
                 st["ret"] += du * ncdf((places - mr) / sr)
             else:
                 ev = first * (math.exp((C - 1) * math.log(1.0 - q)) if q < 1.0 else 0.0)
@@ -1000,6 +1097,9 @@ def _contest_sim(your_lineups, players, roster, cap, cv, contest="gpp", entry_fe
             "field_hash": _field_hash(field),
             "contest": contest, "entry_fee": entry_fee, "prize_pool": round(pool),
             "first_prize": round(first), "places_paid": places,
+            "payouts_from": "draftkings" if tab else "model",
+            "resolved": _resolution(len(field), C, places, payout, pool),
+            "validation": CONTEST_VALIDATION,
             "lineups": out, "best_lineup_index": best}
 
 
@@ -1384,7 +1484,7 @@ def dfs_build(text, roster=6, cap=50000, sport="ufc", mode="classic",
               objective="projection", date=None, sims=20000,
               n_lineups=1, max_exposure=60.0, min_uniq=1, contest=None,
               contest_size=None, entry_fee=1.0, prize_pool=None, first_prize=None,
-              grid_text=None, field_size=None, contest_probe=None):
+              grid_text=None, field_size=None, contest_probe=None, payouts=None):
     players = parse_dk_csv(text)
     if len(players) < roster:
         return {"error": f"need at least {roster} players in the CSV (got {len(players)})"}
@@ -1466,7 +1566,8 @@ def dfs_build(text, roster=6, cap=50000, sport="ufc", mode="classic",
                                        prize_pool=prize_pool, first_prize=first_prize,
                                        exclusive_group=exclusive,
                                        n_iter=n_iter_c, field_n=field_n,
-                                       ref_total=ref_total, field_dk_rules=field_dk)
+                                       ref_total=ref_total, field_dk_rules=field_dk,
+                                       payouts=payouts)
         except Exception as e:
             contest_sim = {"error": f"contest sim failed: {e}"}
     # Sample-noise probe: the same built lineup against opponent fields of the

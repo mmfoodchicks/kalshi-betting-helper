@@ -4224,7 +4224,8 @@ def api_simulate_dfs():
                 contest_size=(int(_li("contest_size", 0, int)) or None),
                 entry_fee=max(0.01, _li("entry_fee", 1.0)),
                 prize_pool=(_li("prize_pool", 0.0) or None),
-                first_prize=(_li("first_prize", 0.0) or None))
+                first_prize=(_li("first_prize", 0.0) or None),
+                payouts=(d.get("payouts") if isinstance(d.get("payouts"), list) else None))
             if auto_slate and isinstance(res, dict):
                 res["dk_slate"] = auto_slate
             _dfs_log("lol", d, res, auto_slate, text)
@@ -4351,7 +4352,11 @@ def api_simulate_dfs():
         prize_pool=(_num("prize_pool", 0.0) or None),
         first_prize=(_num("first_prize", 0.0) or None),
         grid_text=(d.get("grid") or None),
-        field_size=int(_num("field_size", 0, int)) or None)
+        field_size=int(_num("field_size", 0, int)) or None,
+        # DraftKings' own payout table for the contest picked in the tab: the
+        # tab always sent it, and this route dropped it, so a UFC card's paid
+        # count and ROI were the 20%-paid model curve's (handoff 9.1)
+        payouts=(d.get("payouts") if isinstance(d.get("payouts"), list) else None))
     if auto_slate and isinstance(built, dict):
         built["dk_slate"] = auto_slate          # what was auto-loaded, and who DK dropped
     _dfs_log(d.get("sport", "ufc"), d, built, auto_slate, text)

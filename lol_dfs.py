@@ -241,7 +241,7 @@ def _field_lineup(cpt, by_slot, arrays, rng, tries=10):
 
 def contest_sim(lineup, cpt, by_slot, arrays, contest="gpp", entry_fee=1.0,
                 contest_size=None, prize_pool=None, first_prize=None,
-                sample_size=500, n_iter=400):
+                sample_size=500, n_iter=400, payouts=None):
     L = min(len(a) for a in arrays.values()) if arrays else 0
     if not L:
         return None
@@ -262,12 +262,19 @@ def contest_sim(lineup, cpt, by_slot, arrays, contest="gpp", entry_fee=1.0,
     if len(field) < 25:
         return None
     C = max(2, int(contest_size or (len(field) + 1)))
-    pool = float(prize_pool) if prize_pool else entry_fee * C * 0.85
-    if contest == "double_up":
+    # DraftKings' own table for the contest picked in the tab (the route used to
+    # drop it, as UFC's did -- handoff 9.1), else the modelled rules
+    tab = simulate._dk_payout_table(payouts, C) if payouts else None
+    flat = contest == "double_up" and not tab
+    if tab:
+        payout, places, first, pool = tab
+    elif flat:
+        pool = float(prize_pool) if prize_pool else entry_fee * C * 0.85
         places = max(1, int(round(0.45 * C)))
         each = pool / places
         payout, first = (lambda r: each if r <= places else 0.0), each
     else:
+        pool = float(prize_pool) if prize_pool else entry_fee * C * 0.85
         first = float(first_prize) if first_prize else 0.20 * pool
         payout, places = _gpp_curve(C, pool, first, entry_fee)
     grid = _rank_grid(places)
@@ -285,7 +292,7 @@ def contest_sim(lineup, cpt, by_slot, arrays, contest="gpp", entry_fee=1.0,
         sr = math.sqrt(max(1e-9, (C - 1) * q * (1.0 - q)))
         cash += _ncdf((places - mr) / sr)
         top1 += _ncdf((top1_line - mr) / sr)
-        if contest == "double_up":
+        if flat:
             ret += each * _ncdf((places - mr) / sr)
         else:
             ev = first * winp
@@ -296,12 +303,15 @@ def contest_sim(lineup, cpt, by_slot, arrays, contest="gpp", entry_fee=1.0,
     return {"win_pct": round(100 * win / n_iter, 4), "cash_pct": round(100 * cash / n_iter, 1),
             "top1_pct": round(100 * top1 / n_iter, 2), "roi_pct": round(100 * (ret - entry_fee) / entry_fee, 1),
             "entries": C, "contest": contest, "entry_fee": entry_fee, "prize_pool": round(pool),
-            "first_prize": round(first), "places_paid": places, "sample_size": len(field)}
+            "first_prize": round(first), "places_paid": places, "sample_size": len(field),
+            "payouts_from": "draftkings" if tab else "model",
+            "resolved": simulate._resolution(len(field), C, places, payout, pool),
+            "validation": simulate.CONTEST_VALIDATION}
 
 
 # ---- public build -----------------------------------------------------------
 def build(csv_text, objective="projection", contest=None, contest_size=None,
-          entry_fee=1.0, prize_pool=None, first_prize=None):
+          entry_fee=1.0, prize_pool=None, first_prize=None, payouts=None):
     cpt, by_slot, base = _parse(csv_text)
     if not cpt or any(not by_slot[s] for s in POS_SLOTS):
         return {"error": "CSV must include a CPT row and every position (TOP/JNG/MID/ADC/SUP/TEAM)"}
@@ -335,7 +345,8 @@ def build(csv_text, objective="projection", contest=None, contest_size=None,
     if contest:
         try:
             csim = contest_sim(lineup, cpt, by_slot, arrays, contest=contest, entry_fee=entry_fee,
-                               contest_size=contest_size, prize_pool=prize_pool, first_prize=first_prize)
+                               contest_size=contest_size, prize_pool=prize_pool, first_prize=first_prize,
+                               payouts=payouts)
         except Exception:
             csim = None
     rows = []

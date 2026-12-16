@@ -1642,6 +1642,12 @@ data-only `sim-history` branch (which never deploys):
       tokens) and drew 14 refusals in its first day beside 8 of the UFC page's market map, so it is read every pass
       only within `NEAR_S` (6 h) of the next first bell, every `FAR_EVERY_S` (30 min) before that, and not for
       `COOL_S` (30 min) after a 429.
+    - **DraftKings' own payout table** (2026-12-16, handoff 9.1, guards `tests/guards_auto_ufc_payouts.py` UP1-UP4).
+      The tab always sent the picked contest's tiers, but the UFC / racing and LoL routes dropped them: their GPPs
+      paid on `mlb_dfs._gpp_curve` (20% of the field: 5,305 of a 26,525-entry contest, where DraftKings paid 4,706).
+      Both sims now price the table when it comes (`simulate._dk_payout_table`, a line-for-line copy of
+      `nfl_dfs.payout_table`; importing nfl_dfs costs a web worker 9 MB). Every answer stamps `payouts_from`, the NFL
+      sheet's readability flags (`resolved`) and `CONTEST_VALIDATION` (no figure checked against a real contest).
 - **The site's layout** (2026-12-03; the owner: "put everything where it goes ... pick6 should be in both nfl, NBA. Dfs
   should be in both NFL and NBA ... reopen the MLB tab BUT ONLY for data"). One page per sport, grouped Sports /
   Markets / Tools (a sidebar on a desktop, a swipeable bar on a phone), each with the same views in one order (Games,
