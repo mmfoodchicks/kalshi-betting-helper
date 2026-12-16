@@ -6487,21 +6487,27 @@ def _open403(req, timeout=None):
     return _R()
 
 
+_gd = None
 try:
     _rcg.urllib.request.urlopen = _open403
-    _gd = _rcg._get_json("https://guard.example/x")
+    try:
+        _gd = _rcg._get_json("https://guard.example/x")
+    except _uerr.HTTPError as _e403:
+        _gd = _e403.code
 finally:
     _rcg.urllib.request.urlopen = _orig_open2
-ck("a 403 is retried once under a second identity",
-   _gd == {"ok": 1} and len(set(_ua_calls)) == 2,
-   "WAF rules change without notice; two identities beat one")
+ck("a refusal (403) is never retried under another identity: it raises, one request, one agent (the owner, "
+   "2026-12-16: 'Do not bypass access restrictions'; it used to retry under a second browser identity)",
+   _gd == 403 and len(_ua_calls) == 1 and not hasattr(_rcg, "_UA_ALT"),
+   str([_gd, _ua_calls]))
 
 import nfl_live as _nlv3
 _ssrc = _insp.getsource(_nlv3.schedule)
-ck("the schedule has three sources: site API, cdn mirror, Kalshi's own list",
-   "cdn.espn.com" in _ssrc and "_kalshi_schedule" in _ssrc
+ck("the schedule has two sources: ESPN's site API, then Kalshi's own list -- never ESPN's cdn mirror when the site "
+   "API's WAF refuses (removed 2026-12-16: a refusal is not a cue to ask another door)",
+   "cdn.espn.com" not in _ssrc and "_kalshi_schedule" in _ssrc
    and "NFL-sched-kalshi-fallback" in _ssrc,
-   "one host's WAF must never be able to empty the tab by itself")
+   "a Kalshi-derived slate keeps the tab alive without getting around a refusal")
 
 # The Kalshi-derived slate: suffixes really do parse into games.
 import kalshi_nfl as _knf3

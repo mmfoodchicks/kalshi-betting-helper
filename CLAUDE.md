@@ -2007,6 +2007,71 @@ data-only `sim-history` branch (which never deploys):
     - AI6 compared against a proxy that only a proxied box has.
     - `guards.yml` now installs requirements-pc.txt and pyyaml and allows 60 minutes. AI6 sets its own proxy.
     - Guard BA12 holds this. Read the CI run (`gh api .../commits/<sha>/check-runs`), never assume it.
+- **The NBA live contest center, part 1** (Batch C, 2026-12-16; `nba_contest.py`, built by Fable; guards
+  `tests/guards_auto_nba_contest.py`, CC1-CC10b, 28 mutations caught). The owner's DraftKings NBA standings exports
+  (ZIP or CSV, live or final) are read ONLY on the PC, from `pc-standings-nba/` beside `dk_standings_nba`'s own
+  intake, which it never disturbs.
+  - **What reaches the server.** One deep-store record a contest (`nba_contest_<cid>`) holds up to 24 time-ordered
+    snapshots. Competitors are ANONYMOUS rows: players, points in eighths, rank, DraftKings' time remaining, a copy
+    count. The owner's entries are marked by their "(k/n)" number. His username is matched in memory only and never
+    stored. A snapshot holding a handle or an entry id raises `HandleLeak`.
+  - **Snapshots.** A hidden or "LOCKED" slot is stored as hidden and never named. An export is validated before it
+    is kept. An older file never becomes the latest, and a live one never replaces a final one.
+  - **Scoring.** `score_q` wraps `nba_dfs_proj.dk_score` in integer quarter points; the triple-double bonus stacks on
+    the double-double, 4.5 in all. A corrected box line REPLACES the old one.
+  - **Ranking.** Rank is 1 + entries strictly ahead. EXACT only when nothing is hidden, unreadable or unscored;
+    otherwise RECONSTRUCTED, with the assumption stated.
+  - **The owner's view.** Gaps to 1st, top 10, top 100, top 1% and the cash line (unknown without DraftKings'
+    payout table, `dk.contest_detail`). Who is ahead and within ranges behind, with what each needs to tie.
+    Scenario figures only, never a probability.
+  - **Final grade.** A prize split over ties, the net, and a late-swap counterfactual only when the original lineup
+    is given.
+  - **The route.** `/api/nba/contest` reads only. POST lays a PASTED box score over the export for one answer,
+    stored nowhere. It refuses the automation token on its presence: no workflow may pull it (CC9).
+  - **Not built yet.**
+    - Live automated box scores (3.3: every NBA box Vigil reads is ESPN's, and ESPN's terms are the owner's call).
+    - In-game projections (3.7), the card (part 2), and the frozen pre-lock projection wired into the final grade.
+    - Never tested against a real export: none is in the checkout. The first real file is the check.
+- **Data sources** (2026-12-16; `research/reports/data_sources.md`; the owner: "do not begin bulk historical
+  scraping ... audit every existing ESPN dependency ... Build a provider-independent data ingestion architecture ...
+  Do not bypass access restrictions or begin any paid subscriptions without my approval").
+  - **ESPN's terms** (Disney's, 2024-05-24) bar automated access. About 29 production modules read ESPN, on the
+    server and on the PC. The report lists, sport by sport, what is lost if it stops. Nothing is switched off until
+    the owner decides.
+  - **Two refusal workarounds were REMOVED.** `racing._get_json` no longer retries a 403 under a second browser
+    identity, and `nfl_live.schedule` no longer asks ESPN's cdn mirror when the site API refuses. A refusal is a
+    failure. Never add either back (guard DS5).
+  - **Still open, and the owner's call:** the getter's first identity is a browser string, adopted for the same
+    refusal.
+  - **The seam (`data_sources.py`).**
+    - A read is asked for as `sport.kind` and answered by the first configured provider, with its `source` and
+      `attribution`.
+    - `PROVIDERS` holds each source's terms status, as last read.
+    - The default orders reproduce the code before the seam (ESPN first).
+    - Configuration: `VIGIL_SOURCES` (orders), `VIGIL_SOURCES_OFF` (`espn` is the switch-off rehearsal) and
+      `VIGIL_SOURCES_FILE`.
+    - A key-needing provider (BALLDONTLIE, `VIGIL_BDL_KEY`: FREE tier = NBA games and scores, 5 requests a
+      minute; box lines and injuries are paid and need the owner's approval) is skipped without its key.
+  - **Wired so far:** `nba.scores` (the NBA back-to-back read, which names its source on the card) and
+    `nfl.current_week` (Sleeper's documented state when ESPN's schedule is dark; it read week 1 before).
+  - **`/api/data/sources`** shows the table. Guards DS1-DS5.
+  - **The February minutes-fill read's rows need ESPN's NBA boxes through 2027-01-31.** Stopping ESPN sooner means
+    it lapses unread.
+- **The overtime-production registration** (2026-12-16; `research/reports/nba_ot_conservation.md`, OTPREREG,
+  guards OT1-OT4).
+  - **The defect.** `nba_dfs_proj.simulate`'s usage conservation cancels overtime's production (Fable's audit; NC1
+    pins it as a known limit).
+  - **The candidate** (`nba_ot_candidate.simulate_ot`, imported by NOTHING in production) measures the conservation
+    on regulation minutes. It is five exact source substitutions on the frozen `simulate` (`SIMULATE_SHA256`), with
+    no new random draw.
+  - **The window:** regular season 2027-02-04 to 2027-04-18, after the February fill test's window. Read once by
+    `research/nba_ot_read.py`, not before 2027-04-22.
+  - **The criteria:**
+    - P1: conditional-on-overtime team totals closer, z >= 2.
+    - P2: means not worse by 1 SE.
+    - P3: p10/p90 in [0.07, 0.13].
+  - **It lapses unread** on 2027-10-01 without an approved data source.
+  - **The fill test is untouched.**
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

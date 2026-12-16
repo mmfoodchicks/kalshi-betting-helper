@@ -3143,6 +3143,54 @@ def api_nba_fields():
         return jsonify({"error": f"NBA fields failed: {e}", "contests": []}), 502
 
 
+def _nba_contest_owner_only():
+    """The contest center holds the owner's own lineups (the site is private; the snapshot names no other entrant):
+    the automation token may not read it, on its presence -- a workflow that pulled it would publish his entries on
+    the public data branch (guard CC9)."""
+    if request.headers.get("X-Sim-Token"):
+        return jsonify({"error": "the contest center is the owner's: the automation token may not read it"}), 403
+    return None
+
+
+@app.route("/api/nba/contest", methods=["GET", "POST"])
+def api_nba_contest():
+    """The NBA live contest center (nba_contest): the standings snapshots the PC made from the owner's DraftKings
+    exports -- no handle, no entry id -- read from the deep store. GET lists the contests; ?cid= answers one: the
+    newest snapshot rescored and ranked, his entries' standing and gaps, who is ahead and within range behind, the
+    history, and the final grade when it is final. POST {cid, box, source, source_ts, original} lays the owner's
+    PASTED box score over the export's figures for that one answer (parsed in the request, stored nowhere; 200 KB at
+    most). Reads only: an export never reaches the server and nothing here fetches a score."""
+    refused = _nba_contest_owner_only() or _locked("dfs")
+    if refused:
+        return refused
+    import nba_contest
+    try:
+        d = (request.get_json(force=True, silent=True) or {}) if request.method == "POST" else {}
+        cid = d.get("cid") if request.method == "POST" else request.args.get("cid")
+        if not cid:
+            return jsonify(nba_contest.listing())
+        box = d.get("box")
+        if box is not None and (not isinstance(box, str) or len(box) > 200_000):
+            return jsonify({"error": "box: the pasted box score as text, 200 KB at most"}), 400
+        orig = d.get("original") if isinstance(d.get("original"), dict) else None
+        return jsonify(_json_finite(nba_contest.view(int(cid), box_text=box, source=str(d.get("source") or "")[:40] or None,
+                                                     source_ts=d.get("source_ts"), original=orig)))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        errlog.note("NBACON-route", e)
+        return jsonify({"error": f"the contest center failed: {type(e).__name__}"}), 502
+
+
+@app.route("/api/data/sources")
+def api_data_sources():
+    """Where Vigil's data comes from (data_sources.status): every provider with its terms status as last read and its
+    attribution, each data kind's configured order, what is switched off, and this process's last success or
+    failure per provider. Reads configuration only; nothing is fetched here."""
+    import data_sources
+    return jsonify(data_sources.status())
+
+
 @app.route("/api/dfs/fields")
 def api_dfs_fields():
     """The real fields: every DraftKings standings export the owner dropped on

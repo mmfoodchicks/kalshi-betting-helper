@@ -344,11 +344,11 @@ def schedule(week, season, seasontype=2):
     are real games that Kalshi books moneylines, spreads and totals on. Cached 1h,
     keyed on the season type so the two do not collide.
 
-    THREE SOURCES, in order. ESPN's site API is the normal one. Its cdn mirror
-    (same events schema inside content.sbData) answers when the site API's WAF
-    refuses this host -- which it did for a whole evening, 403 on every fetch,
-    emptying the NFL tab. And when ESPN is dark entirely, the slate is derived
-    from Kalshi's own listings: real games, unknown weeks."""
+    TWO SOURCES, in order. ESPN's site API is the normal one; when it does not
+    answer, the slate is derived from Kalshi's own listings: real games, unknown
+    weeks. ESPN's cdn mirror was a third, used when the site API's WAF refused
+    this host -- REMOVED 2026-12-16 on the owner's "Do not bypass access
+    restrictions": a refusal is a refusal, not a cue to ask another door."""
     def build():
         d = _get(f"{_SITE}/scoreboard?seasontype={seasontype}&week={week}&dates={season}")
         out = _parse_events((d or {}).get("events"))
@@ -359,11 +359,6 @@ def schedule(week, season, seasontype=2):
             byes = [t.get("abbreviation") for t in ((d or {}).get("week") or {}).get("teamsOnBye") or []
                     if t.get("abbreviation")]
             _cache[("nfl_bye", week, season, seasontype)] = (_time.time(), byes)
-        if not out:
-            d2 = _get(f"https://cdn.espn.com/core/nfl/scoreboard?xhr=1"
-                      f"&year={season}&seasontype={seasontype}&week={week}")
-            sb = ((d2 or {}).get("content") or {}).get("sbData") or {}
-            out = _parse_events(sb.get("events"))
         prior = _cache.get(("nfl_sched", week, season, seasontype))
         if not out and prior and not any(g.get("date_approx") for g in prior[1]):
             return None             # ESPN dark but we hold its copy: never swap in placeholders

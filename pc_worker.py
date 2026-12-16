@@ -1837,6 +1837,13 @@ def _standings_pass():
                 pcstamp.banner("file", f"NBA contest {cid}: the field summary goes to the site with the next upload")
         import dk_postgame_nba
         dk_postgame_nba.tick()
+        # the live contest center's snapshots (nba_contest, 2026-12-16): the same exports read again for every entry
+        # as an anonymous row and the owner's own entries by his username -- live or final, several a contest. Both
+        # readers only READ pc-standings-nba; each keeps its own index. Its own failure is ledgered per file.
+        import nba_contest
+        for cid, state in nba_contest.intake(username=_cfg_value("dk_username") or OWNER_DK_USERNAME):
+            pcstamp.banner("file", f"NBA contest {cid}: a {state} standings snapshot goes to the site with the "
+                                   "next upload (the contest center)")
     except Exception as e:
         import errlog
         errlog.note("STANDNBA-task", e)

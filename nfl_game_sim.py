@@ -775,6 +775,15 @@ def current_week(preseason=False, day=None):
                         first_bad = wk
                 else:
                     _t2.sleep(0.5)
+        if sch and not preseason and day is None and all(g.get("date_approx") for g in sch):
+            # ESPN dark: the schedule is the Kalshi-derived list, every week the same real games, so week 1 would
+            # "match" (the 2026-12-16 ESPN dependency audit). Ask another provider for TODAY's week (data_sources
+            # "nfl.current_week", ESPN excluded: Sleeper's documented state endpoint) before trusting that.
+            try:
+                import data_sources
+                return int(data_sources.fetch("nfl.current_week", exclude=("espn",))["data"])
+            except Exception as _e:
+                errlog.note("NFLG-current-week", _e, path="no other source for the week")
         if sch and any(_et_day(g.get("date")) >= today for g in sch):
             # An EARLIER week that failed to answer cannot be ruled out, and it
             # wins over this later confirmed one: its board build re-fetches
