@@ -27,12 +27,80 @@ import errlog
 _DB = os.environ.get("PREDLOG_DB") or os.path.join(os.path.dirname(__file__), "predlog.db")
 _lock = threading.Lock()
 
+# ---- Corrections (2026-12-16, the owner's handoff 8.6: "Identify the affected record and append an auditable
+# correction. Do not silently overwrite historical forecasts. Recompute dependent summaries.") ---------------------
+# A forecast row is never edited or deleted: first write wins, forever. A row PROVEN not to be a pre-game forecast of
+# the event it is graded on gets a correction appended here -- in git, so who added it, when and why is the commit's
+# record -- and seeded into the `corrections` table at every boot (INSERT OR IGNORE: a correction is never removed).
+# Every record summary (vs_market, pairs -> the calibrations, close_report, by_series, the blend fit, status) leaves a
+# corrected row out; the row itself, its settlement and the market price logged beside it stay as they were. The
+# paired export keeps the row and marks it (`corrected`), so a registered read that already ran on it is reproducible.
+# models "*" = every bucket that logged the ticker (the owner's row and every shadow).
+CORRECTIONS = (
+    {"id": "C1", "added": "2026-12-16", "kind": "exclude", "models": "*",
+     "tickers": ("KXNFLGAME-26NOV29TENJAC-JAC", "KXNFLGAME-26NOV29TENJAC-TEN"),
+     "reason": "logged 2026-11-19 16:33 UTC with the event start 2026-11-15 18:00 UTC: a board still holding the "
+               "PLAYED 11-15 TEN/JAC game matched it to the 11-29 rematch's ticker by the team pair alone "
+               "(kalshi_nfl.game_prices), so the drive, deep-engine and book figures on these two rows are a "
+               "post-game view of one game graded on another. Fixed for new rows on 2026-12-04 (kalshi_nfl."
+               "match_suffix: the pair AND the date; nothing logged once a game has started).",
+     "ref": "research/reports/nfl_deep_weight_rule.md section 9 (found by Fable's review of the read, 2026-12-04; the "
+            "registered read ran on the row as logged and stands)"},
+)
+
+
+def _not_corrected(alias, model_expr):
+    """SQL: the row of `alias` (a predictions or shadow alias) carries no correction for its own model."""
+    return (f"NOT EXISTS (SELECT 1 FROM corrections k WHERE k.ticker = {alias}.ticker "
+            f"AND (k.model = '*' OR k.model = {model_expr}))")
+
+
+_MONTHS = {m: i for i, m in enumerate(("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV",
+                                       "DEC"), 1)}
+_TKDATE = _re.compile(r"^[A-Z0-9]+-(\d\d)([A-Z]{3})(\d\d)")
+
+
+def _tkdate_gap(ticker, event_ts):
+    """Days between the date a ticker names (Kalshi's 26NOV29 token, the event's Eastern date) and the Eastern date
+    of the event start the logger recorded; None where either is unreadable. More than 1 is a row filed on the
+    wrong event -- the TEN/JAC misfile read 14."""
+    import datetime as _dt
+    if not ticker or not event_ts:
+        return None
+    m = _TKDATE.match(str(ticker))
+    if not m or m.group(2) not in _MONTHS:
+        return None
+    try:
+        tk = _dt.date(2000 + int(m.group(1)), _MONTHS[m.group(2)], int(m.group(3)))
+        ev = (_dt.datetime.utcfromtimestamp(int(event_ts)) - _dt.timedelta(hours=5)).date()
+    except (ValueError, OverflowError, OSError):
+        return None
+    return abs((tk - ev).days)
+
 
 def _conn():
     c = sqlite3.connect(_DB, timeout=30)
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA journal_mode=WAL")   # readers (calibrate) don't block the writer
+    if _DB not in _seeded:                 # every reader filters on the corrections: the table must exist first
+        _seed_corrections(c)
+        _seeded.add(_DB)
     return c
+
+
+_seeded = set()
+
+
+def _seed_corrections(c):
+    """CORRECTIONS into the table, once a process per database (init_db does it too). Never deletes."""
+    c.execute("""CREATE TABLE IF NOT EXISTS corrections (
+        cid TEXT, ticker TEXT, model TEXT, kind TEXT, reason TEXT, ref TEXT, added TEXT,
+        PRIMARY KEY (cid, ticker, model))""")
+    c.executemany("INSERT OR IGNORE INTO corrections (cid, ticker, model, kind, reason, ref, added) "
+                  "VALUES (?,?,?,?,?,?,?)",
+                  [(k["id"], t, k["models"], k["kind"], k["reason"], k["ref"], k["added"])
+                   for k in CORRECTIONS for t in k["tickers"]])
+    c.commit()
 
 
 def init_db():
@@ -105,6 +173,8 @@ def init_db():
         c.execute("""CREATE TABLE IF NOT EXISTS shadow (
             ticker TEXT, model TEXT, prob REAL, ts INTEGER, mkt REAL,
             PRIMARY KEY (ticker, model))""")
+        # CORRECTIONS, seeded every boot; never deleted (a correction withdrawn would be a new correction).
+        _seed_corrections(c)
 
 
 def log_many(model, rows):
@@ -476,8 +546,9 @@ def close_report(model):
     under 50 means our disagreements are noise the market never validates."""
     with _lock, _conn() as c:
         rows = [(r["prob"], r["mkt"], r["close_mkt"]) for r in c.execute(
-            "SELECT prob, mkt, close_mkt FROM predictions WHERE model=? "
-            "AND mkt IS NOT NULL AND close_mkt IS NOT NULL", (model,)).fetchall()]
+            "SELECT prob, mkt, close_mkt FROM predictions p WHERE model=? "
+            "AND mkt IS NOT NULL AND close_mkt IS NOT NULL AND " + _not_corrected("p", "p.model"),
+            (model,)).fetchall()]
     live = [(p, m, cm) for p, m, cm in rows if abs(p - m) > 0.005]
     if len(live) < 10:
         return {"n": len(live), "ready": False}
@@ -501,14 +572,14 @@ def pairs(model):
     older callers are unaffected."""
     with _lock, _conn() as c:
         rows = c.execute(
-            "SELECT prob, outcome, close_time FROM predictions "
-            "WHERE model=? AND graded=1 AND outcome IS NOT NULL",
+            "SELECT prob, outcome, close_time FROM predictions p "
+            "WHERE model=? AND graded=1 AND outcome IS NOT NULL AND " + _not_corrected("p", "p.model"),
             (model,)).fetchall()
         # a shadow bucket's rows, graded off the owning row's settlement
         rows += c.execute(
             "SELECT s.prob AS prob, p.outcome AS outcome, p.close_time AS close_time "
             "FROM shadow s JOIN predictions p ON p.ticker = s.ticker "
-            "WHERE s.model=? AND p.graded=1 AND p.outcome IS NOT NULL",
+            "WHERE s.model=? AND p.graded=1 AND p.outcome IS NOT NULL AND " + _not_corrected("s", "s.model"),
             (model,)).fetchall()
         return [(r["prob"], float(r["outcome"]),
                  time.strftime("%Y-%m-%d", time.gmtime(r["close_time"]))
@@ -532,14 +603,14 @@ def vs_market(model):
     import math
     with _lock, _conn() as c:
         rows = [(r["prob"], r["mkt"], float(r["outcome"])) for r in c.execute(
-            "SELECT prob, mkt, outcome FROM predictions "
-            "WHERE model=? AND graded=1 AND outcome IS NOT NULL AND mkt IS NOT NULL",
-            (model,)).fetchall()]
+            "SELECT prob, mkt, outcome FROM predictions p "
+            "WHERE model=? AND graded=1 AND outcome IS NOT NULL AND mkt IS NOT NULL AND "
+            + _not_corrected("p", "p.model"), (model,)).fetchall()]
         rows += [(r["prob"], r["mkt"], float(r["outcome"])) for r in c.execute(
             "SELECT s.prob AS prob, COALESCE(s.mkt, p.mkt) AS mkt, p.outcome AS outcome "
             "FROM shadow s JOIN predictions p ON p.ticker = s.ticker "
             "WHERE s.model=? AND p.graded=1 AND p.outcome IS NOT NULL "
-            "AND COALESCE(s.mkt, p.mkt) IS NOT NULL", (model,)).fetchall()]
+            "AND COALESCE(s.mkt, p.mkt) IS NOT NULL AND " + _not_corrected("s", "s.model"), (model,)).fetchall()]
     if len(rows) < 30:
         return {"n": len(rows), "ready": False}
 
@@ -598,7 +669,42 @@ def paired_rows(owner, shadows, limit=5000):
         d["shadow"] = {m: {"prob": r[f"s{i}_prob"], "ts": r[f"s{i}_ts"], "mkt": r[f"s{i}_mkt"]}
                        for i, m in enumerate(shadows) if r[f"s{i}_prob"] is not None}
         out.append(d)
+    # Marked, never dropped: the registered read already ran on these rows as logged (CORRECTIONS).
+    marks = corrected_tickers()
+    for d in out:
+        if d["ticker"] in marks:
+            d["corrected"] = sorted(marks[d["ticker"]])
     return out
+
+
+def corrected_tickers():
+    """{ticker: {correction id, ...}} for every correction on file (the table, seeded from CORRECTIONS)."""
+    out = {}
+    with _lock, _conn() as c:
+        for r in c.execute("SELECT cid, ticker FROM corrections"):
+            out.setdefault(r["ticker"], set()).add(r["cid"])
+    return out
+
+
+def date_mismatches(limit=20):
+    """The rows whose ticker names one day and whose logged event start another (more than a day apart, Eastern) --
+    the shape of the TEN/JAC misfile, looked for across EVERY bucket so a second one is seen rather than assumed
+    absent. SQL scans with a registered function and counts; only the first `limit` rows come back, each saying
+    whether a correction already covers it. A row listed here is a candidate, not a verdict: a correction is added
+    to CORRECTIONS by hand, with its reason."""
+    with _lock, _conn() as c:
+        c.create_function("_tkgap", 2, _tkdate_gap, deterministic=True)
+        n = c.execute("SELECT COUNT(*) FROM predictions WHERE event_ts IS NOT NULL "
+                      "AND _tkgap(ticker, event_ts) > 1").fetchone()[0]
+        rows = [{"ticker": r["ticker"], "model": r["model"], "event_ts": r["event_ts"], "ts": r["ts"],
+                 "gap_days": r["g"],
+                 "corrected": bool(c.execute("SELECT 1 FROM corrections WHERE ticker=? LIMIT 1",
+                                             (r["ticker"],)).fetchone())}
+                for r in c.execute("SELECT ticker, model, event_ts, ts, _tkgap(ticker, event_ts) AS g FROM predictions "
+                                   "WHERE event_ts IS NOT NULL AND _tkgap(ticker, event_ts) > 1 "
+                                   "ORDER BY ts LIMIT ?", (int(limit),)).fetchall()]
+    return {"n": n, "rows": rows, "rule": "the ticker's date and the logged event start's Eastern date more than one "
+                                          "day apart"}
 
 
 def by_series(model, min_n=30):
@@ -612,12 +718,13 @@ def by_series(model, min_n=30):
     sql = ("SELECT substr(ticker, 1, instr(ticker || '-', '-') - 1) AS series, COUNT(*) AS n, "
            "SUM(_ll(prob, outcome)) AS lm, SUM(_ll(mkt, outcome)) AS lk, "
            "SUM((prob - outcome) * (prob - outcome)) AS bm, SUM((mkt - outcome) * (mkt - outcome)) AS bk "
-           "FROM (SELECT ticker, prob, mkt, outcome FROM predictions WHERE model=? AND graded=1 "
-           "      AND outcome IS NOT NULL AND mkt IS NOT NULL "
+           "FROM (SELECT ticker, prob, mkt, outcome FROM predictions p WHERE model=? AND graded=1 "
+           "      AND outcome IS NOT NULL AND mkt IS NOT NULL AND " + _not_corrected("p", "p.model") + " "
            "      UNION ALL "
            "      SELECT s.ticker, s.prob, COALESCE(s.mkt, p.mkt), p.outcome FROM shadow s "
            "      JOIN predictions p ON p.ticker = s.ticker WHERE s.model=? AND p.graded=1 "
-           "      AND p.outcome IS NOT NULL AND COALESCE(s.mkt, p.mkt) IS NOT NULL) "
+           "      AND p.outcome IS NOT NULL AND COALESCE(s.mkt, p.mkt) IS NOT NULL AND "
+           + _not_corrected("s", "s.model") + ") "
            "GROUP BY series")
     with _lock, _conn() as c:
         c.create_function("_ll", 2, _ll, deterministic=True)
@@ -762,6 +869,15 @@ def status():
     for r in shadow:
         out[r["model"]] = {"logged": r["n"] - r["dead"], "graded": r["g"],
                            "abandoned": r["dead"], "shadow": True}
+    # rows a correction takes out of every summary (still counted above as logged: the row exists)
+    with _lock, _conn() as c:
+        fixed = c.execute(
+            "SELECT model, COUNT(*) AS n FROM (SELECT p.model AS model FROM predictions p WHERE NOT ("
+            + _not_corrected("p", "p.model") + ") UNION ALL SELECT s.model FROM shadow s WHERE NOT ("
+            + _not_corrected("s", "s.model") + ")) GROUP BY model").fetchall()
+    for r in fixed:
+        if r["model"] in out:
+            out[r["model"]]["corrected"] = r["n"]
     return out
 
 

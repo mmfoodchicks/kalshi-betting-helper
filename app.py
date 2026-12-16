@@ -4456,7 +4456,11 @@ def api_sharp():
             if m in ("tennis", "tennis_model"):
                 # six tours in one bucket; one can lose while the bucket wins
                 models[m]["by_series"] = predlog.by_series(m)
-        return jsonify({"models": models, "trust": model_trust.report()})
+        # the corrections the summaries above already leave out, and every row that LOOKS misfiled (its ticker's
+        # date and its logged start more than a day apart) -- candidates for a correction, never applied by code
+        corr = [{k: v for k, v in c.items()} for c in predlog.CORRECTIONS]
+        return jsonify({"models": models, "trust": model_trust.report(), "corrections": corr,
+                        "date_mismatches": predlog.date_mismatches()})
     except Exception as e:
         return jsonify({"error": f"sharp report failed: {e}"}), 502
 

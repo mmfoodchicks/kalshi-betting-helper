@@ -634,17 +634,15 @@ _blend_cache = {}
 
 
 def _blend_rows(model):
-    import sqlite3
     import predlog
-    con = sqlite3.connect(predlog._DB)
-    con.row_factory = sqlite3.Row
+    con = predlog._conn()              # the corrections table exists on every connection it opens
     try:
         return [(r["prob"], r["mkt"], int(r["outcome"]), int(r["ts"] // 86400))
                 for r in con.execute(
-                    "SELECT prob, mkt, outcome, ts FROM predictions "
+                    "SELECT prob, mkt, outcome, ts FROM predictions p "
                     "WHERE model=? AND graded=1 AND outcome IN (0,1) "
                     "AND mkt IS NOT NULL AND prob > 0 AND prob < 1 "
-                    "AND mkt > 0 AND mkt < 1", (model,))]
+                    "AND mkt > 0 AND mkt < 1 AND " + predlog._not_corrected("p", "p.model"), (model,))]
     finally:
         con.close()
 
