@@ -2067,6 +2067,10 @@ data-only `sim-history` branch (which never deploys):
   - Game size does NOT set how many teams or games a lineup uses. Stack size and game size are greyed out while
     their parent is off.
   - A per-lineup limit's re-solve answers "not checked" when lineup 1 itself stopped on time (Fable).
+  - **A 0% cap binds from lineup 1** (the Opus review, 2026-12-16, a pre-existing bug the report exposed). The cap
+    loop ran over players already used, so a man capped at 0% still made lineup 1. A 0% team or game exposure now
+    caps every team or game from the start (PR10).
+  - "In every entry" warnings are skipped where the slate forces them: a showdown, and a two-game classic's games.
   - **Compare objectives** (5.6, `compare_objectives`, the route's `compare: true`): one lineup per objective, each
     scored on the SAME worlds. It is labelled NOT held out ("no objective here is shown to make more money") and
     exports nothing (PR8). The five searches share one `COMPARE_TIME_S` (8 s) budget on the server.
@@ -2125,6 +2129,9 @@ data-only `sim-history` branch (which never deploys):
       - a removed entry is never served stale;
       - a switched-off provider's last good answer is not served;
       - a token read of `/api/data/sources` leaves out the owner's entries.
+    - The Opus review (DS15): the stale path keeps the same rules as a fresh read. It never serves an excluded
+      provider's copy, nor a restricted one's behind a permitted provider that failed, nor an owner entry another
+      worker removed (it checks the shared file by entry id). Manual writes take an OS file lock across workers.
     - `VIGIL_SOURCES_OFF=espn` reaches ONLY the seam's kinds; every other ESPN read is still direct (`scope`).
   - **Wired so far:** `nba.scores` (the NBA back-to-back read, which names its source on the card, and says when it
     is a stale last good read) and `nfl.current_week` (Sleeper's documented state when ESPN's schedule is dark,
