@@ -21,6 +21,12 @@ nba_dfs.portfolio_report, static/nbadfs.js _ndPortfolio). Display only: no lineu
        size's says it does NOT set how many teams or games a lineup uses
   PR6  the card explains the settings, greys out a dependent setting while its parent is off, and lists "Your
        settings" with each one's effect after a build
+  PR8  compare objectives (5.6): one lineup per objective under the owner's other settings, each scored on the SAME
+       worlds (its simulated spread is _lineup_sims' on those worlds), how many players each shares with the mean
+       lineup, and the note that the worlds are not held out and no objective is shown to make more money; the card
+       draws it from a "Compare objectives" button and exports nothing
+  PR9  a lineup typed or edited by hand is scored on the same worlds (7.4): score_lineups on a built lineup's upload
+       ids gives exactly its build-time spread; an id not in the file or no worlds gives none; Check carries it
   PR7  find a player by NAME in an edit or late swap (4.2, the 12-15 Strawther case): the arrangement search
        (_ndArrange, run in node) finds a legal arrangement whenever one exists, with the fewest moves (a brute force
        over every assignment agrees), never moves a started player, never puts a man in a slot he cannot take, and
@@ -176,7 +182,7 @@ def run(ck):
     fn = js[i:js.index("\n}\n", i)]
     ck("PR4 the card draws the portfolio: the panel under the lineups, the 'model's worlds, not a contest' label "
        "from the report, the pair table inside a box that scrolls sideways, and what changed since the last build",
-       "_ndPortfolio(r);" in js and "o.label" in fn and '<div class="nd-scroll"><table' in fn
+       "_ndPortfolio(r)" in js and "o.label" in fn and '<div class="nd-scroll"><table' in fn
        and "Since the last build" in fn and "_ND.prevExpo = " in js)
 
     import re
@@ -208,7 +214,7 @@ def run(ck):
     ck("PR6 the card explains every setting (game size 'does NOT set how many teams or games'), disables stack size "
        "and game size while their parent is off, and shows 'Your settings' with each effect after a build",
        "Game size does NOT set how many teams or games a lineup uses" in js and "parentOff(k)" in js
-       and 'd.disabled = String(t.value).trim() === ""' in js and "h += _ndRestrictions(r) + _ndPortfolio(r);" in js
+       and 'd.disabled = String(t.value).trim() === ""' in js and "h += _ndRestrictions(r) + _ndPortfolio(r)" in js
        and "${_ND_SETTINGS_HELP}" in js)
 
     import itertools
@@ -269,6 +275,37 @@ def run(ck):
        and "eligible ${_ndEsc(elig)}" in find_src and "OUT: never enters a lineup" in find_src
        and "his game has started" in find_src and "over the cap" in find_src and 'data-nd="arrange"' in find_src
        and 'act === "arrange"' in js, str([node is not None, got and got[:6], want[:6], why]))
+
+    cmp_ = N.compare_objectives(slate, J, {"team_max": 3})
+    rows8 = {r["objective"]: r for r in cmp_["rows"]}
+    same_sim = True
+    for obj, r in rows8.items():
+        if r.get("simulated"):
+            lu = N.build(slate, J, {"objective": obj, "n": 1, "team_max": 3}, n=1, diagnostics=False)["lineups"][0]
+            same_sim &= lu["simulated"] == r["simulated"] and [x["name"] for x in lu["lineup"]] == r["players"]
+    ck("PR8 compare objectives: every objective answered once on the same worlds (each lineup's simulated spread "
+       "is that lineup's own over those worlds), shares with the mean lineup counted, the note says the worlds are "
+       "not held out and no objective is shown to make more money; the card's button draws it and exports nothing",
+       set(rows8) == set(N.OBJECTIVES) and all(r.get("simulated", {}).get("n_worlds") == J["n_worlds"]
+                                                for r in rows8.values() if not r.get("error"))
+       and rows8["mean"].get("shared_with_mean") == 8 and same_sim and "not held out" in cmp_["note"]
+       and "no objective here is shown to make more money" in cmp_["note"]
+       and 'data-nd="compare"' in js and "compare: true" in js and "_ndCompare()" in js,
+       str([(k, r.get("shared_with_mean"), (r.get("simulated") or {}).get("p90"), r.get("error"))
+            for k, r in rows8.items()]))
+
+    b1 = N.build(slate, J, {"n": 2, "min_unique": 2})
+    ids = [N.lineup_ids(lu) for lu in b1["lineups"]]
+    sc = N.score_lineups(slate, J, ids + [["999999999"] * len(ids[0])])
+    none_w = N.score_lineups(slate, J0, ids[:1])
+    vsrc = open(os.path.join(_ROOT, "app.py"), encoding="utf-8").read()
+    vsrc = vsrc[vsrc.index("def api_nba_dfs_validate"):vsrc.index("def api_nba_dfs_lateswap")]
+    ck("PR9 a lineup typed or edited by hand is scored on the same worlds as a built one: score_lineups on a built "
+       "lineup's upload ids gives exactly its build-time spread, an id not in the file gives none, no worlds give "
+       "none; the Check route attaches it and the card shows it as 'your lineup, as checked'",
+       sc[0] == b1["lineups"][0]["simulated"] and sc[1] == b1["lineups"][1]["simulated"] and sc[2] is None
+       and none_w == [None] and "nba_dfs.score_lineups(slate, pj, lineups)" in vsrc
+       and "(ck && ck.simulated)" in js and "your lineup, as checked" in js, str([sc[0], b1["lineups"][0].get("simulated")]))
 
 
 if __name__ == "__main__":

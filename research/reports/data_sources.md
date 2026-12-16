@@ -346,12 +346,12 @@ where they are. Nothing working was rewritten.
 | Source timestamps | `ts` (when read); the owner's entries also keep his `source_ts` and when he entered them |
 | Validation against existing records | a fresh answer is compared with the last good one from ANOTHER provider for the same read. A disagreement is carried on the answer (`conflict`: which games only each has) and ledgered `SOURCES-conflict`, never silently resolved |
 | Duplicate detection | rows repeated by key are kept once and counted (`dupes`) |
-| Cache management | a kind with `ttl_s` keeps an answer that long, keyed by its parameters AND the configuration (a changed order, a switched-off provider or a new entry is a new read); bounded at 256 a process; a read nobody answered is held 60 s (`FAIL_HOLD_S`) |
+| Cache management | a kind with `ttl_s` keeps an answer that long, keyed by its parameters AND the configuration (a changed order, a switched-off provider or a new entry is a new read); bounded at 256 a process. A read nobody answered is held 60 s (`FAIL_HOLD_S`) from the ask that failed; held asks never extend it (Fable's review) |
 | Last-known-good data | a kind with `max_stale_s` keeps its last fresh answer |
 | Explicit stale indicators | when no provider answers, the last good answer is served with `stale`, `age_s` and `stale_reason`, never as if fresh and never past its window. The NBA card says "its last good read, N min old" |
 | Manual import | `import_manual` / `POST /api/data/import` (the owner's only: the automation token is refused, and only JSON is accepted), validated by the same schema, with his source, its time and a note. The `owner` provider answers from it as "Your entry (<source>)". The Research tab's Data sources card takes and removes entries |
 | Independent enable/disable | per provider, or per provider and kind |
-| No silent fallback to a restricted source | a provider whose terms are "restricted" (ESPN) is never asked after a permitted provider was asked and did not answer, unless the configuration says `allow_restricted_fallback`. Then the answer carries `restricted_fallback` and the ledger records it. A permitted provider that was switched off, excluded or keyless was never asked, so ESPN behind it is simply first, not a fallback |
+| No silent fallback to a restricted source | a provider whose terms are "restricted" (ESPN) is never asked after a permitted provider was asked and did not answer, unless the configuration says `allow_restricted_fallback`. Then the answer carries `restricted_fallback` and the ledger records it. A permitted provider that was switched off, excluded or keyless was never asked, so ESPN behind it is simply first, not a fallback. That case is still said: the answer carries `restricted_first_because`, and the ledger records `SOURCES-restricted-first` |
 
 Known limits:
 - The kept answers are per process (Render runs a few gunicorn workers) and are lost on a restart. The owner's

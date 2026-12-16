@@ -398,27 +398,39 @@ def fetch(kind, exclude=(), empty_ok=False, cache=True, stale_ok=True, **params)
             return Result(hit[1], cached=True)
     tried = []
     held = _FAILS.get(ck) if sc else None
-    if held is not None and now - held < FAIL_HOLD_S:
+    holding = held is not None and now - held < FAIL_HOLD_S
+    if holding:
         o, tried = [], [("all", f"no provider answered {int(now - held)} s ago (held {FAIL_HOLD_S} s)")]
     behind_unrestricted = False
+    skipped_ahead = []                 # permitted providers ahead that were never asked (off, excluded, no key)
     for p in o:
         terms = _terms(p)
         if p in exclude:
             tried.append((p, "excluded by the caller"))
         elif _is_off(p, kind, dead):
             tried.append((p, "switched off by configuration"))
+            if terms not in ("restricted", "owner"):
+                skipped_ahead.append(p)
         elif terms == "restricted" and behind_unrestricted and not allow_restricted_fallback():
             tried.append((p, "restricted source: not used as a fallback unless the configuration allows it"))
         elif p != "owner" and _ADAPTERS.get((p, kind)) is None:
             tried.append((p, "no adapter for this kind"))
         elif PROVIDERS[p].get("key") and not _key(p):
             tried.append((p, f"no API key ({PROVIDERS[p]['key']})"))
+            if terms not in ("restricted", "owner"):
+                skipped_ahead.append(p)
         else:
             res = _ask(p, kind, params, empty_ok, tried)
             if res is None and terms != "restricted" and p != "owner":
                 behind_unrestricted = True          # a permitted provider was asked and did not answer
             if res is not None:
                 res["tried"] = tried
+                if terms == "restricted" and skipped_ahead and not behind_unrestricted:
+                    # not a fallback (nobody ahead was asked), but the configuration put a permitted source ahead
+                    # of it: a missing key or a switch made ESPN first -- said on the answer and in the ledger
+                    res["restricted_first_because"] = list(skipped_ahead)
+                    errlog.note("SOURCES-restricted-first", msg=f"{kind} answered by {p}: the permitted "
+                                f"provider(s) ahead of it were not asked ({', '.join(skipped_ahead)})")
                 if terms == "restricted" and behind_unrestricted:
                     res["restricted_fallback"] = True
                     _count(kind, "restricted_fallback")
@@ -437,9 +449,11 @@ def fetch(kind, exclude=(), empty_ok=False, cache=True, stale_ok=True, **params)
                     if cache and ttl:
                         _keep(_CACHE, ck, (now, Result(res)))
                 return res
-    if sc:
-        _keep(_FAILS, ck, now)
+    if sc and not holding:
+        _keep(_FAILS, ck, now)         # only a read that ASKED stamps the hold (Fable: re-stamping kept it forever)
     prev = _LKG.get(pk) if stale_ok else None
+    if prev is not None and _is_off(prev["source"], kind, dead):
+        prev = None                    # a last good answer from a provider switched off since is not served
     win = sc.get("max_stale_s") or 0
     if prev is not None and win and now - prev["ts"] <= win:
         _count(kind, "stale")
@@ -572,8 +586,8 @@ def import_manual(kind, data, source, params=None, source_ts=None, note="", now=
     is): his `source` (where he read it), its time, a note. Returns the entry; raises ValueError naming what is
     wrong. A newer entry for the same read wins; the file keeps the newest MANUAL_MAX."""
     now = time.time() if now is None else now
-    if kind not in SCHEMAS:
-        raise ValueError(f"unknown kind {kind!r}: one of {sorted(SCHEMAS)}")
+    if not isinstance(kind, str) or kind not in SCHEMAS:
+        raise ValueError(f"unknown kind {str(kind)[:40]!r}: one of {sorted(SCHEMAS)}")
     params = _clean_params(kind, params)
     try:
         data, dupes = check(kind, data)
@@ -625,6 +639,8 @@ def _manual_write(change):
         _manual_cache[0] = _manual_cache[1] = None
         _CACHE.clear()                 # a kept answer must not hide the entry just made (the key holds the file too)
         _FAILS.clear()
+        for k in [k for k, v in _LKG.items() if v.get("source") == "owner"]:
+            del _LKG[k]                # a removed entry is never served again as a stale last good answer
 
 
 def status():
@@ -644,6 +660,8 @@ def status():
                           "off": _is_off(p, k, dead), "key_needed": PROVIDERS[p].get("key"),
                           "key_present": bool(_key(p)) if PROVIDERS[p].get("key") else None,
                           "terms": terms,
+                          # fetch's rule: not asked once a permitted provider AHEAD of it was asked and did
+                          # not answer (skipped ones -- off, no key -- do not count: then it is simply first)
                           "blocked_as_fallback": bool(terms == "restricted" and behind
                                                       and not allow_restricted_fallback()),
                           **(_health.get((p, k)) or {})})

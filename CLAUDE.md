@@ -2066,6 +2066,15 @@ data-only `sim-history` branch (which never deploys):
     limit is "bound" or "not binding".
   - Game size does NOT set how many teams or games a lineup uses. Stack size and game size are greyed out while
     their parent is off.
+  - A per-lineup limit's re-solve answers "not checked" when lineup 1 itself stopped on time (Fable).
+  - **Compare objectives** (5.6, `compare_objectives`, the route's `compare: true`): one lineup per objective, each
+    scored on the SAME worlds. It is labelled NOT held out ("no objective here is shown to make more money") and
+    exports nothing (PR8). The five searches share one `COMPARE_TIME_S` (8 s) budget on the server.
+  - **A hand-typed or edited lineup is scored on Check** (7.4, `score_lineups`): the same worlds and the same
+    `_lineup_sims` as a built lineup, for the first 20 lineups (PR9).
+  - **Find any player by name** (4.2, `_ndArrange` / `_ndFind`): an edit or late swap finds any player and
+    offers the legal rearrangement with the fewest moves. Started players stay where they are, and nothing over the
+    cap is offered (PR7, brute force).
 - **Data sources** (2026-12-16; `research/reports/data_sources.md`; the owner: "do not begin bulk historical
   scraping ... audit every existing ESPN dependency ... Build a provider-independent data ingestion architecture ...
   Do not bypass access restrictions or begin any paid subscriptions without my approval").
@@ -2108,7 +2117,13 @@ data-only `sim-history` branch (which never deploys):
     - Per-kind switches: `espn:nba.scores`.
     - **No silent fallback to a restricted source.** ESPN is never asked after a permitted provider was asked and
       did not answer, unless `allow_restricted_fallback`. Even then the answer says `restricted_fallback` and the
-      ledger records it.
+      ledger records it. When a missing key or a switch skipped every permitted provider ahead of ESPN, the answer
+      says `restricted_first_because` (ledgered `SOURCES-restricted-first`).
+    - Fable's review (DS14):
+      - the 60 s hold runs from the ask that FAILED, and held asks never re-stamp it;
+      - a removed entry is never served stale;
+      - a switched-off provider's last good answer is not served;
+      - a token read of `/api/data/sources` leaves out the owner's entries.
     - `VIGIL_SOURCES_OFF=espn` reaches ONLY the seam's kinds; every other ESPN read is still direct (`scope`).
   - **Wired so far:** `nba.scores` (the NBA back-to-back read, which names its source on the card, and says when it
     is a stale last good read) and `nfl.current_week` (Sleeper's documented state when ESPN's schedule is dark,

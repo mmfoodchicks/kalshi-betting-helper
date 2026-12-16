@@ -1661,6 +1661,7 @@ body.nv-lock { overflow: hidden; }
 .nd-help ul { margin: 4px 0 4px 18px; padding: 0; }
 .nd-find-q { display: block; width: 100%; min-height: 32px; margin-top: 4px; }
 .nd-findres > div { margin: 3px 0; white-space: normal; }
+.nd-table td.nd-left { text-align: left; white-space: normal; }
 .nd-table td.nd-names { text-align: left; white-space: normal; min-width: 180px; }
 .nd-table { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
 .nd-table th, .nd-table td { padding: 4px 6px; border-top: 1px solid var(--border); text-align: right; white-space: nowrap; }

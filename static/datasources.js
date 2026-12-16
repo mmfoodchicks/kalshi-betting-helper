@@ -42,7 +42,7 @@
   function provRow(kind, p, info) {
     var why = [];
     if (p.off) why.push("switched off");
-    if (p.blocked_as_fallback) why.push("restricted: never asked as a fallback");
+    if (p.blocked_as_fallback) why.push("restricted: not asked when a source ahead of it fails");
     if (!p.adapter) why.push("no reader for this kind");
     if (p.key_needed && !p.key_present) why.push("no key set (" + h(p.key_needed) + ")");
     var last = [];

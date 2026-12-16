@@ -1674,7 +1674,7 @@ def _pid_of(slate, ident):
 
 
 @_one_search
-def build(slate, proj_joined, settings=None, n=None, now=None):
+def build(slate, proj_joined, settings=None, n=None, now=None, diagnostics=True):
     """A portfolio of `n` lineups (default the settings' n), each the EXACT best remaining lineup given the earlier
     ones and the owner's rules -- sequential, so the portfolio as a whole is not jointly optimal, and it says so.
 
@@ -1817,7 +1817,7 @@ def build(slate, proj_joined, settings=None, n=None, now=None):
             refused.append(f"{slate['players'][pid]['name']}: minimum exposure {need} entries not reached "
                            f"({used[pid]})")
     restrictions = None
-    if lineups:
+    if lineups and diagnostics:
         try:
             first_force = list(lock_pids) + list(cpt_pids) + [pid for pid, need in min_n.items()
                                                               if need >= n and pid not in lock_pids + cpt_pids]
@@ -1907,6 +1907,8 @@ def restriction_report(slate, proj, S, opts, ex_pids, force, cpt_pids, lineups, 
         r = {"key": k, "value": S.get(k), "active": active, "help": SETTING_HELP.get(k)}
         if not active:
             r["effect"] = "off"
+        elif not lineups[0].get("proven"):
+            r["effect"] = "not checked (lineup 1 was not proven optimal)"   # a re-solve could win on time alone
         elif v1 is None or time.time() >= t_end:
             r["effect"] = "not checked (time)"
         else:
@@ -1971,6 +1973,82 @@ def restriction_report(slate, proj, S, opts, ex_pids, force, cpt_pids, lineups, 
                          else f"inactive: '{k.replace('_', ' ')}' is off, so this does nothing"})
     return {"rows": rows, "always": "DraftKings' own rules always apply: the $50,000 cap, the slots"
             + ("" if showdown else ", and players from at least two games") + "."}
+
+
+SCORE_MAX_LINEUPS = 20             # lineups a Check / export scores on the worlds (50,000 x 8 each, pure Python)
+
+
+class _Pid(object):
+    __slots__ = ("pid",)
+
+    def __init__(self, pid):
+        self.pid = pid
+
+
+def score_lineups(slate, proj_joined, lineups):
+    """Each lineup (upload ids in DraftKings' slot order) scored on the projection's shared worlds, as a built
+    lineup is (`_lineup_sims`: its own simulated spread, a showdown captain at 1.5x) -- the handoff's 7.4 for a
+    lineup typed or edited by hand. None for a lineup with an id not in the file, a player without worlds, or no
+    worlds at all; the first SCORE_MAX_LINEUPS only."""
+    worlds = (proj_joined or {}).get("worlds")
+    n = (proj_joined or {}).get("n_worlds") or 0
+    out = []
+    for lu in (lineups or [])[:SCORE_MAX_LINEUPS]:
+        placed = []
+        for ident in lu or []:
+            hit = slate["rows"].get(str(ident).strip())
+            if hit is None:
+                placed = None
+                break
+            pid, kind = hit
+            placed.append(("CPT" if kind == "CPT" else "UTIL", _Pid(pid)))
+        out.append(_lineup_sims(placed, worlds, n) if placed and worlds and n else None)
+    return out
+
+
+COMPARE_TIME_S = 8.0               # the whole comparison's search time on the server, split over the objectives
+
+
+def compare_objectives(slate, proj_joined, settings=None, now=None):
+    """The handoff's 5.6, a research view: ONE lineup per objective (mean, median, floor, ceiling, value) under the
+    owner's other settings, every one scored on the SAME simulated worlds (its own simulated spread, _lineup_sims),
+    with how many players each shares with the mean lineup. Display only; nothing is entered or kept.
+
+    Not a held-out test: the worlds are the ones the projection summarizes (its per-player quantiles, which the
+    median / floor / ceiling objectives sum, come from them), and a higher simulated p90 is not a contest finish --
+    no field, ownership or payout is modelled. No objective here is shown to make more money."""
+    base = dict(settings or {})
+    base.pop("n", None)
+    rows = []
+    t_end = time.time() + COMPARE_TIME_S      # ONE budget for the five searches (Fable: five full caps ~20 s)
+    for k, obj in enumerate(OBJECTIVES):
+        left = len(OBJECTIVES) - k
+        S = dict(base, objective=obj, n=1,
+                 time_s=round(max(0.4, min(SOLVE_TIME_S, (t_end - time.time()) / left)), 2))
+        try:
+            r = build(slate, proj_joined, S, n=1, now=now, diagnostics=False)
+        except ValueError as e:
+            rows.append({"objective": obj, "error": str(e)})
+            continue
+        lu = (r.get("lineups") or [None])[0]
+        if not lu:
+            rows.append({"objective": obj, "error": "; ".join(r.get("refused") or []) or r.get("error")
+                         or "no lineup"})
+            continue
+        rows.append({"objective": obj, "label": _OBJ_LABEL[obj], "proven": lu.get("proven"),
+                     "objective_value": lu.get("objective_value"), "salary": lu.get("salary"),
+                     "sum_mean": lu.get("sum_mean"), "simulated": lu.get("simulated"),
+                     "players": [x["name"] for x in lu.get("lineup") or []],
+                     "pids": [x["pid"] for x in lu.get("lineup") or []]})
+    mean_ids = next((set(r["pids"]) for r in rows if r.get("objective") == "mean" and r.get("pids")), None)
+    for r in rows:
+        if r.get("pids") is not None:
+            r["shared_with_mean"] = len(set(r["pids"]) & mean_ids) if mean_ids is not None else None
+            r.pop("pids")
+    return {"rows": rows, "n_worlds": proj_joined.get("n_worlds") or 0,
+            "note": ("Every lineup is scored on the same simulated worlds (the projection's own, not held out). A "
+                     "higher simulated p90 is not a contest result: no field, ownership or payout is modelled, and "
+                     "no objective here is shown to make more money.")}
 
 
 REPORT_WORLD_LINEUPS = 20         # lineups whose world totals the report keeps (20 x 50,000 doubles = 8 MB)

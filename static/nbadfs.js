@@ -507,6 +507,8 @@ function _ndClick(el, ev) {
     _ND.filter.pos = b.dataset.pos || "";
   } else if (act === "build") {
     _ndBuild(el); return;
+  } else if (act === "compare") {
+    _ndCompareRun(el); return;
   } else if (act === "export") {
     _ndExport(el); return;
   } else if (act === "edit") {
@@ -691,6 +693,7 @@ function _ndSettingsForm(available, s) {
     </div>
     ${_ND_SETTINGS_HELP}
     <button type="button" class="primary nd-build" data-nd="build"${available && !_ND.busy ? "" : " disabled"}>${available ? "Build" : "Build (projections unavailable)"}</button>
+    <button type="button" class="track-mini" data-nd="compare"${available && !_ND.busy ? "" : " disabled"} title="One lineup per objective under your other settings, every one scored on the same simulated worlds (research view)">Compare objectives</button>
   </details>`;
 }
 
@@ -851,9 +854,30 @@ function _ndOwnerControls(p) {
 // the rules and the upload file need no projection.
 const _ND_HAND = `<div class="nd-ctl"><button type="button" class="track-mini" data-nd="blank" title="Fill each slot from the players DraftKings' file lets take it; Check and Export need no projection">Start a lineup by hand</button></div>`;
 
+// The handoff's 5.6: one lineup per objective, all scored on the same simulated worlds (nba_dfs.compare_objectives).
+// A research view: it builds nothing you can export and says that no objective is shown to make more money.
+async function _ndCompareRun(el) {
+  if (!_ND.slate) return;
+  _ND.busy = true; _ND.msg = "Comparing objectives…"; _ND.bad = false; _ndDraw(el);
+  const d = await _ndJSON("/api/nba/dfs/build", { csv: _ND.csv, settings: _ndSettingsBody(), compare: true }).catch(() => ({ error: "network error" }));
+  _ND.busy = false;
+  if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
+  _ND.cmp = d; _ND.msg = ""; _ndDraw(el);
+}
+function _ndCompare() {
+  const c = _ND.cmp;
+  if (!c || !c.rows) return "";
+  const sim = (x) => x.simulated || {};
+  const rows = c.rows.map((x) => x.error ? `<tr><td>${_ndEsc(x.objective)}</td><td colspan="7" class="nd-left">${_ndEsc(x.error)}</td></tr>`
+    : `<tr><td title="${_ndEsc(x.label || "")}">${_ndEsc(x.objective)}${x.proven ? "" : " *"}</td><td>${_ndMoney(x.salary)}</td><td>${_ndNum(x.sum_mean)}</td><td>${_ndNum(sim(x).mean)}</td><td>${_ndNum(sim(x).p10)}</td><td>${_ndNum(sim(x).p50)}</td><td>${_ndNum(sim(x).p90)}</td><td>${x.shared_with_mean == null ? "–" : x.shared_with_mean}</td></tr>`).join("");
+  return `<details class="nd-port" open><summary class="small"><b>Objectives compared</b> on ${Number(c.n_worlds || 0).toLocaleString()} simulated worlds</summary>
+    <div class="nd-scroll"><table class="nd-table"><thead><tr><th>Objective</th><th>Salary</th><th>Sum of means</th><th>Sim. mean</th><th>p10</th><th>Median</th><th>p90</th><th>Shared with mean</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small nd-muted">${_ndEsc(c.note || "")} * = not proven optimal (time limit).</p></details>`;
+}
+
 function _ndLineups() {
   const r = _ND.res || {};
-  if (!_ND.lineups.length) return _ND_HAND;
+  if (!_ND.lineups.length) return _ndCompare() + _ND_HAND;
   const s = _ND.slate;
   const byId = {};
   for (const p of s.players || []) { byId[p.id] = { p, cpt: false }; if (p.cpt_id) byId[p.cpt_id] = { p, cpt: true }; }
@@ -869,7 +893,7 @@ function _ndLineups() {
     const c = r.concentration;
     h += `<p class="small">Most used: ${c.players.slice(0, 6).map((x) => `${_ndEsc(x.name)} ${x.n}/${c.entries}`).join(" · ")}${c.flags.length ? ` <span class="nd-q">${c.flags.map(_ndEsc).join(" · ")}</span>` : ""}</p>`;
   }
-  h += _ndRestrictions(r) + _ndPortfolio(r);
+  h += _ndRestrictions(r) + _ndPortfolio(r) + _ndCompare();
   _ND.lineups.forEach((ids, i) => {
     const lu = (r.lineups || [])[i] || {};
     const ck = _ND.checks[i];
@@ -893,7 +917,9 @@ function _ndLineups() {
         <td>${_ndMoney(salary)}</td><td>${_ndNum(p.mean == null ? null : p.mean * mult)}</td>
         <td><button type="button" class="pk-btn" data-nd="edit" data-i="${i}" data-k="${k}" title="Swap this player">✎</button></td></tr>`;
     }).join("");
-    const sim = lu.simulated && built && !edited ? `<div class="small">Simulated (${Number(lu.simulated.n_worlds).toLocaleString()} worlds): mean ${_ndNum(lu.simulated.mean)}, p10 ${_ndNum(lu.simulated.p10)}, p25 ${_ndNum(lu.simulated.p25)}, median ${_ndNum(lu.simulated.p50)}, p90 ${_ndNum(lu.simulated.p90)}, p95 ${_ndNum(lu.simulated.p95)}</div>` : "";
+    // a built lineup carries its spread; one typed or edited by hand gets it from Check, on the same worlds (7.4)
+    const sObj = built && !edited ? lu.simulated : (ck && ck.simulated) || null;
+    const sim = sObj ? `<div class="small">Simulated${built && !edited ? "" : " (your lineup, as checked)"} (${Number(sObj.n_worlds).toLocaleString()} worlds): mean ${_ndNum(sObj.mean)}, p10 ${_ndNum(sObj.p10)}, p25 ${_ndNum(sObj.p25)}, median ${_ndNum(sObj.p50)}, p90 ${_ndNum(sObj.p90)}, p95 ${_ndNum(sObj.p95)}</div>` : "";
     const whyHtml = built && !edited && lu.explain ? `<ul class="nd-why small">${lu.explain.map((x) => `<li>${_ndEsc(x)}</li>`).join("")}</ul>` : "";
     const objTxt = lu.objective === "mean" ? "" : ` · ${_ndEsc(lu.objective)} ${_ndNum(lu.objective_value, 2)}`;
     const head = !built ? `by hand` : edited ? `edited by you` : `${lu.proven ? "proven optimal" : "NOT proven optimal (time limit)"}${objTxt}`;
@@ -1024,7 +1050,7 @@ function _ndFind(el, inp) {
     men.forEach((m, k) => { if (k !== e.k && startedP(byId[m.id])) fixed[k] = k; });
     const arr = _ndArrange(slots, men, fixed);
     if (!arr) return `<div class="small">${head} · <span class="nd-q">cannot fit: not eligible at ${_ndEsc(slots[e.k])}${Object.keys(fixed).length ? ", and with the started players fixed" : ""} no arrangement frees one of his slots</span></div>`;
-    const moved = arr.map((mi, si) => [mi, si]).filter(([mi, si]) => men[mi].cur !== si && mi !== e.k).map(([mi, si]) => `${_ndEsc((byId[men[mi].id] || {}).name || "")} → ${_ndEsc(slots[si])}`);
+    const moved = arr.map((mi, si) => [mi, si]).filter(([mi, si]) => men[mi].cur !== si && mi !== e.k).map(([mi, si]) => `${(byId[men[mi].id] || {}).name || ""} → ${slots[si]}`);   // raw: escaped once below
     const at = slots[arr.indexOf(e.k)];
     const how = moved.length ? `rearranged: ${p.name} → ${at}; ${moved.join(", ")}` : `at ${at}`;
     return `<div class="small">${head} · <button type="button" class="track-mini" data-nd="arrange" data-arr="${_ndEsc(arr.map((mi) => men[mi].id).join(","))}">Put him in ${_ndEsc(how)}</button></div>`;

@@ -510,6 +510,89 @@ def run_layer(ck):
        and '"Content-Type": "application/json"' in js_src and "http" not in js_src.replace("https://", "")
        .split("//", 1)[0], str(urls))
 
+    # DS14: the review's findings (Fable, 2026-12-16), each pinned
+    class _Clock(object):
+        t = 1.8e9
+
+        def time(self):
+            return self.t
+    calls = []
+    out = {}
+    import data_sources as D0
+    real_time = D0.time
+    with _Env(VIGIL_BDL_KEY="k") as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            clk = _Clock()
+            D.time = clk
+            state = {"up": False}
+            D._ADAPTERS[("espn", "nba.scores")] = (lambda date: (calls.append("espn"), G1 if state["up"] else
+                                                                 (_ for _ in ()).throw(RuntimeError("down")))[1])
+            seq = []
+            for dt, up in ((0, False), (30, True), (59, True), (61, True)):
+                clk.t = 1.8e9 + dt
+                state["up"] = up
+                n0 = len(calls)
+                try:
+                    D.fetch("nba.scores", empty_ok=True, date="2026-12-19", cache=False, stale_ok=False)
+                    seq.append(("answered", len(calls) - n0))
+                except D.NoSource:
+                    seq.append(("nosource", len(calls) - n0))
+            out["hold"] = seq
+            D.time = real_time
+            # a missing key made ESPN first: said on the answer
+            os.environ.pop("VIGIL_BDL_KEY")
+            os.environ["VIGIL_SOURCES"] = json.dumps({"nba.scores": ["balldontlie", "espn"]})
+            D._ADAPTERS[("espn", "nba.scores")] = lambda date: G1
+            out["first"] = D.fetch("nba.scores", empty_ok=True, date="2026-12-20", cache=False)
+            os.environ.pop("VIGIL_SOURCES")
+            # a removed entry is never served stale; a switched-off provider's last good is not served
+            e = D.import_manual("nba.scores", G2, "TV", params={"date": "2026-12-21"})
+            D._ADAPTERS[("espn", "nba.scores")] = lambda date: (_ for _ in ()).throw(RuntimeError("x"))
+            got = D.fetch("nba.scores", empty_ok=True, date="2026-12-21", cache=False)
+            D.delete_manual(e["id"])
+            D._FAILS.clear()
+            try:
+                D.fetch("nba.scores", empty_ok=True, date="2026-12-21", cache=False)
+                out["after_delete"] = "served"
+            except D.NoSource:
+                out["after_delete"] = "nosource"
+            D._ADAPTERS[("espn", "nba.scores")] = lambda date: G1
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-22", cache=False)
+            os.environ["VIGIL_SOURCES_OFF"] = "espn"
+            D._FAILS.clear()
+            try:
+                D.fetch("nba.scores", empty_ok=True, date="2026-12-22", cache=False)
+                out["off_lkg"] = "served"
+            except D.NoSource:
+                out["off_lkg"] = "nosource"
+            os.environ.pop("VIGIL_SOURCES_OFF")
+            try:
+                D.import_manual(["nba.scores"], G1, "x", params={"date": "2026-12-21"})
+                out["kind"] = "kept"
+            except ValueError:
+                out["kind"] = "refused"
+            import app as A
+            c = A.app.test_client()
+            tok = c.get("/api/data/sources", headers={"X-Sim-Token": "t"}).get_json() or {}
+            D.import_manual("nba.scores", G2, "TV", params={"date": "2026-12-23"})
+            mine = c.get("/api/data/sources").get_json() or {}
+            tok2 = c.get("/api/data/sources", headers={"X-Sim-Token": "t"}).get_json() or {}
+        finally:
+            D.time = real_time
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+    ck("DS14 the review's findings: a read nobody answered is held 60 s from the ask that FAILED, not re-stamped by "
+       "held asks (fail at 0, held at +30 and +59 with no provider asked, asked again at +61 and answered); a missing "
+       "key that makes ESPN first is said on the answer; a removed entry is never served stale; a switched-off "
+       "provider's last good answer is not served; a kind that is not a string is refused in words; the sources "
+       "table read with the automation token leaves out the owner's entries",
+       out["hold"] == [("nosource", 1), ("nosource", 0), ("nosource", 0), ("answered", 1)]
+       and out["first"]["source"] == "espn" and out["first"].get("restricted_first_because") == ["balldontlie"]
+       and got["source"] == "owner" and out["after_delete"] == "nosource" and out["off_lkg"] == "nosource"
+       and out["kind"] == "refused" and tok2.get("manual") == [] and len(mine.get("manual") or []) >= 1
+       and "manual_note" in tok, json.dumps({k: v for k, v in out.items() if k != "first"}, default=str)[:600])
+
 
 def re_findall(pat, s):
     import re

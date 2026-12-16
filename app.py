@@ -3200,7 +3200,11 @@ def api_data_sources():
     attribution, each data kind's configured order, what is switched off, and this process's last success or
     failure per provider. Reads configuration only; nothing is fetched here."""
     import data_sources
-    return jsonify(data_sources.status())
+    st = data_sources.status()
+    if request.headers.get("X-Sim-Token"):
+        # the owner's entries (his sources and notes) are his: a token read gets the table without them
+        st["manual"], st["manual_note"] = [], "your entries are not shown to the automation token"
+    return jsonify(st)
 
 
 @app.route("/api/data/import", methods=["POST"])
@@ -3214,8 +3218,8 @@ def api_data_import():
         return jsonify({"error": "manual entries are the owner's: the automation token may not write them"}), 403
     if not request.is_json:
         return jsonify({"error": "send JSON"}), 415
-    if (request.content_length or 0) > 96_000:
-        return jsonify({"error": "96 KB at most"}), 413
+    if (request.content_length or 0) > 96_000 or len(request.get_data(cache=True) or b"") > 96_000:
+        return jsonify({"error": "96 KB at most"}), 413          # a chunked body carries no length: measured too
     import data_sources
     d = request.get_json(silent=True)
     if not isinstance(d, dict):
@@ -5262,6 +5266,12 @@ def api_nba_dfs_build():
     pj = _nba_dfs_proj(slate)
     if not pj.get("available"):
         return jsonify({"error": pj.get("why") or "projections are unavailable", "lineups": []}), 409
+    if d.get("compare") is True:
+        # the handoff's 5.6: one lineup per objective, all scored on the same simulated worlds (display only)
+        try:
+            return jsonify(_json_finite(nba_dfs.compare_objectives(slate, pj, settings)))
+        except nba_dfs.Busy as e:
+            return jsonify({"error": f"busy, try again: {e}", "busy": True}), 429
     try:
         res = nba_dfs.build(slate, pj, settings)
     except nba_dfs.Busy as e:              # one search a process at a time (nba_dfs._SEARCH): never queued
@@ -5309,6 +5319,12 @@ def api_nba_dfs_validate():
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     out["slots"] = slate["slots"]
+    # a lineup typed or edited by hand is scored on the same simulated worlds as a built one (7.4); display only
+    try:
+        for r, sim in zip(out.get("results") or [], nba_dfs.score_lineups(slate, pj, lineups)):
+            r["simulated"] = sim
+    except Exception as e:
+        errlog.note("NBADFS-score", e)
     return jsonify(out), (200 if out.get("ok") else 422)
 
 
