@@ -904,7 +904,7 @@ function _ndLineups() {
     const ck = _ND.checks[i];
     const built = !!lu.lineup;
     const edited = built && lu.lineup.some((x, k) => x.id !== ids[k]);
-    let sal = 0;
+    let sal = 0, pts = 0, filled = 0;
     const cells = ids.map((id, k) => {
       const hit = byId[id];
       const slot = (s.rules.slots || [])[k];
@@ -914,6 +914,8 @@ function _ndLineups() {
       if (!hit) return `<tr><td>${_ndEsc(slot)}</td><td class="nd-out">id ${_ndEsc(id)} is not in this file${pickHere}</td><td></td><td></td><td>${editBtn}</td></tr>`;
       const p = hit.p, salary = hit.cpt ? p.cpt_salary : p.salary, mult = hit.cpt ? 1.5 : 1;
       sal += salary || 0;
+      if (p.mean != null) pts += p.mean * mult;
+      filled += 1;
       const opts = _ND.edit && _ND.edit.i === i && _ND.edit.k === k ? _ndReplaceSelect(slot, ids) : "";
       const pc = _ND.confirmed.includes(p.id);
       const gateHtml = p.avail === "out" ? ` · <span class="nd-out">${_ndEsc((p.gate || {}).flag || "OUT")}</span>`
@@ -935,9 +937,13 @@ function _ndLineups() {
       if (sw.error) swh = `<p class="small nd-q">Late swap: ${_ndEsc(sw.error)}</p>`;
       else swh = `<div class="small nd-swap">Late swap (${sw.locked.length} locked where they are): ${sw.changes.length ? sw.changes.map((c) => `${_ndEsc(c.slot)} ${_ndEsc(c.out)} → ${_ndEsc(c.in)}`).join(" · ") : "no change improves it"} ${sw.changes.length ? `<button type="button" class="track-mini" data-nd="takeswap" data-i="${i}">Use it</button>` : ""}</div>`;
     }
-    h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${_ndMoney(sal)} · mean ${_ndNum(lu.sum_mean)}
+    // what is left under the cap, at both ends of the lineup (the owner reads it while swapping on a phone, 12.1)
+    const cap = (s.rules || {}).cap || 50000, left = cap - sal;
+    const capTxt = `${_ndMoney(sal)} <span class="${left < 0 ? "nd-out" : "nd-muted"}">(${left < 0 ? `${_ndMoney(-left)} over` : `${_ndMoney(left)} left`})</span>`;
+    const foot = `<tr class="nd-lutot"><td>Total</td><td>${filled} of ${ids.length} filled</td><td>${capTxt}</td><td>${_ndNum(pts)}</td><td></td></tr>`;
+    h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(lu.sum_mean)}
       <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="Keep players whose games have started where they are; re-optimize the rest">Late swap</button>` : ""}</div>
-      <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}</tbody></table></div>${check}${sim}${whyHtml}${swh}</div>`;
+      <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}${foot}</tbody></table></div>${check}${sim}${whyHtml}${swh}</div>`;
   });
   return h + _ND_HAND;
 }

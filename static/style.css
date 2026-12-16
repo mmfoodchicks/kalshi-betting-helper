@@ -1678,6 +1678,7 @@ body.nv-lock { overflow: hidden; }
 .nd-h3 { margin: 14px 0 4px; font-size: 1rem; }
 .nd-lu { margin-top: 10px; }
 .nd-luhead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.85rem; }
+.nd-lutot td { border-top: 1px solid var(--border); font-weight: 600; }
 .nd-lutable td:nth-child(2) { white-space: normal; }
 .nd-why { margin: 6px 0 0 16px; padding: 0; color: var(--muted); }
 .nd-replace { display: block; margin-top: 4px; max-width: 100%; }

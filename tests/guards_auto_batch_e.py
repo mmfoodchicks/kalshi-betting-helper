@@ -12,6 +12,7 @@
        is mounted on the Research page
   BE5  the NFL Pick 6 view no longer says it is correlation-aware for an entry: each row is that prop alone; the
        ceiling board says it is one week's list and that there is no season-long best-ball tracker
+  BE6  each NBA lineup shows the cap left in its header and a totals row at its foot (12.1)
 
     python3 tests/guards_auto_batch_e.py      # exits 1 on any failed check
 """
@@ -223,6 +224,13 @@ def run(ck):
        "the sim already knows" not in app_js and "Correlation-aware prop More/Less" not in app_js
        and "Each row is that prop on its own." in app_js and "Vigil does not combine your picks" in app_js
        and "no season-long best-ball tracker" in app_js, "")
+
+    # ---- BE6 ---------------------------------------------------------------------------------------------------
+    nd = open(os.path.join(_ROOT, "static", "nbadfs.js"), encoding="utf-8").read()
+    ck("BE6 every NBA lineup shows what is left under the cap in its header and a totals row at its foot (salary, "
+       "slots filled, projected points), over the cap in red (handoff 12.1; MB1 measures the card at 412 px)",
+       'class="nd-lutot"' in nd and "${_ndMoney(left)} left" in nd and "${_ndMoney(-left)} over" in nd
+       and "${cells}${foot}</tbody>" in nd and "${head} · ${capTxt}" in nd, "")
 
 
 if __name__ == "__main__":
