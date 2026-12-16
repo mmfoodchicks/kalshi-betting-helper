@@ -2,7 +2,7 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 378 | 12-16 20:51 | Rush Yds: the model sits -10.2 points off Kalshi's mid over 94 rungs in 13 games |
+| `NFL-DRIFT` | 379 | 12-16 21:03 | Rush Yds: the model sits -9.7 points off Kalshi's mid over 96 rungs in 13 games |
 | `CRYPTO-429` | 83 | 12-13 14:45 | Kalshi answered 429 to 1 of 21 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-log` | 39 | 12-11 07:45 | Paced: cooling down after a 429 |
 | `UFCP-market-map` | 23 | 12-11 08:46 | HTTPError: HTTP Error 429: Too Many Requests |
@@ -15,3 +15,4 @@
 | `DK-lobby-empty` | 1 | 12-13 13:27 | ufc: lobby answered with no draft groups |
 | `KNFL-index-build` | 1 | 12-10 22:59 | RuntimeError: KXNFLSPREAD: page 1 failed after 0 markets -- a partial series is not an index |
 | `KNFL-markets-fetch` | 1 | 12-10 22:59 | HTTPError: HTTP Error 429: Too Many Requests |
+| `SEC-bad-token` | 1 | 12-16 21:03 | a request carried a wrong X-Sim-Token |

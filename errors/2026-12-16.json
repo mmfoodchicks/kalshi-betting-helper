@@ -2,6 +2,28 @@
  "errors": [
   {
    "code": "NFL-DRIFT",
+   "id": 4140,
+   "last_ts": 1797455003.126128,
+   "msg": "Rush Yds: the model sits -9.7 points off Kalshi's mid over 96 rungs in 13 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 9,
+   "tb": "",
+   "ts": 1797455003.126128
+  },
+  {
+   "code": "SEC-bad-token",
+   "id": 4139,
+   "last_ts": 1797454998.3719895,
+   "msg": "a request carried a wrong X-Sim-Token",
+   "n": 1,
+   "path": "_api_version",
+   "pid": 9,
+   "tb": "",
+   "ts": 1797454998.3719895
+  },
+  {
+   "code": "NFL-DRIFT",
    "id": 4138,
    "last_ts": 1797454281.5302455,
    "msg": "Rush Yds: the model sits -10.2 points off Kalshi's mid over 94 rungs in 13 games",
@@ -4566,15 +4588,15 @@
    "ts": 1796851182.4506183
   }
  ],
- "generated_at": 1797454856.3480465,
+ "generated_at": 1797455039.3842835,
  "summary": [
   {
    "code": "NFL-DRIFT",
    "first_ts": 1796851182.4506183,
-   "last_msg": "Rush Yds: the model sits -10.2 points off Kalshi's mid over 94 rungs in 13 games",
-   "last_ts": 1797454281.5302455,
-   "n": 378,
-   "variants": 267
+   "last_msg": "Rush Yds: the model sits -9.7 points off Kalshi's mid over 96 rungs in 13 games",
+   "last_ts": 1797455003.126128,
+   "n": 379,
+   "variants": 268
   },
   {
    "code": "CRYPTO-429",
@@ -4669,6 +4691,14 @@
    "first_ts": 1796943595.9814816,
    "last_msg": "HTTPError: HTTP Error 429: Too Many Requests",
    "last_ts": 1796943595.9814816,
+   "n": 1,
+   "variants": 1
+  },
+  {
+   "code": "SEC-bad-token",
+   "first_ts": 1797454998.3719895,
+   "last_msg": "a request carried a wrong X-Sim-Token",
+   "last_ts": 1797454998.3719895,
    "n": 1,
    "variants": 1
   }

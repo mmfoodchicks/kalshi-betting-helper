@@ -1,5 +1,5 @@
 {
- "build_ts": 1797449614,
+ "build_ts": 1797454933,
  "engines": [
   {
    "label": "NBA DFS projections",
@@ -39,12 +39,23 @@
  ],
  "pc": {
   "behind": false,
-  "commit": "9292a69",
+  "commit": "f1098cc",
   "pull_error": false,
   "state": "on",
   "task": null
  },
+ "proxy": {
+  "cf_connecting_ip": true,
+  "remote_is_client": false,
+  "xff_entries": 2,
+  "xff_first_is_client": true
+ },
  "same_code": true,
- "server_commit": "9292a69244cf",
- "v": "1797449614"
+ "security": {
+  "login_configured": true,
+  "production": true,
+  "trusted_ips_honoured": false
+ },
+ "server_commit": "f1098ccf58a0",
+ "v": "1797454933"
 }
