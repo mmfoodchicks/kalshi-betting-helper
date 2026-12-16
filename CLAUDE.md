@@ -2071,7 +2071,8 @@ data-only `sim-history` branch (which never deploys):
     scored on the SAME worlds. It is labelled NOT held out ("no objective here is shown to make more money") and
     exports nothing (PR8). The five searches share one `COMPARE_TIME_S` (8 s) budget on the server.
   - **A hand-typed or edited lineup is scored on Check** (7.4, `score_lineups`): the same worlds and the same
-    `_lineup_sims` as a built lineup, for the first 20 lineups (PR9).
+    `_lineup_sims` as a built lineup. Only a request of `SCORE_MAX_LINEUPS` (3) or fewer is scored: Fable timed
+    ~0.24 s a lineup on one core, so an Export of many is not (PR9).
   - **Find any player by name** (4.2, `_ndArrange` / `_ndFind`): an edit or late swap finds any player and
     offers the legal rearrangement with the fewest moves. Started players stay where they are, and nothing over the
     cap is offered (PR7, brute force).

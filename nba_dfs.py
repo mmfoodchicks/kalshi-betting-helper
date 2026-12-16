@@ -1975,7 +1975,8 @@ def restriction_report(slate, proj, S, opts, ex_pids, force, cpt_pids, lineups, 
             + ("" if showdown else ", and players from at least two games") + "."}
 
 
-SCORE_MAX_LINEUPS = 20             # lineups a Check / export scores on the worlds (50,000 x 8 each, pure Python)
+SCORE_MAX_LINEUPS = 3              # lineups one request scores on the worlds: ~0.24 s each at 50,000 worlds on one
+                                   # core (Fable's timing), so a Check (one lineup) scores and an Export of many skips
 
 
 class _Pid(object):
@@ -1989,11 +1990,14 @@ def score_lineups(slate, proj_joined, lineups):
     """Each lineup (upload ids in DraftKings' slot order) scored on the projection's shared worlds, as a built
     lineup is (`_lineup_sims`: its own simulated spread, a showdown captain at 1.5x) -- the handoff's 7.4 for a
     lineup typed or edited by hand. None for a lineup with an id not in the file, a player without worlds, or no
-    worlds at all; the first SCORE_MAX_LINEUPS only."""
+    worlds at all. A request of more than SCORE_MAX_LINEUPS lineups (an Export) is not scored at all: the built
+    lineups already carry their build-time spread."""
     worlds = (proj_joined or {}).get("worlds")
     n = (proj_joined or {}).get("n_worlds") or 0
     out = []
-    for lu in (lineups or [])[:SCORE_MAX_LINEUPS]:
+    if len(lineups or []) > SCORE_MAX_LINEUPS:
+        return [None] * len(lineups)
+    for lu in lineups or []:
         placed = []
         for ident in lu or []:
             hit = slate["rows"].get(str(ident).strip())

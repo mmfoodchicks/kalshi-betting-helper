@@ -305,6 +305,7 @@ def run(ck):
        "none; the Check route attaches it and the card shows it as 'your lineup, as checked'",
        sc[0] == b1["lineups"][0]["simulated"] and sc[1] == b1["lineups"][1]["simulated"] and sc[2] is None
        and none_w == [None] and "nba_dfs.score_lineups(slate, pj, lineups)" in vsrc
+       and N.score_lineups(slate, J, ids * 2) == [None] * 4     # an Export of more than SCORE_MAX_LINEUPS: unscored
        and "(ck && ck.simulated)" in js and "your lineup, as checked" in js, str([sc[0], b1["lineups"][0].get("simulated")]))
 
 
