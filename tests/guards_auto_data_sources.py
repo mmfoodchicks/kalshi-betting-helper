@@ -606,6 +606,11 @@ def run_layer(ck):
                 out["behind"] = r.get("source")
             except D.NoSource:
                 out["behind"] = "nosource"
+            try:                                    # the second ask, inside the 60 s hold (Fable's review)
+                r = D.fetch("nba.scores", empty_ok=True, date="2026-12-24", cache=False)
+                out["behind_held"] = r.get("source")
+            except D.NoSource:
+                out["behind_held"] = "nosource"
             os.environ.pop("VIGIL_SOURCES")
             D._FAILS.clear()
             D._ADAPTERS[("espn", "nba.scores")] = lambda date: (_ for _ in ()).throw(RuntimeError("down"))
@@ -637,10 +642,11 @@ def run_layer(ck):
         os.environ.pop("VIGIL_SOURCES")
     esp2 = next(p for k in st2["kinds"] if k["kind"] == "nba.scores" for p in k["providers"] if p["provider"] == "espn")
     ck("DS15 the stale path keeps the rules (Opus's review): ESPN's last good copy is NOT served behind a permitted "
-       "provider that failed, nor for a caller that excluded ESPN; an entry removed in another worker (the shared "
+       "provider that failed -- on the asking call and on a held one inside the 60 s hold -- nor for a caller that excluded ESPN; an entry removed in another worker (the shared "
        "file) is not served stale; the status page marks ESPN blocked only behind a provider fetch would ask (the "
        "owner's entries or a keyless provider ahead do not count)",
-       out["behind"] == "nosource" and out["excluded"] == "nosource" and out["other_worker"] == "nosource"
+       out["behind"] == "nosource" and out["behind_held"] == "nosource" and out["excluded"] == "nosource"
+       and out["other_worker"] == "nosource"
        and esp2["blocked_as_fallback"] is False, json.dumps(out))
 
 

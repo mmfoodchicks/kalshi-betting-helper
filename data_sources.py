@@ -158,7 +158,7 @@ _lock = threading.Lock()
 _file_cache = [0.0, {}]
 _CACHE = OrderedDict()             # (kind, params, config) -> (time kept, Result)
 _LKG = OrderedDict()               # (kind, params) -> Result (the last FRESH answer)
-_FAILS = OrderedDict()             # cache key -> time no provider answered (held FAIL_HOLD_S)
+_FAILS = OrderedDict()             # cache key -> (time no provider answered, a permitted one was asked)
 _manual_cache = [None, None]       # (mtime, entries)
 _counts = {}                       # (kind, what) -> n this process ("restricted", "stale", "conflict", "cached")
 
@@ -399,10 +399,13 @@ def fetch(kind, exclude=(), empty_ok=False, cache=True, stale_ok=True, **params)
             return Result(hit[1], cached=True)
     tried = []
     held = _FAILS.get(ck) if sc else None
-    holding = held is not None and now - held < FAIL_HOLD_S
-    if holding:
-        o, tried = [], [("all", f"no provider answered {int(now - held)} s ago (held {FAIL_HOLD_S} s)")]
+    holding = held is not None and now - held[0] < FAIL_HOLD_S
     behind_unrestricted = False
+    if holding:
+        o, tried = [], [("all", f"no provider answered {int(now - held[0])} s ago (held {FAIL_HOLD_S} s)")]
+        # what the asking call found stands for the whole hold (Fable: a held ask skipped the loop, so a restricted
+        # provider's last good copy slipped through on the second ask)
+        behind_unrestricted = held[1]
     skipped_ahead = []                 # permitted providers ahead that were never asked (switched off, no key)
     for p in o:
         terms = _terms(p)
@@ -454,7 +457,8 @@ def fetch(kind, exclude=(), empty_ok=False, cache=True, stale_ok=True, **params)
                         _keep(_CACHE, ck, (now, Result(res)))
                 return res
     if sc and not holding:
-        _keep(_FAILS, ck, now)         # only a read that ASKED stamps the hold (Fable: re-stamping kept it forever)
+        _keep(_FAILS, ck, (now, behind_unrestricted))  # only a read that ASKED stamps the hold (Fable: re-stamping
+        #                                                kept it forever), with what it found
     prev = _LKG.get(pk) if stale_ok else None
     if prev is not None and (_is_off(prev["source"], kind, dead) or prev["source"] in exclude):
         prev = None                    # a last good answer from a provider switched off or excluded is not served
