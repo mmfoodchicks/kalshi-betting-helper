@@ -128,8 +128,11 @@ def capture_tourney(boards_dir=None, now=None, get=None):
                             "pos": p.get("pos"), "slot": p.get("slot"), "team": p.get("team"),
                             "captain": p.get("slot") == "CPT"} for p in (r.get("lineup") or []) if p.get("name")]
                 if players:
+                    b = r.get("band") if isinstance(r.get("band"), dict) else {}
+                    # the board's own lineup band (dfs_tourney.LineupBands; in-sample, said beside it in the record):
+                    # a board built before it carries none, and the lineup's band stays unavailable, never zero
                     lineups.append((players, r.get("salary") or sum(int(p["salary"] or 0) for p in players),
-                                    r.get("proj")))
+                                    r.get("proj"), b.get("p10"), b.get("p50"), b.get("p90")))
             n += dfslog.log_lineups("nfl", event_key, date, int(week), int(payload.get("draft_group_id") or m.group(2)),
                                     contest, f"tourney:{lst}", payload.get("kind") or "", lineups,
                                     note=f"board built {payload.get('built_ts')}, {payload.get('mins_before_lock')} min before lock")

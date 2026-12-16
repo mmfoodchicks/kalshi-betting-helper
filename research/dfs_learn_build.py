@@ -291,5 +291,30 @@ def main(argv):
     print(json.dumps({k: rec[k] for k in ("contests", "kinds", "cannot_judge_yet")}, indent=1))
 
 
+def refresh_record():
+    """Recompute record.json's figures from the COMMITTED graded files alone (no boards, exports or details needed):
+    the snapshots and grades are frozen, so this is exactly the pool main() builds, re-read through the current
+    record code -- run after the record's own shape changes (2026-12-16: the format splits). Every section the
+    builder adds beside the figures (contest cards, the regression, the build note) is kept as it was."""
+    import dfs_learn as L
+    rows = []
+    out = L.COMMITTED_DIR
+    for f in sorted(os.listdir(out)):
+        if f.startswith("graded_"):
+            for g in _load(os.path.join(out, f))["graded"]:
+                rows.extend(r for r in L.rows_from(g["snapshot"], g["grade"]) if r["in_pool"])
+    old = _load(os.path.join(out, "record.json"))
+    rec = L.record_from_rows(r for r in rows if r["seen"])
+    rec["pc_clock_only"] = dict(L.record_from_rows(r for r in rows if not r["seen"]), what=L.PC_CLOCK_NOTE)
+    for k in ("contest_cards", "regression", "built"):
+        if k in old:
+            rec[k] = old[k]
+    _write("record.json", rec)
+    print(json.dumps({k: rec[k] for k in ("contests", "kinds", "cannot_judge_yet")}, indent=1))
+
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if sys.argv[1:] == ["--refresh-record"]:
+        refresh_record()
+    else:
+        main(sys.argv[1:])

@@ -319,27 +319,65 @@ def log_build(sport, req, res, auto_slate=None, csv_text=""):
 def log_lineups(sport, event_key, event_date, week, dg, contest, objective, mode, lineups, note=None):
     """Log lineups that did not come through a build request -- the PC's
     tournament board, captured at lock (dfs_hindsight.capture_tourney).
-    `lineups` is [(players, total_salary, total_proj)]. Same table and key
+    `lineups` is [(players, total_salary, total_proj[, floor, median, ceiling])]: the board's own lineup band
+    (p10 / p50 / p90 of the lineup's simulated score, dfs_tourney.LineupBands) where the board carries one; a lineup
+    without one is NULL there and grades with no bucket ("n/a", never 0%). Same table and key
     scheme as log_build, so each lineup goes in once however often the
     capture runs; graded by grade_due like any other."""
     _ensure()
     contest = contest or {}
     n = 0
     with store._lock, store._conn() as c:
-        for ix, (players, sal, proj) in enumerate(lineups):
+        for ix, lu in enumerate(lineups):
+            players, sal, proj = lu[0], lu[1], lu[2]
+            fl, md, ce = (tuple(lu[3:6]) + (None, None, None))[:3]
+            if None in (fl, md, ce):
+                fl = md = ce = None                    # a band is all three or none
             names = sorted(f"{p['name']}{'*' if p.get('captain') else ''}" for p in players)
             key = hashlib.sha1(f"{sport}|{event_key}|{objective}|{contest.get('id')}|{'|'.join(names)}".encode()).hexdigest()[:20]
             cur = c.execute(
                 "INSERT OR IGNORE INTO dfs_builds (ts, sport, event_key, event_date, week, "
                 "draft_group_id, contest_id, contest_size, entry_fee, objective, mode, lineup_ix, "
-                "players, total_salary, total_proj, big, big_reason, key, note, scoring) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)",
+                "players, total_salary, total_proj, floor, median, ceiling, big, big_reason, key, note, scoring) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)",
                 (int(time.time()), sport, event_key, event_date, week, dg, contest.get("id"),
                  contest.get("max_entries"), contest.get("entry_fee"), objective, mode, ix,
-                 json.dumps(players), sal, proj, "tournament board at lock", key, note,
+                 json.dumps(players), sal, proj, fl, md, ce, "tournament board at lock", key, note,
                  SCORING.get(sport, 1)))
             n += cur.rowcount or 0
     return n
+
+
+def log_nba_build(slate, res, dg=None):
+    """The owner's NBA builds into the same ledger as every other (the handoff's 7.1: "owner-selected builds ...
+    optimizer settings ... floor and ceiling estimates"), each lineup once: its players, salary, projected mean, its
+    own simulated band (p10 / median / p90 over the build's worlds, nba_dfs._lineup_sims) and the settings it was built
+    under. Keyed on the night (Eastern date of the slate's first tip) and the salary file's signature. NOT graded yet
+    (NBA is not in GRADED_SPORTS): its lawful real-points source is the owner's own DraftKings standings export, whose
+    player table carries every player's points -- no new ESPN read is added for it (the owner, 2026-12-16)."""
+    import datetime
+    _ensure()
+    lus = (res or {}).get("lineups") or []
+    if not lus:
+        return 0
+    first = (slate or {}).get("first_start_ts")
+    if not first:
+        return 0
+    date = (datetime.datetime.utcfromtimestamp(int(first)) - datetime.timedelta(hours=5)).date().isoformat()
+    event_key = f"nba:{date}:{(slate or {}).get('signature')}"
+    settings = json.dumps((res or {}).get("settings") or {}, sort_keys=True, default=str)[:1500]
+    rows = []
+    for lu in lus:
+        players = [{"name": x.get("name"), "salary": x.get("salary"), "proj": x.get("mean"), "pos": x.get("pos"),
+                    "slot": x.get("slot"), "team": x.get("team"), "captain": x.get("slot") == "CPT"}
+                   for x in lu.get("lineup") or [] if x.get("name")]
+        sim = lu.get("simulated") if isinstance(lu.get("simulated"), dict) else {}
+        rows.append((players, lu.get("salary"), lu.get("sum_mean"), sim.get("p10"), sim.get("p50"), sim.get("p90")))
+    contest = {"id": int(dg) if str(dg or "").isdigit() else None}
+    return log_lineups("nba", event_key, date, None, contest["id"], contest, f"nba:{res.get('objective')}",
+                       (slate or {}).get("mode") or "", rows,
+                       note=f"the owner's NBA build; settings {settings}; graded only from a DraftKings standings "
+                            "export (no ESPN read is added for it)")
 
 
 def _knobs_of(req, res):
@@ -1181,6 +1219,9 @@ def report():
                     "beat_proj_pct": round(100 * d["beat"] / n, 0),
                     "player_mae": round(d["abs_err"] / d["n_players"], 1) if d["n_players"] else None,
                     **band_rates(b),
+                    # a tournament board's lineups were chosen on the worlds their band came from (handoff 7.6)
+                    "band_basis": ("in-sample (chosen on the same simulated worlds)" if str(obj).startswith("tourney:")
+                                   else "the build's own simulation"),
                     "partial": d["partial"]})
     best = {}
     for row in out:

@@ -5699,6 +5699,11 @@ def api_nba_dfs_build():
         return jsonify({"error": str(e)}), 400
     res["signature"] = slate["signature"]
     res["export_ids"] = [nba_dfs.lineup_ids(lu) for lu in res.get("lineups") or []]
+    try:
+        import dfslog                      # the DFS ledger keeps every build, each lineup once (handoff 7.1)
+        dfslog.log_nba_build(slate, res, d.get("dg") or d.get("draft_group_id"))
+    except Exception as e:
+        errlog.note("NBADFS-ledger", e)
     return jsonify(res)
 
 

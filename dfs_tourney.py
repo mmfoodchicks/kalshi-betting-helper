@@ -2322,6 +2322,7 @@ def build_nfl_showdown(dg, contest_id=None, n_sims=60000, n_worlds=None, chunk=5
     # ev_dup correction for first place alone would now count them twice.
     roi = (res["ev"] - fee) / fee
     ok = np.where(allowed)[0]
+    bands = LineupBands(W, X)              # each shown lineup's own simulated score, over the worlds it was scored on
 
     def row(i, rank_by):
         cap = ents[idx[i, 0]]
@@ -2351,6 +2352,7 @@ def build_nfl_showdown(dg, contest_id=None, n_sims=60000, n_worlds=None, chunk=5
                 "rare": rare_counts(res["win_sole"][i], res["win"][i], res["top01"][i], res["n_worlds"], True,
                                     best_worlds=res["opt"][i], best_n=res["n_worlds"],
                                     best_what="scored the most of every legal lineup (the field's whole support)"),
+                "band": bands(i),
                 "rank_by": rank_by}
     by_win = ok[np.argsort(-res["win_sole"][ok])][:top]
     by_ev = ok[np.argsort(-res["ev"][ok])][:top]
@@ -2491,6 +2493,9 @@ def build_nfl_showdown(dg, contest_id=None, n_sims=60000, n_worlds=None, chunk=5
                                      "Dollar figures assume the sim is the truth; read the ranks.")},
             "experimental": sd_money_gate(len(idx), C, model=model),
             "rules": list(nfl_dfs._SD_RULES), **({"eligibility": elig_stamp} if elig_stamp else {}),
+            # what the build ran under (handoff 7.1); nothing in a showdown build is drawn past its worlds
+            "settings": {"n_sims": int(n_sims), "top": int(top), "portfolio_sizes": [int(x) for x in portfolio_sizes],
+                         "candidates": int(candidates), "eligibility": eligibility},
             "top_win": [row(int(i), "win") for i in by_win],
             "top_ev": [row(int(i), "ev") for i in by_ev],
             "top_top1": [row(int(i), "top1") for i in by_top1],
@@ -3482,6 +3487,33 @@ def pool_sig(csv_text):
     return hashlib.sha1("\n".join(names).encode()).hexdigest()[:16]
 
 
+BAND_QS = (0.10, 0.50, 0.90)
+BAND_BASIS = ("in-sample: the lineup was chosen on these same simulated worlds, so its band is optimistic for it "
+              "(the owner's handoff 7.3 / 7.6); its own score in every world, never a sum of player percentiles")
+
+
+class LineupBands(object):
+    """Each listed lineup's OWN simulated DraftKings score over the worlds the board scored it on: p10, median, p90
+    and mean of (its weights row) @ (the worlds' player scores), computed once a row and kept (the handoff's 7.3:
+    "actual lineup-level prediction intervals, not individual-player percentile sums"). The lists and the portfolio
+    were chosen on these very worlds, so the band is IN-SAMPLE and says so (BAND_BASIS). Only the rows a board
+    shows are computed: one (P,) @ (P, N) product a row."""
+
+    def __init__(self, W, X):
+        self.W, self.X, self.cache = W, np.asarray(X), {}
+
+    def __call__(self, i):
+        i = int(i)
+        if i not in self.cache:
+            # in the worlds' own dtype: a float64 copy of a classic board's (P, 160,000) matrix is ~0.6 GB a row
+            s = (np.asarray(self.W[i], dtype=self.X.dtype) @ self.X).astype(np.float64)
+            q = np.quantile(s, BAND_QS)
+            self.cache[i] = {"p10": round(float(q[0]), 1), "p50": round(float(q[1]), 1),
+                             "p90": round(float(q[2]), 1), "mean": round(float(s.mean()), 1),
+                             "worlds": int(s.shape[0]), "basis": BAND_BASIS}
+        return dict(self.cache[i])
+
+
 def lineup_matrix(idx, P, cpt_mult=None):
     """(rows, P) float32 weights from (rows, k) player indices."""
     W = np.zeros((len(idx), P), dtype=np.float32)
@@ -4247,7 +4279,10 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
     import nfl_dfs
     import nfl_dfs_sim
     import simulate
-    rng = np.random.default_rng(seed)
+    # An unseeded build's entropy is drawn HERE and stamped on the board (the handoff's 7.1: "Seeds"): the same draws
+    # as default_rng(None), and default_rng(<that entropy>) on the same worlds redraws the field and the candidates.
+    rng_entropy = int(np.random.SeedSequence().entropy) if seed is None else None
+    rng = np.random.default_rng(seed if seed is not None else rng_entropy)
     t0 = time.time()
     _REFUSAL[0] = ""
     _CKPT[0] = None
@@ -4426,7 +4461,8 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
         (sorted(pk.force), sorted(pk.exclude)) if pk else None,
         [(e["name"], e["pos"], e["team"], e["salary"], e["proj"], bool(e.get("_field_only"))) for e in ents], X)
     if ck_b is not None and seed is None:
-        rng = np.random.default_rng(ck_b.rng_entropy())
+        rng_entropy = int(ck_b.rng_entropy())
+        rng = np.random.default_rng(rng_entropy)
     _CKPT[0] = ck_b
     if ck_b is not None:
         log(f"[tourney] classic {dg}: checkpoint {ck_b.key} ({'new' if ck_b.fresh else 'found'})")
@@ -4615,6 +4651,7 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
     ports = portfolio_vs_field(Wc, Wf, wf, Xe, grids, cand, k_port, chunk=ch, limits=lim,
                                workers=_workers(workers)) if len(cand) else []
     t6 = time.time()
+    bands = LineupBands(Wc, Xe)            # each shown lineup's own simulated score, over the evaluation worlds
 
     def row(i, gi, rank_by):
         r = res[gi]
@@ -4642,6 +4679,7 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
                 "rare": rare_counts(r["win_sole"][i], r["win"][i], r["top01"][i], _n, False,
                                     best_worlds=is_opt[i], best_n=n_opt,
                                     best_what="was the best possible lineup (every player; the generation worlds)"),
+                "band": bands(i),
                 "allowed": bool(allowed[i]), "rank_by": rank_by,
                 **({"source": _PICK_SOURCES[int(src_k[i])]} if pk else {})}
     results = {}
@@ -4785,6 +4823,11 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
                             "model": FIELD_MODEL if steer is not None else "softmax",
                             "steer": steer},
             "rules": list(CL_RULES),
+            # what the build ran under (handoff 7.1: optimizer settings and seeds kept with every board)
+            "settings": {"n_sims": int(n_sims), "opt_worlds": int(opt_worlds), "field_n": int(field_n),
+                         "cand_n": int(cand_n), "cal_n": int(cal_n), "candidates": int(candidates),
+                         "k_port": int(k_port), "top": int(top), "eligibility": eligibility},
+            "rng_entropy": (str(rng_entropy) if rng_entropy is not None else None),
             **({"eligibility": elig_stamp} if elig_stamp else {}),
             "results": results,
             "players": players_out,

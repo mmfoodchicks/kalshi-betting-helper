@@ -213,7 +213,9 @@ def _model(board):
             "model_pair_collision": (b.get("field_duplication") or {}).get("model_pair_collision"),
             "profile": (b.get("profile") or {}).get("name"), "requested_by": (b.get("requested_by") or {}).get("by"),
             "picked": bool(b.get("picked")), "pool_sig": b.get("pool_sig"), "status_sig": b.get("status_sig"),
-            "eval_artifact": b.get("eval_artifact")}
+            "eval_artifact": b.get("eval_artifact"),
+            # the build's settings, its seed and the classic generator's entropy (2026-12-16, handoff 7.1)
+            "settings": b.get("settings"), "seed": b.get("seed"), "rng_entropy": b.get("rng_entropy")}
 
 
 def _lock_of(contest):
@@ -264,7 +266,11 @@ def snapshot_from_board(board, cid, source="board", capture="lock", lock_ts=None
                                                     "prize_pool", "first_prize", "starts")},
             "money_places": node.get("money_places") or board.get("money_places"),
             "model": _model(board), "lineups": lineups, "lists": lists,
-            "portfolio_claims": _portfolio_claims(node)}
+            "portfolio_claims": _portfolio_claims(node),
+            # the contest's format, for the record's splits (the handoff's 7.2): games on the slate, the entry limit
+            # per entrant, the field size
+            "format": {"games": 1 if kind == "showdown" else ((board.get("slate") or {}).get("games")),
+                       "entry_limit": contest.get("max_entries_per_user"), "entries": contest.get("max_entries")}}
     body["sha256"] = _sha(body)
     body["capture"] = capture
     return body, None
@@ -376,6 +382,13 @@ def _ensure():
             hit_cash INTEGER, hit_money INTEGER, hit_top1 INTEGER, hit_top01 INTEGER, hit_win INTEGER,
             hit_win_any INTEGER, payout REAL, real_copies INTEGER, copies_incl_ours INTEGER,
             PRIMARY KEY (contest_id, source, key))""")
+        have = {r[1] for r in c.execute("PRAGMA table_info(dfs_learn_rows)")}
+        for col, typ in (("games", "INTEGER"), ("entry_limit", "INTEGER"), ("model_version", "TEXT")):
+            if col not in have:                # the format splits (2026-12-16); workers migrate at once on boot
+                try:
+                    c.execute(f"ALTER TABLE dfs_learn_rows ADD COLUMN {col} {typ}")
+                except sqlite3.OperationalError as e:
+                    errlog.note("LEARN-migrate", e, path=col)
         c.execute("CREATE TABLE IF NOT EXISTS dfs_learn_ingest (name TEXT PRIMARY KEY, sha256 TEXT, ts INTEGER)")
         # the SERVER's clock on each board build: when these exact bytes first arrived through the PC's upload
         c.execute("""CREATE TABLE IF NOT EXISTS dfs_board_arrivals (
@@ -896,6 +909,8 @@ def rows_from(snap, gr):
     scored = sum(1 for g in gr["lineups"].values() if g["points"] is not None)
     pool_ok = snap["source"] == "board" and scored >= POOL_MIN_SCORED * max(1, len(gr["lineups"]))
     seen = int(bool((snap.get("server_seen") or {}).get("before_lock")))
+    games, lim, ver = _format_of(snap)
+    fmt = {"games": games, "entry_limit": lim, "model_version": ver}
     for key, g in gr["lineups"].items():
         c = snap["lineups"][key]["claims"]
         h = g.get("hit") or {}
@@ -918,7 +933,7 @@ def rows_from(snap, gr):
                     "real_copies": ((g["copies"] - g.get("copies_ours", 0)) if g.get("copies_src") == "export"
                                     else None),
                     "copies_incl_ours": (None if g.get("copies_src") != "export"
-                                         else int("copies_ours" not in g))})
+                                         else int("copies_ours" not in g)), **fmt})
     # The portfolio's own claim -- at least one entry in the top 1% -- one row a contest (in_pool 2), the LARGEST
     # portfolio only: the smaller ones are its prefixes, and counting nested sizes as separate rows would count one
     # outcome several times.
@@ -932,7 +947,7 @@ def rows_from(snap, gr):
                         "kind": snap["kind"], "entries": int(gr.get("entries") or con.get("max_entries") or 0),
                         "capture": snap.get("capture"), "tier": gr["tier"], "in_pool": 2 if pool_ok else 0,
                         "seen": seen, "claim_top1": float(pc[name]["p_any_top1_pct"]) / 100.0,
-                        "hit_top1": int(any(hits))})
+                        "hit_top1": int(any(hits)), **fmt})
     return out
 
 
@@ -961,6 +976,43 @@ def clustered_ratio(pairs):
     return r, math.sqrt(v)
 
 
+def _format_of(snap):
+    """(games, entry limit, model version) of a snapshot; a snapshot frozen before the format was kept (2026-12-16)
+    gives what it can -- a showdown is one game -- and None where it cannot say."""
+    f = snap.get("format") or {}
+    games = f.get("games") if f.get("games") is not None else (1 if snap.get("kind") == "showdown" else None)
+    lim = f.get("entry_limit", (snap.get("contest") or {}).get("max_entries_per_user"))
+    m = snap.get("model") or {}
+    ver = None
+    if m.get("engine") is not None or m.get("simulator_version") is not None:
+        ver = f"engine {m.get('engine')} / simulator {m.get('simulator_version')}"
+    try:
+        games = int(games) if games is not None else None
+        lim = int(lim) if lim is not None else None
+    except (TypeError, ValueError):
+        games = lim = None
+    return games, lim, ver
+
+
+SLATE_CLASSES = (("showdown", "showdown (1 game)"), ("small", "classic, 2-6 games"), ("large", "classic, 7+ games"))
+ENTRY_CLASSES = (("single", "single-entry"), ("limited", "2-20 entries an entrant"), ("mass", "21+ entries an entrant"))
+
+
+def slate_class(kind, games):
+    """The owner's small-slate question (handoff 7.2: "Do not assume the answer") needs classic slates split by size."""
+    if kind == "showdown":
+        return SLATE_CLASSES[0][1]
+    if games is None:
+        return "slate size unknown"
+    return SLATE_CLASSES[1][1] if games <= 6 else SLATE_CLASSES[2][1]
+
+
+def entry_class(limit):
+    if limit is None:
+        return "entry limit unknown"
+    return ENTRY_CLASSES[0][1] if limit <= 1 else (ENTRY_CLASSES[1][1] if limit <= 20 else ENTRY_CLASSES[2][1])
+
+
 def _size(entries):
     for lo, hi, name in SIZE_BUCKETS:
         if lo <= int(entries or 0) < hi:
@@ -979,6 +1031,15 @@ def _kind_cell(bk):
             "judged": sp >= JUDGE_MIN_HITS * _PU and len(bk) >= JUDGE_MIN_CONTESTS}
 
 
+SPLITS = ("slate", "entry_limit", "contest_size", "model_version")
+
+
+def _split_cells(r):
+    """{dimension: cell} for one record row (handoff 7.2's split by format; the kind is already by_kind)."""
+    return {"slate": slate_class(r.get("kind"), r.get("games")), "entry_limit": entry_class(r.get("entry_limit")),
+            "contest_size": _size(r.get("entries")), "model_version": r.get("model_version") or "model unknown"}
+
+
 def record_from_rows(rows):
     """The calibration record over an ITERABLE of pool rows (rows_from's shape, in_pool rows only; consumed once,
     never held): every claim's reliability bins, Brier score and clustered observed/claimed, EV against paper
@@ -987,7 +1048,7 @@ def record_from_rows(rows):
     # top-0.1% figure -- dollars in 1e-4, copies in tenths), so the record is the same whatever order its rows
     # arrive in: the server reads them off SQL, the committed build off its files.
     acc = {name: {"bins": [[0, 0, 0] for _ in range(len(edges) - 1)], "n": 0, "sp": 0, "hits": 0, "brier": 0,
-                  "by_c": {}, "tiers": {}, "by_kind": {}}
+                  "by_c": {}, "tiers": {}, "by_kind": {}, "splits": {d: {} for d in SPLITS}}
            for name, _c, _hc, edges, _w in CLAIMS}
     ev = {"n": 0, "claim": 0, "paid": 0, "fees": 0, "by_c": {}, "by_kind": {}}
     port = {}                                     # kind -> {contest: (hit, claim in _PU)}
@@ -1021,6 +1082,10 @@ def record_from_rows(rows):
             bk = a["by_kind"].setdefault(r["kind"], {})
             o, e, k = bk.get(cid, (0, 0, 0))
             bk[cid] = (o + Y, e + P, k + 1)
+            for d, cell in _split_cells(r).items():
+                sk = a["splits"][d].setdefault(cell, {})
+                o, e, k = sk.get(cid, (0, 0, 0))
+                sk[cid] = (o + Y, e + P, k + 1)
             a["tiers"][r["tier"]] = a["tiers"].get(r["tier"], 0) + 1
         if r.get("claim_ev") is not None and r.get("payout") is not None:
             C_, Pd = int(round(float(r["claim_ev"]) * _DU)), int(round(float(r["payout"]) * _DU))
@@ -1082,7 +1147,10 @@ def record_from_rows(rows):
             "brier_flat": (round(mean * mean - 2 * mean * a["hits"] / a["n"] + a["hits"] / a["n"], 6)
                            if a["n"] else None),
             "judged": judged, "tiers": a["tiers"], "bins": bins,
-            "by_kind": {kd: _kind_cell(bk) for kd, bk in sorted(a["by_kind"].items())}}
+            "by_kind": {kd: _kind_cell(bk) for kd, bk in sorted(a["by_kind"].items())},
+            # the same cell, one dimension at a time (handoff 7.2); a cell's verdict waits for its own sample
+            "splits": {d: {cell: _kind_cell(bk) for cell, bk in sorted(cells.items())}
+                       for d, cells in a["splits"].items()}}
     er, ese = clustered_ratio([(o / _DU, e / _DU) for _c, (o, e) in sorted(ev["by_c"].items())])
     ev_kind = {}
     for kd, bk in sorted(ev["by_kind"].items()):
@@ -1136,6 +1204,9 @@ def record_from_rows(rows):
                    "claimed_roi_pct": round(100 * (ev["claim"] - ev["fees"]) / ev["fees"], 1) if ev["fees"] else None,
                    "paper_roi_pct": round(100 * (ev["paid"] - ev["fees"]) / ev["fees"], 1) if ev["fees"] else None,
                    "by_kind": ev_kind},
+            "splits_note": ("each claim split one dimension at a time -- slate (showdown, classic 2-6 games, classic 7+ "
+                            "games), entry limit, contest size, model version -- over the same rows; a cell's verdict "
+                            "waits for its own sample (the judge rule), and nothing here assumes small slates differ"),
             "portfolio_top1": {"what": "at least one of the largest portfolio's entries in the top 1% (the board's "
                                        "in-sample coverage figure)", "by_kind": port_out},
             "copies": {"groups": copies, "bins": copy_bins, "rows": cp["rows"], "by_kind": copies_kind,
@@ -1183,7 +1254,7 @@ def _store_grade(snap, gr):
 _ROW_COLS = ("contest_id", "source", "key", "kind", "entries", "capture", "tier", "in_pool", "fee", "claim_cash",
              "claim_money", "claim_top1", "claim_top01", "claim_win", "claim_win_any", "claim_ev", "claim_copies",
              "points", "hit_cash", "hit_money", "hit_top1", "hit_top01", "hit_win", "hit_win_any", "payout",
-             "real_copies", "copies_incl_ours", "seen")
+             "real_copies", "copies_incl_ours", "seen", "games", "entry_limit", "model_version")
 
 
 def _insert_rows(c, rows):
