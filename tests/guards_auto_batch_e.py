@@ -13,6 +13,8 @@
   BE5  the NFL Pick 6 view no longer says it is correlation-aware for an entry: each row is that prop alone; the
        ceiling board says it is one week's list and that there is no season-long best-ball tracker
   BE6  each NBA lineup shows the cap left in its header and a totals row at its foot (12.1)
+  BE7  a bucket a registered read decides gets no SE, z or verdict (descriptive figures only)
+  BE8  one unreadable timestamp leaves the record answering for every bucket
 
     python3 tests/guards_auto_batch_e.py      # exits 1 on any failed check
 """
@@ -232,6 +234,39 @@ def run(ck):
        'class="nd-lutot"' in nd and "${_ndMoney(left)} left" in nd and "${_ndMoney(-left)} over" in nd
        and "${cells}${foot}</tbody>" in nd and "${head} · ${capTxt}" in nd, "")
 
+
+    # ---- BE7 / BE8 (Fable's review, 2026-12-16) -------------------------------------------------------------------
+    with _Db() as P:
+        _seed(P, model="nba_book", n=240, days=12, seed=9)
+        with P._conn() as cc:       # the model far better than the price on every row: a verdict would read 2+ SE
+            cc.execute("UPDATE predictions SET prob = CASE WHEN outcome = 1 THEN 0.97 ELSE 0.03 END")
+            cc.commit()
+        reg = P.comparable("nba_book")
+        open_ = P.comparable("nba_book_alt")       # its shadow rows: a bucket outside the list
+        with P._conn() as cc:       # one row's start written in milliseconds (or corrupt): no clock reads it
+            cc.execute("UPDATE predictions SET event_ts = 1797000000000 WHERE ticker = 'KXNBAGAME-T0007'")
+            cc.commit()
+        try:
+            bad = P.cross_sport()
+            bad_err = None
+        except Exception as e:      # the guard reports the failure rather than hiding it
+            bad, bad_err = None, repr(e)
+    ck("BE7 a bucket a registered read decides (predlog.REGISTERED: nfl_deep, nba_deep, nhl_deep, the four book "
+       "buckets, tennis_model) shows its descriptive figures but no SE, z or verdict -- a daily 2-SE verdict would be "
+       "an unscheduled look -- and says which read decides it; a bucket outside the list keeps its verdict",
+       reg.get("edge") is not None and reg.get("edge") > 0.1 and reg.get("edge_se") is None and reg.get("z") is None
+       and "no verdict here" in (reg.get("verdict") or "") and "13.2" in (reg.get("registered") or "")
+       and {"nfl_deep", "nba_deep", "nhl_deep", "nba_book", "nhl_book", "nfl_book", "cfb_book",
+            "tennis_model"} <= set(P.REGISTERED)
+       and open_.get("edge_se") is not None and "on these rows" in (open_.get("verdict") or "")
+       and not (set(P.REGISTERED) & set(P.SEALED)),
+       json.dumps({"reg": {k: reg.get(k) for k in ("edge", "edge_se", "z", "verdict")},
+                   "open": {k: open_.get(k) for k in ("edge_se", "verdict")}})[:600])
+    ck("BE8 a row whose start no clock can read (a millisecond stamp) does not take the comparable record down: it "
+       "has no day and every bucket still answers",
+       bad_err is None and bad is not None and bad["buckets"]["nba_book"]["graded"] == 240
+       and bad["buckets"]["nba_book_alt"]["graded"] == 120,
+       str(bad_err or (bad or {}).get("buckets", {}).get("nba_book"))[:400])
 
 if __name__ == "__main__":
     PASS, FAIL = [], []

@@ -2206,7 +2206,11 @@ data-only `sim-history` branch (which never deploys):
   BE1-BE5). `predlog.comparable` / `cross_sport` (`/api/predlog/cross`, the Research page's Model health card,
   pulled as `errors/calib-cross-latest.json`): each bucket's model vs the market on the SAME graded rows, the edge's
   SE clustered by Eastern event day, each side's calibration, unpriced rows counted not scored, SEALED buckets counts
-  only, never a ranking of sports. SQL sums per day and bin, never a fetchall. Research rows:
+  only, never a ranking of sports. SQL sums per day and bin, never a fetchall. A bucket a registered read decides
+  (`predlog.REGISTERED`: `nfl_deep`, `nba_deep`, `nhl_deep`, the four book buckets, `tennis_model`) shows its figures
+  with NO SE, z or verdict -- a daily verdict would be an unscheduled look (BE7); add any new registered bucket there.
+  `dfslog.grade_due` reads only `GRADED_SPORTS` (BD7): NBA and LoL builds are never graded there, and the 60 oldest
+  ungraded rows had been about to be theirs forever. Research rows:
   `/api/predlog/rows?model=` (20,000 newest; the NBA / NHL / college / soccer buckets pulled compact). The NFL Pick 6
   view no longer claims to be correlation-aware (each row is one prop's marginal chance; nothing combines picks), and
   the ceiling board says Vigil has no season-long best-ball tracker.

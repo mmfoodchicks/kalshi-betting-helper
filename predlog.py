@@ -645,6 +645,21 @@ def _ll(q, y):
 # own rule (SEALED buckets show counts only).
 CROSS_MIN_N = 30
 CROSS_MIN_DAYS = 5
+# Buckets a registered read decides (CLAUDE.md, "Registered reads, dates fixed" and the NFL deep weight's prospective
+# test): the comparable record gives their descriptive figures -- /api/sharp already shows their log losses -- but NO
+# standard error, z or verdict. A daily 2-SE verdict on them would be an unscheduled look at a test that fixed its
+# looks in advance (Fable's review, 2026-12-16: a synthetic nba_book bucket read "model better ... (2 SE by day)").
+# SEALED buckets (counts only) are stricter and stay apart.
+REGISTERED = {
+    "nfl_deep": "the NFL deep weight's prospective test (nfl_deep_weight_rule.md section 6: O'Brien-Fleming looks)",
+    "nba_deep": "the NBA deep weight's registered read at 400 graded games (accuracy_gaps.md 13.2, B4)",
+    "nhl_deep": "the NHL deep weight's registered read at 400 graded games (accuracy_gaps.md 13.2, H2)",
+    "nba_book": "the book-as-level read at 10 dates and 150 games (accuracy_gaps.md 13.2, C1)",
+    "nhl_book": "the book-as-level read at 10 dates and 150 games (accuracy_gaps.md 13.2, C1)",
+    "nfl_book": "the book-as-level read at 10 dates and 150 games (accuracy_gaps.md 13.2, C1)",
+    "cfb_book": "the book-as-level read at 10 dates and 150 games (accuracy_gaps.md 13.2, C1)",
+    "tennis_model": "the tennis blend's registered read per series (accuracy_gaps.md 13.2)",
+}
 CROSS_NOTE = ("each bucket compares its model with the market on that bucket's OWN graded rows (the price logged "
               "beside the prediction); buckets are different events and populations, so these figures are never "
               "a ranking of one sport against another. Descriptive: a registered test is read by its own rule")
@@ -657,11 +672,17 @@ def _sql_ll(q, y):
 
 
 def _sql_etday(ts):
+    """The Eastern day of an epoch, or None for one no clock can read (a millisecond stamp, a corrupt value): an
+    exception inside a sqlite function fails the WHOLE query, and one bad row had taken every bucket's record down
+    (Fable's review, 2026-12-16; `_tkdate_gap` refuses the same rows the same way)."""
     if ts is None:
         return None
     import datetime as _dt
     import clock
-    return _dt.datetime.fromtimestamp(int(ts), clock.ET).date().isoformat()
+    try:
+        return _dt.datetime.fromtimestamp(int(ts), clock.ET).date().isoformat()
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
 
 
 def _graded_sql(model):
@@ -724,6 +745,9 @@ def comparable(model):
         return round(sum(abs(float(b[2]) / int(b[1]) - float(b[3]) / int(b[1])) * int(b[1]) for b in rows) / n, 4) \
             if n else None
     z = (edge / se) if se else None
+    if model in REGISTERED:
+        # descriptive only: no standard error, z or verdict on a bucket a registered read decides
+        se = z = None
     out.update({"model_logloss": round(lp / paired, 4), "market_logloss": round(lm / paired, 4),
                 "edge": round(edge, 4), "edge_se": None if se is None else round(se, 4),
                 "z": None if z is None else round(z, 2),
@@ -733,9 +757,12 @@ def comparable(model):
                 "bins": {side: [{"bin": f"{b[0] * 10}-{b[0] * 10 + 10}%", "n": int(b[1]),
                                  "mean": round(float(b[2]) / int(b[1]), 4), "hit": round(float(b[3]) / int(b[1]), 4)}
                                 for b in rows] for side, rows in (("model", bins["prob"]), ("market", bins["mkt"]))},
-                "verdict": ("model better on these rows (2 SE by day)" if z is not None and z >= 2
+                "verdict": (f"no verdict here: {REGISTERED[model]} decides this bucket" if model in REGISTERED
+                            else "model better on these rows (2 SE by day)" if z is not None and z >= 2
                             else "market better on these rows (2 SE by day)" if z is not None and z <= -2
                             else "not separable on these rows")})
+    if model in REGISTERED:
+        out["registered"] = REGISTERED[model]
     return out
 
 

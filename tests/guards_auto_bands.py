@@ -14,6 +14,7 @@ wrote no floor, median or ceiling), so the ledger's band coverage for them read 
   BD3  a classic board does the same over its evaluation worlds, for every contest's lists and portfolio
   BD5  an unseeded classic board stamps its generator's entropy and its settings, and replays from them exactly
   BD6  an NBA build is kept in the ledger, each lineup once, with its band and settings (not graded: no ESPN read)
+  BD7  ungraded NBA (and LoL) builds never fill the grader's pass and starve the sports it grades
   BD4  the capture logs each lineup's band as its floor / median / ceiling; a board without bands logs none (graded
        with no bucket, "n/a", never 0%); the ledger's record says a tournament list's band is in-sample
 
@@ -251,6 +252,29 @@ def _settings_checks(ck):
        and '"max_salary": 50000' in (r["note"] or "") and "no ESPN read" in (r["note"] or "") and graded == 0
        and "nba" not in dfslog.GRADED_SPORTS,
        json.dumps({"n": [n1, n2, n0], "row": dict(r) if r is not None else None}, default=str)[:600])
+
+    # ---- BD7 (Fable's review, 2026-12-16) ---------------------------------------------------------------------------
+    store.DB_PATH = os.path.join(tempfile.mkdtemp(prefix="bd_starve_"), "t.db")
+    seen_sports = []
+    saved_ready, saved_act = dfslog._ready, dfslog._actuals
+    try:
+        for k in range(70):          # 70 NBA builds, older than everything else and never graded here
+            dfslog.log_nba_build({"first_start_ts": 1797465600, "signature": f"sig{k}", "mode": "classic"}, res)
+        dfslog.log_lineups("nfl", "nfl:2026-12-14:999", "2026-12-14", 15, 999, {"id": 5}, "tourney:top_top1",
+                           "classic", [([{"name": "QB One", "proj": 20.0}], 50000, 20.0)])
+        with store._conn() as c:
+            c.execute("UPDATE dfs_builds SET ts = 1000 + rowid WHERE sport = 'nba'")
+            c.execute("UPDATE dfs_builds SET ts = 999999 WHERE sport = 'nfl'")
+            c.commit()
+        dfslog._ready = lambda sport, d, today: True
+        dfslog._actuals = lambda sport, key: seen_sports.append(sport) or None
+        dfslog.grade_due(limit=60)
+    finally:
+        dfslog._ready, dfslog._actuals = saved_ready, saved_act
+        store.DB_PATH = saved
+    ck("BD7 ungraded NBA builds never starve the grader: with 70 of them older than an NFL lineup, a 60-row pass "
+       "still reaches the NFL lineup (the pass reads only sports it can grade; LoL's builds were the same latent case)",
+       seen_sports == ["nfl"], json.dumps(seen_sports[:5]))
 
 
 def nfl_iso(s):

@@ -11,6 +11,8 @@ assume the answer." The record split by slate type and contest size only.
   FM3  every claim carries the same rows split one dimension at a time (slate, entry limit, contest size, model
        version): each dimension's cells add up to the claim's rows and contests, and a cell's verdict waits for its
        own sample under the judge rule
+  FM4  a database graded before the format columns existed is re-derived once (committed files re-ingested, grades
+       redone); a later boot resets nothing
 
 Self-registered (tests/guards_auto_*.py, the AUTO section); also runs alone:
 
@@ -98,6 +100,56 @@ def run(ck):
        json.dumps({d: {c: (v["rows"], v["contests"]) for c, v in cells.items()}
                    for d, cells in cash["splits"].items()})[:600])
 
+
+    # ---- FM4 (Fable's review, 2026-12-16) -------------------------------------------------------------------------
+    import sqlite3
+    import tempfile
+    path = os.path.join(tempfile.mkdtemp(prefix="fm4_"), "dfs_learn.db")
+    raw = sqlite3.connect(path)          # a database made before the format columns existed, with a graded contest
+    raw.execute("""CREATE TABLE dfs_snapshot_grades (contest_id INTEGER, source TEXT, kit_sha TEXT, snap_sha TEXT,
+                   ts INTEGER, payload BLOB, PRIMARY KEY (contest_id, source))""")
+    raw.execute("""CREATE TABLE dfs_learn_rows (contest_id INTEGER, source TEXT, key TEXT, kind TEXT, entries INTEGER,
+                   capture TEXT, tier TEXT, in_pool INTEGER, seen INTEGER, fee REAL, claim_cash REAL, claim_money REAL,
+                   claim_top1 REAL, claim_top01 REAL, claim_win REAL, claim_win_any REAL, claim_ev REAL,
+                   claim_copies REAL, points REAL, hit_cash INTEGER, hit_money INTEGER, hit_top1 INTEGER,
+                   hit_top01 INTEGER, hit_win INTEGER, hit_win_any INTEGER, payout REAL, real_copies INTEGER,
+                   copies_incl_ours INTEGER, PRIMARY KEY (contest_id, source, key))""")
+    raw.execute("CREATE TABLE dfs_learn_ingest (name TEXT PRIMARY KEY, sha256 TEXT, ts INTEGER)")
+    raw.execute("INSERT INTO dfs_snapshot_grades VALUES (7, 'board', 'kit-a', 'snap-a', 1, NULL)")
+    raw.execute("INSERT INTO dfs_learn_rows (contest_id, source, key, kind) VALUES (7, 'board', 'L1', 'classic')")
+    raw.execute("INSERT INTO dfs_learn_ingest VALUES ('graded_7.json', 'sha-a', 1)")
+    raw.commit()
+    raw.close()
+    saved_env = os.environ.get("DFS_LEARN_DB")
+    os.environ["DFS_LEARN_DB"] = path
+    try:
+        L._ready.discard(path)
+        L._ensure()
+        with L._db() as c:
+            cols = {r[1] for r in c.execute("PRAGMA table_info(dfs_learn_rows)")}
+            ing1 = c.execute("SELECT COUNT(*) FROM dfs_learn_ingest").fetchone()[0]
+            kit1 = c.execute("SELECT kit_sha FROM dfs_snapshot_grades").fetchone()[0]
+            kept = c.execute("SELECT COUNT(*) FROM dfs_learn_rows").fetchone()[0]
+            c.execute("INSERT INTO dfs_learn_ingest VALUES ('graded_7.json', 'sha-b', 2)")
+            c.execute("UPDATE dfs_snapshot_grades SET kit_sha = 'kit-b'")
+        L._ready.discard(path)
+        L._ensure()                      # the columns exist now: a later boot resets nothing
+        with L._db() as c:
+            ing2 = c.execute("SELECT COUNT(*) FROM dfs_learn_ingest").fetchone()[0]
+            kit2 = c.execute("SELECT kit_sha FROM dfs_snapshot_grades").fetchone()[0]
+    finally:
+        if saved_env is None:
+            os.environ.pop("DFS_LEARN_DB", None)
+        else:
+            os.environ["DFS_LEARN_DB"] = saved_env
+        L._ready.discard(path)
+    ck("FM4 a database graded before the format columns existed gets them, and once -- only where they were just "
+       "added -- every committed file is ingested again and every grade redone on the next pass, so old contests "
+       "carry their model version and format instead of 'unknown' (the old rows stay until each regrade lands); a "
+       "later boot resets nothing",
+       {"games", "entry_limit", "model_version"} <= cols and ing1 == 0 and kit1 is None and kept == 1
+       and ing2 == 1 and kit2 == "kit-b",
+       json.dumps({"cols": sorted(cols)[-3:], "ing": [ing1, ing2], "kit": [kit1, kit2], "kept": kept}))
 
 if __name__ == "__main__":
     PASS, FAIL = [], []

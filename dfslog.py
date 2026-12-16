@@ -919,9 +919,13 @@ def grade_due(limit=60):
     (cached in dfs_actuals). Returns how many lineups were graded."""
     _ensure()
     today = clock.today_et().isoformat()
+    # Only sports this grader can grade: the pass takes the OLDEST ungraded rows up to `limit`, and NBA builds
+    # (logged since 2026-12-16, graded only from an export) and LoL's (NOT_GRADED) are never graded here, so once
+    # `limit` of them were the oldest no other sport's lineup would ever be reached again (Fable's review flagged
+    # the rescan; the LIMIT made it starvation).
     with store._lock, store._conn() as c:
-        rows = c.execute("SELECT * FROM dfs_builds WHERE graded=0 ORDER BY ts LIMIT ?",
-                         (limit,)).fetchall()
+        rows = c.execute(f"SELECT * FROM dfs_builds WHERE graded=0 AND sport IN ({', '.join('?' for _ in GRADED_SPORTS)}) "
+                         "ORDER BY ts LIMIT ?", (*GRADED_SPORTS, limit)).fetchall()
     n = 0
     for r in rows:
         sport = r["sport"]

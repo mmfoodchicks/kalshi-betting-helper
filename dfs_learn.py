@@ -383,13 +383,24 @@ def _ensure():
             hit_win_any INTEGER, payout REAL, real_copies INTEGER, copies_incl_ours INTEGER,
             PRIMARY KEY (contest_id, source, key))""")
         have = {r[1] for r in c.execute("PRAGMA table_info(dfs_learn_rows)")}
+        added = []
         for col, typ in (("games", "INTEGER"), ("entry_limit", "INTEGER"), ("model_version", "TEXT")):
             if col not in have:                # the format splits (2026-12-16); workers migrate at once on boot
                 try:
                     c.execute(f"ALTER TABLE dfs_learn_rows ADD COLUMN {col} {typ}")
+                    added.append(col)
                 except sqlite3.OperationalError as e:
                     errlog.note("LEARN-migrate", e, path=col)
         c.execute("CREATE TABLE IF NOT EXISTS dfs_learn_ingest (name TEXT PRIMARY KEY, sha256 TEXT, ts INTEGER)")
+        if added:
+            # Rows graded before the format columns existed hold NULL in them, and nothing re-derived them: the
+            # committed files are skipped while their sha is unchanged and a grade while its kit is (Fable's review,
+            # 2026-12-16 -- the server's record put every old contest under "model unknown" while the committed
+            # record named its engine). So once, where the columns were just added: every committed file is
+            # ingested again and every graded snapshot regraded on the next pass, from the snapshots themselves.
+            # An old grade's rows stay until its regrade lands (a kit no longer on hand keeps them as they were).
+            c.execute("DELETE FROM dfs_learn_ingest")
+            c.execute("UPDATE dfs_snapshot_grades SET kit_sha = NULL")
         # the SERVER's clock on each board build: when these exact bytes first arrived through the PC's upload
         c.execute("""CREATE TABLE IF NOT EXISTS dfs_board_arrivals (
             name TEXT, sha256 TEXT, arrived_ts INTEGER, PRIMARY KEY (name, sha256))""")

@@ -2,7 +2,8 @@
 // market on the SAME rows (predlog.comparable via /api/predlog/cross): how many graded, how many had a price beside
 // them, the log-loss edge with its SE clustered by event day, each side's calibration error, and a verdict by the
 // fixed 2-SE rule. Buckets are different events and populations: the card never ranks one against another, and says
-// so. A bucket sealed for a registered read shows counts only. Read only: this card writes nothing.
+// so. A bucket sealed for a registered read shows counts only; one a registered read decides shows its figures with
+// no SE, z or verdict (predlog.REGISTERED). Read only: this card writes nothing.
 (function () {
   "use strict";
   var _loaded = false;
@@ -36,7 +37,9 @@
       return "<tr><td>" + h(m) + "</td><td>" + h(b.graded) + " / " + h(b.paired) +
         (b.no_market ? ' <span class="sub" title="' + h(b.missing) + '">(' + h(b.no_market) + " no price)</span>" : "") +
         "</td><td>" + h(b.days) + "</td><td>" + (scored ? num(b.model_logloss, 4) + " / " + num(b.market_logloss, 4) : "-") +
-        "</td><td>" + (scored ? (b.edge >= 0 ? "+" : "") + num(b.edge, 4) + " ± " + num(b.edge_se, 4) : "-") +
+        "</td><td>" + (scored ? (b.edge >= 0 ? "+" : "") + num(b.edge, 4) +
+          (b.edge_se != null ? " ± " + num(b.edge_se, 4) : ' <span class="sub">(no SE: ' +
+            (b.registered ? "a registered read decides it" : "one day") + ")</span>") : "-") +
         "</td><td>" + (scored ? num(b.model_ece, 3) + " / " + num(b.market_ece, 3) : "-") +
         "</td><td>" + verdictPill(b) + "</td></tr>";
     }).join("");
