@@ -673,7 +673,7 @@ def load_projections(slate, builder=None, reader=None):
     if live:
         hit = _PROJ_CACHE.get(key)
         if hit and now - hit[0] < _PROJ_TTL_S:
-            return hit[1]
+            return _prelock(slate, hit[1], now)
         try:
             import nba_dfs_proj
         except ImportError:
@@ -700,7 +700,23 @@ def load_projections(slate, builder=None, reader=None):
         _PROJ_CACHE[key] = (now, joined)
         while len(_PROJ_CACHE) > _PROJ_KEEP:
             _PROJ_CACHE.popitem(last=False)
-    return joined
+    return _prelock(slate, joined, now) if live else joined
+
+
+def _prelock(slate, joined, now):
+    """The projection with every STARTED game's players on their rows frozen at lock (nba_prelock.apply_frozen):
+    laid on per request, AFTER the cache -- a game tips inside the cache's ten minutes, and the cached projection is
+    the file's, never a moment's. A recalculation or a store rebuild made after a game began re-simulates that game
+    (with the owner's limits expired at the tip and whatever was listed since); without this the card, the
+    optimizer, late swap and the export gate all read it as his projection (2026-12-15: the Spurs' rows, made after
+    their tip). A started player with nothing kept before his tip is unprojected and says why. Only the module's
+    own projection (never a guard's stand-in builder); off wherever nba_prelock has no database."""
+    try:
+        import nba_prelock
+        return nba_prelock.apply_frozen(slate, joined, now=now, clean=_clean_proj)
+    except Exception as e:
+        errlog.note("NBADFS-prelock", e, path=slate.get("signature"))
+        return joined
 
 
 def slate_date(slate):
@@ -955,7 +971,7 @@ def status_record(player, proj_joined=None):
         # the owner's OWNER-CONFIRMED "starting" (nba_dfs_live.merge_status) is newer than the file he downloaded: it
         # may lift DraftKings' doubtful or questionable, NEVER its OUT (an OUT is never overridden; review of 83481c2)
         if dk == "out":
-            rec.update(level="out", value="out", owner_conflict=True, owner_pending="starting",
+            rec.update(level="out", value="out", owner_conflict=True, owner_pending=rec.get("owner_kind") or "starting",
                        source=f"{rec.get('source')}; DraftKings' file lists {word} -- an OUT is never overridden")
             return rec
         if dk != "active":
@@ -2139,6 +2155,11 @@ def pool_view(slate, proj_joined, gates=None):
                     "stats": (pr or {}).get("stats") or {}, "dd_prob": (pr or {}).get("dd_prob"),
                     "td_prob": (pr or {}).get("td_prob"), "fp_per_min": (pr or {}).get("fp_per_min"),
                     "ownership": None,
+                    # nba_prelock: his row frozen at lock (when it was staged, its source's time), or why a started
+                    # player has no projection
+                    "frozen": (pr or {}).get("frozen"),
+                    "no_projection_reason": (((proj_joined or {}).get("prelock") or {}).get("unprojected")
+                                             or {}).get(p["pid"]),
                     # the owner's OWNER-CONFIRMED words on him (nba_dfs_live), never an automatic source's
                     "owner": ({k: owner[p["pid"]].get(k) for k in ("label", "status", "minutes", "tip_ts")}
                               if p["pid"] in owner else None)})

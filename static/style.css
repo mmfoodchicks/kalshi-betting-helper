@@ -107,6 +107,7 @@ a:where(:hover) { color: var(--link-hover); }
 main { max-width: var(--content); margin: 0 auto; padding: 18px 20px 72px; }
 footer { text-align: center; color: var(--faint); font-size: 0.75rem; padding: 8px 20px 36px; }
 .buildtag { font-size: 0.68rem; opacity: 0.6; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.buildeng { display: inline; } .buildeng summary { display: inline; cursor: pointer; }
 
 /* The section nav: sports, then the other markets, then the tools. On a phone one swipeable row pinned to the top
    (the group names hide, a divider keeps the groups apart); on a desktop a sidebar (below, Responsive). */
@@ -1624,6 +1625,11 @@ body.nv-lock { overflow: hidden; }
 .nd-msg { margin: 6px 0; color: var(--muted); }
 .nd-msg.neg, .nd-out { color: var(--no); }
 .nd-q { color: var(--hold); }
+.nd-flagwhy { margin: 2px 0 4px 18px; padding: 0; } button.nd-flag { cursor: pointer; font: inherit; min-height: 32px; min-width: 32px; vertical-align: middle; }
+.nd-official { font-weight: 600; display: inline-flex; align-items: center; min-height: 32px; } .nd-src label, .nd-src select { margin-right: 6px; } .nd-src input[type="text"] { width: 12em; max-width: 100%; }
+.nd-cfm { border: 1px solid var(--border2); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .nd-cfm ul { list-style: none; padding-left: 0; } .nd-cfm li label { display: inline-flex; align-items: center; min-height: 32px; gap: 6px; }
+.nd-cfm input[type="checkbox"] { min-width: 20px; min-height: 20px; }
+.nd-fresh { margin: 4px 0; } .nd-fresh summary { cursor: pointer; } .nd-fresh ul { margin: 4px 0 4px 18px; padding: 0; }
 .nd-owner-chip { display: inline-block; padding: 0 5px; border-radius: 4px; border: 1px solid var(--yes); color: var(--yes);
   font-size: 11px; white-space: nowrap; }
 .nd-owner { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line, rgba(127,127,127,.25)); }

@@ -1954,6 +1954,51 @@ data-only `sim-history` branch (which never deploys):
       by side (`research/ai_arena_rescore.py`, `research/data/ai_arena/rescore/`), originals untouched. Unread per-process card
       memory makes the others' total unknown (WDDM). Next, each the owner's: a smoke run to show the two models'
       arguments arrive, Integrity again for all five, then Phase A.
+- **The 2026-12-16 handoff** (the owner's Phases 0-12 / Batches A-F; the AI phase deferred by the owner; the
+  checklist, item by item with evidence and commits: `research/reports/handoff_2026_12_16.md`). Batch A so far
+  (guards `tests/guards_auto_batch_a.py`, BA):
+  - **No false green on the NBA DFS card**: four status words, never blurred (the owner).
+    - REPORTED: ESPN's word, or DraftKings' file where its stricter word set the level.
+    - NO DESIGNATION: ESPN does not list him. Amber while his club's report is still due, muted after.
+    - STALE: a read too old or with no time.
+    - YOUR WORD: the only green.
+    - The gate is unchanged.
+  - **The report clock** (`nba_injury_report.py`) gives each club's LAST scheduled report under the December 2025
+    rule:
+    - A game-day resubmission closing 1 p.m. local (10 a.m. for a tip at 5 p.m. or earlier), after a 5 p.m.
+      designation the day before.
+    - A back-to-back's second night: 1 p.m. local on game day.
+    - The back-to-back is read off the previous ET day's ESPN scoreboard by the watch (`_played_prev`). When that
+      read failed it is unknown, never "no", and the later deadline stands.
+  - **Vigil NEVER reads nba.com** (the owner, 2026-12-16: "Do not violate NBA.com's terms of use"). The card links
+    the league's report (`OFFICIAL_URL`) for the owner to open.
+  - **ESPN's terms** (Disney's, 2024-05-24) bar automated access with no personal-use exception. That covers every
+    sport Vigil reads from ESPN. Whether to keep reading is the OWNER'S call; nothing was switched off.
+  - **The owner's word carries its attribution** (`set_override` `source` / `source_ts` / `note`, SOURCES):
+    - The same word again keeps its first time (no recalculation) and is stamped `reconfirmed_ts`.
+    - "available" = in play, never lifts an OUT.
+    - The route takes `ids` (one word for a club's ticked players), and the card's "Confirm <club>" form uses it.
+    - Guards BA11.
+  - **The watch's recalculation** (Fable's audit, every defect reproduced first):
+    - The night's store arrival is an input of the request (`_store_mtime`). A store rebuilt after the PC's answer
+      had been served instead of it, without the owner's limits, with nothing owed.
+    - A request unanswered 10 minutes is asked again, keeping `first_req_ts` so a slow PC's answer still counts
+      (`STALL_S`).
+    - The watch's small state is kept 8 days (`boardshare._KEEP_LONG`).
+    - Guards BA7-BA10.
+  - **The pre-lock freeze** (`nba_prelock.py`, built by Fable; guards PL1-PL8):
+    - From 30 minutes before each game's own tip, the newest projection made AND landed before the tip is kept per
+      player, in SQLite beside predlog.db (summaries, no worlds).
+    - Write-once in the database at the first pass after the tip (triggers).
+    - Served for every started player (`frozen_at_lock`). Otherwise the served row stands only if it predates the
+      tip (`pre_lock_not_frozen`); else he is unprojected, with the reason.
+    - `nba_dfs_live.tick` stages it each pass. It is off on the PC and in a test process with no database path.
+  - Every flag on the card is a button that opens the player's detail, which explains each flag from its sources
+    and read times (`_ndFlagWhy`; `pool_more_severe` is the loaded FILE's word against ESPN's -- a morning file keeps a
+    cleared player's "Q"). A freshness fold keeps every clock apart and warns when a status change came after the
+    simulation shown (`_ndFresh`).
+  - `/api/version/full` and the footer: the server's commit, the PC's from its heartbeat and whether they agree, and
+    the engine versions read from source (never imported; `/api/version` stays the minute poll's small token).
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

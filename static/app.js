@@ -8151,6 +8151,23 @@ function _showUpdateBanner() {
 setInterval(_checkForUpdate, 60000);   // check every minute
 _checkForUpdate();
 
+// Which code is running (the owner's handoff, 2026-12-16, 10.6): the server's commit, the PC worker's commit from
+// its last heartbeat and whether they agree, and the engine versions -- read once a page load, never polled.
+async function _drawVersions() {
+  const el = $("buildVersions");
+  if (!el) return;
+  try {
+    const d = await (await fetch("/api/version/full", { cache: "no-store" })).json();
+    const pc = d.pc || {};
+    const pcTxt = pc.state === "off" || !pc.commit ? `PC ${pc.state === "off" ? "off" : "not reporting"}`
+      : `PC ${escapeHtml(pc.commit)}${d.same_code === false ? " (older code)" : d.same_code ? " (same code)" : ""}`;
+    const eng = (d.engines || []).map((e) => `${escapeHtml(e.label)} ${escapeHtml(String(e.value))}`).join(" · ");
+    el.innerHTML = ` · server ${escapeHtml(d.server_commit || "unknown")} · ${pcTxt}`
+      + (eng ? ` <details class="buildeng"><summary>engines</summary>${eng}</details>` : "");
+  } catch (e) { /* the version line is information only */ }
+}
+_drawVersions();
+
 // Register the service worker (PWA / installable). Only works on a secure
 // context (https or localhost); silently skips otherwise.
 if ("serviceWorker" in navigator) {

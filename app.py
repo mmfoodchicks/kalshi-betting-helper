@@ -25,6 +25,7 @@ import datetime
 import hmac
 import hashlib
 import json
+import re
 import time
 import threading
 
@@ -1069,6 +1070,66 @@ def _api_errors_client():
 @app.route("/healthz")
 def _healthz():
     return Response("ok", mimetype="text/plain")
+
+
+# The engine and contract versions the running code carries, read from each module's SOURCE (a constant's literal
+# right side) so this route imports nothing heavy: the owner's handoff (2026-12-16, 10.6) asks the site to say which
+# code is actually running on Render and on the PC -- a push is not proof that either runs it.
+_ENGINE_CONSTS = (("nba_dfs_proj.py", "VERSION", "NBA DFS projections"),
+                  ("nba_projection.py", "CONTRACT", "NBA projection contract"),
+                  ("nfl_deep_sim.py", "ENGINE_VERSION", "NFL deep engine"),
+                  ("nfl_dfs_engine.py", "SIM_MODEL_VERSION", "NFL DFS worlds"),
+                  ("dfs_tourney.py", "ENGINE", "classic tournament board"),
+                  ("dfs_tourney.py", "SD_ENGINE", "showdown tournament board"),
+                  ("artifacts.py", "SCHEMA", "artifact schema (server and PC must agree)"))
+_engine_cache = {}
+
+
+def _engine_versions():
+    import ast
+    out = []
+    for fname, name, label in _ENGINE_CONSTS:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), fname)
+        try:
+            mt = os.path.getmtime(path)
+        except OSError:
+            out.append({"name": f"{fname[:-3]}.{name}", "label": label, "value": None})
+            continue
+        hit = _engine_cache.get((path, name))
+        if hit is None or hit[0] != mt:
+            val = None
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    for line in fh:
+                        m = re.match(rf"{name}\s*=\s*([^#\n]+?)\s*(#.*)?$", line)
+                        if m:
+                            try:
+                                val = ast.literal_eval(m.group(1))
+                            except (ValueError, SyntaxError):
+                                val = m.group(1)
+                            break
+            except OSError as e:
+                errlog.note("VERSION-read", e, path=fname)
+            hit = (mt, val)
+            _engine_cache[(path, name)] = hit
+        out.append({"name": f"{fname[:-3]}.{name}", "label": label, "value": hit[1]})
+    return out
+
+
+@app.route("/api/version/full")
+def _api_version_full():
+    """Which code is running: this server's commit (Render's RENDER_GIT_COMMIT) and when its front-end files were
+    written (the build token, an epoch), the PC worker's commit from its last heartbeat and whether the two agree,
+    and the engine versions this server's code carries. Read once a page load (the footer), never polled."""
+    v = _asset_version()
+    st = _pc_status()
+    srv = os.environ.get("RENDER_GIT_COMMIT", "")[:12] or None
+    pc = st.get("commit")
+    return jsonify({"v": v, "build_ts": int(v) if str(v).isdigit() else None, "server_commit": srv,
+                    "process_started_ts": round(_PROC_START), "pc": {k: st.get(k) for k in (
+                        "state", "commit", "seen_s", "behind", "task", "pull_error")},
+                    "same_code": (None if not (srv and pc) else bool(srv.startswith(pc) or pc.startswith(srv))),
+                    "engines": _engine_versions()})
 
 
 @app.route("/api/version")
@@ -5190,9 +5251,11 @@ def api_nba_dfs_lateswap():
 
 @app.route("/api/nba/dfs/override", methods=["POST"])
 def api_nba_dfs_override():
-    """The owner's word on one player of the file (nba_dfs_live.set_override): kind "starting" | "out" |
-    "minutes" (with `minutes`) | "clear" | "clear_minutes". Stamped with its time, labelled OWNER-CONFIRMED, kept
-    server-side (a small JSON beside the boards) and expiring at his game's tip. Nothing is rebuilt here."""
+    """The owner's word on one player of the file (nba_dfs_live.set_override): kind "available" | "starting" | "out" |
+    "minutes" (with `minutes`) | "clear" | "clear_minutes", or one status word for several (`ids`, at most 40), each
+    with where he read it (`source`), that source's time (`source_ts`) and a `note`. Stamped with its time, labelled
+    OWNER-CONFIRMED, kept server-side (a small JSON beside the boards) and expiring at his game's tip. Nothing is
+    rebuilt here."""
     import nba_dfs
     import nba_dfs_live
     locked = _locked("dfs")
@@ -5203,11 +5266,38 @@ def api_nba_dfs_override():
         slate, _text = _nba_dfs_input(d)
     except nba_dfs.SlateError as e:
         return jsonify({"error": str(e)}), 400
+    kind = str(d.get("kind") or "")
+    att = {"source": d.get("source"), "source_ts": d.get("source_ts"), "note": d.get("note")}
+    if isinstance(d.get("ids"), list):
+        # one word for several players at once (the card's "confirm a club" form): available / starting / out only,
+        # each player recorded on his own; one that cannot be (tipped, not in the file) is named, never guessed
+        if kind not in nba_dfs_live.STATUS_KINDS:
+            return jsonify({"error": "kind: several players take available, starting or out"}), 400
+        if len(d["ids"]) > 40:
+            return jsonify({"error": "ids: at most 40 players at once"}), 400
+        ids = [str(x) for x in d["ids"]]
+        try:
+            nba_dfs_live.attribution(now=None, **att)
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        done, skipped = [], []
+        for x in ids:
+            pid = nba_dfs._pid_of(slate, x)
+            if pid is None:
+                skipped.append({"id": x, "why": "not in this file"})
+                continue
+            p = slate["players"][pid]
+            try:
+                nba_dfs_live.set_override(p, kind, **att)
+                done.append(p["name"])
+            except ValueError as e:
+                skipped.append({"id": x, "name": p.get("name"), "why": str(e)})
+        return jsonify({"set": done, "skipped": skipped, "live": nba_dfs_live.view(slate)})
     pid = nba_dfs._pid_of(slate, d.get("id") or "")
     if pid is None:
         return jsonify({"error": "id: that player is not in this file"}), 400
     try:
-        ov = nba_dfs_live.set_override(slate["players"][pid], str(d.get("kind") or ""), d.get("minutes"))
+        ov = nba_dfs_live.set_override(slate["players"][pid], kind, d.get("minutes"), **att)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     return jsonify({"override": ov, "live": nba_dfs_live.view(slate)})

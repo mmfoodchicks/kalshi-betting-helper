@@ -53,6 +53,7 @@ import threading
 import time
 
 import errlog
+from nba_injury_report import NOT_READ as _NR_NOT_READ, OFFICIAL_URL as _NR_URL, REPORT_RULE as _NR_RULE
 
 WINDOW_S = 5400            # from 90 minutes before the NIGHT's first tip (in_window; the research's T-90)
 READ_EVERY_S = 300         # ... every 5 minutes until the tip
@@ -68,7 +69,16 @@ CHANGE_MIN = 0.5
 CHANGES_KEPT = 400
 POOL_MAX = 700             # players kept a date from the owner's loaded files (a 15-game night's file is ~450)
 OWNER = "OWNER-CONFIRMED"
-STATUS_KINDS = ("starting", "out")
+# "available" and "starting" both put him in play (the model's minutes are its own either way: it does not use
+# confirmed starters); "starting" also records what the owner saw. "out" is out.
+STATUS_KINDS = ("starting", "available", "out")
+# Where the owner read it (the owner, 2026-12-16: "a streamlined manual confirmation system with source attribution
+# and timestamps"). Vigil reads none of these itself: the NBA's report is nba.com's (its terms), the rest are people.
+SOURCES = {"nba_report": "the NBA's official injury report", "team": "a team announcement",
+           "reporter": "a reporter or news report", "dk": "DraftKings", "other": "another source"}
+NOTE_MAX = 120
+SOURCE_PAST_S = 2 * 86400  # a source's own time may be up to two days back (a report filed the day before) ...
+SOURCE_SKEW_S = 120        # ... and never in the future beyond a clock's skew
 LIVE_FILE, OVERRIDES_FILE, POOLS_FILE = "nbadfs_live", "nbadfs_overrides", "nbadfs_pools"
 _DK_TEAM = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH", "PHO": "PHX"}
 
@@ -181,19 +191,63 @@ def active_overrides(now=None, raw=None):
     return {k: v for k, v in d.items() if isinstance(v, dict) and (v.get("tip_ts") or 0) > now}
 
 
-def set_override(player, kind, minutes=None, now=None):
-    """Record the owner's word on one player of the file: kind "starting" | "out" | "minutes" (with `minutes`) |
-    "clear" (all of his) | "clear_minutes". `player` is the slate's player (name, team, start_ts, game). Returns his
-    override (None after a clear). ValueError for a player with no tip time, a game already tipped, a bad kind or a
-    bad limit."""
+def attribution(source=None, source_ts=None, note=None, now=None):
+    """The owner's attribution for a word, checked: {"source", "source_label", "source_ts", "note"} (the keys he gave).
+    ValueError for an unknown source, a source time more than two days back or in the future, or a long note."""
+    now = time.time() if now is None else now
+    out = {}
+    if source not in (None, ""):
+        if source not in SOURCES:
+            raise ValueError("source must be one of " + ", ".join(SOURCES))
+        out.update(source=source, source_label=SOURCES[source])
+    if source_ts not in (None, ""):
+        try:
+            sts = float(source_ts)
+        except (TypeError, ValueError):
+            raise ValueError("the source's time is a time")
+        if sts != sts or not (now - SOURCE_PAST_S <= sts <= now + SOURCE_SKEW_S):
+            raise ValueError("the source's time must be within the last two days and not in the future")
+        out["source_ts"] = round(sts)
+    if note not in (None, ""):
+        n = " ".join(str(note).split())
+        if len(n) > NOTE_MAX:
+            raise ValueError(f"a note is at most {NOTE_MAX} characters")
+        out["note"] = n
+    return out
+
+
+def attribution_text(w):
+    """'; source: the NBA's official injury report, as of 1:02 PM MT; note: ...' (empty without attribution)."""
+    w = w or {}
+    t = ""
+    if w.get("source_label"):
+        t += f"; source: {w['source_label']}"
+        if isinstance(w.get("source_ts"), (int, float)):
+            t += f", as of {mt_clock(w['source_ts'])}"
+    elif isinstance(w.get("source_ts"), (int, float)):
+        t += f"; as of {mt_clock(w['source_ts'])}"
+    if w.get("note"):
+        t += f"; note: {w['note']}"
+    return t
+
+
+def set_override(player, kind, minutes=None, now=None, source=None, source_ts=None, note=None):
+    """Record the owner's word on one player of the file: kind "available" | "starting" | "out" | "minutes" (with
+    `minutes`) | "clear" (all of his) | "clear_minutes", with where he read it (`source`, one of SOURCES), that
+    source's own time (`source_ts`) and a short `note` -- each optional, each stamped. The same word typed again
+    keeps its first time (nothing the model reads changed, so nothing is recalculated) and takes the new attribution,
+    stamped `reconfirmed_ts`. `player` is the slate's player (name, team, start_ts, game). Returns his override (None
+    after a clear). ValueError for a player with no tip time, a game already tipped, a bad kind, a bad limit or a bad
+    attribution."""
     now = time.time() if now is None else now
     tip = player.get("start_ts")
     if not isinstance(tip, (int, float)):
         raise ValueError(f"{player.get('name')}: the file gives no tip time, and an override expires at the tip")
     if now >= tip:
         raise ValueError(f"{player.get('name')}'s game has tipped: an override is for before the tip")
-    if kind not in ("starting", "out", "minutes", "clear", "clear_minutes"):
-        raise ValueError("kind must be starting, out, minutes, clear or clear_minutes")
+    if kind not in STATUS_KINDS + ("minutes", "clear", "clear_minutes"):
+        raise ValueError("kind must be available, starting, out, minutes, clear or clear_minutes")
+    att = attribution(source, source_ts, note, now)
     lim = None
     if kind == "minutes":
         try:
@@ -209,9 +263,13 @@ def set_override(player, kind, minutes=None, now=None):
         cur = dict(d.get(k) or {"name": player["name"], "team": espn_team(player["team"]), "game": player.get("game"),
                                 "tip_ts": tip, "label": OWNER, "status": None, "minutes": None})
         if kind in STATUS_KINDS:
-            cur["status"] = {"kind": kind, "ts": now}
+            old = cur.get("status") or {}
+            cur["status"] = (dict({"kind": kind, "ts": old["ts"], "reconfirmed_ts": now}, **att)
+                             if old.get("kind") == kind else dict({"kind": kind, "ts": now}, **att))
         elif kind == "minutes":
-            cur["minutes"] = {"limit": lim, "ts": now}
+            old = cur.get("minutes") or {}
+            cur["minutes"] = (dict({"limit": lim, "ts": old["ts"], "reconfirmed_ts": now}, **att)
+                              if old.get("limit") == lim else dict({"limit": lim, "ts": now}, **att))
         elif kind == "clear_minutes":
             cur["minutes"] = None
         else:
@@ -231,7 +289,8 @@ def merge_status(rec, ov, now=None):
     record or None) and the owner's override `ov` (None, or his entry from active_overrides):
 
       owner "out"       OUT, whatever any read says (the owner saw him ruled out)
-      owner "starting"  active -- the owner's confirmation that he plays -- unless a read lists him OUT, of ANY age:
+      owner "available" / "starting"
+                        active -- the owner's confirmation that he plays -- unless a read lists him OUT, of ANY age:
                         an OUT is never lifted by an override (nba_availability: out is "blocked -- never, no
                         override"; a mis-tap or a stale belief would otherwise put a ruled-out man into exported
                         lineups -- the review of 83481c2, 2026-12-03). The record keeps the OUT and says the owner's
@@ -243,18 +302,21 @@ def merge_status(rec, ov, now=None):
     if not st:
         return rec
     typed = mt_clock(st["ts"])
+    att = attribution_text(st)
     if st["kind"] == "out":
-        return {"value": "out", "level": "out", "espn": None, "read_ts": st["ts"], "owner": True,
-                "source": f"{OWNER} out (you, typed {typed}; until the tip)"}
+        return {"value": "out", "level": "out", "espn": None, "read_ts": st["ts"], "owner": True, "owner_kind": "out",
+                "source": f"{OWNER} out (you, typed {typed}{att}; until the tip)"}
     lv = str((rec or {}).get("level") or (rec or {}).get("value") or "").lower()
     rts = (rec or {}).get("read_ts")
     if lv == "out":
         when = mt_clock(rts) if isinstance(rts, (int, float)) else "time not recorded"
-        return dict(rec, source=f"{rec.get('source') or 'ESPN'} lists him OUT (read {when}); your {OWNER} starting "
-                                f"({typed}) takes effect when a read no longer does -- an OUT is never overridden",
-                    owner_conflict=True, owner_pending="starting")
+        return dict(rec, source=f"{rec.get('source') or 'ESPN'} lists him OUT (read {when}); your {OWNER} "
+                                f"{st['kind']} ({typed}{att}) takes effect when a read no longer does -- an OUT is "
+                                "never overridden",
+                    owner_conflict=True, owner_pending=st["kind"])
     return {"value": "active", "level": "active", "espn": (rec or {}).get("espn"), "read_ts": now, "owner": True,
-            "source": f"{OWNER} starting (you, typed {typed}; until the tip)",
+            "owner_kind": st["kind"],
+            "source": f"{OWNER} {st['kind']} (you, typed {typed}{att}; until the tip)",
             "replaced": {k: (rec or {}).get(k) for k in ("level", "source", "read_ts")} if rec else None}
 
 
@@ -384,7 +446,7 @@ def _diff(old, new, read_ts, g):
     return out
 
 
-def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
+def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep, played=None):
     """One pass of the watch: read every in-window game that is due (bounded, paced), log what changed, and
     recalculate each date with a registered pool whose listing, owner status words or pool changed. Injectable for
     the guards: `games` (a list or a function of now), `read(game_ids) -> (statuses, reads)` (default
@@ -402,6 +464,9 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
     live.setdefault("games", {})
     live.setdefault("changes", [])
     live.setdefault("recalc", {})
+    # which clubs played the ET day before each date (the league report's back-to-back rule, nba_injury_report): on
+    # the production path, or when a guard injects the scoreboard read (`played`), never a network read in a guard
+    pp_new = _played_prev(live, gl, now, played) if (games is None or played is not None) else False
     first = first_tips(gl)
     win = [g for g in gl if in_window(g, now, first.get(g.get("date")))]
     due = [g for g in win
@@ -454,6 +519,16 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
     for d, rc in (live.get("recalc") or {}).items():
         if rc.get("pending") and any(g.get("date") == d and (g.get("start_ts") or 0) > now for g in gl):
             dates.add(d)
+    # D1: a store that landed after the request on file reopens a night the watch is managing (a request was ever
+    # asked for it), so the PC recalculates over it -- else the store, newer than the applied answer, is served
+    # without the owner's limits and words
+    reqs_on_file = _load(REQ_FILE)
+    for g in win:
+        d = g.get("date")
+        on_file = reqs_on_file.get(d) or {}
+        sm = _store_mtime(d)
+        if on_file and sm and sm != (on_file.get("payload") or {}).get("store_mtime"):
+            dates.add(d)
     if recalc is None:
         # an answer the PC uploaded is applied whenever it lands, due or not (never left sitting unapplied)
         for d in pools:
@@ -505,9 +580,58 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep):
     live["recalc"] = {k: v for k, v in live["recalc"].items() if k >= cut}
     live["games"] = {k: v for k, v in live["games"].items() if (v.get("tip_ts") or 0) > now - 86400}
     live["ts"] = now
-    if did or done or dates:
+    if did or done or dates or pp_new:
         _save(LIVE_FILE, live)
+    # the pre-lock freeze (nba_prelock): from 30 minutes before each game's own tip, the newest projection made AND
+    # landed before the tip is kept per player, write-once at the tip -- a recalculation or a store rebuilt after a
+    # game began re-simulates it (2026-12-15: the Spurs' rows were made after their tip). Never raises
+    # (PRELOCK-stage); no file read outside a game's last 30 minutes; off in a test process with no database path
+    # and on the PC.
+    import nba_prelock
+    nba_prelock.stage(gl, now=now)
     return {"read": did, "recalc": done, "due": len(due), "window": len(win)}
+
+
+def _played_prev(live, games, now, fetch=None):
+    """live["played_prev"][ET date] = nba_injury_report.played_on(the ET day before) for each ET date a game of
+    `games` tips on: one ESPN scoreboard read a date, kept PLAYED_OK_TTL_S, a failed read tried again after
+    PLAYED_FAIL_TTL_S (2026-12-16: the owner saw Spurs players ticked before San Antonio filed for the second night
+    of a back-to-back). True when anything was read."""
+    import nba_injury_report as NR
+    pp = live.setdefault("played_prev", {})
+    changed = False
+    for d in sorted({et_date(g["start_ts"]) for g in games or [] if isinstance(g.get("start_ts"), (int, float))}):
+        hit = pp.get(d)
+        ttl = NR.PLAYED_OK_TTL_S if (hit or {}).get("ok") else NR.PLAYED_FAIL_TTL_S
+        if hit and now - (hit.get("read_ts") or 0) < ttl:
+            continue
+        pp[d] = NR.played_on(NR.prev_et_date(d), fetch=fetch, now=now)
+        changed = True
+    cut = et_date(now - 3 * 86400)
+    for d in [k for k in pp if k < cut]:
+        pp.pop(d, None)
+        changed = True
+    return changed
+
+
+def team_reports(slate, live, now):
+    """nba_injury_report.team_reports for the file's games: each club's league-report due time (the back-to-back rule
+    off live["played_prev"]) and the injury watch's last read of its game's listing."""
+    import nba_injury_report as NR
+    pp = live.get("played_prev") or {}
+    reads = {}
+    for v in (live.get("games") or {}).values():
+        reads[frozenset({espn_team(v.get("home")), espn_team(v.get("away"))})] = {
+            "read_ts": v.get("read_ts"), "listed": len(v.get("listed") or {}), "ok": v.get("ok")}
+    by_date = {}
+    for g in (slate.get("games") or {}).values():
+        tip = g.get("start_ts")
+        if isinstance(tip, (int, float)):
+            by_date.setdefault(et_date(tip), []).append(g)
+    out = []
+    for d, gs in by_date.items():
+        out.extend(NR.team_reports(gs, pp.get(d), reads, now, code=espn_team))
+    return NR.sort_reports(out)
 
 
 def _ov_sig(ovs, teams):
@@ -520,11 +644,23 @@ def _ov_sig(ovs, teams):
                     if (v.get("status") or v.get("minutes")) and k.split("|")[-1] in teams)
 
 
+# The night's projection store (nba_dfs_proj.store_name: STORE_PREFIX + date, guard BA7 holds them equal; spelled here
+# so the background owner never imports the projection engine).
+def _store_name(date):
+    return f"nbadfs_{date}"
+
+
+def _store_mtime(date):
+    """When the night's store last landed on this server (its file time; never unpickled -- 13-19 MB a night)."""
+    import boardshare
+    return boardshare.mtime(_store_name(date))
+
+
 def _payload(date, live, games, ovs, now, pool):
     reads = {gid: e for gid, e in live["games"].items() if e.get("date") == date and e.get("read_ts")}
     prev = ((live.get("recalc") or {}).get(date) or {}).get("players") or {}
     return {"date": date, "now": now, "pool": pool.get("players") or [], "pool_sig": pool.get("sig"),
-            "reads": reads, "overrides": ovs, "prev": prev,
+            "reads": reads, "overrides": ovs, "prev": prev, "store_mtime": _store_mtime(date),
             "games": [{k: g.get(k) for k in ("game_id", "home", "away", "start_ts")} for g in games
                       if g.get("date") == date]}
 
@@ -546,8 +682,20 @@ def req_sig(payload):
     reads = {gid: sorted((str(k), (v or {}).get("value"), (v or {}).get("level"), (v or {}).get("espn"))
                          for k, v in ((e or {}).get("listed") or {}).items())
              for gid, e in (payload.get("reads") or {}).items()}
-    blob = json.dumps([payload.get("date"), payload.get("pool_sig"), reads, payload.get("overrides") or {},
-                       payload.get("games") or []], sort_keys=True, default=str)
+    # the night's store too (D1, Fable's audit 2026-12-16, reproduced): nba_dfs.with_recalc serves the STORE once it
+    # is newer than the applied recalculation, and the store never carries the watch's reads, the owner's "out" or his
+    # minutes limits -- a store rebuilt after the answer (the board's listing moved) silently dropped a typed limit
+    # while the card promised "the next recalculation applies them" and nothing was owed. A new store is a new input:
+    # the PC is asked again and its answer, newer than the store, is served.
+    # the owner's words by what the model reads (his status word and when he typed it, his minutes limit and when,
+    # the tip) -- never their attribution: typing the same word again with a source is no new input (Fable's review)
+    ovs = {k: {"status": ({"kind": (v.get("status") or {}).get("kind"), "ts": (v.get("status") or {}).get("ts")}
+                          if v.get("status") else None),
+               "minutes": ({"limit": (v.get("minutes") or {}).get("limit"), "ts": (v.get("minutes") or {}).get("ts")}
+                           if v.get("minutes") else None), "tip_ts": v.get("tip_ts")}
+           for k, v in (payload.get("overrides") or {}).items() if isinstance(v, dict)}
+    blob = json.dumps([payload.get("date"), payload.get("pool_sig"), reads, ovs,
+                       payload.get("games") or [], payload.get("store_mtime")], sort_keys=True, default=str)
     return hashlib.sha256(blob.encode()).hexdigest()[:20]
 
 
@@ -574,7 +722,7 @@ def pending_requests(now=None):
         if not any(isinstance(g, dict) and (g.get("start_ts") or 0) > now for g in r["payload"].get("games") or []):
             continue
         res = pc_result(d)
-        if res and res.get("sig") == r["sig"] and (res.get("req_ts") or 0) >= (r.get("req_ts") or 0):
+        if res and res.get("sig") == r["sig"] and (res.get("req_ts") or 0) >= _first_ts(r):
             continue
         payload = dict(r["payload"])
         last = ((live.get("recalc") or {}).get(d) or {}).get("players")
@@ -590,12 +738,28 @@ def pending_requests(now=None):
 # Before (Fable's review of this change, 2026-12-05) a failure stood for those inputs until a listing or a word changed
 # -- possibly never that night.
 FAIL_RETRY_S = 300
+# A request the PC has not answered for this long is asked again (a new request time, so a restarted or skipped lane
+# plays it) and the card says how long it has waited. Before (Fable's audit 2026-12-16, reproduced): with the
+# heartbeat on and the lane not answering ("nba_recalc": false, a lost summary) the same request sat on file 80
+# minutes while the card said "about a minute".
+STALL_S = 600
 
 
-def _ask(d, payload, sig, ov_sigs, now):
-    """Write the request the PC reads for date `d` (a new request time: owed again even under the same signature)."""
+def _first_ts(r):
+    """The time these inputs were first asked for without a break (a stall's re-ask keeps it): an answer to any
+    request since then is an answer to this one."""
+    return (r or {}).get("first_req_ts") or (r or {}).get("req_ts") or 0
+
+
+def _ask(d, payload, sig, ov_sigs, now, stall=False):
+    """Write the request the PC reads for date `d` (a new request time: owed again even under the same signature).
+    A stall's re-ask (`stall`) keeps the first request's time as the one an answer must reach, so an answer already
+    being played still counts -- a slow PC is never made to play the same inputs twice -- while the new request time
+    lets a lane that played it and lost the answer play it again."""
     reqs = _load(REQ_FILE)
-    reqs[d] = {"sig": sig, "req_ts": now, "payload": payload, "pool_sig": payload.get("pool_sig"), "ov_sigs": ov_sigs}
+    first = _first_ts(reqs.get(d)) if stall and (reqs.get(d) or {}).get("sig") == sig else now
+    reqs[d] = {"sig": sig, "req_ts": now, "first_req_ts": first, "payload": payload,
+               "pool_sig": payload.get("pool_sig"), "ov_sigs": ov_sigs}
     cut = board_date(now - 2 * 86400)
     _save(REQ_FILE, {k: v for k, v in reqs.items() if k >= cut})
 
@@ -634,11 +798,11 @@ def _pc_step(d, rc, payload, ov_sigs, now, live, done):
             rc = dict(rc, failed_req_ts=res.get("req_ts"), failed_sig=res.get("sig"), failed_ts=now,
                       failed_why=res.get("why") or "the PC's recalculation failed")
     on_file = _load(REQ_FILE).get(d) or {}
-    if rc.get("applied_sig") == sig and (rc.get("applied_req_ts") or 0) >= (on_file.get("req_ts") or 0):
+    if rc.get("applied_sig") == sig and (rc.get("applied_req_ts") or 0) >= _first_ts(on_file):
         # the newest request on file IS the applied one: nothing owed
         return {k: v for k, v in rc.items() if k not in ("pending", "pending_why", "pending_ts")}
     on = boardshare.pc_status().get("state") in ("on", "behind")
-    if rc.get("failed_sig") == sig and (rc.get("failed_req_ts") or 0) >= (on_file.get("req_ts") or 0):
+    if rc.get("failed_sig") == sig and (rc.get("failed_req_ts") or 0) >= _first_ts(on_file):
         if now - (rc.get("failed_ts") or now) < FAIL_RETRY_S:
             return dict(rc, pending=True, pending_why=f"{rc.get('failed_why')} (asked again within 5 minutes)",
                         pending_ts=rc.get("pending_ts") or now)
@@ -649,6 +813,12 @@ def _pc_step(d, rc, payload, ov_sigs, now, live, done):
         # new inputs -- or the inputs went back to the applied ones while a newer request was on file (the request on
         # file is not these inputs, so a new one is written ONCE; the next pass finds it on file and waits)
         _ask(d, payload, sig, ov_sigs, now)
+    elif on and now - (on_file.get("req_ts") or now) >= STALL_S:
+        waited = int((now - (rc.get("pending_ts") or _first_ts(on_file) or now)) // 60)
+        _ask(d, payload, sig, ov_sigs, now, stall=True)
+        return dict(rc, pending=True, pending_ts=rc.get("pending_ts") or now, req_sig=sig,
+                    pending_why=f"the PC has not answered for {waited} minutes (its NBA lane may be off or busy); "
+                                "asked again")
     return dict(rc, pending=True, pending_why=PC_WAIT_WHY if on else PC_OFF_WHY,
                 pending_ts=rc.get("pending_ts") or now, req_sig=sig)
 
@@ -1009,6 +1179,9 @@ def view(slate, now=None, since=None, live=None, overrides=None):
             "recalc_pending": ({"why": rc.get("pending_why"), "since": rc.get("pending_ts")} if rc.get("pending")
                                else None),
             "window_s": WINDOW_S, "every_s": READ_EVERY_S, "label": OWNER,
+            "team_reports": team_reports(slate, live, now), "report_rule": _NR_RULE, "not_read": _NR_NOT_READ,
+            # the league's own report, for the owner to open and read himself (Vigil never fetches it: its terms)
+            "official_url": _NR_URL, "sources": SOURCES,
             "starters": "no automatic source of CONFIRMED starters exists (research/reports/nba_lineup_sources.md); "
                         "only your OWNER-CONFIRMED words say who starts"}
 

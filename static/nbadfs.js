@@ -17,6 +17,9 @@ const _ND = {
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
   locks: [], excludes: [], captains: [], exposure: {}, confirmed: [], busy: false, msg: "", bad: false, swap: {},
   live: null, builtTs: null, ovMin: {}, poll: null,
+  // the owner's attribution for his next word (where he read it, that source's time in MT "HH:MM", a note) and the
+  // club whose players he is confirming at once ({team, ids})
+  src: { source: "nba_report", at: "", note: "" }, cfm: null,
 };
 const _ND_KEY = "vigil.nbadfs.settings";
 const _ND_SET = ["objective", "n", "min_unique", "max_exposure", "salary_min", "salary_max", "q_max",
@@ -98,11 +101,12 @@ async function _ndPoll(el) {
   if (!d || d.error) return;
   _ND.live = d;
   const box = el.querySelector(".nd-livebox");
-  if (box) box.innerHTML = _ndLive();
+  const typing = document.activeElement && box && box.contains(document.activeElement) && document.activeElement.matches("input, select");
+  if (box && !typing) box.innerHTML = _ndLive();
 }
 
 async function _ndOverride(el, id, kind) {
-  const body = { csv: _ND.csv, id, kind };
+  const body = Object.assign({ csv: _ND.csv, id, kind }, kind === "clear" || kind === "clear_minutes" ? {} : _ndAttribution());
   if (kind === "minutes") body.minutes = Number(_ND.ovMin[id]);
   _ND.busy = true; _ndDraw(el);
   const d = await _ndJSON("/api/nba/dfs/override", body).catch(() => ({ error: "network error" }));
@@ -111,6 +115,25 @@ async function _ndOverride(el, id, kind) {
   _ND.live = d.live || _ND.live;
   const open = Object.assign({}, _ND.open);
   await _ndReadSlate(el);                  // the gate and the chips are the server's: read the file again
+  _ND.open = open; _ndDraw(el);
+}
+
+// One word for a club's ticked players (the confirm form): each recorded on his own, with the source and its time.
+async function _ndConfirmTeam(el, kind) {
+  const c = _ND.cfm;
+  if (!c || !c.ids.length) return;
+  const body = Object.assign({ csv: _ND.csv, ids: c.ids.slice(), kind }, _ndAttribution());
+  _ND.busy = true; _ndDraw(el);
+  const d = await _ndJSON("/api/nba/dfs/override", body).catch(() => ({ error: "network error" }));
+  _ND.busy = false;
+  if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
+  const at = body.source_ts ? ` as of ${_ndMT(body.source_ts)}` : "";
+  _ND.msg = `${c.team}: ${(d.set || []).length} recorded ${kind} (your word; ${_ND_SOURCES[body.source] || "no source"}${at})` +
+    ((d.skipped || []).length ? ` · not recorded: ${d.skipped.map((x) => `${x.name || x.id} (${x.why})`).join("; ")}` : "");
+  _ND.bad = !!(d.skipped || []).length;
+  _ND.live = d.live || _ND.live; _ND.cfm = null;
+  const open = Object.assign({}, _ND.open);
+  await _ndReadSlate(el);
   _ND.open = open; _ndDraw(el);
 }
 
@@ -124,9 +147,186 @@ function _ndChangeLine(c) {
   return `<b>${_ndEsc(c.name)}</b>: ${pts}${mins} (recalculated ${_ndMT(c.ts)})`;
 }
 
+// Four kinds of status, never blurred (the owner, 2026-12-16: "Clearly distinguish reported availability, absence of an
+// injury designation, stale information and owner-confirmed availability"):
+//   REPORTED        ESPN's listing names him, with its word ("Questionable · ESPN")
+//   NO DESIGNATION  ESPN does not list him -- not a confirmation: muted, amber while his club's report is still due
+//   STALE           the read is too old to trust, or has no time (held for confirmation, the gate's own rule)
+//   YOUR WORD       what the owner confirmed, with where he read it and when -- the only green
+// The owner saw San Antonio's players ticked before the Spurs had filed. Vigil never reads the league's report
+// (nba.com's terms); the card links it for him. The gate (who may enter a lineup) is unchanged.
+const _ND_NOT_READ = "Vigil does not read the league's injury report (nba.com's terms); every status here is ESPN's listing or your own word, and a player ESPN does not list has no designation -- never confirmed available.";
+const _ND_LEGEND = "Status words: Reported (ESPN lists him, with its word) · No designation (ESPN does not list him -- not a confirmation) · Stale (the read is too old to trust) · Your word (what you confirmed, with its source and time).";
+const _ND_SOURCES = { nba_report: "NBA official injury report", team: "Team announcement", reporter: "Reporter / news", dk: "DraftKings", other: "Other" };
+function _ndTeamRep(team) {
+  const reps = (_ND.live && _ND.live.team_reports) || [];
+  return reps.find((r) => r.team === team) || null;
+}
+function _ndCap(w) { w = String(w || ""); return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+function _ndStatusWord(p, conf) {
+  const g = p.gate || {};
+  const read = g.read_ts ? ` (read ${_ndMT(g.read_ts)})` : " (no read time)";
+  const notRead = (_ND.live && _ND.live.not_read) || _ND_NOT_READ;
+  const held = conf ? " · confirmed for this build" : "";
+  if (String(g.source || "").startsWith("OWNER-CONFIRMED")) {
+    const o = (p.owner && p.owner.status) || {};
+    return { kind: "owner", word: `${g.level === "out" ? "Out" : _ndCap(o.kind || "plays")} · your word`,
+      cls: g.level === "out" ? "nd-out" : "nd-ok", title: g.source || "your confirmation" };
+  }
+  // a stricter word from DraftKings' own file sets the level (nba_dfs.status_record) and is named as such
+  const by = /DraftKings' file lists/.test(String(g.source || "")) ? "DK file" : "ESPN";
+  if (p.avail === "out") return { kind: "reported", word: `${_ndCap(g.flag || "out")} · ${by}`, cls: "nd-out", title: (g.reason || "") + read };
+  if (g.stale || (!g.read_ts && g.level !== "unknown")) {
+    const w = g.level === "active" || !g.flag ? "No designation" : _ndCap(g.flag);
+    return { kind: "stale", word: `${w} · stale${g.read_ts ? ", read " + _ndMT(g.read_ts) : ", no read time"}${held}`,
+      cls: conf ? "nd-ok" : "nd-q", title: `${g.reason || ""}${read}. ${notRead}` };
+  }
+  if (g.level === "unknown") return { kind: "stale", word: `No read${held}`, cls: conf ? "nd-ok" : "nd-q", title: `${g.reason || ""}${read}` };
+  if (g.flag) return { kind: "reported", word: `${_ndCap(g.flag)} · ${by}${held}`, cls: p.avail === "confirm" ? (conf ? "nd-ok" : "nd-q") : "", title: (g.reason || "") + read };
+  const rep = _ndTeamRep(p.team);
+  const why = `${g.reason || "Not listed on ESPN's injury listing"}${read}. ${notRead}`;
+  if (rep && rep.state === "due_ahead") return { kind: "none", word: `No designation · report due ${_ndMT(rep.due_ts)}`, cls: "nd-q", title: `${rep.text} ${why}` };
+  return { kind: "none", word: "No designation", cls: "nd-muted", title: rep ? `${rep.text} ${why}` : why };
+}
+
+// What set each flag, from which sources and when (the owner's handoff 1.4: tap a flag and understand it). The words
+// are the code's own conditions (nba_dfs_proj._row / _status_flags / _pool_flags, nba_dfs.uncertain_rotation).
+function _ndFlagWhy(f, p) {
+  const g = p.gate || {}, s = _ND.slate || {};
+  const espn = `ESPN's listing${g.read_ts ? ` (read ${_ndMT(g.read_ts)})` : " (no read time)"}`;
+  const file = `DraftKings' file (read ${_ndMT(s.read_ts)})`;
+  const why = {
+    out: `${espn} says he will not play. He never enters a new lineup.`,
+    doubtful: `${espn} lists him doubtful. He enters a lineup only once you confirm him.`,
+    questionable: `${espn} lists him questionable (or day-to-day). He enters a lineup only once you confirm him.`,
+    probable: `${espn} lists him probable. He may enter lineups; the flag stays.`,
+    status_unknown: `No read of ESPN's listing covers his game, or ESPN used a word Vigil does not know. Held for your confirmation.`,
+    status_stale: `${espn} is older than its limit (an hour; 10 minutes from 30 minutes before his tip). Held until a fresh read or your confirmation.`,
+    status_no_read_time: "His status carries no read time, so its age is unknown. Held for your confirmation.",
+    gate_confirm: "He enters a lineup only after you confirm him (doubtful, questionable, unknown or stale status).",
+    gate_blocked: "OUT: he never enters a new lineup.",
+    pool_more_severe: `${file} says "${p.status || "?"}"; ${espn} says ${g.level || "?"}. Vigil's gate uses ESPN's word, so this flag only marks the disagreement.${s.read_ts && g.read_ts && g.read_ts > s.read_ts ? " ESPN's read is NEWER than the file: the file's word is likely stale -- reload the salary file to clear it." : " The file's word is the newer one."}`,
+    after_lock: "His game had started when this projection was made: it is NOT a pre-game prediction.",
+    // nba_prelock: a started player's row is the one kept before his tip, never a later simulation
+    frozen_at_lock: `Frozen at lock ${_ndMT((p.frozen || {}).staged_ts)}: his game has started, so this is the projection kept before his tip (made ${_ndMT((p.frozen || {}).source_ts)}${(p.frozen || {}).minutes_cap != null ? `, your ${(p.frozen || {}).minutes_cap}-minute limit applied` : ""}). Nothing made after the tip replaces it.`,
+    pre_lock_not_frozen: "His game has started and no row was frozen for him, but the projection shown was itself made before his tip.",
+    thin_history: "Fewer than 10 games of history behind his rates: wider uncertainty.",
+    new_team: "Traded: most of his history is with another club.",
+    returning: "He missed 3 or more of his team's recent games: his minutes on return are uncertain.",
+    dnp_risk: "The model gives him under 80% to play at all.",
+    low_minutes: "Projected under 10 minutes on average.",
+    board_build_differs: "This build's inputs, re-derived here, differ from the published projection board's beyond the tolerance.",
+    minutes_fill_far: "His team's minutes had to be scaled far from normal to reach 240 (a short-handed or crowded roster). Measured on 2024-25, that over-deals the top men's minutes when short-handed and under-deals when crowded.",
+    rung6_rederived: "The teammates-out adjustment was re-derived for tonight's absences rather than read from the board.",
+    teammate_questionable: "A teammate in tonight's file is questionable or doubtful. If he sits, this player's minutes and role change; the mean assumes the listed statuses.",
+    confirmed_starter_not_modelled: "DraftKings marks him starting. The model does not use confirmed starters: its starter figure is its own.",
+    not_projected: "No projection for him: shown, never built.",
+    "role?": "His rotation role is uncertain (a chance he does not play, low minutes, or returning from absence): see his other flags.",
+  };
+  return why[f] || "No explanation recorded for this flag yet.";
+}
+function _ndFlagList(p) {
+  const flags = (p.uncertain ? ["role?"] : []).concat((p.flags || []).map(String));
+  if (!flags.length) return "";
+  return `<div>Flags:<ul class="nd-flagwhy">${flags.map((f) => `<li><b>${_ndEsc(f)}</b>: ${_ndEsc(_ndFlagWhy(f, p))}</li>`).join("")}</ul></div>`;
+}
+
+// Every clock behind the card's figures, apart (the owner's handoff 1.6): a fresh injury read does not make the
+// simulation fresh. The warning fires when the watch saw a status change after the simulation the card shows.
+function _ndFresh(v) {
+  const s = _ND.slate || {};
+  const pm = ((s.projections || {}).meta) || {};
+  const st = pm.store || {};
+  // the simulation behind the figures shown: the injury watch's recalculation when one was applied (nba_dfs stamps
+  // live_recalc_ts on the projections it serves), else the stored night's build, else the projection call's own
+  const simTs = pm.live_recalc_ts || st.built_ts || pm.built_ts || null;
+  const reads = ((v && v.games) || []).map((g) => g.read_ts).filter(Boolean);
+  const stat = ((v && v.changes) || []).filter((c) => c.kind === "status" && c.ts);
+  const lastCh = stat.length ? stat.reduce((a, c) => (c.ts > a.ts ? c : a)) : null;
+  const rows = [
+    ["Salary pool read", s.read_ts],
+    ["Injury listing read (newest game)", reads.length ? Math.max(...reads) : null],
+    ["Last status change the watch saw", lastCh ? lastCh.ts : null],
+    ["Rotation inputs (games through)", pm.data_ts || null, pm.data_through ? `games through ${pm.data_through}` : null],
+    ["Simulation the card shows", simTs],
+    ["Projection board published", (pm.board || {}).projection_ts || null],
+    ["Your lineups built", _ND.builtTs || null],
+  ];
+  let h = `<details class="nd-fresh small"><summary>Freshness: each clock apart</summary><ul>${rows.map(([k, ts, extra]) =>
+    `<li>${_ndEsc(k)}: ${ts ? _ndMT(ts) : "–"}${extra ? ` (${_ndEsc(extra)})` : ""}</li>`).join("")}</ul></details>`;
+  if (lastCh && simTs && lastCh.ts > simTs) {
+    h = `<p class="small nd-warn">The projections predate injury news: ${_ndEsc(lastCh.name || "a player")} ${_ndEsc(lastCh.from || "")} → ${_ndEsc(lastCh.to || "")} at ${_ndMT(lastCh.ts)}, after the simulation the card shows (${_ndMT(simTs)}).</p>` + h;
+  }
+  if (_ND.builtTs && simTs && _ND.builtTs < simTs) {
+    h = `<p class="small nd-warn">Your lineups were built ${_ndMT(_ND.builtTs)}, before the projections the card now shows (${_ndMT(simTs)}).</p>` + h;
+  }
+  return h;
+}
+
+// The league's report, for the owner to read himself (Vigil never fetches it), and the club-at-a-time confirmation:
+// after reading a club's report he ticks its players and records them in one step, with the source and its time.
+function _ndOfficialLink(v) {
+  const u = (v && v.official_url) || "https://www.nba.com/players/injury-report";
+  return `<a class="nd-official" href="${_ndEsc(u)}" target="_blank" rel="noopener noreferrer">Open the NBA's official injury report ↗</a>`;
+}
+function _ndSrcForm() {
+  const srcs = (_ND.live && _ND.live.sources) ? Object.keys(_ND.live.sources) : Object.keys(_ND_SOURCES);
+  return `<span class="nd-src small">source <select data-nd="srcsel">${srcs.map((k) => `<option value="${_ndEsc(k)}"${_ND.src.source === k ? " selected" : ""}>${_ndEsc(_ND_SOURCES[k] || k)}</option>`).join("")}</select>
+    <label>as of <input type="time" data-nd="srcat" value="${_ndEsc(_ND.src.at)}" title="the source's own time, Mountain time; empty = now"/></label>
+    <label>note <input type="text" maxlength="120" data-nd="srcnote" value="${_ndEsc(_ND.src.note)}" placeholder="optional"/></label></span>`;
+}
+// "HH:MM" in Mountain time -> epoch, today in MT (yesterday when that is still ahead: a report filed last evening).
+function _ndSrcTs(hhmm, nowMs) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  nowMs = nowMs == null ? Date.now() : nowMs;
+  const wall = new Date(new Date(nowMs).toLocaleString("en-US", { timeZone: "America/Denver" }));
+  const offset = nowMs - wall.getTime();
+  const at = new Date(wall.getTime());
+  at.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  let ms = at.getTime() + offset;
+  if (ms > nowMs + 120000) ms -= 86400000;
+  return Math.round(ms / 1000);
+}
+function _ndAttribution() {
+  const b = { source: _ND.src.source || null, note: _ND.src.note || null };
+  const ts = _ndSrcTs(_ND.src.at);
+  if (ts != null) b.source_ts = ts;
+  return b;
+}
+function _ndCfmForm() {
+  const c = _ND.cfm, s = _ND.slate;
+  if (!c || !s) return "";
+  const players = (s.players || []).filter((p) => p.team === c.team && !(p.start_ts && Date.now() / 1000 >= p.start_ts));
+  const rows = players.map((p) => {
+    const sw = _ndStatusWord(p, false);
+    const espnOut = p.avail === "out" && sw.kind === "reported";
+    return `<li><label><input type="checkbox" data-nd="cfmtog" data-id="${_ndEsc(p.id)}"${c.ids.includes(p.id) ? " checked" : ""}${espnOut ? " disabled" : ""}/>
+      ${_ndEsc(p.name)}</label> <span class="${sw.cls}">${_ndEsc(sw.word)}</span>${espnOut ? ' <span class="nd-muted">(ESPN lists him out: an OUT is never overridden)</span>' : ""}</li>`;
+  }).join("");
+  return `<div class="nd-cfm"><b>Confirm ${_ndEsc(c.team)}</b> -- read its report first (${_ndOfficialLink(_ND.live)}), then tick who it says plays.
+    <ul>${rows || "<li>No player of this club left before his tip.</li>"}</ul>
+    <div class="nd-ctl">${_ndSrcForm()}</div>
+    <div class="nd-ctl"><button type="button" class="pk-btn" data-nd="cfmgo" data-kind="available"${_ND.busy || !c.ids.length ? " disabled" : ""}>Ticked: available</button>
+      <button type="button" class="pk-btn" data-nd="cfmgo" data-kind="out"${_ND.busy || !c.ids.length ? " disabled" : ""}>Ticked: out</button>
+      <button type="button" class="pk-btn" data-nd="cfmcancel">Close</button></div>
+    <p class="nd-muted">Recorded as YOUR word (OWNER-CONFIRMED) with the source and its time, until each game's tip. "Available" lets a doubtful or questionable man in; it never lifts an OUT.</p></div>`;
+}
+function _ndTeamReports(v) {
+  const reps = (v && v.team_reports) || [];
+  const head = `<p class="small">${_ndOfficialLink(v)} <span class="nd-muted">${_ndEsc(_ND_LEGEND)}</span></p>`;
+  if (!reps.length) return head + _ndCfmForm();
+  const due = reps.filter((r) => r.state === "due_ahead");
+  const teams = new Set(((_ND.slate || {}).players || []).map((p) => p.team));
+  return head + `<details class="nd-fresh small"${due.length || _ND.cfm ? " open" : ""}><summary>League injury reports: ${due.length ? `${due.length} team${due.length === 1 ? "" : "s"} still due` : "when each was due"}</summary>
+    <ul>${reps.map((r) => `<li class="${r.state === "due_ahead" ? "nd-q" : ""}">${_ndEsc(r.text)}${teams.has(r.team) ? ` <button type="button" class="track-mini" data-nd="cfmteam" data-team="${_ndEsc(r.team)}">Confirm ${_ndEsc(r.team)}…</button>` : ""}</li>`).join("")}</ul>
+    ${_ndCfmForm()}
+    <p class="nd-muted">${_ndEsc(v.report_rule || "")} ${_ndEsc(v.not_read || _ND_NOT_READ)}</p></details>`;
+}
+
 function _ndLive() {
   const v = _ND.live;
-  if (!v) return "";
+  if (!v) return _ND.slate ? _ndFresh(null) : "";
   const games = (v.games || []).map((g) => `${_ndEsc(g.game)} ${_ndMT(g.tip_ts)}: ${g.tipped ? "tipped" : g.in_window
     ? (g.read_ts ? `ESPN read ${_ndMT(g.read_ts)}${g.ok === false ? " (the last read failed)" : ""}` : "first read due")
     : `watch opens ${_ndMT(g.window_open_ts)}`}`).join(" · ");
@@ -135,6 +335,7 @@ function _ndLive() {
   const ch = (v.changes || []).slice().reverse();
   let h = `<div class="small nd-head">Injury watch: ESPN's listing every ${Math.round((v.every_s || 300) / 60)} min from ${Math.round((v.window_s || 5400) / 60)} min before each tip${v.recalc_ts ? ` · projections recalculated ${_ndMT(v.recalc_ts)}` : ""}</div>`;
   if (games) h += `<p class="small nd-muted">${games}</p>`;
+  h += _ndTeamReports(v) + _ndFresh(v);
   if (v.recalc_pending) {
     // a recalculation the watch owes (refused while the server was busy, failed, or not saved): it is asked again
     // every pass until it lands or the games tip -- until then the projections below are the older ones
@@ -317,6 +518,18 @@ function _ndClick(el, ev) {
     _ndLoadSlates(el); return;
   } else if (act === "ov") {
     _ndOverride(el, id, b.dataset.kind); return;
+  } else if (act === "cfmteam") {
+    // ticked by default: every player of the club with no designation or a stale read; a REPORTED word stays unticked
+    const team = b.dataset.team;
+    const ids = ((_ND.slate || {}).players || []).filter((p) => p.team === team && !(p.start_ts && Date.now() / 1000 >= p.start_ts))
+      .filter((p) => { const k = _ndStatusWord(p, false).kind; return k === "none" || k === "stale"; }).map((p) => p.id);
+    _ND.cfm = _ND.cfm && _ND.cfm.team === team ? null : { team, ids };
+  } else if (act === "cfmtog") {
+    if (_ND.cfm) _ndToggle(_ND.cfm.ids, id);
+  } else if (act === "cfmcancel") {
+    _ND.cfm = null;
+  } else if (act === "cfmgo") {
+    _ndConfirmTeam(el, b.dataset.kind); return;
   } else if (act === "rebuild") {
     _ndRebuild(el); return;
   } else return;
@@ -352,6 +565,9 @@ function _ndChange(el, ev) {
     return;
   }
   if (t.dataset.nd === "ovmin") { _ND.ovMin[t.dataset.id] = t.value; return; }
+  if (t.dataset.nd === "srcsel") { _ND.src.source = t.value; return; }
+  if (t.dataset.nd === "srcat") { _ND.src.at = t.value; return; }
+  if (t.dataset.nd === "srcnote") { _ND.src.note = t.value; return; }
   if (t.dataset.nd === "expo") {
     const id = t.dataset.id, side = t.dataset.side;
     const cur = _ND.exposure[id] || { min: "", max: "" };
@@ -402,7 +618,7 @@ function _ndDraw(el) {
     h += _ndPicks(s);
     h += `<div class="nd-filters nd-ctl"><input type="search" data-nd="q" placeholder="player or team" value="${_ndEsc(_ND.filter.q)}"/>
       ${["", "PG", "SG", "SF", "PF", "C"].map((p) => `<button type="button" class="ptchip${_ND.filter.pos === p ? " on" : ""}" data-nd="pos" data-pos="${p}">${p || "All"}</button>`).join("")}
-      <select data-nd="status"><option value="">every status</option><option value="ok"${_ND.filter.status === "ok" ? " selected" : ""}>available</option><option value="confirm"${_ND.filter.status === "confirm" ? " selected" : ""}>needs your confirmation</option><option value="out"${_ND.filter.status === "out" ? " selected" : ""}>out</option></select></div>`;
+      <select data-nd="status"><option value="">every status</option><option value="ok"${_ND.filter.status === "ok" ? " selected" : ""}>no confirmation needed</option><option value="confirm"${_ND.filter.status === "confirm" ? " selected" : ""}>needs your confirmation</option><option value="out"${_ND.filter.status === "out" ? " selected" : ""}>out</option></select></div>`;
     h += `<div class="nd-scroll nd-pool">${_ndPoolTable()}</div>`;
     h += _ndLineups();
   }
@@ -494,11 +710,12 @@ function _ndPoolTable() {
   for (const p of rows.slice(0, _ND.shown)) {
     const locked = _ND.locks.includes(p.id), excl = _ND.excludes.includes(p.id), cpt = p.cpt_id && _ND.captains.includes(p.cpt_id);
     const g = p.gate || {}, conf = _ND.confirmed.includes(p.id);
-    const stCls = p.avail === "out" ? "nd-out" : p.avail === "confirm" ? (conf ? "nd-ok" : "nd-q") : "";
+    const sw = _ndStatusWord(p, conf);
     const usable = p.avail === "ok" || (p.avail === "confirm" && conf);
     // flags: the projection's role doubt and its own flags, then the owner's words (all the payload's)
     const flags = (p.uncertain ? ["role?"] : []).concat((p.flags || []).map(String));
-    const flagHtml = flags.map((f) => `<span class="nd-flag">${_ndEsc(f)}</span>`).join(" ")
+    // each flag is a button: it opens his detail row, where _ndFlagWhy says what set it, from which sources and when
+    const flagHtml = flags.map((f) => `<button type="button" class="nd-flag" data-nd="open" data-id="${_ndEsc(p.id)}" title="${_ndEsc(_ndFlagWhy(f, p))}">${_ndEsc(f)}</button>`).join(" ")
       + (p.owner ? ` <span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(p.owner))}</span>` : "");
     const readTs = (p.gate || {}).read_ts;
     h += `<tr class="${excl ? "nd-excl" : ""}"><td><button type="button" class="nd-name" data-nd="open" data-id="${_ndEsc(p.id)}">${_ndEsc(p.name)}</button></td>
@@ -506,7 +723,7 @@ function _ndPoolTable() {
       <td class="nd-l">${_ndEsc(p.team)} <span class="nd-muted">v ${_ndEsc(p.opp)}</span></td><td>${_ndMoney(p.salary)}${p.cpt_salary ? `<span class="nd-pos">CPT ${_ndMoney(p.cpt_salary)}</span>` : ""}</td>
       <td><b>${_ndNum(p.mean)}</b></td><td>${_ndNum(p.median)}</td><td>${_ndNum(p.ceiling)}</td><td>${_ndNum(p.minutes ? p.minutes.mean : null)}</td>
       <td>${_ndNum(p.value_per_k, 2)}</td>
-      <td class="nd-l ${stCls}" title="${_ndEsc(g.reason || "")}">${_ndEsc(g.flag || (p.avail === "ok" ? "✓" : p.avail === "out" ? "OUT" : "held"))}${p.avail === "confirm" && conf ? " ✓" : ""}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}<span class="nd-pos">${String(g.source || "").startsWith("OWNER-CONFIRMED") && p.owner && p.owner.status ? `your word, typed ${_ndMT(p.owner.status.ts)}` : readTs ? `read ${_ndMT(readTs)}` : "no read time"}</span></td>
+      <td class="nd-l ${sw.cls}" title="${_ndEsc(sw.title)}">${_ndEsc(sw.word)}${p.avail === "confirm" && conf ? " ✓" : ""}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}<span class="nd-pos">${String(g.source || "").startsWith("OWNER-CONFIRMED") && p.owner && p.owner.status ? `your word, typed ${_ndMT(p.owner.status.ts)}` : readTs ? `read ${_ndMT(readTs)}` : "no read time"}</span></td>
       <td class="nd-l nd-flags">${flagHtml || `<span class="nd-muted">–</span>`}</td>
       <td>${p.starter === true ? "yes" : p.starter === false ? "no" : "–"}</td><td>${_ndNum(p.floor)}</td>
       <td class="nd-muted">–</td><td class="nd-muted">${_ndNum(p.hist_fppg)}</td>
@@ -525,12 +742,13 @@ function _ndDetail(p) {
   const m = p.minutes || {};
   const ex = _ND.exposure[p.id] || { min: "", max: "" };
   return `<div class="nd-breakdown small">
-    <div>Availability: <b>${_ndEsc((p.gate || {}).flag || "available")}</b> -- ${_ndEsc((p.gate || {}).reason || "")}${(p.gate || {}).read_ts ? ` (read ${_ndMT(p.gate.read_ts)})` : " (no read time)"}${p.avail === "confirm" ? " · enters a lineup only once you confirm him" : p.avail === "out" ? " · never enters a lineup" : ""}</div>
+    <div>Availability: <b>${_ndEsc(_ndStatusWord(p, _ND.confirmed.includes(p.id)).word)}</b> -- ${_ndEsc(_ndStatusWord(p, _ND.confirmed.includes(p.id)).title)}${(p.gate || {}).read_ts ? ` (read ${_ndMT(p.gate.read_ts)})` : " (no read time)"}${p.avail === "confirm" ? " · enters a lineup only once you confirm him" : p.avail === "out" ? " · never enters a lineup" : ""}</div>
     <div>${_ndEsc(p.game)} · tip ${_ndMT(p.start_ts)} · DraftKings slots ${_ndEsc((p.slots || []).join("/") || "CPT/UTIL")} · upload id ${_ndEsc(p.id)}${p.cpt_id ? ` (CPT ${_ndEsc(p.cpt_id)})` : ""}</div>
     ${p.projected ? `<div>Minutes ${_ndNum(m.p10)} / ${_ndNum(m.p50)} / ${_ndNum(m.p90)} (p10 / p50 / p90) · fantasy points p10 ${_ndNum(p.p10)}, p25 ${_ndNum(p.floor)}, median ${_ndNum(p.median)}, mean ${_ndNum(p.mean)}, p90 ${_ndNum(p.ceiling)}, p95 ${_ndNum(p.p95)}, sd ${_ndNum(p.sd)}${p.fp_per_min != null ? ` · ${_ndNum(p.fp_per_min, 2)} per minute` : ""}</div>
+    ${p.frozen ? `<div class="nd-muted">Frozen at lock ${_ndMT(p.frozen.staged_ts)} (projection made ${_ndMT(p.frozen.source_ts)})</div>` : ""}
     ${st ? `<div>Projected box: ${st}</div>` : ""}
     <div>Double-double ${p.dd_prob == null ? "–" : _ndNum(100 * p.dd_prob, 0) + "%"} · triple-double ${p.td_prob == null ? "–" : _ndNum(100 * p.td_prob, 0) + "%"}${p.uncertain ? " · rotation role uncertain" : ""}</div>
-    ${(p.flags || []).length ? `<div>Flags: ${p.flags.map(_ndEsc).join(", ")}</div>` : ""}` : `<div>No projection for him: he is shown and never built.</div>`}
+    ${_ndFlagList(p)}` : `<div>No projection for him${p.no_projection_reason ? ` (${_ndEsc(p.no_projection_reason)})` : ""}: he is shown and never built.</div>${_ndFlagList(p)}`}
     <div>DraftKings' season average ${_ndNum(p.hist_fppg)} (historical; not tonight's projection) · ownership not modelled yet</div>
     ${_ndOwnerControls(p)}
     <div class="nd-ctl">exposure <label class="small">min % <input type="number" min="0" max="100" data-nd="expo" data-side="min" data-id="${_ndEsc(p.id)}" value="${_ndEsc(ex.min)}"/></label>
@@ -543,9 +761,18 @@ function _ndDetail(p) {
 // server's minutes_caps says which; the redistribution to his teammates is the model's fill, not validated).
 function _ndOwnerWord(o) {
   const parts = [o.label || "OWNER-CONFIRMED"];
-  if (o.status) parts.push(o.status.kind === "out" ? "out" : "starting");
+  if (o.status) parts.push(o.status.kind || "plays");
   if (o.minutes) parts.push(`≤${_ndNum(o.minutes.limit)} min`);
   return parts.join(" ");
+}
+function _ndAttrText(w) {
+  if (!w) return "";
+  let t = "";
+  if (w.source_label) t += ` · source: ${_ndEsc(w.source_label)}`;
+  if (w.source_ts) t += ` as of ${_ndMT(w.source_ts)}`;
+  if (w.note) t += ` · "${_ndEsc(w.note)}"`;
+  if (w.reconfirmed_ts) t += ` · reconfirmed ${_ndMT(w.reconfirmed_ts)}`;
+  return t || " · no source given";
 }
 function _ndOwnerControls(p) {
   if (p.start_ts && Date.now() / 1000 >= p.start_ts) return `<div class="nd-muted">His game has tipped: no more overrides.</div>`;
@@ -553,13 +780,15 @@ function _ndOwnerControls(p) {
   const cap = caps.find((c) => c.id === p.id);
   const mv = _ND.ovMin[p.id] != null ? _ND.ovMin[p.id] : (o && o.minutes ? o.minutes.limit : "");
   return `<div class="nd-owner">
-    ${o ? `<div><span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(o))}</span> typed ${_ndMT((o.status || o.minutes || {}).ts)}, until the tip (${_ndMT(o.tip_ts)})${o.minutes ? (cap && cap.applied ? " · your minutes limit applied; how the minutes are redistributed is not validated" : " · the minutes limit is NOT YET APPLIED: the projection shown was made without it; the injury watch's next recalculation applies it") : ""}</div>` : ""}
-    <div class="nd-ctl">Your word: <button type="button" class="pk-btn${o && o.status && o.status.kind === "starting" ? " pk-on" : ""}" data-nd="ov" data-kind="starting" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed starting</button>
+    ${o ? `<div><span class="nd-owner-chip">${_ndEsc(_ndOwnerWord(o))}</span> typed ${_ndMT((o.status || o.minutes || {}).ts)}${_ndAttrText(o.status || o.minutes)}, until the tip (${_ndMT(o.tip_ts)})${o.minutes ? (cap && cap.applied ? " · your minutes limit applied; how the minutes are redistributed is not validated" : " · the minutes limit is NOT YET APPLIED: the projection shown was made without it; the injury watch's next recalculation applies it") : ""}</div>` : ""}
+    <div class="nd-ctl">${_ndSrcForm()}</div>
+    <div class="nd-ctl">Your word: <button type="button" class="pk-btn${o && o.status && o.status.kind === "available" ? " pk-on" : ""}" data-nd="ov" data-kind="available" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed available</button>
+      <button type="button" class="pk-btn${o && o.status && o.status.kind === "starting" ? " pk-on" : ""}" data-nd="ov" data-kind="starting" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed starting</button>
       <button type="button" class="pk-btn${o && o.status && o.status.kind === "out" ? " pk-on" : ""}" data-nd="ov" data-kind="out" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Confirmed out</button>
       <label class="small">minutes limit <input type="number" min="1" max="48" step="0.5" data-nd="ovmin" data-id="${_ndEsc(p.id)}" value="${_ndEsc(mv)}"/></label>
       <button type="button" class="pk-btn" data-nd="ov" data-kind="minutes" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Set</button>
       ${o ? `<button type="button" class="pk-btn" data-nd="ov" data-kind="clear" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Clear</button>` : ""}</div>
-    <div class="nd-muted">Only what you type here is OWNER-CONFIRMED; no automatic source confirms a starter.</div>
+    <div class="nd-muted">Only what you type here is OWNER-CONFIRMED; no automatic source confirms a starter. Available and starting both put him in play (the model's minutes are its own either way); your source and its time are kept beside the word.</div>
   </div>`;
 }
 
