@@ -842,6 +842,11 @@
       <p class="sub" style="margin:4px 0 12px">Every change that waits on a pre-registered read: what it decides, the earliest moment it may be read (Mountain time), and what else it waits for. A rule is written and hashed before its data is seen and read once; a sealed test cannot be opened early.</p>
       <div id="rsList"></div>
     </section>
+    <section class="card" id="mhCard">
+      <h2>🩺 Model health</h2>
+      <p class="sub" style="margin:4px 0 12px">Each model against the market on the same graded predictions: the price logged beside each one, the log-loss edge with its error clustered by event day, and each side's calibration. Sports are different events, so the rows are never a ranking of one sport against another. Rows with no price beside them are counted, not scored.</p>
+      <div id="mhList"></div>
+    </section>
     <section class="card" id="dsCard">
       <div class="row-between">
         <h2>📡 Data sources</h2>
@@ -1099,6 +1104,7 @@
   <script src="/static/nbacontest.js?v={{ v }}"></script>
   <script src="/static/research.js?v={{ v }}"></script>
   <script src="/static/datasources.js?v={{ v }}"></script>
+  <script src="/static/modelhealth.js?v={{ v }}"></script>
   <script src="/static/aiask.js?v={{ v }}"></script>
   <script src="/static/arenaremote.js?v={{ v }}"></script>
   <script src="/static/mlbreview.js?v={{ v }}"></script>

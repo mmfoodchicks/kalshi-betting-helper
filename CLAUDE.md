@@ -2202,6 +2202,14 @@ data-only `sim-history` branch (which never deploys):
     - P3: p10/p90 in [0.07, 0.13].
   - **It lapses unread** on 2027-10-01 without an approved data source.
   - **The fill test is untouched.**
+- **The comparable record and Model health** (2026-12-16, handoff 9.4 / 7.7; guards `tests/guards_auto_batch_e.py`
+  BE1-BE5). `predlog.comparable` / `cross_sport` (`/api/predlog/cross`, the Research page's Model health card,
+  pulled as `errors/calib-cross-latest.json`): each bucket's model vs the market on the SAME graded rows, the edge's
+  SE clustered by Eastern event day, each side's calibration, unpriced rows counted not scored, SEALED buckets counts
+  only, never a ranking of sports. SQL sums per day and bin, never a fetchall. Research rows:
+  `/api/predlog/rows?model=` (20,000 newest; the NBA / NHL / college / soccer buckets pulled compact). The NFL Pick 6
+  view no longer claims to be correlation-aware (each row is one prop's marginal chance; nothing combines picks), and
+  the ceiling board says Vigil has no season-long best-ball tracker.
 - `artifacts.py` — the schema-gated contract for the three compute stores
   (gamesim / boards / deep). Bump `SCHEMA` with any pickle-shape change.
 

@@ -4435,6 +4435,42 @@ def api_predlog_paired():
         return jsonify({"error": f"paired export failed: {type(e).__name__}"}), 502
 
 
+@app.route("/api/predlog/cross")
+def api_predlog_cross():
+    """The comparable record (handoff 9.4; predlog.cross_sport): every bucket's model against the market on the SAME
+    graded rows, the edge's SE clustered by event day, each side's calibration, rows with no price counted and
+    labelled. Never a ranking of sports (the answer says so). SQL sums only; the error-log workflow pulls it."""
+    import predlog
+    try:
+        predlog.init_db()
+        return jsonify(predlog.cross_sport())
+    except Exception as e:
+        errlog.note("APP-predlog-cross", e)
+        return jsonify({"error": f"comparable record failed: {type(e).__name__}"}), 502
+
+
+@app.route("/api/predlog/rows")
+def api_predlog_rows():
+    """One bucket's graded rows for research (predlog.research_rows): ticker, Eastern day, the model's figure, the
+    market's (null where none was logged), the outcome, own or shadow -- newest first, at most 20,000. A bucket
+    sealed for a registered read is refused."""
+    import predlog
+    model = (request.args.get("model") or "").strip()
+    if not model:
+        return jsonify({"error": "model is required"}), 400
+    try:
+        predlog.init_db()
+        rows = predlog.research_rows(model)
+        if rows is None:
+            return jsonify({"error": f"{model} is sealed for a registered read: counts only",
+                            "sealed": predlog.SEALED.get(model)}), 403
+        return jsonify({"model": model, "n": len(rows), "max": predlog.ROWS_EXPORT_MAX,
+                        "columns": ["ticker", "day_et", "prob", "mkt", "outcome", "kind"], "rows": rows})
+    except Exception as e:
+        errlog.note("APP-predlog-rows", e)
+        return jsonify({"error": f"rows export failed: {type(e).__name__}"}), 502
+
+
 @app.route("/api/sharp")
 def api_sharp():
     """Where the models are ACTUALLY sharp, in one table: per predlog bucket,

@@ -635,6 +635,141 @@ def _ll(q, y):
     return -math.log(q if y else 1 - q)
 
 
+# ---- The comparable record (handoff 9.4, 2026-12-16) -----------------------------------------------------------
+# One table across every sport, each bucket's model against the market on the SAME graded rows (the price logged
+# beside the prediction), with a standard error clustered by event day and each side's calibration. Buckets are
+# different events and different populations: nothing here ranks one sport against another, and every row says so.
+# Graded rows with no market price beside them are COUNTED and labelled, never scored on one side only. All of it
+# is SQL sums per day and per calibration bin (sqlite functions for the log loss and the Eastern day), never a
+# fetchall: the predictions table grows all season. Descriptive: a bucket under a registered test is read by its
+# own rule (SEALED buckets show counts only).
+CROSS_MIN_N = 30
+CROSS_MIN_DAYS = 5
+CROSS_NOTE = ("each bucket compares its model with the market on that bucket's OWN graded rows (the price logged "
+              "beside the prediction); buckets are different events and populations, so these figures are never "
+              "a ranking of one sport against another. Descriptive: a registered test is read by its own rule")
+
+
+def _sql_ll(q, y):
+    if q is None or y is None:
+        return None
+    return _ll(q, y)
+
+
+def _sql_etday(ts):
+    if ts is None:
+        return None
+    import datetime as _dt
+    import clock
+    return _dt.datetime.fromtimestamp(int(ts), clock.ET).date().isoformat()
+
+
+def _graded_sql(model):
+    """(sql, args): every graded row of `model` -- its own predictions and its shadow rows -- as
+    (d: the event's Eastern day, prob, mkt, y), corrections left out."""
+    return ("SELECT etday(COALESCE(p.event_ts, p.close_time, p.ts)) AS d, p.prob AS prob, p.mkt AS mkt, "
+            "p.outcome AS y FROM predictions p WHERE p.model=? AND p.graded=1 AND p.outcome IS NOT NULL AND "
+            + _not_corrected("p", "p.model") +
+            " UNION ALL SELECT etday(COALESCE(p.event_ts, p.close_time, p.ts)), s.prob, COALESCE(s.mkt, p.mkt), "
+            "p.outcome FROM shadow s JOIN predictions p ON p.ticker = s.ticker WHERE s.model=? AND p.graded=1 "
+            "AND p.outcome IS NOT NULL AND " + _not_corrected("s", "s.model")), (model, model)
+
+
+def comparable(model):
+    """One bucket's comparable record: {graded, paired, no_market, days, model_logloss, market_logloss, edge,
+    edge_se, z, model_brier, market_brier, model_ece, market_ece, bins, verdict}. `edge` is the market's log loss
+    minus the model's on the paired rows (positive: the model carried information the price did not), its SE
+    clustered by event day; `bins` the ten calibration bins, each side's own. A SEALED bucket answers counts only."""
+    sub, args = _graded_sql(model)
+    with _lock, _conn() as c:
+        c.create_function("vll", 2, _sql_ll, deterministic=True)
+        c.create_function("etday", 1, _sql_etday, deterministic=True)
+        days = c.execute(
+            "SELECT d, COUNT(*) n, SUM(mkt IS NULL) nm, SUM(CASE WHEN mkt IS NOT NULL THEN 1 ELSE 0 END) np, "
+            "SUM(CASE WHEN mkt IS NOT NULL THEN vll(prob, y) END) lp, "
+            "SUM(CASE WHEN mkt IS NOT NULL THEN vll(mkt, y) END) lm, "
+            "SUM(CASE WHEN mkt IS NOT NULL THEN (prob - y) * (prob - y) END) bp, "
+            "SUM(CASE WHEN mkt IS NOT NULL THEN (mkt - y) * (mkt - y) END) bm "
+            f"FROM ({sub}) GROUP BY d", args).fetchall()
+        bins = {}
+        if model not in SEALED:
+            for side in ("prob", "mkt"):
+                bins[side] = [tuple(r) for r in c.execute(
+                    f"SELECT MIN(9, MAX(0, CAST({side} * 10 AS INTEGER))) b, COUNT(*), SUM({side}), SUM(y) "
+                    f"FROM ({sub}) WHERE mkt IS NOT NULL GROUP BY b ORDER BY b", args).fetchall()]
+    graded = sum(int(r["n"]) for r in days)
+    no_mkt = sum(int(r["nm"] or 0) for r in days)
+    paired = graded - no_mkt
+    out = {"graded": graded, "paired": paired, "no_market": no_mkt,
+           "days": sum(1 for r in days if int(r["np"] or 0) > 0)}
+    if no_mkt:
+        out["missing"] = f"{no_mkt} graded row(s) had no market price logged beside them: counted, not scored"
+    if model in SEALED:
+        out["sealed"] = SEALED[model]
+        return out
+    if paired < CROSS_MIN_N or out["days"] < CROSS_MIN_DAYS:
+        out["verdict"] = (f"too few to compare: {paired} paired rows over {out['days']} day(s) "
+                          f"(needs {CROSS_MIN_N} rows and {CROSS_MIN_DAYS} days)")
+        return out
+    lp = sum(float(r["lp"] or 0) for r in days)
+    lm = sum(float(r["lm"] or 0) for r in days)
+    edge = (lm - lp) / paired
+    G = out["days"]
+    ss = sum(((float(r["lm"] or 0) - float(r["lp"] or 0)) - edge * int(r["np"] or 0)) ** 2
+             for r in days if int(r["np"] or 0) > 0)
+    se = math.sqrt(G / (G - 1) * ss) / paired if G > 1 else None
+
+    def ece(rows):
+        n = sum(int(b[1]) for b in rows)
+        return round(sum(abs(float(b[2]) / int(b[1]) - float(b[3]) / int(b[1])) * int(b[1]) for b in rows) / n, 4) \
+            if n else None
+    z = (edge / se) if se else None
+    out.update({"model_logloss": round(lp / paired, 4), "market_logloss": round(lm / paired, 4),
+                "edge": round(edge, 4), "edge_se": None if se is None else round(se, 4),
+                "z": None if z is None else round(z, 2),
+                "model_brier": round(sum(float(r["bp"] or 0) for r in days) / paired, 4),
+                "market_brier": round(sum(float(r["bm"] or 0) for r in days) / paired, 4),
+                "model_ece": ece(bins["prob"]), "market_ece": ece(bins["mkt"]),
+                "bins": {side: [{"bin": f"{b[0] * 10}-{b[0] * 10 + 10}%", "n": int(b[1]),
+                                 "mean": round(float(b[2]) / int(b[1]), 4), "hit": round(float(b[3]) / int(b[1]), 4)}
+                                for b in rows] for side, rows in (("model", bins["prob"]), ("market", bins["mkt"]))},
+                "verdict": ("model better on these rows (2 SE by day)" if z is not None and z >= 2
+                            else "market better on these rows (2 SE by day)" if z is not None and z <= -2
+                            else "not separable on these rows")})
+    return out
+
+
+def cross_sport():
+    """Every bucket's comparable record (`comparable`), with the note that they are not to be ranked."""
+    return {"note": CROSS_NOTE, "min_n": CROSS_MIN_N, "min_days": CROSS_MIN_DAYS,
+            "buckets": {m: comparable(m) for m in sorted(status() or {})}}
+
+
+ROWS_EXPORT_MAX = 20000
+
+
+def research_rows(model, limit=ROWS_EXPORT_MAX):
+    """The graded rows of one bucket for research, newest first: [ticker, Eastern day, prob, mkt (None: no price
+    logged), outcome, kind ("own" or "shadow")]. Corrections are left out; a SEALED bucket is refused (None)."""
+    if model in SEALED:
+        return None
+    lim = max(1, min(int(limit), ROWS_EXPORT_MAX))
+    with _lock, _conn() as c:
+        c.create_function("etday", 1, _sql_etday, deterministic=True)
+        rows = c.execute(
+            "SELECT * FROM (SELECT p.ticker t, etday(COALESCE(p.event_ts, p.close_time, p.ts)) d, "
+            "COALESCE(p.event_ts, p.close_time, p.ts) o, p.prob prob, p.mkt mkt, p.outcome y, 'own' k "
+            "FROM predictions p WHERE p.model=? AND p.graded=1 AND p.outcome IS NOT NULL AND "
+            + _not_corrected("p", "p.model") +
+            " UNION ALL SELECT s.ticker, etday(COALESCE(p.event_ts, p.close_time, p.ts)), "
+            "COALESCE(p.event_ts, p.close_time, p.ts), s.prob, COALESCE(s.mkt, p.mkt), p.outcome, 'shadow' "
+            "FROM shadow s JOIN predictions p ON p.ticker = s.ticker WHERE s.model=? AND p.graded=1 "
+            "AND p.outcome IS NOT NULL AND " + _not_corrected("s", "s.model") +
+            ") ORDER BY o DESC LIMIT ?", (model, model, lim)).fetchall()
+    return [[r["t"], r["d"], round(float(r["prob"]), 4), None if r["mkt"] is None else round(float(r["mkt"]), 4),
+             int(r["y"]), r["k"]] for r in rows]
+
+
 def paired_rows(owner, shadows, limit=5000):
     """Per-ticker rows for a paired read: every `owner` prediction that at
     least one of the `shadows` models also logged, with each model's FIRST

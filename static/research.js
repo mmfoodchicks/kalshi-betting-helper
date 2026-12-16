@@ -59,6 +59,8 @@
   window.initResearch = function () {
     // the Data sources card on the same tab (static/datasources.js) loads with it
     if (typeof window.initDataSources === "function") window.initDataSources();
+    // and the Model health card (static/modelhealth.js)
+    if (typeof window.initModelHealth === "function") window.initModelHealth();
     if (_loaded) return;
     _loaded = true;
     var el = document.getElementById("rsList");

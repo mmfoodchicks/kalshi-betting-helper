@@ -223,7 +223,10 @@ jobs:
           # takes -- counts only until its read date; and since 2026-12-05 the
           # newest UFC pre-lock comparison (ufc_dfs_cmp), so whether a card was
           # captured is read here, not inferred from an empty error ledger (its
-          # out-of-window paths log nothing). Volatile stamps are
+          # out-of-window paths log nothing); and since 2026-12-16 the comparable
+          # record across sports (handoff 9.4: model vs market on the SAME rows,
+          # never a ranking of sports) and the NBA, NHL, college and soccer
+          # buckets' graded rows for research. Volatile stamps are
           # dropped so an unchanged record is not a new commit. Best-effort.
           for spec in "sharp:/api/sharp" "nfl-record:/api/nfl/record" "cfb-record:/api/cfb/record" \
                       "mx-record-nba:/api/matchups/record?sport=nba" "mx-record-nfl:/api/matchups/record?sport=nfl" \
@@ -232,7 +235,10 @@ jobs:
                       "ufc-reg-pairs:/api/predlog/paired?owner=ufc&shadow=ufc_reg" \
                       "ufc-distance:/api/ufc/distance" "ufc-dfs-compare:/api/ufc/dfs/compare" \
                       "pc-bench:/api/pc/bench" "sd-captures:/api/pc/captures" \
-                      "crypto-record:/api/crypto/record" "version:/api/version/full"; do
+                      "crypto-record:/api/crypto/record" "version:/api/version/full" \
+                      "calib-cross:/api/predlog/cross" "predlog-rows-nba:/api/predlog/rows?model=nba" \
+                      "predlog-rows-nhl:/api/predlog/rows?model=nhl" "predlog-rows-cfb:/api/predlog/rows?model=cfb" \
+                      "predlog-rows-soccer:/api/predlog/rows?model=soccer"; do
             curl -sS -o /tmp/rec.json --max-time 60 "${AUTH[@]}" "$APP_URL${spec#*:}" || true
             NAME="${spec%%:*}" python3 - <<'PY' || true
           import json, os
@@ -244,8 +250,10 @@ jobs:
                   # git's first line can carry the remote URL: this branch is public, so only whether there was one
                   d["pc"]["pull_error"] = bool(d["pc"].get("pull_error"))
               d.pop("process_started_ts", None)  # one per gunicorn worker: changes with whichever worker answered
+              # research rows go compact (one value a line would be ~8 lines a row, 20,000 rows a bucket)
+              compact = os.environ["NAME"].startswith("predlog-rows-")
               json.dump(d, open(os.path.join(os.environ["ERRORS_DIR"], f"{os.environ['NAME']}-latest.json"), "w"),
-                        indent=1, sort_keys=True)
+                        indent=None if compact else 1, sort_keys=True, separators=(",", ":") if compact else None)
           PY
           done
           # The NFL prop log (nfl_props_log): Kalshi's player-prop ladders,

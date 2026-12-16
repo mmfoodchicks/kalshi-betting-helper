@@ -4779,7 +4779,7 @@ function renderNFLBest(d) {
       <span class="nfl-stnum">combined ceiling <b class="ev pos">${s.combined_ceiling}</b></span>
       <span class="small" style="color:var(--muted)">QB↔WR corr ${s.qb_wr_corr}</span></div>`).join("");
   $("nflSimResults").innerHTML =
-    `<div class="small" style="margin:2px 0 6px"><b>🥇 Ceiling board</b> - best-ball values the 90th-percentile game. ${d.has_adp ? "ADP = your Sleeper consensus rank." : ""}</div>
+    `<div class="small" style="margin:2px 0 6px"><b>🥇 Ceiling board</b> - best-ball values the 90th-percentile game. ${d.has_adp ? "ADP = your Sleeper consensus rank." : ""} <span style="color:var(--muted)">One week's ceiling list from the week board, for drafting. Vigil has no season-long best-ball tracker: no standings, advancement, playoff-week scoring or tiebreakers.</span></div>
      ${_nflWeekCaveat(NFL_WEEK_CARD_CAVEAT)}
      <div class="futrow nflbestrow rchead"><span class="fr-rank">#</span><span class="fr-team">Player</span><span class="fr-num">proj</span><span class="fr-num">ceil</span><span class="fr-num">boom</span></div>
      ${rows}
@@ -4864,7 +4864,7 @@ function renderNFLPick6(d) {
   const pick = `<select id="nflP6Stat" aria-label="prop type"><option value="">Every prop</option>${stats.map((s) =>
     `<option value="${escapeHtml(s)}"${s === statOn ? " selected" : ""}>${escapeHtml(s)}</option>`).join("")}</select>`;
   $("nflSimResults").innerHTML =
-    `<div class="small" style="margin:2px 0 8px">Correlation-aware prop More/Less from the game sim (yards &amp; receptions). DK &amp; PrizePicks set the line - take ours where it clears theirs. Same-game legs are correlated - the sim already knows.</div>
+    `<div class="small" style="margin:2px 0 8px">More/Less on each prop from the week board's game sim (yards &amp; receptions). DK &amp; PrizePicks set the line - take ours where it clears theirs. <b>Each row is that prop on its own.</b> Vigil does not combine your picks: props from one game move together, so an entry's chance is not the product of its rows (and the week board's teammates run more correlated than real ones, nfl_wb_dist).</div>
      ${_nflWeekCaveat(NFL_WEEK_PROP_CAVEAT)}
      ${gameBox}
      <div class="row" style="gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap">${pick}<select id="nflP6Sort" aria-label="sort"><option value="vigil"${_nflP6Sort === "vigil" ? " selected" : ""}>Sort: Vigil's %</option><option value="tested"${_nflP6Sort === "tested" ? " selected" : ""}>Sort: tested hit rate</option></select><span class="small">${_nflP6Sort === "tested" ? "Highest tested hit rate first" : "Highest modeled chance first"}, one pick a player (his best: Pick6 takes one), the top ${shown.length}${gone ? ` · ${gone} props on games already kicked off are hidden` : ""}${leftOut ? ` · ${leftOut} props on unticked games left out` : ""}</span></div>
