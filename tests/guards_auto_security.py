@@ -147,7 +147,9 @@ def run(ck):
        not bad and len(routes) > 150 and n_post > 40 and hz.status_code == 200 and hz.data == b"ok"
        and rb.status_code == 200 and "Disallow: /" in rb.get_data(as_text=True)
        and any(p.startswith("/static/") for p, _ in routes) and quiet
-       and set(early) <= {"_slow_start", "_inflight_start"} and not A.app.blueprints,
+       and set(early) <= {"_slow_start", "_inflight_start"} and not A.app.blueprints
+       and A._PUBLIC_PATHS == ("/healthz", "/robots.txt")
+       and 'request.path in ("/healthz", "/robots.txt")' in __import__("inspect").getsource(A._auth),
        json.dumps({"bad": bad[:12], "n": len(routes), "early": early}))
 
     # ---- SEC2: wrong credentials ---------------------------------------------------------------------------------

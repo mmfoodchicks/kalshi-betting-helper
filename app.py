@@ -1627,8 +1627,8 @@ def _login_challenge():
 
 @app.before_request
 def _auth():
-    if request.path in _PUBLIC_PATHS:                 # platform probes, no creds
-        return
+    if request.path in ("/healthz", "/robots.txt"):   # platform probes, no creds (= _PUBLIC_PATHS; SEC1 and
+        return                                        # the Pick 6 ledger's P11 both pin this line)
     if not APP_PASSWORD:
         if not _open_ok():
             return Response(_CLOSED_MSG, 503)
