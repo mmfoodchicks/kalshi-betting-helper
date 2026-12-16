@@ -3159,7 +3159,9 @@ def api_nba_contest():
     newest snapshot rescored and ranked, his entries' standing and gaps, who is ahead and within range behind, the
     history, and the final grade when it is final. POST {cid, box, source, source_ts, original} lays the owner's
     PASTED box score over the export's figures for that one answer (parsed in the request, stored nowhere; 200 KB at
-    most). Reads only: an export never reaches the server and nothing here fetches a score."""
+    most). Each of his players carries the projection FROZEN before his tip (3.6), never one made after it; the
+    live finishing projection is not modelled. Reads only: an export never reaches the server and nothing here
+    fetches a score."""
     refused = _nba_contest_owner_only() or _locked("dfs")
     if refused:
         return refused
@@ -3173,8 +3175,18 @@ def api_nba_contest():
         if box is not None and (not isinstance(box, str) or len(box) > 200_000):
             return jsonify({"error": "box: the pasted box score as text, 200 KB at most"}), 400
         orig = d.get("original") if isinstance(d.get("original"), dict) else None
+        # the FROZEN pre-lock projections of the contest's own night (nba_prelock; matched by name only where the
+        # name is unique -- the export carries no team). A failure there never costs the standings: it is ledgered
+        # and every player reads "no frozen projection".
+        try:
+            pre = nba_contest.prelock_projections(int(cid))
+        except Exception as e:
+            errlog.note("NBACON-prelock", e, path=str(cid))
+            pre = {"on": False, "by_name": {}, "ambiguous": [], "note": "the pre-lock store could not be read"}
         return jsonify(_json_finite(nba_contest.view(int(cid), box_text=box, source=str(d.get("source") or "")[:40] or None,
-                                                     source_ts=d.get("source_ts"), original=orig)))
+                                                     source_ts=str(d.get("source_ts") or "")[:40] or None,
+                                                     original=orig, projections=pre,
+                                                     ranges=nba_contest.CARD_RANGES)))
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
@@ -3189,6 +3201,36 @@ def api_data_sources():
     failure per provider. Reads configuration only; nothing is fetched here."""
     import data_sources
     return jsonify(data_sources.status())
+
+
+@app.route("/api/data/import", methods=["POST"])
+def api_data_import():
+    """The owner's manual entry for a data kind (data_sources.import_manual): validated by the kind's schema as a
+    provider's answer is, kept with HIS source, its time and a note; the "owner" provider answers from it, named
+    "Your entry (<source>)". {"delete": id} removes one. The owner's alone: the automation token is refused on its
+    presence (a workflow must never write data the site then serves as his), and only JSON is taken (a cross-site
+    form posts text/plain)."""
+    if request.headers.get("X-Sim-Token"):
+        return jsonify({"error": "manual entries are the owner's: the automation token may not write them"}), 403
+    if not request.is_json:
+        return jsonify({"error": "send JSON"}), 415
+    if (request.content_length or 0) > 96_000:
+        return jsonify({"error": "96 KB at most"}), 413
+    import data_sources
+    d = request.get_json(silent=True)
+    if not isinstance(d, dict):
+        return jsonify({"error": "send a JSON object"}), 400
+    try:
+        if d.get("delete"):
+            return jsonify({"ok": data_sources.delete_manual(str(d["delete"])[:40])})
+        e = data_sources.import_manual(d.get("kind"), d.get("data"), d.get("source"), params=d.get("params"),
+                                       source_ts=d.get("source_ts"), note=d.get("note") or "")
+        return jsonify({"ok": True, "entry": e})
+    except ValueError as e:
+        return jsonify({"error": str(e)[:300]}), 400
+    except Exception as e:
+        errlog.note("SOURCES-import", e)
+        return jsonify({"error": f"the entry could not be kept: {type(e).__name__}"}), 502
 
 
 @app.route("/api/dfs/fields")

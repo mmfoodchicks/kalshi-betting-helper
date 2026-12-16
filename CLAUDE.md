@@ -2028,16 +2028,57 @@ data-only `sim-history` branch (which never deploys):
     is given.
   - **The route.** `/api/nba/contest` reads only. POST lays a PASTED box score over the export for one answer,
     stored nowhere. It refuses the automation token on its presence: no workflow may pull it (CC9).
+  - **Part 2, the card** (built by Fable; `static/nbacontest.js`, `#nbaContest` on the NBA page's DFS view; guards
+    `tests/guards_auto_nba_contest_card.py` CD1-CD10b, 30 mutations caught).
+    - Every answer says whose figures it shows (`figures`).
+    - Rank is EXACT or RECONSTRUCTED.
+    - Gaps; cash is "unknown" without the payout table.
+    - Competitors ahead and within 10/25/50 behind (`CARD_RANGES`), with the points each needs to tie. Never a
+      probability.
+    - The paste box requires a source and a time.
+    - The final grade with the process-versus-outcome line (`PROCESS_NOTE`).
+    - **The original projection** (`prelock_projections`, `projection_compare`): the projection FROZEN before each
+      tip (`nba_prelock`). The export carries no team, so a name stands only when exactly ONE kept row inside the
+      contest's slate window (`_slate_window`: DraftKings' start -30 min to +8 h, else around the export times) has
+      it; otherwise "no frozen projection" or "ambiguous".
+    - The "Live finish" column is the fixed words "not modelled" (`LIVE_FINISH`).
   - **Not built yet.**
-    - Live automated box scores (3.3: every NBA box Vigil reads is ESPN's, and ESPN's terms are the owner's call).
-    - In-game projections (3.7), the card (part 2), and the frozen pre-lock projection wired into the final grade.
+    - Live automated box scores (3.3: every NBA box Vigil reads is ESPN's; the owner kept ESPN for now, and no new
+      collection is added).
+    - In-game projections (3.7: a registered model first).
+    - Carrying each player's team from DraftKings' draftables, which would end name-only matching (the owner's
+      call: one more DraftKings read per contest).
     - Never tested against a real export: none is in the checkout. The first real file is the check.
+- **The NBA portfolio report and the settings explained** (Batch D, 2026-12-16; `nba_dfs.portfolio_report`,
+  `restriction_report`, `SETTING_HELP`; guards `tests/guards_auto_nba_portfolio_report.py` PR1-PR6). Display only:
+  no lineup moves.
+  - Every build carries `portfolio`:
+    - exposure by team and by game;
+    - each pair's shared players and the share of EACH lineup's projected mean they carry;
+    - the pair's simulated correlation, read over a stride of 10,000 of the shared worlds;
+    - the best lineup in each world, with each lineup's share of worlds as the best (a tie goes to the earlier
+      lineup);
+    - warnings.
+  - World totals are kept for the first `REPORT_WORLD_LINEUPS` (20) lineups only: 8 MB at 50,000 worlds. A lineup's
+    own simulated spread is the old `_lineup_sims` figure exactly (PR1 holds a frozen copy).
+  - Every build also carries `restrictions`: each setting off, or its effect. A per-lineup limit is re-solved
+    without it on lineup 1 ("changed lineup 1" / "did not change lineup 1", within `RESTRICT_CHECK_S`). A portfolio
+    limit is "bound" or "not binding".
+  - Game size does NOT set how many teams or games a lineup uses. Stack size and game size are greyed out while
+    their parent is off.
 - **Data sources** (2026-12-16; `research/reports/data_sources.md`; the owner: "do not begin bulk historical
   scraping ... audit every existing ESPN dependency ... Build a provider-independent data ingestion architecture ...
   Do not bypass access restrictions or begin any paid subscriptions without my approval").
   - **ESPN's terms** (Disney's, 2024-05-24) bar automated access. About 29 production modules read ESPN, on the
-    server and on the PC. The report lists, sport by sport, what is lost if it stops. Nothing is switched off until
-    the owner decides.
+    server and on the PC. The report lists, sport by sport, what is lost if it stops.
+  - **The owner's decision (2026-12-16): KEEP the ESPN integration for now** while he investigates authorized
+    alternatives and may ask ESPN for personal-use permission (report section 0). "Do not interpret this as
+    authorization to expand automated collection, bypass access restrictions, or ignore applicable terms." His rules:
+    - no abrupt removal of an ESPN integration, no destruction of historical data;
+    - no new bulk ESPN downloads without his approval;
+    - no circumvention of rate limits, access restrictions or revoked access;
+    - no silent fallback to a restricted source;
+    - nothing paid without his approval.
   - **Two refusal workarounds were REMOVED.** `racing._get_json` no longer retries a 403 under a second browser
     identity, and `nfl_live.schedule` no longer asks ESPN's cdn mirror when the site API refuses. A refusal is a
     failure. Never add either back (guard DS5).
@@ -2052,13 +2093,48 @@ data-only `sim-history` branch (which never deploys):
       `VIGIL_SOURCES_FILE`.
     - A key-needing provider (BALLDONTLIE, `VIGIL_BDL_KEY`: FREE tier = NBA games and scores, 5 requests a
       minute; box lines and injuries are paid and need the owner's approval) is skipped without its key.
-  - **Wired so far:** `nba.scores` (the NBA back-to-back read, which names its source on the card) and
-    `nfl.current_week` (Sleeper's documented state when ESPN's schedule is dark; it read week 1 before).
-  - **`/api/data/sources`** shows the table. Guards DS1-DS5.
+  - **The rest of the layer** (the owner's second note; report section 4, guards DS6-DS13). All of it sits around
+    the existing readers; no working reader was rewritten.
+    - `SCHEMAS`: one internal shape per kind. A misfit is that provider's failure. A club that is not a franchise
+      refuses the whole answer, since a mapping gap would read as "no game".
+    - Identity: `canon_team`, `game_key`, `player_key`.
+    - Bounded per-process cache: `ttl_s`, keyed by the parameters AND the configuration. A read nobody answered is
+      held 60 s.
+    - Last good answer: served explicitly `stale` (with age and reason) within `max_stale_s`, never as fresh.
+    - Validation: a disagreement with another provider's last good answer is carried as `conflict` and ledgered
+      `SOURCES-conflict`.
+    - The owner's entries: `import_manual`, `POST /api/data/import` (owner only; JSON only), and the Research tab's
+      Data sources card. The `owner` provider is last in each default order.
+    - Per-kind switches: `espn:nba.scores`.
+    - **No silent fallback to a restricted source.** ESPN is never asked after a permitted provider was asked and
+      did not answer, unless `allow_restricted_fallback`. Even then the answer says `restricted_fallback` and the
+      ledger records it.
+    - `VIGIL_SOURCES_OFF=espn` reaches ONLY the seam's kinds; every other ESPN read is still direct (`scope`).
+  - **Wired so far:** `nba.scores` (the NBA back-to-back read, which names its source on the card, and says when it
+    is a stale last good read) and `nfl.current_week` (Sleeper's documented state when ESPN's schedule is dark,
+    ledgered `NFLG-week-source`; it read week 1 before).
+  - **`/api/data/sources`** shows the table.
   - **The February minutes-fill read's rows need ESPN's NBA boxes through 2027-01-31.** Stopping ESPN sooner means
     it lapses unread.
+  - **The wider reading** (2026-12-16 evening; two Opus research agents, spot-checked; report section 3.0, the full
+    readings in `research/reports/data_sources_research_{nba,multisport}.md`).
+    - **Sleeper's Terms of Use changed on 2026-12-14.** Section 12 bars automated access without its written
+      consent or "other approval". The docs ("free ... for non-commercial purposes") document only state, players and
+      leagues. The NFL stack reads the UNDOCUMENTED `api.sleeper.com/projections` and `/stats` in eight modules.
+      This is the owner's question for Sleeper. Nothing was removed.
+    - Permitted, in the providers' own words: BALLDONTLIE; CollegeFootballData (free key, 1,000 calls a month); The
+      Odds API (500 free credits); SportsDataIO Discovery Lab (personal, one season free); nflverse FTN and
+      participation; Retrosheet; openfootball and OpenLigaDB; NWS and Open-Meteo.
+    - Unclear: Sleeper; NHL api-web; MLB statsapi; nflverse play-by-play and stats (NFL-owned data);
+      football-data.co.uk.
+    - Restricted, or derived from a restricted source: NBA.com, stats.nba.com and WNBA.com (no gambling or fantasy
+      use), and every repository built on them (nba_api, hoopR, shufinskiy, ramirobentes, nbadb, wehoop); Sports
+      Reference; NFL.com; the ATP. A repository's licence cannot grant what its upstream withholds.
+    - `PROVIDERS` carries each status (`unclear` is a status), plus `cfbd`, `oddsapi` and `sportsdataio` with no
+      adapter until the owner signs up for their free keys.
 - **The overtime-production registration** (2026-12-16; `research/reports/nba_ot_conservation.md`, OTPREREG,
-  guards OT1-OT4).
+  guards OT1-OT4; Fable's review fixed one defect before the freeze: the regulation minutes are keyed by SIDE, so a
+  game with one empty side plays in both arms, OT2).
   - **The defect.** `nba_dfs_proj.simulate`'s usage conservation cancels overtime's production (Fable's audit; NC1
     pins it as a known limit).
   - **The candidate** (`nba_ot_candidate.simulate_ot`, imported by NOTHING in production) measures the conservation

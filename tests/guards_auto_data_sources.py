@@ -34,7 +34,9 @@ os.environ.setdefault("VIGIL_NO_BG", "1")
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, _ROOT)
 
-_ENV = ("VIGIL_SOURCES", "VIGIL_SOURCES_OFF", "VIGIL_SOURCES_FILE", "VIGIL_BDL_KEY")
+_ENV = ("VIGIL_SOURCES", "VIGIL_SOURCES_OFF", "VIGIL_SOURCES_FILE", "VIGIL_BDL_KEY", "VIGIL_SOURCES_MANUAL_PATH",
+        "VIGIL_SOURCES_RESTRICTED_FALLBACK")
+_MANUAL = os.path.join(tempfile.mkdtemp(prefix="ds_manual_"), "manual.json")
 
 
 class _Env(object):
@@ -46,8 +48,12 @@ class _Env(object):
         self.saved = {k: os.environ.get(k) for k in _ENV}
         for k in _ENV:
             os.environ.pop(k, None)
+        os.environ["VIGIL_SOURCES_MANUAL_PATH"] = _MANUAL      # never beside the real ledger database
+        if os.path.exists(_MANUAL):
+            os.remove(_MANUAL)                                   # each block starts with no entries
         os.environ.update({k: v for k, v in self.kv.items() if v is not None})
         D._file_cache[0], D._file_cache[1] = 0.0, {}
+        D._reset()
         return D
 
     def __exit__(self, *a):
@@ -58,6 +64,7 @@ class _Env(object):
             else:
                 os.environ[k] = v
         D._file_cache[0], D._file_cache[1] = 0.0, {}
+        D._reset()               # no kept answer leaks into another guard's process
 
 
 def run(ck):
@@ -202,6 +209,311 @@ def run(ck):
        and "cdn.espn.com" not in ssrc and "retry" not in dsrc.lower().replace("never retries", "")
        and "fetch(" not in route.replace("data_sources.status()", ""), "")
 
+    run_layer(ck)
+
+
+def _ctr(calls, name, val):
+    def f(**kw):
+        calls.append(name)
+        if isinstance(val, Exception):
+            raise val
+        return val() if callable(val) else val
+    return f
+
+
+def run_layer(ck):
+    """DS6-DS13: the rest of the ingestion layer (the owner's second note, 2026-12-16)."""
+    import nba_contest
+    G1 = [{"home": "NY", "away": "BOS"}, {"home": "LAL", "away": "DEN"}]
+    G2 = [{"home": "NY", "away": "BOS"}, {"home": "GS", "away": "PHX"}]
+
+    # DS6 the schema ---------------------------------------------------------------------------------------------
+    calls = []
+    with _Env(VIGIL_BDL_KEY="k") as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            D._ADAPTERS[("espn", "nba.scores")] = _ctr(calls, "espn", [{"home": "XXX", "away": "BOS"}])
+            D._ADAPTERS[("balldontlie", "nba.scores")] = _ctr(calls, "bdl", G1 + [dict(G1[0])])
+            r1 = D.fetch("nba.scores", empty_ok=True, date="2026-12-10")
+            D._ADAPTERS[("sleeper", "nfl.current_week")] = _ctr(calls, "sl", 25)
+            try:
+                D.fetch("nfl.current_week", exclude=("espn",))
+                wk = "answered"
+            except D.NoSource as e:
+                wk = [w for _p, w in e.tried]
+            bad = []
+            for data in ([{"home": "NY"}], {"home": "NY", "away": "BOS"}, [["NY", "BOS"]]):
+                try:
+                    D.check("nba.scores", data)
+                    bad.append("passed")
+                except D.Malformed:
+                    bad.append("refused")
+            for v in (True, 0, 19, "15", 15.0):
+                try:
+                    D.check("nfl.current_week", v)
+                    bad.append("passed")
+                except D.Malformed:
+                    bad.append("refused")
+            ok15 = D.check("nfl.current_week", 15)
+        finally:
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+    ck("DS6 one internal shape a kind: an answer naming a club that is not a franchise (a mapping gap) is that "
+       "provider's FAILURE and the next is asked, rows repeated by key are kept once and counted, a week outside 1-18 "
+       "or not a whole number is refused, a malformed row or shape is refused",
+       r1["source"] == "balldontlie" and r1["data"] == G1 and r1.get("dupes") == 1
+       and "does not fit the schema" in r1["tried"][0][1] and isinstance(wk, list)
+       and any("does not fit the schema" in w for w in wk) and bad == ["refused"] * 3 + ["refused"] * 5
+       and ok15 == (15, 0), json.dumps([r1.get("tried"), wk, bad], default=str)[:600])
+
+    # DS7 identity -------------------------------------------------------------------------------------------------
+    import data_sources as D
+    names = ["LeBron James", "Shai Gilgeous-Alexander", "Jaren Jackson Jr.", "Gary Payton II", "D'Angelo Russell",
+             "Karl-Anthony Towns", "OG Anunoby", "Kelly Oubre Jr"]
+    ck("DS7 identity: a provider's club code into Vigil's (GSW -> GS, NOP -> NO, UTA -> UTAH, case folded), one game "
+       "key whoever reported it, and a player key that is the contest center's name rule with accents folded "
+       "(Jokić == Jokic, Dončić == Doncic)",
+       D.canon_team("nba", "balldontlie", "gsw") == "GS" and D.canon_team("nba", "balldontlie", "NOP") == "NO"
+       and D.canon_team("nba", "balldontlie", "UTA") == "UTAH" and D.canon_team("nba", "espn", "bos") == "BOS"
+       and D.game_key("nba", "2026-12-15T00:00", "NY", "BOS") == "nba:2026-12-15:BOS@NY"
+       and D.player_key("Nikola Jokić") == "nikola jokic" == nba_contest.name_key("Nikola Jokic")
+       and D.player_key("Luka Dončić") == D.player_key("Luka Doncic")
+       and all(D.player_key(n) == nba_contest.name_key(n) for n in names),
+       str([D.player_key(n) for n in names]))
+
+    # DS8 the cache ------------------------------------------------------------------------------------------------
+    calls = []
+    with _Env() as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            D._ADAPTERS[("espn", "nba.scores")] = _ctr(calls, "espn", G1)
+            a = D.fetch("nba.scores", empty_ok=True, date="2026-12-11")
+            b = D.fetch("nba.scores", empty_ok=True, date="2026-12-11")
+            n_same = len(calls)
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-12")
+            n_date = len(calls)
+            os.environ["VIGIL_SOURCES_OFF"] = "sleeper"           # any configuration change is a new read
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-11")
+            n_conf = len(calls)
+            os.environ.pop("VIGIL_SOURCES_OFF")
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-11", cache=False)
+            n_nocache = len(calls)
+            D.import_manual("nba.scores", G2, "NBA.com", params={"date": "2026-12-30"})
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-11")
+            n_import = len(calls)
+            big = D.CACHE_MAX
+            for i in range(big + 20):
+                D._keep(D._CACHE, ("x", i), (0, {}))
+            bounded = len(D._CACHE) == big
+        finally:
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+    ck("DS8 the cache: a kind's answer is kept its ttl per parameters (the second read asks nobody, `cached`), a "
+       "new date, a changed configuration, cache=False and a new manual entry are each a new read; the store is "
+       "bounded",
+       a["source"] == "espn" and b.get("cached") is True and n_same == 1 and n_date == 2 and n_conf == 3
+       and n_nocache == 4 and n_import == 5 and bounded, str([n_same, n_date, n_conf, n_nocache, n_import]))
+
+    # DS9 last good, stale, the failure hold ------------------------------------------------------------------------
+    calls = []
+    import nba_injury_report as NR
+    with _Env() as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            D._ADAPTERS[("espn", "nba.scores")] = _ctr(calls, "espn", G1)
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-13", cache=False)
+            D._ADAPTERS[("espn", "nba.scores")] = _ctr(calls, "espn", RuntimeError("refused"))
+            try:
+                st = D.fetch("nba.scores", empty_ok=True, date="2026-12-13", cache=False)
+            except D.NoSource as e:                      # fails the check below, never the file
+                st = {"stale_reason": str(e)}
+            n1 = len(calls)
+            pp = NR.played_on("2026-12-13", now=2e9)
+            n2 = len(calls)
+            rep = NR.team_reports([{"home": "NY", "away": "PHI", "start_ts": 1797490800.0}], pp, now=1797440000.0)
+            for k, v in list(D._LKG.items()):          # the window passed
+                D._LKG[k] = D.Result(v, ts=v["ts"] - 7 * 3600)
+            D._FAILS.clear()
+            try:
+                D.fetch("nba.scores", empty_ok=True, date="2026-12-13", cache=False)
+                old = "answered"
+            except D.NoSource:
+                old = "nosource"
+            D._ADAPTERS[("espn", "t.k")] = _ctr(calls, "tk", [1])
+            D.DEFAULT_ORDER["t.k"] = ["espn"]
+            D.fetch("t.k")
+            D._ADAPTERS[("espn", "t.k")] = _ctr(calls, "tk", RuntimeError("x"))
+            try:
+                D.fetch("t.k")
+                noschema = "answered"
+            except D.NoSource:
+                noschema = "nosource"
+        finally:
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+            D.DEFAULT_ORDER.pop("t.k", None)
+    ny = next((r for r in rep if r["espn"] == "NY"), {})
+    ck("DS9 the last good answer: when no provider answers, a kind with a window serves its last fresh answer "
+       "EXPLICITLY stale (stale, age, the reason, the original read time), the back-to-back read says so on the card; "
+       "a read nobody answered is held a minute (the next ask calls no provider); past the window, or for a kind "
+       "without one, nothing is served",
+       st.get("stale") is True and st["data"] == G1 and st["source"] == "espn" and "refused" not in st["stale_reason"]
+       and "failed (RuntimeError)" in st["stale_reason"] and isinstance(st.get("age_s"), float)
+       and pp.get("stale") is True and pp["ok"] is True and pp["teams"] == sorted({"NY", "BOS", "LAL", "DEN"})
+       and n2 == n1 and "last good read" in ny.get("text", "") and ny.get("b2b") is True
+       and old == "nosource" and noschema == "nosource",
+       json.dumps([st.get("stale_reason"), pp, ny.get("text"), n1, n2, old, noschema], default=str)[:800])
+
+    # DS10 no silent fallback to a restricted source; per-kind switches -----------------------------------------------
+    calls = []
+    out = {}
+    with _Env(VIGIL_BDL_KEY="k") as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            os.environ["VIGIL_SOURCES"] = json.dumps({"nba.scores": ["balldontlie", "espn"]})
+            D._ADAPTERS[("balldontlie", "nba.scores")] = _ctr(calls, "bdl", RuntimeError("down"))
+            D._ADAPTERS[("espn", "nba.scores")] = _ctr(calls, "espn", G1)
+            try:
+                D.fetch("nba.scores", empty_ok=True, date="2026-12-14", cache=False, stale_ok=False)
+                out["blocked"] = "answered"
+            except D.NoSource as e:
+                out["blocked"] = [w for _p, w in e.tried]
+            out["calls_blocked"] = list(calls)
+            D._FAILS.clear()
+            os.environ["VIGIL_SOURCES_RESTRICTED_FALLBACK"] = "1"
+            out["allowed"] = D.fetch("nba.scores", empty_ok=True, date="2026-12-14", cache=False)
+            os.environ.pop("VIGIL_SOURCES_RESTRICTED_FALLBACK")
+            os.environ["VIGIL_SOURCES_OFF"] = "balldontlie"
+            out["first"] = D.fetch("nba.scores", empty_ok=True, date="2026-12-14", cache=False)
+            os.environ["VIGIL_SOURCES_OFF"] = "espn:nba.scores"
+            os.environ.pop("VIGIL_SOURCES")
+            D._ADAPTERS[("balldontlie", "nba.scores")] = _ctr(calls, "bdl", G2)
+            out["kindoff"] = D.fetch("nba.scores", empty_ok=True, date="2026-12-14", cache=False)
+            out["status"] = D.status()
+        finally:
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+    st_nba = next(k for k in out["status"]["kinds"] if k["kind"] == "nba.scores")
+    ck("DS10 no silent fallback to a restricted source: with BALLDONTLIE asked first and failing, ESPN is NOT asked "
+       "(NoSource names why) unless the configuration allows it, and then the answer says restricted_fallback; "
+       "BALLDONTLIE switched off makes ESPN simply first (no fallback); a provider is switched off for ONE kind "
+       "('espn:nba.scores'); every answer carries its terms; the status says what the switches reach",
+       isinstance(out["blocked"], list) and any("restricted source" in w for w in out["blocked"])
+       and out["calls_blocked"] == ["bdl"] and out["allowed"]["source"] == "espn"
+       and out["allowed"].get("restricted_fallback") is True and out["allowed"]["terms"] == "restricted"
+       and out["first"]["source"] == "espn" and not out["first"].get("restricted_fallback")
+       and out["kindoff"]["source"] == "balldontlie" and out["kindoff"]["terms"] == "permitted"
+       and any(p["provider"] == "espn" and p["off"] for p in st_nba["providers"])
+       and "not switched off here" in out["status"]["scope"],
+       json.dumps({k: (v if not isinstance(v, dict) else {"s": v.get("source"), "rf": v.get("restricted_fallback")})
+                   for k, v in out.items() if k != "status"}, default=str)[:700])
+
+    # DS11 the owner's entries -------------------------------------------------------------------------------------
+    errs = []
+    with _Env() as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            now = 1.8e9
+            for args, kw in ((("nba.bogus", G1, "x"), {"params": {}}),
+                             (("nba.scores", G1, "x"), {"params": {}}),
+                             (("nba.scores", G1, "x"), {"params": {"date": "12/15/2026"}}),
+                             (("nba.scores", [{"home": "ZZZ", "away": "BOS"}], "x"), {"params": {"date": "2026-12-15"}}),
+                             (("nba.scores", G1, " "), {"params": {"date": "2026-12-15"}}),
+                             (("nba.scores", G1, "x"), {"params": {"date": "2026-12-15"}, "source_ts": now + 7200}),
+                             (("nfl.current_week", 30, "x"), {})):
+                try:
+                    D.import_manual(*args, now=now, **kw)
+                    errs.append("kept")
+                except ValueError:
+                    errs.append("refused")
+            e1 = D.import_manual("nba.scores", G2 + [dict(G2[0])], "NBA.com box score",
+                                 params={"date": "2026-12-15"}, source_ts=now - 600, note="ESPN down", now=now)
+            D._ADAPTERS[("espn", "nba.scores")] = lambda date: (_ for _ in ()).throw(RuntimeError("down"))
+            got = D.fetch("nba.scores", empty_ok=True, date="2026-12-15", cache=False, stale_ok=False)
+            other = None
+            try:
+                D.fetch("nba.scores", empty_ok=True, date="2026-12-16", cache=False, stale_ok=False)
+            except D.NoSource as e:
+                other = [p for p, _w in e.tried]
+            gone = D.delete_manual(e1["id"])
+            after = D.manual_entries("nba.scores")
+            import app as A
+            c = A.app.test_client()
+            auth = {}
+            user, pw = os.environ.get("BASIC_AUTH_USER"), os.environ.get("BASIC_AUTH_PASS")
+            if user and pw:
+                import base64
+                auth = {"Authorization": "Basic " + base64.b64encode(f"{user}:{pw}".encode()).decode()}
+            body = {"kind": "nba.scores", "params": {"date": "2026-12-20"}, "data": G1, "source": "TV"}
+            r_tok = c.post("/api/data/import", json=body, headers=dict(auth, **{"X-Sim-Token": "t"}))
+            r_txt = c.post("/api/data/import", data=json.dumps(body), headers=dict(auth, **{"Content-Type":
+                                                                                           "text/plain"}))
+            r_bad = c.post("/api/data/import", json=dict(body, kind="nba.bogus"), headers=auth)
+            r_ok = c.post("/api/data/import", json=body, headers=auth)
+            r_src = c.get("/api/data/sources", headers=auth)
+        finally:
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+    js = r_src.get_json() or {}
+    ck("DS11 your entries: refused unless the kind, its parameters (a YYYY-MM-DD date), every club code, the source "
+       "and a time not in the future fit; a kept entry (duplicates counted) answers when the providers before it do "
+       "not, named 'Your entry (<source>)' with your source, its time and note, for its own date only; it can be "
+       "removed; the route refuses the automation token and non-JSON, refuses a bad kind, keeps a good one and the "
+       "sources route lists it",
+       errs == ["refused"] * 7 and e1["dupes"] == 1 and got["source"] == "owner"
+       and got["attribution"] == "Your entry (NBA.com box score)" and got["data"] == G2
+       and got["owner_entry"]["note"] == "ESPN down" and got["owner_entry"]["source_ts"] == now - 600
+       and other is not None and "owner" in other and gone is True and after == []
+       and r_tok.status_code == 403 and r_txt.status_code == 415 and r_bad.status_code == 400
+       and r_ok.status_code == 200 and any(m.get("source") == "TV" for m in js.get("manual") or []),
+       json.dumps([errs, got.get("source"), got.get("attribution"), r_tok.status_code, r_txt.status_code,
+                   r_bad.status_code, r_ok.status_code, r_src.status_code], default=str)[:600])
+
+    # DS12 validation against the last good answer from another provider ---------------------------------------------
+    with _Env(VIGIL_BDL_KEY="k") as D:
+        saved = dict(D._ADAPTERS)
+        try:
+            D._ADAPTERS[("espn", "nba.scores")] = lambda date: G1
+            D._ADAPTERS[("balldontlie", "nba.scores")] = lambda date: G2
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-17", cache=False)
+            os.environ["VIGIL_SOURCES"] = json.dumps({"nba.scores": ["balldontlie"]})
+            c1 = D.fetch("nba.scores", empty_ok=True, date="2026-12-17", cache=False)
+            c2 = D.fetch("nba.scores", empty_ok=True, date="2026-12-17", cache=False)
+            D._ADAPTERS[("balldontlie", "nba.scores")] = lambda date: G1
+            os.environ["VIGIL_SOURCES"] = json.dumps({"nba.scores": ["espn"]})
+            D.fetch("nba.scores", empty_ok=True, date="2026-12-18", cache=False)
+            os.environ["VIGIL_SOURCES"] = json.dumps({"nba.scores": ["balldontlie"]})
+            c3 = D.fetch("nba.scores", empty_ok=True, date="2026-12-18", cache=False)
+        finally:
+            D._ADAPTERS.clear()
+            D._ADAPTERS.update(saved)
+    conf = c1.get("conflict") or {}
+    ck("DS12 validation against existing records: a fresh answer that disagrees with the last good one from ANOTHER "
+       "provider for the same read carries the disagreement (which games only each has) and is ledgered, never "
+       "silently resolved; the same provider again, or providers that agree, carry none",
+       conf.get("with") == "espn" and conf.get("only_here") == ["PHX@GS"] and conf.get("only_there") == ["DEN@LAL"]
+       and not c2.get("conflict") and not c3.get("conflict"), json.dumps([conf, c2.get("conflict"),
+                                                                          c3.get("conflict")], default=str))
+
+    # DS13 the card ------------------------------------------------------------------------------------------------
+    root = os.path.join(_ROOT)
+    html = open(os.path.join(root, "templates", "index.html"), encoding="utf-8").read()
+    js_src = open(os.path.join(root, "static", "datasources.js"), encoding="utf-8").read()
+    app_js = open(os.path.join(root, "static", "app.js"), encoding="utf-8").read()
+    i = html.index('<div id="tab-research"')
+    research = html[i:html.index("<!-- /tab-research -->", i)]
+    urls = set(re_findall(r'fetch\("([^"]+)"', js_src))
+    ck("DS13 the Data sources card sits on the Research tab (Tools), loads with it, and the page talks to nothing "
+       "but /api/data/sources and /api/data/import (no other site, no provider); entries are written as JSON",
+       'id="dsCard"' in research and 'id="dsForm"' in research and "/static/datasources.js" in html
+       and "initDataSources()" in app_js and urls == {"/api/data/sources", "/api/data/import"}
+       and '"Content-Type": "application/json"' in js_src and "http" not in js_src.replace("https://", "")
+       .split("//", 1)[0], str(urls))
+
+
+def re_findall(pat, s):
+    import re
+    return re.findall(pat, s)
 
 if __name__ == "__main__":
     PASS, FAIL = [], []

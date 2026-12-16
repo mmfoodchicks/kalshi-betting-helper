@@ -82,6 +82,12 @@ def played_on(date_iso, fetch=None, now=None):
             import data_sources
             res = data_sources.fetch("nba.scores", empty_ok=True, date=str(date_iso)[:10])
             games, source = res["data"], res["source"]
+            if res.get("stale"):
+                # no provider answered; the seam served its LAST GOOD answer for this date, explicitly stale -- a past
+                # night's games do not change, and the card says how old the read is
+                return {"date": str(date_iso)[:10], "ok": True, "read_ts": res["ts"], "source": source,
+                        "stale": True, "age_s": res.get("age_s"),
+                        "teams": sorted({str(t) for g in games for t in (g.get("home"), g.get("away")) if t})}
         else:
             games = fetch(str(date_iso)[:10]) or []
     except Exception as e:  # ledgered, and the answer says the back-to-back is unknown
@@ -134,7 +140,8 @@ def mt_clock(ts):
     return _clock(ts, "America/Denver", "MT")
 
 
-def team_report(team, tip_ts, b2b, espn_read_ts=None, listed=None, read_ok=None, now=None, label=None, source=None):
+def team_report(team, tip_ts, b2b, espn_read_ts=None, listed=None, read_ok=None, now=None, label=None, source=None,
+                source_age_s=None):
     """What the card says about one club's report for one game (see the module's docstring). `team`: ESPN's code;
     `label`: the code the text names it by (the DFS file's own). `b2b`: True / False / None (unknown).
     `espn_read_ts` / `listed` / `read_ok`: the injury watch's last read of the game's listing."""
@@ -168,7 +175,9 @@ def team_report(team, tip_ts, b2b, espn_read_ts=None, listed=None, read_ok=None,
             text = lead + f" was due by {when}; clubs update it until the tip."
     if source:
         import data_sources
-        text += f" (Back-to-back read off the previous night's games: {data_sources.attribution(source)}.)"
+        stale = (f", its last good read, {int(source_age_s // 60)} min old (no provider answered since)"
+                 if isinstance(source_age_s, (int, float)) else "")
+        text += f" (Back-to-back read off the previous night's games: {data_sources.attribution(source)}{stale}.)"
     if read_ok is False:
         text += " The last read of ESPN's listing failed."
     elif isinstance(espn_read_ts, (int, float)):
@@ -200,7 +209,9 @@ def team_reports(games, played_prev, reads=None, now=None, code=None):
             e = code(t)
             b2b = (e in prev) if known else None
             r = team_report(e, g.get("start_ts"), b2b, rd.get("read_ts"), rd.get("listed"), rd.get("ok"), now,
-                            label=str(t or ""), source=(played_prev or {}).get("source") if known else None)
+                            label=str(t or ""), source=(played_prev or {}).get("source") if known else None,
+                            source_age_s=(played_prev or {}).get("age_s")
+                            if known and (played_prev or {}).get("stale") else None)
             r["espn"] = e
             out.append(r)
     return sort_reports(out)

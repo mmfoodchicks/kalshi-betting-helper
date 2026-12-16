@@ -72,8 +72,24 @@ def run(ck):
     b = C.simulate_ot({"parts": _teams()}, off, n, random.Random(11))
     keys = [k for k in a if isinstance(k, tuple)]
     same = all(a[k]["fp"] == b[k]["fp"] and a[k]["min"] == b[k]["min"] for k in keys)
+    # a side with no men (Fable's review of 010e5d4: the first candidate indexed regs by list position and raised
+    # IndexError on either empty side, which would have killed the registered read on one such row)
+    one = []
+    t0, t1 = _teams()
+    for parts in ([[], t1], [t0, []]):
+        for pp in (off, dict(Xp, overtime=dict(Xp.get("overtime") or {}, p_ot=0.3, p_more=0.0))):
+            try:
+                ea = X.simulate({"parts": parts}, pp, 300, random.Random(5))
+                eb = C.simulate_ot({"parts": parts}, pp, 300, random.Random(5))
+                kk = [k for k in ea if isinstance(k, tuple)]
+                one.append(pp is not off or all(ea[k]["fp"] == eb[k]["fp"] and ea[k]["min"] == eb[k]["min"]
+                                                for k in kk))
+            except Exception as e:
+                one.append(f"{type(e).__name__}: {e}")
     ck("OT2 where overtime never happens the candidate IS the engine: every player's fantasy points and minutes, "
-       "world for world, on the same seed (it takes no new random draw)", same and len(keys) >= 20, str(len(keys)))
+       "world for world, on the same seed (it takes no new random draw); a game with one side EMPTY plays in both "
+       "arms, with and without overtime, and is the engine's with overtime off",
+       same and len(keys) >= 20 and one == [True] * 4, str([len(keys), one]))
 
     forced = dict(Xp, overtime=dict(Xp.get("overtime") or {}, p_ot=0.3, p_more=0.0))
     n = 2500

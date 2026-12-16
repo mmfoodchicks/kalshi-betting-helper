@@ -81,6 +81,17 @@ before 2027-04-22 UTC, and rows that do not reach the window's end.
 - **If P1 misses.** That would be insufficient evidence, not proof that the engine is right.
 - **P2 and P3.** These guard against harm. The candidate moves means by hundredths of a point, so neither is expected
   to bind.
+- **Multi-period games (Fable's review, measured on the guard's synthetic teams at 4,000 worlds).** P1 conditions on
+  the worlds whose team minutes match the realized periods. The measured split was 3,825 regulation, 163 one-period,
+  12 two-period and 0 three-period worlds.
+  - A real double-overtime game therefore rests on about a dozen worlds.
+  - A triple-overtime-or-longer game has none. Its side is skipped, and the read's JSON shows it (`p1_sides` beside
+    `overtime_games`).
+  - Both arms condition on the same worlds, so the paired difference is not biased by this.
+- **One fix before the freeze (Fable's review of 010e5d4).** The first candidate kept each world's regulation minutes
+  as a list in side order. A game with one side holding no men skipped that side's entry, so the candidate raised
+  IndexError where the engine did not, and one such row would have stopped the whole read. The two substitutions now
+  key the minutes by side. The rule text is unchanged. OT2 plays an empty side in both arms.
 
 ## What this does not change
 

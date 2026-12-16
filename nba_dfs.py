@@ -1498,8 +1498,8 @@ def _rows_for(slate, proj, objective, opts, exclude=(), lam=0.0):
     return rows, why_out
 
 
-def _describe(slate, proj, placed, worlds, objective, n_worlds, gates=None):
-    """placed: [(slot name, row)] in DraftKings' slot order -> the lineup dict."""
+def _describe(slate, proj, placed, worlds, objective, n_worlds, gates=None, keep=None):
+    """placed: [(slot name, row)] in DraftKings' slot order -> the lineup dict. `keep`: see _lineup_sims."""
     P = slate["players"]
     gates = gates or {}
     out, tot = [], collections.Counter()
@@ -1527,7 +1527,7 @@ def _describe(slate, proj, placed, worlds, objective, n_worlds, gates=None):
            "sum_p25": round(tot["p25"], 2), "sum_p90": round(tot["p90"], 2),
            "teams": sorted({x["team"] for x in out}), "games": sorted({x["game"] for x in out})}
     if worlds and n_worlds:
-        res["simulated"] = _lineup_sims(placed, worlds, n_worlds)
+        res["simulated"] = _lineup_sims(placed, worlds, n_worlds, keep=keep)
     return res
 
 
@@ -1543,9 +1543,10 @@ def _quarter(w):
     return isinstance(w, array.array) and w.typecode in ("h", "i", "l")
 
 
-def _lineup_sims(placed, worlds, n):
-    """The lineup's own simulated distribution off the projection's worlds (the captain at 1.5x; an integer array is
-    in quarter points)."""
+def _world_totals(placed, worlds, n):
+    """The lineup's score in each of the projection's shared worlds, in world order (array of doubles), or None when
+    a player has no worlds. Each world's total is the SAME arithmetic _lineup_sims always did (slot by slot, captain
+    at 1.5x, an integer array in quarter points), so the figures below are unchanged."""
     tot = [0.0] * n
     for slot, r in placed:
         w = worlds.get(r.pid)
@@ -1553,7 +1554,18 @@ def _lineup_sims(placed, worlds, n):
             return None
         m = (CPT_MULT if slot == "CPT" else 1.0) * (QUARTER if _quarter(w) else 1.0)
         tot = [a + m * b for a, b in zip(tot, w)]
-    tot.sort()
+    return array.array("d", tot)
+
+
+def _lineup_sims(placed, worlds, n, keep=None):
+    """The lineup's own simulated distribution off the projection's worlds (the captain at 1.5x; an integer array is
+    in quarter points). `keep`, a list, receives the unsorted world totals (the portfolio report's input)."""
+    w_tot = _world_totals(placed, worlds, n)
+    if w_tot is None:
+        return None
+    if keep is not None:
+        keep.append(w_tot)
+    tot = sorted(w_tot)
 
     def q(x):
         return round(tot[min(n - 1, max(0, int(round(x * (n - 1)))))], 2)
@@ -1741,6 +1753,7 @@ def build(slate, proj_joined, settings=None, n=None, now=None):
     used = collections.Counter()
     team_hits, game_hits = collections.Counter(), collections.Counter()
     lineups, prev = [], []
+    w_totals = []                  # the first REPORT_WORLD_LINEUPS lineups' world totals (the portfolio report)
     worlds = proj_joined.get("worlds")
     n_w = proj_joined.get("n_worlds") or 0
     deadline = t0 + PORTFOLIO_TIME_S
@@ -1773,7 +1786,8 @@ def build(slate, proj_joined, settings=None, n=None, now=None):
             refused.append(f"lineup {i + 1}: {how}")
             break
         placed = _place(slate, sol["rows"], slate["slots"])
-        lu = _describe(slate, proj, placed, worlds, S["objective"], n_w, gates)
+        keep = w_totals if len(w_totals) < REPORT_WORLD_LINEUPS and len(w_totals) == len(lineups) else None
+        lu = _describe(slate, proj, placed, worlds, S["objective"], n_w, gates, keep=keep)
         lu.update(objective=S["objective"], objective_value=round(sol["value"], 4), proven=sol["proven"],
                   nodes=sol["nodes"], pruned=sol["pruned"], candidates=sol["candidates"], seconds=sol["seconds"],
                   dinkelbach=sol.get("dinkelbach"))
@@ -1802,9 +1816,25 @@ def build(slate, proj_joined, settings=None, n=None, now=None):
         if used[pid] < need:
             refused.append(f"{slate['players'][pid]['name']}: minimum exposure {need} entries not reached "
                            f"({used[pid]})")
+    restrictions = None
+    if lineups:
+        try:
+            first_force = list(lock_pids) + list(cpt_pids) + [pid for pid, need in min_n.items()
+                                                              if need >= n and pid not in lock_pids + cpt_pids]
+            restrictions = restriction_report(slate, proj, S, opts, ex_pids, first_force, cpt_pids, lineups,
+                                              used, max_n, g_cap, team_hits, team_cap_n, game_hits, game_cap_n,
+                                              budget_s=max(0.0, min(RESTRICT_CHECK_S, deadline + 4.0 - time.time())))
+        except Exception as e:                    # display only: the report never costs the lineups
+            errlog.note("NBADFS-restrict", e)
     conc = None
+    report = None
     if lineups:
         conc = dfs_portfolio.concentration([{"lineup": lu["lineup"]} for lu in lineups])
+        try:
+            report = portfolio_report(lineups, w_totals if len(w_totals) == min(len(lineups),
+                                                                                REPORT_WORLD_LINEUPS) else [])
+        except Exception as e:                    # display only: a failed report never costs the lineups
+            errlog.note("NBADFS-report", e)
     held = [slate["players"][pid]["name"] for pid, g in gates.items() if g["decision"] == "confirm" and not g["allowed"]
             and pid in proj]
     return {"mode": slate["mode"], "objective": S["objective"], "lineups": lineups, "requested": n,
@@ -1814,6 +1844,8 @@ def build(slate, proj_joined, settings=None, n=None, now=None):
                 "needs_confirmation_names": held[:40], "confirmed": sorted(
                     slate["players"][pid]["name"] for pid, g in gates.items() if g["decision"] == "confirm"
                     and g["allowed"])},
+            "portfolio": report,
+            "restrictions": restrictions,
             "proven_all": all(lu["proven"] for lu in lineups) if lineups else False,
             "sequential": n > 1, "seconds": round(time.time() - t0, 3),
             "settings": {k: v for k, v in S.items() if k not in ("exposure",)},
@@ -1821,6 +1853,233 @@ def build(slate, proj_joined, settings=None, n=None, now=None):
                        "portfolio": "each lineup is the exact best under your rules GIVEN the lineups before it; "
                                     "the set as a whole is built in order, not jointly"},
             "ownership": "not modelled yet"}
+
+
+RESTRICT_CHECK_S = 3.0            # the most the "did it change the result?" re-solves may take, in all
+
+
+# What each build setting does, in the owner's words where he asked (5.4: "unsure whether Game Size controls the
+# number of teams represented in a lineup" -- it does not). One line a setting; the card shows them.
+SETTING_HELP = {
+    "n": "How many lineups to build. Each is the exact best under your rules GIVEN the lineups before it.",
+    "min_unique": "Every two lineups must differ by at least this many players (1 = only not identical).",
+    "max_exposure": "No player may be in more than this % of the lineups (per-player limits in his row win).",
+    "salary_min": "Each lineup uses at least this much salary.",
+    "salary_max": "Each lineup uses at most this much salary (DraftKings' cap is $50,000).",
+    "q_max": "At most this many players you confirmed by hand (doubtful, questionable, unknown or stale) in a lineup.",
+    "uncertain_max": "At most this many players whose rotation role the projection flags as uncertain, per lineup.",
+    "team_max": "At most this many players from ONE team in a lineup. This is the setting that limits a team.",
+    "game_max": "At most this many players from ONE game in a lineup. This is the setting that limits a game.",
+    "team_exposure": "At most this % of lineups may hold a STACK from one team (stack = the 'stack size' below). "
+                     "Off unless set.",
+    "team_stack": "Only used by 'team stack exp%': how many players from one team count as a stack. Alone it "
+                  "does nothing.",
+    "game_exposure": "At most this % of lineups may hold 'game size' or more players from one game. Off unless "
+                     "set.",
+    "game_stack": "Only used by 'game exp%': how many players from one game count. It does NOT set how many teams "
+                  "or games a lineup uses -- use 'max per team' / 'max per game' for that. Alone it does nothing.",
+}
+# DraftKings' own rules the optimizer always applies (never a setting): the cap, the slots, and on a classic slate
+# players from at least two games.
+
+
+def restriction_report(slate, proj, S, opts, ex_pids, force, cpt_pids, lineups, used, max_n, g_cap, team_hits,
+                       team_cap_n, game_hits, game_cap_n, budget_s=RESTRICT_CHECK_S):
+    """For every build setting: is it ACTIVE (not its off value), and did it affect the result? (5.4)
+
+    - A per-lineup limit (salary min/max, max per team/game, max confirmed, max uncertain role) is checked by
+      solving lineup 1 again WITHOUT it: "changed lineup 1" with the objective it would have had, or "did not change
+      lineup 1" (it may still bind a later lineup), or "not checked" when the time budget ran out.
+    - A portfolio limit (unique, exposures) is checked by whether it BOUND: a pair at exactly the minimum
+      difference, a player / team / game at its cap. Bound means it held a lineup back; whether a different
+      portfolio would have scored more needs a rebuild, which this does not do.
+    - A setting that only modifies another (stack size, game size) is inactive while its parent is off."""
+    t_end = time.time() + max(0.0, budget_s)
+    rows = []
+    n = len(lineups)
+    showdown = slate["mode"] == "showdown"
+    size = len(slate["slots"])
+    v1 = lineups[0].get("objective_value") if lineups else None
+    off_val = {"salary_min": 0, "salary_max": CAP, "team_max": None, "game_max": None, "q_max": None,
+               "uncertain_max": None}
+    for k in ("salary_min", "salary_max", "team_max", "game_max", "q_max", "uncertain_max"):
+        active = S.get(k) != off_val[k]
+        r = {"key": k, "value": S.get(k), "active": active, "help": SETTING_HELP.get(k)}
+        if not active:
+            r["effect"] = "off"
+        elif v1 is None or time.time() >= t_end:
+            r["effect"] = "not checked (time)"
+        else:
+            S2 = dict(S, **{k: off_val[k]})
+            try:
+                sol, _why = _solve_one(slate, proj, S2, opts, set(ex_pids), list(force), cpt_pids, {}, {}, [],
+                                       max(0.2, min(1.0, t_end - time.time())))
+            except Exception as e:
+                errlog.note("NBADFS-restrict", e)
+                sol = None
+            if sol is None or not sol.get("proven"):
+                r["effect"] = "not checked (time)"
+            elif round(sol["value"], 4) > v1 + 1e-3:          # v1 is stored to 4 decimals
+                r["effect"] = "changed lineup 1"
+                r["without"] = round(sol["value"], 4)
+                r["with"] = v1
+            else:
+                r["effect"] = "did not change lineup 1"
+        rows.append(r)
+    sets = [{x.get("pid") for x in lu.get("lineup") or []} for lu in lineups]
+    mu = S.get("min_unique") or 1
+    r = {"key": "min_unique", "value": mu, "active": mu > 1, "help": SETTING_HELP["min_unique"]}
+    if mu > 1 and n >= 2:
+        least = min(size - len(sets[i] & sets[j]) for i in range(n) for j in range(i + 1, n))
+        r["effect"] = "bound" if least == mu else "not binding"
+        r["detail"] = f"the closest two lineups differ by {least} players"
+    else:
+        r["effect"] = "off" if mu <= 1 else "not binding (one lineup)"
+    rows.append(r)
+    caps = {pid: c for pid, c in max_n.items() if c < n}            # a cap of every lineup caps nothing
+    r = {"key": "max_exposure", "value": S.get("max_exposure"),
+         "active": (g_cap is not None and g_cap < n) or bool(caps), "help": SETTING_HELP["max_exposure"]}
+    at = []
+    for pid, c in used.items():
+        cap = caps.get(pid, g_cap if pid not in max_n else None)
+        if cap is not None and cap < n and c >= cap and pid not in force:
+            at.append(slate["players"][pid]["name"])
+    if r["active"]:
+        r["effect"] = "bound" if at else "not binding"
+        if at:
+            r["detail"] = "at their cap: " + ", ".join(sorted(at)[:12])
+    else:
+        r["effect"] = "off"
+    rows.append(r)
+    for k, hits, cap_n, size_k in (("team_exposure", team_hits, team_cap_n, "team_stack"),
+                                   ("game_exposure", game_hits, game_cap_n, "game_stack")):
+        if showdown and k == "game_exposure":
+            continue
+        r = {"key": k, "value": S.get(k), "active": cap_n is not None, "help": SETTING_HELP[k]}
+        if cap_n is None:
+            r["effect"] = "off"
+        else:
+            full = sorted(str(t) for t, c in hits.items() if c >= cap_n)
+            r["effect"] = "bound" if full else "not binding"
+            if full:
+                r["detail"] = "at their cap: " + ", ".join(full[:12])
+        rows.append(r)
+        if not showdown:
+            rows.append({"key": size_k, "value": S.get(size_k), "active": cap_n is not None,
+                         "help": SETTING_HELP[size_k],
+                         "effect": "used by " + k.replace("_", " ") if cap_n is not None
+                         else f"inactive: '{k.replace('_', ' ')}' is off, so this does nothing"})
+    return {"rows": rows, "always": "DraftKings' own rules always apply: the $50,000 cap, the slots"
+            + ("" if showdown else ", and players from at least two games") + "."}
+
+
+REPORT_WORLD_LINEUPS = 20         # lineups whose world totals the report keeps (20 x 50,000 doubles = 8 MB)
+REPORT_CORR_WORLDS = 10_000       # worlds the pairwise correlations read (a stride over all of them)
+REPORT_PAIRS_MAX = 45             # pairs listed (every pair up to ten lineups; the most-shared beyond)
+SHARED_WARN_PCT = 75              # a pair whose shared players carry this share of a lineup's projection
+
+
+def _q(sorted_vals, x):
+    n = len(sorted_vals)
+    return round(sorted_vals[min(n - 1, max(0, int(round(x * (n - 1)))))], 2)
+
+
+def portfolio_report(lineups, totals=()):
+    """The portfolio diagnostics the handoff's 5.5 asks for, for the lineups a build returned (display only; it
+    changes no lineup):
+
+      teams / games   how many entries hold at least one player of each team / game, and the average number held
+      pairs           for two lineups: the players they share, the share of EACH lineup's projected mean those
+                      shared players carry (the 2026-12-16 case: two lineups 276.4 and 276.1 sharing six players,
+                      ~81% of the projection), and -- for the first REPORT_WORLD_LINEUPS -- the correlation of their
+                      simulated scores over the shared worlds (a stride of REPORT_CORR_WORLDS)
+      outcomes        the portfolio's best entry in each shared world: its mean and quantiles, and the share of
+                      worlds each lineup is the best (a tie to the earlier lineup). These are the model's worlds, not
+                      a contest: no field, no ownership, no payout
+      warnings        pairs whose shared players carry SHARED_WARN_PCT%+ of a lineup's projection; a team or game in
+                      every entry (three entries up)
+
+    `totals`: the first lineups' world totals in world order (_world_totals), or empty."""
+    n = len(lineups)
+    sets, means = [], []
+    team_e, team_p, game_e, game_p = (collections.Counter() for _ in range(4))
+    for lu in lineups:
+        rows = lu.get("lineup") or []
+        m = {}
+        for x in rows:
+            m[x.get("pid")] = (x.get("name"), x.get("mean") or 0.0)
+        sets.append(m)
+        means.append(sum(v[1] for v in m.values()))
+        for t, c in collections.Counter(x.get("team") for x in rows).items():
+            team_e[t] += 1
+            team_p[t] += c
+        for g, c in collections.Counter(x.get("game") for x in rows).items():
+            game_e[g] += 1
+            game_p[g] += c
+    pct = (lambda c: round(100.0 * c / n, 1)) if n else (lambda c: 0.0)
+    teams = [{"team": t, "entries": c, "pct": pct(c), "players_avg": round(team_p[t] / n, 2)}
+             for t, c in sorted(team_e.items(), key=lambda kv: (-kv[1], -team_p[kv[0]], str(kv[0])))]
+    games = [{"game": g, "entries": c, "pct": pct(c), "players_avg": round(game_p[g] / n, 2)}
+             for g, c in sorted(game_e.items(), key=lambda kv: (-kv[1], -game_p[kv[0]], str(kv[0])))]
+    k = len(totals)
+    z = []
+    if k >= 2:
+        nw = len(totals[0])
+        step = max(1, nw // REPORT_CORR_WORLDS)
+        for t in totals:
+            v = t[::step]
+            mu = sum(v) / len(v)
+            d = [x - mu for x in v]
+            sd = math.sqrt(sum(x * x for x in d) / len(d))
+            z.append([x / sd for x in d] if sd > 0 else None)
+    pairs = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            shared = [pid for pid in sets[i] if pid in sets[j]]
+            si = sum(sets[i][pid][1] for pid in shared)
+            sj = sum(sets[j][pid][1] for pid in shared)
+            corr = None
+            if i < k and j < k and z[i] is not None and z[j] is not None:
+                corr = round(sum(map(lambda a, b: a * b, z[i], z[j])) / len(z[i]), 3)
+            pairs.append({"a": i + 1, "b": j + 1, "shared_n": len(shared),
+                          "shared": sorted(sets[i][pid][0] for pid in shared),
+                          "shared_pct_a": round(100.0 * si / means[i], 1) if means[i] else None,
+                          "shared_pct_b": round(100.0 * sj / means[j], 1) if means[j] else None,
+                          "corr": corr})
+    every = n <= 10
+    shown = pairs if every else sorted(pairs, key=lambda p: (-p["shared_n"], -(p["shared_pct_a"] or 0),
+                                                            p["a"], p["b"]))[:REPORT_PAIRS_MAX]
+    corrs = [p["corr"] for p in pairs if p["corr"] is not None]
+    outcomes = None
+    if k >= 2:
+        best, wins = [], collections.Counter()
+        for row in zip(*totals):
+            b = max(row)
+            best.append(b)
+            wins[row.index(b)] += 1           # a tie goes to the earlier lineup
+        srt = sorted(best)
+        outcomes = {"lineups": k, "n_worlds": len(best), "mean": round(sum(best) / len(best), 2),
+                    "p10": _q(srt, 0.10), "p50": _q(srt, 0.50), "p90": _q(srt, 0.90), "p99": _q(srt, 0.99),
+                    "best_share": [round(100.0 * wins[i] / len(best), 1) for i in range(k)],
+                    "label": "the best of the portfolio's lineups in each simulated world: the model's worlds, not a "
+                             "contest (no field, ownership or payout)"}
+    warnings = []
+    for p in sorted(pairs, key=lambda p: -max(p["shared_pct_a"] or 0, p["shared_pct_b"] or 0)):
+        hi = max(p["shared_pct_a"] or 0, p["shared_pct_b"] or 0)
+        if hi >= SHARED_WARN_PCT and len(warnings) < 12:
+            warnings.append(f"lineups {p['a']} and {p['b']} share {p['shared_n']} players carrying "
+                            f"{p['shared_pct_a']:g}% / {p['shared_pct_b']:g}% of their projections")
+    if n >= 3:
+        warnings += [f"{t['team']} is in every entry" for t in teams if t["entries"] == n][:6]
+        warnings += [f"{g['game']} is in every entry" for g in games if g["entries"] == n][:6]
+    return {"entries": n, "teams": teams, "games": games, "pairs": shown, "pairs_total": len(pairs),
+            "pairs_every": every,
+            "summary": {"mean_shared": round(sum(p["shared_n"] for p in pairs) / len(pairs), 2) if pairs else None,
+                        "max_shared": max((p["shared_n"] for p in pairs), default=None),
+                        "mean_corr": round(sum(corrs) / len(corrs), 3) if corrs else None,
+                        "max_corr": max(corrs) if corrs else None,
+                        "corr_lineups": k, "corr_worlds": len(z[0]) if z and z[0] is not None else None},
+            "outcomes": outcomes, "warnings": warnings}
 
 
 _OBJ_LABEL = {"mean": "projected points (the sum of the players' means)",

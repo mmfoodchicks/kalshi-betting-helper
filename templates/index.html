@@ -299,6 +299,11 @@
       <p class="sub">Pick a DraftKings slate or load the contest's <b>salary file</b> (DraftKings' Export to CSV): that file <b>is</b> the player pool - nobody outside it, DraftKings' own slots, salaries and ids. Lineups come from an <b>exact optimizer</b> (proven best for the objective you pick, or it says it is not) under DraftKings' rules: Classic PG SG SF PF C G F UTIL, $50,000, players from 2+ teams and 2+ games; Showdown a 1.5x captain and five UTIL from both teams. Questionable players stay out unless you allow them. <b>Export</b> writes DraftKings' upload file after re-checking every lineup against the salary file; <b>Late swap</b> keeps players whose games have started in their slots. DraftKings' season average is shown as history, never used as tonight's projection; ownership is not modelled yet.</p>
       <div class="nd-body"></div>
     </section>
+    <section id="nbaContest" class="card nd nc">
+      <h2>🏟️ Contest center</h2>
+      <p class="sub">Your DraftKings NBA contests from the <b>standings exports</b> you drop into <b>pc-standings-nba</b> on the PC (the ZIP or CSV, live or final). The PC keeps an anonymous snapshot: no username and no entry id leaves it. The card rescores every lineup, ranks yours, and shows the gaps and who is near you as <b>scenario arithmetic, never a probability</b>. A rank is <b>EXACT</b> only when nothing is hidden; otherwise it is <b>RECONSTRUCTED</b> and says what it assumed. Each player's pregame figure is the one frozen before his tip. Vigil reads no live score: paste a box score to rescore once.</p>
+      <div class="nc-body"></div>
+    </section>
     </div>
     <div class="view hidden" data-view="season">
       <div class="mount" data-mount="feat"></div>
@@ -837,6 +842,28 @@
       <p class="sub" style="margin:4px 0 12px">Every change that waits on a pre-registered read: what it decides, the earliest moment it may be read (Mountain time), and what else it waits for. A rule is written and hashed before its data is seen and read once; a sealed test cannot be opened early.</p>
       <div id="rsList"></div>
     </section>
+    <section class="card" id="dsCard">
+      <div class="row-between">
+        <h2>📡 Data sources</h2>
+        <div id="dsCounts" class="stats"></div>
+      </div>
+      <p class="sub" style="margin:4px 0 12px">Where each kind of data comes from: the order Vigil asks, each source's terms as last read, what is switched off, and your own entries. A restricted source is never asked as a fallback behind another unless the configuration says so; a stale answer is always marked stale.</p>
+      <p class="sub" id="dsScope" style="margin:0 0 8px"></p>
+      <div id="dsKinds"></div>
+      <h3 style="margin:14px 0 4px">Your entries</h3>
+      <form id="dsForm" class="ds-form" style="display:grid;gap:8px;max-width:520px">
+        <label>Kind <select id="dsKind" style="min-height:32px"></select></label>
+        <p class="sub" id="dsHelp" style="margin:0"></p>
+        <label id="dsDateWrap">Date (Eastern) <input id="dsDate" type="date" style="min-height:32px"></label>
+        <label><span id="dsDataLabel">Data</span> <textarea id="dsData" rows="3" style="min-height:64px"></textarea></label>
+        <label>Where you read it <input id="dsSource" type="text" maxlength="120" placeholder="e.g. NBA.com box score" style="min-height:32px"></label>
+        <label>When you read it <input id="dsWhen" type="datetime-local" style="min-height:32px"></label>
+        <label>Note <input id="dsNote" type="text" maxlength="300" style="min-height:32px"></label>
+        <button type="submit" style="min-height:32px">Save entry</button>
+      </form>
+      <div id="dsMsg"></div>
+      <div id="dsManual"></div>
+    </section>
     </div>
    </div><!-- /tab-research -->
 
@@ -1069,7 +1096,9 @@
   <script src="/static/pick6log.js?v={{ v }}"></script>
   <script src="/static/pick6quick.js?v={{ v }}"></script>
   <script src="/static/nbadfs.js?v={{ v }}"></script>
+  <script src="/static/nbacontest.js?v={{ v }}"></script>
   <script src="/static/research.js?v={{ v }}"></script>
+  <script src="/static/datasources.js?v={{ v }}"></script>
   <script src="/static/aiask.js?v={{ v }}"></script>
   <script src="/static/arenaremote.js?v={{ v }}"></script>
   <script src="/static/mlbreview.js?v={{ v }}"></script>

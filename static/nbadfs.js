@@ -424,6 +424,8 @@ async function _ndBuild(el) {
   const d = await _ndJSON("/api/nba/dfs/build", { csv: _ND.csv, settings: _ndSettingsBody() }).catch(() => ({ error: "network error" }));
   _ND.busy = false;
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
+  // the last build's exposures, so the portfolio panel can say what changed between two runs (5.5)
+  if (_ND.res && _ND.res.concentration) _ND.prevExpo = { n: _ND.res.concentration.entries, players: Object.fromEntries((_ND.res.concentration.players || []).map((x) => [x.name, x.n])) };
   _ND.res = d;
   _ND.builtTs = Date.now() / 1000;
   _ND.lineups = (d.export_ids || []).map((x) => x.slice());
@@ -509,6 +511,11 @@ function _ndClick(el, ev) {
     _ndExport(el); return;
   } else if (act === "edit") {
     _ND.edit = _ND.edit && _ND.edit.i === i && _ND.edit.k === Number(b.dataset.k) ? null : { i, k: Number(b.dataset.k) };
+  } else if (act === "arrange") {
+    // the rearrangement _ndFind proposed: every player in his new slot, then DraftKings' rules checked on the server
+    const e = _ND.edit;
+    if (e && b.dataset.arr) { _ND.lineups[e.i] = b.dataset.arr.split(","); _ND.checks[e.i] = null; _ND.edit = null; _ndCheck(el, e.i); }
+    return;
   } else if (act === "check") {
     _ndCheck(el, i); return;
   } else if (act === "swap") {
@@ -547,7 +554,15 @@ function _ndChange(el, ev) {
     const [obj, q] = String(t.value).split(":");
     _ndSettings.objective = obj; _ndSettings.obj_q = q || ""; _ndSaveSettings(); return;
   }
-  if (k) { _ndSettings[k] = t.value; _ndSaveSettings(); return; }
+  if (k) {
+    _ndSettings[k] = t.value; _ndSaveSettings();
+    // a setting that only modifies another is greyed out while its parent is off (5.4)
+    const dep = { team_exposure: "team_stack", game_exposure: "game_stack" }[k];
+    const box = dep && t.closest(".nd-settings");
+    const d = box && box.querySelector(`[data-ndset="${dep}"]`);
+    if (d) d.disabled = String(t.value).trim() === "";
+    return;
+  }
   if (t.dataset.nd === "slate") { if (t.value) _ndLoadPool(el, t.value); return; }
   if (t.dataset.nd === "file") {
     const f = t.files && t.files[0];
@@ -581,6 +596,7 @@ function _ndChange(el, ev) {
 }
 function _ndInput(el, ev) {
   const t = ev.target;
+  if (t.dataset.nd === "find") { _ndFind(el, t); return; }
   if (t.dataset.nd === "q") {
     _ND.filter.q = t.value;
     const box = el.querySelector(".nd-pool");
@@ -646,7 +662,10 @@ function _ndSlatePicker() {
 
 function _ndSettingsForm(available, s) {
   const v = (k) => _ndEsc(_ndSettings[k]);
-  const num = (k, label, title, lo, hi) => `<label class="small" title="${_ndEsc(title)}">${label} <input type="number" data-ndset="${k}" value="${v(k)}" min="${lo}" max="${hi}" placeholder="off"/></label>`;
+  // a dependent setting (stack size, game size) is disabled while its parent is off: alone it does nothing (5.4)
+  const parentOff = (k) => ({ team_stack: "team_exposure", game_stack: "game_exposure" }[k] !== undefined
+    && String(_ndSettings[{ team_stack: "team_exposure", game_stack: "game_exposure" }[k]] ?? "").trim() === "");
+  const num = (k, label, title, lo, hi) => `<label class="small" title="${_ndEsc(title)}">${label} <input type="number" data-ndset="${k}" value="${v(k)}" min="${lo}" max="${hi}" placeholder="off"${parentOff(k) ? " disabled" : ""}/></label>`;
   const objVal = `${_ndSettings.objective}${_ndSettings.obj_q ? ":" + _ndSettings.obj_q : ""}`;
   const obj = _ND_OBJ.map(([o, q, lab]) => {
     const val = q ? `${o}:${q}` : o;
@@ -670,8 +689,39 @@ function _ndSettingsForm(available, s) {
       ${s.mode === "showdown" ? "" : num("game_exposure", "game exp%", "At most this % of entries holding the size below from one game", 0, 100)}
       ${s.mode === "showdown" ? "" : num("game_stack", "game size", "How many players from one game count for game exposure", 2, 8)}
     </div>
+    ${_ND_SETTINGS_HELP}
     <button type="button" class="primary nd-build" data-nd="build"${available && !_ND.busy ? "" : " disabled"}>${available ? "Build" : "Build (projections unavailable)"}</button>
   </details>`;
+}
+
+// What each setting does (the handoff's 5.4; the owner was unsure whether game size sets how many teams a lineup
+// uses -- it does not). nba_dfs.SETTING_HELP says the same in the build's restriction report.
+const _ND_SETTINGS_HELP = `<details class="nd-help small"><summary>What these settings do</summary><ul>
+  <li><b>lineups</b>: how many to build. Each is the exact best under your rules GIVEN the lineups before it (built in order, not jointly).</li>
+  <li><b>unique</b>: every two lineups differ by at least this many players. Example: 3 means any two lineups share at most 5 of their 8 players.</li>
+  <li><b>max exp%</b>: no player in more than this % of the lineups. Example: 60% of 5 lineups is 3. A player's own limit in his row wins.</li>
+  <li><b>salary min / max</b>: each lineup uses at least / at most this much of the $50,000.</li>
+  <li><b>max confirmed</b>: at most this many players you confirmed by hand (doubtful, questionable, unknown or stale) in one lineup.</li>
+  <li><b>max uncertain role</b>: at most this many players whose rotation role is flagged uncertain, per lineup.</li>
+  <li><b>max per team</b> / <b>max per game</b>: at most this many players from ONE team / ONE game in a lineup. These are the settings that limit a team or a game.</li>
+  <li><b>team stack exp%</b> with <b>stack size</b>: at most this % of lineups may hold a stack (stack size or more players) from one team. Stack size alone does nothing.</li>
+  <li><b>game exp%</b> with <b>game size</b>: at most this % of lineups may hold game size or more players from one game. <b>Game size does NOT set how many teams or games a lineup uses</b>; alone it does nothing.</li>
+  <li>DraftKings' own rules always apply: the $50,000 cap, the slots, and on a classic slate players from at least two games.</li>
+  </ul><p>After a build, "Your settings" under the lineups says which were on and whether each changed the result.</p></details>`;
+
+// After a build: every setting that was on, and whether it affected the result (nba_dfs.restriction_report).
+function _ndRestrictions(r) {
+  const x = r.restrictions;
+  if (!x || !x.rows) return "";
+  const on = x.rows.filter((y) => y.active);
+  const word = (y) => y.effect === "changed lineup 1" ? `<span class="nd-q">changed lineup 1</span> (without it: ${_ndNum(y.without, 2)} vs ${_ndNum(y.with, 2)})`
+    : y.effect === "bound" ? `<span class="nd-q">bound</span>${y.detail ? ` (${_ndEsc(y.detail)})` : ""}`
+    : `${_ndEsc(y.effect)}${y.detail ? ` (${_ndEsc(y.detail)})` : ""}`;
+  const idle = x.rows.filter((y) => !y.active && /inactive/.test(y.effect || ""));
+  return `<details class="nd-port"><summary class="small"><b>Your settings</b>: ${on.length ? `${on.length} on` : "none on (the defaults)"}</summary>
+    ${on.length ? `<ul class="small">${on.map((y) => `<li title="${_ndEsc(y.help || "")}"><b>${_ndEsc(y.key.replace(/_/g, " "))}</b> ${_ndEsc(y.value)}: ${word(y)}</li>`).join("")}</ul>` : ""}
+    ${idle.length ? `<p class="small nd-muted">${idle.map((y) => `${_ndEsc(y.key.replace(/_/g, " "))}: ${_ndEsc(y.effect)}`).join(" · ")}</p>` : ""}
+    <p class="small nd-muted">"Changed lineup 1" re-solves the first lineup without that setting; "bound" means it held a lineup back (whether a different portfolio would score more needs a rebuild). ${_ndEsc(x.always)}</p></details>`;
 }
 
 function _ndPicks(s) {
@@ -819,6 +869,7 @@ function _ndLineups() {
     const c = r.concentration;
     h += `<p class="small">Most used: ${c.players.slice(0, 6).map((x) => `${_ndEsc(x.name)} ${x.n}/${c.entries}`).join(" · ")}${c.flags.length ? ` <span class="nd-q">${c.flags.map(_ndEsc).join(" · ")}</span>` : ""}</p>`;
   }
+  h += _ndRestrictions(r) + _ndPortfolio(r);
   _ND.lineups.forEach((ids, i) => {
     const lu = (r.lineups || [])[i] || {};
     const ck = _ND.checks[i];
@@ -860,6 +911,36 @@ function _ndLineups() {
   return h + _ND_HAND;
 }
 
+// The portfolio diagnostics (nba_dfs.portfolio_report; the handoff's 5.1 and 5.5): exposure by team and game, every
+// pair's shared players and the share of each lineup's projection they carry, the lineups' simulated correlation, the
+// best-of-portfolio over the shared worlds, and what changed since the last build. Display only: it moves no lineup,
+// and the worlds are the model's, not a contest (no field, ownership or payout).
+function _ndPortfolio(r) {
+  const p = r.portfolio;
+  if (!p || !p.entries || p.entries < 2) return "";
+  const sm = p.summary || {};
+  const pc = (x) => (x == null ? "–" : `${Number(x).toFixed(1)}%`);
+  const chips = (rows, key) => rows.slice(0, 10).map((x) => `<span class="chip">${_ndEsc(x[key])} ${x.entries}/${p.entries} · ${_ndNum(x.players_avg, 2)} a lineup</span>`).join(" ");
+  let h = `<details class="nd-port"><summary class="small"><b>Portfolio diagnostics</b>: ${p.entries} lineups share ${_ndNum(sm.mean_shared, 2)} players a pair on average (most ${sm.max_shared})${sm.mean_corr != null ? `; simulated correlation ${_ndNum(sm.mean_corr, 2)} on average (highest ${_ndNum(sm.max_corr, 2)})` : ""}</summary>`;
+  if (p.warnings && p.warnings.length) h += `<p class="small nd-q">${p.warnings.map(_ndEsc).join(" · ")}</p>`;
+  h += `<p class="small">Teams: ${chips(p.teams || [], "team")}</p><p class="small">Games: ${chips(p.games || [], "game")}</p>`;
+  const rows = (p.pairs || []).map((x) => `<tr><td>#${x.a} · #${x.b}</td><td>${x.shared_n}</td><td>${pc(x.shared_pct_a)}</td><td>${pc(x.shared_pct_b)}</td><td>${x.corr == null ? "–" : _ndNum(x.corr, 2)}</td><td class="nd-names">${(x.shared || []).map(_ndEsc).join(", ")}</td></tr>`).join("");
+  h += `<p class="small nd-muted">${p.pairs_every ? "Every pair" : `The ${(p.pairs || []).length} most-shared of ${p.pairs_total} pairs`}: the players two lineups share, the share of EACH lineup's projected mean they carry${sm.corr_lineups ? `, and how the two lineups' simulated scores move together (the first ${sm.corr_lineups} lineups, ${Number(sm.corr_worlds || 0).toLocaleString()} worlds)` : " (no simulated worlds with this projection: no correlation)"}.</p>`;
+  h += `<div class="nd-scroll"><table class="nd-table"><thead><tr><th>Pair</th><th>Shared</th><th>% of first</th><th>% of second</th><th>Corr.</th><th>Players</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const o = p.outcomes;
+  if (o) h += `<p class="small">Best of the first ${o.lineups} lineups in each of ${Number(o.n_worlds).toLocaleString()} simulated worlds: mean ${_ndNum(o.mean)}, p10 ${_ndNum(o.p10)}, median ${_ndNum(o.p50)}, p90 ${_ndNum(o.p90)}, p99 ${_ndNum(o.p99)}. Share of worlds each is the best: ${o.best_share.map((x, i) => `#${i + 1} ${x}%`).join(" · ")}. <span class="nd-muted">${_ndEsc(o.label)}.</span></p>`;
+  const prev = _ND.prevExpo;
+  const cur = r.concentration;
+  if (prev && cur) {
+    const now = Object.fromEntries((cur.players || []).map((x) => [x.name, x.n]));
+    const names = new Set([...Object.keys(prev.players), ...Object.keys(now)]);
+    const ch = [...names].map((nm) => [nm, prev.players[nm] || 0, now[nm] || 0]).filter((x) => x[1] / prev.n !== x[2] / cur.entries)
+      .sort((a, b) => Math.abs(b[2] / cur.entries - b[1] / prev.n) - Math.abs(a[2] / cur.entries - a[1] / prev.n)).slice(0, 12);
+    h += `<p class="small">Since the last build (${prev.n} lineups): ${ch.length ? ch.map((x) => `${_ndEsc(x[0])} ${x[1]}/${prev.n} → ${x[2]}/${cur.entries}`).join(" · ") : "no player's exposure changed"}.</p>`;
+  }
+  return h + "</details>";
+}
+
 // The players who may take slot `slot` (the file's own eligibility), not already in the lineup.
 function _ndReplaceSelect(slot, ids) {
   const s = _ND.slate;
@@ -881,5 +962,71 @@ function _ndReplaceSelect(slot, ids) {
       opts.push(`<option value="${_ndEsc(p.id)}">${_ndEsc(p.name)} ${_ndMoney(p.salary)} · ${_ndNum(p.mean)}${tag}</option>`);
     }
   }
-  return `<select data-nd="replace" class="nd-replace"><option value="">swap in…</option>${opts.join("")}</select>`;
+  const find = s.mode === "showdown" ? "" : `<input type="search" data-nd="find" class="nd-find-q" placeholder="or find any player by name" autocomplete="off"/><div class="nd-findres"></div>`;
+  return `<select data-nd="replace" class="nd-replace"><option value="">swap in…</option>${opts.join("")}</select>${find}`;
+}
+
+// Late swap and edits, by NAME (the handoff's 4.2; on 2026-12-15 the owner could not find Julian Strawther because he
+// was looking under a slot Strawther cannot take). Any player, whatever the slot: his eligible slots, why he cannot go
+// where you looked, and the legal arrangement that makes room when one exists -- players whose game has started keep
+// their slots, nobody moves to a slot DraftKings' file does not list for him, and nothing is offered over the cap. Classic
+// only (in a showdown every player may take every slot).
+function _ndArrange(slots, men, fixed) {
+  // men: [{id, slots: [...], cur: slot index or -1, start}] ; fixed: {man index: slot index}. Every legal
+  // assignment of the men to the slots, the one with the FEWEST moves first, then the most later-game flexibility
+  // (a later start in UTIL, then G/F -- 4.3), as {slotIndex: manIndex}, or null.
+  const flex = (sl) => (sl === "UTIL" ? 3 : sl === "G" || sl === "F" ? 2 : 1);
+  const order = men.map((_, i) => i).sort((a, b) => men[a].slots.length - men[b].slots.length);
+  let best = null, bestKey = null;
+  const used = new Array(slots.length).fill(-1);
+  const rank = men.map((m) => m.start || 0);
+  function go(k) {
+    if (k === order.length) {
+      let moves = 0, fl = 0;
+      used.forEach((mi, si) => { if (men[mi].cur !== si) moves += 1; fl += flex(slots[si]) * rank[mi]; });
+      const key = [moves, -fl];
+      if (!bestKey || key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) { bestKey = key; best = used.slice(); }
+      return;
+    }
+    const mi = order[k];
+    const cand = fixed[mi] != null ? [fixed[mi]] : slots.map((_, si) => si);
+    for (const si of cand) {
+      if (used[si] !== -1 || !men[mi].slots.includes(slots[si])) continue;
+      used[si] = mi; go(k + 1); used[si] = -1;
+    }
+  }
+  go(0);
+  return best;
+}
+
+function _ndFind(el, inp) {
+  const box = inp.nextElementSibling;
+  const e = _ND.edit, s = _ND.slate;
+  if (!box || !e || !s) return;
+  const q = inp.value.trim().toLowerCase();
+  if (q.length < 2) { box.innerHTML = ""; return; }
+  const ids = _ND.lineups[e.i], slots = s.rules.slots || [];
+  const byId = Object.fromEntries((s.players || []).map((p) => [p.id, p]));
+  const nowS = Date.now() / 1000;
+  const startedP = (p) => p && p.start_ts != null && p.start_ts <= nowS;
+  const hits = (s.players || []).filter((p) => p.name.toLowerCase().includes(q) && !ids.includes(p.id)).slice(0, 8);
+  box.innerHTML = hits.length ? hits.map((p) => {
+    const elig = (p.slots || []).join("/");
+    const head = `<b>${_ndEsc(p.name)}</b> ${_ndEsc(p.team)} · ${_ndMoney(p.salary)} · ${_ndNum(p.mean)} · eligible ${_ndEsc(elig)}`;
+    if (p.avail === "out") return `<div class="small">${head} · <span class="nd-out">OUT: never enters a lineup</span></div>`;
+    if (startedP(p)) return `<div class="small">${head} · <span class="nd-q">his game has started: he cannot be swapped in</span></div>`;
+    const out = byId[ids[e.k]];
+    if (out && startedP(out)) return `<div class="small">${head} · <span class="nd-q">${_ndEsc(out.name)}'s game has started: that slot is locked</span></div>`;
+    const sal = ids.reduce((t, id, k) => t + (k === e.k || !byId[id] ? 0 : byId[id].salary), 0) + p.salary;
+    if (sal > 50000) return `<div class="small">${head} · <span class="nd-q">over the cap by ${_ndMoney(sal - 50000)}: not legal</span></div>`;
+    const men = ids.map((id, k) => (k === e.k ? { id: p.id, slots: p.slots || [], cur: -1, start: p.start_ts } : { id, slots: (byId[id] || {}).slots || [], cur: k, start: (byId[id] || {}).start_ts }));
+    const fixed = {};
+    men.forEach((m, k) => { if (k !== e.k && startedP(byId[m.id])) fixed[k] = k; });
+    const arr = _ndArrange(slots, men, fixed);
+    if (!arr) return `<div class="small">${head} · <span class="nd-q">cannot fit: not eligible at ${_ndEsc(slots[e.k])}${Object.keys(fixed).length ? ", and with the started players fixed" : ""} no arrangement frees one of his slots</span></div>`;
+    const moved = arr.map((mi, si) => [mi, si]).filter(([mi, si]) => men[mi].cur !== si && mi !== e.k).map(([mi, si]) => `${_ndEsc((byId[men[mi].id] || {}).name || "")} → ${_ndEsc(slots[si])}`);
+    const at = slots[arr.indexOf(e.k)];
+    const how = moved.length ? `rearranged: ${p.name} → ${at}; ${moved.join(", ")}` : `at ${at}`;
+    return `<div class="small">${head} · <button type="button" class="track-mini" data-nd="arrange" data-arr="${_ndEsc(arr.map((mi) => men[mi].id).join(","))}">Put him in ${_ndEsc(how)}</button></div>`;
+  }).join("") : `<div class="small nd-muted">No player in this file matches.</div>`;
 }

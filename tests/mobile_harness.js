@@ -136,8 +136,10 @@ async function runCard(browser, card) {
       }
     }
   }
+  // whatever the card's snippet left in window.__probe (a guard's own readings of the drawn page), else null
+  const probe = await page.evaluate(() => (window.__probe === undefined ? null : window.__probe)).catch(() => null);
   await ctx.close();
-  return Object.assign({ name: card.name, errors, snippet_error: snipErr }, m);
+  return Object.assign({ name: card.name, errors, snippet_error: snipErr, probe }, m);
 }
 const MEASURE = measure.toString();
 

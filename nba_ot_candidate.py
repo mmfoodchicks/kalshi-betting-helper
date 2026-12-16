@@ -29,14 +29,16 @@ import nba_dfs_proj as X
 
 SIMULATE_SHA256 = "2cc54c7cc05f905c6ec4e8288c837f154d11508cf538f1752f3f9b65c88e011a"   # nba_dfs_proj.simulate as of 2026-12-16 (frozen by PREREG2)
 
+# regs[w][s] is keyed by SIDE, never by list position: a side with no parts skips pass 1's append, and a list would
+# then index the other side's minutes (Fable's review of 010e5d4: an empty side raised IndexError; OT2 pins it).
 _SUBS = (
     ("    worlds = []\n", "    worlds = []\n    regs = {}\n"),
     ("            if k_ot:\n                idx = list(mins)",
      "            reg_m = dict(mins)\n            if k_ot:\n                idx = list(mins)"),
     ("            ms.append(mins)\n        worlds.append(ms)",
-     "            ms.append(mins)\n            regs.setdefault(w, []).append(reg_m)\n        worlds.append(ms)"),
+     "            ms.append(mins)\n            regs.setdefault(w, {})[s] = reg_m\n        worlds.append(ms)"),
     ("        for ms in worlds:\n            for s in (0, 1):\n                for i, m in ms[s].items():",
-     "        for w_, ms in enumerate(worlds):\n            for s in (0, 1):\n                for i, m in regs[w_][s].items():"),
+     "        for w_, ms in enumerate(worlds):\n            for s in (0, 1):\n                for i, m in regs.get(w_, {}).get(s, {}).items():"),
     ("                    vol = sum(vr[s][i][k] * m for i, m in mins.items())",
      "                    vol = sum(vr[s][i][k] * m for i, m in regs[w][s].items())"),
 )

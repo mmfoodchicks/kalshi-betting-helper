@@ -55,6 +55,12 @@ to end, so no rank ever turns on a float.
 NOT VERIFIED AGAINST A REAL LIVE EXPORT (none is in this checkout): the word DraftKings writes for a hidden slot
 (MASKS holds "LOCKED"; a missing slot is handled too) and whether a live export's player table lists hidden
 players. A file whose masked form is neither is refused or counted malformed, never read wrongly in silence.
+
+PART 2 (2026-12-16, the card, static/nbacontest.js; 3.6 and 3.8). `prelock_projections(cid)` finds each player's
+projection FROZEN before his tip (nba_prelock). The export carries no team, so a name is matched only when exactly
+one kept row inside the contest's slate window (`_slate_window`) has it. `projection_compare` sets that projection
+beside the points so far, with its kind and when it was made. The live finishing projection is never a number
+(`LIVE_FINISH`). `view()` says whose figures it shows (`figures`) and carries `projection`.
 """
 import collections
 import csv
@@ -741,6 +747,151 @@ def intake(drop_dir=None, username=None, detail_fn=None, log=print):
     return wrote
 
 
+# ---- 3.6 the original (pre-lock) projection beside what happened --------------------------------------------------
+LIVE_FINISH = "not modelled (in-game projections are a registered model first, 3.7)"
+PROCESS_NOTE = ("a rank is one draw; the projection error says how far the slate fell from the model, not whether "
+                "the lineup was a good decision")
+KIND_WORDS = {"frozen_at_lock": "frozen at lock", "pre_lock_not_frozen": "pre-lock, not frozen yet",
+              "none": "no frozen projection"}
+CARD_RANGES = (10.0, 25.0, 50.0)        # the card's "within N points behind" choices
+
+
+def _slate_window(rec):
+    """(lo, hi, how): the span of tip times a projection of THIS contest's players can carry. From DraftKings' own
+    start when the snapshot has it; else from the earliest export held -- a live one was downloaded during the
+    slate, a final one after it. Deliberately narrow: a player who also played the night before must never get
+    that night's figure."""
+    snap = rec["latest"]
+    st = (snap.get("contest") or {}).get("starts")
+    if st:
+        try:
+            import nfl_dfs
+            t = nfl_dfs.iso_ts(st)
+        except Exception as e:
+            errlog.note("NBACON-starts", e, path=str(snap.get("contest_id")))
+            t = None
+        if isinstance(t, (int, float)):
+            return t - 1800, t + 8 * 3600, "DraftKings' start time for the contest"
+    hist = [h for h in (rec.get("history") or []) if isinstance(h.get("file_ts"), (int, float))]
+    if not hist:
+        return None, None, "no start time and no export time"
+    h = min(hist, key=lambda x: x["file_ts"])
+    a = h["file_ts"]
+    if h.get("final"):
+        return a - 20 * 3600, a + 3600, "the 20 hours before the final export was downloaded"
+    return a - 8 * 3600, a + 8 * 3600, "8 hours either side of the first live export"
+
+
+def prelock_projections(cid, now=None, frozen_fn=None):
+    """The FROZEN pre-lock projections (nba_prelock) of a contest's players, matched by name. The export carries no
+    team, so a name stands only when exactly ONE kept row inside the contest's slate window has it; two rows (two
+    players of one name, or one player on two nights of the window) give him none and name him in `ambiguous`.
+    A row is `frozen_at_lock` once its game is closed (write-once) and `pre_lock_not_frozen` while it is only
+    staged; nba_prelock never keeps a row made after the tip. Returns {"on", "by_name": {snapshot player name:
+    {"mean", "ts", "kind", "tip_ts", "staged_ts", "game", "minutes"}}, "ambiguous", "window", "note"}.
+    `frozen_fn(date)` is for the guards."""
+    import deep_cache
+    rec, _ts = deep_cache.load(KEY.format(cid=int(cid)))
+    out = {"on": False, "by_name": {}, "ambiguous": [], "window": None, "note": None}
+    if not rec or not rec.get("latest"):
+        out["note"] = "no snapshot of that contest"
+        return out
+    if frozen_fn is None:
+        import nba_prelock
+        if not nba_prelock.enabled():
+            out["note"] = "the pre-lock store is off in this process"
+            return out
+        frozen_fn = nba_prelock.frozen
+    lo, hi, how = _slate_window(rec)
+    if lo is None:
+        out["note"] = how
+        return out
+    import clock
+    out["on"], out["window"] = True, {"lo": lo, "hi": hi, "from": how}
+    dates = sorted({clock.mt_date(t).isoformat() for t in (lo, (lo + hi) / 2.0, hi)})
+    hits = {}
+    for d in dates:
+        for _pk, f in (frozen_fn(d) or {}).items():
+            tip, row = f.get("tip_ts"), f.get("row") or {}
+            if not isinstance(tip, (int, float)) or not (lo <= tip <= hi):
+                continue
+            sts = f.get("source_ts")
+            if isinstance(sts, (int, float)) and sts > tip:
+                continue            # nba_prelock never keeps one; a row made after the tip is not a pregame figure
+            hits.setdefault(name_key(row.get("name")), []).append(f)
+    for nm in rec["latest"]["players"]:
+        got = hits.get(name_key(nm)) or []
+        if len(got) > 1:
+            out["ambiguous"].append(nm)
+            continue
+        if not got:
+            continue
+        f = got[0]
+        row = f["row"]
+        mean = (row.get("fp") or {}).get("mean")
+        if not isinstance(mean, (int, float)):
+            continue                                   # kept as ruled out / unprojected at lock: no figure to show
+        out["by_name"][nm] = {"mean": float(mean), "ts": f.get("source_ts"), "tip_ts": f.get("tip_ts"),
+                              "staged_ts": f.get("staged_ts"), "game": f.get("game"),
+                              "minutes": (row.get("minutes") or {}).get("mean"),
+                              "kind": "frozen_at_lock" if f.get("closed_ts") else "pre_lock_not_frozen"}
+    out["ambiguous"].sort()
+    if not out["by_name"]:
+        out["note"] = ("no pre-lock projection was kept for these players inside the contest's window (the freeze "
+                       "began 2026-12-16 and keeps a game from 30 minutes before its tip)")
+    return out
+
+
+def projection_compare(standing, pre):
+    """Each of the owner's entries with its players' pre-lock projection beside the points so far (3.6): per player
+    the projected points (a showdown captain's at 1.5x), when that projection was made, its kind, the actual points
+    in this answer and the difference; the entry's totals over the players that HAVE a projection, how many do not,
+    and the players that moved the gap most. The live finishing projection is never a number (LIVE_FINISH)."""
+    by = (pre or {}).get("by_name") or {}
+    amb = set((pre or {}).get("ambiguous") or [])
+    showdown = standing.get("kind") == "showdown"
+    out = []
+    for m in standing.get("mine") or []:
+        rows, psum, asum, n_with, n_without, ts = [], 0.0, 0.0, 0, 0, []
+        for n, sl in enumerate(m["lineup"]):
+            nm = sl["player"]
+            f = by.get(nm) if nm else None
+            mult = 1.5 if (showdown and n == 0) else 1.0
+            r = {"slot": sl["slot"], "player": nm, "actual": sl["points"], "projected": None, "made_ts": None,
+                 "tip_ts": None, "kind": "none", "diff": None, "live_finish": None,
+                 "why": None if f else ("slot still hidden by DraftKings" if nm is None else
+                                        "more than one kept row has this name" if nm in amb else
+                                        "no frozen projection")}
+            if f:
+                r.update(projected=round(mult * f["mean"], 2), made_ts=f.get("ts"), tip_ts=f.get("tip_ts"),
+                         kind=f["kind"])
+                n_with += 1
+                if f.get("ts"):
+                    ts.append(f["ts"])
+                if sl["points"] is not None:
+                    r["diff"] = round(sl["points"] - r["projected"], 2)
+                    psum += r["projected"]
+                    asum += sl["points"]
+            else:
+                n_without += 1
+            rows.append(r)
+        moved = sorted((r for r in rows if r["diff"] is not None), key=lambda r: -abs(r["diff"]))[:3]
+        out.append({"entry": m["entry"], "of": m["of"], "players": rows,
+                    "with_projection": n_with, "without_projection": n_without,
+                    "complete": n_without == 0 and all(r["diff"] is not None for r in rows),
+                    "projected": round(psum, 2) if n_with else None,
+                    "actual": round(asum, 2) if n_with else None,
+                    "diff": round(asum - psum, 2) if n_with else None,
+                    "sums_over": "the players with both a projection and a score in this answer",
+                    "made_ts": [min(ts), max(ts)] if ts else None,
+                    "moved_most": [{"player": r["player"], "diff": r["diff"]} for r in moved],
+                    "live_finish": None, "live_finish_note": LIVE_FINISH})
+    return {"entries": out, "live_finish_note": LIVE_FINISH, "kinds": KIND_WORDS, "process_note": PROCESS_NOTE,
+            "note": (pre or {}).get("note"), "ambiguous": sorted(amb), "window": (pre or {}).get("window"),
+            "on": bool((pre or {}).get("on"))}
+
+
+
 # ---- reading (the server) ---------------------------------------------------------------------------------------
 def listing():
     import deep_cache
@@ -770,12 +921,20 @@ def view(cid, box_text=None, source=None, source_ts=None, projections=None, orig
                "source": source, "source_ts": source_ts,
                "lines": [{"player": r["name"], "points": r["q"] / 4.0, "line": r["line"], "kind": r["kind"]}
                          for k, r in sorted(got["table"].rows.items()) if k in known]}
+    pre = projections if (isinstance(projections, dict) and "by_name" in projections) else None
+    flat = ({nm: {"mean": f["mean"], "ts": f.get("ts")} for nm, f in pre["by_name"].items()} if pre is not None
+            else projections)
+    standing = reconstruct(snap, points=points, ranges=ranges)
+    shown = ({"whose": "box", "text": "your pasted box score laid over the export", "source": source,
+              "source_ts": source_ts, "matched": len(points or {}), "export_ts": snap.get("file_ts")} if box else
+             {"whose": "export", "text": "the export's own figures", "export_ts": snap.get("file_ts")})
     return {"contest_id": int(cid), "found": True, "ts": ts, "contest": snap.get("contest") or {},
             "snapshot": {k: snap.get(k) for k in ("sha256", "kind", "final", "entries", "file_ts", "read_ts",
                                                  "report", "owner_found")},
-            "history": rec.get("history") or [], "box": box,
-            "standing": reconstruct(snap, points=points, ranges=ranges),
-            "final_grade": final_grade(snap, projections=projections, original=original),
+            "history": rec.get("history") or [], "box": box, "figures": shown,
+            "standing": standing,
+            "projection": projection_compare(standing, pre),
+            "final_grade": final_grade(snap, projections=flat or None, original=original),
             "ownership_table": sorted(({"player": nm, "slots": v["slots"], "fpts": v["fpts"]}
                                        for nm, v in (snap.get("table") or {}).items()),
                                       key=lambda r: -max(list(r["slots"].values()) or [0]))[:80]}

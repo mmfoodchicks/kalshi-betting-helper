@@ -316,6 +316,8 @@ button.danger { color: var(--no); }
   display: inline-block; white-space: nowrap; max-width: 100%; overflow: hidden;
   text-overflow: ellipsis; vertical-align: middle; margin: 2px 0; }
 .leanchip.warn { background: rgba(255,176,32,0.12); border-color: rgba(255,176,32,0.5); color: #ffd27a; }
+.leanchip.pos { background: rgba(47,209,122,0.12); border-color: rgba(47,209,122,0.5); color: var(--yes); }
+.leanchip.neg { background: rgba(255,93,108,0.12); border-color: rgba(255,93,108,0.5); color: var(--no); }
 .leanwarn { margin: 8px 0; padding: 9px 11px; border-radius: 10px; font-size: 0.85rem;
   background: rgba(255,176,32,0.1); border: 1px solid rgba(255,176,32,0.4); color: #ffd27a; }
 .edgerow { display: grid; grid-template-columns: 52px 1fr 84px 58px 56px 64px;
@@ -1643,7 +1645,23 @@ body.nv-lock { overflow: hidden; }
 .nd-settings { margin: 8px 0; }
 .nd-settings summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
 .nd-build { margin-top: 4px; }
+/* the NBA contest center card (static/nbacontest.js): tables scroll inside their own box; every tap target 32 px */
+.nc button, .nc select, .nc input[type="text"] { min-height: 34px; min-width: 34px; }
+.nc select { max-width: 100%; }
+.nc summary { cursor: pointer; min-height: 32px; display: list-item; padding: 7px 0; overflow-wrap: anywhere; }
+.nc-entry { border-top: 1px solid var(--border); margin: 6px 0; }
+.nc-h { margin: 10px 0 4px; font-size: 0.85rem; }
+.nc-table td.nc-left, .nc-table th.nc-left { text-align: left; white-space: normal; min-width: 9em; }
+.nc-range { display: block; margin: 10px 0 0; font-size: 0.85rem; }
+.nc-whose, .nc p { overflow-wrap: anywhere; }
+.nc-paste input[type="text"] { width: 11em; max-width: 100%; }
 .nd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.nd-port > summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; }
+.nd-help > summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; }
+.nd-help ul { margin: 4px 0 4px 18px; padding: 0; }
+.nd-find-q { display: block; width: 100%; min-height: 32px; margin-top: 4px; }
+.nd-findres > div { margin: 3px 0; white-space: normal; }
+.nd-table td.nd-names { text-align: left; white-space: normal; min-width: 180px; }
 .nd-table { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
 .nd-table th, .nd-table td { padding: 4px 6px; border-top: 1px solid var(--border); text-align: right; white-space: nowrap; }
 .nd-table th:first-child, .nd-table td:first-child { text-align: left; }

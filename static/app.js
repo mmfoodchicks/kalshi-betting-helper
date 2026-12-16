@@ -2325,7 +2325,10 @@ const _PAGE_OPEN = {
   combine: () => loadCombineCats(),
   futures: () => initFutures(),
   ledger: () => loadLedger(),
-  research: () => { if (typeof initResearch === "function") initResearch(); },
+  research: () => {
+    if (typeof initResearch === "function") initResearch();
+    if (typeof initDataSources === "function") initDataSources();
+  },
   ai: () => { if (typeof initVigilAI === "function") initVigilAI(); if (typeof initArenaRemote === "function") initArenaRemote(); },
 };
 function setupTabs() {
@@ -2466,7 +2469,11 @@ function nbaView(v) {
     _mountP6Ledger("nba");
     return;
   }
-  if (v === "dfs") { if (typeof nbaDfsShow === "function") nbaDfsShow($("nbaDfs")); return; }
+  if (v === "dfs") {
+    if (typeof nbaDfsShow === "function") nbaDfsShow($("nbaDfs"));
+    if (typeof nbaContestShow === "function") nbaContestShow($("nbaContest"));   // the contest center (NBA only)
+    return;
+  }
   if (v === "season") mountFeat("nba", "season", ["nba"]);
 }
 // MLB is a finished season, read only: the review (static/mlbreview.js) and the graded records. Nothing here calls a

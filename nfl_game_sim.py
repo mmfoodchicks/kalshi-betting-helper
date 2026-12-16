@@ -781,7 +781,13 @@ def current_week(preseason=False, day=None):
             # "nfl.current_week", ESPN excluded: Sleeper's documented state endpoint) before trusting that.
             try:
                 import data_sources
-                return int(data_sources.fetch("nfl.current_week", exclude=("espn",))["data"])
+                res = data_sources.fetch("nfl.current_week", exclude=("espn",))
+                # one ledger line says the week came from elsewhere (Fable's review: a bare int said nothing); the
+                # ledger throttles a repeated code, and the seam keeps the answer ten minutes
+                errlog.note("NFLG-week-source", msg=f"week {res['data']} from {res['source']}"
+                            + (f" (stale, {int(res.get('age_s') or 0)} s)" if res.get("stale") else "")
+                            + " -- ESPN's schedule is dark")
+                return int(res["data"])
             except Exception as _e:
                 errlog.note("NFLG-current-week", _e, path="no other source for the week")
         if sch and any(_et_day(g.get("date")) >= today for g in sch):
