@@ -1,8 +1,8 @@
 {
  "boards": [
   {
-   "age_s": 43289,
-   "built_ts": 1797299479,
+   "age_s": 26321,
+   "built_ts": 1797383481,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
    "dg": 158286,
    "ends_ts": 1797570900,
@@ -19,7 +19,25 @@
    "worlds": 60000
   },
   {
-   "age_s": 47523,
+   "age_s": 28134,
+   "built_ts": 1797381669,
+   "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (CHI @ BUF)",
+   "dg": 158288,
+   "ends_ts": 1797744000,
+   "entries": 29411,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "label": "BUF vs CHI",
+   "pick": false,
+   "starts": "2026-12-20T01:20:00.0000000Z",
+   "teams": [
+    "BUF",
+    "CHI"
+   ],
+   "worlds": 60000
+  },
+  {
+   "age_s": 114549,
    "built_ts": 1797295247,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
    "dg": 157868,
@@ -37,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 134161,
+   "age_s": 201187,
    "built_ts": 1797208616,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
    "dg": 157867,
@@ -55,7 +73,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 158854,
+   "age_s": 225880,
    "built_ts": 1797183925,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157848,
@@ -71,7 +89,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 170996,
+   "age_s": 238022,
    "built_ts": 1797171779,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157848,
@@ -87,7 +105,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 395656,
+   "age_s": 462682,
    "built_ts": 1796947122,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (MIN @ NE)",
    "dg": 157854,
@@ -101,24 +119,6 @@
    "teams": [
     "MIN",
     "NE"
-   ],
-   "worlds": 60000
-  },
-  {
-   "age_s": 654761,
-   "built_ts": 1796688006,
-   "contest": "NFL Showdown $1.11M Monday Night Showdown [$250K to 1st] (DAL @ SEA)",
-   "dg": 157416,
-   "ends_ts": 1796706900,
-   "entries": 65359,
-   "entry_fee": 20.0,
-   "kind": "showdown",
-   "label": "DAL vs SEA",
-   "pick": false,
-   "starts": "2026-12-08T01:15:00.0000000Z",
-   "teams": [
-    "DAL",
-    "SEA"
    ],
    "worlds": 60000
   }
