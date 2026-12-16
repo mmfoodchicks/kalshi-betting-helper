@@ -4723,8 +4723,8 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
                       if (pk and pk.port and len(cand)) else (None, []))
     # the exposure diagnostics' leave-out (display only, computed after the cover; leave_out)
     pdiag = {"groups": [tuple(int(x) for x in idx_k[c]) for c in cand], "sizes": (k_port,)}
-    ports = portfolio_vs_field(Wc, Wf, wf, Xe, grids, cand, k_port, chunk=ch, limits=lim,
-                               workers=_workers(workers), diag=pdiag) if len(cand) else []
+    ports = portfolio_vs_field(Wc, Wf, wf, Xe, grids, cand, k_port, chunk=ch, limits=lim, diag=pdiag,
+                               workers=_workers(workers)) if len(cand) else []
     t6 = time.time()
     bands = LineupBands(Wc, Xe)            # each shown lineup's own simulated score, over the evaluation worlds
 
