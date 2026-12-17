@@ -2856,6 +2856,9 @@
    "close_mkt": null,
    "close_mkt_ts": null,
    "close_time": 1796159100,
+   "corrected": [
+    "C1"
+   ],
    "event_ts": 1794765600,
    "graded": 1,
    "mkt": 0.8921568627450981,
@@ -2880,6 +2883,9 @@
    "close_mkt": null,
    "close_mkt_ts": null,
    "close_time": 1796159100,
+   "corrected": [
+    "C1"
+   ],
    "event_ts": 1794765600,
    "graded": 1,
    "mkt": 0.10784313725490197,
