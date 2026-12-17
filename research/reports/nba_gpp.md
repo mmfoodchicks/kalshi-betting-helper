@@ -92,8 +92,9 @@ played exactly five from one game). One entry held it.
 - **Boston's depleted rotation (the core).** ESPN listed three Boston players OUT: Paul George (knee), Derrick White
   (rest) and Payton Pritchard (personal). Tatum played 40 minutes, Queta started (28), Scheierman 30 and Conley 28.
   The field priced it unevenly:
-  - Scheierman 15.0% and Queta 2.7%.
-  - Conley 0.2%, with Pritchard still 20.6% owned. Pritchard scored 0.
+  - George was 0.35% owned and White 0.0%: the field knew those two absences early.
+  - Scheierman was 15.0% owned and Queta 2.7%.
+  - Pritchard was still **43.9%** owned (all slots) and scored 0, while Conley was 0.2%.
 
   So Pritchard's absence reached the field late. Whether it was public before lock cannot be read from the archive:
   DraftKings clears the statuses, and ESPN's game summary does not say when a status was posted. WAS @ BOS was the
@@ -136,30 +137,57 @@ the capture (section 5) keeps the whole record.
     and nba-gpp-1's two entries.
   - **Never after lock:** nothing is taken at or after the lock, and a computation that ends after the lock is marked
     refused.
-  - **Grading:** after the games, graded once off ESPN's box through the Pick 6 grader's own fetch. That is the
-    existing per-night use; nothing bulk is downloaded.
-  - **Upload:** both the capture and its grade go to `/api/pc/nba/gpp_capture`. The server keeps the FIRST arrival:
-    a later post adds its grade and cannot change the arms. It stamps its own clock against the lock
-    (`server_pre_lock`).
-  - **Pull:** the error-log workflow pulls the records to `errors/nba-gpp-captures-latest.json`.
-- Guards `tests/guards_auto_nba_gpp.py` NG1-NG7. Ten deliberate breaks of the code were all caught by checks other
-  than the file pins.
+  - **Grading, with no new ESPN read:** off the season book that the Matchups engine's nightly job already keeps
+    (`nba_matchup_data.load_state`).
+    - A record is graded only when EVERY game of its slate is in the book; 72 h after lock it is written
+      ungradable.
+    - Players are matched by team and name, with a unique last name within the team as the fallback.
+    - A player who was listed but did not play scores 0. One the box does not hold is UNMATCHED, never 0; a lineup
+      holding him cannot be scored, and the slate leaves the test.
+    - The grade carries every matched player's points.
+  - **Upload:** both the capture and its grade go to `/api/pc/nba/gpp_capture`, one file a night on the server,
+    re-posted each pass until the server has it. The server keeps the FIRST arrival: a later post adds the grade
+    once and cannot change the arms. It stamps its own clock against the lock (`server_pre_lock`).
+  - **Pull:** the error-log workflow pulls each night that changed to `errors/nba-gpp/<date>_<dg>.json`.
+  - **Light on DraftKings:** the lobby is read only from 11:00 to 23:59 Eastern, never all night.
+  - **Never empty:** a capture whose arm holds fewer than two lineups (every player held for a confirmation when the
+    board's injury read is stale) is not written. It is retried at the next pass inside the window.
+- Guards `tests/guards_auto_nba_gpp.py` NG1-NG7. Fifteen deliberate breaks of the code were all caught by checks
+  other than the file pins.
+- **Fable's review (before any capture existed) and the fixes:**
+  - A night would have been graded while its late games were still being played. Grading now waits for every game.
+  - A name mismatch scored 0. It is now unmatched, and the slate leaves the test.
+  - The read did not enforce its own schedule; now it does.
+  - Pritchard's ownership was misquoted as 20.6%, his SG-slot share alone. It is 43.9% across all slots.
+  - The grade could not be audited. It now carries per-player points, and the read recomputes from them.
+  - An arm scored on one lineup is excluded.
+  - The method has a deadline, the lock.
+  - An unsent record is re-posted.
+  - The lobby is read only in its hours.
+  - The server keeps one file a night, and its size cap reads the body itself.
+  - The registration was amended and the files re-pinned the same day, before any capture.
 
 ## 6. The registered test (`research/data/nba_gpp/prereg.json`)
 
 Written before any capture exists, and pinned. `nba_gpp.py`, `nba_gpp_capture.py` and `research/nba_gpp_read.py`
 are hashed and must not be edited before the read (guard NG7).
 
-- **Population:** one record a night that reached the server before lock, was not refused, has both arms' two
-  lineups, a proven real optimum and 95%+ of the pool matched to a box.
+- **Population:** one record a night that reached the server before lock, was not refused or ungradable, was
+  graded with every game present, has 95%+ of its pool matched by team and name, has all four lineups fully scored,
+  and has a proven real optimum.
+- **Recomputed at the read:** every figure comes from the first-arrival record and the grade's per-player points,
+  never from the grade's own summary.
+- **The arms read the same projection:** both use the PC builder's projection through the same availability gate.
+  The tab's live overlay and your confirmations live on the server, so the mean arm is not exactly your own build.
+  GPP candidates use only players with simulated worlds.
 - **Primary measure:** per slate, the better of each arm's two lineups on the real points, as a share of the real
   optimum. The difference is GPP minus mean, paired by slate. PASS needs a mean difference of 2 SE or more.
 - **Secondary measure (must not fail):** how often the better entry reaches 0.82 x the optimum; GPP minus mean no
   lower than minus one SE.
 - **Descriptive only:** the rank and paper payout in the owner's exports where a captured slate has one.
 - **Schedule:** read ONCE at 30 eligible slates, not before 2027-01-20. If 30 are not reached by 2027-03-15, read
-  then with 20 or more, else the result is "insufficient". `--counts-only` may be run at any time; it prints no
-  outcome.
+  then with 20 or more, else the result is "insufficient". The script refuses an earlier full read.
+  `--counts-only` may be run at any time; it prints no outcome.
 - **Decision:**
   - PASS: nba-gpp-1 becomes a selectable tournament objective on the NBA DFS card, labelled with the test's figures,
     never the default.
@@ -179,6 +207,6 @@ are hashed and must not be edited before the read (guard NG7).
 3. **Ownership, duplication and a simulated field.** These need Vigil's pre-lock projection beside the real ownership
    for the same slate, so they need the captures above plus the owner's exports. `opt_share` is captured for exactly
    that. A field model is fitted on the first exported captures and tested on later ones, by a rule written first.
-4. **Late news on the first game.** Pritchard's 20.6% at 0 points is a late-scratch cost no optimizer can remove once
+4. **Late news on the first game.** Pritchard's 43.9% at 0 points is a late-scratch cost no optimizer can remove once
    the first game locks. The injury watch already reads every 5 minutes from T-90. Whether ESPN carried the news
    before lock is checkable only going forward, from the watch's own change log.

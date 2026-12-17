@@ -7,15 +7,20 @@ NG2  gpp_portfolio, recomputed in plain Python from the same worlds: candidates 
      target most often, the second the most worlds added with at most OVERLAP_MAX shared players; the solve and
      evaluation worlds disjoint; the same store gives the same answer; showdown, small slates and too few worlds
      refused.
-NG3  the capture never records after the lock: refused at or after it, and a computation that ends after it is
-     marked refused; the window picks the main classic slate (most games) and nothing outside it; off the PC, tick
-     does nothing.
-NG4  grading: real points off the box by name (a player no final game's box holds scored 0, two box rows of one name
-     are listed, never guessed), each arm's best-of-two and its share of the real optimum.
-NG5  the server's record is its FIRST arrival: a later post adds a grade and cannot change the arms; it is stamped
-     with the server's clock against the lock; the door takes the token only, JSON only, a size cap.
-NG6  the read: eligibility (refused, after-lock, unproven optimum, poor matching, missing arms are out; one a date),
-     --counts-only says nothing of an outcome, the decision's arithmetic.
+NG3  the capture never records after the lock (refused at or after it; a computation ending after it is written
+     refused); an arm with fewer than two lineups is a RETRY, never written; the GPP arm's deadline is the lock; the
+     window picks the main classic slate (most games); the lobby is not read outside its Eastern hours; off the PC,
+     tick does nothing; a record the server has not received is posted again each pass.
+NG4  grading off the season book, never a new fetch: a record waits until EVERY game is in the book (and is written
+     ungradable after GIVE_UP_S); players matched by team and name (a unique last name within the team second), a
+     player the box holds but who did not play scores 0, one it does not hold is UNMATCHED (never 0) and makes his
+     lineups incomplete; the grade carries every matched player's points.
+NG5  the server keeps one file a night, its FIRST arrival: a later post adds a grade (or ungradable) once and cannot
+     change the arms; stamped with the server's clock against the lock; token only, JSON only, a size cap read off
+     the body itself; the list and the night by key.
+NG6  the read: every figure recomputed from the record (lineups and the optimum from the per-player points, never the
+     grade's summary); refused, ungradable, after-lock, poorly matched and incomplete records out, one a date;
+     --counts-only says nothing of an outcome; the schedule refuses an early read; the paired arithmetic.
 NG7  the registration pins: nba_gpp.py, nba_gpp_capture.py and the read script are the bytes prereg.json names (never
      edited before the read), and the mean optimizer is untouched (objectives, default "mean").
 
@@ -28,6 +33,7 @@ import json
 import os
 import random
 import sys
+import tempfile
 import time
 
 os.environ.setdefault("VIGIL_NO_BG", "1")
@@ -140,11 +146,11 @@ def run(ck):
         sw, ew = GP.split_worlds(pj["n_worlds"], 150, 300)
         cand = {}
         for w in sw:
-            g = GP.solve_world(slate, rows, GP.world_values(rows, W, w))
+            g = GP.solve_world(slate, rows, GP.world_values(rows, W, w), time_s=120)
             cand[g[1]] = cand.get(g[1], 0) + 1
-        mb = GP.solve_world(slate, rows, [pj["players"][r.pid]["fp"]["mean"] for r in rows])
+        mb = GP.solve_world(slate, rows, [pj["players"][r.pid]["fp"]["mean"] for r in rows], time_s=120)
         cand.setdefault(mb[1], 0)
-        tg = [top_frac * GP.solve_world(slate, rows, GP.world_values(rows, W, w))[0] for w in ew]
+        tg = [top_frac * GP.solve_world(slate, rows, GP.world_values(rows, W, w), time_s=120)[0] for w in ew]
         keys = sorted(cand, key=lambda k: (-cand[k], sorted(k)))
         tot = [[sum(W[p][w] * 0.25 for p in k) for w in ew] for k in keys]
         H = [[x >= t for x, t in zip(row, tg)] for row in tot]
@@ -157,8 +163,11 @@ def run(ck):
         return f, s2, keys, H, ew, mb, sw, top_mean
     res = []
     for top_frac, overlap in ((GP.TOP_FRAC, GP.OVERLAP_MAX), (0.95, 2)):
-        out = GP.gpp_portfolio(slate, pj, n_solve=150, n_eval=300, top_frac=top_frac, overlap_max=overlap)
-        out2 = GP.gpp_portfolio(slate, pj, n_solve=150, n_eval=300, top_frac=top_frac, overlap_max=overlap)
+        # every search given 120 s: the check is the method's arithmetic, never a time limit under a loaded box
+        out = GP.gpp_portfolio(slate, pj, n_solve=150, n_eval=300, top_frac=top_frac, overlap_max=overlap,
+                               time_s=120)
+        out2 = GP.gpp_portfolio(slate, pj, n_solve=150, n_eval=300, top_frac=top_frac, overlap_max=overlap,
+                                time_s=120)
         f, s2, keys, H, ew, mb, sw, top_mean = plain(top_frac, overlap)
         res.append({"same": out == out2, "disjoint": not (set(sw) & set(ew)),
                     "first": out["lineups"][0] == sorted(keys[f]), "second": out["lineups"][1] == sorted(keys[s2]),
@@ -191,7 +200,7 @@ def run(ck):
     # ================= NG3 =================
     lock = min(p["start_ts"] for p in slate["players"])
     csvtext = _csv(4, 6, 7)
-    calls = []
+    calls, gpp_kw = [], []
 
     def fetch(dg):
         return {"csv": csvtext}
@@ -204,26 +213,23 @@ def run(ck):
         return {"lineups": [{"lineup": [{"pid": x} for x in out["lineups"][0]]},
                             {"lineup": [{"pid": x} for x in out["lineups"][1]]}]}
 
-    def gpp(s, p, now=None):
+    def gpp(s, p, now=None, deadline=None):
+        gpp_kw.append(deadline)
         return {"lineups": out["lineups"]}
+
+    def gpp_one(s, p, now=None, deadline=None):
+        return {"lineups": out["lineups"][:1]}
     min_w = CAP.MIN_WORLDS
     CAP.MIN_WORLDS = 1000                    # the fixture's store holds 1,200 worlds (production needs 6,000)
+    real_time = time.time
     try:
         late = CAP.capture(1, now=lock, fetch=fetch, loader=loader, builder=builder, gpp=gpp)
         early = CAP.capture(1, now=lock - 600, fetch=fetch, loader=loader, builder=builder, gpp=gpp)
         few = CAP.capture(1, now=lock - 600, fetch=fetch, loader=lambda s: dict(pj, n_worlds=999), builder=builder,
                           gpp=gpp)
-    finally:
-        CAP.MIN_WORLDS = min_w
-
-    def slow_gpp(s, p, now=None):
-        early_done = {"lineups": out["lineups"]}
-        return early_done
-    real_time = time.time
-    CAP.MIN_WORLDS = 1000
-    try:
+        one = CAP.capture(1, now=lock - 600, fetch=fetch, loader=loader, builder=builder, gpp=gpp_one)
         time.time = lambda: lock + 1          # the computation "finishes" after the lock
-        slow = CAP.capture(1, now=lock - 600, fetch=fetch, loader=loader, builder=builder, gpp=slow_gpp)
+        slow = CAP.capture(1, now=lock - 600, fetch=fetch, loader=loader, builder=builder, gpp=gpp)
     finally:
         time.time = real_time
         CAP.MIN_WORLDS = min_w
@@ -239,107 +245,216 @@ def run(ck):
     finally:
         if env is not None:
             os.environ["VIGIL_PC_WORKER"] = env
-    ck("NG3 never a record at or after the lock (refused at it; a computation ending after it is refused), the "
-       "window picks the most-games classic slate 25 to 4 minutes out, nothing off the PC",
-       "refused" in late and not late.get("arms") and not early.get("refused") and early["arms"]["mean"]["lineups"]
-       and calls[0] == {"objective": "mean", "n": 2} and slow.get("refused", "").startswith("the computation")
+    # the lobby read's hours, and the re-post of a record the server has not received
+    import dk
+    import pc_worker
+    tmpd = tempfile.mkdtemp(prefix="ng_cap_")
+    saved_env = {k: os.environ.get(k) for k in ("VIGIL_PC_WORKER", "VIGIL_SIM_CACHE_DIR")}
+    saved_slates, saved_api = dk.slates, pc_worker._api
+    lobby, posts = [], []
+    try:
+        os.environ["VIGIL_PC_WORKER"], os.environ["VIGIL_SIM_CACHE_DIR"] = "1", tmpd
+        dk.slates = lambda sport: lobby.append(sport) or []
+        night = ND._lobby_ts("2026-12-17T03:00:00.0000000")         # 3 AM ET
+        evening = ND._lobby_ts("2026-12-17T18:00:00.0000000")       # 6 PM ET
+        CAP.tick(now=night, state_of=lambda season: {})
+        n_night = len(lobby)
+        CAP.tick(now=evening, state_of=lambda season: {})
+        n_evening = len(lobby)
+        rec0 = dict(early, posted=False)
+        CAP._write(rec0)
+
+        def api_fail(*a, **k):
+            raise OSError("server away")
+        pc_worker._api = api_fail
+        CAP.tick("u", "t", now=night, state_of=lambda season: {})
+        still = CAP._load(CAP._path(rec0["date"], rec0["dg"])).get("posted")
+        pc_worker._api = lambda url, tok, path, data=None, headers=None, timeout=90: posts.append(path) or {}
+        CAP.tick("u", "t", now=night, state_of=lambda season: {})
+        sent = CAP._load(CAP._path(rec0["date"], rec0["dg"])).get("posted")
+        # a retry (an arm short of two lineups) is never written; a complete record is
+        saved_cap = CAP.capture
+        try:
+            CAP.capture = lambda dg, now=None: dict(early, dg=12, retry="an arm holds fewer than two lineups")
+            CAP.tick(now=t_lock - 600, slates=sl, state_of=lambda season: {})
+            retry_written = os.path.exists(CAP._path(CAP._et_date(t_lock), 12))
+            CAP.capture = lambda dg, now=None: dict(early, dg=12)
+            CAP.tick(now=t_lock - 600, slates=sl, state_of=lambda season: {})
+            good_written = os.path.exists(CAP._path(CAP._et_date(t_lock), 12))
+        finally:
+            CAP.capture = saved_cap
+    finally:
+        dk.slates, pc_worker._api = saved_slates, saved_api
+        for k, v in saved_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    ck("NG3 never a record at or after the lock; an arm short of two lineups is a retry; the GPP deadline is the lock; "
+       "the window picks the most-games classic slate 25 to 4 minutes out; the lobby is read only in its Eastern "
+       "hours; nothing off the PC; an unreceived record is posted again",
+       "refused" in late and not late.get("arms") and not early.get("refused") and not early.get("retry")
+       and calls[0] == {"objective": "mean", "n": 2} and gpp_kw[0] == lock
+       and slow.get("refused", "").startswith("the computation") and one.get("retry")
        and picks == [None, (12, t_lock), (12, t_lock), None] and off == {"skipped": "not the PC"}
-       and few.get("refused", "").startswith("the projection holds 999 worlds") and not few.get("arms"),
-       json.dumps({"late": late.get("refused"), "early": early.get("refused"), "slow": slow.get("refused"),
-                   "picks": picks})[:400])
+       and few.get("refused", "").startswith("the projection holds 999 worlds") and not few.get("arms")
+       and n_night == 0 and n_evening == 1 and still is False and sent is True
+       and retry_written is False and good_written is True
+       and posts == ["/api/pc/nba/gpp_capture"],
+       json.dumps({"late": late.get("refused"), "slow": slow.get("refused"), "one": one.get("retry"),
+                   "picks": picks, "lobby": [n_night, n_evening], "posted": [still, sent], "posts": posts,
+                   "written": [retry_written, good_written]})[:500])
 
     # ================= NG4 =================
-    import pick6_ledger as PL
+    import nba_matchup_data as D
     rec = dict(early)
     pool = rec["pool"]
     rng = random.Random(5)
-    box = {}
-    real = {}
-    for p in pool[:-3]:
-        st = {"pts": rng.randrange(0, 30), "reb": rng.randrange(0, 10), "ast": rng.randrange(0, 8), "tpm": 1,
-              "stl": 1, "blk": 0, "tov": 2}
-        box[PL._norm(p["name"])] = [{"stats": {"": st}}]
-    two = pool[-3]
-    box[PL._norm(two["name"])] = [{"stats": {"": {}}}, {"stats": {"": {}}}]
-    gr = CAP.grade(rec, box)
-    import nba_dfs_proj as X
-    for p in pool[:-3]:
-        st = box[PL._norm(p["name"])][0]["stats"][""]
-        real[p["pid"]] = round(X.dk_score({k: float(st.get(k) or 0) for k in X.STATS}), 2)
-    for p in pool[-2:]:
-        real[p["pid"]] = 0.0
-    sl_g = {"mode": "classic", "slots": list(ND.CLASSIC_SLOTS),
-            "players": [{"pid": p["pid"], "slots": frozenset(p["slots"]), "salary": p["salary"], "team": p["team"],
-                         "game": p["game"]} for p in pool]}
-    want_best = max(sum(real[x] for x in lu) for lu in rec["arms"]["mean"]["lineups"])
-    ck("NG4 graded off the box: by name, 0 for a player no final box holds, an ambiguous name listed; each arm's "
-       "best of two and its share of the real optimum",
-       gr["ambiguous"] == [two["name"]] and gr["matched"] == len(pool) - 1
-       and gr["arms"]["mean"]["best"] == round(want_best, 2)
-       and abs(gr["arms"]["mean"]["share_of_optimum"] - round(want_best / gr["real_optimum"]["points"], 4)) < 1e-9
-       and gr["real_optimum"]["points"] == GP.real_optimum(sl_g, {k: v for k, v in real.items()
-                                                                  if k != two["pid"]})["points"],
-       json.dumps({k: gr[k] for k in ("matched", "ambiguous")})[:300])
+    games = sorted({p["game"] for p in pool})
+
+    def row(pid, side, played, pts):
+        r = [0] * len(D.PF)
+        r[D.PI["pid"]], r[D.PI["side"]], r[D.PI["played"]] = pid, side, played
+        for k, v in pts.items():
+            r[D.PI[k]] = v
+        return tuple(r)
+    entries, real, ids, renamed = [], {}, 0, None
+    for gi, g in enumerate(games):
+        away, _, home = g.partition("@")
+        e = {"id": str(gi), "date": "2026-12-18T00:30Z", "home": CAP._espn(home), "away": CAP._espn(away),
+             "players": {}, "names": {}}
+        for p in pool:
+            if p["game"] != g:
+                continue
+            ids += 1
+            side = 0 if p["team"] == home else 1
+            st = {"pts": rng.randrange(0, 30), "oreb": 1, "dreb": rng.randrange(0, 8), "ast": rng.randrange(0, 8),
+                  "tpm": 1, "stl": 1, "blk": 0, "tov": 2}
+            played = 0 if ids % 9 == 0 else 1
+            nm = p["name"]
+            if ids == 5:
+                nm = "Zed " + p["name"].split(" ")[-1]        # another first name: the team's unique last name
+                renamed = p["name"]
+            if ids == 7:
+                continue                                       # not in the box at all: unmatched
+            e["players"][ids] = row(ids, side, played, st)
+            e["names"][ids] = nm
+            line = {"pts": st["pts"], "reb": st["oreb"] + st["dreb"], "ast": st["ast"], "tpm": 1, "stl": 1,
+                    "blk": 0, "tov": 2}
+            import nba_dfs_proj as X
+            real[p["pid"]] = round(X.dk_score({k: float(v) for k, v in line.items()}), 2) if played else 0.0
+        entries.append(e)
+    rec["date"] = "2026-12-17"
+    gr = CAP.grade(rec, entries)
+    missing = [p["name"] for p in pool if p["pid"] not in real]
+    pts_ok = {int(k): v for k, v in gr["points"].items()} == real
+    # grade_due: waits for every game, then grades; ungradable after GIVE_UP_S
+    tmpd2 = tempfile.mkdtemp(prefix="ng_grade_")
+    saved_dir = os.environ.get("VIGIL_SIM_CACHE_DIR")
+    os.environ["VIGIL_SIM_CACHE_DIR"] = tmpd2
+    try:
+        r1 = dict(rec, lock_ts=1797552000.0)
+        CAP._write(r1)
+        part = {e["id"]: e for e in entries[:-1]}
+        w1 = CAP.grade_due(now=r1["lock_ts"] + 7200, state_of=lambda season: {"games": part})
+        w2 = CAP.grade_due(now=r1["lock_ts"] + CAP.GIVE_UP_S + 60, state_of=lambda season: {"games": part})
+        r2 = dict(rec, lock_ts=1797552000.0, dg=2)
+        CAP._write(r2)
+        full = {e["id"]: e for e in entries}
+        w3 = CAP.grade_due(now=r2["lock_ts"] + 7200, state_of=lambda season: {"games": full})
+    finally:
+        if saved_dir is None:
+            os.environ.pop("VIGIL_SIM_CACHE_DIR", None)
+        else:
+            os.environ["VIGIL_SIM_CACHE_DIR"] = saved_dir
+    graded = [r for r in w3 if r.get("dg") == 2]
+    ck("NG4 graded off the season book: waits for every game, ungradable after the give-up; team and name match (a "
+       "unique last name second), 0 only for a listed player who did not play, an unlisted one UNMATCHED and his "
+       "lineups incomplete; the grade carries each matched player's points",
+       pts_ok and gr["unmatched"] == missing and len(missing) == 1 and gr["how"]["last_name"] == 1
+       and renamed not in gr["unmatched"] and gr["matched"] == len(pool) - 1
+       and w1 == [] and [r.get("ungradable") is not None for r in w2] == [True]
+       and graded and graded[0]["graded"]["points"] == gr["points"]
+       and all(a["complete"] == all(x is not None for x in a["points"]) for a in gr["arms"].values()),
+       json.dumps({"unmatched": gr["unmatched"], "missing": missing, "how": gr["how"], "w1": len(w1),
+                   "w2": [r.get("ungradable") for r in w2], "w3": len(graded)})[:500])
 
     # ================= NG5 =================
     import app as A
-    saved = (A._SIM_TOKEN, A._pc_note_seen, A._tourney_json, A._tourney_json_save)
-    store = {}
+    import boardshare
+    saved = (A._SIM_TOKEN, A._pc_note_seen, boardshare._DIR)
     A._SIM_TOKEN, A._pc_note_seen = "ng-tok", (lambda *a, **k: None)
-    A._tourney_json = lambda name: json.loads(json.dumps(store.get(name, {})))
-    A._tourney_json_save = lambda name, obj: store.__setitem__(name, json.loads(json.dumps(obj))) or True
+    boardshare._DIR = tempfile.mkdtemp(prefix="ng_srv_")
     try:
         c = A.app.test_client()
         H = {"X-Sim-Token": "ng-tok"}
         first = {"dg": 5, "date": "2026-12-17", "lock_ts": time.time() + 600, "arms": {"gpp": {"lineups": [[1, 2]]}}}
         r1 = c.post("/api/pc/nba/gpp_capture", json=first, headers=H)
-        tamper = dict(first, arms={"gpp": {"lineups": [[9, 9]]}}, graded={"arms": {"gpp": {"best": 300}}})
+        tamper = dict(first, arms={"gpp": {"lineups": [[9, 9]]}}, graded={"points": {"1": 30}})
         r2 = c.post("/api/pc/nba/gpp_capture", json=tamper, headers=H)
+        regrade = dict(first, graded={"points": {"1": 99}})
+        c.post("/api/pc/nba/gpp_capture", json=regrade, headers=H)
         late_rec = {"dg": 6, "date": "2026-12-17", "lock_ts": time.time() - 5}
         c.post("/api/pc/nba/gpp_capture", json=late_rec, headers=H)
-        caps = (c.get("/api/nba/gpp/captures", headers=H).get_json() or {}).get("captures") or []
+        lst = (c.get("/api/nba/gpp/captures", headers=H).get_json() or {}).get("captures") or []
+        one = c.get("/api/nba/gpp/captures?key=2026-12-17_5", headers=H).get_json() or {}
+        miss = c.get("/api/nba/gpp/captures?key=../x", headers=H).status_code
         noauth = c.post("/api/pc/nba/gpp_capture", json=first).status_code
         notjson = c.post("/api/pc/nba/gpp_capture", data="dg=5", headers=dict(H, **{"Content-Type": "text/plain"})
                          ).status_code
         big = c.post("/api/pc/nba/gpp_capture", data=json.dumps(dict(first, pad="x" * 500_000)),
                      headers=dict(H, **{"Content-Type": "application/json"})).status_code
-        by = {x["dg"]: x for x in caps}
-        ck("NG5 the first arrival is the record (a later post adds its grade, never new arms), stamped with the "
-           "server's clock against the lock; token only, JSON only, a size cap",
+        by = {x["key"]: x for x in lst}
+        ck("NG5 one file a night, its FIRST arrival (a later post adds the grade once, never new arms), the server's "
+           "clock against the lock; token only, JSON only, a size cap; the list and the night by key",
            r1.get_json().get("first") is True and r2.get_json().get("first") is False
-           and by[5]["arms"] == first["arms"] and by[5]["graded"] == tamper["graded"]
-           and by[5]["server_pre_lock"] is True and by[6]["server_pre_lock"] is False
-           and noauth == 403 and notjson == 415 and big == 413, json.dumps(by)[:300])
+           and one.get("arms") == first["arms"] and one.get("graded") == tamper["graded"]
+           and one.get("server_pre_lock") is True and by["2026-12-17_6"]["server_pre_lock"] is False
+           and by["2026-12-17_5"]["graded"] is True and miss == 404
+           and noauth == 403 and notjson == 415 and big == 413, json.dumps({"one": one, "list": lst})[:400])
     finally:
-        A._SIM_TOKEN, A._pc_note_seen, A._tourney_json, A._tourney_json_save = saved
+        A._SIM_TOKEN, A._pc_note_seen, boardshare._DIR = saved
 
     # ================= NG6 =================
     sys.path.insert(0, os.path.join(_ROOT, "research"))
     import nba_gpp_read as R
+    base_pool = rec["pool"]
+    lus = rec["arms"]
 
-    def mk(date, m, g, opt=300.0, **kw):
-        r = {"date": date, "dg": 1, "games": ["a"] * 6, "server_pre_lock": True,
-             "arms": {"mean": {"lineups": [[1], [2]]}, "gpp": {"lineups": [[3], [4]]}},
-             "graded": {"pool": 100, "matched": 100, "real_optimum": {"points": opt, "proven": True},
-                        "arms": {"mean": {"best": m, "share_of_optimum": m / opt},
-                                 "gpp": {"best": g, "share_of_optimum": g / opt}}}}
+    def mk(date, shift, **kw):
+        rr = random.Random(hash(date) % 1000)
+        ptsd = {str(p["pid"]): round(rr.uniform(0, 50), 2) for p in base_pool}
+        for pid in lus["gpp"]["lineups"][0]:
+            ptsd[str(pid)] = round(ptsd[str(pid)] + shift, 2)
+        r = {"date": date, "dg": 1, "games": games, "server_pre_lock": True, "pool": base_pool,
+             # the mean arm a different pair (the capture fixture's two arms hold the same lineups)
+             "arms": {"mean": {"lineups": [lus["gpp"]["lineups"][1], lus["gpp"]["lineups"][1]]},
+                      "gpp": {"lineups": lus["gpp"]["lineups"]}},
+             "graded": {"pool": len(base_pool), "points": ptsd,
+                        "arms": {"gpp": {"share_of_optimum": 9.9}}}}       # a forged summary the read must ignore
         r.update(kw)
         return r
-    rng = random.Random(3)
-    recs = [mk(f"2027-01-{d:02d}", 240 + rng.uniform(-10, 10), 250 + rng.uniform(-10, 10)) for d in range(1, 31)]
-    recs += [mk("2027-02-01", 240, 250, refused="x"), mk("2027-02-02", 240, 250, server_pre_lock=False),
-             mk("2027-01-05", 1, 1, games=["a"])]
+    recs = [mk(f"2027-01-{d:02d}", 3.0) for d in range(1, 31)]
+    recs += [mk("2027-02-01", 3.0, refused="x"), mk("2027-02-02", 3.0, server_pre_lock=False),
+             mk("2027-02-03", 3.0, ungradable="y"), mk("2027-01-05", 3.0, games=games[:1])]
+    inc = mk("2027-02-04", 3.0)
+    inc["graded"]["points"].pop(str(lus["gpp"]["lineups"][1][0]))
+    recs.append(inc)
     cnt = R.read(recs, counts_only=True)
-    full = R.read(recs)
-    d = [r["graded"]["arms"]["gpp"]["share_of_optimum"] - r["graded"]["arms"]["mean"]["share_of_optimum"]
-         for r in recs[:30]]
-    mu = sum(d) / 30
-    sd = (sum((x - mu) ** 2 for x in d) / 29) ** 0.5
-    ck("NG6 the read: refused, after-lock and duplicate-date records out (the larger slate kept); counts-only names "
-       "no outcome; the paired z is the plain one",
-       cnt["eligible"] == 30 and cnt["excluded"] == 2 and set(cnt) == {"eligible", "excluded", "excluded_why"}
-       and abs(full["primary"]["z"] - round(mu / (sd / 30 ** 0.5), 3)) < 1e-9 and full["verdict"].startswith("PASS"),
-       json.dumps({"cnt": cnt["eligible"], "z": full.get("primary")})[:300])
+    early_read = R.read(recs, today="2027-01-10")
+    full = R.read(recs, today="2027-01-25")
+    el, _o = R.eligible(recs)
+    d = [b["gpp"] / opt - b["mean"] / opt for _r, b, opt in el]
+    mu = sum(d) / len(d)
+    sd = (sum((x - mu) ** 2 for x in d) / (len(d) - 1)) ** 0.5
+    ck("NG6 the read recomputes from the record (a forged summary is ignored); refused, ungradable, after-lock, "
+       "incomplete and duplicate-date records out; counts-only names no outcome; an early read refused; the paired z",
+       cnt["eligible"] == 30 and cnt["excluded"] == 4 and set(cnt) == {"eligible", "excluded", "excluded_why"}
+       and "primary" not in early_read and early_read["verdict"].startswith("not read")
+       and abs(full["primary"]["z"] - round(mu / (sd / len(d) ** 0.5), 3)) < 1e-9
+       and full["primary"]["gpp_share"] < 1.0,
+       json.dumps({"cnt": cnt["eligible"], "excl": cnt["excluded_why"], "z": full.get("primary"),
+                   "early": early_read.get("verdict")})[:500])
 
     # ================= NG7 =================
     reg = json.load(open(os.path.join(_ROOT, "research", "data", "nba_gpp", "prereg.json")))

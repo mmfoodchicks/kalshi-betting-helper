@@ -2214,10 +2214,13 @@ data-only `sim-history` branch (which never deploys):
     often; the second adds the most uncovered worlds, sharing at most 4 players. `opt_share` is captured for a later
     ownership test.
   - **The capture.** The PC's boards pass freezes the mean optimizer's two lineups and nba-gpp-1's two 25 to 4
-    minutes before the night's main classic lock (never after it) and grades them off ESPN's box the next day. The
-    server keeps the FIRST arrival with its own clock against the lock (`/api/pc/nba/gpp_capture`,
-    `errors/nba-gpp-captures-latest.json`).
-  - **The read.** Once, at 30 eligible slates (not before 2027-01-20). The criterion is the better-of-two real score
+    minutes before the night's main classic lock (never after it; an arm short of two lineups is retried, never
+    written). It grades them off the season book the Matchups job already keeps (no new ESPN read), only once every
+    game is in the book. Players are matched by team and name; an unmatched one is never 0, and the slate leaves the
+    test. The server keeps one file a night, its FIRST arrival, with its own clock against the lock
+    (`/api/pc/nba/gpp_capture`, pulled to `errors/nba-gpp/<date>_<dg>.json`). The lobby is read 11:00-23:59 ET only.
+  - **The read.** Once, at 30 eligible slates (not before 2027-01-20; the script refuses an earlier full read and
+    recomputes every figure from the first-arrival record and the grade's per-player points). The criterion is the better-of-two real score
     as a share of the real optimum, paired by slate, 2 SE; the hit rate at 0.82 x the optimum must be no worse by
     1 SE. PASS means a selectable objective, never the default.
   - **Never edit before the read:** `nba_gpp.py`, `nba_gpp_capture.py`, `research/nba_gpp_read.py` (pinned by sha256).

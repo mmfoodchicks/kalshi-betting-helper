@@ -3351,8 +3351,8 @@ def api_pc_captures():
     return jsonify({"captures": _tourney_json(_PC_CAPTURES).get("captures") or []})
 
 
-_NBA_GPP = "nbagpp_log"
-_NBA_GPP_KEEP = 120                 # nights (one main classic slate a night): four months of the season
+_NBA_GPP_PREFIX = "nbagpp_"         # one boardshare json a night: nbagpp_<date>_<dg> (boardshare._KEEP_ALWAYS)
+_NBA_GPP_KEEP = 400                 # nights kept on the server (one main classic slate a night)
 _NBA_GPP_MAX_BYTES = 400_000        # one record: a 12-game pool's ~250 projected men, both arms, the grade
 
 
@@ -3360,17 +3360,29 @@ def _date_ok(v):
     return isinstance(v, str) and len(v) == 10 and v[4] == "-" and v[7] == "-" and v.replace("-", "").isdigit()
 
 
+def _nba_gpp_keys():
+    import boardshare
+    try:
+        names = os.listdir(boardshare._DIR)
+    except OSError:
+        return []
+    return sorted(n[len(_NBA_GPP_PREFIX):-5] for n in names
+                  if n.startswith(_NBA_GPP_PREFIX) and n.endswith(".json"))
+
+
 @app.route("/api/pc/nba/gpp_capture", methods=["POST"])
 def api_pc_nba_gpp_capture():
     """The PC's frozen NBA tournament record (nba_gpp_capture): taken before the night's lock, graded after it. The
     FIRST arrival is the record -- its arms, pool and projection are kept as they came, stamped with this server's own
     clock (`server_ts`, `server_pre_lock`: the registered read counts only records that reached the server before
-    the lock); a later post adds its grade and nothing else (research/data/nba_gpp/prereg.json)."""
+    the lock); a later post adds its grade (or "ungradable") and nothing else (research/data/nba_gpp/prereg.json).
+    One small file a night, so a post never rewrites the others."""
     if not _pc_auth_ok():
         return jsonify({"error": "auth"}), 403
     if not request.is_json:
         return jsonify({"error": "JSON only"}), 415
-    if (request.content_length or 0) > _NBA_GPP_MAX_BYTES:
+    raw = request.get_data(cache=True)
+    if len(raw) > _NBA_GPP_MAX_BYTES:
         return jsonify({"error": "record too large"}), 413
     d = request.get_json(silent=True)
     if not isinstance(d, dict) or not isinstance(d.get("dg"), int) or not _date_ok(d.get("date")) \
@@ -3378,28 +3390,46 @@ def api_pc_nba_gpp_capture():
         return jsonify({"error": "a record is {dg, date, lock_ts, ...}"}), 400
     now = time.time()
     key = f"{d['date']}_{d['dg']}"
-    log = _tourney_json(_NBA_GPP).get("captures") or {}
-    prev = log.get(key)
-    if prev is None:
+    prev = _tourney_json(_NBA_GPP_PREFIX + key)
+    if not prev:
         rec = dict(d, server_ts=now, server_pre_lock=bool(now < float(d["lock_ts"])))
     else:
         rec = dict(prev)
-        if isinstance(d.get("graded"), dict):
-            rec["graded"] = d["graded"]
-            rec["graded_received_ts"] = now
-    log[key] = rec
-    for k in sorted(log)[:-_NBA_GPP_KEEP]:
-        log.pop(k, None)
-    _tourney_json_save(_NBA_GPP, {"captures": log})
-    return jsonify({"ok": True, "first": prev is None, "kept": len(log)})
+        for k in ("graded", "ungradable"):
+            if d.get(k) and not prev.get(k):
+                rec[k] = d[k]
+                rec[k + "_received_ts"] = now
+    _tourney_json_save(_NBA_GPP_PREFIX + key, rec)
+    keys = _nba_gpp_keys()
+    if len(keys) > _NBA_GPP_KEEP:
+        import boardshare
+        for k in keys[:-_NBA_GPP_KEEP]:
+            try:
+                os.remove(boardshare._path(_NBA_GPP_PREFIX + k, "json"))
+            except OSError as e:
+                errlog.note("NBAGPP-prune", e, path=k)
+    return jsonify({"ok": True, "first": not prev})
 
 
 @app.route("/api/nba/gpp/captures")
 def api_nba_gpp_captures():
-    """The NBA tournament test's records, oldest first (research data: player names, salaries, Vigil's projections and
-    lineups, never an entrant). Pulled by the error-log workflow to errors/nba-gpp-captures-latest.json."""
-    log = _tourney_json(_NBA_GPP).get("captures") or {}
-    return jsonify({"captures": [log[k] for k in sorted(log)]})
+    """The NBA tournament test's records (research data: player names, salaries, Vigil's projections and lineups,
+    never an entrant). Without `key`: one line a night ({key, server_ts, server_pre_lock, graded, ungradable,
+    stamp}); with `key=<date>_<dg>`: that night's whole record. The error-log workflow pulls each night whose stamp
+    changed to errors/nba-gpp/<key>.json."""
+    key = request.args.get("key") or ""
+    if key:
+        if key not in _nba_gpp_keys():
+            return jsonify({"error": "no such record"}), 404
+        return jsonify(_tourney_json(_NBA_GPP_PREFIX + key))
+    rows = []
+    for k in _nba_gpp_keys():
+        r = _tourney_json(_NBA_GPP_PREFIX + k)
+        rows.append({"key": k, "server_ts": r.get("server_ts"), "server_pre_lock": r.get("server_pre_lock"),
+                     "graded": bool(r.get("graded")), "ungradable": bool(r.get("ungradable")),
+                     "stamp": max(r.get("server_ts") or 0, r.get("graded_received_ts") or 0,
+                                  r.get("ungradable_received_ts") or 0)})
+    return jsonify({"captures": rows})
 
 
 @app.route("/api/dfs/eval/requests")

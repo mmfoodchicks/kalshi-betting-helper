@@ -110,11 +110,17 @@ def _matrix(rows, worlds, ws):
 
 
 def gpp_portfolio(slate, proj_joined, n_solve=SOLVE_WORLDS, n_eval=EVAL_WORLDS, top_frac=TOP_FRAC,
-                  overlap_max=OVERLAP_MAX, seed=SEED, now=None, time_s=SOLVE_TIME_S):
+                  overlap_max=OVERLAP_MAX, seed=SEED, now=None, time_s=SOLVE_TIME_S, deadline=None):
     """Two entries for a large-field tournament (module docstring). Returns {"lineups": [pid lists], "entries":
     [{pids, sim_mean, hit_share}], "pair_hit_share", "opt_share": {pid: share}, "candidates", "notes", ...}.
-    GppRefused when the slate or projection cannot carry it."""
+    GppRefused when the slate or projection cannot carry it, or when `deadline` (epoch seconds: the capture passes
+    the lock) passes before the last world is solved -- a hard slate never holds the PC's boards pass past it."""
+    import time
     import numpy as np
+
+    def check_time():
+        if deadline is not None and time.time() >= deadline:
+            raise GppRefused("the deadline passed before every world was solved")
     if slate.get("mode") != "classic":
         raise GppRefused("classic slates only (a showdown is its own contest)")
     games = {p["game"] for p in slate["players"]}
@@ -130,6 +136,7 @@ def gpp_portfolio(slate, proj_joined, n_solve=SOLVE_WORLDS, n_eval=EVAL_WORLDS, 
     sw, ew = split_worlds(n, n_solve, n_eval, seed)
     cands, opt_count, unproven = {}, {}, 0
     for w in sw:
+        check_time()
         got = solve_world(slate, rows, world_values(rows, worlds, w), time_s)
         if got is None:
             continue
@@ -146,6 +153,7 @@ def gpp_portfolio(slate, proj_joined, n_solve=SOLVE_WORLDS, n_eval=EVAL_WORLDS, 
         raise GppRefused("no world produced a lineup")
     tgt = []
     for w in ew:
+        check_time()
         got = solve_world(slate, rows, world_values(rows, worlds, w), time_s)
         unproven += 0 if (got and got[2]) else 1
         tgt.append(top_frac * got[0] if got else float("inf"))
