@@ -7,6 +7,8 @@ NG2  gpp_portfolio, recomputed in plain Python from the same worlds: candidates 
      target most often, the second the most worlds added with at most OVERLAP_MAX shared players; the solve and
      evaluation worlds disjoint; the same store gives the same answer; showdown, small slates and too few worlds
      refused.
+NG2c the fixture and the method answer the same in two fresh processes under different string-hash seeds (the
+     fixture once drew its worlds in set order: green here, red on CI).
 NG3  the capture never records after the lock (refused at or after it; a computation ending after it is written
      refused); an arm with fewer than two lineups is a RETRY, never written; the GPP arm's deadline is the lock; the
      window picks the main classic slate (most games); the lobby is not read outside its Eastern hours; off the PC,
@@ -72,7 +74,9 @@ def _fixture(n_games=4, per_team=6, n=1200, seed=7):
     slate = ND.parse_csv(_csv(n_games, per_team, seed))
     rng = random.Random(seed + 1)
     now = time.time()
-    gsh = {g: [rng.gauss(0, 1) for _ in range(n)] for g in {p["game"] for p in slate["players"]}}
+    # the games in a FIXED order: iterating the set handed the draws out in string-hash order, so every process
+    # (PYTHONHASHSEED) built different worlds -- CI on 25c26eb drew a fixture whose hard case did not discriminate
+    gsh = {g: [rng.gauss(0, 1) for _ in range(n)] for g in sorted({p["game"] for p in slate["players"]})}
     players, worlds, statuses = {}, {}, {}
     for p in slate["players"]:
         m = 12 + 30 * rng.random()
@@ -196,6 +200,26 @@ def run(ck):
         except GP.GppRefused:
             ref.append(True)
     ck("NG2b showdown, a 3-game slate and too few worlds are refused, never answered", all(ref), str(ref))
+
+    # ================= NG2c =================
+    import subprocess
+    code = ("import sys, json, hashlib; sys.path[:0] = [%r, %r]; import guards_auto_nba_gpp as G, nba_gpp as GP; "
+            "slate, pj = G._fixture(); "
+            "d = hashlib.sha256(b''.join(bytes(pj['worlds'][k]) for k in sorted(pj['worlds']))).hexdigest(); "
+            "o = GP.gpp_portfolio(slate, pj, n_solve=150, n_eval=300, top_frac=0.95, overlap_max=2, time_s=120); "
+            "print(json.dumps([d, o['lineups'], o['candidates'], o['mean_lineup']['pids']]))"
+            % (_ROOT, os.path.dirname(os.path.abspath(__file__))))
+    outs = []
+    for hs in ("1", "2"):
+        env = dict(os.environ, PYTHONHASHSEED=hs, VIGIL_NO_BG="1")
+        try:
+            pr = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=600)
+            outs.append(pr.stdout.strip().splitlines()[-1] if pr.returncode == 0 and pr.stdout.strip()
+                        else "rc %s: %s" % (pr.returncode, pr.stderr[-300:]))
+        except Exception as e:                            # a timeout is a failed check, never a pass
+            outs.append(repr(e))
+    ck("NG2c the fixture's worlds and the method's two lineups are the same in two processes under different "
+       "string-hash seeds", len(outs) == 2 and outs[0] == outs[1] and outs[0].startswith("["), str(outs)[:400])
 
     # ================= NG3 =================
     lock = min(p["start_ts"] for p in slate["players"])
