@@ -8245,6 +8245,7 @@ async function pollWarm() {
         : d.pc.seen_s == null
         ? "🖥️ PC has never checked in - is pc_loop running?"
         : `🖥️ PC unreachable - last heartbeat ${Math.round(d.pc.seen_s / 60)}m ago (powered off? network? token?)`;
+      dot.title += pcDiagText(d.pc);
     }
     // Hidden only when there is truly nothing to say: ready, or a real slate
     // with zero games. total===0 alone is NOT that -- during the slate build
@@ -9153,6 +9154,26 @@ function dfsEligNote(d) {
   const out = (e.outside_field || []).length ? ` The model also passed ${(e.outside_field || []).map(escapeHtml).join(", ")}, whom the field does not play: left out, so the field stays the conservative board's.` : "";
   return `<div class="small" style="margin-top:4px">🧪 eligibility mode <b>${escapeHtml(e.mode)}</b> (experimental): beyond the depth chart, ${adm} may be in our lineups. Projections are unchanged; the field is the conservative board's.${out}${e.note ? " " + escapeHtml(e.note) : ""}</div>`;
 }
+// The PC's free disk and its cycle jobs failing now, from its heartbeat (handoff 10.3, 2026-12-17): a tooltip line
+// beside the light, "as of" the heartbeat that carried them. The count is failures IN A ROW (a success resets it).
+function pcDiagText(pc) {
+  if (!pc) return "";
+  const bits = [];
+  if (pc.disk && pc.disk.free_gb != null) {
+    const low = pc.disk.free_gb < PC_DISK_LOW_GB;
+    bits.push(`disk ${pc.disk.free_gb} of ${pc.disk.total_gb} GB free${low ? " - LOW: the worlds cache and checkpoints need room" : ""}`);
+  }
+  if (Array.isArray(pc.failing)) {
+    bits.push(pc.failing.length
+      ? "failing: " + pc.failing.map((f) => `${f.job} (${f.fails} in a row)`).join(", ")
+      : "no cycle job failing");
+  }
+  if (!bits.length) return "";
+  const age = pc.diag_s != null ? ` (as of ${Math.round(pc.diag_s / 60)}m ago)` : "";
+  return `\n${bits.join(" · ")}${age}`;
+}
+// Under this much free disk the light says LOW: the worlds cache alone may hold 12 GB, checkpoints 8 GB (CLAUDE.md).
+const PC_DISK_LOW_GB = 25;
 function renderDfsTourney(d) {
   const bx = _dfsTourneyBoxes();
   if (!bx) return;

@@ -312,6 +312,39 @@ def pc_status(path=None):
     behind = bool(srv and pc
                   and not (pc.startswith(srv) or srv.startswith(pc)))
     state = "off" if seen > 300 else ("behind" if behind else "on")
+    dts = st.get("diag_ts")
     return {"state": state, "seen_s": round(seen), "behind": behind,
             "commit": pc[:7] or None, "server_commit": srv[:7] or None,
-            "task": st.get("task") or None, "pull_error": st.get("pull") or None}
+            "task": st.get("task") or None, "pull_error": st.get("pull") or None,
+            # handoff 10.3 (2026-12-17): the PC's free disk and its cycle jobs failing now, as of its last
+            # heartbeat that carried them (diag_s ago); None until a heartbeat has
+            "disk": st.get("disk") if isinstance(st.get("disk"), dict) else None,
+            "failing": st.get("fails") if isinstance(st.get("fails"), list) else None,
+            "diag_s": round(time.time() - dts) if isinstance(dts, (int, float)) else None}
+
+
+def pc_diag(disk, fails):
+    """Parse the heartbeat's diagnostics headers (pc_loop._diag_headers). Returns only what was sent AND reads:
+    {"disk": {"free_gb", "total_gb"}} from "free/total", {"fails": [{"job", "fails"}, ...]} from
+    "label=n;label=n" ("" = nothing failing). A header absent (None) or malformed is left out, so the caller
+    keeps what it had: text from the PC is never stored as is."""
+    out = {}
+    if disk is not None:
+        parts = str(disk).split("/")
+        nums = [p.strip() for p in parts if p.strip().replace(".", "", 1).isdigit()]
+        if len(parts) == 2 and len(nums) == 2:    # malformed: not stored, the old reading stands
+            free, total = float(nums[0]), float(nums[1])
+            if free <= total < 1e6:
+                out["disk"] = {"free_gb": round(free, 1), "total_gb": round(total, 1)}
+    if fails is not None:
+        rows, ok = [], True
+        for part in [x for x in str(fails).split(";") if x.strip()][:20]:
+            lab, sep, n = part.rpartition("=")
+            lab = "".join(c for c in lab.strip() if c.isprintable())[:40]
+            if not sep or not lab or not n.strip().isdigit():
+                ok = False
+                break
+            rows.append({"job": lab, "fails": int(n)})
+        if ok:
+            out["fails"] = rows
+    return out

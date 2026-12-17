@@ -568,12 +568,16 @@ _PC_STATUS_PATH = os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR")
 _pc_seen_last = [0.0]           # per-worker write throttle; mtime is the truth
 
 
-def _pc_note_seen(commit, task=None, pull=None):
+def _pc_note_seen(commit, task=None, pull=None, disk=None, fails=None):
     """Stamp the PC's check-in. `task` (what the worker is building) and
     `pull` (the loop's last pull error) come only on the loop's ping; None
     keeps what the file has, so a worker upload between pings cannot wipe
-    them, and an empty string from the ping clears them."""
-    if time.time() - _pc_seen_last[0] < 30 and task is None and pull is None:
+    them, and an empty string from the ping clears them. `disk` and `fails`
+    (2026-12-17, handoff 10.3) ride the ping too, as pc_loop._diag_headers
+    writes them, and are parsed by boardshare.pc_diag (a malformed one is
+    dropped, never stored as text)."""
+    if (time.time() - _pc_seen_last[0] < 30 and task is None and pull is None
+            and disk is None and fails is None):
         return
     try:
         import tempfile
@@ -588,6 +592,14 @@ def _pc_note_seen(commit, task=None, pull=None):
         rec = {"ts": time.time(), "commit": (commit or "")[:40],
                "task": prev.get("task") if task is None else (task or None),
                "pull": prev.get("pull") if pull is None else (pull or None)}
+        import boardshare
+        dg = boardshare.pc_diag(disk, fails)
+        for k in ("disk", "fails"):
+            rec[k] = dg[k] if k in dg else prev.get(k)
+        if "disk" in dg or "fails" in dg:
+            rec["diag_ts"] = rec["ts"]
+        else:
+            rec["diag_ts"] = prev.get("diag_ts")
         fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
         with os.fdopen(fd, "w") as fh:
             json.dump(rec, fh)
@@ -618,7 +630,8 @@ def _pc_auth_ok():
         # Every authenticated PC call refreshes the light; only the PC's
         # endpoints use this door, so a workflow can never impersonate it.
         _pc_note_seen(request.headers.get("X-PC-Commit"),
-                      request.headers.get("X-PC-Task"), request.headers.get("X-PC-Pull"))
+                      request.headers.get("X-PC-Task"), request.headers.get("X-PC-Pull"),
+                      request.headers.get("X-PC-Disk"), request.headers.get("X-PC-Fails"))
     return ok
 
 
@@ -1131,7 +1144,8 @@ def _api_version_full():
     pc = st.get("commit")
     return jsonify({"v": v, "build_ts": int(v) if str(v).isdigit() else None, "server_commit": srv,
                     "process_started_ts": round(_PROC_START), "pc": {k: st.get(k) for k in (
-                        "state", "commit", "seen_s", "behind", "task", "pull_error")},
+                        "state", "commit", "seen_s", "behind", "task", "pull_error", "disk", "failing",
+                        "diag_s")},
                     "same_code": (None if not (srv and pc) else bool(srv.startswith(pc) or pc.startswith(srv))),
                     "engines": _engine_versions(), "proxy": _proxy_shape(),
                     # yes/no a workflow may publish: nothing here says how strong a secret is (the owner's

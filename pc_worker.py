@@ -294,6 +294,44 @@ def _task_note(label):
         print(f"[vigil-pc] task note not written ({e})")
 
 
+# ---- each cycle job's run of failures (2026-12-17, handoff 10.3: "retry count") ------------------------------
+# Every path kept its own backoff time, never a count, so the light could not say "the deep nightly has failed six
+# cycles running". The cycle (one process) records each labelled job's outcome here; pc_loop's heartbeat sends the
+# jobs that are failing, label and count only (a failure's text can carry anything, and the version answer is pulled
+# to a public branch), and the light shows them. A success resets the count. The PC's console keeps the reason.
+def _jobs_path():
+    return os.path.join(os.environ["VIGIL_SIM_CACHE_DIR"], "pc_jobs.json")
+
+
+def _job_result(label, err=None, now=None):
+    """Record one run of the cycle job `label`: err None is a success (the run of failures ends), else a failure
+    (one more in a row). Never raises: bookkeeping must not stop the cycle."""
+    now = time.time() if now is None else now
+    try:
+        path = _jobs_path()
+        try:
+            with open(path) as fh:
+                jobs = json.load(fh)
+            if not isinstance(jobs, dict):
+                jobs = {}
+        except (OSError, ValueError):
+            jobs = {}
+        j = jobs.get(label) if isinstance(jobs.get(label), dict) else {}
+        if err is None:
+            j = {"fails": 0, "last_ok": now, "last_fail": j.get("last_fail")}
+        else:
+            j = {"fails": int(j.get("fails") or 0) + 1, "last_ok": j.get("last_ok"), "last_fail": now,
+                 "why": f"{type(err).__name__}: {err}"[:200]}
+        jobs[str(label)[:60]] = j
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump(jobs, fh)
+        os.replace(tmp, path)
+    except (OSError, TypeError, ValueError) as e:
+        print(f"[vigil-pc] job record not written ({type(e).__name__}: {e})")
+
+
 def _cycle_marker(label):
     try:
         import pc_activity
@@ -2426,7 +2464,9 @@ def _cycle(url, tok):
     _yield_point("MLB game sims")
     try:
         _task_mlb_sims(url, tok)
+        _job_result("MLB game sims")
     except Exception as e:
+        _job_result("MLB game sims", e)
         print(f"[vigil-pc] task MLB sims failed ({type(e).__name__}: {e}) - "
               "moving on")
     # Ship the game sims NOW. The boards task can sit in its wait loop for
@@ -2455,9 +2495,11 @@ def _cycle(url, tok):
         _yield_point(label)
         try:
             fn()
+            _job_result(label)
         except UpdateWaiting:
-            raise                         # a between-builds check inside the task
+            raise                         # a between-builds check inside the task: neither a success nor a failure
         except Exception as e:
+            _job_result(label, e)
             print(f"[vigil-pc] task {label} failed ({type(e).__name__}: {e}) - "
                   "moving on")
     for kind in ("gamesim", "boards", "deep"):
@@ -2470,9 +2512,11 @@ def _cycle(url, tok):
     # which checks for newer code itself before it starts: the cycle holds exactly its two yield points).
     try:
         _task_profile_probe(url, tok)
+        _job_result("deep profile probe")
     except UpdateWaiting:
         raise
     except Exception as e:
+        _job_result("deep profile probe", e)
         print(f"[vigil-pc] task deep profile probe failed ({type(e).__name__}: {e}) - moving on")
     print(f"[vigil-pc] cycle done - {total} artifact(s) shipped")
 

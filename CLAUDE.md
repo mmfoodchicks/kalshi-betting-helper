@@ -2351,6 +2351,13 @@ so a self-pulling batch file corrupts itself); all logic lives in Python.
     real-slate bench matched all 320,000 figures but ran 1,331 s against the CPU pool's 714 s (0.54x), and the switch
     asked only "exact?" -- the 12-05 Millionaire would have scored at half speed. A bench with no speed figure counts
     as not faster.
+- **The heartbeat's diagnostics** (2026-12-17, handoff 10.3; guards `tests/guards_auto_pc_diag.py` PD1-PD5): the cycle
+  records each labelled job's run of failures (`pc_worker._job_result`, `pc-simcache/pc_jobs.json`; a success ends
+  it, an update stop is neither), and pc_loop's ping sends it with the stores' drive's free / total GB (`X-PC-Disk`,
+  `X-PC-Fails`: label and count only -- `/api/version/full` is pulled to a public branch). `boardshare.pc_diag`
+  parses them (malformed = dropped, the last reading stands); the light's tooltip shows them ("LOW" under 25 GB) and
+  `errors/version-latest.json` carries `pc.disk` / `pc.failing`. The boards pass and the lanes are not counted (the
+  ledger has theirs).
 - **Simulation emails** (2026-12-06, `notify.py`, guards `tests/guards_auto_notify.py` NT1-NT8; the owner: "send me an
   email when a simulation has been ran ... the mega million, showdown, NBA, and any other simulation"). From the PC
   only, through the owner's OWN Gmail (SMTP STARTTLS, a Google app-specific code, key `app_pass` -- the secret scan

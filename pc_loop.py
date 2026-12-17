@@ -142,6 +142,34 @@ def _task_header():
         return ""
 
 
+def _diag_headers():
+    """The heartbeat's two diagnostics (2026-12-17, handoff 10.3): the free and total disk, in GB, of the drive the
+    PC's stores live on (pc-simcache: worlds cache, checkpoints, captures), and the cycle jobs failing now with how
+    many runs in a row (pc_worker._job_result's file; label and count only, never the failure's text). Either is
+    left out when it cannot be read; the server keeps what it had."""
+    out = {}
+    d = os.environ.get("VIGIL_SIM_CACHE_DIR") or os.path.join(_HERE, "pc-simcache")
+    try:
+        import shutil
+        du = shutil.disk_usage(d if os.path.isdir(d) else _HERE)
+        out["X-PC-Disk"] = f"{du.free / 1e9:.1f}/{du.total / 1e9:.1f}"
+    except OSError as e:
+        print(f"[vigil-pc] disk not read ({type(e).__name__})")
+    try:
+        import json
+        with open(os.path.join(d, "pc_jobs.json")) as fh:
+            jobs = json.load(fh)
+        bad = sorted(((str(k), int(v.get("fails") or 0)) for k, v in (jobs or {}).items()
+                      if isinstance(v, dict) and int(v.get("fails") or 0) > 0), key=lambda kv: -kv[1])
+        clean = lambda t: "".join(c for c in t if c not in ";=").encode("ascii", "replace").decode()[:40]
+        out["X-PC-Fails"] = ";".join(f"{clean(k)}={n}" for k, n in bad)[:300]
+    except FileNotFoundError:
+        out["X-PC-Fails"] = ""                    # no cycle has run on this checkout yet: nothing failing
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        print(f"[vigil-pc] job record not read ({type(e).__name__})")
+    return out
+
+
 def _ping_server():
     """60-second heartbeat that feeds the app's PC status light. Best-effort:
     a failed ping IS the red light doing its job, never a reason to disturb
@@ -169,7 +197,7 @@ def _ping_server():
             url + "/api/pc/ping",
             headers={"X-Sim-Token": tok, "X-PC-Commit": commit or "",
                      "X-PC-Task": ascii_(_task_header()), "X-PC-Pull": ascii_(_PULL_ERR[0]),
-                     "User-Agent": "vigil-pc-loop"})
+                     **_diag_headers(), "User-Agent": "vigil-pc-loop"})
         urllib.request.urlopen(req, timeout=10).read()
     except Exception as e:
         # Same volume as the offline fetch note above; the light is already red.
