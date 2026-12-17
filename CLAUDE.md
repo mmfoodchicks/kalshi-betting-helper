@@ -2203,7 +2203,7 @@ data-only `sim-history` branch (which never deploys):
   - **It lapses unread** on 2027-10-01 without an approved data source.
   - **The fill test is untouched.**
 - **NBA tournaments (GPP), registered** (2026-12-17; `nba_gpp.py`, `nba_gpp_capture.py`, `research/reports/nba_gpp.md`,
-  `research/data/nba_gpp/prereg.json`, guards `tests/guards_auto_nba_gpp.py` NG1-NG7).
+  `research/data/nba_gpp/prereg.json`, guards `tests/guards_auto_nba_gpp.py` NG1-NG8).
   - **Audit.** Vigil's projection already simulates usage after absences (generic rung 6, not per-player
     with/without), probabilistic minutes and correlated worlds. Its blowout draw ignores the spread. The optimizer
     never chose on the joint distribution, and nothing modelled ownership, duplication or the field.
@@ -2218,7 +2218,11 @@ data-only `sim-history` branch (which never deploys):
     written). It grades them off the season book the Matchups job already keeps (no new ESPN read), only once every
     game is in the book. Players are matched by team and name; an unmatched one is never 0, and the slate leaves the
     test. The server keeps one file a night, its FIRST arrival, with its own clock against the lock
-    (`/api/pc/nba/gpp_capture`, pulled to `errors/nba-gpp/<date>_<dg>.json`). The lobby is read 11:00-23:59 ET only.
+    (`/api/pc/nba/gpp_capture`). The lobby is read 11:00-23:59 ET only.
+  - **The records stay OFF sim-history** (the owner, 2026-12-17: each holds Vigil's two default lineups). The
+    workflow pulls only the nightly list (`errors/nba-gpp-list-latest.json`: date, stamps, graded yes/no);
+    `?key=` and `?all=1` refuse the automation token on its presence (NG8). At the read the owner downloads
+    `?all=1` from the Research tab ("download the records") and sends it; the read script loads it as a file.
   - **The read.** Once, at 30 eligible slates (not before 2027-01-20; the script refuses an earlier full read and
     recomputes every figure from the first-arrival record and the grade's per-player points). The criterion is the better-of-two real score
     as a share of the real optimum, paired by slate, 2 SE; the hit rate at 0.82 x the optimum must be no worse by

@@ -3415,13 +3415,44 @@ def api_pc_nba_gpp_capture():
 def api_nba_gpp_captures():
     """The NBA tournament test's records (research data: player names, salaries, Vigil's projections and lineups,
     never an entrant). Without `key`: one line a night ({key, server_ts, server_pre_lock, graded, ungradable,
-    stamp}); with `key=<date>_<dg>`: that night's whole record. The error-log workflow pulls each night whose stamp
-    changed to errors/nba-gpp/<key>.json."""
+    stamp}: dates and flags, no lineup and no pool) -- the error-log workflow pulls this list, the counts the read's
+    schedule needs. With `key=<date>_<dg>`: that night's whole record; with `all=1`: every night as one download,
+    {"captures": [...]}, the shape research/nba_gpp_read.py loads. Both are OWNER ONLY (the owner, 2026-12-17: the
+    records hold Vigil's two default lineups a night and stay off the public data branch): the automation token is
+    refused on its presence (guard NG8), and at the read the owner downloads the bundle and sends it."""
     key = request.args.get("key") or ""
+    whole = request.args.get("all") or ""
+    if (key or whole) and request.headers.get("X-Sim-Token"):
+        return jsonify({"error": "the nightly records are the owner's: the automation token may read the list "
+                                 "only"}), 403
     if key:
         if key not in _nba_gpp_keys():
             return jsonify({"error": "no such record"}), 404
         return jsonify(_tourney_json(_NBA_GPP_PREFIX + key))
+    if whole:
+        import boardshare
+        keys = _nba_gpp_keys()
+
+        def bundle():
+            # streamed file by file: a season's records (up to _NBA_GPP_KEEP nights) never sit whole in a web worker
+            yield '{"captures": ['
+            first = True
+            for k in keys:
+                try:
+                    with open(boardshare._path(_NBA_GPP_PREFIX + k, "json")) as fh:
+                        body = fh.read().strip()
+                    json.loads(body)             # a damaged night is left out, never a broken file
+                except (OSError, ValueError) as e:
+                    errlog.note("NBAGPP-bundle", e, path=k)
+                    continue
+                if not body:
+                    continue
+                yield ("" if first else ", ") + body
+                first = False
+            yield '], "exported_ts": %d}' % int(time.time())
+        name = "vigil-nba-gpp-%s.json" % time.strftime("%Y%m%d", time.gmtime())
+        return app.response_class(bundle(), mimetype="application/json",
+                                  headers={"Content-Disposition": 'attachment; filename="%s"' % name})
     rows = []
     for k in _nba_gpp_keys():
         r = _tourney_json(_NBA_GPP_PREFIX + k)

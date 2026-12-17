@@ -33,7 +33,11 @@
     if (e.waits_for) parts.push("waits for " + h(e.waits_for));
     var files = [e.registration ? "rule <code>" + h(e.registration) + "</code>" : "",
                  e.script ? "read <code>" + h(e.script) + "</code>" : "",
-                 e.report && e.report !== e.registration ? "report <code>" + h(e.report) + "</code>" : ""]
+                 e.report && e.report !== e.registration ? "report <code>" + h(e.report) + "</code>" : "",
+                 // a test whose records stay off the public data branch: the owner downloads them for the read.
+                 // This site's own /api/ paths only (a link here is never another site's)
+                 typeof e.data_url === "string" && /^\/api\/[\w\/.-]+(\?[\w=&.-]*)?$/.test(e.data_url)
+                   ? '<a href="' + h(e.data_url) + '" download>download the records</a>' : ""]
       .filter(Boolean).join(" · ");
     return '<div class="card" style="margin:8px 0;padding:10px 12px">' +
       '<div class="row-between"><b>' + h(e.title) + "</b>" +

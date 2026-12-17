@@ -23,6 +23,8 @@ NG5  the server keeps one file a night, its FIRST arrival: a later post adds a g
 NG6  the read: every figure recomputed from the record (lineups and the optimum from the per-player points, never the
      grade's summary); refused, ungradable, after-lock, poorly matched and incomplete records out, one a date;
      --counts-only says nothing of an outcome; the schedule refuses an early read; the paired arithmetic.
+NG8  the records stay off the public data branch (the owner, 2026-12-17): ?key= and ?all=1 refuse the automation
+     token, the list holds six fields a night, ?all=1 is the read's file, no workflow fetches a record.
 NG7  the registration pins: nba_gpp.py, nba_gpp_capture.py and the read script are the bytes prereg.json names (never
      edited before the read), and the mean optimizer is untouched (objectives, default "mean").
 
@@ -427,8 +429,8 @@ def run(ck):
         late_rec = {"dg": 6, "date": "2026-12-17", "lock_ts": time.time() - 5}
         c.post("/api/pc/nba/gpp_capture", json=late_rec, headers=H)
         lst = (c.get("/api/nba/gpp/captures", headers=H).get_json() or {}).get("captures") or []
-        one = c.get("/api/nba/gpp/captures?key=2026-12-17_5", headers=H).get_json() or {}
-        miss = c.get("/api/nba/gpp/captures?key=../x", headers=H).status_code
+        one = c.get("/api/nba/gpp/captures?key=2026-12-17_5").get_json() or {}      # the owner (no token)
+        miss = c.get("/api/nba/gpp/captures?key=../x").status_code
         noauth = c.post("/api/pc/nba/gpp_capture", json=first).status_code
         notjson = c.post("/api/pc/nba/gpp_capture", data="dg=5", headers=dict(H, **{"Content-Type": "text/plain"})
                          ).status_code
@@ -442,6 +444,43 @@ def run(ck):
            and one.get("server_pre_lock") is True and by["2026-12-17_6"]["server_pre_lock"] is False
            and by["2026-12-17_5"]["graded"] is True and miss == 404
            and noauth == 403 and notjson == 415 and big == 413, json.dumps({"one": one, "list": lst})[:400])
+
+        # ================= NG8 =================
+        # the owner, 2026-12-17: the records (Vigil's two default lineups a night) stay off the public data branch
+        tok_key = c.get("/api/nba/gpp/captures?key=2026-12-17_5", headers=H).status_code
+        tok_all = c.get("/api/nba/gpp/captures?all=1", headers=H).status_code
+        tok_list = c.get("/api/nba/gpp/captures", headers=H)
+        six = {"key", "server_ts", "server_pre_lock", "graded", "ungradable", "stamp"}
+        list_ok = tok_list.status_code == 200 and all(set(x) == six for x in
+                                                       (tok_list.get_json() or {}).get("captures") or [None])
+        with open(boardshare._path("nbagpp_2026-12-18_7", "json"), "w") as fh:
+            fh.write('{"dg": 7, "arms": ')                        # a damaged night: left out, never a broken file
+        whole = c.get("/api/nba/gpp/captures?all=1")
+        tmpf = os.path.join(boardshare._DIR, "bundle.json")
+        with open(tmpf, "wb") as fh:
+            fh.write(whole.data)
+        sys.path.insert(0, os.path.join(_ROOT, "research"))
+        import nba_gpp_read as R8
+        try:
+            loaded = R8.load(tmpf)
+        except ValueError:
+            loaded = None
+        each = [c.get("/api/nba/gpp/captures?key=" + k).get_json() for k in ("2026-12-17_5", "2026-12-17_6")]
+        wf_dir = os.path.join(_ROOT, ".github", "workflows")
+        wfs = {f: open(os.path.join(wf_dir, f), encoding="utf-8").read() for f in sorted(os.listdir(wf_dir))
+               if f.endswith((".yml", ".yaml"))}
+        leaks = [f for f, t in wfs.items() if "gpp/captures?" in t or "errors/nba-gpp/" in t]
+        reg = [e for e in json.load(open(os.path.join(_ROOT, "research", "data", "research_registry.json")))
+               if isinstance(e, dict) and e.get("id") == "nba_gpp_v1"]
+        rjs = open(os.path.join(_ROOT, "static", "research.js"), encoding="utf-8").read()
+        ck("NG8 the nightly records stay off the public data branch: a night (?key=) and the whole set (?all=1) refuse the automation token, which reads only the list -- six fields a night, no lineup; the owner's ?all=1 is a download the read script loads as it is (every night the server holds, a damaged one left out); no workflow fetches a record or writes errors/nba-gpp/; the Research tab links the download",
+           tok_key == 403 and tok_all == 403 and list_ok and whole.status_code == 200
+           and "attachment" in (whole.headers.get("Content-Disposition") or "")
+           and loaded == each and len(each) == 2 and not leaks
+           and "nba-gpp-list-latest.json" in wfs.get("error-log.yml", "")
+           and bool(reg) and reg[0].get("data_url") == "/api/nba/gpp/captures?all=1"
+           and "e.data_url" in rjs and "^\\/api\\/" in rjs,
+           str((tok_key, tok_all, list_ok, whole.status_code, loaded == each, leaks, bool(reg)))[:400])
     finally:
         A._SIM_TOKEN, A._pc_note_seen, boardshare._DIR = saved
 

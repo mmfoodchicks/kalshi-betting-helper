@@ -148,11 +148,17 @@ the capture (section 5) keeps the whole record.
   - **Upload:** both the capture and its grade go to `/api/pc/nba/gpp_capture`, one file a night on the server,
     re-posted each pass until the server has it. The server keeps the FIRST arrival: a later post adds the grade
     once and cannot change the arms. It stamps its own clock against the lock (`server_pre_lock`).
-  - **Pull:** the error-log workflow pulls each night that changed to `errors/nba-gpp/<date>_<dg>.json`.
+  - **Kept off the public branch** (the owner, 2026-12-17, before any capture): each night's record holds Vigil's
+    two default lineups, so it never goes to sim-history. The error-log workflow pulls only the nightly list (date,
+    stamps, graded yes/no) to `errors/nba-gpp-list-latest.json`. A night's record (`?key=`) and the whole set
+    (`?all=1`, a download) are owner only: the automation token is refused on its presence (guard NG8).
+  - **At the read:** the owner downloads the set from the Research tab ("download the records" on this test)
+    and sends the file; `python3 research/nba_gpp_read.py <file>` loads it as it is. The read script's own
+    docstring still names the sim-history path: it is pinned, so it was not edited.
   - **Light on DraftKings:** the lobby is read only from 11:00 to 23:59 Eastern, never all night.
   - **Never empty:** a capture whose arm holds fewer than two lineups (every player held for a confirmation when the
     board's injury read is stale) is not written. It is retried at the next pass inside the window.
-- Guards `tests/guards_auto_nba_gpp.py` NG1-NG7. Fifteen deliberate breaks of the code were all caught by checks
+- Guards `tests/guards_auto_nba_gpp.py` NG1-NG8 (NG2c: the same answer in two processes). Fifteen deliberate breaks of the code were all caught by checks
   other than the file pins.
 - **Fable's review (before any capture existed) and the fixes:**
   - A night would have been graded while its late games were still being played. Grading now waits for every game.

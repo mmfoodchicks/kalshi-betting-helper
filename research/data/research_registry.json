@@ -476,7 +476,8 @@
   "registration": "research/data/nba_gpp/prereg.json",
   "script": "research/nba_gpp_read.py",
   "not_before": "2027-01-20T00:00:00Z",
-  "waits_for": "30 eligible slates (or 20 at 2027-03-15), pulled by the error-log workflow to errors/nba-gpp/ on sim-history",
+  "waits_for": "30 eligible slates (or 20 at 2027-03-15); the records stay off the public data branch (the owner, 2026-12-17): the owner downloads them for the read (the link below), the error-log workflow pulls only the nightly list to errors/nba-gpp-list-latest.json",
+  "data_url": "/api/nba/gpp/captures?all=1",
   "report": "research/reports/nba_gpp.md",
   "result": "research/data/nba_gpp/read.json"
  }

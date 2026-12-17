@@ -259,37 +259,20 @@ jobs:
                         indent=None if compact else 1, sort_keys=True, separators=(",", ":") if compact else None)
           PY
           done
-          # The NBA tournament test's nightly records (nba_gpp_capture, research/data/nba_gpp/prereg.json): one file a
-          # night under errors/nba-gpp/, fetched only when its stamp (first arrival, grade) moved, so an unchanged
-          # night is never a new commit. Best-effort.
+          # The NBA tournament test's nightly LIST (nba_gpp_capture, research/data/nba_gpp/prereg.json): a date, the
+          # server's stamps and graded yes/no a night -- never a record. The records hold Vigil's two default lineups
+          # a night and stay off this public branch (the owner, 2026-12-17; the route refuses the token for them,
+          # guard NG8); the read runs on the bundle the owner downloads. Only these six fields are written.
           curl -sS -o /tmp/gpp-list.json --max-time 60 "${AUTH[@]}" "$APP_URL/api/nba/gpp/captures" || true
-          APP_URL="$APP_URL" python3 - "${AUTH[@]}" <<'PY' || true
-          import json, os, subprocess, sys
-          out = os.path.join(os.environ["ERRORS_DIR"], "nba-gpp")
-          os.makedirs(out, exist_ok=True)
-          rows = (json.load(open("/tmp/gpp-list.json")) or {}).get("captures") or []
-          for r in rows:
-              key = str(r.get("key") or "")
-              if not key.replace("-", "").replace("_", "").isdigit():
-                  continue
-              path = os.path.join(out, f"{key}.json")
-              try:
-                  have = json.load(open(path))
-              except (OSError, ValueError):
-                  have = None
-              stamp = max(have.get("server_ts") or 0, have.get("graded_received_ts") or 0,
-                          have.get("ungradable_received_ts") or 0) if isinstance(have, dict) else None
-              if stamp is not None and stamp >= (r.get("stamp") or 0):
-                  continue
-              got = subprocess.run(["curl", "-sS", "--max-time", "60", *sys.argv[1:],
-                                    f"{os.environ['APP_URL']}/api/nba/gpp/captures?key={key}"],
-                                   capture_output=True, text=True)
-              try:
-                  d = json.loads(got.stdout)
-              except ValueError:
-                  continue
-              if isinstance(d, dict) and "error" not in d:
-                  json.dump(d, open(path, "w"), sort_keys=True, separators=(",", ":"))
+          python3 - <<'PY' || true
+          import json, os
+          d = json.load(open("/tmp/gpp-list.json"))
+          rows = d.get("captures") if isinstance(d, dict) else None
+          if isinstance(rows, list):
+              keep = [{k: r.get(k) for k in ("key", "server_ts", "server_pre_lock", "graded", "ungradable", "stamp")}
+                      for r in rows if isinstance(r, dict)]
+              json.dump({"captures": keep}, open(os.path.join(os.environ["ERRORS_DIR"], "nba-gpp-list-latest.json"),
+                                                "w"), indent=1, sort_keys=True)
           PY
           # The NFL prop log (nfl_props_log): Kalshi's player-prop ladders,
           # Sleeper's projections and the kickoff forecasts, each game frozen
