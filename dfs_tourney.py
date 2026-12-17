@@ -4534,8 +4534,10 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
         (sorted(pk.force), sorted(pk.exclude)) if pk else None,
         [(e["name"], e["pos"], e["team"], e["salary"], e["proj"], bool(e.get("_field_only"))) for e in ents], X)
     if ck_b is not None and seed is None:
-        rng_entropy = int(ck_b.rng_entropy())
-        rng = np.random.default_rng(rng_entropy)
+        rng = np.random.default_rng(ck_b.rng_entropy())
+        # the entropy the board stamps is the generator's own (one call: rng_entropy() notes "resumed" when it
+        # finds the file, so a second call would mislabel a fresh build)
+        rng_entropy = int(rng.bit_generator.seed_seq.entropy)
     _CKPT[0] = ck_b
     if ck_b is not None:
         log(f"[tourney] classic {dg}: checkpoint {ck_b.key} ({'new' if ck_b.fresh else 'found'})")

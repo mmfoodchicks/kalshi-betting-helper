@@ -686,9 +686,10 @@ def _board_checks(ck, np, T, N, D):
     ok_b = lambda b: isinstance(b, dict) and "players" in b
     pf0 = ((base or {}).get("results") or {}).get("1", {}).get("portfolio") or {}
     ck("a classic board built with no options is today's: its cover chose exactly what the frozen old cover chooses on "
-       "the same matrix, its portfolio block carries only the added display-only concentration beside the old two "
-       "keys, and there is no pick, no limits, no second solve",
-       ok_b(base) and spied and all(spied) and sorted(pf0) == ["concentration", "entries", "p_any_top1_pct"]
+       "the same matrix, its portfolio block carries only the added display-only concentration and exposure "
+       "diagnostics (2026-12-16, EX) beside the old two keys, and there is no pick, no limits, no second solve",
+       ok_b(base) and spied and all(spied)
+       and sorted(pf0) == ["concentration", "entries", "exposure", "p_any_top1_pct"]
        and "pick" not in base and pf0["concentration"]["entries"] == len(pf0["entries"]),
        str((spied, sorted(pf0))))
     pf = ((ruled or {}).get("results") or {}).get("1", {}).get("portfolio") or {}
@@ -792,9 +793,11 @@ def _board_checks(ck, np, T, N, D):
     ck("a showdown board with the owner's rules and caps narrows only what we may enter -- the universe, the field's "
        "weights and chalk and the best-lineup shares are the plain board's -- every listed and portfolio lineup keeps "
        "the team maximum and the salary floor (the captain at his price), and both reported portfolios keep the "
-       "caps; the plain board's portfolios carry the display-only concentration and nothing else new",
+       "caps; the plain board's portfolios carry the display-only concentration and exposure diagnostics "
+       "(2026-12-16, EX) and nothing else new",
        sd_ok and sd_same and sd_rules and sd_caps and all("limits" in spk["portfolio"][k] for k in ("4", "8"))
-       and all(sorted(v) == ["concentration", "entries", "p_any_basis", "p_any_top1_pct"] for v in base_ports.values()),
+       and all(sorted(v) == ["concentration", "entries", "exposure", "p_any_basis", "p_any_top1_pct"]
+               for v in base_ports.values()),
        str(((spk or {}).get("error"), sd_same, sd_rules, sd_caps, [sorted(v) for v in base_ports.values()])))
 
 
