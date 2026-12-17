@@ -3351,6 +3351,57 @@ def api_pc_captures():
     return jsonify({"captures": _tourney_json(_PC_CAPTURES).get("captures") or []})
 
 
+_NBA_GPP = "nbagpp_log"
+_NBA_GPP_KEEP = 120                 # nights (one main classic slate a night): four months of the season
+_NBA_GPP_MAX_BYTES = 400_000        # one record: a 12-game pool's ~250 projected men, both arms, the grade
+
+
+def _date_ok(v):
+    return isinstance(v, str) and len(v) == 10 and v[4] == "-" and v[7] == "-" and v.replace("-", "").isdigit()
+
+
+@app.route("/api/pc/nba/gpp_capture", methods=["POST"])
+def api_pc_nba_gpp_capture():
+    """The PC's frozen NBA tournament record (nba_gpp_capture): taken before the night's lock, graded after it. The
+    FIRST arrival is the record -- its arms, pool and projection are kept as they came, stamped with this server's own
+    clock (`server_ts`, `server_pre_lock`: the registered read counts only records that reached the server before
+    the lock); a later post adds its grade and nothing else (research/data/nba_gpp/prereg.json)."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    if not request.is_json:
+        return jsonify({"error": "JSON only"}), 415
+    if (request.content_length or 0) > _NBA_GPP_MAX_BYTES:
+        return jsonify({"error": "record too large"}), 413
+    d = request.get_json(silent=True)
+    if not isinstance(d, dict) or not isinstance(d.get("dg"), int) or not _date_ok(d.get("date")) \
+            or not isinstance(d.get("lock_ts"), (int, float)):
+        return jsonify({"error": "a record is {dg, date, lock_ts, ...}"}), 400
+    now = time.time()
+    key = f"{d['date']}_{d['dg']}"
+    log = _tourney_json(_NBA_GPP).get("captures") or {}
+    prev = log.get(key)
+    if prev is None:
+        rec = dict(d, server_ts=now, server_pre_lock=bool(now < float(d["lock_ts"])))
+    else:
+        rec = dict(prev)
+        if isinstance(d.get("graded"), dict):
+            rec["graded"] = d["graded"]
+            rec["graded_received_ts"] = now
+    log[key] = rec
+    for k in sorted(log)[:-_NBA_GPP_KEEP]:
+        log.pop(k, None)
+    _tourney_json_save(_NBA_GPP, {"captures": log})
+    return jsonify({"ok": True, "first": prev is None, "kept": len(log)})
+
+
+@app.route("/api/nba/gpp/captures")
+def api_nba_gpp_captures():
+    """The NBA tournament test's records, oldest first (research data: player names, salaries, Vigil's projections and
+    lineups, never an entrant). Pulled by the error-log workflow to errors/nba-gpp-captures-latest.json."""
+    log = _tourney_json(_NBA_GPP).get("captures") or {}
+    return jsonify({"captures": [log[k] for k in sorted(log)]})
+
+
 @app.route("/api/dfs/eval/requests")
 def api_dfs_eval_requests():
     """The PC's door: the evaluation requests not yet answered, oldest first."""

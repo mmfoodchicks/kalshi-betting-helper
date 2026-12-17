@@ -1,0 +1,30 @@
+{
+ "name": "nba_gpp_v1",
+ "registered_utc": "2026-12-17",
+ "question": "Do nba-gpp-1's two entries (candidates from the projection's own correlated worlds, chosen for the top of the field, diversified) reach the top of a large NBA classic tournament more than the mean optimizer's two?",
+ "arms": {
+  "mean": "nba_dfs.build(objective 'mean', n 2, every other setting the default): the production builder's two-entry portfolio",
+  "gpp": "nba_gpp.gpp_portfolio (version nba-gpp-1): SOLVE_WORLDS 2000, EVAL_WORLDS 4000, TOP_FRAC 0.82, OVERLAP_MAX 4, SEED 20261217"
+ },
+ "top_frac": 0.82,
+ "population": "Every record nba_gpp_capture writes from registration on: one a night (the main NBA classic draft group, 4+ games, the most games in the 25-to-4-minute pre-lock window), counted only when it reached the server before the lock (server_pre_lock, the server's clock), was not refused, both arms hold two lineups, its real optimum was proven and 95%+ of its pool matched a box. One record a date (the most games).",
+ "primary": "Per slate: the better of each arm's two lineups on the real DraftKings points, as a share of the best lineup DraftKings allowed on those points (nba_gpp.real_optimum over the captured pool). d = gpp - mean. PASS needs mean(d) / SE(d) >= 2 (SE = SD/sqrt(n), slates independent).",
+ "secondary": "Not worse at the target line: the share of slates where the better of the two reaches TOP_FRAC x the real optimum, gpp minus mean, no lower than minus one SE of the paired difference. Reported, with the owner's exports where a captured slate has one (rank and paper payout of each arm's better entry): descriptive only.",
+ "schedule": "Read ONCE, by research/nba_gpp_read.py, when 30 eligible slates exist and not before 2027-01-20; if 30 are not reached by 2027-03-15, read then with 20 or more, else the result is 'insufficient'. --counts-only may be run at any time (it prints no outcome).",
+ "decision": "PASS: nba-gpp-1 is offered on the NBA DFS card as a selectable tournament objective (two entries), labelled with this test's figures -- never the default; the mean optimizer stays what the tab builds. NOT PASSED or insufficient: nba-gpp-1 stays research. Nothing is tuned on these slates and re-read; a revised method is a new registration on slates captured after it.",
+ "power": "Unknown at registration: no pre-lock NBA projections were ever kept, so no development slate carries Vigil's own worlds. A NOT PASSED is insufficient evidence, never 'the method does not work'.",
+ "exploratory_not_decided_here": [
+  "opt_share (each player's share of the solve worlds' best lineups) against the real ownership of the owner's exports, against a salary-and-DraftKings-average baseline",
+  "the 349.25-style diagnostic on each exported contest: which winning picks carried a pre-lock signal"
+ ],
+ "pinned_files": {
+  "nba_gpp.py": "d3692f4fe533171bb39adabc8a67dc1330a24c106b4d20dc498f531adc9a5c37",
+  "nba_gpp_capture.py": "fa2faf3cc6c757b65836596268528b28f4385917443aacc64f8cadb8e8ac446b",
+  "research/nba_gpp_read.py": "1ddaba0a2fa7a4202d615ad80a73c5f00b331991f23710cac8544a165046e546"
+ },
+ "never_edit_before_read": [
+  "nba_gpp.py",
+  "nba_gpp_capture.py",
+  "research/nba_gpp_read.py"
+ ]
+}

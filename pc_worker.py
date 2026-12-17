@@ -3874,6 +3874,26 @@ def _relay_what(u):
     return f"draft group {m.group(1)}" if m else (u or "")[-40:]
 
 
+def _task_nba_gpp_capture(url, tok):
+    """The NBA tournament test's nightly record (nba_gpp_capture.tick): in the 25-to-4-minute window before the main
+    classic slate locks, the mean optimizer's two lineups and nba_gpp's two, frozen with the pool and the projection;
+    after the games, their grade. BEFORE the boards build, whose join can hold the pass 20 minutes past the window.
+    `"nba_gpp_capture": false` in vigil-pc.cfg stops it."""
+    if _cfg_value("nba_gpp_capture") is False:        # absent = on (_cfg_flag reads absent as False)
+        return
+    try:
+        import nba_gpp_capture
+        out = nba_gpp_capture.tick(url, tok)
+        cap = (out or {}).get("capture")
+        if cap:
+            pcstamp.banner("nightly", f"NBA tournament record: {cap.get('date')} draft group {cap.get('dg')}"
+                                      + (f" -- refused: {cap['refused']}" if cap.get("refused") else ""))
+    except Exception as e:
+        import errlog
+        errlog.note("NBAGPP-task", e)
+        print(f"[vigil-pc] NBA tournament record failed ({type(e).__name__}: {e})")
+
+
 def boards_main():
     """One boards pass alone: every board builder the server serves, then the
     boards upload (pc_loop runs it every BOARDS_S in its own process, beside the
@@ -3885,6 +3905,7 @@ def boards_main():
     t0 = time.time()
     _fetch_params(url, tok)                 # the server's calibration, before anything builds
     _task_dk_relay(url, tok)                # DraftKings' reads the server was refused (dk_relay), first: seconds
+    _task_nba_gpp_capture(url, tok)         # the NBA tournament test's pre-lock record: seconds, ~3 min once a night
     try:
         _task_boards()
     finally:

@@ -238,7 +238,8 @@ jobs:
                       "crypto-record:/api/crypto/record" "version:/api/version/full" \
                       "calib-cross:/api/predlog/cross" "predlog-rows-nba:/api/predlog/rows?model=nba" \
                       "predlog-rows-nhl:/api/predlog/rows?model=nhl" "predlog-rows-cfb:/api/predlog/rows?model=cfb" \
-                      "predlog-rows-soccer:/api/predlog/rows?model=soccer"; do
+                      "predlog-rows-soccer:/api/predlog/rows?model=soccer" \
+                      "nba-gpp-captures:/api/nba/gpp/captures"; do
             curl -sS -o /tmp/rec.json --max-time 60 "${AUTH[@]}" "$APP_URL${spec#*:}" || true
             NAME="${spec%%:*}" python3 - <<'PY' || true
           import json, os
@@ -247,11 +248,14 @@ jobs:
               d.pop("generated_ts", None)
               if isinstance(d.get("pc"), dict):
                   d["pc"].pop("seen_s", None)   # the version route: the heartbeat's age moves every look
+                  d["pc"].pop("diag_s", None)   # the diagnostics' age too; the free disk to the GB, not the 0.1
+                  if isinstance(d["pc"].get("disk"), dict) and d["pc"]["disk"].get("free_gb") is not None:
+                      d["pc"]["disk"]["free_gb"] = round(d["pc"]["disk"]["free_gb"])
                   # git's first line can carry the remote URL: this branch is public, so only whether there was one
                   d["pc"]["pull_error"] = bool(d["pc"].get("pull_error"))
               d.pop("process_started_ts", None)  # one per gunicorn worker: changes with whichever worker answered
               # research rows go compact (one value a line would be ~8 lines a row, 20,000 rows a bucket)
-              compact = os.environ["NAME"].startswith("predlog-rows-")
+              compact = os.environ["NAME"].startswith(("predlog-rows-", "nba-gpp-"))
               json.dump(d, open(os.path.join(os.environ["ERRORS_DIR"], f"{os.environ['NAME']}-latest.json"), "w"),
                         indent=None if compact else 1, sort_keys=True, separators=(",", ":") if compact else None)
           PY

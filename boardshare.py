@@ -52,7 +52,7 @@ _KEEP_LONG_S = 8 * 86400
 # capture, 2026-12-01 ~01:00 UTC): errors/sd-captures-latest.json read 22 captures on 12-01 and none on
 # 12-02, with nothing lost on the PC -- a slate-less week empties it, and the offseason would empty an
 # eight-day keep too.
-_KEEP_ALWAYS = ("pccapture_log.", "pcbench_log.")
+_KEEP_ALWAYS = ("pccapture_log.", "pcbench_log.", "nbagpp_log.")
 
 
 def _path(name, ext):

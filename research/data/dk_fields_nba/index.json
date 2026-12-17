@@ -1,0 +1,54 @@
+{
+ "198675109": {
+  "cash_line": 198.75,
+  "draft_group_id": 158173,
+  "entries": 20588,
+  "final": true,
+  "first": 243.75,
+  "kind": "showdown",
+  "name": "NBA Showdown $350K NBA Cup Special [$100K to 1st] (SAS vs BOS)",
+  "sha256": "c229a596e935c04a2f6d2d9ed7402bbd719117e28d9c9ed1d9994ec0ef66e7f2",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-12T01:00:00.0000000Z"
+ },
+ "198724525": {
+  "cash_line": 264.75,
+  "draft_group_id": 158217,
+  "entries": 11154,
+  "final": true,
+  "first": 334.5,
+  "kind": "classic",
+  "name": "NBA $200K Fadeaway [$50K to 1st]",
+  "sha256": "9ce0bfe3c65f66525fdb5cc175f6fff0522adba0500600a85c9f36c76a2c0bb4",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-13T00:00:00.0000000Z"
+ },
+ "198821701": {
+  "cash_line": 244.25,
+  "draft_group_id": 158260,
+  "entries": 17647,
+  "final": true,
+  "first": 290.0,
+  "kind": "classic",
+  "name": "NBA $300K Shootaround [$100K to 1st]",
+  "sha256": "86b512cc18b5dcbf819a25eb0854f15cf9bdc491e27879f752cf6fb419341bc3",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-16T01:00:00.0000000Z"
+ },
+ "198863468": {
+  "cash_line": 248.0,
+  "draft_group_id": 158376,
+  "entries": 64542,
+  "final": false,
+  "first": 349.25,
+  "kind": "classic",
+  "name": "NBA $300K Zone Special [$100K to 1st]",
+  "sha256": "68299ad09960cf537ce004ff41a8c2921c8a77fecbbbacf7d223c584cecad28e",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-17T00:00:00.0000000Z"
+ }
+}

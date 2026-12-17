@@ -1,0 +1,1072 @@
+{
+ "contest": {
+  "draft_group_id": 158173,
+  "entry_fee": 20.0,
+  "first_prize": 100000.0,
+  "max_entries": 20588,
+  "name": "NBA Showdown $350K NBA Cup Special [$100K to 1st] (SAS vs BOS)",
+  "places_paid": 3990,
+  "prize_pool": 350000.0,
+  "starts": "2026-12-12T01:00:00.0000000Z"
+ },
+ "contest_id": 198675109,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 1585,
+   "10": 80,
+   "11": 72,
+   "117": 1,
+   "119": 1,
+   "12": 61,
+   "13": 44,
+   "14": 42,
+   "15": 27,
+   "16": 39,
+   "17": 26,
+   "179": 1,
+   "18": 20,
+   "185": 1,
+   "19": 26,
+   "2": 642,
+   "20": 17,
+   "21": 11,
+   "22": 14,
+   "23": 12,
+   "24": 8,
+   "25": 5,
+   "26": 7,
+   "27": 8,
+   "28": 5,
+   "29": 3,
+   "3": 382,
+   "30": 3,
+   "31": 6,
+   "32": 4,
+   "33": 4,
+   "34": 2,
+   "35": 2,
+   "36": 7,
+   "37": 1,
+   "38": 2,
+   "39": 4,
+   "4": 274,
+   "41": 2,
+   "42": 2,
+   "43": 2,
+   "44": 4,
+   "45": 1,
+   "46": 1,
+   "47": 2,
+   "48": 1,
+   "49": 3,
+   "5": 173,
+   "52": 1,
+   "53": 1,
+   "55": 4,
+   "57": 2,
+   "59": 2,
+   "6": 176,
+   "60": 2,
+   "65": 1,
+   "7": 107,
+   "76": 1,
+   "8": 100,
+   "9": 69
+  },
+  "distinct_lineups": 4106,
+  "distinct_pair_collision": 0.0008764145104009851,
+  "entries_in_duplicated_lineups_pct": 92.28,
+  "max_copies": 185,
+  "most_copied": [
+   {
+    "copies": 185,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "Jayson Tatum",
+     "Mitchell Robinson",
+     "Neemias Queta",
+     "Payton Pritchard"
+    ]
+   },
+   {
+    "copies": 179,
+    "lineup": [
+     "Victor Wembanyama",
+     "Baylor Scheierman",
+     "Carter Bryant",
+     "Jayson Tatum",
+     "Neemias Queta",
+     "Paul George"
+    ]
+   },
+   {
+    "copies": 119,
+    "lineup": [
+     "Victor Wembanyama",
+     "Baylor Scheierman",
+     "Carter Bryant",
+     "Jayson Tatum",
+     "Mitchell Robinson",
+     "Stephon Castle"
+    ]
+   },
+   {
+    "copies": 117,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "Jayson Tatum",
+     "Paul George",
+     "Payton Pritchard",
+     "Tarris Reed Jr."
+    ]
+   },
+   {
+    "copies": 76,
+    "lineup": [
+     "Victor Wembanyama",
+     "Dylan Harper",
+     "Harrison Barnes",
+     "Jayson Tatum",
+     "Mitchell Robinson",
+     "Neemias Queta"
+    ]
+   },
+   {
+    "copies": 65,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "Jayson Tatum",
+     "Neemias Queta",
+     "Stephon Castle",
+     "Tarris Reed Jr."
+    ]
+   },
+   {
+    "copies": 60,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "Devin Vassell",
+     "Harrison Barnes",
+     "Jayson Tatum",
+     "Paul George"
+    ]
+   },
+   {
+    "copies": 60,
+    "lineup": [
+     "Victor Wembanyama",
+     "Dylan Harper",
+     "Julian Champagnie",
+     "Mitchell Robinson",
+     "Neemias Queta",
+     "Payton Pritchard"
+    ]
+   },
+   {
+    "copies": 59,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "Derrick White",
+     "Neemias Queta",
+     "Paul George",
+     "Payton Pritchard"
+    ]
+   },
+   {
+    "copies": 59,
+    "lineup": [
+     "Jayson Tatum",
+     "Derrick White",
+     "Harrison Barnes",
+     "Mitchell Robinson",
+     "Payton Pritchard",
+     "Victor Wembanyama"
+    ]
+   },
+   {
+    "copies": 57,
+    "lineup": [
+     "Victor Wembanyama",
+     "Baylor Scheierman",
+     "Harrison Barnes",
+     "Jayson Tatum",
+     "Paul George",
+     "Payton Pritchard"
+    ]
+   },
+   {
+    "copies": 57,
+    "lineup": [
+     "Jayson Tatum",
+     "De'Aaron Fox",
+     "Harrison Barnes",
+     "Mitchell Robinson",
+     "Payton Pritchard",
+     "Victor Wembanyama"
+    ]
+   },
+   {
+    "copies": 55,
+    "lineup": [
+     "Paul George",
+     "Carter Bryant",
+     "Harrison Barnes",
+     "Jayson Tatum",
+     "Stephon Castle",
+     "Victor Wembanyama"
+    ]
+   },
+   {
+    "copies": 55,
+    "lineup": [
+     "Dylan Harper",
+     "Carter Bryant",
+     "Jayson Tatum",
+     "Mitchell Robinson",
+     "Payton Pritchard",
+     "Victor Wembanyama"
+    ]
+   },
+   {
+    "copies": 55,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "Derrick White",
+     "Mitchell Robinson",
+     "Payton Pritchard",
+     "Stephon Castle"
+    ]
+   },
+   {
+    "copies": 55,
+    "lineup": [
+     "Jayson Tatum",
+     "Devin Vassell",
+     "Mitchell Robinson",
+     "Neemias Queta",
+     "Payton Pritchard",
+     "Stephon Castle"
+    ]
+   },
+   {
+    "copies": 53,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "Harrison Barnes",
+     "Jayson Tatum",
+     "Paul George",
+     "Payton Pritchard"
+    ]
+   },
+   {
+    "copies": 52,
+    "lineup": [
+     "Paul George",
+     "De'Aaron Fox",
+     "Harrison Barnes",
+     "Jayson Tatum",
+     "Mitchell Robinson",
+     "Victor Wembanyama"
+    ]
+   },
+   {
+    "copies": 49,
+    "lineup": [
+     "Jayson Tatum",
+     "Carter Bryant",
+     "Devin Vassell",
+     "Julian Champagnie",
+     "Mitchell Robinson",
+     "Victor Wembanyama"
+    ]
+   },
+   {
+    "copies": 49,
+    "lineup": [
+     "Victor Wembanyama",
+     "Carter Bryant",
+     "De'Aaron Fox",
+     "Neemias Queta",
+     "Paul George",
+     "Payton Pritchard"
+    ]
+   }
+  ],
+  "unique_entries_pct": 7.72
+ },
+ "entries": 20588,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "malformed_lineups": 0,
+ "max_entry_users_pct": 37.89,
+ "ownership": [
+  {
+   "cpt_pct": 38.3,
+   "dk_pct": {
+    "CPT": 38.19,
+    "UTIL": 45.07
+   },
+   "fpts": 51.0,
+   "name": "Victor Wembanyama",
+   "pct": 83.5,
+   "positions": [
+    "C"
+   ],
+   "salary": 13000,
+   "team": "SAS",
+   "util_pct": 45.2
+  },
+  {
+   "cpt_pct": 16.94,
+   "dk_pct": {
+    "CPT": 16.89,
+    "UTIL": 52.03
+   },
+   "fpts": 48.0,
+   "name": "Jayson Tatum",
+   "pct": 69.12,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 11400,
+   "team": "BOS",
+   "util_pct": 52.18
+  },
+  {
+   "cpt_pct": 5.46,
+   "dk_pct": {
+    "CPT": 5.44,
+    "UTIL": 36.34
+   },
+   "fpts": 15.25,
+   "name": "Payton Pritchard",
+   "pct": 41.91,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 6600,
+   "team": "BOS",
+   "util_pct": 36.45
+  },
+  {
+   "cpt_pct": 6.87,
+   "dk_pct": {
+    "CPT": 6.85,
+    "UTIL": 31.89
+   },
+   "fpts": 40.5,
+   "name": "Paul George",
+   "pct": 38.86,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 8400,
+   "team": "BOS",
+   "util_pct": 31.98
+  },
+  {
+   "cpt_pct": 3.59,
+   "dk_pct": {
+    "CPT": 3.58,
+    "UTIL": 34.32
+   },
+   "fpts": 17.75,
+   "name": "Neemias Queta",
+   "pct": 38.01,
+   "positions": [
+    "C"
+   ],
+   "salary": 5400,
+   "team": "BOS",
+   "util_pct": 34.42
+  },
+  {
+   "cpt_pct": 6.1,
+   "dk_pct": {
+    "CPT": 6.08,
+    "UTIL": 30.69
+   },
+   "fpts": 29.75,
+   "name": "Stephon Castle",
+   "pct": 36.88,
+   "positions": [
+    "SG"
+   ],
+   "salary": 9400,
+   "team": "SAS",
+   "util_pct": 30.78
+  },
+  {
+   "cpt_pct": 2.04,
+   "dk_pct": {
+    "CPT": 2.03,
+    "UTIL": 29.81
+   },
+   "fpts": 13.5,
+   "name": "Mitchell Robinson",
+   "pct": 31.94,
+   "positions": [
+    "C"
+   ],
+   "salary": 4400,
+   "team": "BOS",
+   "util_pct": 29.9
+  },
+  {
+   "cpt_pct": 3.45,
+   "dk_pct": {
+    "CPT": 3.44,
+    "UTIL": 26.29
+   },
+   "fpts": 16.25,
+   "name": "De'Aaron Fox",
+   "pct": 29.81,
+   "positions": [
+    "PG"
+   ],
+   "salary": 7400,
+   "team": "SAS",
+   "util_pct": 26.36
+  },
+  {
+   "cpt_pct": 3.97,
+   "dk_pct": {
+    "CPT": 3.96,
+    "UTIL": 25.69
+   },
+   "fpts": 31.0,
+   "name": "Derrick White",
+   "pct": 29.74,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 7600,
+   "team": "BOS",
+   "util_pct": 25.76
+  },
+  {
+   "cpt_pct": 1.0,
+   "dk_pct": {
+    "CPT": 1.0,
+    "UTIL": 28.2
+   },
+   "fpts": 15.25,
+   "name": "Carter Bryant",
+   "pct": 29.28,
+   "positions": [
+    "PF"
+   ],
+   "salary": 2400,
+   "team": "SAS",
+   "util_pct": 28.28
+  },
+  {
+   "cpt_pct": 4.9,
+   "dk_pct": {
+    "CPT": 4.88,
+    "UTIL": 23.86
+   },
+   "fpts": 27.0,
+   "name": "Dylan Harper",
+   "pct": 28.82,
+   "positions": [
+    "PG",
+    "SF"
+   ],
+   "salary": 8000,
+   "team": "SAS",
+   "util_pct": 23.93
+  },
+  {
+   "cpt_pct": 3.15,
+   "dk_pct": {
+    "CPT": 3.14,
+    "UTIL": 22.96
+   },
+   "fpts": 26.0,
+   "name": "Devin Vassell",
+   "pct": 26.17,
+   "positions": [
+    "PF"
+   ],
+   "salary": 7000,
+   "team": "SAS",
+   "util_pct": 23.03
+  },
+  {
+   "cpt_pct": 2.19,
+   "dk_pct": {
+    "CPT": 2.18,
+    "UTIL": 22.35
+   },
+   "fpts": 17.75,
+   "name": "Julian Champagnie",
+   "pct": 24.6,
+   "positions": [
+    "PF"
+   ],
+   "salary": 6000,
+   "team": "SAS",
+   "util_pct": 22.41
+  },
+  {
+   "cpt_pct": 0.36,
+   "dk_pct": {
+    "CPT": 0.36,
+    "UTIL": 16.99
+   },
+   "fpts": 37.0,
+   "name": "Baylor Scheierman",
+   "pct": 17.39,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 2800,
+   "team": "BOS",
+   "util_pct": 17.03
+  },
+  {
+   "cpt_pct": 0.23,
+   "dk_pct": {
+    "CPT": 0.23,
+    "UTIL": 16.8
+   },
+   "fpts": 2.5,
+   "name": "Harrison Barnes",
+   "pct": 17.07,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 1200,
+   "team": "SAS",
+   "util_pct": 16.84
+  },
+  {
+   "cpt_pct": 0.36,
+   "dk_pct": {
+    "CPT": 0.36,
+    "UTIL": 15.92
+   },
+   "fpts": 1.5,
+   "name": "Tarris Reed Jr.",
+   "pct": 16.32,
+   "positions": [
+    "C"
+   ],
+   "salary": 1600,
+   "team": "SAS",
+   "util_pct": 15.96
+  },
+  {
+   "cpt_pct": 0.52,
+   "dk_pct": {
+    "CPT": 0.52,
+    "UTIL": 11.16
+   },
+   "fpts": 7.0,
+   "name": "Jordan Walsh",
+   "pct": 11.72,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3200,
+   "team": "BOS",
+   "util_pct": 11.19
+  },
+  {
+   "cpt_pct": 0.25,
+   "dk_pct": {
+    "CPT": 0.25,
+    "UTIL": 11.17
+   },
+   "fpts": 7.25,
+   "name": "Sam Hauser",
+   "pct": 11.45,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3600,
+   "team": "BOS",
+   "util_pct": 11.2
+  },
+  {
+   "cpt_pct": 0.15,
+   "dk_pct": {
+    "CPT": 0.15,
+    "UTIL": 8.22
+   },
+   "fpts": 0.0,
+   "name": "Hugo Gonzalez",
+   "pct": 8.39,
+   "positions": [
+    "SG"
+   ],
+   "salary": 2200,
+   "team": "BOS",
+   "util_pct": 8.24
+  },
+  {
+   "cpt_pct": 0.04,
+   "dk_pct": {
+    "CPT": 0.04,
+    "UTIL": 4.19
+   },
+   "fpts": 0.0,
+   "name": "Luka Garza",
+   "pct": 4.24,
+   "positions": [
+    "C"
+   ],
+   "salary": 1000,
+   "team": "BOS",
+   "util_pct": 4.2
+  },
+  {
+   "cpt_pct": 0.07,
+   "dk_pct": {
+    "CPT": 0.07,
+    "UTIL": 3.03
+   },
+   "fpts": 3.25,
+   "name": "Jordan McLaughlin",
+   "pct": 3.11,
+   "positions": [
+    "PG"
+   ],
+   "salary": 2000,
+   "team": "SAS",
+   "util_pct": 3.04
+  },
+  {
+   "cpt_pct": 0.06,
+   "dk_pct": {
+    "CPT": 0.06,
+    "UTIL": 1.29
+   },
+   "fpts": 0.0,
+   "name": "Mike Conley",
+   "pct": 1.35,
+   "positions": [
+    "PG"
+   ],
+   "salary": 1000,
+   "team": "BOS",
+   "util_pct": 1.3
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.1
+   },
+   "fpts": 0.0,
+   "name": "Ron Harper Jr.",
+   "pct": 0.1,
+   "positions": [
+    "SG"
+   ],
+   "salary": 1000,
+   "team": "BOS",
+   "util_pct": 0.1
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.07
+   },
+   "fpts": 0.0,
+   "name": "David Jones-Garcia",
+   "pct": 0.07,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 1000,
+   "team": "SAS",
+   "util_pct": 0.07
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Devin Carter",
+   "pct": 0.04,
+   "positions": [
+    "PG"
+   ],
+   "salary": 1000,
+   "team": "BOS",
+   "util_pct": 0.04
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Amari Williams",
+   "pct": 0.02,
+   "positions": [
+    "C"
+   ],
+   "salary": 1000,
+   "team": "BOS",
+   "util_pct": 0.02
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Chris Cenac Jr.",
+   "pct": 0.02,
+   "positions": [
+    "C"
+   ],
+   "salary": 1000,
+   "team": "BOS",
+   "util_pct": 0.01
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.0
+   },
+   "fpts": 0.0,
+   "name": "Dillon Mitchell",
+   "pct": 0.01,
+   "positions": [
+    "SF"
+   ],
+   "salary": 1000,
+   "team": "BOS",
+   "util_pct": 0.0
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Ja'Kobi Gillespie",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 1000,
+   "team": "SAS",
+   "util_pct": 0.01
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Keldon Johnson",
+   "pct": 0.01,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4000,
+   "team": "SAS",
+   "util_pct": 0.01
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.0
+   },
+   "fpts": 0.0,
+   "name": "Luke Kornet",
+   "pct": 0.0,
+   "positions": [
+    "C"
+   ],
+   "salary": 3000,
+   "team": "SAS",
+   "util_pct": 0.0
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.0
+   },
+   "fpts": 0.0,
+   "name": "Tobias Harris",
+   "pct": 0.0,
+   "positions": [
+    "PF"
+   ],
+   "salary": 4800,
+   "team": "SAS",
+   "util_pct": 0.0
+  }
+ ],
+ "points": {
+  "cash_line": 198.75,
+  "first": 243.75,
+  "median": 183.5,
+  "top_0_1pct": 238.75,
+  "top_10pct": 209.75,
+  "top_1pct": 235.0
+ },
+ "rank_points": [
+  [
+   1,
+   243.75
+  ],
+  [
+   2,
+   243.75
+  ],
+  [
+   5,
+   243.0
+  ],
+  [
+   10,
+   243.0
+  ],
+  [
+   20,
+   240.0
+  ],
+  [
+   50,
+   235.0
+  ],
+  [
+   100,
+   235.0
+  ],
+  [
+   200,
+   235.0
+  ],
+  [
+   500,
+   224.5
+  ],
+  [
+   1000,
+   219.25
+  ],
+  [
+   2000,
+   210.25
+  ],
+  [
+   5000,
+   195.5
+  ],
+  [
+   10000,
+   184.25
+  ],
+  [
+   20000,
+   158.0
+  ],
+  [
+   20588,
+   0.0
+  ]
+ ],
+ "salary": {
+  "at_cap_pct": 8.97,
+  "mean": 49558.4,
+  "median": 49700,
+  "over_cap": 0,
+  "p10": 49100,
+  "p90": 49900,
+  "resolved": 20529,
+  "unresolved": 0
+ },
+ "schema": 1,
+ "sha256": "c229a596e935c04a2f6d2d9ed7402bbd719117e28d9c9ed1d9994ec0ef66e7f2",
+ "shape": {
+  "captain_team_4plus_pct": 36.24,
+  "resolved": 20529,
+  "team_split_pct": {
+   "3-3": 43.2,
+   "4-2": 48.9,
+   "5-1": 7.9
+  }
+ },
+ "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+ "sport": "nba",
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Baylor Scheierman"
+    ],
+    [
+     "UTIL",
+     "Victor Wembanyama"
+    ],
+    [
+     "UTIL",
+     "Jayson Tatum"
+    ],
+    [
+     "UTIL",
+     "Paul George"
+    ],
+    [
+     "UTIL",
+     "Derrick White"
+    ],
+    [
+     "UTIL",
+     "Neemias Queta"
+    ]
+   ],
+   "points": 243.75,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Baylor Scheierman"
+    ],
+    [
+     "UTIL",
+     "Victor Wembanyama"
+    ],
+    [
+     "UTIL",
+     "Jayson Tatum"
+    ],
+    [
+     "UTIL",
+     "Paul George"
+    ],
+    [
+     "UTIL",
+     "Derrick White"
+    ],
+    [
+     "UTIL",
+     "Neemias Queta"
+    ]
+   ],
+   "points": 243.75,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Baylor Scheierman"
+    ],
+    [
+     "UTIL",
+     "Victor Wembanyama"
+    ],
+    [
+     "UTIL",
+     "Jayson Tatum"
+    ],
+    [
+     "UTIL",
+     "Paul George"
+    ],
+    [
+     "UTIL",
+     "Derrick White"
+    ],
+    [
+     "UTIL",
+     "Neemias Queta"
+    ]
+   ],
+   "points": 243.75,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Baylor Scheierman"
+    ],
+    [
+     "UTIL",
+     "Victor Wembanyama"
+    ],
+    [
+     "UTIL",
+     "Jayson Tatum"
+    ],
+    [
+     "UTIL",
+     "Paul George"
+    ],
+    [
+     "UTIL",
+     "Derrick White"
+    ],
+    [
+     "UTIL",
+     "Neemias Queta"
+    ]
+   ],
+   "points": 243.75,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Paul George"
+    ],
+    [
+     "UTIL",
+     "Victor Wembanyama"
+    ],
+    [
+     "UTIL",
+     "Jayson Tatum"
+    ],
+    [
+     "UTIL",
+     "Derrick White"
+    ],
+    [
+     "UTIL",
+     "Baylor Scheierman"
+    ],
+    [
+     "UTIL",
+     "Carter Bryant"
+    ]
+   ],
+   "points": 243.0,
+   "rank": 5
+  }
+ ],
+ "with_lineup": 20529
+}

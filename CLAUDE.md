@@ -2202,6 +2202,26 @@ data-only `sim-history` branch (which never deploys):
     - P3: p10/p90 in [0.07, 0.13].
   - **It lapses unread** on 2027-10-01 without an approved data source.
   - **The fill test is untouched.**
+- **NBA tournaments (GPP), registered** (2026-12-17; `nba_gpp.py`, `nba_gpp_capture.py`, `research/reports/nba_gpp.md`,
+  `research/data/nba_gpp/prereg.json`, guards `tests/guards_auto_nba_gpp.py` NG1-NG7).
+  - **Audit.** Vigil's projection already simulates usage after absences (generic rung 6, not per-player
+    with/without), probabilistic minutes and correlated worlds. Its blowout draw ignores the spread. The optimizer
+    never chose on the joint distribution, and nothing modelled ownership, duplication or the field.
+  - **No historical backtest is possible.** Stores are swept daily, `nba_prelock` keeps no worlds, DraftKings'
+    archived pools clear their statuses, and bulk ESPN is not approved.
+  - **`nba-gpp-1`.** Candidates are the exact best lineup in each of 2,000 simulated worlds, plus the mean-optimal
+    lineup. Each of 4,000 other worlds has a target of 0.82 x its best lineup. The first entry reaches the target most
+    often; the second adds the most uncovered worlds, sharing at most 4 players. `opt_share` is captured for a later
+    ownership test.
+  - **The capture.** The PC's boards pass freezes the mean optimizer's two lineups and nba-gpp-1's two 25 to 4
+    minutes before the night's main classic lock (never after it) and grades them off ESPN's box the next day. The
+    server keeps the FIRST arrival with its own clock against the lock (`/api/pc/nba/gpp_capture`,
+    `errors/nba-gpp-captures-latest.json`).
+  - **The read.** Once, at 30 eligible slates (not before 2027-01-20). The criterion is the better-of-two real score
+    as a share of the real optimum, paired by slate, 2 SE; the hit rate at 0.82 x the optimum must be no worse by
+    1 SE. PASS means a selectable objective, never the default.
+  - **Never edit before the read:** `nba_gpp.py`, `nba_gpp_capture.py`, `research/nba_gpp_read.py` (pinned by sha256).
+  - The four exports of 12-11..12-16 are summarized under `research/data/dk_fields_nba/` (no handles).
 - **The comparable record and Model health** (2026-12-16, handoff 9.4 / 7.7; guards `tests/guards_auto_batch_e.py`
   BE1-BE5). `predlog.comparable` / `cross_sport` (`/api/predlog/cross`, the Research page's Model health card,
   pulled as `errors/calib-cross-latest.json`): each bucket's model vs the market on the SAME graded rows, the edge's
