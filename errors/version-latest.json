@@ -39,7 +39,7 @@
  ],
  "pc": {
   "behind": false,
-  "commit": "25c26eb",
+  "commit": "7af4914",
   "disk": {
    "free_gb": 337,
    "total_gb": 2000.4
@@ -61,6 +61,6 @@
   "production": true,
   "trusted_ips_honoured": false
  },
- "server_commit": "25c26eb32718",
+ "server_commit": "7af491419825",
  "v": "1797488095"
 }
