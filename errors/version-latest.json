@@ -40,7 +40,7 @@
  "pc": {
   "behind": false,
   "commit": "2cf4b84",
-  "diag_s": 20,
+  "diag_s": 60,
   "disk": {
    "free_gb": 337.4,
    "total_gb": 2000.4

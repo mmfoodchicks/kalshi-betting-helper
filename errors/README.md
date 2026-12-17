@@ -2,12 +2,12 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 380 | 12-17 04:03 | Rush Yds: the model sits -8.1 points off Kalshi's mid over 123 rungs in 15 games |
-| `CRYPTO-429` | 79 | 12-13 14:45 | Kalshi answered 429 to 1 of 21 crypto reads since the last note; page reads paused 15 s |
-| `CRYPTO-log` | 33 | 12-11 07:45 | Paced: cooling down after a 429 |
-| `UFCP-market-map` | 22 | 12-11 08:46 | HTTPError: HTTP Error 429: Too Many Requests |
+| `NFL-DRIFT` | 378 | 12-17 05:25 | Rush Yds: the model sits -8.0 points off Kalshi's mid over 130 rungs in 16 games |
+| `CRYPTO-429` | 78 | 12-17 04:30 | Kalshi answered 429 to 1 of 17 crypto reads since the last note; page reads paused 15 s |
+| `CRYPTO-log` | 31 | 12-11 07:45 | Paced: cooling down after a 429 |
+| `UFCP-market-map` | 16 | 12-11 08:46 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-grade` | 12 | 12-11 08:04 | HTTPError: HTTP Error 429: Too Many Requests |
-| `UFCDIST-tick` | 7 | 12-11 01:28 | HTTPError: HTTP Error 429: Too Many Requests |
+| `UFCDIST-tick` | 6 | 12-11 01:28 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-pred` | 5 | 12-12 20:13 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 5 | 12-15 21:40 | TimeoutError: The read operation timed out |
 | `MXR-grade-fetch` | 4 | 12-11 08:58 | HTTPError: HTTP Error 429: Too Many Requests |
