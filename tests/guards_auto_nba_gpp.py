@@ -37,6 +37,7 @@ import random
 import sys
 import tempfile
 import time
+import zlib
 
 os.environ.setdefault("VIGIL_NO_BG", "1")
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -451,7 +452,7 @@ def run(ck):
     lus = rec["arms"]
 
     def mk(date, shift, **kw):
-        rr = random.Random(hash(date) % 1000)
+        rr = random.Random(zlib.crc32(date.encode()) % 1000)   # never hash(): a string's hash is per process
         ptsd = {str(p["pid"]): round(rr.uniform(0, 50), 2) for p in base_pool}
         for pid in lus["gpp"]["lineups"][0]:
             ptsd[str(pid)] = round(ptsd[str(pid)] + shift, 2)
