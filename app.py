@@ -3441,11 +3441,10 @@ def api_nba_gpp_captures():
                 try:
                     with open(boardshare._path(_NBA_GPP_PREFIX + k, "json")) as fh:
                         body = fh.read().strip()
-                    json.loads(body)             # a damaged night is left out, never a broken file
+                    if not isinstance(json.loads(body), dict):   # a damaged night is left out, never a broken
+                        raise ValueError("not a record")         # file (an empty one fails json.loads)
                 except (OSError, ValueError) as e:
                     errlog.note("NBAGPP-bundle", e, path=k)
-                    continue
-                if not body:
                     continue
                 yield ("" if first else ", ") + body
                 first = False

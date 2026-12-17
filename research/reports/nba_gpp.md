@@ -153,8 +153,15 @@ the capture (section 5) keeps the whole record.
     stamps, graded yes/no) to `errors/nba-gpp-list-latest.json`. A night's record (`?key=`) and the whole set
     (`?all=1`, a download) are owner only: the automation token is refused on its presence (guard NG8).
   - **At the read:** the owner downloads the set from the Research tab ("download the records" on this test)
-    and sends the file; `python3 research/nba_gpp_read.py <file>` loads it as it is. The read script's own
-    docstring still names the sim-history path: it is pinned, so it was not edited.
+    and sends the file; `python3 research/nba_gpp_read.py <file>` loads it as it is. Two pinned files still name
+    the old path -- the read script's docstring and `nba_gpp_capture.py`'s module docstring ("pulled by the
+    error-log workflow") -- and were not edited; this section supersedes both.
+  - **If the server's copy is lost** (Fable's review, 2026-12-17): sim-history no longer holds the records, so a
+    lost Render disk would leave two partial copies. The PC keeps every record it posted (the last 400 nights,
+    `pc-simcache/nba-gpp-captures/`, gitignored), and the published nightly list keeps the server's own stamps
+    (`server_ts`, `server_pre_lock`) in git history. Rebuilding a record from the two is a recovery, not the
+    registered source: the read would say so and name each slate rebuilt. The owner downloading `?all=1` now and
+    then keeps a true copy.
   - **Light on DraftKings:** the lobby is read only from 11:00 to 23:59 Eastern, never all night.
   - **Never empty:** a capture whose arm holds fewer than two lineups (every player held for a confirmation when the
     board's injury read is stale) is not written. It is retried at the next pass inside the window.

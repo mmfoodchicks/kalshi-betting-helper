@@ -455,6 +455,8 @@ def run(ck):
                                                        (tok_list.get_json() or {}).get("captures") or [None])
         with open(boardshare._path("nbagpp_2026-12-18_7", "json"), "w") as fh:
             fh.write('{"dg": 7, "arms": ')                        # a damaged night: left out, never a broken file
+        with open(boardshare._path("nbagpp_2026-12-19_8", "json"), "w") as fh:
+            fh.write("null")                                   # valid JSON that is no record: left out too
         whole = c.get("/api/nba/gpp/captures?all=1")
         tmpf = os.path.join(boardshare._DIR, "bundle.json")
         with open(tmpf, "wb") as fh:
