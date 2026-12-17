@@ -239,19 +239,29 @@ def grade(rec, book_entries):
                 if row[PI["side"]] == side:
                     by_team.setdefault(team, []).append((PL._norm((e.get("names") or {}).get(pid)), row))
     pts, unmatched, how = {}, [], {"name": 0, "last_name": 0}
-    for p in rec.get("pool") or []:
-        cand = by_team.get(_espn(p["team"])) or []
-        key = PL._norm(p["name"])
-        hit = [r for nm, r in cand if nm == key]
-        if len(hit) != 1:
-            last = key.split(" ")[-1] if key else ""
-            hit = [r for nm, r in cand if nm and nm.split(" ")[-1] == last] if not hit and last else []
-            if len(hit) == 1:
-                how["last_name"] += 1
-        else:
-            how["name"] += 1
+    pool = rec.get("pool") or []
+    exact, claimed = {}, set()
+    for p in pool:                       # the exact pass FIRST: a row it claims is never anyone's fallback
+        hit = [(i, r) for i, (nm, r) in enumerate(by_team.get(_espn(p["team"])) or []) if nm == PL._norm(p["name"])]
         if len(hit) == 1:
-            row = hit[0]
+            exact[p["pid"]] = hit[0]
+            claimed.add((_espn(p["team"]), hit[0][0]))
+    for p in pool:
+        team = _espn(p["team"])
+        got = exact.get(p["pid"])
+        if got is not None:
+            how["name"] += 1
+        else:
+            # Fable's review: "Keon Johnson" (absent from the box) must never take "Cam Johnson"'s line
+            key = PL._norm(p["name"])
+            last = key.split(" ")[-1] if key else ""
+            free = [(i, r) for i, (nm, r) in enumerate(by_team.get(team) or [])
+                    if (team, i) not in claimed and nm and last and nm.split(" ")[-1] == last]
+            got = free[0] if len(free) == 1 else None
+            if got is not None:
+                how["last_name"] += 1
+        if got is not None:
+            row = got[1]
             pts[p["pid"]] = _dk_pts(row, PI) if row[PI["played"]] else 0.0
         else:
             unmatched.append(p["name"])

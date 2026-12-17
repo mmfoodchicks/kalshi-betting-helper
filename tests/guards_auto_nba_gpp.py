@@ -346,6 +346,10 @@ def run(ck):
         entries.append(e)
     rec["date"] = "2026-12-17"
     gr = CAP.grade(rec, entries)
+    # Fable's case: a pool player absent from the box whose last name a matched teammate carries stays unmatched
+    p0 = pool[0]
+    twin = dict(p0, pid=99999, name="Keon " + p0["name"].split(" ")[-1])
+    gr_twin = CAP.grade(dict(rec, pool=pool + [twin]), entries)
     missing = [p["name"] for p in pool if p["pid"] not in real]
     pts_ok = {int(k): v for k, v in gr["points"].items()} == real
     # grade_due: waits for every game, then grades; ungradable after GIVE_UP_S
@@ -375,7 +379,8 @@ def run(ck):
        and renamed not in gr["unmatched"] and gr["matched"] == len(pool) - 1
        and w1 == [] and [r.get("ungradable") is not None for r in w2] == [True]
        and graded and graded[0]["graded"]["points"] == gr["points"]
-       and all(a["complete"] == all(x is not None for x in a["points"]) for a in gr["arms"].values()),
+       and all(a["complete"] == all(x is not None for x in a["points"]) for a in gr["arms"].values())
+       and "99999" not in gr_twin["points"] and twin["name"] in gr_twin["unmatched"],
        json.dumps({"unmatched": gr["unmatched"], "missing": missing, "how": gr["how"], "w1": len(w1),
                    "w2": [r.get("ungradable") for r in w2], "w3": len(graded)})[:500])
 

@@ -19,7 +19,7 @@
  ],
  "pinned_files": {
   "nba_gpp.py": "834a309fdac7b5eb8ce5e24b7e8ae5cd34f2573d3009d8a031b8b04735a11a9d",
-  "nba_gpp_capture.py": "1a9052161f2ba961064477a9c589f4e5a5baac25fcf759a0a5fa49f96edb438c",
+  "nba_gpp_capture.py": "ca2469901fe70dc1066ce77c54811b751e3545e89193cf9f9cfa0e6f4c4314e7",
   "research/nba_gpp_read.py": "3f37f8d09e9cdf4996935d23470462b538d34be11fc607f4dd5d83ea5c41ab02"
  },
  "never_edit_before_read": [
@@ -28,5 +28,5 @@
   "research/nba_gpp_read.py"
  ],
  "grading": "Off the Matchups engine's season book (nba_matchup_data.load_state), which its nightly job already fills: no new ESPN read. A record waits until every slate game is in the book; 72 h after its lock it is written ungradable.",
- "amended": "2026-12-17, before any capture existed: Fable's review (grading waited for no game, a name mismatch scored 0, the read did not enforce its schedule) fixed; files re-pinned."
+ "amended": "2026-12-17, before any capture existed: Fable's review (grading waited for no game, a name mismatch scored 0, the read did not enforce its schedule) fixed; files re-pinned. A second review (Fable) found the last-name fallback could give a player a matched teammate's line; the exact pass now claims rows first. Re-pinned the same day, before any capture."
 }
