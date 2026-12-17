@@ -97,9 +97,18 @@ def split_worlds(n, n_solve, n_eval, seed=SEED):
     return idx[:n_solve], idx[n_solve:n_solve + n_eval]
 
 
+def _np():
+    """numpy: the PC's (requirements-pc.txt); the server has none and never runs this method."""
+    try:
+        import numpy
+    except ImportError:
+        raise GppRefused("numpy is not installed here: the method runs on the PC")
+    return numpy
+
+
 def _matrix(rows, worlds, ws):
     """players x worlds points (numpy float64), the rows' order."""
-    import numpy as np
+    np = _np()
     M = np.empty((len(rows), len(ws)), dtype=np.float64)
     wi = np.asarray(ws, dtype=np.int64)
     for i, r in enumerate(rows):
@@ -116,7 +125,7 @@ def gpp_portfolio(slate, proj_joined, n_solve=SOLVE_WORLDS, n_eval=EVAL_WORLDS, 
     GppRefused when the slate or projection cannot carry it, or when `deadline` (epoch seconds: the capture passes
     the lock) passes before the last world is solved -- a hard slate never holds the PC's boards pass past it."""
     import time
-    import numpy as np
+    np = _np()
 
     def check_time():
         if deadline is not None and time.time() >= deadline:

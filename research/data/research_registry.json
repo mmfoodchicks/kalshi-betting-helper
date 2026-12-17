@@ -466,5 +466,18 @@
   "waits_for": "300 distinct graded fights in ufc_reg (errors/ufc-reg-pairs-latest.json on sim-history; about five months of cards)",
   "report": "research/reports/ufc_deep_dive.md",
   "result": "research/data/ufc_headline/read.json"
+ },
+ {
+  "id": "nba_gpp_v1",
+  "area": "NBA DFS (tournaments)",
+  "kind": "registered",
+  "title": "Do nba-gpp-1's two entries reach the top of a large NBA classic tournament more than the mean optimizer's two?",
+  "decides": "whether nba-gpp-1 is offered on the NBA DFS card as a selectable tournament objective (never the default): the better of each arm's two lineups on the real points as a share of the real optimum, paired by slate, gpp minus mean by 2 SE, and no worse by 1 SE at reaching 0.82 x the optimum; on the nightly pre-lock captures (nba_gpp_capture) that reached the server before the lock, graded off the season book with every game present",
+  "registration": "research/data/nba_gpp/prereg.json",
+  "script": "research/nba_gpp_read.py",
+  "not_before": "2027-01-20T00:00:00Z",
+  "waits_for": "30 eligible slates (or 20 at 2027-03-15), pulled by the error-log workflow to errors/nba-gpp/ on sim-history",
+  "report": "research/reports/nba_gpp.md",
+  "result": "research/data/nba_gpp/read.json"
  }
 ]
