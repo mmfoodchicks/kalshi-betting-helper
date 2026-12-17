@@ -331,7 +331,8 @@ def pc_diag(disk, fails):
     out = {}
     if disk is not None:
         parts = str(disk).split("/")
-        nums = [p.strip() for p in parts if p.strip().replace(".", "", 1).isdigit()]
+        # ASCII digits only: "²".isdigit() is True and float("²") raises (Fable)
+        nums = [p.strip() for p in parts if p.strip().isascii() and p.strip().replace(".", "", 1).isdigit()]
         if len(parts) == 2 and len(nums) == 2:    # malformed: not stored, the old reading stands
             free, total = float(nums[0]), float(nums[1])
             if free <= total < 1e6:
@@ -341,7 +342,7 @@ def pc_diag(disk, fails):
         for part in [x for x in str(fails).split(";") if x.strip()][:20]:
             lab, sep, n = part.rpartition("=")
             lab = "".join(c for c in lab.strip() if c.isprintable())[:40]
-            if not sep or not lab or not n.strip().isdigit():
+            if not sep or not lab or not (n.strip().isascii() and n.strip().isdigit()):
                 ok = False
                 break
             rows.append({"job": lab, "fails": int(n)})

@@ -316,13 +316,14 @@ def _job_result(label, err=None, now=None):
                 jobs = {}
         except (OSError, ValueError):
             jobs = {}
-        j = jobs.get(label) if isinstance(jobs.get(label), dict) else {}
+        key = str(label)[:60]                     # read and written under one key (Fable: a long label never counted)
+        j = jobs.get(key) if isinstance(jobs.get(key), dict) else {}
         if err is None:
             j = {"fails": 0, "last_ok": now, "last_fail": j.get("last_fail")}
         else:
             j = {"fails": int(j.get("fails") or 0) + 1, "last_ok": j.get("last_ok"), "last_fail": now,
                  "why": f"{type(err).__name__}: {err}"[:200]}
-        jobs[str(label)[:60]] = j
+        jobs[key] = j
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".tmp"
         with open(tmp, "w") as fh:
@@ -822,12 +823,16 @@ def _task_deep(url, tok):
             continue
         _yield_point(f"deep {key}")
         pcstamp.banner("nightly", f"{key}: the season sim the server would otherwise run itself")
+        # each nightly job is its own entry in the failure record (Fable: this loop catches every job's failure,
+        # so the cycle's "deep nightly" label alone would read "nothing failing" while a job failed every night)
         try:
             got = fn()
             if got is not None:
                 ran.append((key, bool(got)))
+                _job_result(f"deep {key}", None if got else RuntimeError("refused by its quality gate"))
         except Exception as e:
             ran.append((key, False))
+            _job_result(f"deep {key}", e)
             print(f"[vigil-pc] deep {key}: failed ({type(e).__name__}: {e}) - "
                   "the server's own nightly still covers it")
     if ran:

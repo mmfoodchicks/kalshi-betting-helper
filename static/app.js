@@ -9166,7 +9166,7 @@ function pcDiagText(pc) {
   if (Array.isArray(pc.failing)) {
     bits.push(pc.failing.length
       ? "failing: " + pc.failing.map((f) => `${f.job} (${f.fails} in a row)`).join(", ")
-      : "no cycle job failing");
+      : "nothing failing (nightly jobs and the cycle's tasks)");
   }
   if (!bits.length) return "";
   const age = pc.diag_s != null ? ` (as of ${Math.round(pc.diag_s / 60)}m ago)` : "";

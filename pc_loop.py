@@ -162,7 +162,15 @@ def _diag_headers():
         bad = sorted(((str(k), int(v.get("fails") or 0)) for k, v in (jobs or {}).items()
                       if isinstance(v, dict) and int(v.get("fails") or 0) > 0), key=lambda kv: -kv[1])
         clean = lambda t: "".join(c for c in t if c not in ";=").encode("ascii", "replace").decode()[:40]
-        out["X-PC-Fails"] = ";".join(f"{clean(k)}={n}" for k, n in bad)[:300]
+        # whole entries only, worst first (Fable: a cut inside an entry made the server drop the list, or read
+        # "=12" as "=1")
+        sent = ""
+        for k, n in bad:
+            ent = f"{clean(k)}={n}"
+            if len(sent) + len(ent) + 1 > 300:
+                break
+            sent = f"{sent};{ent}" if sent else ent
+        out["X-PC-Fails"] = sent
     except FileNotFoundError:
         out["X-PC-Fails"] = ""                    # no cycle has run on this checkout yet: nothing failing
     except (OSError, ValueError, TypeError, AttributeError) as e:
