@@ -49,8 +49,18 @@ _POS = (("PG", "PG/G/UTIL"), ("SG", "SG/G/UTIL"), ("SF", "SF/F/UTIL"), ("PF", "P
         ("PG/SG", "PG/SG/G/UTIL"), ("SF/PF", "SF/PF/F/UTIL"), ("PF/C", "PF/C/F/UTIL"))
 
 
-def _csv(n_games, per_team, seed, day="12/17/2026"):
+def _future_day():
+    """Two days ahead of the real clock, Eastern. The capture stamps `done_ts` off the REAL clock and refuses a
+    record finished after the lock (pinned nba_gpp_capture.py, correctly), so a fixture slate fixed at 12/17/2026
+    7 PM ET turned NG3 and NG4 red the moment that evening passed (CI on e87757a, 2026-12-18)."""
+    import datetime
+    et = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=5)
+    return (et + datetime.timedelta(days=2)).strftime("%m/%d/%Y")
+
+
+def _csv(n_games, per_team, seed, day=None):
     import nba_dfs as ND
+    day = day or _future_day()
     rng = random.Random(seed)
     rows = [ND.HEADER]
     k = 0
@@ -302,10 +312,11 @@ def run(ck):
         # a retry (an arm short of two lineups) is never written; a complete record is
         saved_cap = CAP.capture
         try:
-            CAP.capture = lambda dg, now=None: dict(early, dg=12, retry="an arm holds fewer than two lineups")
+            CAP.capture = lambda dg, now=None: dict(early, dg=12, date=CAP._et_date(t_lock),
+                                                    retry="an arm holds fewer than two lineups")
             CAP.tick(now=t_lock - 600, slates=sl, state_of=lambda season: {})
             retry_written = os.path.exists(CAP._path(CAP._et_date(t_lock), 12))
-            CAP.capture = lambda dg, now=None: dict(early, dg=12)
+            CAP.capture = lambda dg, now=None: dict(early, dg=12, date=CAP._et_date(t_lock))   # its slate's date
             CAP.tick(now=t_lock - 600, slates=sl, state_of=lambda season: {})
             good_written = os.path.exists(CAP._path(CAP._et_date(t_lock), 12))
         finally:
