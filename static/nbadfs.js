@@ -443,6 +443,29 @@ async function _ndCheck(el, i) {
   _ndDraw(el);
 }
 
+// The owner, 2026-12-19: every projected player as a CSV to hand on (a phone's copy could not hold 362 rows). The
+// table's own figures for EVERY player on the slate (not the filter's 60); nothing fetched or computed anew.
+function _ndCsvCell(v) { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+function _ndPoolCsv() {
+  const s = _ND.slate;
+  if (!s || !(s.players || []).length) return;
+  const f = (v, d) => v == null || !isFinite(v) ? "" : Number(v).toFixed(d == null ? 2 : d);
+  const head = ["name", "dk_id", "positions", "team", "opp", "salary", "cpt_salary", "mean", "median", "p25", "p90",
+    "minutes", "pts_per_1k", "status", "starter", "flags", "dk_avg"];
+  const rows = (s.players || []).slice().sort((a, b) => (b.mean == null ? -1e9 : b.mean) - (a.mean == null ? -1e9 : a.mean));
+  const lines = [head.join(",")].concat(rows.map((p) => [p.name, p.id, (p.positions || []).join("/"), p.team, p.opp,
+    p.salary, p.cpt_salary || "", f(p.mean), f(p.median), f(p.floor), f(p.ceiling), f(p.minutes ? p.minutes.mean : null, 1),
+    f(p.value_per_k), _ndStatusWord(p, _ND.confirmed.includes(p.id)).word,
+    p.starter === true ? "yes" : p.starter === false ? "no" : "", (p.uncertain ? ["role?"] : []).concat((p.flags || []).map(String)).join(" "),
+    f(p.hist_fppg)].map(_ndCsvCell).join(",")));
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Vigil_NBA_projections_${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver" }).format(new Date())}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 async function _ndExport(el) {
   if (!_ND.lineups.length) return;
   const body = { csv: _ND.csv, lineups: _ND.lineups, confirmed: _ND.confirmed.slice() };
@@ -478,6 +501,7 @@ function _ndClick(el, ev) {
   const b = ev.target.closest("[data-nd]");
   if (!b || !el.contains(b)) return;
   const act = b.dataset.nd, id = b.dataset.id || "", i = Number(b.dataset.i);
+  if (act === "csvpool") { _ndPoolCsv(); return; }
   if (act === "sort") {
     const k = b.dataset.key;
     _ND.sort = _ND.sort.key === k ? { key: k, dir: -_ND.sort.dir } : { key: k, dir: k === "name" || k === "team" ? 1 : -1 };
@@ -646,7 +670,8 @@ function _ndDraw(el) {
     h += _ndPicks(s);
     h += `<div class="nd-filters nd-ctl"><input type="search" data-nd="q" placeholder="player or team" value="${_ndEsc(_ND.filter.q)}"/>
       ${["", "PG", "SG", "SF", "PF", "C"].map((p) => `<button type="button" class="ptchip${_ND.filter.pos === p ? " on" : ""}" data-nd="pos" data-pos="${p}">${p || "All"}</button>`).join("")}
-      <select data-nd="status"><option value="">every status</option><option value="ok"${_ND.filter.status === "ok" ? " selected" : ""}>no confirmation needed</option><option value="confirm"${_ND.filter.status === "confirm" ? " selected" : ""}>needs your confirmation</option><option value="out"${_ND.filter.status === "out" ? " selected" : ""}>out</option></select></div>`;
+      <select data-nd="status"><option value="">every status</option><option value="ok"${_ND.filter.status === "ok" ? " selected" : ""}>no confirmation needed</option><option value="confirm"${_ND.filter.status === "confirm" ? " selected" : ""}>needs your confirmation</option><option value="out"${_ND.filter.status === "out" ? " selected" : ""}>out</option></select>
+      <button type="button" class="track-mini" data-nd="csvpool" title="Every player on the slate, the table's figures, as a CSV file">Export CSV</button></div>`;
     h += `<div class="nd-scroll nd-pool">${_ndPoolTable()}</div>`;
     h += _ndLineups();
   }

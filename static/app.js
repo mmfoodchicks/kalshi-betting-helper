@@ -9023,6 +9023,25 @@ function _dfsTourneyRows(d) {
     hasMoney: Array.isArray(d.top_money), moneyPlaces: d.money_places,
     lists: { top_top1: d.top_top1 || [], top_ev: d.top_ev || [], top_win: d.top_win || [], top_money: d.top_money || [] } };
 }
+// The owner, 2026-12-19: the board's whole player table as a CSV to hand on (the NBA DFS page has the same button).
+// Every player on the board (not the first 14), the board's own figures; nothing fetched or computed anew.
+function dfsTourneyCsv() {
+  const d = _dfsTourneyData;
+  const players = (d && d.players) || [];
+  if (!players.length) return;
+  const cell = (v) => { const t = v == null ? "" : String(v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const sd = d.kind !== "classic";
+  const head = ["name", "pos", "team", "opp", "salary", "proj"].concat(sd
+    ? ["field_cpt_pct", "field_flex_pct", "opt_cpt_pct", "opt_flex_pct"] : ["field_pct", "opt_pct"], ["field_only"]);
+  const lines = [head.join(",")].concat(players.map((p) => [p.name, p.depth || p.pos || "", p.team || "", p.opp || "",
+    p.salary, p.proj].concat(sd ? [p.field_cpt_pct, p.field_flex_pct, p.opt_cpt_pct, p.opt_flex_pct] : [p.field_pct, p.opt_pct],
+    [p.field_only ? "yes" : ""]).map(cell).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/csv" }));
+  a.download = `Vigil_NFL_${sd ? "showdown" : "classic"}_${d.draft_group_id || "board"}_projections.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 function dfsTourneyCopy(list, i) {
   const d = _dfsTourneyData;
   const rr = _dfsTourneyRows(d);
@@ -9274,7 +9293,8 @@ function renderDfsTourney(d) {
     <tr style="color:var(--muted);text-align:right"><th style="text-align:left">player</th><th>$</th><th>proj</th><th title="the field model's captain share">field CPT</th><th title="the field model's flex share">field FLEX</th><th title="share of simulated games in which the best possible lineup had him at captain">optimal CPT</th><th title="share of simulated games in which the best possible lineup had him at flex">optimal FLEX</th></tr>
     ${shown.map((p) => `<tr style="text-align:right;border-top:1px solid var(--line,#333)${p.field_only ? ";color:var(--muted)" : ""}"><td style="text-align:left">${escapeHtml(p.name)} <span class="small" style="color:var(--muted)">${escapeHtml(p.depth || p.pos || "")}${p.team ? " · " + escapeHtml(p.team) : ""}${p.field_only ? " · field only" : ""}${dfsEligTag(p)}</span></td><td>${nf(p.salary)}</td><td>${p.proj}</td><td>${pct(p.field_cpt_pct)}</td><td>${pct(p.field_flex_pct)}</td><td><b>${pct(p.opt_cpt_pct)}</b></td><td><b>${pct(p.opt_flex_pct)}</b></td></tr>`).join("")}
   </table></div>`;
-  const moreHtml = players.length > 14 ? `<a href="#" class="small" onclick="dfsTourneyAll();return false">${_dfsTourneyAll ? "fewer" : `all ${players.length} players`}</a>` : "";
+  const moreHtml = (players.length > 14 ? `<a href="#" class="small" onclick="dfsTourneyAll();return false">${_dfsTourneyAll ? "fewer" : `all ${players.length} players`}</a>` : "")
+    + (players.length ? ` <a href="#" class="small" style="margin-left:10px" onclick="dfsTourneyCsv();return false" title="Every player on this board, its figures, as a CSV file">⬇ Export CSV</a>` : "");
   const eligHtml = dfsEligNote(d);
   const fieldOnly = ((d.slate || {}).field_only || []);
   const listNames = classic
