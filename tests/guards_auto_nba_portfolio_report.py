@@ -178,6 +178,7 @@ def run(ck):
        str([p5.get("summary"), p0.get("summary"), seen]))
 
     js = open(os.path.join(_ROOT, "static", "nbadfs.js"), encoding="utf-8").read()
+    css = open(os.path.join(_ROOT, "static", "style.css"), encoding="utf-8").read()
     i = js.index("function _ndPortfolio(r)")
     fn = js[i:js.index("\n}\n", i)]
     ck("PR4 the card draws the portfolio: the panel under the lineups, the 'model's worlds, not a contest' label "
@@ -215,6 +216,7 @@ def run(ck):
        "and game size while their parent is off, and shows 'Your settings' with each effect after a build",
        "Game size does NOT set how many teams or games a lineup uses" in js and "parentOff(k)" in js
        and 'd.disabled = String(t.value).trim() === ""' in js and "h += _ndRestrictions(r) + _ndPortfolio(r)" in js
+       and '<span class="nd-dep">set ${needs[k]} first</span>' in js and "input:disabled + .nd-dep" in css
        and "${_ND_SETTINGS_HELP}" in js)
 
     import itertools

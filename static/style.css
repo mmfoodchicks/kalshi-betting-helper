@@ -1645,6 +1645,10 @@ body.nv-lock { overflow: hidden; }
 .nd-settings { margin: 8px 0; }
 .nd-settings summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; }
 .nd-build { margin-top: 4px; }
+/* a setting that only works with another (stack size, game size) is greyed while that one is off, and says so */
+.nd-settings input:disabled { opacity: 0.45; border-style: dashed; cursor: not-allowed; }
+.nd-settings .nd-dep { display: none; font-size: 0.72rem; color: var(--muted); }
+.nd-settings input:disabled + .nd-dep { display: block; }
 /* the NBA contest center card (static/nbacontest.js): tables scroll inside their own box; every tap target 32 px */
 .nc button, .nc select, .nc input[type="text"] { min-height: 34px; min-width: 34px; }
 .nc select { max-width: 100%; }

@@ -672,7 +672,10 @@ function _ndSettingsForm(available, s) {
   // a dependent setting (stack size, game size) is disabled while its parent is off: alone it does nothing (5.4)
   const parentOff = (k) => ({ team_stack: "team_exposure", game_stack: "game_exposure" }[k] !== undefined
     && String(_ndSettings[{ team_stack: "team_exposure", game_stack: "game_exposure" }[k]] ?? "").trim() === "");
-  const num = (k, label, title, lo, hi) => `<label class="small" title="${_ndEsc(title)}">${label} <input type="number" data-ndset="${k}" value="${v(k)}" min="${lo}" max="${hi}" placeholder="off"${parentOff(k) ? " disabled" : ""}/></label>`;
+  // the owner, 2026-12-18: a greyed box that ignored his tap gave no reason -- it now says which box opens it (the
+  // hint shows while the input is disabled, by CSS, so it follows the live toggle in the change handler)
+  const needs = { team_stack: "team stack exp%", game_stack: "game exp%" };
+  const num = (k, label, title, lo, hi) => `<label class="small" title="${_ndEsc(title)}">${label} <input type="number" data-ndset="${k}" value="${v(k)}" min="${lo}" max="${hi}" placeholder="off"${parentOff(k) ? " disabled" : ""}/>${needs[k] ? `<span class="nd-dep">set ${needs[k]} first</span>` : ""}</label>`;
   const objVal = `${_ndSettings.objective}${_ndSettings.obj_q ? ":" + _ndSettings.obj_q : ""}`;
   const obj = _ND_OBJ.map(([o, q, lab]) => {
     const val = q ? `${o}:${q}` : o;
