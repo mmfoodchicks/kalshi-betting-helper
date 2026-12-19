@@ -1,3 +1,20 @@
 {
- "captures": []
+ "captures": [
+  {
+   "graded": false,
+   "key": "2026-12-18_158396",
+   "server_pre_lock": true,
+   "server_ts": 1797637635.2898986,
+   "stamp": 1797637635.2898986,
+   "ungradable": false
+  },
+  {
+   "graded": false,
+   "key": "2026-12-18_158401",
+   "server_pre_lock": true,
+   "server_ts": 1797641194.3245184,
+   "stamp": 1797641194.3245184,
+   "ungradable": false
+  }
+ ]
 }
