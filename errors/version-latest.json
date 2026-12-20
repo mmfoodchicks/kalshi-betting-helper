@@ -41,13 +41,13 @@
   "behind": false,
   "commit": "83501f4",
   "disk": {
-   "free_gb": 337,
+   "free_gb": 336,
    "total_gb": 2000.4
   },
   "failing": [],
   "pull_error": false,
-  "state": "on",
-  "task": null
+  "state": "off",
+  "task": "classic board 157983 (11 games) - requested by Schedule: scheduled (2026-12-19 saturday night), 14 min in"
  },
  "proxy": {
   "cf_connecting_ip": true,
