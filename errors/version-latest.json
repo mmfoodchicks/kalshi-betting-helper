@@ -47,7 +47,7 @@
   "failing": [],
   "pull_error": false,
   "state": "on",
-  "task": "showdown capture 158297 (close), 1 min in"
+  "task": "showdown board 158300 (DET @ MIN) - requested by Schedule: pre-lock refresh (T-4h), 5 min in"
  },
  "proxy": {
   "cf_connecting_ip": true,
