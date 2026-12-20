@@ -2,9 +2,9 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 309 | 12-20 16:17 | Receptions: the model sits -4.1 points off Kalshi's mid over 360 rungs in 13 games |
+| `NFL-DRIFT` | 300 | 12-20 16:17 | Receptions: the model sits -4.1 points off Kalshi's mid over 360 rungs in 13 games |
 | `CRYPTO-log` | 156 | 12-20 14:55 | Paced: cooling down after a 429 |
-| `CRYPTO-429` | 102 | 12-20 16:04 | Kalshi answered 429 to 1 of 11 crypto reads since the last note; page reads paused 15 s |
+| `CRYPTO-429` | 103 | 12-20 18:50 | Kalshi answered 429 to 1 of 8 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-src` | 92 | 12-19 17:25 | HTTPError: HTTP Error 503: Service Unavailable |
 | `CRYPTO-pred-grade` | 43 | 12-19 17:25 | HTTPError: HTTP Error 503: Service Unavailable |
 | `UFCP-market-map` | 25 | 12-20 13:32 | HTTPError: HTTP Error 429: Too Many Requests |
