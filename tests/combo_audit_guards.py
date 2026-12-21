@@ -23367,6 +23367,14 @@ if _T_tn.available():
     _out_tn = _np_tn.setdiff1d(_np_tn.arange(len(_idx_tn)), _rows_tn)
     _keys_tn = ("win", "win_sole", "top1", "top01", "cash", "money", "ev", "ev_notie")
     _cmp_tn = []
+
+    def _two_tn(gap, lattice):
+        """Two processes against one, (agrees, worst gap, rows apart). On DraftKings' lattice every row to 1e-12. Off it
+        a worker's single BLAS thread adds a continuous score in another order than four threads do, and a score on a
+        payout edge flips one bucket: 1 row of 5,743 by 7e-6 on Haswell / Zen kernels, none on SkylakeX (CI red on
+        7d733e6, 2026-12-21, reproduced with OPENBLAS_CORETYPE) -- so at most 0.1% of rows may, never more."""
+        apart = int((gap > 1e-12).sum())
+        return (apart == 0 if lattice else apart <= 0.001 * len(gap)), float(gap.max()), apart
     for _lat in (True, False):
         _X_tn = _np_tn.asarray([_rng_tn.gamma(2.0, p["proj"] / 2.0, size=300) for p in _pl_tn])
         if _lat:
@@ -23379,7 +23387,8 @@ if _T_tn.available():
             all(_np_tn.array_equal(_full_tn[k][_rows_tn], _sub_tn[k][_rows_tn]) for k in _keys_tn),
             all(bool(_np_tn.isnan(_sub_tn[k][_out_tn]).all()) for k in _keys_tn),
             _np_tn.array_equal(_full_tn["opt"], _sub_tn["opt"]) and _np_tn.array_equal(_full_tn["opt"], _sub2_tn["opt"]),
-            max(float(_np_tn.abs(_full_tn[k][_rows_tn] - _sub2_tn[k][_rows_tn]).max()) for k in _keys_tn),
+            _two_tn(_np_tn.max([_np_tn.abs(_full_tn[k][_rows_tn] - _sub2_tn[k][_rows_tn]) for k in _keys_tn], axis=0),
+                    _lat),
             _sub_tn["n_worlds"] == _full_tn["n_worlds"] == 300,
             float(_full_tn["ev"][_rows_tn].max()) > 0))
     try:
@@ -23389,9 +23398,10 @@ if _T_tn.available():
         _raise_tn = True
     ck("scoring only the rows the board reads gives run()'s figures on them EXACTLY -- win, sole win, top 1% and 0.1%, "
        "cash, money, EV and untied EV, bit for bit, on DraftKings' lattice and off it -- NaN on every other lineup, "
-       "and the best-of-ALL-lineups tallies unchanged; two processes agree; a candidate index without the field as its "
+       "and the best-of-ALL-lineups tallies unchanged; two processes agree (every row on the lattice; off it at most "
+       "0.1% of rows on a payout edge); a candidate index without the field as its "
        "own candidates is refused (the buckets must be the field's own)",
-       all(a and b and c and d < 1e-12 and e and g for a, b, c, d, e, g in _cmp_tn) and len(_out_tn) > 0
+       all(a and b and c and d[0] and e and g for a, b, c, d, e, g in _cmp_tn) and len(_out_tn) > 0
        and 0 < len(_rows_tn) < len(_idx_tn) and _raise_tn,
        str(_cmp_tn))
 else:
