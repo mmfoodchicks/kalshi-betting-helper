@@ -25,11 +25,11 @@
    "ungradable": false
   },
   {
-   "graded": false,
+   "graded": true,
    "key": "2026-12-20_158617",
    "server_pre_lock": true,
    "server_ts": 1797806500.6285374,
-   "stamp": 1797806500.6285374,
+   "stamp": 1797841940.7235367,
    "ungradable": false
   }
  ]
