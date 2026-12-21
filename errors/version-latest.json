@@ -1,5 +1,5 @@
 {
- "build_ts": 1797630491,
+ "build_ts": 1797887662,
  "engines": [
   {
    "label": "NBA DFS projections",
@@ -39,7 +39,7 @@
  ],
  "pc": {
   "behind": false,
-  "commit": "83501f4",
+  "commit": "7d733e6",
   "disk": {
    "free_gb": 337,
    "total_gb": 2000.4
@@ -47,7 +47,7 @@
   "failing": [],
   "pull_error": false,
   "state": "on",
-  "task": null
+  "task": "showdown board 158301 (NE @ KC) - requested by Schedule: pre-lock refresh (T-4h), 3 min in"
  },
  "proxy": {
   "cf_connecting_ip": true,
@@ -61,6 +61,6 @@
   "production": true,
   "trusted_ips_honoured": false
  },
- "server_commit": "83501f449017",
- "v": "1797630491"
+ "server_commit": "7d733e6764aa",
+ "v": "1797887662"
 }

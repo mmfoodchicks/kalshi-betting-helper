@@ -6603,8 +6603,8 @@
    "ts": 1797312168
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.835,
+   "close_mkt_ts": 1797887707,
    "close_time": 1798074900,
    "event_ts": 1797902100,
    "graded": 0,
@@ -6627,8 +6627,8 @@
    "ts": 1797312168
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.165,
+   "close_mkt_ts": 1797887707,
    "close_time": 1798074900,
    "event_ts": 1797902100,
    "graded": 0,
