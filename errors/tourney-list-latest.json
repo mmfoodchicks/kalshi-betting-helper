@@ -1,8 +1,8 @@
 {
  "boards": [
   {
-   "age_s": 26,
-   "built_ts": 1797802358,
+   "age_s": 16282,
+   "built_ts": 1797814939,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DET @ MIN)",
    "dg": 158300,
    "ends_ts": 1797830400,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 15086,
+   "age_s": 43922,
    "built_ts": 1797787307,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157983,
@@ -35,7 +35,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 17110,
+   "age_s": 45946,
    "built_ts": 1797785281,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (NE @ KC)",
    "dg": 158301,
@@ -53,7 +53,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 77039,
+   "age_s": 105874,
    "built_ts": 1797725353,
    "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (CHI @ BUF)",
    "dg": 158288,
@@ -71,7 +71,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 92912,
+   "age_s": 121748,
    "built_ts": 1797709480,
    "contest": "NFL $1M Saturday Special [$250K to 1st] (Sat)",
    "dg": 158320,
@@ -87,7 +87,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 249279,
+   "age_s": 278115,
    "built_ts": 1797553111,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
    "dg": 158286,
@@ -105,7 +105,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 507140,
+   "age_s": 535976,
    "built_ts": 1797295247,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
    "dg": 157868,
@@ -123,7 +123,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 593778,
+   "age_s": 622613,
    "built_ts": 1797208616,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
    "dg": 157867,
@@ -141,7 +141,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 618470,
+   "age_s": 647306,
    "built_ts": 1797183925,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157848,
@@ -157,7 +157,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 630613,
+   "age_s": 659449,
    "built_ts": 1797171779,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157848,

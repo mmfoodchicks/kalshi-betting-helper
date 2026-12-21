@@ -41,13 +41,13 @@
   "behind": false,
   "commit": "83501f4",
   "disk": {
-   "free_gb": 336,
+   "free_gb": 337,
    "total_gb": 2000.4
   },
   "failing": [],
   "pull_error": false,
   "state": "on",
-  "task": "showdown board 158300 (DET @ MIN) - requested by Schedule: pre-lock refresh (T-4h), 5 min in"
+  "task": null
  },
  "proxy": {
   "cf_connecting_ip": true,
