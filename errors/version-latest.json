@@ -47,7 +47,7 @@
   "failing": [],
   "pull_error": false,
   "state": "on",
-  "task": "showdown capture 158301 (close), 1 min in"
+  "task": null
  },
  "proxy": {
   "cf_connecting_ip": true,

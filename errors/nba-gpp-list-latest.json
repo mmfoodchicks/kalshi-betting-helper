@@ -13,8 +13,8 @@
    "key": "2026-12-18_158401",
    "server_pre_lock": true,
    "server_ts": 1797641194.3245184,
-   "stamp": 1797641194.3245184,
-   "ungradable": false
+   "stamp": 1797901558.442432,
+   "ungradable": true
   },
   {
    "graded": true,
@@ -33,11 +33,11 @@
    "ungradable": false
   },
   {
-   "graded": false,
+   "graded": true,
    "key": "2026-12-21_158630",
    "server_pre_lock": true,
    "server_ts": 1797896495.0782626,
-   "stamp": 1797896495.0782626,
+   "stamp": 1797930494.012324,
    "ungradable": false
   }
  ]

@@ -1,5 +1,5 @@
 {
- "n": 288,
+ "n": 320,
  "owner": "nfl",
  "rows": [
   {
@@ -6603,13 +6603,13 @@
    "ts": 1797312168
   },
   {
-   "close_mkt": 0.835,
-   "close_mkt_ts": 1797899050,
+   "close_mkt": 0.845,
+   "close_mkt_ts": 1797902006,
    "close_time": 1798074900,
    "event_ts": 1797902100,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.83,
-   "outcome": null,
+   "outcome": 0,
    "prob": 0.8417,
    "shadow": {
     "nfl_book": {
@@ -6627,13 +6627,13 @@
    "ts": 1797312168
   },
   {
-   "close_mkt": 0.165,
-   "close_mkt_ts": 1797899050,
+   "close_mkt": 0.155,
+   "close_mkt_ts": 1797902006,
    "close_time": 1798074900,
    "event_ts": 1797902100,
-   "graded": 0,
+   "graded": 1,
    "mkt": 0.17,
-   "outcome": null,
+   "outcome": 1,
    "prob": 0.1583,
    "shadow": {
     "nfl_book": {
@@ -6649,6 +6649,774 @@
    },
    "ticker": "KXNFLGAME-26DEC21NEKC-NE",
    "ts": 1797312168
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798334100,
+   "event_ts": 1798161300,
+   "graded": 0,
+   "mkt": 0.7524752475247525,
+   "outcome": null,
+   "prob": 0.7271000000000001,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.7524752475247525,
+     "prob": 0.7521491209123504,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.7524752475247525,
+     "prob": 0.7041,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC24HOUPHI-HOU",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798334100,
+   "event_ts": 1798161300,
+   "graded": 0,
+   "mkt": 0.24752475247524752,
+   "outcome": null,
+   "prob": 0.2729,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.24752475247524752,
+     "prob": 0.24785087908764955,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.24752475247524752,
+     "prob": 0.2959,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC24HOUPHI-PHI",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798394400,
+   "event_ts": 1798221600,
+   "graded": 0,
+   "mkt": 0.6470588235294118,
+   "outcome": null,
+   "prob": 0.6471,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.6470588235294118,
+     "prob": 0.6322468088310972,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.6470588235294118,
+     "prob": 0.7192,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC25GBCHI-CHI",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798394400,
+   "event_ts": 1798221600,
+   "graded": 0,
+   "mkt": 0.35294117647058826,
+   "outcome": null,
+   "prob": 0.3529,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.35294117647058826,
+     "prob": 0.3677531911689029,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.35294117647058826,
+     "prob": 0.2808,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC25GBCHI-GB",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798407000,
+   "event_ts": 1798234200,
+   "graded": 0,
+   "mkt": 0.6138613861386139,
+   "outcome": null,
+   "prob": 0.5421,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.6138613861386139,
+     "prob": 0.609708848498661,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.6138613861386139,
+     "prob": 0.6529,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC25BUFDEN-BUF",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798407000,
+   "event_ts": 1798234200,
+   "graded": 0,
+   "mkt": 0.38613861386138615,
+   "outcome": null,
+   "prob": 0.4579,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.38613861386138615,
+     "prob": 0.390291151501339,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.38613861386138615,
+     "prob": 0.3471,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC25BUFDEN-DEN",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798420500,
+   "event_ts": 1798247700,
+   "graded": 0,
+   "mkt": 0.3465346534653465,
+   "outcome": null,
+   "prob": 0.35040000000000004,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.3465346534653465,
+     "prob": 0.3651668007674692,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.3465346534653465,
+     "prob": 0.2948,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC25LARSEA-LAR",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798420500,
+   "event_ts": 1798247700,
+   "graded": 0,
+   "mkt": 0.6534653465346535,
+   "outcome": null,
+   "prob": 0.6496,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.6534653465346535,
+     "prob": 0.6348331992325309,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.6534653465346535,
+     "prob": 0.7052,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC25LARSEA-SEA",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798493400,
+   "event_ts": 1798320600,
+   "graded": 0,
+   "mkt": 0.7524752475247525,
+   "outcome": null,
+   "prob": 0.6629,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.7524752475247525,
+     "prob": 0.7336564799737443,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.7524752475247525,
+     "prob": 0.7596,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC26CININD-CIN",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798493400,
+   "event_ts": 1798320600,
+   "graded": 0,
+   "mkt": 0.24752475247524752,
+   "outcome": null,
+   "prob": 0.3371,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.24752475247524752,
+     "prob": 0.26634352002625566,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.24752475247524752,
+     "prob": 0.2404,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC26CININD-IND",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798506000,
+   "event_ts": 1798333200,
+   "graded": 0,
+   "mkt": 0.7425742574257426,
+   "outcome": null,
+   "prob": 0.7983,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.7425742574257426,
+     "prob": 0.7268851585398347,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.7425742574257426,
+     "prob": 0.773,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC26WASMIN-MIN",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798506000,
+   "event_ts": 1798333200,
+   "graded": 0,
+   "mkt": 0.25742574257425743,
+   "outcome": null,
+   "prob": 0.2017,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.25742574257425743,
+     "prob": 0.2731148414601652,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.25742574257425743,
+     "prob": 0.227,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC26WASMIN-WAS",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.29411764705882354,
+   "outcome": null,
+   "prob": 0.2821,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.29411764705882354,
+     "prob": 0.29021087646715615,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.29411764705882354,
+     "prob": 0.2567,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27ARINO-ARI",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.7058823529411765,
+   "outcome": null,
+   "prob": 0.7179,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.7058823529411765,
+     "prob": 0.7097891235328438,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.7058823529411765,
+     "prob": 0.7433,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27ARINO-NO",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.6,
+   "outcome": null,
+   "prob": 0.47919999999999996,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.6,
+     "prob": 0.5823742190069057,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.6,
+     "prob": 0.4979,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27CARPIT-CAR",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.4,
+   "outcome": null,
+   "prob": 0.5208,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.4,
+     "prob": 0.4176257809930944,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.4,
+     "prob": 0.5021,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27CARPIT-PIT",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.5742574257425742,
+   "outcome": null,
+   "prob": 0.5721,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.5742574257425742,
+     "prob": 0.5689275974311604,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.5742574257425742,
+     "prob": 0.3787,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27CLEBAL-BAL",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.42574257425742573,
+   "outcome": null,
+   "prob": 0.42789999999999995,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.42574257425742573,
+     "prob": 0.43107240256883966,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.42574257425742573,
+     "prob": 0.6213,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27CLEBAL-CLE",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.67,
+   "outcome": null,
+   "prob": 0.5625,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.67,
+     "prob": 0.6638148171277504,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.67,
+     "prob": 0.6063,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27LACMIA-LAC",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.33,
+   "outcome": null,
+   "prob": 0.4375,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.33,
+     "prob": 0.33618518287224963,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.33,
+     "prob": 0.3937,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27LACMIA-MIA",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.46534653465346537,
+   "outcome": null,
+   "prob": 0.3788,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.4803921568627451,
+     "prob": 0.4572564612326044,
+     "ts": 1797918165
+    },
+    "nfl_deep": {
+     "mkt": 0.46534653465346537,
+     "prob": 0.4937,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27NENYJ-NE",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.5346534653465347,
+   "outcome": null,
+   "prob": 0.6212,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.5196078431372549,
+     "prob": 0.5427435387673957,
+     "ts": 1797918165
+    },
+    "nfl_deep": {
+     "mkt": 0.5346534653465347,
+     "prob": 0.5063,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27NENYJ-NYJ",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.40594059405940597,
+   "outcome": null,
+   "prob": 0.3783,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.40594059405940597,
+     "prob": 0.41534168343176064,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.40594059405940597,
+     "prob": 0.2801,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27TBATL-ATL",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798567200,
+   "event_ts": 1798394400,
+   "graded": 0,
+   "mkt": 0.594059405940594,
+   "outcome": null,
+   "prob": 0.6216999999999999,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.594059405940594,
+     "prob": 0.5846583165682393,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.594059405940594,
+     "prob": 0.7199,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27TBATL-TB",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798578300,
+   "event_ts": 1798405500,
+   "graded": 0,
+   "mkt": 0.5841584158415841,
+   "outcome": null,
+   "prob": 0.5679,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.5841584158415841,
+     "prob": 0.5857068876229934,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.5841584158415841,
+     "prob": 0.666,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27TENLV-LV",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798578300,
+   "event_ts": 1798405500,
+   "graded": 0,
+   "mkt": 0.4158415841584158,
+   "outcome": null,
+   "prob": 0.43210000000000004,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.4158415841584158,
+     "prob": 0.4142931123770068,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.4158415841584158,
+     "prob": 0.334,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27TENLV-TEN",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798579500,
+   "event_ts": 1798406700,
+   "graded": 0,
+   "mkt": 0.37623762376237624,
+   "outcome": null,
+   "prob": 0.5175,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.37623762376237624,
+     "prob": 0.41204842367521644,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.37623762376237624,
+     "prob": 0.412,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27SFKC-KC",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798579500,
+   "event_ts": 1798406700,
+   "graded": 0,
+   "mkt": 0.6237623762376238,
+   "outcome": null,
+   "prob": 0.48250000000000004,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.6237623762376238,
+     "prob": 0.5879515763247836,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.6237623762376238,
+     "prob": 0.588,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27SFKC-SF",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798593600,
+   "event_ts": 1798420800,
+   "graded": 0,
+   "mkt": 0.3465346534653465,
+   "outcome": null,
+   "prob": 0.3958,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.3465346534653465,
+     "prob": 0.35971223021582743,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.3465346534653465,
+     "prob": 0.2134,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27JACDAL-DAL",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798593600,
+   "event_ts": 1798420800,
+   "graded": 0,
+   "mkt": 0.6534653465346535,
+   "outcome": null,
+   "prob": 0.6042000000000001,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.6534653465346535,
+     "prob": 0.6402877697841727,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.6534653465346535,
+     "prob": 0.7866,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC27JACDAL-JAC",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798679700,
+   "event_ts": 1798506900,
+   "graded": 0,
+   "mkt": 0.7128712871287128,
+   "outcome": null,
+   "prob": 0.7954,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.7128712871287128,
+     "prob": 0.7059099583893879,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.7128712871287128,
+     "prob": 0.8071,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC28NYGDET-DET",
+   "ts": 1797916488
+  },
+  {
+   "close_mkt": null,
+   "close_mkt_ts": null,
+   "close_time": 1798679700,
+   "event_ts": 1798506900,
+   "graded": 0,
+   "mkt": 0.2871287128712871,
+   "outcome": null,
+   "prob": 0.2046,
+   "shadow": {
+    "nfl_book": {
+     "mkt": 0.2871287128712871,
+     "prob": 0.2940900416106123,
+     "ts": 1797916488
+    },
+    "nfl_deep": {
+     "mkt": 0.2871287128712871,
+     "prob": 0.1929,
+     "ts": 1797916488
+    }
+   },
+   "ticker": "KXNFLGAME-26DEC28NYGDET-NYG",
+   "ts": 1797916488
   }
  ],
  "shadows": [
