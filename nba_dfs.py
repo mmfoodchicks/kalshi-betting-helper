@@ -651,7 +651,7 @@ def _unavailable(why):
     return {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {}, "why": why}
 
 
-def load_projections(slate, builder=None, reader=None):
+def load_projections(slate, builder=None, reader=None, minutes_model=None):
     """{available, why, players: {pid: proj}, worlds: {pid: [..]} or None, n_worlds, meta, counts} for a slate.
 
     The projections module's players are matched to the FILE by dk_id (either of a showdown player's two ids),
@@ -663,8 +663,20 @@ def load_projections(slate, builder=None, reader=None):
     simulate=False (the module's read-only web path: its precomputed store and the canonical records, nothing
     simulated) or read_only=True -- and a build() that takes neither is refused (it could compute inside the
     request). On the PC build() runs as it is. `builder` / `reader` are for the guards (stand-ins for the module's
-    two)."""
+    two).
+
+    `minutes_model` "headroom": the owner's switch (_second_minutes) -- the night on the registered, UNPROVEN
+    alternative fill when the PC's simulation of it covers this file, else the standard projection saying so
+    (`minutes_model` on the answer: asked, served, why). None, the default, is the standard model: that path does not
+    read a byte of the other's files."""
     now = time.time()
+    if minutes_model is not None:
+        got = _second_minutes(slate, minutes_model, now)
+        if got.get("available"):
+            return got
+        return dict(load_projections(slate, builder=builder, reader=reader),
+                    minutes_model={"asked": str(minutes_model)[:20], "served": "standard", "ts": None,
+                                   "why": got["why"]})
     server = not on_pc()
     date = slate_date(slate)
     live = builder is None and reader is None
@@ -701,6 +713,68 @@ def load_projections(slate, builder=None, reader=None):
         while len(_PROJ_CACHE) > _PROJ_KEEP:
             _PROJ_CACHE.popitem(last=False)
     return _prelock(slate, joined, now) if live else joined
+
+
+def _second_minutes(slate, model, now):
+    """The slate on the registered headroom fill (nba_dfs_live.ALT: the PC's simulation of the night, asked for by the
+    owner's switch), joined like the standard projection; or {"available": False, "why": ...}. The FIGURES and worlds
+    are that simulation's; every player's STATUS is the newer of its own and the published board's, because outside
+    the injury watch's window only the board's read stays fresh. A man it did not project is shown unprojected, never
+    given the standard model's figure among the other's. Started games: nba_prelock keeps the STANDARD model's rows
+    only, so a row of this model stands when it was made and had landed before the tip, else the frozen standard row
+    does, flagged `standard_minutes`. Never raises."""
+    try:
+        import nba_dfs_live as L
+        if model != L.ALT:
+            return {"available": False, "why": "no such minutes model"}
+        date = slate_date(slate)
+        landed = L.recalc_mtime(date, L.ALT) if date else None
+        if landed is None:
+            return {"available": False, "why": "its simulation has not landed for this night yet"}
+        key = f"{slate['signature']}|{L.ALT}|{landed}"
+        hit = _PROJ_CACHE.get(key)
+        if hit and now - hit[0] < _PROJ_TTL_S:
+            joined = hit[1]
+        else:
+            rc = L.published(date, L.ALT)
+            if not rc or not isinstance(rc.get("out"), dict) or not isinstance(rc.get("ts"), (int, float)):
+                return {"available": False, "why": "its simulation could not be read (NBALIVE-read)"}
+            keys = set(rc.get("keys") or ())
+            if any(L.key_of(p["name"], p["team"]) not in keys for p in slate["players"]):
+                return {"available": False, "why": "its simulation does not cover every player of this file yet"}
+            o = dict(rc["out"])
+            o["meta"] = dict(o.get("meta") or {}, live_recalc_ts=rc["ts"], live_status_read_ts=rc.get("status_read_ts"),
+                             path="the second minutes model (nba_dfs_live.recalc_alt), the PC's simulation")
+            joined = join_projections(slate, o)
+            if not joined.get("available"):
+                return {"available": False, "why": joined.get("why") or "its simulation matched no player of this file"}
+            joined["statuses"] = _newest_statuses(slate, date, joined.get("statuses") or {}, now)
+            joined["minutes_model"] = {"asked": L.ALT, "served": L.ALT, "ts": rc["ts"], "landed_ts": landed, "why": None}
+            _PROJ_CACHE[key] = (now, joined)
+            while len(_PROJ_CACHE) > _PROJ_KEEP:
+                _PROJ_CACHE.popitem(last=False)
+        mm = joined["minutes_model"]
+        import nba_prelock
+        return nba_prelock.apply_frozen(slate, joined, now=now, clean=_clean_proj,
+                                        own_ts=max(mm["ts"], mm["landed_ts"]))
+    except Exception as e:
+        errlog.note("NBADFS-alt", e, path=slate.get("signature"))
+        return {"available": False, "why": f"its simulation could not be served ({type(e).__name__})"}
+
+
+def _newest_statuses(slate, date, have, now):
+    """{pid: status record}: for each player the newer of `have` (a simulation's record) and the published board's
+    canonical one (nba_projection.for_pool, read only: what the standard path gates on outside the watch's window)."""
+    import nba_projection as NP
+    pool = [{"name": p["name"], "team": p["team"]} for p in slate["players"]]
+    recs = NP.for_pool(date, pool, now=now, engine_fill=False)
+    out = dict(have)
+    for i, p in enumerate(slate["players"]):
+        st = _status_rec_of({"status": (recs[i] or {}).get("status")}) if i < len(recs) and recs[i] else None
+        cur = have.get(p["pid"])
+        if st is not None and (cur is None or (st.get("read_ts") or 0) > (cur.get("read_ts") or 0)):
+            out[p["pid"]] = st
+    return out
 
 
 def _prelock(slate, joined, now):
@@ -957,10 +1031,15 @@ _DK_LEVEL = {"OUT": "out", "O": "out", "IR": "out", "INJ": "out", "SUSP": "out",
 _STRICT = ("out", "doubtful", "questionable", "unknown", "probable", "active")       # strictest first
 
 
-def status_record(player, proj_joined=None):
+def status_record(player, proj_joined=None, file_ts=None):
     """The status record nba_availability gates this player on: the projection's canonical record (the board's
     ESPN read, with its source and read time) when there is one, else an UNKNOWN record with no read time; then
-    DraftKings' Status column applied only where it is stricter (DraftKings OUT is out whatever the board read)."""
+    DraftKings' Status column applied only where it is stricter (DraftKings OUT is out whatever the board read).
+
+    One stricter word gives way (the owner, 2026-12-22): a QUESTIONABLE in a file read at `file_ts` (the slate's
+    `file_ts`, None when not known) when the injury watch SAW ESPN drop him from Questionable / Day-To-Day after it
+    (`cleared` on his record, nba_dfs_live.clears_dk_questionable). Being absent from ESPN's list is not that -- ESPN
+    never lists many men DraftKings rules out -- and an Out or a Doubtful is never lifted here."""
     base = ((proj_joined or {}).get("statuses") or {}).get(player["pid"])
     rec = dict(base) if base else {"value": "unknown", "level": "unknown", "read_ts": None,
                                    "source": "no injury report read for him (no projection carries one)"}
@@ -978,6 +1057,15 @@ def status_record(player, proj_joined=None):
             rec["source"] = f"{rec.get('source')}; DraftKings' file (older) lists {word}"
         return rec
     if dk != "active" and _STRICT.index(dk) < _STRICT.index(lv):
+        if dk == "questionable" and lv == "active" and rec.get("cleared"):
+            import nba_dfs_live as L
+            if L.clears_dk_questionable(rec["cleared"], file_ts):
+                c = rec["cleared"]
+                rec["dk_overruled"] = word
+                rec["source"] = (f"ESPN took him off its injury list ({c.get('word') or 'Questionable'} until "
+                                 f"{L.mt_clock(c['listed_ts'])}, gone at {L.mt_clock(c['ts'])}), after your DraftKings "
+                                 f"file was read ({L.mt_clock(file_ts)}), which still says {word}")
+                return rec
         rec["level"] = dk
         rec["value"] = "out" if dk == "out" else "questionable" if dk in ("doubtful", "questionable") else dk
         rec["source"] = f"{rec.get('source') or 'no source'}; DraftKings' file lists {word}"
@@ -1012,7 +1100,8 @@ def gate_pool(slate, proj_joined, now=None, confirmed=()):
     each gate {decision ok | confirm | blocked, allowed, level, stale, reason} plus the flag, the source, the read
     time and whether the owner confirmed him. `confirmed`: upload ids (confirmed_ids)."""
     now = time.time() if now is None else now
-    pool = [{"player_id": p["id"], "name": p["name"], "pid": p["pid"], "status": status_record(p, proj_joined),
+    fts = slate.get("file_ts")
+    pool = [{"player_id": p["id"], "name": p["name"], "pid": p["pid"], "status": status_record(p, proj_joined, fts),
              "start_ts": p["start_ts"]} for p in slate["players"]]
     ok, out = AV.filter_pool(pool, now=now, confirmed=confirmed, id_key="player_id", stale_s=_stale_of(now))
     gates = {}
@@ -1026,6 +1115,10 @@ def gate_pool(slate, proj_joined, now=None, confirmed=()):
         c = AV.classify(rec, now=now, stale_s=AV.stale_limit(slate["players"][pid]["start_ts"], now))
         g.update(flag=("STALE" if c["stale"] and g["decision"] != "blocked" else c["flag"]), source=c["source"],
                  read_ts=c["read_ts"], confirmed=slate["players"][pid]["id"] in conf)
+        if isinstance(rec.get("cleared"), dict):
+            # when the watch saw ESPN drop him, and DraftKings' word it outranks (None: the file says nothing)
+            g["cleared"] = dict({k: rec["cleared"].get(k) for k in ("ts", "listed_ts", "word")},
+                                over=rec.get("dk_overruled"))
     return gates
 
 
@@ -2437,7 +2530,8 @@ def validate(slate, lineups, now=None, gate=None):
             errs.append("DraftKings needs players from at least two games")
         if gate is not None:
             live = [P[pid] for pid in seen if P[pid]["start_ts"] is None or P[pid]["start_ts"] > now]
-            recs = [{"player_id": p["id"], "name": p["name"], "status": status_record(p, gate.get("proj")),
+            recs = [{"player_id": p["id"], "name": p["name"],
+                     "status": status_record(p, gate.get("proj"), slate.get("file_ts")),
                      "start_ts": p["start_ts"]} for p in live]
             try:
                 AV.check_lineup(recs, now=now, confirmed=gate.get("confirmed") or (), id_key="player_id",
@@ -2448,12 +2542,13 @@ def validate(slate, lineups, now=None, gate=None):
     return {"ok": bool(res) and all(not r["errors"] for r in res), "results": res}
 
 
-def export_csv(original_csv, lineups, now=None, proj_joined=None, confirmed=()):
+def export_csv(original_csv, lineups, now=None, proj_joined=None, confirmed=(), file_ts=None):
     """The upload file: DraftKings' slot header (PG,SG,SF,PF,C,G,F,UTIL or CPT,UTIL x5) and one row of upload ids
     a lineup, written only after every lineup re-validates against the ORIGINAL salary file (re-parsed here, never
     a cached copy) AND passes nba_availability.check_lineup (statuses from `proj_joined`, the owner's
-    `confirmed` ids; with no projection every player needs a confirmation). {ok, csv} or {ok: False, results}."""
-    slate = parse_csv(original_csv)
+    `confirmed` ids; with no projection every player needs a confirmation; `file_ts`: when the file was read, for
+    status_record). {ok, csv} or {ok: False, results}."""
+    slate = dict(parse_csv(original_csv), file_ts=file_ts)
     rows = [[str(x).strip() for x in (lu or [])] for lu in lineups]
     if not rows:
         return {"ok": False, "error": "no lineups to export", "results": []}
@@ -2478,6 +2573,38 @@ def lineup_ids(lu):
 
 
 # ---- what the tab's pool table shows -----------------------------------------------------------------------------
+# nba_dfs_proj's flags that restate a player's STATUS (its _STATUS_FLAGS, guard ST7 holds the two equal)
+_STATUS_CHIPS = ("out", "doubtful", "questionable", "probable", "status_unknown", "status_stale",
+                 "status_no_read_time", "gate_confirm", "gate_blocked", "pool_more_severe")
+
+
+def _live_flags(player, pr, g, espn_rec):
+    """A projected player's flags with the status ones read off the gate as it stands NOW, in the projection's own
+    order: the projection carries the status it was SIMULATED on, so after a clearance, or a newer DraftKings file, his
+    row could say "questionable gate_confirm" beside a status column that no longer did. `pool_more_severe`: the loaded
+    file's own word is stricter than ESPN's (`espn_rec`) as the GATE reads words -- the owner's 2026-12-21 export
+    showed it on six men the gate held for nothing. A row frozen at lock keeps the flags it was frozen with: it is a
+    record."""
+    flags = [str(f) for f in (pr.get("flags") or [])]
+    if pr.get("frozen"):
+        return flags
+    out = []
+    lv = g.get("level")
+    if lv and lv != "active":
+        out.append("status_unknown" if lv == "unknown" else lv)
+    if g.get("stale"):
+        out.append("status_stale")
+    if not isinstance(g.get("read_ts"), (int, float)):
+        out.append("status_no_read_time")
+    if g.get("decision") in ("confirm", "blocked"):
+        out.append("gate_confirm" if g["decision"] == "confirm" else "gate_blocked")
+    word = (player.get("status") or "").strip().upper()
+    dk = None if word in _HEALTHY else _DK_LEVEL.get(word)
+    if dk and _STRICT.index(dk) < _STRICT.index(AV.level_of(espn_rec)):
+        out.append("pool_more_severe")
+    return out + [f for f in flags if f not in _STATUS_CHIPS]
+
+
 def pool_view(slate, proj_joined, gates=None):
     """One row a player for the tab: the file's facts, the projection's figures where there is one, and None (shown
     as a dash) where there is not -- never DraftKings' average in a projection's place -- and the availability
@@ -2485,6 +2612,7 @@ def pool_view(slate, proj_joined, gates=None):
     proj = (proj_joined or {}).get("players") or {}
     gates = gates if gates is not None else gate_pool(slate, proj_joined)
     owner = {o.get("pid"): o for o in (((proj_joined or {}).get("live") or {}).get("overrides") or [])}
+    espn = (proj_joined or {}).get("statuses") or {}
     out = []
     for p in slate["players"]:
         pr = proj.get(p["pid"])
@@ -2498,13 +2626,15 @@ def pool_view(slate, proj_joined, gates=None):
                     "slots": sorted(p["slots"], key=lambda s: CLASSIC_SLOTS.index(s) if s in CLASSIC_SLOTS else 9),
                     "status": p["status"],
                     "avail": {"blocked": "out", "confirm": "confirm"}.get(g.get("decision"), "ok"),
-                    "gate": {k: g.get(k) for k in ("decision", "level", "flag", "stale", "reason", "source", "read_ts")},
+                    "gate": {k: g.get(k) for k in ("decision", "level", "flag", "stale", "reason", "source", "read_ts",
+                                                   "cleared")},
                     "starter": (pr or {}).get("starter") if pr else p["starting"], "hist_fppg": p["hist_fppg"],
                     "projected": pr is not None, "minutes": mins or None, "mean": fp.get("mean"),
                     "median": fp.get("median"), "floor": fp.get("p25"), "p10": fp.get("p10"),
                     "ceiling": fp.get("p90"), "p95": fp.get("p95"), "sd": fp.get("sd"),
                     "value_per_k": (round(1000 * mean / p["salary"], 2) if mean is not None else None),
-                    "uncertain": uncertain_rotation(pr), "flags": (pr or {}).get("flags") or [],
+                    "uncertain": uncertain_rotation(pr),
+                    "flags": _live_flags(p, pr, g, espn.get(p["pid"])) if pr else [],
                     "stats": (pr or {}).get("stats") or {}, "dd_prob": (pr or {}).get("dd_prob"),
                     "td_prob": (pr or {}).get("td_prob"), "fp_per_min": (pr or {}).get("fp_per_min"),
                     "ownership": None,

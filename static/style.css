@@ -1638,6 +1638,14 @@ body.nv-lock { overflow: hidden; }
 .nd-changes { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--yes); background: var(--card2); }
 .nd-changes ul { margin: 4px 0 6px 16px; padding: 0; }
 .nd-changes li { margin: 2px 0; overflow-wrap: anywhere; }
+/* the players waiting for the owner's word, and the switch between the two minutes models */
+.nd-held { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--hold); background: var(--card2); }
+.nd-held ul { list-style: none; margin: 4px 0; padding: 0; }
+.nd-held li { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 5px 0; border-top: 1px solid var(--border); }
+.nd-held li > span { min-width: 0; overflow-wrap: anywhere; }
+.nd-held .nd-conf { flex: none; min-height: 36px; padding: 4px 12px; }
+.nd-model { margin: 6px 0; } .nd-model label { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; cursor: pointer; }
+.nd-model input[type="checkbox"] { min-width: 20px; min-height: 20px; } .nd-model p { margin: 4px 0; }
 .nd-ok { color: var(--yes); }
 .nd-warn { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--hold); background: var(--card2);
   border-radius: 4px; font-size: 0.84rem; }

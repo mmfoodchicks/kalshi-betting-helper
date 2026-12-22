@@ -2207,22 +2207,33 @@ def _run_tree(cmd, cwd=None, capture_output=True, text=True, timeout=None):
     the process group elsewhere) before TimeoutExpired is raised: subprocess.run would kill only the direct
     child and leave a build's grandchildren running into a slate."""
     import subprocess
-    kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=text, **kw)
+    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=text, **_own_group())
     try:
         out, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=60)
-        else:
-            import signal
-            try:
-                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
-            except OSError:
-                proc.kill()
+        _stop_tree(proc)
         proc.communicate(timeout=120)
         raise
     return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+
+
+def _own_group():
+    """Popen's arguments for a child whose whole tree _stop_tree can stop."""
+    import subprocess
+    return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+
+
+def _stop_tree(proc):
+    """Stop a child started with _own_group() and everything it started."""
+    import subprocess
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=60)
+    else:
+        import signal
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except OSError:
+            proc.kill()
 
 
 def _task_profile_probe(url, tok, run=None, now_left=None, slate=None, free_gb=None, now=None):
@@ -2873,11 +2884,157 @@ def _upload_nba(url, tok, date):
             raise RuntimeError(f"{fn} not adopted: {res}")
 
 
-def nba_step(url, tok, done, unsent, api=None, run=None, upload=None):
+# The owner's second minutes model (nba_dfs_live.ALT; 2026-12-22, his words: the second simulation runs "after the
+# default sim ... so pre-lock injury rebuilds don't get slowed down"). Played only when a look finds nothing else to
+# do, in a child of its own, and the lane keeps asking the server while it runs: an injury recalculation owed, the
+# switch turned off or the night's inputs moved stops it at once (it is asked again on the new inputs).
+NBA_ALT_LOOK_S = 5
+NBA_ALT_MAX_S = 900
+
+
+def _alt_spawn(r):
+    """The child that plays one night on the second model (nba_dfs_live.alt_child), its request already written. Its
+    stdin stays open: it ends when this process does. Its answer is a file; nothing reads what it prints."""
+    import subprocess
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import os\ntry:\n    os.nice(10)\nexcept (AttributeError, OSError):\n    pass\n"
+         "import nba_dfs_live; nba_dfs_live.alt_child()"],
+        cwd=_HERE, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **_own_group())
+    proc.stdin.write(json.dumps(r).encode("utf-8") + b"\n")
+    proc.stdin.flush()
+    return proc
+
+
+def _nba_owed(q, done):
+    """True for an injury recalculation the server owes that this process has not played (nba_step's own test)."""
+    return bool(q.get("date") and q.get("sig") and isinstance(q.get("payload"), dict)
+                and done.get(q["date"]) != (q["sig"], q.get("req_ts")))
+
+
+def _nba_alt(r, api, done, spawn=None, stop=None, sleep=time.sleep, clock=time.time):
+    """Play one request of the second minutes model: "played" (its answer is on disk, a failure's included), or why it
+    was stopped -- "injury" (the watch owes a recalculation: that comes first) or "moved" (this request is no longer
+    the one asked for). The child never outlives this call. `spawn` / `stop` / `sleep` / `clock` are for the guards."""
+    import subprocess
+    import nba_dfs_live
+    d, me = r["date"], (r["date"], r["sig"], r.get("req_ts"))
+    proc, why, t = (spawn or _alt_spawn)(r), None, clock()
+    try:
+        while why is None and proc.poll() is None:
+            sleep(NBA_ALT_LOOK_S)
+            if clock() - t > NBA_ALT_MAX_S:
+                why = "late"
+                break
+            try:
+                got = api("/api/pc/nba/recalc")
+            except (OSError, ValueError):
+                continue                         # the site is restarting: nobody can ask for anything meanwhile
+            if any(_nba_owed(q, done) for q in got.get("requests") or []):
+                why = "injury"
+            elif not any((q.get("date"), q.get("sig"), q.get("req_ts")) == me for q in got.get("alt") or []):
+                why = "moved"
+    finally:
+        if proc.poll() is None:
+            (stop or _stop_tree)(proc)
+            try:
+                proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                print(f"[vigil-pc] NBA lane: the second minutes model's process {proc.pid} did not stop in 30 s")
+        elif why in ("injury", "moved") and proc.returncode == 0:
+            why = None                           # it finished in the same look: its answer is whole
+    if why == "late":
+        nba_dfs_live._alt_answer(d, r, why=f"the simulation took over {NBA_ALT_MAX_S // 60} minutes")
+        return "played"
+    if why:
+        return why
+    if proc.returncode != 0:
+        nba_dfs_live._alt_answer(d, r, why=f"the simulation stopped (exit {proc.returncode})")
+    return "played"
+
+
+def _upload_alt(url, tok, date):
+    """The night on the second minutes model, then its small answer (that order: the answer says the night is there).
+    A failure's answer goes alone. Raises on a failed upload, so the lane sends it again."""
+    import gzip
+    import artifacts
+    import boardshare
+    import nba_dfs_live as L
+    res, _age = boardshare.get(L.ALT_RES + date, None)
+    for name in ([] if (res or {}).get("why") else [L.ALT_FILE + date]) + [L.ALT_RES + date]:
+        fn = os.path.basename(boardshare._path(name, "pkl"))
+        with open(os.path.join(boardshare._DIR, fn), "rb") as fh:
+            body = gzip.compress(fh.read())
+        try:
+            got = _api(url, tok, f"/api/art/upload?kind=boards&name={fn}&schema={artifacts.SCHEMA}", data=body,
+                       headers={"Content-Encoding": "gzip", "Content-Type": "application/octet-stream"}, timeout=300)
+        except urllib.error.HTTPError as e:
+            if e.code != 400:
+                raise
+            import errlog
+            errlog.note("PCNBA-size", e, path=fn, msg=f"{len(body) // 1024} KB gzipped refused by the server")
+            if name == L.ALT_RES + date:
+                return
+            L._alt_answer(date, res or {}, why="the night was too large for the server to accept (PCNBA-size)")
+            continue
+        if not got.get("adopted"):
+            raise RuntimeError(f"{fn} not adopted: {got}")
+
+
+def _alt_look(url, tok, asked, api, done, alt, play=None, upload=None):
+    """The second minutes model's turn in a look that found no injury recalculation: send an answer a failed upload
+    left behind, then play the first request this process has not answered. `alt`: the lane's own memory {"done":
+    {date: (sig, req_ts)}, "unsent": set of dates, "sending": the upload under way}. Returns "injury" when it was
+    stopped for one (look again at once). A night is ~15 MB to send, so it goes on a thread of its own: the lane is
+    back to asking for injury recalculations while it does."""
+    import pcstamp
+    upload = upload or _upload_alt
+
+    def send(d):
+        try:
+            upload(url, tok, d)
+            alt["unsent"].discard(d)
+        except Exception as e:
+            alt["unsent"].add(d)
+            print(f"[vigil-pc] NBA lane: {d} second minutes model: upload failed ({type(e).__name__}: {e}) - "
+                  "sending it again")
+
+    def sending(d):
+        alt["sending"] = threading.Thread(target=send, args=(d,), daemon=True)
+        alt["sending"].start()
+    if alt.get("sending") is not None and alt["sending"].is_alive():
+        return None
+    if alt["unsent"]:
+        sending(sorted(alt["unsent"])[0])
+        return None
+    for r in asked:
+        d, key = r.get("date"), (r.get("sig"), r.get("req_ts"))
+        if not d or not r.get("sig") or not isinstance(r.get("payload"), dict) or alt["done"].get(d) == key:
+            continue
+        pcstamp.banner("nba", [f"{d}: the second minutes model (your switch is on) -- "
+                               f"{len(r['payload'].get('pool') or [])} players, 50,000 worlds",
+                               "it stops at once if the injury watch needs a recalculation"])
+        t = time.time()
+        import pc_activity
+        with pc_activity.busy("nba", f"NBA second minutes model {d} (50,000 worlds)"):
+            how = (play or _nba_alt)(r, api, done)
+        if how != "played":
+            print(f"[vigil-pc] NBA lane: {d} second minutes model stopped after {time.time() - t:.0f} s: "
+                  + ("an injury recalculation comes first" if how == "injury" else "the night's inputs moved"))
+            return how
+        alt["done"][d] = key
+        print(f"[vigil-pc] NBA lane: {d} second minutes model answered in {time.time() - t:.0f} s")
+        sending(d)
+        return None                              # one a look: the injury watch is asked again first
+    return None
+
+
+def nba_step(url, tok, done, unsent, api=None, run=None, upload=None, alt=None):
     """One look of the NBA lane: send any answer a failed upload left behind, then play each request the server
     owes that this process has not answered (`done`: {date: (sig, req_ts)} -- the same inputs asked again, after a
     failure or to undo a superseded answer, are a new request). Returns the dates
-    recalculated. `api` / `run` / `upload` are for the guards."""
+    recalculated. `api` / `run` / `upload` are for the guards. `alt` (_alt_look's memory; None: never) lets a look
+    that recalculated nothing and owes no upload play the owner's second minutes model; alt["again"] says it was
+    stopped for an injury recalculation, which the lane looks for again at once."""
     import pcstamp
     api = api or (lambda path: _api(url, tok, path, timeout=60))
     run = run or _nba_recalc
@@ -2893,7 +3050,7 @@ def nba_step(url, tok, done, unsent, api=None, run=None, upload=None):
     for r in got.get("requests") or []:
         d, sig = r.get("date"), r.get("sig")
         key = (sig, r.get("req_ts"))
-        if not d or not sig or done.get(d) == key or not isinstance(r.get("payload"), dict):
+        if not _nba_owed(r, done):
             continue
         n_pool = len(r["payload"].get("pool") or [])
         pcstamp.banner("nba", [f"{d}: the injury watch saw a change -- {n_pool} players, 50,000 worlds"])
@@ -2921,6 +3078,10 @@ def nba_step(url, tok, done, unsent, api=None, run=None, upload=None):
         # after the upload: an SMTP stall must never hold a time-critical injury recalculation off the site
         _notify(lambda N: N.nba_recalc(d, n_pool, secs, ok, (res or {}).get("why")))
         out.append(d)
+    if alt is not None:
+        alt["again"] = False
+        if not out and not unsent:
+            alt["again"] = _alt_look(url, tok, got.get("alt") or [], api, done, alt) == "injury"
     return out
 
 
@@ -2938,9 +3099,12 @@ def nba_main():
     print(f"[vigil-pc] NBA lane: the injury watch's recalculations every {NBA_POLL_S} s, 50,000 worlds on "
           f"{nba_dfs_proj.pc_workers()} processes")
     done, unsent, said = {}, set(), 0.0
+    alt = {"done": {}, "unsent": set(), "again": False}
     while True:
         try:
-            nba_step(url, tok, done, unsent)
+            nba_step(url, tok, done, unsent, alt=alt)
+            if alt["again"]:
+                continue                         # stopped for an injury recalculation: play that now, not in 20 s
         except Exception as e:
             import errlog
             errlog.note("PCNBA-step", e)

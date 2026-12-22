@@ -334,6 +334,24 @@ PREREG2_SHA256: cee518a9d03eab056285ace6deb6d9bae4fb0048202b4e399b26f6a729d79fb5
 research/nba_dfs_proj_backtest.py as FILL_PREREG_SHA256; `readfill` refuses any other text and any date before
 2027-02-03 UTC)
 
+### The owner's switch to the headroom fill (2026-12-22)
+
+The NBA DFS card can show this fill before its test is read: a switch, off by default, labelled unproven wherever its
+figures appear. The owner asked for it after the players of short-handed teams kept coming out high and those of
+crowded teams low, which is the weakness tabled above. Turning it on changes no rule, no window and no default.
+
+- **What it plays.** `nba_dfs_live.recalc_alt`: `build(fill="headroom")` on exactly the recalculation's own inputs (the
+  pool, the statuses, the owner's words and minutes limits) and the same seed, 50,000 worlds, on the PC only. It runs
+  after every injury recalculation the watch owes and is stopped when another is asked for.
+- **What it cannot touch.** Its files are its own (`nbadfs_alt_<date>`), and nothing the standard model feeds reads
+  them: the night's store, the injury watch's change log, the rows frozen at lock, the contest grade, the registered
+  tournament capture. `readfill` simulates both arms itself from its own rows, so the test above is unaffected by the
+  switch or by anything built with it. A lineup built on it is stamped in the ledger (`settings.minutes_model`).
+- **Started games.** Only the standard model's rows are frozen at the tip. A started player keeps this model's row when
+  that simulation had landed before his tip; otherwise the frozen standard row is shown, flagged `standard_minutes`.
+- **What it does not claim.** The figures on the card are the ones above (2025-26, descriptive: 4.90 minutes missed a
+  player against 5.20). Nothing here says it wins contests.
+
 ## Limits, unproven parts, and what was not done
 
 - **Announced-out is an upper bound.** The backtest treats every man not dressed, and every DNP whose box reason a

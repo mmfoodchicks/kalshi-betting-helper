@@ -352,12 +352,20 @@ def served_ts(joined):
 
 
 # ---- SERVE ------------------------------------------------------------------------------------------------------
-def apply_frozen(slate, joined, now=None, clean=None):
+FLAG_STANDARD = "standard_minutes"     # a frozen STANDARD row shown in the second minutes model's table
+
+
+def apply_frozen(slate, joined, now=None, clean=None, own_ts=None):
     """`joined` (nba_dfs.join_projections' shape) with every STARTED player's projection replaced by his frozen row
     (module docstring: SERVE); a copy -- the cached projection is never changed. Adds joined["prelock"]: {"frozen":
     {pid: {staged_ts, source_ts, source, tip_ts}}, "kept": [pid], "unprojected": {pid: reason}}. `clean` is
     nba_dfs._clean_proj (passed by the caller: this module must not import nba_dfs). Never raises: on a failure the
-    started players are shown unprojected (fail closed) and the block says why."""
+    started players are shown unprojected (fail closed) and the block says why.
+
+    `own_ts` (the owner's second minutes model only, nba_dfs._second_minutes): the time by which `joined` was both made
+    and landed. The rows kept here are the STANDARD model's, so a started player's own row stands (flag
+    pre_lock_not_frozen) when his tip came after it; otherwise his frozen standard row is served, flagged
+    `standard_minutes`, never a simulation that landed after his tip."""
     if not enabled() or not isinstance(joined, dict):
         return joined
     now = time.time() if now is None else now
@@ -385,6 +393,12 @@ def apply_frozen(slate, joined, now=None, clean=None):
     for p in started:
         pid, tip = p["pid"], _tip_of(p)
         fz = got.get(pid)
+        if own_ts is not None and own_ts < tip and pid in players:
+            c = dict(players[pid])
+            c["flags"] = [FLAG_KEPT] + [f for f in (c.get("flags") or []) if f not in ("after_lock", FLAG_KEPT)]
+            players[pid] = c
+            block["kept"].append(pid)
+            continue
         if fz is not None:
             row = fz["row"]
             block["frozen"][pid] = {k: fz.get(k) for k in ("staged_ts", "source_ts", "source", "tip_ts", "closed_ts")}
@@ -406,10 +420,11 @@ def apply_frozen(slate, joined, now=None, clean=None):
                 c = clean(dict(row, salary=p.get("salary"))) if clean else dict(row)
                 if worlds is not None:
                     worlds.pop(pid, None)             # the worlds on hand belong to another simulation
-            c["flags"] = [FLAG_FROZEN] + [f for f in (c.get("flags") or []) if f not in ("after_lock", FLAG_FROZEN)]
+            c["flags"] = ([FLAG_FROZEN] + ([FLAG_STANDARD] if own_ts is not None else [])
+                          + [f for f in (c.get("flags") or []) if f not in ("after_lock", FLAG_FROZEN)])
             c["frozen"] = dict(block["frozen"][pid], minutes_cap=row.get("minutes_cap"))
             players[pid] = c
-        elif err is None and sts is not None and sts < tip and pid in players:
+        elif err is None and own_ts is None and sts is not None and sts < tip and pid in players:
             # nothing was staged (the server was down through his window) but the projection served was itself made
             # before his tip: it is a pre-lock figure, and says it was not frozen
             c = dict(players[pid])

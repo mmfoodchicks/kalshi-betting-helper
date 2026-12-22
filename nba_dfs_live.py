@@ -80,6 +80,15 @@ NOTE_MAX = 120
 SOURCE_PAST_S = 2 * 86400  # a source's own time may be up to two days back (a report filed the day before) ...
 SOURCE_SKEW_S = 120        # ... and never in the future beyond a clock's skew
 LIVE_FILE, OVERRIDES_FILE, POOLS_FILE = "nbadfs_live", "nbadfs_overrides", "nbadfs_pools"
+# ESPN clears a man by DROPPING him from its listing, and a man it never listed is missing from it too -- so absence
+# alone says nothing and DraftKings' word stands against it (on 2026-12-21 four men were Out in DraftKings' file and
+# nowhere on ESPN's). Only a removal the watch SAW counts: Questionable / Day-To-Day in one good read, gone from the
+# next, the two at most CLEAR_GAP_S apart (reads are five minutes apart; across a longer gap the removal cannot be
+# dated against DraftKings' file). See clears_dk_questionable.
+CLEAR_GAP_S = 900
+# A listing that held this many names and comes back EMPTY is a failed read, never a mass clearance: read as one, it
+# would let every man ESPN had just called Out into lineups. The last good listing stands (fail closed, NBALIVE-empty).
+EMPTY_MIN = 2
 _DK_TEAM = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH", "PHO": "PHX"}
 
 _lock = threading.Lock()
@@ -321,7 +330,8 @@ def merge_status(rec, ov, now=None):
 
 
 # ---- the owner's pools (the night's recalculation projects HIS files, cheap value plays included) ---------------
-POOL_FIELDS = ("dk_id", "cpt_id", "name", "team", "opp", "positions", "salary", "status", "start_ts", "game")
+POOL_FIELDS = ("dk_id", "cpt_id", "name", "team", "opp", "positions", "salary", "status", "start_ts", "game",
+               "status_ts")
 
 
 def board_date(ts):
@@ -331,14 +341,21 @@ def board_date(ts):
     return clock.mt_date(ts).isoformat()
 
 
-def register_pool(date, players, now=None):
+def register_pool(date, players, now=None, file_ts=None):
     """Remember every player of a file the owner loaded for `date` (board_date of its first tip) as
     nba_dfs_proj.build takes him -- upload id(s), name, team, positions, salary, DraftKings' status word, tip --
     merged across his files by (name, team), bounded (POOL_MAX), kept two days. The recalculation projects this
-    pool. Returns (count, grew)."""
+    pool. Returns (count, changed).
+
+    `file_ts`: when DraftKings' file was read. A man already held takes the word of a NEWER file (and its time,
+    `status_ts`): until 2026-12-22 the night's FIRST file kept its words, so a man DraftKings ruled out after it
+    still took his minutes in the recalculation, and one it cleared stayed out of it, however often the owner
+    reloaded (his 2026-12-21 export: six men flagged for a DraftKings word his file no longer carried). An older
+    file, or one whose time is not known, never changes a word."""
     now = time.time() if now is None else now
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date or "")):
         return 0, False
+    fts = float(file_ts) if isinstance(file_ts, (int, float)) and not isinstance(file_ts, bool) else None
     rows = []
     for p in players or []:
         if not p.get("name"):
@@ -350,7 +367,7 @@ def register_pool(date, players, now=None):
                      "salary": p.get("salary") if isinstance(p.get("salary"), int) else None,
                      "status": str(p.get("status") or "")[:12] or None,
                      "start_ts": p.get("start_ts") if isinstance(p.get("start_ts"), (int, float)) else None,
-                     "game": str(p.get("game") or "")[:12] or None})
+                     "game": str(p.get("game") or "")[:12] or None, "status_ts": fts})
     if not rows:
         return 0, False
     with _FileLock(POOLS_FILE):
@@ -358,20 +375,30 @@ def register_pool(date, players, now=None):
         cut = board_date(now - 2 * 86400)
         d = {k: v for k, v in d.items() if k >= cut and isinstance(v, dict)}
         cur = d.get(date) or {"players": []}
-        seen = {key_of(x["name"], x["team"]) for x in cur.get("players") or []}
-        grew = False
+        by = {key_of(x["name"], x["team"]): x for x in cur.get("players") or []}
+        grew = moved = touched = False
         for x in rows:
             k = key_of(x["name"], x["team"])
-            if k not in seen and len(cur["players"]) < POOL_MAX:
-                cur["players"].append(x)
-                seen.add(k)
-                grew = True
-        if grew:
-            cur["sig"] = _sig(sorted(seen))
-        cur["ts"] = now
-        d[date] = cur
-        _save(POOLS_FILE, d)
-    return len(cur["players"]), grew
+            old = by.get(k)
+            if old is None:
+                if len(cur["players"]) < POOL_MAX:
+                    cur["players"].append(x)
+                    by[k] = x
+                    grew = True
+            elif fts is not None and fts > (old.get("status_ts") or 0):
+                moved = moved or (x["status"] or "") != (old.get("status") or "")
+                old.update(status=x["status"], status_ts=fts)
+                touched = True
+        if grew or moved:
+            # DraftKings' words are inputs of the recalculation (an Out gives his minutes away): a moved word is a
+            # new pool. A pool with no word keeps the signature it always had.
+            cur["sig"] = _sig(sorted(by) + sorted(f"{k}={str(x['status']).upper()}" for k, x in by.items()
+                                                  if x.get("status")))
+        if grew or touched:                      # the table reads itself again by itself: no write when nothing moved
+            cur["ts"] = now
+            d[date] = cur
+            _save(POOLS_FILE, d)
+    return len(cur["players"]), grew or moved
 
 
 def _sig(items):
@@ -446,6 +473,41 @@ def _diff(old, new, read_ts, g):
     return out
 
 
+def _note_cleared(e, new, read_ts):
+    """The game's `cleared` record after a good read `new` (its listing, {espn id: record}): {player key: {"ts" (the
+    read that no longer listed him), "listed_ts" (the last good read that did), "word" (ESPN's word then)}} for every
+    man the watch SAW leave the listing from Questionable / Day-To-Day, the two reads at most CLEAR_GAP_S apart. A
+    man listed again (or who left as Out, Doubtful, Probable) is not in it. `e`: the game's entry before the read."""
+    here = {key_of(r.get("name") or "", r.get("team") or "") for r in new.values()}
+    out = {k: v for k, v in (e.get("cleared") or {}).items() if k not in here}
+    prev = e.get("read_ts")
+    near = (isinstance(prev, (int, float)) and isinstance(read_ts, (int, float)) and 0 < read_ts - prev <= CLEAR_GAP_S)
+    for pid, r in (e.get("listed") or {}).items():
+        k = key_of(r.get("name") or "", r.get("team") or "")
+        if pid in new or k in here:
+            continue
+        if near and (r.get("level") or r.get("value")) == "questionable":
+            out[k] = {"ts": read_ts, "listed_ts": prev, "word": r.get("espn")}
+        else:
+            out.pop(k, None)
+    return out
+
+
+def clears_dk_questionable(cleared, file_ts):
+    """True when a man's Questionable in a DraftKings file read at `file_ts` is OLDER than ESPN clearing him, as the
+    watch saw it (`cleared`: _note_cleared's record for him). The one case where DraftKings' stricter word gives way
+    -- never an Out, never a Doubtful, never a man ESPN simply does not list, never a file whose time is not known
+    (the owner, 2026-12-22, Astra's rule)."""
+    ts = cleared.get("ts") if isinstance(cleared, dict) else None
+    return (isinstance(ts, (int, float)) and isinstance(file_ts, (int, float)) and not isinstance(file_ts, bool)
+            and ts > file_ts)
+
+
+def _cleared_of(entry, name, team):
+    """_note_cleared's record for one man of a game's entry, or None."""
+    return ((entry or {}).get("cleared") or {}).get(key_of(name or "", team or ""))
+
+
 def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep, played=None):
     """One pass of the watch: read every in-window game that is due (bounded, paced), log what changed, and
     recalculate each date with a registered pool whose listing, owner status words or pool changed. Injectable for
@@ -486,6 +548,11 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep, played=
             errlog.note("NBALIVE-read-game", ex, path=gid)
             statuses, reads = {}, {}
         rd = reads.get(gid) or {"ok": False}
+        if rd.get("ok") and len(e.get("listed") or {}) >= EMPTY_MIN \
+                and not any(str(r.get("game_id")) == gid for r in statuses.values()):
+            errlog.note("NBALIVE-empty", msg=f"{gid}: ESPN's listing came back empty after {len(e['listed'])} names; "
+                                             "the last good one stands")
+            rd = {"ok": False}
         if not rd.get("ok"):
             e["ok"] = False                           # the last good listing stays, aging toward stale
             did.append((gid, False))
@@ -499,7 +566,8 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep, played=
                 dates.add(g.get("date"))
         else:
             dates.add(g.get("date"))                  # the first read of a window: recalculate on it
-        e.update(listed=new, read_ts=rd.get("read_ts"), ok=True, n_reads=(e.get("n_reads") or 0) + 1)
+        e.update(cleared=_note_cleared(e, new, rd.get("read_ts")), listed=new, read_ts=rd.get("read_ts"), ok=True,
+                 n_reads=(e.get("n_reads") or 0) + 1)
         did.append((gid, True))
     ovs = active_overrides(now)
     pools = _load(POOLS_FILE)
@@ -575,6 +643,11 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep, played=
             rc = dict(rc, try_ts=now, pending=True, pending_why=why or "the recalculation failed (NBALIVE-recalc)",
                       pending_ts=rc.get("pending_ts") or now)
         live["recalc"][d] = rc
+    if recalc is None:
+        try:
+            _alt_step(live, gl, ovs, pools, now)
+        except Exception as ex:                       # the optional model never costs the watch its pass
+            errlog.note("NBALIVE-alt", ex)
     live["changes"] = live["changes"][-CHANGES_KEPT:]
     cut = board_date(now - 2 * 86400)
     live["recalc"] = {k: v for k, v in live["recalc"].items() if k >= cut}
@@ -869,58 +942,18 @@ def recalc(date, payload, state=None, boards=None, entries=None, workers=1, req=
     Heavy (the season's book, a Monte Carlo): the PC (pc_worker.py --nba, `workers` processes), never the server.
     `req` (the PC's request: date, sig, req_ts, pool_sig, ov_sigs) is stamped on the small summary the server's
     tick applies (RES_PREFIX); the worlds are kept as quarter-point int16 arrays (meta worlds_scale)."""
-    import zlib
     import nba_dfs_proj as X
     import nba_projection as NP
     now = payload.get("now") or time.time()
-    players = [dict(p) for p in payload.get("pool") or []]
-    if not players:
+    if not payload.get("pool"):
         return _answer(date, req, {"players": None, "why": "no pool registered for this date"})
-    if state is None:
-        import nba_matchup as NM
-        import nba_matchup_data as D
-        state = NM.load_book(D.season_of(date))
-    team_gid = {}
-    for g in payload.get("games") or []:
-        team_gid[espn_team(g.get("home"))] = team_gid[espn_team(g.get("away"))] = str(g.get("game_id"))
-    live_reads = payload.get("reads") or {}
-    ovs = payload.get("overrides") or {}
-    import nba_availability as AV
-    base = NP.for_pool(date, players, now=now, engine_fill=True, boards=boards, state=state)
-    recs, rts, st_changes = [], [], []
-    caps = {}                                        # {pool row: the owner's minutes limit}, for the model's fork
-    first = not payload.get("prev")
-    for j, p in enumerate(players):
-        rec = base[j] if j < len(base) else None
-        k = key_of(p["name"], p["team"])
-        st = _watch_status((rec or {}).get("status"), team_gid.get(espn_team(p["team"])), p["name"], p["team"],
-                           live_reads)
-        st = merge_status(st, ovs.get(k), now)
-        lim = ((ovs.get(k) or {}).get("minutes") or {}).get("limit")
-        if isinstance(lim, (int, float)) and not isinstance(lim, bool):
-            caps[j] = float(lim)
-        if (st or {}).get("owner") and st.get("level") == "active":
-            p["status"] = None                       # the owner's word is newer than DraftKings' file
-        if isinstance((st or {}).get("read_ts"), (int, float)):
-            rts.append(st["read_ts"])
-        b_st = (rec or {}).get("status")
-        if first and rec is not None and st and AV.level_of(b_st) != AV.level_of(st):
-            # the first recalculation of a night: what the watch (or the owner) says against the board's read
-            st_changes.append({"kind": "status", "ts": st.get("read_ts") or now, "date": date, "key": k,
-                               "name": p["name"], "team": espn_team(p["team"]), "from": AV.level_of(b_st),
-                               "to": AV.level_of(st), "from_word": (b_st or {}).get("espn") or "the board's read",
-                               "to_word": (OWNER if st.get("owner") else (st.get("espn") or "not listed")),
-                               "source": st.get("source")})
-        recs.append(dict(rec, status=st) if rec is not None and st else rec)
-    seed = zlib.crc32(("nba_dfs_live|" + date).encode()) & 0x7FFFFFFF
+    state, players, recs, caps, rts, st_changes = _night(date, payload, state, boards, now)
+    seed = _seed(date)
     kw = dict(now=now, n_worlds=N_WORLDS, seed=seed, simulate=True, state=state, boards=boards, entries=entries,
               workers=workers)
     after = X.build(players, date, records=recs, minutes_caps=caps or None, **kw)
     if (after.get("meta") or {}).get("error"):
         return _answer(date, req, {"players": None, "why": after["meta"]["error"]})
-    # the limits the model APPLIED, by player key: what overlay() holds the owner's limits against
-    served_caps = {key_of(players[int(j)]["name"], players[int(j)]["team"]): float(v)
-                   for j, v in (((after.get("meta") or {}).get("minutes_caps") or {}).get("applied") or {}).items()}
     prev = payload.get("prev") or {}
     if not prev:                                     # the paired baseline: the board's own statuses, the same seed
         fresh = NP.for_pool(date, [dict(p) for p in payload.get("pool") or []], now=now, engine_fill=True,
@@ -946,15 +979,7 @@ def recalc(date, payload, state=None, boards=None, entries=None, workers=1, req=
                             "team": espn_team(p["team"]), "mean_from": a[0], "mean_to": b[0], "minutes_from": a[1],
                             "minutes_to": b[1], "level": b[2], "vs": vs,
                             "source": "nba_dfs_proj with the injury watch's status read (teammates out applied once)"})
-    W = after.get("worlds")
-    if W:
-        # quarter points, int16: exact (every DraftKings NBA score is a multiple of 0.25) and half of float32 --
-        # 100 KB a man at 50,000 worlds in the file the web workers read
-        after["worlds"] = [X.pack_worlds_q(w) if w is not None else None for w in W]
-        after["meta"] = dict(after.get("meta") or {}, worlds_scale=X.WORLDS_SCALE)
-    after["meta"] = dict(after.get("meta") or {}, live_recalc=True)
-    rec = {"ts": now, "date": date, "seed": seed, "status_read_ts": max(rts) if rts else None, "out": after,
-           "keys": sorted(new), "minutes_caps": served_caps}
+    rec = _record(date, after, players, new, rts, seed, now)
     if not _save_pickle(RECALC_FILE + date, rec):
         # the card reads only what was saved: reporting success here recorded the new signatures, so nothing asked
         # again and the old projection stood (the review of 698dd0a)
@@ -963,6 +988,80 @@ def recalc(date, payload, state=None, boards=None, entries=None, workers=1, req=
     return _answer(date, req, {"players": new, "changes": changes, "status_read_ts": rec["status_read_ts"], "ts": now,
                                "source": "nba_dfs_proj.build(simulate=True) with the injury watch's status read "
                                          "(nba_dfs_live, the PC, 50,000 worlds)"})
+
+
+def _seed(date):
+    import zlib
+    return zlib.crc32(("nba_dfs_live|" + date).encode()) & 0x7FFFFFFF
+
+
+def _night(date, payload, state, boards, now):
+    """The night as the projection model takes it, from the server's payload: (the season's book, the pool, its
+    records carrying each man's status -- the watch's newest read, the owner's word -- the owner's minutes limits
+    {pool row: limit}, the statuses' read times, the status changes against the board's read when this is the night's
+    first). Shared by the recalculation and the second minutes model, so the two never differ in who plays."""
+    import nba_dfs_proj as X
+    import nba_projection as NP
+    players = [dict(p) for p in payload.get("pool") or []]
+    if state is None:
+        import nba_matchup as NM
+        import nba_matchup_data as D
+        state = NM.load_book(D.season_of(date))
+    team_gid = {}
+    for g in payload.get("games") or []:
+        team_gid[espn_team(g.get("home"))] = team_gid[espn_team(g.get("away"))] = str(g.get("game_id"))
+    live_reads = payload.get("reads") or {}
+    ovs = payload.get("overrides") or {}
+    import nba_availability as AV
+    base = NP.for_pool(date, players, now=now, engine_fill=True, boards=boards, state=state)
+    recs, rts, st_changes = [], [], []
+    caps = {}                                        # {pool row: the owner's minutes limit}, for the model's fork
+    first = not payload.get("prev")
+    for j, p in enumerate(players):
+        rec = base[j] if j < len(base) else None
+        k = key_of(p["name"], p["team"])
+        st = _watch_status((rec or {}).get("status"), team_gid.get(espn_team(p["team"])), p["name"], p["team"],
+                           live_reads)
+        st = merge_status(st, ovs.get(k), now)
+        lim = ((ovs.get(k) or {}).get("minutes") or {}).get("limit")
+        if isinstance(lim, (int, float)) and not isinstance(lim, bool):
+            caps[j] = float(lim)
+        if (st or {}).get("owner") and st.get("level") == "active":
+            p["status"] = None                       # the owner's word is newer than DraftKings' file
+        elif st and AV.level_of(st) == "active" and X.norm_status(p.get("status")) == "questionable" \
+                and clears_dk_questionable(_cleared_of(live_reads.get(team_gid.get(espn_team(p["team"]))), p["name"],
+                                                       p["team"]), p.get("status_ts")):
+            p["status"] = None                       # ESPN was seen clearing him after that file (the gate's own rule)
+        if isinstance((st or {}).get("read_ts"), (int, float)):
+            rts.append(st["read_ts"])
+        b_st = (rec or {}).get("status")
+        if first and rec is not None and st and AV.level_of(b_st) != AV.level_of(st):
+            # the first recalculation of a night: what the watch (or the owner) says against the board's read
+            st_changes.append({"kind": "status", "ts": st.get("read_ts") or now, "date": date, "key": k,
+                               "name": p["name"], "team": espn_team(p["team"]), "from": AV.level_of(b_st),
+                               "to": AV.level_of(st), "from_word": (b_st or {}).get("espn") or "the board's read",
+                               "to_word": (OWNER if st.get("owner") else (st.get("espn") or "not listed")),
+                               "source": st.get("source")})
+        recs.append(dict(rec, status=st) if rec is not None and st else rec)
+    return state, players, recs, caps, rts, st_changes
+
+
+def _record(date, after, players, figs, rts, seed, now):
+    """The published file of one simulated night (published() reads it): the projection with its worlds packed, the
+    players it covers and the minutes limits the model APPLIED, by player key (what overlay() holds the owner's
+    limits against)."""
+    import nba_dfs_proj as X
+    served_caps = {key_of(players[int(j)]["name"], players[int(j)]["team"]): float(v)
+                   for j, v in (((after.get("meta") or {}).get("minutes_caps") or {}).get("applied") or {}).items()}
+    W = after.get("worlds")
+    if W:
+        # quarter points, int16: exact (every DraftKings NBA score is a multiple of 0.25) and half of float32 --
+        # 100 KB a man at 50,000 worlds in the file the web workers read
+        after["worlds"] = [X.pack_worlds_q(w) if w is not None else None for w in W]
+        after["meta"] = dict(after.get("meta") or {}, worlds_scale=X.WORLDS_SCALE)
+    after["meta"] = dict(after.get("meta") or {}, live_recalc=True)
+    return {"ts": now, "date": date, "seed": seed, "status_read_ts": max(rts) if rts else None, "out": after,
+            "keys": sorted(figs), "minutes_caps": served_caps}
 
 
 def _answer(date, req, res):
@@ -1000,17 +1099,23 @@ def _save_pickle(name, obj):
         return False
 
 
-def published(date):
+def _file_of(date, model=None):
+    return (ALT_FILE if model == ALT else RECALC_FILE) + str(date)
+
+
+def published(date, model=None):
     """The newest recalculation for `date` ({"ts", "status_read_ts", "out": nba_dfs_proj.build's shape, "keys"}),
-    or None: a file this module's own child wrote, read once per version a process."""
+    or None: a file this module's own child wrote, read once per version a process. `model` ALT: the second minutes
+    model's simulation of the night instead (its own file; the standard one is never read for it, nor it for the
+    standard)."""
     import pickle
     import boardshare
-    p = boardshare._path(RECALC_FILE + str(date), "pkl")
+    p = boardshare._path(_file_of(date, model), "pkl")
     try:
         m = os.path.getmtime(p)
     except OSError:
         return None
-    hit = _pub.get(date)
+    hit = _pub.get((date, model))
     if hit and hit[0] == m:
         return hit[1]
     try:
@@ -1019,17 +1124,178 @@ def published(date):
     except Exception as e:
         errlog.note("NBALIVE-read", e, path=str(date))
         return None
-    _pub.clear()                                     # one night a process
-    _pub[date] = (m, d)
+    _pub.clear()                                     # one night a process, whichever model it is on
+    _pub[(date, model)] = (m, d)
     return d
 
 
-def recalc_mtime(date):
+def recalc_mtime(date, model=None):
     import boardshare
     try:
-        return os.path.getmtime(boardshare._path(RECALC_FILE + str(date), "pkl"))
+        return os.path.getmtime(boardshare._path(_file_of(date, model), "pkl"))
     except OSError:
         return None
+
+
+# ---- the second minutes model (the owner's switch, 2026-12-22) --------------------------------------------------
+# nba_dfs_proj's registered alternative to the proportional 240-minute fill, fill="headroom" (PRE-REGISTRATION 2 in
+# research/reports/nba_dfs_proj.md: games of 2026-12-03 to 2027-01-31, read ONCE, not before 2027-02-03), as something
+# the owner can look at and build on before its test: off by default, labelled unproven wherever it shows. Nothing the
+# standard model feeds reads it -- the night's store, the injury watch's recalculation and change log, nba_prelock's
+# frozen rows, the contest grade, the registered tournament capture (nba_gpp_capture) -- and the registered read
+# simulates both fills itself, from its own rows, so nothing here can move it.
+# It is played on the PC only, only for a night the switch is on, AFTER every recalculation the watch owes, in a child
+# the lane stops at once when the watch asks for another (pc_worker._nba_alt): an injury rebuild never waits for it.
+ALT = "headroom"
+ALT_FILE = "nbadfs_alt_"             # + date: the night on this model (published(date, ALT))
+ALT_RES = "nbadfs_altres_"           # + date: the PC's small answer {"sig", "req_ts", "ts" or "why"}
+ALT_WANT = "nbadfs_altwant"          # {date: when the switch was turned on for it}
+ALT_REQ = "nbadfs_altreq"            # {date: {"sig", "req_ts", "payload"}}: what the PC owes
+
+
+def want_alt(date, on=True, now=None):
+    """The owner's switch for one night: True when `date` is wanted afterwards. Written only when it changes."""
+    now = time.time() if now is None else now
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date or "")):
+        return False
+    if bool(_load(ALT_WANT).get(date)) == bool(on):
+        return bool(on)
+    with _FileLock(ALT_WANT):
+        cut = board_date(now - 2 * 86400)
+        d = {k: v for k, v in _load(ALT_WANT).items() if k >= cut}
+        if on:
+            d[date] = now
+        else:
+            d.pop(date, None)
+        _save(ALT_WANT, d)
+    return bool(on)
+
+
+def alt_result(date):
+    """(the PC's newest answer for the second model's `date`, how long ago it arrived), or (None, None)."""
+    import boardshare
+    res, age = boardshare.get(ALT_RES + str(date), None)
+    return (res, age) if isinstance(res, dict) else (None, None)
+
+
+def _alt_answered(r, res):
+    return bool(res) and res.get("sig") == r.get("sig") and (res.get("req_ts") or 0) >= (r.get("req_ts") or 0)
+
+
+def _alt_step(live, gl, ovs, pools, now):
+    """The background pass's part: for each night the switch is on with a game ahead and a file loaded, keep the PC's
+    request on the inputs the standard recalculation would take NOW (req_sig: the listing, the owner's words, the
+    pool, the night's store). A failed answer is asked again after FAIL_RETRY_S."""
+    want = _load(ALT_WANT)
+    if not want:
+        return
+    reqs, moved = _load(ALT_REQ), False
+    for d in want:
+        if not (pools.get(d) or {}).get("players") \
+                or not any(g.get("date") == d and (g.get("start_ts") or 0) > now for g in gl):
+            continue
+        payload = dict(_payload(d, live, gl, ovs, now, pools[d]), prev={})
+        sig = req_sig(payload)
+        on_file = reqs.get(d) or {}
+        res, age = alt_result(d)
+        failed = _alt_answered(on_file, res) and res.get("why") and (age or 0) >= FAIL_RETRY_S
+        if on_file.get("sig") != sig or failed:
+            reqs[d] = {"sig": sig, "req_ts": now, "payload": payload}
+            moved = True
+    if moved:
+        cut = board_date(now - 2 * 86400)
+        _save(ALT_REQ, {k: v for k, v in reqs.items() if k >= cut})
+
+
+def alt_requests(now=None):
+    """What the PC owes on the second model (beside pending_requests in /api/pc/nba/recalc): each wanted night's
+    request with no answer yet and a game still ahead."""
+    now = time.time() if now is None else now
+    want = _load(ALT_WANT)
+    out = []
+    for d, r in sorted(_load(ALT_REQ).items()) if want else ():
+        if d not in want or not isinstance(r, dict) or not r.get("sig") or not isinstance(r.get("payload"), dict) \
+                or not any(isinstance(g, dict) and (g.get("start_ts") or 0) > now for g in r["payload"].get("games") or []):
+            continue
+        if not _alt_answered(r, alt_result(d)[0]):
+            out.append({"date": d, "sig": r["sig"], "req_ts": r.get("req_ts"), "payload": r["payload"]})
+    return out
+
+
+def alt_state(date, now=None):
+    """What the card says about the switch for one night: {"on", "ts" (the inputs' time of the simulation that landed
+    last), "pending", "why" (why the newest is not here yet)}."""
+    want = bool(_load(ALT_WANT).get(date)) if date else False
+    r = _load(ALT_REQ).get(date) or {}
+    res, _age = alt_result(date)
+    done = _alt_answered(r, res) if r else False
+    pending = want and not (done and not res.get("why"))
+    why = None
+    if pending:
+        import boardshare
+        if boardshare.pc_status().get("state") not in ("on", "behind"):
+            why = "your PC is off, and this simulation runs only there"
+        elif done:
+            why = f"the last try failed ({str(res.get('why'))[:160]}); asked again within 5 minutes"
+        elif not r:
+            why = "asked for; your PC starts it within about a minute"
+        else:
+            why = "your PC is playing it, after any injury recalculation"
+    return {"on": want, "ts": (res or {}).get("ts"), "pending": pending, "why": why}
+
+
+def recalc_alt(date, payload, state=None, boards=None, entries=None, workers=1, req=None):
+    """The night on the second minutes model: the recalculation's own inputs (_night) and seed, one simulation with
+    fill="headroom", no baseline and no change log. The PC only (pc_worker's NBA lane, in a child it can stop)."""
+    import nba_dfs_proj as X
+    now, t0 = payload.get("now") or time.time(), time.time()
+    if not payload.get("pool"):
+        return _alt_answer(date, req, why="no file registered for this date")
+    state, players, recs, caps, rts, _ch = _night(date, payload, state, boards, now)
+    after = X.build(players, date, records=recs, minutes_caps=caps or None, now=now, n_worlds=N_WORLDS,
+                    seed=_seed(date), simulate=True, state=state, boards=boards, entries=entries, workers=workers,
+                    fill=ALT)
+    meta = after.get("meta") or {}
+    if meta.get("error") or meta.get("fill") != ALT:
+        return _alt_answer(date, req, why=meta.get("error") or "the model did not play the headroom fill")
+    if not _save_pickle(ALT_FILE + date, dict(_record(date, after, players, _figs(after), rts, _seed(date), now),
+                                              model=ALT)):
+        return _alt_answer(date, req, why="the simulation could not be saved (NBALIVE-write)")
+    return _alt_answer(date, req, ts=now, n=len(players), secs=round(time.time() - t0, 1))
+
+
+def _alt_answer(date, req, **res):
+    """The small summary the server reads (ALT_RES + date), stamped with the request it answers. Returns `res`."""
+    if req:
+        import boardshare
+        boardshare.put(ALT_RES + str(date), dict(res, sig=req.get("sig"), req_ts=req.get("req_ts")))
+    return res
+
+
+def alt_child():
+    """The PC lane's child (python -c "import nba_dfs_live; nba_dfs_live.alt_child()"): one request as a line of JSON
+    on stdin, its files written to the boards directory, one JSON line on stdout. A process of its own so the lane can
+    stop it in the middle of a game. The lane holds the pipe open while it wants the answer: when it closes -- the
+    lane was stopped by an update, or its window was closed -- this process ends at once instead of finishing a
+    simulation nobody will send."""
+    import sys
+    r = json.loads(sys.stdin.buffer.readline().decode("utf-8"))
+
+    def _with_the_lane():
+        # the raw descriptor: a thread waiting inside sys.stdin's own lock aborts the interpreter as it shuts down
+        # (exit -6 after a perfectly good answer, which the lane then recorded as a failure -- guard MS5)
+        fd = sys.stdin.fileno()
+        while os.read(fd, 4096):
+            pass
+        os._exit(3)
+    threading.Thread(target=_with_the_lane, daemon=True).start()
+    import nba_dfs_proj as X
+    try:
+        res = recalc_alt(r["date"], r["payload"], workers=X.pc_workers(), req=r)
+    except Exception as e:
+        errlog.note("NBALIVE-alt", e, path=str(r.get("date")))
+        res = _alt_answer(r["date"], r, why=f"the simulation failed ({type(e).__name__})")
+    print(json.dumps({"ok": not res.get("why"), "why": res.get("why")}))
 
 
 # ---- the DFS card ---------------------------------------------------------------------------------------------
@@ -1061,7 +1327,7 @@ def _served_caps(slate, meta):
         return {}
     try:
         first = slate.get("first_start_ts")
-        rc = published(board_date(first)) if first else None
+        rc = published(board_date(first), ALT if meta.get("fill") == ALT else None) if first else None
     except Exception as e:
         errlog.note("NBALIVE-caps", e)
         return {}
@@ -1084,6 +1350,7 @@ def overlay(slate, joined, now=None, live=None, overrides=None):
     minutes limits and, for each, whether the projection SERVED applied it -- true only when `joined` is a
     recalculation whose model applied that exact limit to him (_served_caps: the published file's own list);
     a limit typed, changed or cleared since reads NOT YET APPLIED / still held until the next recalculation."""
+    import nba_availability as AV
     now = time.time() if now is None else now
     live = _load(LIVE_FILE) if live is None else live
     ovs = active_overrides(now) if overrides is None else overrides
@@ -1095,6 +1362,12 @@ def overlay(slate, joined, now=None, live=None, overrides=None):
     for p in slate["players"]:
         pid = p["pid"]
         e = _game_entry(live, p["team"], p.get("start_ts"))
+        k0 = key_of(p["name"], p["team"])
+        if str((statuses.get(pid) or {}).get("source") or "").startswith(OWNER) and (p.get("start_ts") or 0) > now \
+                and not (ovs.get(k0) or {}).get("status"):
+            # a word the owner has since cleared, carried in on the simulation's record: it was never a read of
+            # anything, and he took it back
+            statuses.pop(pid)
         # the LAST GOOD listing is laid on whatever the newest read's `ok` says (a failed read keeps it, tick's "the
         # last good listing stays"): skipping it when the next read failed admitted a man the watch had just read OUT,
         # on the board's older record and the hour rule (the review of 967575f, B2); `ok` decides only `watched`
@@ -1106,6 +1379,11 @@ def overlay(slate, joined, now=None, live=None, overrides=None):
                 refreshed += 1
             if watching(e, p.get("start_ts")) and isinstance(statuses.get(pid), dict):
                 statuses[pid] = dict(statuses[pid], watched=True)
+            c, rec = _cleared_of(e, p["name"], p["team"]), statuses.get(pid)
+            if c and isinstance(rec, dict) and AV.level_of(rec) == "active" and (rec.get("read_ts") or 0) >= c["ts"]:
+                # still off the listing at a read as new as the one that lost him: the gate may weigh it against an
+                # older DraftKings Questionable (nba_dfs.status_record), and the card says when he came off
+                statuses[pid] = dict(rec, cleared=dict(c))
         ov = ovs.get(key_of(p["name"], p["team"]))
         if ov:
             if ov.get("status"):
@@ -1141,9 +1419,51 @@ def overlay(slate, joined, now=None, live=None, overrides=None):
     return j
 
 
-def view(slate, now=None, since=None, live=None, overrides=None):
+def _slate_entry(live, g):
+    """The watch's entry for one game of a file, or None: both clubs, and a tip within six hours."""
+    return next((v for v in (live.get("games") or {}).values()
+                 if {espn_team(v.get("home")), espn_team(v.get("away"))} == {espn_team(g["home"]), espn_team(g["away"])}
+                 and abs((v.get("tip_ts") or 0) - (g.get("start_ts") or 0)) < 6 * 3600), None)
+
+
+def table_sig(slate, now=None, live=None, overrides=None, minutes_model=None):
+    """What the card's TABLE is made of, as a short string: two different answers mean the table on screen is out of
+    date, and the page reads it again by itself (the owner, 2026-12-22: it showed the old statuses, and the CSV
+    exported them, until he tapped Rebuild). For the file's night: the projection files (their arrival here, never
+    opened) and the Matchups board's -- its read of ESPN is every status outside the watch's window -- each game's
+    listing, tip and whether its read has gone stale, and the owner's words. The read TIMES are not in
+    it: a read that changed nothing only moves the time beside each status, which the page takes from view()."""
+    import hashlib
+    import boardshare
+    import nba_availability as AV
+    now = time.time() if now is None else now
+    live = _load(LIVE_FILE) if live is None else live
+    ovs = active_overrides(now) if overrides is None else overrides
+    first = slate.get("first_start_ts")
+    date = board_date(first) if first else None
+    files = []
+    if date:
+        board = boardshare.mtime(f"matchups_nba_{date}")      # matchups.index_name (guard ST8 holds them equal)
+        files = [_store_mtime(date), recalc_mtime(date), recalc_mtime(date, ALT) if minutes_model == ALT else None,
+                 board, bool(board and now - board > AV.STATUS_STALE_S)]
+    games = []
+    for gk, g in sorted(slate["games"].items()):
+        tip, e = g.get("start_ts"), _slate_entry(live, g)
+        rts = (e or {}).get("read_ts")
+        lim = AV.stale_limit(tip, now) if watching(e, tip) else AV.STATUS_STALE_S
+        games.append([gk, bool(tip and now >= tip), None if rts is None else now - rts > lim,
+                      sorted((str(k), (v or {}).get("level"), (v or {}).get("espn"))
+                             for k, v in ((e or {}).get("listed") or {}).items())])
+    teams = {espn_team(t) for g in slate["games"].values() for t in (g["home"], g["away"])}
+    blob = json.dumps([date, files, games, _ov_sig(ovs, teams)], default=str)
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def view(slate, now=None, since=None, live=None, overrides=None, minutes_model=None):
     """What the card shows about the watch for the file's games and players: each game's tip, whether its window
-    is open, its last read and its age; the changes since `since` for the file's players; the overrides."""
+    is open, its last read and its age; the changes since `since` for the file's players; the overrides; `table_sig`
+    (above). `minutes_model` ALT (the owner's switch): the recalculation it names, and what is pending, are the
+    second model's (`alt`), since those are the projections on his screen."""
     now = time.time() if now is None else now
     live = _load(LIVE_FILE) if live is None else live
     ovs = active_overrides(now) if overrides is None else overrides
@@ -1152,10 +1472,7 @@ def view(slate, now=None, since=None, live=None, overrides=None):
     games = []
     for gk, g in sorted(slate["games"].items(), key=lambda kv: kv[1].get("start_ts") or 0):
         tip = g.get("start_ts")
-        e = next((v for v in (live.get("games") or {}).values()
-                  if {espn_team(v.get("home")), espn_team(v.get("away"))} == {espn_team(g["home"]),
-                                                                              espn_team(g["away"])}
-                  and abs((v.get("tip_ts") or 0) - (tip or 0)) < 6 * 3600), None)
+        e = _slate_entry(live, g)
         first = slate.get("first_start_ts")
         opens = (min(tip, first) if first else tip) - WINDOW_S if tip else None
         games.append({"game": gk, "tip_ts": tip, "window_open_ts": opens,
@@ -1174,7 +1491,11 @@ def view(slate, now=None, since=None, live=None, overrides=None):
           and (since is None or (c.get("ts") or 0) > since)]
     date = board_date(slate["first_start_ts"]) if slate.get("first_start_ts") else None
     rc = ((live.get("recalc") or {}).get(date) or {}) if date else {}
-    return {"games": games, "changes": ch[-80:], "n_changes": len(ch),
+    alt = alt_state(date, now) if minutes_model == ALT else None
+    if alt:
+        rc = {"ts": alt["ts"], "pending": alt["pending"], "pending_why": alt["why"], "pending_ts": None}
+    return {"games": games, "changes": ch[-80:], "n_changes": len(ch), "alt": alt,
+            "table_sig": table_sig(slate, now, live, ovs, minutes_model),
             "overrides": [dict(v, key=k) for k, v in ovs.items() if k in keys],
             "recalc_ts": rc.get("ts"), "recalc_busy_ts": rc.get("busy_ts"), "now": now,
             "recalc_pending": ({"why": rc.get("pending_why"), "since": rc.get("pending_ts")} if rc.get("pending")

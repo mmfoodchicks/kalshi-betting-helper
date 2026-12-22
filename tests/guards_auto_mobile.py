@@ -98,7 +98,7 @@ def _nba_fixture(A, now):
                         "dd_prob": 0.12, "td_prob": 0.01, "fp_per_min": 1.02, "starter": i % 2 == 0})
     joined = N.join_projections(slate, {"players": players, "worlds": None, "meta": {"synthetic": True}})
     keep = A._nba_dfs_proj
-    A._nba_dfs_proj = lambda s: N.live_overlay(s, N.join_projections(s, {"players": players, "worlds": None,
+    A._nba_dfs_proj = lambda s, mm=None: N.live_overlay(s, N.join_projections(s, {"players": players, "worlds": None,
                                                                        "meta": {"synthetic": True}}))
     try:
         c = A.app.test_client()
@@ -373,7 +373,7 @@ def _static_checks(ck):
        "each from the payload as served (no figure computed in the browser), an owner's word shown as his word with "
        "the time he typed it; the rest after them",
        order[:len(want)] == want and "const readTs = (p.gate || {}).read_ts;" in pool
-       and 'readTs ? `read ${_ndMT(readTs)}` : "no read time"}' in pool and "p.value_per_k" in pool
+       and 'readTs ? `<span data-rt="${_ndEsc(p.id)}">read ${_ndMT(readTs)}</span>` : "no read time"}' in pool and "p.value_per_k" in pool
        # an owner's word is shown as his word with the time he typed it, never as a fresh read (review of 7432450, N1)
        and 'startsWith("OWNER-CONFIRMED") && p.owner && p.owner.status ? `your word, typed ${_ndMT(p.owner.status.ts)}`' in pool
        and "_ndNum(p.ceiling)" in pool and "(p.flags || [])" in pool and "value_per_k = " not in js

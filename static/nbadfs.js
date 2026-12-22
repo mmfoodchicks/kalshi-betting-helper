@@ -9,9 +9,12 @@
 // build, check, export and late swap sends those confirmations -- nothing is available as a group.
 // The injury watch (nba_dfs_live): the card polls /api/nba/dfs/live once a minute while it is on screen and shows
 // what changed since the owner's last build, with a one-tap Rebuild -- it never rebuilds, enters or changes a lineup
-// by itself. The owner's own words on a player ("confirmed starting", "confirmed out", a minutes limit) are typed in
+// by itself. The TABLE does follow by itself (the owner, 2026-12-22): when the poll's table_sig says a status, a
+// projection or his word moved, the file is read again in the background, and the table, the strip of held players and
+// the CSV are the new ones (_ndRefresh). The owner's own words on a player ("confirmed starting", "confirmed out", a minutes limit) are typed in
 // his breakdown, kept on the server labelled OWNER-CONFIRMED, and expire at his game's tip.
 const _ND_POLL_MS = 60000;
+const _ND_SOON_MS = 20000;      // the next look while the PC is on a new simulation
 const _ND = {
   csv: "", source: "", dg: "", slate: null, slates: null, sort: { key: "salary", dir: -1 },
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
@@ -20,6 +23,9 @@ const _ND = {
   // the owner's attribution for his next word (where he read it, that source's time in MT "HH:MM", a note) and the
   // club whose players he is confirming at once ({team, ids})
   src: { source: "nba_report", at: "", note: "" }, cfm: null,
+  // when DraftKings' words in the file were read; the change list's start; the table's own last update; the parts of the
+  // card that wait to be redrawn because he was typing in them
+  csvTs: null, sinceTs: null, autoTs: null, refreshing: false, dirty: new Set(), heldAll: false, soon: null,
 };
 const _ND_KEY = "vigil.nbadfs.settings";
 const _ND_SET = ["objective", "n", "min_unique", "max_exposure", "salary_min", "salary_max", "q_max",
@@ -32,7 +38,16 @@ const _ND_OBJ = [["mean", "", "Mean (projected points)"], ["median", "", "Median
   ["floor", "25", "Floor (sum of p25s)"], ["floor", "10", "Floor (sum of p10s)"],
   ["ceiling", "90", "Ceiling (sum of p90s)"], ["ceiling", "95", "Ceiling (sum of p95s)"],
   ["value", "", "Value (points per $1K)"]];
-let _ndSettings = Object.assign({}, _ND_DEF, { obj_q: "" });
+// minutes_model: "" the standard model, "headroom" the owner's switch to the registered, unproven one (nba_dfs_live.ALT)
+let _ndSettings = Object.assign({}, _ND_DEF, { obj_q: "", minutes_model: "" });
+
+// What every request carries: the file's text, when DraftKings' words in it were read (only a file OLDER than ESPN
+// clearing a man gives way to it, nba_dfs.status_record) and the minutes model his switch is on.
+function _ndReq(extra) {
+  const b = { csv: _ND.csv, csv_ts: _ND.csvTs };
+  if (_ndSettings.minutes_model) b.minutes_model = _ndSettings.minutes_model;
+  return Object.assign(b, extra || {});
+}
 
 function _ndEsc(x) {
   return String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -70,7 +85,7 @@ function _ndLobbyMT(s) {
 function _ndLoadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(_ND_KEY) || "null");
-    if (s && typeof s === "object") for (const k of _ND_SET.concat(["obj_q"])) if (k in s) _ndSettings[k] = String(s[k]);
+    if (s && typeof s === "object") for (const k of _ND_SET.concat(["obj_q", "minutes_model"])) if (k in s) _ndSettings[k] = String(s[k]);
   } catch (e) { /* a private window: the defaults */ }
 }
 function _ndSaveSettings() {
@@ -89,24 +104,87 @@ function nbaDfsShow(el) {
     _ndDraw(el);
     _ndLoadSlates(el);
     _ND.poll = setInterval(() => _ndPoll(el), _ND_POLL_MS);
-  }
+    // a phone that slept, or another app: look at once instead of up to a minute later
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) _ndPoll(el); });
+  } else _ndPoll(el);
 }
 
 // ---- the injury watch ---------------------------------------------------------------------------------------------
-function _ndSince() { return _ND.builtTs || (_ND.slate && _ND.slate.read_ts) || null; }
+function _ndSince() { return _ND.builtTs || _ND.sinceTs || (_ND.slate && _ND.slate.read_ts) || null; }
 
 async function _ndPoll(el) {
   if (!_ND.slate || _ND.busy || document.hidden || !el.offsetParent) return;
-  const d = await _ndJSON("/api/nba/dfs/live", { csv: _ND.csv, since: _ndSince() }).catch(() => null);
-  if (!d || d.error) return;
+  const d = await _ndJSON("/api/nba/dfs/live", _ndReq({ since: _ndSince() })).catch(() => null);
+  if (!d || d.error || !_ND.slate || _ND.busy) return;
   _ND.live = d;
-  const box = el.querySelector(".nd-livebox");
-  const typing = document.activeElement && box && box.contains(document.activeElement) && document.activeElement.matches("input, select");
-  if (box && !typing) box.innerHTML = _ndLive();
+  const moved = d.table_sig && d.table_sig !== _ND.slate.table_sig;
+  if (!(moved && await _ndRefresh(el))) _ndReadTimes(el, d);
+  _ndRedraw(el, ["nd-livebox", "nd-modelbox"]);
+  // the PC is on a new simulation: look again soon, so the table has it within seconds of its landing
+  if (d.recalc_pending && !_ND.soon) _ND.soon = setTimeout(() => { _ND.soon = null; _ndPoll(el); }, _ND_SOON_MS);
+}
+// The file read again in the background (nothing on screen says busy). The table, the held players and the CSV follow;
+// his settings, locks, confirmations, open rows and lineups stay as they are -- a lineup already built keeps its
+// players and the figures it was built on.
+async function _ndRefresh(el) {
+  if (_ND.refreshing) return false;
+  _ND.refreshing = true;
+  const sig = _ND.slate.signature, csv = _ND.csv, mm = _ndSettings.minutes_model;
+  const d = await _ndJSON("/api/nba/dfs/slate", _ndReq()).catch(() => null);
+  _ND.refreshing = false;
+  // another file, the switch or a button moved on while the server answered: this is no longer the table's answer
+  if (!d || d.error || !_ND.slate || _ND.busy || d.signature !== sig || csv !== _ND.csv || mm !== _ndSettings.minutes_model) return false;
+  const was = !!(_ND.slate.projections || {}).available;
+  _ND.slate = d; _ND.autoTs = d.read_ts;
+  if (was !== !!(d.projections || {}).available) _ND.dirty.add("nd-setbox");      // the Build button came alive, or went
+  _ndRedraw(el, ["nd-headbox", "nd-heldbox", "nd-modelbox", "nd-valbox", "nd-pickbox", "nd-pool", "nd-lubox"]);
+  return true;
+}
+
+// A read that changed nothing still re-confirms every status of its game: only the time beside each one moves.
+function _ndReadTimes(el, d) {
+  const at = {};
+  for (const g of d.games || []) if (g.read_ts && g.ok !== false) at[g.game] = g.read_ts;
+  const cells = {};
+  for (const c of el.querySelectorAll("[data-rt]")) (cells[c.dataset.rt] = cells[c.dataset.rt] || []).push(c);
+  for (const p of _ND.slate.players || []) {
+    const g = p.gate || {}, t = at[p.game];
+    if (!t || !g.read_ts || t <= g.read_ts || String(g.source || "").startsWith("OWNER-CONFIRMED")) continue;
+    g.read_ts = t;
+    for (const c of cells[p.id] || []) c.textContent = `read ${_ndMT(t)}`;
+  }
+}
+
+// ---- redrawing a part of the card -----------------------------------------------------------------------------------
+// The parts that follow by themselves, each its own box. A box he is typing in waits for the next look.
+const _ND_PARTS = {
+  "nd-headbox": () => _ndHeadBox(), "nd-heldbox": () => _ndHeld(), "nd-modelbox": () => _ndModelBox(),
+  "nd-valbox": () => _ndValBox(), "nd-livebox": () => _ndLive(),
+  "nd-setbox": () => _ndSettingsForm((_ND.slate.projections || {}).available, _ND.slate),
+  "nd-pickbox": () => _ndPicks(_ND.slate), "nd-pool": () => _ndPoolTable(), "nd-lubox": () => _ndLineups(),
+};
+function _ndRedraw(el, parts) {
+  for (const k of parts) _ND.dirty.add(k);
+  if (!_ND.slate) return;
+  const a = document.activeElement;
+  for (const k of [..._ND.dirty]) {
+    const box = el.querySelector("." + k);
+    if (box && a && box.contains(a) && a.matches("input:not([type=checkbox]), select, textarea")) continue;
+    _ND.dirty.delete(k);
+    if (box) _ndFill(box, _ND_PARTS[k]());
+  }
+}
+// New HTML in a box, with the folds he had opened (or closed) as he left them.
+function _ndFill(box, html) {
+  const key = (x) => { const t = x.querySelector("summary"); return t ? t.textContent.replace(/[0-9]+/g, "#").slice(0, 40) : ""; };
+  const was = {};
+  for (const x of box.querySelectorAll("details")) was[key(x)] = x.open;
+  box.innerHTML = html;
+  for (const x of box.querySelectorAll("details")) if (key(x) in was) x.open = was[key(x)];
 }
 
 async function _ndOverride(el, id, kind) {
-  const body = Object.assign({ csv: _ND.csv, id, kind }, kind === "clear" || kind === "clear_minutes" ? {} : _ndAttribution());
+  const body = Object.assign(_ndReq({ id, kind }), kind === "clear" || kind === "clear_minutes" ? {} : _ndAttribution());
   if (kind === "minutes") body.minutes = Number(_ND.ovMin[id]);
   _ND.busy = true; _ndDraw(el);
   const d = await _ndJSON("/api/nba/dfs/override", body).catch(() => ({ error: "network error" }));
@@ -122,7 +200,7 @@ async function _ndOverride(el, id, kind) {
 async function _ndConfirmTeam(el, kind) {
   const c = _ND.cfm;
   if (!c || !c.ids.length) return;
-  const body = Object.assign({ csv: _ND.csv, ids: c.ids.slice(), kind }, _ndAttribution());
+  const body = Object.assign(_ndReq({ ids: c.ids.slice(), kind }), _ndAttribution());
   _ND.busy = true; _ndDraw(el);
   const d = await _ndJSON("/api/nba/dfs/override", body).catch(() => ({ error: "network error" }));
   _ND.busy = false;
@@ -185,6 +263,8 @@ function _ndStatusWord(p, conf) {
   if (g.flag) return { kind: "reported", word: `${_ndCap(g.flag)} · ${by}${held}`, cls: p.avail === "confirm" ? (conf ? "nd-ok" : "nd-q") : "", title: (g.reason || "") + read };
   const rep = _ndTeamRep(p.team);
   const why = `${g.reason || "Not listed on ESPN's injury listing"}${read}. ${notRead}`;
+  // the watch saw ESPN take him off its list: still no confirmation that he plays, but the time is worth having
+  if (g.cleared) return { kind: "none", word: `No designation · off ESPN's list ${_ndMT(g.cleared.ts)}`, cls: "nd-muted", title: rep ? `${rep.text} ${why}` : why };
   if (rep && rep.state === "due_ahead") return { kind: "none", word: `No designation · report due ${_ndMT(rep.due_ts)}`, cls: "nd-q", title: `${rep.text} ${why}` };
   return { kind: "none", word: "No designation", cls: "nd-muted", title: rep ? `${rep.text} ${why}` : why };
 }
@@ -194,7 +274,8 @@ function _ndStatusWord(p, conf) {
 function _ndFlagWhy(f, p) {
   const g = p.gate || {}, s = _ND.slate || {};
   const espn = `ESPN's listing${g.read_ts ? ` (read ${_ndMT(g.read_ts)})` : " (no read time)"}`;
-  const file = `DraftKings' file (read ${_ndMT(s.read_ts)})`;
+  const file = `DraftKings' file (read ${_ndMT(_ND.csvTs || s.read_ts)})`;
+  const newer = _ND.csvTs && g.read_ts > _ND.csvTs ? ` ESPN's read is NEWER than the file: ${_ND.dg ? "tap ↻ Reload beside the slate" : "load a fresh file"} to get DraftKings' latest word.` : "";
   const why = {
     out: `${espn} says he will not play. He never enters a new lineup.`,
     doubtful: `${espn} lists him doubtful. He enters a lineup only once you confirm him.`,
@@ -205,11 +286,16 @@ function _ndFlagWhy(f, p) {
     status_no_read_time: "His status carries no read time, so its age is unknown. Held for your confirmation.",
     gate_confirm: "He enters a lineup only after you confirm him (doubtful, questionable, unknown or stale status).",
     gate_blocked: "OUT: he never enters a new lineup.",
-    pool_more_severe: `${file} says "${p.status || "?"}"; ${espn} says ${g.level || "?"}. Vigil's gate uses ESPN's word, so this flag only marks the disagreement.${s.read_ts && g.read_ts && g.read_ts > s.read_ts ? " ESPN's read is NEWER than the file: the file's word is likely stale -- reload the salary file to clear it." : " The file's word is the newer one."}`,
+    pool_more_severe: /DraftKings' file lists/.test(String(g.source || ""))
+      ? `${file} says "${p.status || "?"}", which is stricter than ESPN's listing, and the stricter word stands. Only ESPN seen taking him off its list after the file was read, or your own word, outranks a Questionable; nothing outranks an Out.${newer}`
+      : g.cleared && g.cleared.over
+        ? `${file} still says "${g.cleared.over}", but the injury watch saw ESPN take him off its list at ${_ndMT(g.cleared.ts)}, after that file was read: he is not held.`
+        : `${file} says "${p.status || "?"}" and ESPN's listing does not. Your own word on him outranks the file.`,
     after_lock: "His game had started when this projection was made: it is NOT a pre-game prediction.",
     // nba_prelock: a started player's row is the one kept before his tip, never a later simulation
     frozen_at_lock: `Frozen at lock ${_ndMT((p.frozen || {}).staged_ts)}: his game has started, so this is the projection kept before his tip (made ${_ndMT((p.frozen || {}).source_ts)}${(p.frozen || {}).minutes_cap != null ? `, your ${(p.frozen || {}).minutes_cap}-minute limit applied` : ""}). Nothing made after the tip replaces it.`,
     pre_lock_not_frozen: "His game has started and no row was frozen for him, but the projection shown was itself made before his tip.",
+    standard_minutes: "His game has started, and only the standard minutes model's projection is kept at the tip: this row is that one, not the newer model's.",
     thin_history: "Fewer than 10 games of history behind his rates: wider uncertainty.",
     new_team: "Traded: most of his history is with another club.",
     returning: "He missed 3 or more of his team's recent games: his minutes on return are uncertain.",
@@ -244,11 +330,12 @@ function _ndFresh(v) {
   const stat = ((v && v.changes) || []).filter((c) => c.kind === "status" && c.ts);
   const lastCh = stat.length ? stat.reduce((a, c) => (c.ts > a.ts ? c : a)) : null;
   const rows = [
-    ["Salary pool read", s.read_ts],
+    ["Salary pool read (DraftKings' own words)", _ND.csvTs || s.read_ts],
+    ["This table", s.read_ts, _ND.autoTs ? "updated by itself" : null],
     ["Injury listing read (newest game)", reads.length ? Math.max(...reads) : null],
     ["Last status change the watch saw", lastCh ? lastCh.ts : null],
     ["Rotation inputs (games through)", pm.data_ts || null, pm.data_through ? `games through ${pm.data_through}` : null],
-    ["Simulation the card shows", simTs],
+    ["Simulation the card shows", simTs, ((s.projections || {}).minutes_model || {}).served === "headroom" ? "the newer minutes model, unproven" : null],
     ["Projection board published", (pm.board || {}).projection_ts || null],
     ["Your lineups built", _ND.builtTs || null],
   ];
@@ -261,6 +348,45 @@ function _ndFresh(v) {
     h = `<p class="small nd-warn">Your lineups were built ${_ndMT(_ND.builtTs)}, before the projections the card now shows (${_ndMT(simTs)}).</p>` + h;
   }
   return h;
+}
+
+// The players waiting for his word, best value first (Astra's idea, the owner's yes, 2026-12-22): on 2026-12-21 the
+// slate's best value sat held as Questionable -- ESPN had not caught up with the news -- and nothing on the card said
+// so. One tap confirms a man for the next build; it is the same Confirm as on his row. Reads that are only OLD are
+// counted, not listed: they clear by themselves with the next read.
+const _ND_HELD_N = 6;
+function _ndHeld() {
+  const s = _ND.slate;
+  if (!s) return "";
+  const nowS = Date.now() / 1000;
+  const held = (s.players || []).filter((p) => p.avail === "confirm" && p.mean != null && !(p.start_ts && p.start_ts <= nowS));
+  if (!held.length) return "";
+  const named = held.filter((p) => _ndStatusWord(p, false).kind === "reported").sort((a, b) => (b.value_per_k || 0) - (a.value_per_k || 0));
+  const old = held.length - named.length;
+  const rows = (_ND.heldAll ? named : named.slice(0, _ND_HELD_N)).map((p) => {
+    const conf = _ND.confirmed.includes(p.id);
+    return `<li><span><b>${_ndEsc(p.name)}</b> ${_ndEsc(p.team)} · ${_ndMoney(p.salary)} · <b>${_ndNum(p.mean)}</b> pts · ${_ndNum(p.value_per_k, 2)} per $1K
+      <span class="nd-pos"><span class="nd-q">${_ndEsc(_ndStatusWord(p, false).word)}</span>${(p.gate || {}).read_ts ? `, <span data-rt="${_ndEsc(p.id)}">read ${_ndMT(p.gate.read_ts)}</span>` : ""} · tips ${_ndMT(p.start_ts)}</span></span>
+      <button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc((p.gate || {}).reason || "")}">${conf ? "Confirmed ✓" : "Confirm"}</button></li>`;
+  }).join("");
+  const more = named.length > _ND_HELD_N ? `<button type="button" class="track-mini" data-nd="heldall">${_ND.heldAll ? "Show fewer" : `Show all ${named.length}`}</button>` : "";
+  return `<div class="nd-held small"><b>Waiting for your word${named.length ? ` (${named.length})` : ""}</b>
+    ${named.length ? `<ul>${rows}</ul>${more}<p class="nd-muted">Vigil keeps a held player out of every lineup until you confirm him. ESPN can be slow to clear someone: if you have seen that he plays, tap Confirm, then Build.</p>` : ""}
+    ${old ? `<p class="nd-muted">${old} more ${old === 1 ? "is" : "are"} held only because the last read of ${old === 1 ? "his" : "their"} status is missing or too old; the next good read clears that by itself.</p>` : ""}</div>`;
+}
+
+// The owner's switch to the registered alternative minutes model (nba_dfs_live.ALT). Every sentence about its accuracy
+// is the committed report's (research/reports/nba_dfs_proj.md, "The 240 fill").
+function _ndModelBox() {
+  const on = !!_ndSettings.minutes_model, s = _ND.slate || {};
+  const mm = (s.projections || {}).minutes_model || {}, alt = (_ND.live && _ND.live.alt) || s.alt || {};
+  const why = alt.pending && alt.why ? alt.why : "";
+  const st = !on ? "" : mm.served === "headroom"
+    ? `<p class="nd-q">On: this table and your next build use it (simulated ${_ndMT(mm.ts)}).${why ? ` A newer run is on its way: ${_ndEsc(why)}.` : ""}</p>`
+    : `<p class="nd-warn">Not ready yet, so the table still shows the standard minutes: ${_ndEsc(why || mm.why || "its simulation has not landed")}. It changes over by itself.</p>`;
+  return `<div class="nd-model small"><label><input type="checkbox" data-nd="mm"${on ? " checked" : ""}${_ND.busy ? " disabled" : ""}/> 🧪 Use Vigil's newer minutes model <b>(unproven)</b></label>${st}
+    <details class="nd-help"><summary>What this changes</summary><p>When a team is short-handed, the standard model stretches every healthy player's minutes by the same share, so its stars come out too high: about 12 minutes too many on the most depleted teams. On a crowded team it squeezes them too low. The newer model gives the extra minutes mostly to the bench, and takes spare ones mostly from it. On last season's games it missed by 4.9 minutes a player on average, against 5.2.</p>
+    <p>Its one fair test covers this season's games from December 3 to January 31 and is read on February 3. Until then it is unproven, and off unless you turn it on; turning it on does not touch that test. Your PC runs it after the standard simulation and any injury update, so give it a couple of minutes.</p></details></div>`;
 }
 
 // The league's report, for the owner to read himself (Vigil never fetches it), and the club-at-a-time confirmation:
@@ -345,10 +471,10 @@ function _ndLive() {
     h += `<p class="small nd-warn">Recalculation pending since ${_ndMT(v.recalc_pending.since)} (${_ndEsc(v.recalc_pending.why || "")}): the projections below predate the newest injury read; it is retried every minute until it lands or the games tip.</p>`;
   }
   if (ch.length || newer) {
-    h += `<div class="nd-changes small"><b>${ch.length ? `${v.n_changes} change${v.n_changes === 1 ? "" : "s"} since your ${_ND.builtTs ? "last build" : "file was read"}` : "New projections"}</b>${newer ? " · the card's projections are older than the newest recalculation" : ""}
+    h += `<div class="nd-changes small"><b>${ch.length ? `${v.n_changes} change${v.n_changes === 1 ? "" : "s"} since ${_ND.builtTs ? "your last build" : "you loaded this slate"}` : "New projections"}</b>${newer ? " · the card's projections are older than the newest recalculation" : ""}
       <ul>${ch.slice(0, 12).map((c) => `<li>${_ndChangeLine(c)}</li>`).join("")}</ul>${ch.length > 12 ? `<p class="nd-muted">and ${ch.length - 12} more</p>` : ""}
       <button type="button" class="primary" data-nd="rebuild"${_ND.busy ? " disabled" : ""}>Rebuild with the newest projections</button>
-      <span class="nd-muted">Nothing is rebuilt, entered or changed until you tap it.</span></div>`;
+      <span class="nd-muted">The table follows by itself. No lineup is rebuilt, entered or changed until you tap it.</span></div>`;
   }
   h += `<p class="small nd-muted">${_ndEsc(v.starters || "")}</p>`;
   return h;
@@ -382,22 +508,36 @@ async function _ndLoadPool(el, dg) {
   _ND.busy = false;
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   _ND.csv = d.csv; _ND.dg = String(dg);
+  _ND.csvTs = (d.fetched_ts || Date.now() / 1000) - (d.age_s || 0);      // a copy the PC relayed is as old as its read
   _ND.source = `DraftKings draft group ${dg}` + (d.source === "pc-relay" ? " (relayed by your PC)" : "");
+  _ND.sinceTs = null;
   await _ndReadSlate(el);
 }
 
-async function _ndReadSlate(el) {
+async function _ndReadSlate(el, extra) {
   _ND.busy = true; _ND.msg = "Reading the salary file…"; _ND.bad = false; _ndDraw(el);
-  const d = await _ndJSON("/api/nba/dfs/slate", { csv: _ND.csv }).catch(() => ({ error: "network error" }));
+  const d = await _ndJSON("/api/nba/dfs/slate", _ndReq(extra)).catch(() => ({ error: "network error" }));
   _ND.busy = false;
   if (d.error) { _ND.slate = null; _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   if (_ND.slate && _ND.slate.signature !== d.signature) {
+    _ND.sinceTs = null; _ND.heldAll = false;
     _ND.res = null; _ND.lineups = []; _ND.checks = []; _ND.locks = []; _ND.excludes = []; _ND.captains = []; _ND.exposure = {};
     _ND.confirmed = []; _ND.builtTs = null; _ND.live = null; _ND.cmp = null; _ND.prevExpo = null;
   }
-  _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60;
+  _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60; _ND.autoTs = null;
+  if (!_ND.sinceTs) _ND.sinceTs = d.read_ts;
   _ndDraw(el);
   _ndPoll(el);
+}
+
+// The switch between the two minutes models: the table answers on the other one at once when its simulation is on the
+// server; else it keeps the standard figures, says so, and changes over by itself when the PC's lands (_ndPoll).
+async function _ndMinutes(el, on) {
+  _ndSettings.minutes_model = on ? "headroom" : ""; _ndSaveSettings();
+  if (!_ND.slate) return;
+  const open = Object.assign({}, _ND.open), shown = _ND.shown;
+  await _ndReadSlate(el, on ? {} : { minutes_switch: "off" });
+  _ND.open = open; _ND.shown = shown; _ndDraw(el);
 }
 
 function _ndSettingsBody() {
@@ -421,7 +561,7 @@ function _ndSettingsBody() {
 async function _ndBuild(el) {
   if (!_ND.slate) return;
   _ND.busy = true; _ND.msg = "Building…"; _ND.bad = false; _ndDraw(el);
-  const d = await _ndJSON("/api/nba/dfs/build", { csv: _ND.csv, settings: _ndSettingsBody() }).catch(() => ({ error: "network error" }));
+  const d = await _ndJSON("/api/nba/dfs/build", _ndReq({ settings: _ndSettingsBody() })).catch(() => ({ error: "network error" }));
   _ND.busy = false;
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   // the last build's exposures, so the portfolio panel can say what changed between two runs (5.5)
@@ -437,7 +577,7 @@ async function _ndBuild(el) {
 
 // Re-checks one lineup against the file (after an edit) -- the server's answer is final.
 async function _ndCheck(el, i) {
-  const d = await _ndJSON("/api/nba/dfs/validate", { csv: _ND.csv, lineups: [_ND.lineups[i]], confirmed: _ND.confirmed.slice() })
+  const d = await _ndJSON("/api/nba/dfs/validate", _ndReq({ lineups: [_ND.lineups[i]], confirmed: _ND.confirmed.slice() }))
     .catch(() => ({ error: "network error" }));
   _ND.checks[i] = d.error && !d.results ? { errors: [d.error], warnings: [] } : (d.results || [{}])[0];
   _ndDraw(el);
@@ -446,18 +586,27 @@ async function _ndCheck(el, i) {
 // The owner, 2026-12-19: every projected player as a CSV to hand on (a phone's copy could not hold 362 rows). The
 // table's own figures for EVERY player on the slate (not the filter's 60); nothing fetched or computed anew.
 function _ndCsvCell(v) { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+// The table is brought up to date first (the minute poll's own look), so the file never carries an older status.
+async function _ndPoolCsvNow(el) { await _ndPoll(el); _ndPoolCsv(); }
+// "2026-12-21 16:36 MT": sorts, and no comma
+function _ndStamp(ts) { return ts ? new Date(ts * 1000).toLocaleString("sv-SE", { timeZone: "America/Denver" }).slice(0, 16) + " MT" : ""; }
 function _ndPoolCsv() {
   const s = _ND.slate;
   if (!s || !(s.players || []).length) return;
   const f = (v, d) => v == null || !isFinite(v) ? "" : Number(v).toFixed(d == null ? 2 : d);
   const head = ["name", "dk_id", "positions", "team", "opp", "salary", "cpt_salary", "mean", "median", "p25", "p90",
-    "minutes", "pts_per_1k", "status", "starter", "flags", "dk_avg"];
+    "minutes", "pts_per_1k", "status", "starter", "flags", "dk_avg", "dk_status", "status_read", "simulated",
+    "minutes_model"];
+  // how old each figure is, and whose word each status was (2026-12-21: the file could not say why a man was held)
+  const pm = (s.projections || {}).meta || {}, simTs = pm.live_recalc_ts || (pm.store || {}).built_ts || pm.built_ts;
+  const newer = ((s.projections || {}).minutes_model || {}).served === "headroom";
   const rows = (s.players || []).slice().sort((a, b) => (b.mean == null ? -1e9 : b.mean) - (a.mean == null ? -1e9 : a.mean));
   const lines = [head.join(",")].concat(rows.map((p) => [p.name, p.id, (p.positions || []).join("/"), p.team, p.opp,
     p.salary, p.cpt_salary || "", f(p.mean), f(p.median), f(p.floor), f(p.ceiling), f(p.minutes ? p.minutes.mean : null, 1),
     f(p.value_per_k), _ndStatusWord(p, _ND.confirmed.includes(p.id)).word,
     p.starter === true ? "yes" : p.starter === false ? "no" : "", (p.uncertain ? ["role?"] : []).concat((p.flags || []).map(String)).join(" "),
-    f(p.hist_fppg)].map(_ndCsvCell).join(",")));
+    f(p.hist_fppg), p.status || "", _ndStamp((p.gate || {}).read_ts), p.mean == null ? "" : _ndStamp((p.frozen || {}).source_ts || simTs),
+    p.mean == null ? "" : newer && !(p.flags || []).includes("standard_minutes") ? "newer (unproven)" : "standard"].map(_ndCsvCell).join(",")));
   const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -468,7 +617,7 @@ function _ndPoolCsv() {
 
 async function _ndExport(el) {
   if (!_ND.lineups.length) return;
-  const body = { csv: _ND.csv, lineups: _ND.lineups, confirmed: _ND.confirmed.slice() };
+  const body = _ndReq({ lineups: _ND.lineups, confirmed: _ND.confirmed.slice() });
   if (_ND.res && _ND.res.signature) body.signature = _ND.res.signature;
   const d = await _ndJSON("/api/nba/dfs/validate", body).catch(() => ({ error: "network error" }));
   if (!d.ok) {
@@ -486,7 +635,7 @@ async function _ndExport(el) {
 }
 
 async function _ndLateSwap(el, i) {
-  const d = await _ndJSON("/api/nba/dfs/lateswap", { csv: _ND.csv, lineup: _ND.lineups[i], settings: _ndSettingsBody() })
+  const d = await _ndJSON("/api/nba/dfs/lateswap", _ndReq({ lineup: _ND.lineups[i], settings: _ndSettingsBody() }))
     .catch(() => ({ error: "network error" }));
   _ND.swap[i] = d;
   _ndDraw(el);
@@ -501,7 +650,7 @@ function _ndClick(el, ev) {
   const b = ev.target.closest("[data-nd]");
   if (!b || !el.contains(b)) return;
   const act = b.dataset.nd, id = b.dataset.id || "", i = Number(b.dataset.i);
-  if (act === "csvpool") { _ndPoolCsv(); return; }
+  if (act === "csvpool") { _ndPoolCsvNow(el); return; }
   if (act === "sort") {
     const k = b.dataset.key;
     _ND.sort = _ND.sort.key === k ? { key: k, dir: -_ND.sort.dir } : { key: k, dir: k === "name" || k === "team" ? 1 : -1 };
@@ -527,6 +676,8 @@ function _ndClick(el, ev) {
     _ND.edit = { i: _ND.lineups.length - 1, k: 0 };
   } else if (act === "more") {
     _ND.shown += 120;
+  } else if (act === "heldall") {
+    _ND.heldAll = !_ND.heldAll;
   } else if (act === "pos") {
     _ND.filter.pos = b.dataset.pos || "";
   } else if (act === "build") {
@@ -557,6 +708,9 @@ function _ndClick(el, ev) {
     return;
   } else if (act === "reslates") {
     _ndLoadSlates(el); return;
+  } else if (act === "repool") {
+    if (_ND.dg) _ndLoadPool(el, _ND.dg);
+    return;
   } else if (act === "ov") {
     _ndOverride(el, id, b.dataset.kind); return;
   } else if (act === "cfmteam") {
@@ -599,11 +753,20 @@ function _ndChange(el, ev) {
     const f = t.files && t.files[0];
     if (!f) return;
     const r = new FileReader();
-    r.onload = () => { _ND.csv = String(r.result || ""); _ND.dg = ""; _ND.source = `your file ${f.name}`; _ndReadSlate(el); };
+    r.onload = () => {
+      _ND.csv = String(r.result || ""); _ND.dg = ""; _ND.source = `your file ${f.name}`; _ND.sinceTs = null;
+      // DraftKings wrote it no later than the file's own time; a device that gives none, or a clock ahead: now
+      _ND.csvTs = Math.min(Date.now(), f.lastModified || Date.now()) / 1000;
+      _ndReadSlate(el);
+    };
     r.readAsText(f);
     return;
   }
-  if (t.dataset.nd === "paste") { _ND.csv = t.value; _ND.dg = ""; _ND.source = "pasted text"; _ndReadSlate(el); return; }
+  if (t.dataset.nd === "paste") {
+    _ND.csv = t.value; _ND.dg = ""; _ND.source = "pasted text"; _ND.csvTs = Date.now() / 1000; _ND.sinceTs = null;
+    _ndReadSlate(el); return;
+  }
+  if (t.dataset.nd === "mm") { _ndMinutes(el, t.checked); return; }
   if (t.dataset.nd === "status") { _ND.filter.status = t.value; _ndDraw(el); return; }
   if (t.dataset.nd === "replace") {
     const e = _ND.edit;
@@ -638,44 +801,61 @@ function _ndInput(el, ev) {
 // ---- drawing ------------------------------------------------------------------------------------------------------
 function _ndDraw(el) {
   const s = _ND.slate;
-  const pj = s ? s.projections || {} : {};
-  let h = `<div class="nd-ctl">${_ndSlatePicker()}
+  // DraftKings' own words are read when a slate is loaded and stand until he loads it again: this does that in one tap
+  const again = s && _ND.dg ? `<button type="button" class="track-mini" data-nd="repool" title="Read DraftKings' player pool again for its newest statuses. Your lineups, locks and confirmations stay."${_ND.busy ? " disabled" : ""}>↻ Reload</button>` : "";
+  let h = `<div class="nd-ctl">${_ndSlatePicker()}${again}
     <label class="track-mini nd-file">Load salary file<input type="file" accept=".csv,text/csv,text/plain" data-nd="file"/></label>
     <details class="nd-paste"><summary>or paste it</summary><textarea rows="4" data-nd="paste" placeholder="Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame"></textarea></details></div>`;
   if (_ND.msg) h += `<p class="nd-msg${_ND.bad ? " neg" : ""}">${_ndEsc(_ND.msg)}</p>`;
   if (s) {
-    const r = s.rules || {};
-    const games = Object.keys(s.games || {}).length;
-    h += `<div class="nd-head small"><b>${s.mode === "showdown" ? "Showdown Captain Mode" : "Classic"}</b> · ${_ndEsc(_ND.source)} ·
-      ${(s.players || []).length} players, ${games} game${games === 1 ? "" : "s"} · first tip ${_ndMT(s.first_start_ts)} ·
-      read ${_ndMT(s.read_ts)}</div>`;
-    h += `<div class="nd-rules small">DraftKings' rules: ${(r.slots || []).map(_ndEsc).join(" ")} · ${_ndMoney(r.cap)} cap ·
-      players from ${r.min_teams}+ teams${r.min_games ? ` and ${r.min_games}+ games` : ""}${r.captain_mult ? ` · the captain scores and costs ${r.captain_mult}x` : ""} ·
-      late swap ${r.late_swap ? "allowed" : "not allowed"}</div>`;
-    if (r.late_swap && s.first_start_ts && s.first_start_ts * 1000 <= Date.now()) {
-      h += `<p class="nd-warn small">In progress: the first game tipped ${_ndMT(s.first_start_ts)}. DraftKings takes no new entries on this slate; late swap changes an entered lineup's players whose games have not started. Put your lineup in (Start a lineup by hand, or one built here before the lock) and press Late swap on it.</p>`;
-    }
-    if (!pj.available) {
-      h += `<p class="nd-warn">Projections unavailable: ${_ndEsc(pj.why || "no projection model answered")}. The pool, DraftKings' rules, hand-built lineups and the export work; nothing is built from DraftKings' historical average.</p>`;
-    } else {
-      const c = pj.counts || {};
-      const pm = pj.meta || {};
-      const st = pm.store || {};
-      h += `<div class="small nd-head">Projections: ${c.projected} of ${c.pool} players${c.no_projection ? ` (${c.no_projection} without one are never built)` : ""}${c.outside_file_ignored ? ` · ${c.outside_file_ignored} projected players outside this file ignored` : ""}${pj.n_worlds ? ` · ${pj.n_worlds.toLocaleString()} simulated worlds` : ""}${st.built_ts ? ` · simulated ${_ndMT(st.built_ts)}` : ""}</div>`;
-      h += _ndValidation(pm);
-    }
-    if (s.notes && s.notes.length) h += `<p class="small nd-muted">${s.notes.map(_ndEsc).join(" · ")}</p>`;
+    // each part that follows by itself is its own box (_ndRedraw), so an update never touches what he is typing
+    h += `<div class="nd-headbox">${_ndHeadBox()}</div>`;
+    h += `<div class="nd-heldbox">${_ndHeld()}</div>`;
+    h += `<div class="nd-modelbox">${_ndModelBox()}</div>`;
+    h += `<div class="nd-valbox">${_ndValBox()}</div>`;
     h += `<div class="nd-livebox">${_ndLive()}</div>`;
-    h += _ndSettingsForm(pj.available, s);
-    h += _ndPicks(s);
+    h += `<div class="nd-setbox">${_ndSettingsForm((s.projections || {}).available, s)}</div>`;
+    h += `<div class="nd-pickbox">${_ndPicks(s)}</div>`;
     h += `<div class="nd-filters nd-ctl"><input type="search" data-nd="q" placeholder="player or team" value="${_ndEsc(_ND.filter.q)}"/>
       ${["", "PG", "SG", "SF", "PF", "C"].map((p) => `<button type="button" class="ptchip${_ND.filter.pos === p ? " on" : ""}" data-nd="pos" data-pos="${p}">${p || "All"}</button>`).join("")}
       <select data-nd="status"><option value="">every status</option><option value="ok"${_ND.filter.status === "ok" ? " selected" : ""}>no confirmation needed</option><option value="confirm"${_ND.filter.status === "confirm" ? " selected" : ""}>needs your confirmation</option><option value="out"${_ND.filter.status === "out" ? " selected" : ""}>out</option></select>
       <button type="button" class="track-mini" data-nd="csvpool" title="Every player on the slate, the table's figures, as a CSV file">Export CSV</button></div>`;
     h += `<div class="nd-scroll nd-pool">${_ndPoolTable()}</div>`;
-    h += _ndLineups();
+    h += `<div class="nd-lubox">${_ndLineups()}</div>`;
   }
+  _ND.dirty.clear();
   el.querySelector(".nd-body").innerHTML = h;
+}
+
+// What the file is, DraftKings' rules for it, and the projections in the table.
+function _ndHeadBox() {
+  const s = _ND.slate, pj = s.projections || {}, r = s.rules || {};
+  const games = Object.keys(s.games || {}).length;
+  let h = `<div class="nd-head small"><b>${s.mode === "showdown" ? "Showdown Captain Mode" : "Classic"}</b> · ${_ndEsc(_ND.source)}${_ND.csvTs ? ` (read ${_ndMT(_ND.csvTs)})` : ""} ·
+      ${(s.players || []).length} players, ${games} game${games === 1 ? "" : "s"} · first tip ${_ndMT(s.first_start_ts)} ·
+      table ${_ND.autoTs ? "updated itself" : "read"} ${_ndMT(s.read_ts)}</div>`;
+  h += `<div class="nd-rules small">DraftKings' rules: ${(r.slots || []).map(_ndEsc).join(" ")} · ${_ndMoney(r.cap)} cap ·
+      players from ${r.min_teams}+ teams${r.min_games ? ` and ${r.min_games}+ games` : ""}${r.captain_mult ? ` · the captain scores and costs ${r.captain_mult}x` : ""} ·
+      late swap ${r.late_swap ? "allowed" : "not allowed"}</div>`;
+  if (r.late_swap && s.first_start_ts && s.first_start_ts * 1000 <= Date.now()) {
+    h += `<p class="nd-warn small">In progress: the first game tipped ${_ndMT(s.first_start_ts)}. DraftKings takes no new entries on this slate; late swap changes an entered lineup's players whose games have not started. Put your lineup in (Start a lineup by hand, or one built here before the lock) and press Late swap on it.</p>`;
+  }
+  if (!pj.available) {
+    h += `<p class="nd-warn">Projections unavailable: ${_ndEsc(pj.why || "no projection model answered")}. The pool, DraftKings' rules, hand-built lineups and the export work; nothing is built from DraftKings' historical average.</p>`;
+  } else {
+    const c = pj.counts || {};
+    const pm = pj.meta || {};
+    const simTs = pm.live_recalc_ts || (pm.store || {}).built_ts;
+    h += `<div class="small nd-head">Projections: ${c.projected} of ${c.pool} players${c.no_projection ? ` (${c.no_projection} without one are never built)` : ""}${c.outside_file_ignored ? ` · ${c.outside_file_ignored} projected players outside this file ignored` : ""}${pj.n_worlds ? ` · ${pj.n_worlds.toLocaleString()} simulated worlds` : ""}${simTs ? ` · simulated ${_ndMT(simTs)}` : ""}${(pj.minutes_model || {}).served === "headroom" ? " · <b>newer minutes model (unproven)</b>" : ""}</div>`;
+  }
+  return h;
+}
+
+// The projection model's own verdict with its caveats (printed, never folded), and the file's notes.
+function _ndValBox() {
+  const s = _ND.slate, pj = s.projections || {};
+  return (pj.available ? _ndValidation(pj.meta || {}) : "")
+    + (s.notes && s.notes.length ? `<p class="small nd-muted">${s.notes.map(_ndEsc).join(" · ")}</p>` : "");
 }
 
 function _ndSlatePicker() {
@@ -814,7 +994,7 @@ function _ndPoolTable() {
       <td class="nd-l">${_ndEsc(p.team)} <span class="nd-muted">v ${_ndEsc(p.opp)}</span></td><td>${_ndMoney(p.salary)}${p.cpt_salary ? `<span class="nd-pos">CPT ${_ndMoney(p.cpt_salary)}</span>` : ""}</td>
       <td><b>${_ndNum(p.mean)}</b></td><td>${_ndNum(p.median)}</td><td>${_ndNum(p.ceiling)}</td><td>${_ndNum(p.minutes ? p.minutes.mean : null)}</td>
       <td>${_ndNum(p.value_per_k, 2)}</td>
-      <td class="nd-l ${sw.cls}" title="${_ndEsc(sw.title)}">${_ndEsc(sw.word)}${p.avail === "confirm" && conf ? " ✓" : ""}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}<span class="nd-pos">${String(g.source || "").startsWith("OWNER-CONFIRMED") && p.owner && p.owner.status ? `your word, typed ${_ndMT(p.owner.status.ts)}` : readTs ? `read ${_ndMT(readTs)}` : "no read time"}</span></td>
+      <td class="nd-l ${sw.cls}" title="${_ndEsc(sw.title)}">${_ndEsc(sw.word)}${p.avail === "confirm" && conf ? " ✓" : ""}${p.avail === "confirm" ? `<button type="button" class="pk-btn nd-conf${conf ? " pk-on" : ""}" data-nd="confirm" data-id="${_ndEsc(p.id)}" data-cpt="${_ndEsc(p.cpt_id || "")}" title="${_ndEsc(g.reason || "")}">${conf ? "confirmed" : "confirm"}</button>` : ""}<span class="nd-pos">${String(g.source || "").startsWith("OWNER-CONFIRMED") && p.owner && p.owner.status ? `your word, typed ${_ndMT(p.owner.status.ts)}` : readTs ? `<span data-rt="${_ndEsc(p.id)}">read ${_ndMT(readTs)}</span>` : "no read time"}</span></td>
       <td class="nd-l nd-flags">${flagHtml || `<span class="nd-muted">–</span>`}</td>
       <td>${p.starter === true ? "yes" : p.starter === false ? "no" : "–"}</td><td>${_ndNum(p.floor)}</td>
       <td class="nd-muted">–</td><td class="nd-muted">${_ndNum(p.hist_fppg)}</td>
@@ -892,7 +1072,7 @@ const _ND_HAND = `<div class="nd-ctl"><button type="button" class="track-mini" d
 async function _ndCompareRun(el) {
   if (!_ND.slate) return;
   _ND.busy = true; _ND.msg = "Comparing objectives…"; _ND.bad = false; _ndDraw(el);
-  const d = await _ndJSON("/api/nba/dfs/build", { csv: _ND.csv, settings: _ndSettingsBody(), compare: true }).catch(() => ({ error: "network error" }));
+  const d = await _ndJSON("/api/nba/dfs/build", _ndReq({ settings: _ndSettingsBody(), compare: true })).catch(() => ({ error: "network error" }));
   _ND.busy = false;
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   _ND.cmp = d; _ND.msg = ""; _ndDraw(el);
@@ -920,7 +1100,8 @@ function _ndLineups() {
   // objective and waits for a registered test on real NBA slates; until then the note says what the sum is.
   const qNote = r.objective && r.objective !== "mean" && r.objective !== "value"
     ? `A sum of each player's own ${_ndEsc(r.objective)} figure is not the lineup's own: compare the "Simulated" line under each lineup, which is. ` : "";
-  let h = `<h3 class="nd-h3">Lineups</h3><p class="small nd-muted">${r.labels ? _ndEsc(r.labels.objective) + ". " : ""}${qNote}${r.sequential ? _ndEsc(r.labels.portfolio) + ". " : ""}Ownership is not modelled yet; nothing here is an estimate of a contest finish.</p>`;
+  const mmNote = r.minutes_model === "headroom" ? `<b class="nd-q">Built on the newer minutes model (unproven).</b> ` : "";
+  let h = `<h3 class="nd-h3">Lineups</h3><p class="small nd-muted">${mmNote}${r.labels ? _ndEsc(r.labels.objective) + ". " : ""}${qNote}${r.sequential ? _ndEsc(r.labels.portfolio) + ". " : ""}Ownership is not modelled yet; nothing here is an estimate of a contest finish.</p>`;
   h += `<div class="nd-ctl"><button type="button" class="primary" data-nd="export">Export ${_ND.lineups.length} for DraftKings upload</button><span class="small nd-muted">Every lineup is re-checked against the salary file before the file is written.</span></div>`;
   if (r.concentration && r.concentration.entries >= 3) {
     const c = r.concentration;
@@ -969,7 +1150,10 @@ function _ndLineups() {
     const cap = (s.rules || {}).cap || 50000, left = cap - sal;
     const capTxt = `${_ndMoney(sal)} <span class="${left < 0 ? "nd-out" : "nd-muted"}">(${left < 0 ? `${_ndMoney(-left)} over` : `${_ndMoney(left)} left`})</span>`;
     const foot = `<tr class="nd-lutot"><td>Total</td><td>${filled} of ${ids.length} filled</td><td>${capTxt}</td><td>${_ndNum(pts)}</td><td></td></tr>`;
-    h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(lu.sum_mean)}
+    // the table under it may have moved since: the lineup's own mean is the one it was built on, the same men's now beside it
+    const nowTxt = built && !edited && lu.sum_mean != null && filled === ids.length && Math.abs(pts - lu.sum_mean) >= 0.05
+      ? ` when built, <b>${_ndNum(pts)}</b> on the table now` : "";
+    h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(lu.sum_mean)}${nowTxt}
       <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="Keep players whose games have started where they are; re-optimize the rest">Late swap</button>` : ""}</div>
       <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}${foot}</tbody></table></div>${check}${sim}${whyHtml}${swh}</div>`;
   });

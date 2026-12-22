@@ -548,7 +548,7 @@ def _card_checks(ck, L):
        and "/api/nba/dfs/override" in js and "OWNER-CONFIRMED" in js and "NOT YET APPLIED" in js
        and 'data-nd="rebuild"' in js and 'act === "rebuild"' in js and "_ND_POLL_MS = 60000" in js
        and "/api/nba/dfs/live" in poll and "_ndBuild" not in poll and "_ndRebuild" not in poll
-       and "${_ndEsc(c.name)}" in js and "Nothing is rebuilt, entered or changed until you tap it" in js)
+       and "${_ndEsc(c.name)}" in js and "No lineup is rebuilt, entered or changed until you tap it" in js)
 
 
 def _quantile_note_checks(ck, L):

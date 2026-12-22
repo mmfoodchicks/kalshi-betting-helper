@@ -2229,6 +2229,33 @@ data-only `sim-history` branch (which never deploys):
     1 SE. PASS means a selectable objective, never the default.
   - **Never edit before the read:** `nba_gpp.py`, `nba_gpp_capture.py`, `research/nba_gpp_read.py` (pinned by sha256).
   - The four exports of 12-11..12-16 are summarized under `research/data/dk_fields_nba/` (no handles).
+- **NBA DFS: held players, the table that follows by itself, the second minutes model** (2026-12-22, the owner's
+  yes to both; guards `tests/guards_auto_nba_held.py` HS1-HS6, MS1-MS5, UI1).
+  - **A Questionable in DraftKings' file gives way only to an OBSERVED clearance.** ESPN clears a man by dropping him
+    from its list, and a man it never listed is missing too, so absence proves nothing (on 12-21 four men were Out in
+    the file and nowhere on ESPN's).
+    - What counts (`nba_dfs_live._note_cleared` -> `clears_dk_questionable` -> `nba_dfs.status_record`): Questionable /
+      Day-To-Day in one good read, gone from the next, 15 minutes apart at most (`CLEAR_GAP_S`), AFTER the file was
+      read (`slate["file_ts"]`; not known = never).
+    - Never lifted this way: an Out, a Doubtful, a man ESPN did not list. The owner's own word stays on top.
+    - A listing that empties after two or more names is a failed read (`NBALIVE-empty`), never a mass clearance.
+  - **The recalculation takes DraftKings' words from the NEWEST file.** `register_pool` kept the night's FIRST file's:
+    a later DraftKings Out still took minutes from his team, and a clearance still sat out.
+  - **The table and the CSV follow by themselves.** `/api/nba/dfs/live` carries `table_sig` (the projection files, each
+    game's listing, tip and staleness, his words; never the read times). When it moves, the page reads the slate again
+    in the background (`_ndRefresh`), leaving a box he is typing in, his folds and every built lineup alone. While the
+    PC is on a new simulation it looks every 20 s. The CSV looks first, and says what DraftKings said, when each status
+    was read, when it was simulated and on which minutes model.
+  - **The held strip** lists the players waiting for his word, best value first, with one-tap Confirm.
+  - **The second minutes model** is the switch "newer minutes model (unproven)", OFF by default: PREREG 2's
+    `fill="headroom"` on the same inputs and seed (`nba_dfs_live.recalc_alt`), in its own files (`nbadfs_alt_*`).
+    - It runs on the PC only, for a night the switch is on, after every recalculation the watch owes, in a child the
+      lane stops within ~5 s when the watch asks for another (`pc_worker._nba_alt`). An injury rebuild never waits.
+    - **Nothing standard may read it**: not the store, the watch's log, `nba_prelock`, the contest grade or
+      `nba_gpp_capture`. A started player shows the standard model's frozen row (flag `standard_minutes`) unless this
+      simulation had landed before his tip.
+    - `readfill` simulates both fills itself, so the switch cannot touch the February read. It becomes the default only
+      if that read says so.
 - **The comparable record and Model health** (2026-12-16, handoff 9.4 / 7.7; guards `tests/guards_auto_batch_e.py`
   BE1-BE5). `predlog.comparable` / `cross_sport` (`/api/predlog/cross`, the Research page's Model health card,
   pulled as `errors/calib-cross-latest.json`): each bucket's model vs the market on the SAME graded rows, the edge's

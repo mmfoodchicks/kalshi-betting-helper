@@ -45,7 +45,7 @@ CLAIM_TIMEOUT = 300
 # go after a day: what an NBA night predicted before each tip is kept by nba_prelock, outside this directory.
 _KEEP_LONG = ("cl_tourney_", "sd_tourney_", "tourney_requests.", "tourney_attempts.", "nflview_", "pcbench_",
               "nflbr_", "ufc_dfs_cmp_", "nbadfs_live.", "nbadfs_overrides.", "nbadfs_pools.", "nbadfs_recalc_req.",
-              "nbadfs_slates_seen.")
+              "nbadfs_slates_seen.", "nbadfs_altwant.")
 _KEEP_LONG_S = 8 * 86400
 # Never swept: the PC's report logs, each capped by its own route (app._PC_CAPTURES_KEEP 80 rows,
 # _PC_BENCH_KEEP 20). The showdown capture log was swept a day after its last post (Monday night's

@@ -2667,11 +2667,18 @@ def api_dfs_slate():
 def api_pc_nba_recalc():
     """The NBA injury watch's recalculations the PC owes (nba_dfs_live.pending_requests: each date's newest request,
     its payload and signature). The PC's NBA lane plays them at 50,000 worlds and uploads the result and a small
-    summary through /api/art/upload; the server never simulates them (2026-12-05). Token door only."""
+    summary through /api/art/upload; the server never simulates them (2026-12-05). `alt`: the owner's second minutes
+    model for the nights he switched it on (nba_dfs_live.alt_requests), played only after every one of those. Token
+    door only."""
     if not _pc_auth_ok():
         return jsonify({"error": "auth"}), 403
     import nba_dfs_live
-    return jsonify({"requests": nba_dfs_live.pending_requests()})
+    try:
+        alt = nba_dfs_live.alt_requests()
+    except Exception as e:                       # the optional model never costs the PC an injury recalculation
+        errlog.note("NBALIVE-alt", e)
+        alt = []
+    return jsonify({"requests": nba_dfs_live.pending_requests(), "alt": alt})
 
 
 @app.route("/api/dk/relay/wanted")
@@ -5726,9 +5733,14 @@ _NBA_DFS_CSV_MAX = 400_000          # a nine-game DraftKings NBA file is 35 KB
 
 def _nba_dfs_input(d):
     """(slate, csv text) from a request body: the owner's file (`csv`) or DraftKings' pool for a draft group
-    (`dg`, read through dk's relay-aware fetch). nba_dfs.SlateError says what is wrong."""
+    (`dg`, read through dk's relay-aware fetch). nba_dfs.SlateError says what is wrong. The slate carries `file_ts`,
+    when DraftKings' words in it were read (`csv_ts`: the pool's own read time, or the uploaded file's; None when the
+    request does not say): only a file OLDER than ESPN clearing a man gives way to it (nba_dfs.status_record)."""
     import nba_dfs
     text = d.get("csv") if isinstance(d.get("csv"), str) else ""
+    fts = d.get("csv_ts")
+    if isinstance(fts, bool) or not isinstance(fts, (int, float)) or not (0 < fts <= time.time() + 120):
+        fts = None                               # unknown, or a clock ahead of ours: no man is let in on it
     if not text.strip() and d.get("dg"):
         got = nba_dfs.fetch_pool(d.get("dg"))
         if not got:
@@ -5737,19 +5749,26 @@ def _nba_dfs_input(d):
         if got.get("error"):
             raise nba_dfs.SlateError(got["error"])
         text = got["csv"]
+        fts = got["fetched_ts"] - (got.get("age_s") or 0) if got.get("fetched_ts") else None
     if not text.strip():
         raise nba_dfs.SlateError("load DraftKings' NBA salary file (or pick a DraftKings slate)")
     if len(text) > _NBA_DFS_CSV_MAX:
         raise nba_dfs.SlateError("that file is far larger than a DraftKings NBA salary file")
-    return nba_dfs.parse_csv(text), text
+    return dict(nba_dfs.parse_csv(text), file_ts=fts), text
 
 
-def _nba_dfs_proj(slate):
+def _nba_minutes_model(d):
+    """The second minutes model when the request's switch is on (nba_dfs_live.ALT), else None: the standard one."""
+    import nba_dfs_live
+    return nba_dfs_live.ALT if d.get("minutes_model") == nba_dfs_live.ALT else None
+
+
+def _nba_dfs_proj(slate, minutes_model=None):
     """The file's projections (nba_dfs.load_projections: read only here) with the injury watch's newest reads and
-    the owner's overrides laid on (nba_dfs.live_overlay, per request)."""
+    the owner's overrides laid on (nba_dfs.live_overlay, per request). `minutes_model`: the owner's switch."""
     import nba_dfs
     try:
-        pj = nba_dfs.load_projections(slate)
+        pj = nba_dfs.load_projections(slate, minutes_model=minutes_model)
     except Exception as e:                     # the projection model is another workstream's: say so, build nothing
         errlog.note("NBADFS-proj-route", e, path=slate.get("signature"))
         pj = {"available": False, "players": {}, "worlds": None, "n_worlds": 0, "meta": {}, "counts": {},
@@ -5802,21 +5821,32 @@ def api_nba_dfs_slate():
         slate, _text = _nba_dfs_input(d)
     except nba_dfs.SlateError as e:
         return jsonify({"error": str(e)}), 400
-    pj = _nba_dfs_proj(slate)
+    mm = _nba_minutes_model(d)
     # the night's recalculation projects every file the owner loads; on every request, but cheap: a lock and a small
-    # JSON read, a write only when the pool grew (nba_dfs_live.register_pool)
+    # JSON read, a write only when the pool grew or a newer file moved a word (nba_dfs_live.register_pool). The owner's
+    # minutes switch rides on the same request: on, the PC is asked for the night on the second model too.
+    sig, alt = None, None
     try:
         import nba_dfs_live
-        nba_dfs_live.register_pool(nba_dfs.slate_date(slate), slate["players"])
+        date = nba_dfs.slate_date(slate)
+        nba_dfs_live.register_pool(date, slate["players"], file_ts=slate.get("file_ts"))
+        if mm or d.get("minutes_switch") == "off":
+            nba_dfs_live.want_alt(date, on=bool(mm))
+        alt = nba_dfs_live.alt_state(date) if mm else None
+        # taken BEFORE the projections are read: something landing in between makes the next poll read once more,
+        # never leaves the table old
+        sig = nba_dfs_live.table_sig(slate, minutes_model=mm)
     except Exception as e:
         errlog.note("NBADFS-live-pool", e, path=slate.get("signature"))
+    pj = _nba_dfs_proj(slate, mm)
     return jsonify({"mode": slate["mode"], "signature": slate["signature"], "games": slate["games"],
+                    "table_sig": sig, "file_ts": slate.get("file_ts"), "alt": alt,
                     "first_start_ts": slate["first_start_ts"], "notes": slate["notes"],
                     "players": nba_dfs.pool_view(slate, pj),
                     "projections": {"available": pj.get("available"), "why": pj.get("why"),
                                     "counts": pj.get("counts"), "meta": pj.get("meta"),
                                     "n_worlds": pj.get("n_worlds"), "outside_file": pj.get("outside_file"),
-                                    "live": pj.get("live")},
+                                    "live": pj.get("live"), "minutes_model": pj.get("minutes_model")},
                     "rules": {"slots": slate["slots"], "cap": nba_dfs.CAP, "game_type_id": slate["game_type_id"],
                               "min_teams": nba_dfs.MIN_TEAMS,
                               "min_games": nba_dfs.CLASSIC_MIN_GAMES if slate["mode"] == "classic" else None,
@@ -5848,7 +5878,7 @@ def api_nba_dfs_build():
     if n > nba_dfs.MAX_SERVER_LINEUPS and not os.environ.get("VIGIL_PC_WORKER"):
         return jsonify({"error": f"this server builds up to {nba_dfs.MAX_SERVER_LINEUPS} lineups at a time (pure "
                                  "Python on one core)"}), 400
-    pj = _nba_dfs_proj(slate)
+    pj = _nba_dfs_proj(slate, _nba_minutes_model(d))
     if not pj.get("available"):
         return jsonify({"error": pj.get("why") or "projections are unavailable", "lineups": []}), 409
     if d.get("compare") is True:
@@ -5865,6 +5895,10 @@ def api_nba_dfs_build():
         return jsonify({"error": str(e)}), 400
     res["signature"] = slate["signature"]
     res["export_ids"] = [nba_dfs.lineup_ids(lu) for lu in res.get("lineups") or []]
+    # which minutes model these lineups were built on: on the card, and in the ledger's settings
+    res["minutes_model"] = (pj.get("minutes_model") or {}).get("served") or "standard"
+    if isinstance(res.get("settings"), dict):
+        res["settings"]["minutes_model"] = res["minutes_model"]
     try:
         import dfslog                      # the DFS ledger keeps every build, each lineup once (handoff 7.1)
         dfslog.log_nba_build(slate, res, d.get("dg") or d.get("draft_group_id"))
@@ -5903,9 +5937,9 @@ def api_nba_dfs_validate():
         return jsonify({"error": "confirmed: a list of upload ids (the players you confirmed)"}), 400
     # nba_availability.check_lineup on every player who can still be changed, off the projections' status reads
     # (none: every player needs the owner's confirmation)
-    pj = _nba_dfs_proj(slate)
+    pj = _nba_dfs_proj(slate, _nba_minutes_model(d))
     try:
-        out = nba_dfs.export_csv(text, lineups, proj_joined=pj, confirmed=confirmed)
+        out = nba_dfs.export_csv(text, lineups, proj_joined=pj, confirmed=confirmed, file_ts=slate.get("file_ts"))
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     out["slots"] = slate["slots"]
@@ -5934,7 +5968,7 @@ def api_nba_dfs_lateswap():
     lineup = d.get("lineup")
     if not isinstance(lineup, list):
         return jsonify({"error": "lineup: the eight upload ids in DraftKings' slot order"}), 400
-    pj = _nba_dfs_proj(slate)
+    pj = _nba_dfs_proj(slate, _nba_minutes_model(d))
     try:
         res = nba_dfs.late_swap(slate, pj, lineup, d.get("settings") if isinstance(d.get("settings"), dict) else {})
     except nba_dfs.Busy as e:
@@ -6016,7 +6050,7 @@ def api_nba_dfs_live():
         return jsonify({"error": str(e)}), 400
     since = d.get("since")
     since = float(since) if isinstance(since, (int, float)) and not isinstance(since, bool) else None
-    return jsonify(nba_dfs_live.view(slate, since=since))
+    return jsonify(nba_dfs_live.view(slate, since=since, minutes_model=_nba_minutes_model(d)))
 
 
 @app.route("/api/nhl/slate")
