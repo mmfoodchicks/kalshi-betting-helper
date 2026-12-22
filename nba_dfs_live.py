@@ -86,9 +86,13 @@ LIVE_FILE, OVERRIDES_FILE, POOLS_FILE = "nbadfs_live", "nbadfs_overrides", "nbad
 # next, the two at most CLEAR_GAP_S apart (reads are five minutes apart; across a longer gap the removal cannot be
 # dated against DraftKings' file). See clears_dk_questionable.
 CLEAR_GAP_S = 900
-# A listing that held this many names and comes back EMPTY is a failed read, never a mass clearance: read as one, it
-# would let every man ESPN had just called Out into lineups. The last good listing stands (fail closed, NBALIVE-empty).
-EMPTY_MIN = 2
+# ESPN's answer can lose a whole block: an empty listing, or one club's names all missing while the other club's stand.
+# Taken as news it would clear every man in it, the ones just called Out included. EMPTY_MIN names or more vanishing
+# together are believed only when GONE_READS answers in a row say so (ten minutes at the watch's pace). Until then an
+# empty listing is a failed read, and a missing club keeps its last good names while the other club's news is taken
+# (NBALIVE-empty). Never believing it was no answer either: a game whose only two listed men had really been cleared
+# stayed held, and after an hour every player in it went stale (Fable's review, 2026-12-22).
+EMPTY_MIN, GONE_READS = 2, 3
 _DK_TEAM = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH", "PHO": "PHX"}
 
 _lock = threading.Lock()
@@ -331,7 +335,7 @@ def merge_status(rec, ov, now=None):
 
 # ---- the owner's pools (the night's recalculation projects HIS files, cheap value plays included) ---------------
 POOL_FIELDS = ("dk_id", "cpt_id", "name", "team", "opp", "positions", "salary", "status", "start_ts", "game",
-               "status_ts")
+               "status_ts", "status_dated")
 
 
 def board_date(ts):
@@ -341,7 +345,7 @@ def board_date(ts):
     return clock.mt_date(ts).isoformat()
 
 
-def register_pool(date, players, now=None, file_ts=None):
+def register_pool(date, players, now=None, file_ts=None, dated=True):
     """Remember every player of a file the owner loaded for `date` (board_date of its first tip) as
     nba_dfs_proj.build takes him -- upload id(s), name, team, positions, salary, DraftKings' status word, tip --
     merged across his files by (name, team), bounded (POOL_MAX), kept two days. The recalculation projects this
@@ -351,7 +355,8 @@ def register_pool(date, players, now=None, file_ts=None):
     `status_ts`): until 2026-12-22 the night's FIRST file kept its words, so a man DraftKings ruled out after it
     still took his minutes in the recalculation, and one it cleared stayed out of it, however often the owner
     reloaded (his 2026-12-21 export: six men flagged for a DraftKings word his file no longer carried). An older
-    file, or one whose time is not known, never changes a word."""
+    file, or one whose time is not known, never changes a word. `dated` False: `file_ts` is only when the text was
+    PASTED -- its words may be the morning's -- so it never replaces a dated file's word, and gives way to any."""
     now = time.time() if now is None else now
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date or "")):
         return 0, False
@@ -367,7 +372,7 @@ def register_pool(date, players, now=None, file_ts=None):
                      "salary": p.get("salary") if isinstance(p.get("salary"), int) else None,
                      "status": str(p.get("status") or "")[:12] or None,
                      "start_ts": p.get("start_ts") if isinstance(p.get("start_ts"), (int, float)) else None,
-                     "game": str(p.get("game") or "")[:12] or None, "status_ts": fts})
+                     "game": str(p.get("game") or "")[:12] or None, "status_ts": fts, "status_dated": bool(dated)})
     if not rows:
         return 0, False
     with _FileLock(POOLS_FILE):
@@ -385,9 +390,10 @@ def register_pool(date, players, now=None, file_ts=None):
                     cur["players"].append(x)
                     by[k] = x
                     grew = True
-            elif fts is not None and fts > (old.get("status_ts") or 0):
+            elif fts is not None and (bool(dated), fts) > (
+                    (old.get("status_dated", True), old["status_ts"]) if old.get("status_ts") else (False, 0)):
                 moved = moved or (x["status"] or "") != (old.get("status") or "")
-                old.update(status=x["status"], status_ts=fts)
+                old.update(status=x["status"], status_ts=fts, status_dated=bool(dated))
                 touched = True
         if grew or moved:
             # DraftKings' words are inputs of the recalculation (an Out gives his minutes away): a moved word is a
@@ -473,21 +479,32 @@ def _diff(old, new, read_ts, g):
     return out
 
 
-def _note_cleared(e, new, read_ts):
+def _gone_clubs(e, here):
+    """The clubs whose names, EMPTY_MIN or more at the last good read, are ALL missing from an answer (`here`: its
+    records for the game) -- every listed club when the answer is empty and the game had EMPTY_MIN names."""
+    had = [espn_team(r.get("team") or "") for r in (e.get("listed") or {}).values()]
+    if not here:
+        return sorted(set(had)) if len(had) >= EMPTY_MIN else []
+    still = {espn_team(r.get("team") or "") for r in here}
+    return sorted(t for t in set(had) - still if had.count(t) >= EMPTY_MIN)
+
+
+def _note_cleared(e, new, read_ts, gone=None):
     """The game's `cleared` record after a good read `new` (its listing, {espn id: record}): {player key: {"ts" (the
     read that no longer listed him), "listed_ts" (the last good read that did), "word" (ESPN's word then)}} for every
     man the watch SAW leave the listing from Questionable / Day-To-Day, the two reads at most CLEAR_GAP_S apart. A
-    man listed again (or who left as Out, Doubtful, Probable) is not in it. `e`: the game's entry before the read."""
+    man listed again (or who left as Out, Doubtful, Probable) is not in it. `e`: the game's entry before the read;
+    `gone`: {club: the FIRST answer without its names} for the clubs whose whole block is now believed gone."""
     here = {key_of(r.get("name") or "", r.get("team") or "") for r in new.values()}
     out = {k: v for k, v in (e.get("cleared") or {}).items() if k not in here}
-    prev = e.get("read_ts")
-    near = (isinstance(prev, (int, float)) and isinstance(read_ts, (int, float)) and 0 < read_ts - prev <= CLEAR_GAP_S)
     for pid, r in (e.get("listed") or {}).items():
         k = key_of(r.get("name") or "", r.get("team") or "")
         if pid in new or k in here:
             continue
+        at, last = (gone or {}).get(espn_team(r.get("team") or ""), read_ts), r.get("read_ts") or e.get("read_ts")
+        near = isinstance(at, (int, float)) and isinstance(last, (int, float)) and 0 < at - last <= CLEAR_GAP_S
         if near and (r.get("level") or r.get("value")) == "questionable":
-            out[k] = {"ts": read_ts, "listed_ts": prev, "word": r.get("espn")}
+            out[k] = {"ts": at, "listed_ts": last, "word": r.get("espn")}
         else:
             out.pop(k, None)
     return out
@@ -548,17 +565,26 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep, played=
             errlog.note("NBALIVE-read-game", ex, path=gid)
             statuses, reads = {}, {}
         rd = reads.get(gid) or {"ok": False}
-        if rd.get("ok") and len(e.get("listed") or {}) >= EMPTY_MIN \
-                and not any(str(r.get("game_id")) == gid for r in statuses.values()):
-            errlog.note("NBALIVE-empty", msg=f"{gid}: ESPN's listing came back empty after {len(e['listed'])} names; "
-                                             "the last good one stands")
-            rd = {"ok": False}
+        here = {str(pid): r for pid, r in statuses.items() if str(r.get("game_id")) == gid} if rd.get("ok") else {}
+        kept, left = {}, {}                           # a missing club's last good names, or when it was first missing
+        if rd.get("ok"):
+            gone, was = _gone_clubs(e, here.values()), e.pop("gone", None) or {}
+            n, ts = (was["n"] + 1, was["ts"]) if gone and was.get("clubs") == gone else (1, rd.get("read_ts"))
+            if gone and n < GONE_READS:
+                e["gone"] = {"clubs": gone, "n": n, "ts": ts}
+                errlog.note("NBALIVE-empty", msg=f"{gid}: every listed name of {', '.join(gone)} missing from ESPN's "
+                                                 f"answer ({n} of {GONE_READS} in a row); the last good ones stand")
+                kept = {pid: r for pid, r in e["listed"].items() if espn_team(r.get("team") or "") in gone}
+                if not here:
+                    rd = {"ok": False}
+            elif gone:
+                left = {t: ts for t in gone}
         if not rd.get("ok"):
             e["ok"] = False                           # the last good listing stays, aging toward stale
             did.append((gid, False))
             continue
-        new = {str(pid): dict({k: r.get(k) for k in ("value", "level", "espn", "source", "ts", "team", "name")},
-                              read_ts=rd.get("read_ts")) for pid, r in statuses.items() if str(r.get("game_id")) == gid}
+        new = dict(kept, **{pid: dict({k: r.get(k) for k in ("value", "level", "espn", "source", "ts", "team", "name")},
+                                      read_ts=rd.get("read_ts")) for pid, r in here.items()})
         if e.get("listed") is not None:
             ch = _diff(e["listed"], new, rd.get("read_ts"), g)
             if ch:
@@ -566,7 +592,7 @@ def tick(now=None, games=None, read=None, recalc=None, sleep=time.sleep, played=
                 dates.add(g.get("date"))
         else:
             dates.add(g.get("date"))                  # the first read of a window: recalculate on it
-        e.update(cleared=_note_cleared(e, new, rd.get("read_ts")), listed=new, read_ts=rd.get("read_ts"), ok=True,
+        e.update(cleared=_note_cleared(e, new, rd.get("read_ts"), left), listed=new, read_ts=rd.get("read_ts"), ok=True,
                  n_reads=(e.get("n_reads") or 0) + 1)
         did.append((gid, True))
     ovs = active_overrides(now)
@@ -1284,10 +1310,12 @@ def alt_child():
     def _with_the_lane():
         # the raw descriptor: a thread waiting inside sys.stdin's own lock aborts the interpreter as it shuts down
         # (exit -6 after a perfectly good answer, which the lane then recorded as a failure -- guard MS5)
-        fd = sys.stdin.fileno()
-        while os.read(fd, 4096):
-            pass
-        os._exit(3)
+        try:
+            fd = sys.stdin.fileno()
+            while os.read(fd, 4096):
+                pass
+        finally:                                     # a pipe that errors is as gone as one that ends
+            os._exit(3)
     threading.Thread(target=_with_the_lane, daemon=True).start()
     import nba_dfs_proj as X
     try:

@@ -5735,12 +5735,15 @@ def _nba_dfs_input(d):
     """(slate, csv text) from a request body: the owner's file (`csv`) or DraftKings' pool for a draft group
     (`dg`, read through dk's relay-aware fetch). nba_dfs.SlateError says what is wrong. The slate carries `file_ts`,
     when DraftKings' words in it were read (`csv_ts`: the pool's own read time, or the uploaded file's; None when the
-    request does not say): only a file OLDER than ESPN clearing a man gives way to it (nba_dfs.status_record)."""
+    request does not say): only a file OLDER than ESPN clearing a man gives way to it (nba_dfs.status_record).
+    `file_dated` False (`csv_undated`): that time is only when text was pasted, the LATEST its words can be from --
+    enough for that rule, not to call them newer than a dated file's (nba_dfs_live.register_pool)."""
     import nba_dfs
     text = d.get("csv") if isinstance(d.get("csv"), str) else ""
     fts = d.get("csv_ts")
     if isinstance(fts, bool) or not isinstance(fts, (int, float)) or not (0 < fts <= time.time() + 120):
         fts = None                               # unknown, or a clock ahead of ours: no man is let in on it
+    dated = d.get("csv_undated") is not True
     if not text.strip() and d.get("dg"):
         got = nba_dfs.fetch_pool(d.get("dg"))
         if not got:
@@ -5749,12 +5752,12 @@ def _nba_dfs_input(d):
         if got.get("error"):
             raise nba_dfs.SlateError(got["error"])
         text = got["csv"]
-        fts = got["fetched_ts"] - (got.get("age_s") or 0) if got.get("fetched_ts") else None
+        fts, dated = got["fetched_ts"] - (got.get("age_s") or 0) if got.get("fetched_ts") else None, True
     if not text.strip():
         raise nba_dfs.SlateError("load DraftKings' NBA salary file (or pick a DraftKings slate)")
     if len(text) > _NBA_DFS_CSV_MAX:
         raise nba_dfs.SlateError("that file is far larger than a DraftKings NBA salary file")
-    return dict(nba_dfs.parse_csv(text), file_ts=fts), text
+    return dict(nba_dfs.parse_csv(text), file_ts=fts, file_dated=dated), text
 
 
 def _nba_minutes_model(d):
@@ -5829,7 +5832,7 @@ def api_nba_dfs_slate():
     try:
         import nba_dfs_live
         date = nba_dfs.slate_date(slate)
-        nba_dfs_live.register_pool(date, slate["players"], file_ts=slate.get("file_ts"))
+        nba_dfs_live.register_pool(date, slate["players"], file_ts=slate.get("file_ts"), dated=slate["file_dated"])
         if mm or d.get("minutes_switch") == "off":
             nba_dfs_live.want_alt(date, on=bool(mm))
         alt = nba_dfs_live.alt_state(date) if mm else None

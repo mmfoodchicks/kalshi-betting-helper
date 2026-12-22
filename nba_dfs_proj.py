@@ -1746,12 +1746,27 @@ def _chunk_build(task):
     return out
 
 
+def _end_with_parent():
+    """A pool worker's first act: end when the process that started it does, however that happened. The PC's loop stops
+    a lane for an update with terminate(), which ends that one process: its workers played on, then waited for good on
+    a pipe nobody read, their books still in memory (reproduced 2026-12-22, three of three)."""
+    import multiprocessing as mp
+    import threading
+    parent = mp.parent_process()
+
+    def wait():
+        parent.join()
+        os._exit(3)
+    threading.Thread(target=wait, daemon=True).start()
+
+
 def _pool_run(fn, tasks, workers):
     """fn over tasks on `workers` spawned processes (spawn everywhere: the PC is Windows, and one start method keeps
     the guards' run the PC's), results in task order."""
     import concurrent.futures as cf
     import multiprocessing as mp
-    with cf.ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn")) as ex:
+    with cf.ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"),
+                                initializer=_end_with_parent) as ex:
         return list(ex.map(fn, tasks))
 
 

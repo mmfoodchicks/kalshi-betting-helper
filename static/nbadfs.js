@@ -23,9 +23,9 @@ const _ND = {
   // the owner's attribution for his next word (where he read it, that source's time in MT "HH:MM", a note) and the
   // club whose players he is confirming at once ({team, ids})
   src: { source: "nba_report", at: "", note: "" }, cfm: null,
-  // when DraftKings' words in the file were read; the change list's start; the table's own last update; the parts of the
+  // when DraftKings' words in the file were read (pasted text: only when it was pasted); the change list's start; the table's own last update; the parts of the
   // card that wait to be redrawn because he was typing in them
-  csvTs: null, sinceTs: null, autoTs: null, refreshing: false, dirty: new Set(), heldAll: false, soon: null,
+  csvTs: null, csvUndated: false, sinceTs: null, autoTs: null, refreshing: false, dirty: new Set(), heldAll: false, soon: null,
 };
 const _ND_KEY = "vigil.nbadfs.settings";
 const _ND_SET = ["objective", "n", "min_unique", "max_exposure", "salary_min", "salary_max", "q_max",
@@ -45,6 +45,7 @@ let _ndSettings = Object.assign({}, _ND_DEF, { obj_q: "", minutes_model: "" });
 // clearing a man gives way to it, nba_dfs.status_record) and the minutes model his switch is on.
 function _ndReq(extra) {
   const b = { csv: _ND.csv, csv_ts: _ND.csvTs };
+  if (_ND.csvUndated) b.csv_undated = true;
   if (_ndSettings.minutes_model) b.minutes_model = _ndSettings.minutes_model;
   return Object.assign(b, extra || {});
 }
@@ -509,6 +510,7 @@ async function _ndLoadPool(el, dg) {
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   _ND.csv = d.csv; _ND.dg = String(dg);
   _ND.csvTs = (d.fetched_ts || Date.now() / 1000) - (d.age_s || 0);      // a copy the PC relayed is as old as its read
+  _ND.csvUndated = false;
   _ND.source = `DraftKings draft group ${dg}` + (d.source === "pc-relay" ? " (relayed by your PC)" : "");
   _ND.sinceTs = null;
   await _ndReadSlate(el);
@@ -755,15 +757,16 @@ function _ndChange(el, ev) {
     const r = new FileReader();
     r.onload = () => {
       _ND.csv = String(r.result || ""); _ND.dg = ""; _ND.source = `your file ${f.name}`; _ND.sinceTs = null;
-      // DraftKings wrote it no later than the file's own time; a device that gives none, or a clock ahead: now
-      _ND.csvTs = Math.min(Date.now(), f.lastModified || Date.now()) / 1000;
+      // DraftKings wrote it no later than the file's own time; a device that gives none (or this very moment): undated
+      const now = Date.now(), lm = f.lastModified;
+      _ND.csvTs = Math.min(now, lm || now) / 1000; _ND.csvUndated = !(lm && now - lm > 2000);
       _ndReadSlate(el);
     };
     r.readAsText(f);
     return;
   }
   if (t.dataset.nd === "paste") {
-    _ND.csv = t.value; _ND.dg = ""; _ND.source = "pasted text"; _ND.csvTs = Date.now() / 1000; _ND.sinceTs = null;
+    _ND.csv = t.value; _ND.dg = ""; _ND.source = "pasted text"; _ND.csvTs = Date.now() / 1000; _ND.csvUndated = true; _ND.sinceTs = null;
     _ndReadSlate(el); return;
   }
   if (t.dataset.nd === "mm") { _ndMinutes(el, t.checked); return; }
@@ -831,7 +834,7 @@ function _ndDraw(el) {
 function _ndHeadBox() {
   const s = _ND.slate, pj = s.projections || {}, r = s.rules || {};
   const games = Object.keys(s.games || {}).length;
-  let h = `<div class="nd-head small"><b>${s.mode === "showdown" ? "Showdown Captain Mode" : "Classic"}</b> · ${_ndEsc(_ND.source)}${_ND.csvTs ? ` (read ${_ndMT(_ND.csvTs)})` : ""} ·
+  let h = `<div class="nd-head small"><b>${s.mode === "showdown" ? "Showdown Captain Mode" : "Classic"}</b> · ${_ndEsc(_ND.source)}${_ND.csvTs ? ` (${_ND.csvUndated ? "loaded" : "read"} ${_ndMT(_ND.csvTs)})` : ""} ·
       ${(s.players || []).length} players, ${games} game${games === 1 ? "" : "s"} · first tip ${_ndMT(s.first_start_ts)} ·
       table ${_ND.autoTs ? "updated itself" : "read"} ${_ndMT(s.read_ts)}</div>`;
   h += `<div class="nd-rules small">DraftKings' rules: ${(r.slots || []).map(_ndEsc).join(" ")} · ${_ndMoney(r.cap)} cap ·

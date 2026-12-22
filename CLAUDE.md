@@ -2230,7 +2230,7 @@ data-only `sim-history` branch (which never deploys):
   - **Never edit before the read:** `nba_gpp.py`, `nba_gpp_capture.py`, `research/nba_gpp_read.py` (pinned by sha256).
   - The four exports of 12-11..12-16 are summarized under `research/data/dk_fields_nba/` (no handles).
 - **NBA DFS: held players, the table that follows by itself, the second minutes model** (2026-12-22, the owner's
-  yes to both; guards `tests/guards_auto_nba_held.py` HS1-HS6, MS1-MS5, UI1).
+  yes to both; guards `tests/guards_auto_nba_held.py` HS1-HS6, MS1-MS7, UI1).
   - **A Questionable in DraftKings' file gives way only to an OBSERVED clearance.** ESPN clears a man by dropping him
     from its list, and a man it never listed is missing too, so absence proves nothing (on 12-21 four men were Out in
     the file and nowhere on ESPN's).
@@ -2238,14 +2238,19 @@ data-only `sim-history` branch (which never deploys):
       Day-To-Day in one good read, gone from the next, 15 minutes apart at most (`CLEAR_GAP_S`), AFTER the file was
       read (`slate["file_ts"]`; not known = never).
     - Never lifted this way: an Out, a Doubtful, a man ESPN did not list. The owner's own word stays on top.
-    - A listing that empties after two or more names is a failed read (`NBALIVE-empty`), never a mass clearance.
+    - Two names or more vanishing TOGETHER (an empty answer, or one club's whole block) are believed only when three
+      answers in a row say so (`GONE_READS`, ten minutes, `NBALIVE-empty`). Until then the last good names stand, and
+      the other club's news is taken at once.
   - **The recalculation takes DraftKings' words from the NEWEST file.** `register_pool` kept the night's FIRST file's:
-    a later DraftKings Out still took minutes from his team, and a clearance still sat out.
+    a later DraftKings Out still took minutes from his team, and a clearance still sat out. Pasted text is dated only
+    by the paste (`csv_undated`), so it never outranks a dated file there.
   - **The table and the CSV follow by themselves.** `/api/nba/dfs/live` carries `table_sig` (the projection files, each
     game's listing, tip and staleness, his words; never the read times). When it moves, the page reads the slate again
     in the background (`_ndRefresh`), leaving a box he is typing in, his folds and every built lineup alone. While the
     PC is on a new simulation it looks every 20 s. The CSV looks first, and says what DraftKings said, when each status
     was read, when it was simulated and on which minutes model.
+    DraftKings' own words are only as new as his last load of the slate: "↻ Reload" beside the picker reads the pool
+    again in one tap (never automatic; lineups, locks and confirmations stay).
   - **The held strip** lists the players waiting for his word, best value first, with one-tap Confirm.
   - **The second minutes model** is the switch "newer minutes model (unproven)", OFF by default: PREREG 2's
     `fill="headroom"` on the same inputs and seed (`nba_dfs_live.recalc_alt`), in its own files (`nbadfs_alt_*`).
@@ -2256,6 +2261,9 @@ data-only `sim-history` branch (which never deploys):
       simulation had landed before his tip.
     - `readfill` simulates both fills itself, so the switch cannot touch the February read. It becomes the default only
       if that read says so.
+  - **A stopped lane takes its workers with it** (`nba_dfs_proj._end_with_parent`, MS6). An update ends the lane with
+    terminate(), one process; a simulation's pool workers played on, then waited for good with their books in memory
+    (three of three, reproduced). Any other pool a lane can be stopped in the middle of needs the same initializer.
 - **The comparable record and Model health** (2026-12-16, handoff 9.4 / 7.7; guards `tests/guards_auto_batch_e.py`
   BE1-BE5). `predlog.comparable` / `cross_sport` (`/api/predlog/cross`, the Research page's Model health card,
   pulled as `errors/calib-cross-latest.json`): each bucket's model vs the market on the SAME graded rows, the edge's

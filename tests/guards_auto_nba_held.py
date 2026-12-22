@@ -2,7 +2,8 @@
 2026-12-22, on Astra's two refinements; nba_dfs_live, nba_dfs, nba_prelock, pc_worker's NBA lane, static/nbadfs.js).
 
   HS1  the watch records a man as CLEARED only when it SAW him leave ESPN's list from Questionable / Day-To-Day, between
-       two good reads at most 15 minutes apart; a listing that comes back empty is a failed read, never a clearance
+       two good reads at most 15 minutes apart; a listing, or one club's block of it, that vanishes whole is believed
+       only when three answers in a row say so
   HS2  the gate: that clearance outranks an OLDER DraftKings Questionable and nothing else -- not an Out, not a
        Doubtful, not a file read after it or at an unknown time, not for a man ESPN simply never listed -- in the
        gate, the build, the export check and late swap alike
@@ -17,6 +18,8 @@
   MS3  a started game never shows a simulation that landed after its tip
   MS4  the PC lane: an injury recalculation always comes first and stops the second model at once; nothing outlives it
   MS5  the real child ends with the lane, and a failure is asked again after five minutes, never sooner
+  MS6  a lane stopped in the middle of a simulation takes the simulation's worker processes with it
+  MS7  the second model's night goes through the PC's own upload and the site's own door
   UI1  the real page in Chromium: ESPN's clearance reaches the table, the strip and the CSV without a tap, never
        touching what he is typing or a built lineup; one tap confirms; the switch changes over by itself
 
@@ -163,7 +166,7 @@ def _cleared_checks(ck):
     from guards_auto_nba_dfs_live import _Tmp, _listing
     t0 = 2000000000.0
     g = [{"game_id": "7", "home": "GS", "away": "UTAH", "start_ts": t0 + 5000, "date": "2033-05-18"}]
-    men = {"A": "Alpha Man", "B": "Bravo Man", "C": "Charlie Man", "D": "Delta Man"}
+    men = {"A": "Alpha Man", "B": "Bravo Man", "C": "Charlie Man", "D": "Delta Man", "E": "Echo Man", "F": "Foxtrot Man"}
     base = [("GS", men["A"], "Day-To-Day"), ("GS", men["B"], "Out"), ("UTAH", men["C"], "Doubtful")]
     notes, keep = [], errlog.note
 
@@ -177,10 +180,10 @@ def _cleared_checks(ck):
                 L.tick(now=t0 + s, games=g, read=read, recalc=lambda d, p: "busy", sleep=lambda x: None)
                 out.append(json.loads(json.dumps(L._load(L.LIVE_FILE)["games"]["7"])))
         return out
-    k = {x: L.key_of(n, "UTAH" if x == "C" else "GS") for x, n in men.items()}
+    k = {x: L.key_of(n, "UTAH" if x in "CD" else "GS") for x, n in men.items()}
     errlog.note = lambda code, *a, **kw: notes.append(code)
     try:
-        other = [("UTAH", men["D"], "Out")]
+        other = [("UTAH", men["D"], "Out"), ("GS", men["E"], "Out")]             # both clubs still list somebody
         seen = run([(0, base + other), (300, other)])
         cl = seen[1].get("cleared") or {}
         gap = run([(0, base + other), (300, None), (600, None), (1500, other)])[-1].get("cleared")
@@ -189,20 +192,50 @@ def _cleared_checks(ck):
         empty = run([(0, base + other), (300, []), (600, [])])
         n_empty = notes.count("NBALIVE-empty")
         one = run([(0, [("GS", men["A"], "Questionable")]), (300, [])])[-1]       # a single name really leaving
+        # the only two names of a game, both really cleared: believed at the third empty answer, not before
+        two = [("GS", men["A"], "Day-To-Day"), ("UTAH", men["C"], "Questionable")]
+        real = run([(0, two), (300, []), (600, None), (900, []), (1200, []), (1500, [])])
+        broken = run([(0, two), (300, []), (600, two), (900, []), (1200, [])])[-1]
+        # one club's block missing while the other club's stands, and has news
+        full, utah = base + [("UTAH", men["D"], "Out")], [("UTAH", men["C"], "Doubtful"), ("UTAH", men["D"], "Out"),
+                                                          ("UTAH", men["F"], "Out")]
+        blip = run([(0, full), (300, utah), (600, full)])
+        gone = run([(0, full), (300, utah), (600, utah), (900, utah)])
     finally:
         errlog.note = keep
     ck("HS1 the watch records a man as cleared only when it saw him leave ESPN's list from Questionable or Day-To-Day: "
        "the Day-To-Day man is, with the read that lost him, the last one that listed him and ESPN's word; the Out and "
        "the Doubtful who left in the same read are not, nor a man never listed; across 25 minutes of failed reads he is "
        "not (the removal cannot be dated against DraftKings' file); listed again he is not cleared, and leaving again is a new "
-       "clearance; a listing of four that comes back EMPTY is a failed read -- the last good one stands, nobody is "
+       "clearance; a listing of five that comes back EMPTY is a failed read -- the last good one stands, nobody is "
        "cleared, NBALIVE-empty -- while a lone name leaving is a clearance",
        cl == {k["A"]: {"ts": t0 + 300, "listed_ts": t0, "word": "Day-To-Day"}} and gap == {}
        and [k["A"] in (e.get("cleared") or {}) for e in back] == [False, True, False, True]
        and back[3]["cleared"][k["A"]]["ts"] == t0 + 900
-       and all(len(e["listed"]) == 4 and not e.get("cleared") and e["ok"] is False and e["read_ts"] == t0 for e in empty[1:])
+       and all(len(e["listed"]) == 5 and not e.get("cleared") and e["ok"] is False and e["read_ts"] == t0 for e in empty[1:])
        and n_empty == 2 and one["listed"] == {} and one["cleared"][k["A"]]["word"] == "Questionable",
        json.dumps([cl, gap, [e.get("cleared") for e in back], [(e["ok"], len(e["listed"])) for e in empty], n_empty])[:700])
+
+    def names(e):
+        return sorted(r["name"] for r in e["listed"].values())
+    first = {"ts": t0 + 300, "listed_ts": t0}
+    ck("HS1b two names or more that vanish TOGETHER are believed only when three answers in a row say so, ten minutes, "
+       "never never: a game whose only two listed men are both cleared is fresh again at the third empty answer (a "
+       "failed read between them is no answer), both cleared as of the FIRST answer without them, and stays so; one "
+       "answer that lists them again starts the count over. One club's block missing from an answer that has the other "
+       "club's keeps its men, on their own old read time, while the other club's news is taken at once; back in the next "
+       "answer, nothing happened; missing three times, its Day-To-Day man is cleared and its Out is only gone",
+       [e["ok"] for e in real] == [True, False, False, False, True, True] and names(real[3]) == sorted([men["A"], men["C"]])
+       and real[4]["listed"] == {} and real[4]["read_ts"] == t0 + 1200 and "gone" not in real[4]
+       and real[5]["cleared"] == {k["A"]: dict(first, word="Day-To-Day"), k["C"]: dict(first, word="Questionable")}
+       and broken["ok"] is False and len(broken["listed"]) == 2 and not broken["cleared"]
+       and blip[1]["ok"] is True and blip[1]["read_ts"] == t0 + 300 and blip[1]["cleared"] == {}
+       and names(blip[1]) == sorted(men[x] for x in "ABCDF")
+       and {r["name"]: r["read_ts"] for r in blip[1]["listed"].values()}[men["B"]] == t0
+       and names(blip[2]) == sorted(men[x] for x in "ABCD") and blip[2]["cleared"] == {} and "gone" not in blip[2]
+       and [len(e["listed"]) for e in gone] == [4, 5, 5, 3] and gone[2]["cleared"] == {}
+       and gone[3]["cleared"] == {k["A"]: dict(first, word="Day-To-Day")},
+       json.dumps([[(e["ok"], names(e), e.get("cleared")) for e in x] for x in (real, [broken], blip, gone)])[:1500])
 
 
 # ---- HS2 / HS3 ------------------------------------------------------------------------------------------------------
@@ -322,6 +355,9 @@ def _pool_checks(ck):
         sig1, words = pool()
         n1 = night()
         again = load({1005: "O"}, now - 60), load({1005: "O"}, now - 30), pool()[0] == sig1
+        # the morning's text pasted now: its words are no newer than the paste, and may be hours old
+        s_old = N.parse_csv(E.csv({}))
+        pasted = (L.register_pool(N.slate_date(s_old), s_old["players"], file_ts=now, dated=False)[1], pool()[0] == sig1)
         m = os.path.getmtime(L._path(L.POOLS_FILE))
         os.utime(L._path(L.POOLS_FILE), (m - 100, m - 100))
         load({1005: "O"}, now - 30)
@@ -336,19 +372,27 @@ def _pool_checks(ck):
         q1 = night()
         load({1002: "Q", 1005: "O"}, time.time() + 1)
         q2 = night()
+
+    def paste(word, ts, dated=False):
+        return L.register_pool("2033-05-18", [{"name": "Alpha Man", "team": "GS", "status": word}], now=ts, file_ts=ts, dated=dated)[1]
+    from guards_auto_nba_dfs_live import _Tmp
+    with _Tmp():
+        t0 = 2000000000.0
+        pastes = [paste("Q", t0), paste("O", t0 - 60), paste("O", t0 + 60), paste("", t0 - 600, dated=True)]
     ck("HS4 DraftKings' words from the newest file reach the recalculation: the man its first file called Out is not "
        "played; a newer file that clears him and rules out another is a new pool (a new signature, so the PC is asked), "
        "the first is projected again and the second is not, his minutes gone to the men who play; an older file or one "
-       "of unknown time changes no word, the same file again changes nothing and writes nothing; and a Questionable that "
-       "ESPN was seen clearing after the file no longer marks him or his teammates questionable -- it does again when a "
-       "file read later still says it",
+       "of unknown time changes no word, nor does old text pasted after it (a dated file outranks a paste, and the later "
+       "paste an earlier one); the same file again changes nothing and writes nothing; and a Questionable that ESPN was "
+       "seen clearing after the file no longer marks him or his teammates questionable -- it does again, at the next "
+       "recalculation, when a file read later still says it",
        n0[key[1004]][0] is None and n0[key[1005]][0] and older == (False, False, True) and newer is True
        and words[key[1005]] == "O" and not words[key[1004]] and n1[key[1004]][0] and n1[key[1005]][0] is None
-       and again == (False, False, True) and unwritten
+       and again == (False, False, True) and unwritten and pasted == (False, True) and pastes == [True, False, True, True]
        and "questionable" in q0[key[1002]][1] and "teammate_questionable" in q0[key[1003]][1]
        and not {"questionable", "pool_more_severe", "gate_confirm"} & set(q1[key[1002]][1])
        and "teammate_questionable" not in q1[key[1003]][1] and "pool_more_severe" in q2[key[1002]][1],
-       str((n0[key[1004]], older, newer, words, n1[key[1005]], again, unwritten, q0[key[1002]], q1[key[1002]], q2[key[1002]]))[:800])
+       str((n0[key[1004]], older, newer, words, n1[key[1005]], again, unwritten, pasted, pastes, q0[key[1002]], q1[key[1002]], q2[key[1002]]))[:800])
 
 
 # ---- HS5 / HS6 ----------------------------------------------------------------------------------------------------------
@@ -565,7 +609,7 @@ def _switch_checks(ck):
            str((early[:2], late[:2], [frozen[k] for k in k_[:2]]))[:500])
 
 
-# ---- MS4 / MS5 --------------------------------------------------------------------------------------------------------------
+# ---- MS4 - MS6 --------------------------------------------------------------------------------------------------------------
 class _Proc(object):
     """A stand-in for the lane's child: runs `n` looks, then exits `rc`."""
     pid = 4242
@@ -758,6 +802,118 @@ def _lane_checks(ck):
        and len(retry) == 1 and retry[0]["sig"] == r["sig"] and retry[0]["req_ts"] > r["req_ts"] and over == []
        and n["window"] == 2, str((rc_slow, round(took, 1), rcs, said, quiet, soon, len(retry), n))[:700])
 
+    # ---- MS6
+    with _Tmp() as T:
+        f = os.path.join(T.dir, "lane.py")
+        with open(f, "w", encoding="utf-8") as fh:
+            fh.write("import glob, os, sys, threading, time\n"
+                     "def play(d):\n"
+                     "    t = time.time()\n"
+                     "    while time.time() - t < 45:\n"
+                     "        with open(os.path.join(d, f'beat_{os.getpid()}'), 'w') as fh:\n"
+                     "            fh.write(str(time.time()))\n"
+                     "        time.sleep(0.05)\n"
+                     "def stopped(d):\n"
+                     "    while len(glob.glob(os.path.join(d, 'beat_*'))) < 2:\n"
+                     "        time.sleep(0.05)\n"
+                     "    os._exit(7)\n"
+                     "if __name__ == '__main__':\n"
+                     "    import nba_dfs_proj as X\n"
+                     "    threading.Thread(target=stopped, args=(sys.argv[1],), daemon=True).start()\n"
+                     "    X._pool_run(play, [sys.argv[1]] * 2, 2)\n")
+        with open(os.path.join(T.dir, "err"), "wb") as err:            # a file: a worker left behind would hold a pipe open
+            rc = subprocess.run([sys.executable, f, T.dir], cwd=_ROOT, stdout=err, stderr=err, timeout=90,
+                                env=dict(os.environ, PYTHONPATH=_ROOT, VIGIL_NO_BG="1")).returncode
+
+        def beats():
+            got = {}
+            for x in sorted(os.listdir(T.dir)):
+                if x.startswith("beat_"):
+                    got[x] = os.stat(os.path.join(T.dir, x)).st_mtime_ns
+            return got
+        time.sleep(2)
+        first = beats()
+        time.sleep(1)
+        second = beats()
+    ck("MS6 a lane stopped in the middle of a simulation, as an update stops it (that one process, at once), takes the "
+       "simulation's worker processes with it: none plays on, or waits for good with its books in memory",
+       rc == 7 and len(first) == 2 and first == second, str((rc, first, second))[:400])
+
+
+# ---- MS7 ---------------------------------------------------------------------------------------------------------------------
+def _upload_checks(ck):
+    import urllib.error
+    import urllib.parse
+    import app as A
+    import boardshare
+    import nba_dfs as N
+    import nba_dfs_live as L
+    import pc_worker as W
+    sent, refuse = [], []
+    with _Night() as E:
+        s = N.parse_csv(E.csv())
+        d = N.slate_date(s)
+        L.register_pool(d, s["players"])
+        L.want_alt(d)
+        E.tick()
+        E.lane()
+        E.tick()
+        played = E.lane()
+        # two machines: the PC's folder holds the night, the site's everything but the second model's answer
+        pc, site = boardshare._DIR, os.path.join(E.dir, "site")
+        shutil.copytree(pc, site, ignore=lambda _d, names: [x for x in names if x.startswith((L.ALT_FILE, L.ALT_RES))])
+        client, keep = A.app.test_client(), (A._SIM_TOKEN, W._api)
+
+        def api(url, tok, path, data=None, headers=None, timeout=90):
+            name = urllib.parse.parse_qs(path.split("?")[1])["name"][0]
+            sent.append(name)
+            boardshare._DIR = site
+            try:
+                r = client.post(path, data=data, headers=dict(headers or {}, **{"X-Sim-Token": tok}))
+            finally:
+                boardshare._DIR = pc
+            code = 400 if name in refuse else r.status_code
+            if code != 200:
+                raise urllib.error.HTTPError("u", code, "refused", {}, None)
+            return r.get_json()
+
+        def on_site(fn):
+            boardshare._DIR = site
+            E._clear()
+            try:
+                return fn()
+            finally:
+                boardshare._DIR = pc
+                E._clear()
+
+        def look():
+            got = N.load_projections(s, minutes_model=L.ALT)
+            return got["minutes_model"], len(L.alt_requests()), L.alt_state(d)
+        A._SIM_TOKEN, W._api = "guard-token", api
+        try:
+            before = on_site(look)
+            W._upload_alt("u", "guard-token", d)
+            after = on_site(look)
+            ok_order = list(sent)
+            # a night the door refuses for good (its size): the answer goes up as a failure saying why, not the night
+            sent.clear()
+            refuse.append(f"{L.ALT_FILE}{d}.pkl")
+            W._upload_alt("u", "guard-token", d)
+            big, big_sent = on_site(lambda: L.alt_result(d)[0]), list(sent)
+            sent.clear()
+            W._upload_alt("u", "guard-token", d)               # a failure's answer goes alone
+            alone = list(sent)
+        finally:
+            A._SIM_TOKEN, W._api = keep
+    night, answer = f"{L.ALT_FILE}{d}.pkl", f"{L.ALT_RES}{d}.pkl"
+    ck("MS7 the second model's night through the PC's own upload and the site's own door: the night, then its small "
+       "answer; the site serves the standard model until both are there and the newer one after, and asks the PC for "
+       "nothing more; a night the door refuses for its size becomes a failure the card can show, sent alone after that",
+       played == ["alt"] and before[0]["served"] == "standard" and before[1] == 1 and before[2]["pending"] is True
+       and after[0]["served"] == L.ALT and after[1] == 0 and after[2]["pending"] is False
+       and ok_order == [night, answer] and big_sent == [night, answer] and "too large" in (big or {}).get("why", "")
+       and alone == [answer], str((played, before, after, ok_order, big_sent, big, alone))[:900])
+
 
 # ---- UI1 ---------------------------------------------------------------------------------------------------------------------
 _DRIVE = r"""
@@ -812,6 +968,9 @@ const { chromium } = require("playwright");
   const lu1 = await lus(); await page.evaluate(() => { _ND.dg = "4242"; _ndDraw(window.__el); }); const ts0 = await page.evaluate(() => _ND.csvTs);
   await page.click('[data-nd="repool"]'); await page.waitForTimeout(150); await settle();
   out.repool = [(await lus()) === lu1, await row("other"), await page.evaluate((t) => _ND.csvTs > t && _ND.confirmed.length === 1, ts0)];
+  // the morning's text pasted after it: the PC's recalculation keeps the newest file's words
+  await page.evaluate((t) => { const x = document.querySelector('[data-nd="paste"]'); x.value = t; x.dispatchEvent(new Event("change", { bubbles: true })); }, csv);
+  await page.waitForTimeout(250); await settle(); out.pasted = [await get("word"), await page.$eval(".nd-headbox", (x) => x.innerText)];
   out.width = await page.evaluate(() => document.scrollingElement.scrollWidth); out.errors = errs;
   console.log("RESULT " + JSON.stringify(out)); await b.close();
 })().catch((e) => { console.log("FAILED " + String(e && e.stack || e).slice(0, 900)); process.exit(1); });
@@ -851,6 +1010,8 @@ def _browser_checks(ck):
                 return E.csv({1002: "Q", 1004: "O"})
             if what == "wanted":
                 return json.dumps(L._load(L.ALT_WANT))
+            if what == "word":
+                return next(p["status"] for p in L._load(L.POOLS_FILE)[E.G.DATE]["players"] if p["name"] == nm(1010)) or "none"
             if what == "clear":
                 E.rows["900"] = [("AAA", nm(1000), "Out")]
             elif what == "relist":
@@ -898,12 +1059,12 @@ def _browser_checks(ck):
             "the switch goes back": o["offagain"][0] is True and json.loads(o["offagain"][1]) == {},
             "one tap": nm(1002) in o["relisted"] and "Confirmed" in o["tap"] and o["allowed"] is True,
             "the reload": o["repool"][0] is True and o["repool"][1]["avail"] == "out" and "DK file" in o["repool"][1]["cell"]
-            and o["repool"][2] is True,
+            and o["repool"][2] is True, "the paste": o["pasted"][0] == "O" and "pasted text (loaded " in o["pasted"][1],
             "the screen": o["width"] <= 412 and o["errors"] == []}
         ok = bool(want) and static and all(want.values())
         why = str([k for k, v in want.items() if not v] or (r.stdout[-900:] + r.stderr[-300:])) + " " + json.dumps(
             {k: o.get(k) for k in ("held", "held2", "busybox", "later", "head", "waiting", "offagain", "relisted", "tap",
-                                   "allowed", "repool")})
+                                   "allowed", "repool", "pasted")})
     ck("UI1 the real page at 412 px, the app's own routes, a night played through: the held players lead the card, best "
        "value first; when ESPN drops one the table, the strip and the next build let him in without a tap, while "
        "DraftKings' own Out stays out; the setting he is typing, a minutes limit typed inside the table and the folds he "
@@ -911,14 +1072,14 @@ def _browser_checks(ck):
        "its players, its own figure beside today's; the CSV says whose word each status is, when it was read and "
        "simulated and on which minutes model; the switch says it is waiting, changes over by itself, labels the table "
        "and the lineups unproven, and gives the standard figures back; one tap on the strip lets a held man into the "
-       "next build; Reload takes DraftKings' newest words and leaves his lineups and confirmations alone; nothing wider "
-       "than the screen, no script error", ok, why if not ok else "")
+       "next build; Reload takes DraftKings' newest words and leaves his lineups and confirmations alone, and old text "
+       "pasted after it does not undo them for the PC; nothing wider than the screen, no script error", ok, why if not ok else "")
 
 
 def run(ck):
     import traceback
     for label, fn in (("HS1", _cleared_checks), ("HS2/HS3", _gate_checks), ("HS4", _pool_checks), ("HS5/HS6", _sig_checks),
-                      ("MS1-MS3", _switch_checks), ("MS4/MS5", _lane_checks), ("UI1", _browser_checks)):
+                      ("MS1-MS3", _switch_checks), ("MS4-MS6", _lane_checks), ("MS7", _upload_checks), ("UI1", _browser_checks)):
         try:
             fn(ck)
         except Exception as e:
