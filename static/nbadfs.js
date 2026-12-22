@@ -20,6 +20,9 @@ const _ND = {
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
   locks: [], excludes: [], captains: [], exposure: {}, confirmed: [], busy: false, msg: "", bad: false, swap: {},
   live: null, builtTs: null, keptTs: null, ovMin: {}, poll: null,
+  // the lineups he saved on the site (nba_saved): the list, whether it is unfolded, which saved one a lineup on screen
+  // is (by its place), and what its Save button is doing or why it failed
+  saved: null, savOpen: false, from: {}, saving: {},
   // the owner's attribution for his next word (where he read it, that source's time in MT "HH:MM", a note) and the
   // club whose players he is confirming at once ({team, ids})
   src: { source: "nba_report", at: "", note: "" }, cfm: null,
@@ -103,7 +106,7 @@ function nbaDfsShow(el) {
     el.addEventListener("change", (ev) => _ndChange(el, ev));
     el.addEventListener("input", (ev) => _ndInput(el, ev));
     _ndDraw(el);
-    _ndLoadSlates(el);
+    _ndLoadSlates(el); _ndLoadSaved(el);
     _ND.poll = setInterval(() => _ndPoll(el), _ND_POLL_MS);
     // a phone that slept, or another app: look at once instead of up to a minute later
     document.addEventListener("visibilitychange", () => { if (!document.hidden) _ndPoll(el); });
@@ -525,6 +528,7 @@ async function _ndReadSlate(el, extra) {
     _ND.sinceTs = null; _ND.heldAll = false;
     _ND.res = null; _ND.lineups = []; _ND.checks = []; _ND.locks = []; _ND.excludes = []; _ND.captains = []; _ND.exposure = {};
     _ND.confirmed = []; _ND.builtTs = null; _ND.live = null; _ND.cmp = null; _ND.prevExpo = null; _ND.keptTs = null; _ND.swap = {};
+    _ND.from = {}; _ND.saving = {};
   }
   _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60; _ND.autoTs = null;
   if (!_ND.sinceTs) _ND.sinceTs = d.read_ts;
@@ -573,7 +577,7 @@ async function _ndBuild(el) {
   _ND.builtTs = Date.now() / 1000;
   _ND.lineups = (d.export_ids || []).map((x) => x.slice());
   _ND.checks = (d.lineups || []).map(() => null);
-  _ND.edit = null; _ND.swap = {}; _ND.keptTs = null;
+  _ND.edit = null; _ND.swap = {}; _ND.keptTs = null; _ND.from = {}; _ND.saving = {};
   _ND.msg = (d.refused && d.refused.length) ? d.refused.join(" · ") : ""; _ND.bad = !!(d.refused && d.refused.length);
   _ndDraw(el);
 }
@@ -670,7 +674,7 @@ function _ndSwapBox(i) {
   if (sw.error) return box("nd-q", `Late swap: ${_ndEsc(sw.error)}`);
   const rows = sw.done || sw.changes || [], list = rows.length ? _ndMoves(rows) : "", now = (_ND.slate || {}).read_ts;
   const since = sw.table && now > sw.table ? ` <b class="nd-q">The table was updated after this answer (${_ndMT(now)}): tap Late swap again.</b>` : "";
-  if (sw.done) return box("nd-ok", `Changed here: ${list}. Now make the same change in your DraftKings entry: Vigil never touches it.${since}`);
+  if (sw.done) return box("nd-ok", `Changed here: ${list}. Now make the same change in your DraftKings entry: Vigil never touches it.${_ND.from[i] ? " Tap Save change to keep this version." : ""}${since}`);
   const locked = sw.locked || [], proven = !!(sw.lineup || {}).proven;
   const use = list ? ` <button type="button" class="track-mini" data-nd="takeswap" data-i="${i}">Use it</button>` : "";
   if (!locked.length) {
@@ -709,15 +713,90 @@ function _ndKeepLineups() {
 function _ndRestoreLineups() {
   const s = _ND.slate;
   if (!s || _ND.lineups.length) return;
-  const ids = new Set(), n = ((s.rules || {}).slots || []).length;
-  for (const p of s.players || []) { ids.add(p.id); if (p.cpt_id) ids.add(p.cpt_id); }
+  const ids = _ndIds(), n = ((s.rules || {}).slots || []).length;
   for (const k of Object.values(_ndKept()).sort((a, b) => b.ts - a.ts)) {
     const good = k.lineups.filter((l) => Array.isArray(l) && l.length === n && l.some(Boolean) && l.every((x) => x === "" || ids.has(x)));
     if (!good.length) continue;
     _ND.lineups = good.map((l) => l.slice()); _ND.checks = good.map(() => null); _ND.keptTs = k.ts;
-    for (const id of Array.isArray(k.confirmed) ? k.confirmed : []) if (ids.has(id) && !_ND.confirmed.includes(id)) _ND.confirmed.push(id);
+    _ndConfirmAgain(k.confirmed);
     return;
   }
+}
+// every upload id in the file on screen
+function _ndIds() {
+  const ids = new Set();
+  for (const p of (_ND.slate || {}).players || []) { ids.add(p.id); if (p.cpt_id) ids.add(p.cpt_id); }
+  return ids;
+}
+function _ndConfirmAgain(list) {
+  const ids = _ndIds();
+  for (const id of Array.isArray(list) ? list : []) if (ids.has(id) && !_ND.confirmed.includes(id)) _ND.confirmed.push(id);
+}
+
+// ---- saved lineups ------------------------------------------------------------------------------------------------
+// The owner, 2026-12-22: "Add a save button where I can save a lineup ... on my phone, it will reset the site ... then I
+// can just tap or click it and it brings it back up". Save keeps a lineup on the site (nba_saved: his page only), so the
+// computer has it too. The list stands above everything else, before any slate is loaded; a tap reads that slate again
+// and puts the lineup, with his confirmations among its players, back on the card.
+async function _ndSavedCall(body) {
+  const d = await _ndJSON("/api/nba/dfs/saved", body).catch(() => ({ error: "network error" }));
+  if (!d.error && Array.isArray(d.lineups)) _ND.saved = d.lineups;
+  return d;
+}
+async function _ndLoadSaved(el) {
+  const d = await _ndSavedCall();
+  if (d.error) _ND.saved = { error: d.error };
+  _ndDraw(el);
+}
+// The saved copy of lineup i: the one it was opened from or last saved as, else one holding the same players.
+function _ndSavedOf(i) {
+  const all = Array.isArray(_ND.saved) ? _ND.saved : [], ids = JSON.stringify(_ND.lineups[i]);
+  return all.find((r) => r.id === _ND.from[i]) || all.find((r) => JSON.stringify(r.ids) === ids) || null;
+}
+async function _ndSave(el, i) {
+  const was = _ndSavedOf(i), ask = { busy: true };
+  _ND.saving[i] = ask; _ndDraw(el);
+  const d = await _ndSavedCall(_ndReq({ action: "save", lineup: _ND.lineups[i], confirmed: _ND.confirmed.slice(), dg: _ND.dg,
+    source: _ND.source, replace: was ? was.id : "" }));
+  if (_ND.saving[i] !== ask) { _ndDraw(el); return; }        // another slate or a new build meanwhile: the list has it
+  if (d.error) _ND.saving[i] = { error: d.error }; else { delete _ND.saving[i]; _ND.from[i] = d.id; }
+  _ndDraw(el);
+}
+async function _ndOpenSaved(el, id) {
+  const r = (Array.isArray(_ND.saved) ? _ND.saved : []).find((x) => x.id === id);
+  if (!r || _ND.busy) return;
+  const fits = () => { const ids = _ndIds(); return ids.size > 0 && r.ids.every((x) => x === "" || ids.has(x)); };
+  if (!fits()) {
+    if (r.dg) await _ndLoadPool(el, r.dg);
+    else {
+      const f = await _ndJSON(`/api/nba/dfs/saved?id=${encodeURIComponent(id)}`).catch(() => ({ error: "network error" }));
+      if (f.error) { _ND.msg = f.error; _ND.bad = true; _ndDraw(el); return; }
+      _ND.csv = f.csv; _ND.dg = ""; _ND.source = f.source || "your saved file"; _ND.csvTs = f.csv_ts; _ND.csvUndated = !!f.undated; _ND.sinceTs = null;
+      await _ndReadSlate(el);
+    }
+    if (!fits()) {
+      if (!_ND.msg) { _ND.msg = "That slate no longer lists every player of the saved lineup."; _ND.bad = true; }
+      _ndDraw(el); return;
+    }
+  }
+  const key = JSON.stringify(r.ids);
+  let i = _ND.lineups.findIndex((l) => JSON.stringify(l) === key);
+  if (i < 0) { i = _ND.lineups.push(r.ids.slice()) - 1; _ND.checks[i] = null; }
+  _ND.from[i] = r.id; _ND.savOpen = false;
+  _ndConfirmAgain(r.confirmed);
+  _ndDraw(el);
+  const card = el.querySelectorAll(".nd-lu")[i];
+  if (card) card.scrollIntoView({ block: "start" });
+}
+function _ndSavedBox() {
+  const all = _ND.saved;
+  if (!all) return "";
+  if (all.error) return `<p class="small nd-q">Your saved lineups could not be read: ${_ndEsc(all.error)} <button type="button" class="track-mini" data-nd="resaved">Try again</button></p>`;
+  if (!all.length) return "";
+  const open = !_ND.slate || _ND.savOpen, last = (n) => n.split(" ").slice(1).join(" ") || n;
+  const rows = !open ? "" : `<ul>${all.map((r) => `<li><button type="button" class="nd-savopen" data-nd="opensaved" data-id="${_ndEsc(r.id)}"><b>${_ndMT(r.ts)}</b> · ${Number(r.games)}-game ${_ndEsc(r.mode)} · ${_ndMoney(r.salary)}${r.over ? ` <span class="nd-q">· every game has started</span>` : ""}<span class="nd-pos">${(r.players || []).filter((p) => p.name).map((p) => _ndEsc(last(p.name))).join(", ")}</span></button><button type="button" class="pk-btn" data-nd="delsaved" data-id="${_ndEsc(r.id)}" title="Delete this saved lineup">✕</button></li>`).join("")}</ul>`;
+  const head = `★ Saved lineups (${all.length})`;
+  return `<div class="nd-saved">${_ND.slate ? `<button type="button" class="track-mini" data-nd="savtoggle" aria-expanded="${open}">${head} ${open ? "▴" : "▾"}</button>` : `<b class="small">${head}</b>`}${open ? ` <span class="small nd-muted">Tap one to bring it back.</span>` : ""}${rows}</div>`;
 }
 
 // ---- events -------------------------------------------------------------------------------------------------------
@@ -779,6 +858,17 @@ function _ndClick(el, ev) {
     return;
   } else if (act === "check") {
     _ndCheck(el, i); return;
+  } else if (act === "save") {
+    _ndSave(el, i); return;
+  } else if (act === "opensaved") {
+    _ndOpenSaved(el, id); return;
+  } else if (act === "delsaved") {
+    if (!confirm("Delete this saved lineup?")) return;           // it sits a thumb's width from the one that opens it
+    _ndSavedCall({ action: "delete", id }).then((d) => { if (d.error) { _ND.msg = `Not deleted: ${d.error}`; _ND.bad = true; } _ndDraw(el); }); return;
+  } else if (act === "resaved") {
+    _ndLoadSaved(el); return;
+  } else if (act === "savtoggle") {
+    _ND.savOpen = !_ND.savOpen;
   } else if (act === "swap") {
     _ndLateSwap(el, i); return;
   } else if (act === "takeswap") {
@@ -887,6 +977,7 @@ function _ndDraw(el) {
     <label class="track-mini nd-file">Load salary file<input type="file" accept=".csv,text/csv,text/plain" data-nd="file"/></label>
     <details class="nd-paste"><summary>or paste it</summary><textarea rows="4" data-nd="paste" placeholder="Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame"></textarea></details></div>`;
   if (_ND.msg) h += `<p class="nd-msg${_ND.bad ? " neg" : ""}">${_ndEsc(_ND.msg)}</p>`;
+  h += _ndSavedBox();
   if (s) {
     // each part that follows by itself is its own box (_ndRedraw), so an update never touches what he is typing
     h += `<div class="nd-headbox">${_ndHeadBox()}</div>`;
@@ -1236,7 +1327,12 @@ function _ndLineups() {
     const sim = sObj ? `<div class="small">Simulated (${Number(sObj.n_worlds).toLocaleString()} worlds${built && !edited ? "" : ", your lineup as checked"}): mean ${_ndNum(sObj.mean)}, p10 ${_ndNum(sObj.p10)}, p25 ${_ndNum(sObj.p25)}, median ${_ndNum(sObj.p50)}, p90 ${_ndNum(sObj.p90)}, p95 ${_ndNum(sObj.p95)}</div>` : "";
     const whyHtml = built && !edited && lu.explain ? `<ul class="nd-why small">${lu.explain.map((x) => `<li>${_ndEsc(x)}</li>`).join("")}</ul>` : "";
     const objTxt = lu.objective === "mean" ? "" : ` · ${_ndEsc(lu.objective)} ${_ndNum(lu.objective_value, 2)}`;
-    const head = !built ? (_ND.keptTs ? `kept` : `by hand`) : edited ? `edited by you` : `${lu.proven ? "proven optimal" : "NOT proven optimal (time limit)"}${objTxt}`;
+    // his saved copy of it: the button says whether what is on screen is what is saved
+    const mine = _ndSavedOf(i), same = !!mine && JSON.stringify(mine.ids) === JSON.stringify(ids), sv = _ND.saving[i] || {};
+    if (same) _ND.from[i] = mine.id;
+    const saveBtn = `<button type="button" class="track-mini nd-save${same ? " pk-on" : ""}" data-nd="save" data-i="${i}" title="Keep this lineup on the site: it is in Saved lineups at the top after the page reloads, on any device"${sv.busy ? " disabled" : ""}>${sv.busy ? "Saving…" : same ? "★ Saved" : mine ? "☆ Save change" : "☆ Save"}</button>`;
+    const saveErr = sv.error ? `<div class="small nd-swap nd-q" role="status">Not saved: ${_ndEsc(sv.error)}</div>` : "";
+    const head = !built ? (same ? `saved` : _ND.keptTs ? `kept` : `by hand`) : edited ? `edited by you` : `${lu.proven ? "proven optimal" : "NOT proven optimal (time limit)"}${objTxt}`;
     const check = ck ? (ck.errors && ck.errors.length ? `<p class="nd-msg neg small">${ck.errors.map(_ndEsc).join(" · ")}</p>` : `<p class="small nd-ok">Legal under DraftKings' rules${ck.warnings && ck.warnings.length ? `: ${ck.warnings.map(_ndEsc).join(" · ")}` : ""}.</p>`) : "";
     // what is left under the cap, at both ends of the lineup (the owner reads it while swapping on a phone, 12.1)
     const cap = (s.rules || {}).cap || 50000, left = cap - sal;
@@ -1247,7 +1343,7 @@ function _ndLineups() {
     const nowTxt = built && !edited && lu.sum_mean != null && filled === ids.length && Math.abs(pts - lu.sum_mean) >= 0.05
       ? ` when built, <b>${_ndNum(pts)}</b> on the table now` : "";
     h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(built && !edited ? lu.sum_mean : filled ? pts : null)}${nowTxt}
-      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="After a game has started: keep the players who have started where they are and choose the rest again">Late swap</button>` : ""}</div>${_ndSwapBox(i)}
+      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="After a game has started: keep the players who have started where they are and choose the rest again">Late swap</button>` : ""}${saveBtn}</div>${saveErr}${_ndSwapBox(i)}
       <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}${foot}</tbody></table></div>${check}${sim}${whyHtml}</div>`;
   });
   return h + _ND_HAND;

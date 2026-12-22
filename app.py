@@ -5982,6 +5982,52 @@ def api_nba_dfs_lateswap():
     return jsonify(res), (200 if not res.get("error") else 422)
 
 
+def _nba_saved_owner_only():
+    """The saved lineups are the owner's own: the automation token may not read or write them, on its presence (a
+    workflow that pulled them would publish his lineups on the public data branch)."""
+    if request.headers.get("X-Sim-Token"):
+        return jsonify({"error": "the saved lineups are the owner's: the automation token may not read them"}), 403
+    return None
+
+
+@app.route("/api/nba/dfs/saved", methods=["GET", "POST"])
+def api_nba_dfs_saved():
+    """The owner's saved lineups (nba_saved). GET lists them, newest first; ?id= answers the text of the file one was
+    built from, when it was not a DraftKings slate. POST {action: "save", lineup, confirmed, dg, source, replace} with
+    the file, as every other request sends it, keeps one; {action: "delete", id} forgets one. Both answer the list."""
+    refused = _nba_saved_owner_only() or _locked("dfs")
+    if refused:
+        return refused
+    import nba_dfs
+    import nba_saved
+    try:
+        if request.method == "GET":
+            ident = request.args.get("id")
+            if not ident:
+                return jsonify({"lineups": nba_saved.listing()})
+            got = nba_saved.file_of(ident)
+            return jsonify(got) if got else (jsonify({"error": "that lineup's file is no longer kept"}), 404)
+        d = request.get_json(force=True, silent=True) or {}
+        out = {}
+        if d.get("action") == "delete":
+            nba_saved.delete(str(d.get("id") or ""))
+        elif d.get("action") == "save":
+            lineup, conf = d.get("lineup"), d.get("confirmed") or []
+            if not isinstance(lineup, list) or len(lineup) > 20 or not isinstance(conf, list) or len(conf) > 400:
+                return jsonify({"error": "lineup: the upload ids in DraftKings' slot order"}), 400
+            slate, text = _nba_dfs_input(d)
+            out["id"] = nba_saved.save(slate, text, lineup, confirmed=conf, dg=d.get("dg"),
+                                       source=d.get("source") or "", replace=d.get("replace") or None)
+        else:
+            return jsonify({"error": "action: save or delete"}), 400
+        return jsonify(dict(out, lineups=nba_saved.listing()))
+    except (nba_dfs.SlateError, ValueError) as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        errlog.note("NBASAVE-route", e)
+        return jsonify({"error": f"the saved lineups could not be reached ({type(e).__name__})"}), 502
+
+
 @app.route("/api/nba/dfs/override", methods=["POST"])
 def api_nba_dfs_override():
     """The owner's word on one player of the file (nba_dfs_live.set_override): kind "available" | "starting" | "out" |

@@ -1695,6 +1695,14 @@ body.nv-lock { overflow: hidden; }
 .nd-why { margin: 6px 0 0 16px; padding: 0; color: var(--muted); }
 .nd-replace { display: block; margin-top: 4px; max-width: 100%; }
 .nd-swap { margin-top: 6px; }
+/* the owner's saved lineups: a whole row is the button, a thumb tall; an opened card stops below the two sticky bars */
+.nd-saved { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--accent); background: var(--card2); }
+.nd-saved ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.nd-saved li { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--border); }
+.nd-savopen { flex: 1; min-width: 0; min-height: 44px; padding: 4px 0; text-align: left; font: inherit; font-size: 0.85rem;
+  color: inherit; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
+.nd-saved .pk-btn { flex: none; min-width: 36px; min-height: 36px; }
+.nd-lu { scroll-margin-top: 120px; }
 /* on a phone the pool scrolls sideways: the player column stays put, and a player's breakdown sits in the visible
    width instead of across the whole table (it ran off the screen at 412 px) */
 .nd-pool .nd-table th:first-child, .nd-pool .nd-table td:first-child { position: sticky; left: 0; z-index: 1;

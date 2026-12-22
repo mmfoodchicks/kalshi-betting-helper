@@ -86,6 +86,8 @@ mx_record.db*
 # the owner's budget (budget.py): his own limits, on the server beside the ledger; never source, never shared
 vigil_budget.json
 vigil_budget.json.tmp
+# the owner's saved NBA DFS lineups (nba_saved.py): his own lineups, on the server beside the ledger; never source
+vigil_lineups.json*
 
 # nflverse play-by-play fetched for the coaching engine (CC BY 4.0): raw files and row caches never enter git
 research/data/nfl_coach/nflverse/

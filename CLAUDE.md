@@ -2276,6 +2276,13 @@ data-only `sim-history` branch (which never deploys):
     - A taken change says to make it on DraftKings: Vigil never touches the entry.
     - Lineups and his confirmations are kept in the browser until the slate's last tip (`_ndKeepLineups`), so a closed
       page loses neither. An edited lineup's head shows its own mean (it kept the built one's).
+  - **Saved lineups** (2026-12-22, the owner: his phone resets the page, "I can just tap or click it and it brings it
+    back up"; `nba_saved.py`, `/api/nba/dfs/saved`, guards SV1-SV3 and UI1). Save keeps a lineup ON THE SITE
+    (`vigil_lineups.json` beside the ledger, gitignored), so every device has it.
+    - The list stands above everything before a slate is loaded. One tap reads that slate again (its draft group, or the
+      kept text of a pasted file) and brings back the lineup with his confirmations.
+    - The route refuses the automation token on its presence, and no workflow may pull it: these are his own lineups.
+    - 40 at most, never dropped behind his back; one goes two days after its slate's last tip.
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a
     projection on every Washington night (found 2026-12-22 on the owner's paste). `nba_projection._FIRST` holds the
     first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key
