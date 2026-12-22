@@ -72,7 +72,8 @@ function _dxeDraw() {
     <div class="dxe-grid">${rows}</div>
     <div class="small dxe-meter${over ? " ev neg" : ""}">Salary $${sal.toLocaleString()} of $50,000 · ${over ? `$${(sal - 50000).toLocaleString()} over` : `$${(50000 - sal).toLocaleString()} left`}</div>
     <div class="dxe-actions"><button type="button" class="primary" data-dxe-go="1"${filled && !over ? "" : " disabled"}>Evaluate on the PC</button>
-      <button type="button" data-dxe-clear="1">Clear</button></div>
+      <button type="button" data-dxe-clear="1">Clear</button>${filled && !over && b.kind !== "showdown" && typeof nflSaveBtn === "function"
+    ? nflSaveBtn("own", 0, b.draft_group_id, slots.map((slot, i) => ({ slot, name: _dxe.sel[i], team: (pool.find((q) => q.name === _dxe.sel[i]) || {}).team || "" }))) : ""}</div>
     <div id="dxeStatus" class="small"></div>
     <div id="dxeResult"></div>`;
   if (_dxe.result) _dxeShow(_dxe.result);

@@ -1703,6 +1703,17 @@ body.nv-lock { overflow: hidden; }
   color: inherit; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
 .nd-saved .pk-btn { flex: none; min-width: 36px; min-height: 36px; }
 .nd-lu { scroll-margin-top: 120px; }
+/* the same, on the NFL page (static/nflsaved.js): the late-swap answer line by line, and a spot's other players */
+#nflSavedBox:empty { display: none; }
+.ns-line { margin: 6px 0; font-size: 0.85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.ns-line .track-mini { padding: 4px 12px; min-height: 34px; }
+.ns-opts td { white-space: normal; text-align: left; }
+.ns-opt { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: center; width: 100%; min-height: 44px; padding: 6px 4px;
+  text-align: left; font: inherit; font-size: 0.85rem; color: inherit; background: none; border: 0;
+  border-top: 1px solid var(--border); cursor: pointer; }
+.ns-opt .nd-pos { grid-column: 1; }
+.ns-pts { grid-column: 2; grid-row: 1 / span 2; font-weight: 600; }
+.ns-save { margin-left: 6px; }
 /* on a phone the pool scrolls sideways: the player column stays put, and a player's breakdown sits in the visible
    width instead of across the whole table (it ran off the screen at 412 px) */
 .nd-pool .nd-table th:first-child, .nd-pool .nd-table td:first-child { position: sticky; left: 0; z-index: 1;

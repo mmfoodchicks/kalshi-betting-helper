@@ -20,7 +20,7 @@ const _ND = {
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
   locks: [], excludes: [], captains: [], exposure: {}, confirmed: [], busy: false, msg: "", bad: false, swap: {},
   live: null, builtTs: null, keptTs: null, ovMin: {}, poll: null, sig: null,
-  // the lineups he saved on the site (nba_saved): the list, whether it is unfolded, which saved one a lineup on screen
+  // the lineups he saved on the site (saved_lineups): the list, whether it is unfolded, which saved one a lineup on screen
   // is (by its place), and what its Save button is doing or why it failed
   saved: null, savOpen: false, from: {}, saving: {},
   // the owner's attribution for his next word (where he read it, that source's time in MT "HH:MM", a note) and the
@@ -655,14 +655,14 @@ async function _ndLateSwap(el, i) {
 // The server's answer is slot by slot, and the players who stay move too (the later games go to UTIL, G and F): on 1,653
 // swaps of made-up slates two lists in three held more slots than players changed. So who leaves and who comes in is
 // said first; the slots follow, because each one is what he sets on DraftKings.
-function _ndMoves(rows) {
+function _ndMoves(rows, same) {
   const ins = new Set(rows.map((c) => c.in)), outs = new Set(rows.map((c) => c.out));
   const slots = rows.map((c) => `${_ndEsc(c.slot)} ${_ndEsc(c.out)} → <b>${_ndEsc(c.in)}</b>`).join(" · ");
   const leave = rows.filter((c) => !ins.has(c.out)).map((c) => _ndEsc(c.out));
   const come = rows.filter((c) => !outs.has(c.in)).map((c) => _ndEsc(c.in));
   if (leave.length === rows.length) return slots;
   return leave.length ? `<b>${leave.join(", ")}</b> out, <b>${come.join(", ")}</b> in. Slot by slot: ${slots}`
-    : `the same players in other slots, the later games in UTIL, G and F: ${slots}`;
+    : `${same || "the same players in other slots, the later games in UTIL, G and F"}: ${slots}`;
 }
 // What Late swap found, right under its button: until 2026-12-22 it stood below the players, the simulated line and the
 // notes, and the owner tapped it on a fresh build, saw nothing move and took it for broken. Before a game of the
@@ -737,7 +737,7 @@ function _ndConfirmAgain(list) {
 
 // ---- saved lineups ------------------------------------------------------------------------------------------------
 // The owner, 2026-12-22: "Add a save button where I can save a lineup ... on my phone, it will reset the site ... then I
-// can just tap or click it and it brings it back up". Save keeps a lineup on the site (nba_saved: his page only), so the
+// can just tap or click it and it brings it back up". Save keeps a lineup on the site (saved_lineups: his page only), so the
 // computer has it too. The list stands above everything else, before any slate is loaded; a tap reads that slate again
 // and puts the lineup, with his confirmations among its players, back on the card.
 async function _ndSavedCall(body) {

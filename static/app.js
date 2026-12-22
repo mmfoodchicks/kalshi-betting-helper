@@ -2451,7 +2451,11 @@ function nflView(v) {
     return;
   }
   if (v === "props") { mountMx("nfl", "props", "nfl"); return; }
-  if (v === "dfs") { mountSim("nfl", "dfs", "nfl-dfs"); return; }
+  if (v === "dfs") {
+    mountSim("nfl", "dfs", "nfl-dfs");
+    if (typeof nflSavedShow === "function") nflSavedShow($("nflSavedBox"));      // his saved lineups and their Late swap
+    return;
+  }
   if (v === "combos") { initNFLWeek(); return; }     // the maker builds its slips off the week board's slate
   if (v === "season") {
     mountFeat("nfl", "season", ["nfl"]);
@@ -7311,6 +7315,9 @@ function renderNflDfs(d) {
     </div>`;
   }).join("");
   const rows = rowsOf(d.lineup);
+  // ☆ Save (static/nflsaved.js): for the slate the picker is on, or the one the server loaded by itself; Classic only
+  const saveDg = (d.dk_slate || {}).draft_group_id || (($("dfsDkSlate") || {}).value || "");
+  const saveBtn = (i, lineup) => (d.mode !== "showdown" && typeof nflSaveBtn === "function" ? nflSaveBtn("sheet", i, saveDg, lineup) : "");
   // A showdown multi-entry: one build per captain (the server spreads the
   // captains, which is how a big single-game GPP is played), each scored
   // against the same simulated field. Entry 1 is also the card's own numbers.
@@ -7328,7 +7335,7 @@ function renderNflDfs(d) {
     : (d.lineups && d.lineups.length > 1)
       ? `<div style="margin-top:10px"><b>${d.lineups.length} lineups</b> <span class="small" style="color:var(--muted)">- the first is the card's own numbers; each differs from the others as the Run asked</span></div>`
         + d.lineups.slice(1).map((e, i) => `<div style="margin-top:8px;padding:6px 8px;border:1px solid var(--line,#333);border-radius:8px">
-          <div><b>Lineup ${i + 2}</b> <span class="small" style="color:var(--muted)">$${nf(e.total_salary)} · proj ${e.total_proj}</span></div>
+          <div><b>Lineup ${i + 2}</b> <span class="small" style="color:var(--muted)">$${nf(e.total_salary)} · proj ${e.total_proj}</span>${saveBtn(i + 1, e.lineup)}</div>
           <div class="nfl-dfslist">${rowsOf(e.lineup)}</div>
         </div>`).join("") + _conc(d.lineups)
       : "";
@@ -7349,7 +7356,7 @@ function renderNflDfs(d) {
   const pickHtml = (typeof dfsPickBanner === "function" ? dfsPickBanner(d) : "") + nflProjLine(d);
   return `<div class="combo hl prop">${pickHtml}
     <div class="chead"><span class="ctag">🏈 NFL ${d.mode === "showdown" ? "showdown" : "lineup"} - ${objName}</span>
-      <span class="small">Week ${d.week}${d.mode === "showdown" ? " · CPT + 5 FLEX" : ` · ${d.stack ? "QB stack" : "no stack"}`}</span></div>
+      <span class="small">Week ${d.week}${d.mode === "showdown" ? " · CPT + 5 FLEX" : ` · ${d.stack ? "QB stack" : "no stack"}`}</span>${saveBtn(0, d.lineup)}</div>
     ${stWarn}${_nflInputsHtml(d.inputs)}
     <div class="cnums" style="margin:4px 0">
       <span>salary <b>$${nf(d.salary)}</b>/$${nf(d.cap)}</span>
@@ -9249,7 +9256,7 @@ function renderDfsTourney(d) {
   const table = (rows, list) => rows.length ? `<div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;width:100%;margin-top:4px">
     <tr style="color:var(--muted);text-align:right"><th style="text-align:left">#</th><th style="text-align:left">lineup</th><th>$</th><th>proj</th><th title="finishes in the top 1% of the field">top 1%</th>${classic ? `<th title="finishes in the top 0.1% of the field">top 0.1%</th>` : ""}${exp ? `<th title="experimental: ${expWhy}">experimental win</th>` : `<th title="share of simulated games this lineup finishes first OUTRIGHT - the field mass on its exact score is split the way DraftKings splits it">win</th>`}${list === "top_money" ? `<th title="finishes in a place that pays MORE than the entry fee - the ranking column of this list">win money</th>` : `<th title="finishes in the money">cash</th>`}${exp ? `<th title="experimental: rides on the first-place estimate; ${expWhy}. A modeled GROSS payout of one entry, before the ${money(c.entry_fee)} fee">experimental EV</th>` : `<th title="modeled expected GROSS payout of one entry, before the ${money(c.entry_fee)} fee (simulated, never real money), every tied position split equally as DraftKings splits it">EV payout</th>`}<th title="${classic ? "not estimable on a classic board: the sampled field draws identical lineups 100-400x too rarely (week 1's real pair collision 3.87e-6 against the model's 1.0e-8, research/sprint_2026_11_26/dfs), so its copies read about zero whatever the real field does" : "expected identical lineups in the field"}">copies</th><th></th></tr>
     ${typeof dfsCalRow === "function" ? dfsCalRow(calK, list) : ""}
-    ${rows.map((r, i) => `<tr style="text-align:right;border-top:1px solid var(--line,#333)"><td style="text-align:left">${i + 1}</td><td style="text-align:left;white-space:normal">${lineupCell(r)}</td><td>${nf(r.salary)}</td><td>${r.proj != null ? r.proj : "-"}</td><td title="${ct("top1", pct(r.top1_pct, 1))}"><b>${pct(r.top1_pct, 1)}</b></td>${classic ? `<td title="${ct("top01", pct(r.top01_pct, 2))}">${pct(r.top01_pct, 2)}${dfsRareTag(r, "top01")}</td>` : ""}<td title="${ct("win", pct(r.win_pct, 3))}">${pct(r.win_pct, 3)}${dfsRareTag(r, "first")}</td>${list === "top_money" ? `<td title="${ct("money", pct(r.money_pct != null ? r.money_pct : r.cash_pct, 1))}"><b>${pct(r.money_pct != null ? r.money_pct : r.cash_pct, 1)}</b></td>` : `<td title="${ct("cash", pct(r.cash_pct, 0))}">${pct(r.cash_pct, 0)}</td>`}<td class="${roiCls(r.roi_pct)}" title="ignoring ties it would be ${money(evNoTieOf(r))}; ${ct("ev", money(evOf(r)) + " (ROI " + r.roi_pct + "%)")}">${money(evOf(r))}${!classic && typeof dfsDupFlag === "function" ? dfsDupFlag(calK, r.expected_copies) : ""}</td><td>${classic ? `<span style="color:var(--muted)" title="not estimable on a classic board: see the column header">n/a</span>` : (typeof dfsCopiesCell === "function" ? dfsCopiesCell(calK, r.expected_copies) : r.expected_copies)}</td><td><a href="#" onclick="dfsTourneyCopy('${list}',${i});return false" title="copy the names">📋</a></td></tr>`).join("")}
+    ${rows.map((r, i) => `<tr style="text-align:right;border-top:1px solid var(--line,#333)"><td style="text-align:left">${i + 1}</td><td style="text-align:left;white-space:normal">${lineupCell(r)}${classic && typeof nflSaveBtn === "function" ? nflSaveBtn(list, i, d.draft_group_id, r.lineup) : ""}</td><td>${nf(r.salary)}</td><td>${r.proj != null ? r.proj : "-"}</td><td title="${ct("top1", pct(r.top1_pct, 1))}"><b>${pct(r.top1_pct, 1)}</b></td>${classic ? `<td title="${ct("top01", pct(r.top01_pct, 2))}">${pct(r.top01_pct, 2)}${dfsRareTag(r, "top01")}</td>` : ""}<td title="${ct("win", pct(r.win_pct, 3))}">${pct(r.win_pct, 3)}${dfsRareTag(r, "first")}</td>${list === "top_money" ? `<td title="${ct("money", pct(r.money_pct != null ? r.money_pct : r.cash_pct, 1))}"><b>${pct(r.money_pct != null ? r.money_pct : r.cash_pct, 1)}</b></td>` : `<td title="${ct("cash", pct(r.cash_pct, 0))}">${pct(r.cash_pct, 0)}</td>`}<td class="${roiCls(r.roi_pct)}" title="ignoring ties it would be ${money(evNoTieOf(r))}; ${ct("ev", money(evOf(r)) + " (ROI " + r.roi_pct + "%)")}">${money(evOf(r))}${!classic && typeof dfsDupFlag === "function" ? dfsDupFlag(calK, r.expected_copies) : ""}</td><td>${classic ? `<span style="color:var(--muted)" title="not estimable on a classic board: see the column header">n/a</span>` : (typeof dfsCopiesCell === "function" ? dfsCopiesCell(calK, r.expected_copies) : r.expected_copies)}</td><td><a href="#" onclick="dfsTourneyCopy('${list}',${i});return false" title="copy the names">📋</a></td></tr>`).join("")}
   </table></div>` : `<div class="small" style="color:var(--muted)">none</div>`;
   // the portfolio: every prefix of the greedy cover is itself the best cover of that size
   let sizeBtns = "", portRows = [];

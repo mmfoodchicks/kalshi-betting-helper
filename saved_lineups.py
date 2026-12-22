@@ -1,12 +1,12 @@
-"""The owner's saved NBA DFS lineups (2026-12-22; the owner: "Add a save button where I can save a lineup. Just holding
-the website does nothing for me on my phone, it will reset the site ... Then I can just tap or click it and it brings
-it back up").
+"""The owner's saved DFS lineups, NBA and NFL Classic (2026-12-22; the owner: "Add a save button where I can save a
+lineup. Just holding the website does nothing for me on my phone, it will reset the site ... Then I can just tap or
+click it and it brings it back up"; and the same for football: "Yes go for it we need it").
 
 One small private file on the server beside the ledger, so a lineup saved on the phone opens on the computer too. A
-saved lineup is the upload ids in DraftKings' slot order, his confirmations among its players, and where its player
+saved lineup is DraftKings' ids in its slot order, his confirmations among its players (NBA), and where its player
 pool comes from: DraftKings' draft group, read again when he opens it (the statuses are then the newest), or the text
-of a file he pasted or uploaded, kept once a file. The names, salaries and start times on the list are read out of the
-file here, never taken from the page.
+of a file he pasted or uploaded (NBA), kept once a file. The names, salaries and start times on the list are read out
+of the file or the pool here, never taken from the page.
 
 These are his own lineups. The file is gitignored, every route refuses the automation token on its presence (a
 workflow that pulled them would publish them on the public data branch), and nothing else in Vigil reads it: no
@@ -20,9 +20,9 @@ import time
 import errlog
 
 VERSION = 1
-MAX_SAVED = 40                    # he plays a handful a night; past it he is told, and nothing is dropped behind his back
+MAX_SAVED = 40                    # a sport: he plays a handful a night; past it he is told, and nothing is dropped
 KEEP_AFTER_S = 2 * 86400          # a lineup goes two days after its slate's last game started
-_LOCK = "nba_saved"
+_LOCK = "nba_saved"               # the first version's name: an old worker and a new one lock the same file at a swap
 
 
 def path():
@@ -81,10 +81,15 @@ def _row(r, now):
     return out
 
 
-def listing(now=None):
-    """The saved lineups, newest first."""
+def _sport(r):
+    return r.get("sport") or "nba"          # the first version's rows carry none
+
+
+def listing(now=None, sport="nba"):
+    """One sport's saved lineups, newest first."""
     now = time.time() if now is None else now
-    return [_row(r, now) for r in sorted(_live(_read(), now), key=lambda r: -(r.get("ts") or 0))]
+    return [_row(r, now) for r in sorted((r for r in _live(_read(), now) if _sport(r) == sport),
+                                         key=lambda r: -(r.get("ts") or 0))]
 
 
 def file_of(ident):
@@ -121,24 +126,46 @@ def save(slate, text, lineup, confirmed=(), dg=None, source="", replace=None, no
     starts = [p["start_ts"] for p in P if p["start_ts"]]
     dg = str(dg) if dg and str(dg).isdigit() and len(str(dg)) <= 12 else None
     conf = {str(x) for x in confirmed}
-    rec = {"ts": now, "mode": slate["mode"], "dg": dg, "sig": slate["signature"], "ids": ids, "players": players,
-           "salary": sum(x["salary"] for x in players), "games": len(slate["games"]),
+    rec = {"sport": "nba", "ts": now, "mode": slate["mode"], "dg": dg, "sig": slate["signature"], "ids": ids,
+           "players": players, "salary": sum(x["salary"] for x in players), "games": len(slate["games"]),
            "first_ts": min(starts, default=None), "last_ts": max(starts, default=None),
            "confirmed": sorted(mine & conf)}
+    return _keep(rec, replace, now, None if dg else {"csv": text, "csv_ts": slate.get("file_ts"),
+                                                     "undated": slate.get("file_dated") is False,
+                                                     "source": str(source or "")[:80]})
+
+
+def save_nfl(players, read, dg, replace=None, now=None):
+    """Keeps one NFL Classic lineup and returns its id. `players`: nfl_lateswap.resolve's nine pool rows in slot order;
+    `read`: what nfl_lateswap.pool read with them (the slate's games and kickoffs); `dg` DraftKings' draft group."""
+    from nfl_lateswap import SLOTS
+    now = time.time() if now is None else now
+    rec = {"sport": "nfl", "ts": now, "mode": "classic", "dg": str(int(dg)), "sig": None, "ids": [p["id"] for p in players],
+           "players": [{"slot": s, "name": p["name"], "team": p["team"], "salary": p["salary"]}
+                       for s, p in zip(SLOTS, players)],
+           "salary": sum(p["salary"] for p in players), "games": read["games"], "first_ts": read["first_ts"],
+           "last_ts": read["last_ts"], "confirmed": []}
+    return _keep(rec, replace, now)
+
+
+def _keep(rec, replace, now, file=None):
+    """Files one record: over the saved lineup it is a change of (`replace`) or the same lineup of the same slate, else
+    as a new one."""
+    ids, sport = rec["ids"], rec["sport"]
     with _lock():
         d = _read(locked=True)
         rows = _live(d, now)
-        at = next((r for r in rows if replace and r.get("id") == replace), None) \
-            or next((r for r in rows if r["ids"] == ids and (r.get("dg"), r.get("sig")) == (dg, rec["sig"])), None)
+        at = next((r for r in rows if replace and r.get("id") == replace and _sport(r) == sport), None) \
+            or next((r for r in rows if r["ids"] == ids and _sport(r) == sport
+                     and (r.get("dg"), r.get("sig")) == (rec["dg"], rec["sig"])), None)
         if at is None:
-            if len(rows) >= MAX_SAVED:
+            if sum(_sport(r) == sport for r in rows) >= MAX_SAVED:
                 raise ValueError(f"{MAX_SAVED} lineups are saved already: delete one first")
             at = {"id": secrets.token_hex(6)}
             rows.append(at)
         at.update(rec)
-        if dg is None:
-            d["files"][rec["sig"]] = {"csv": text, "csv_ts": slate.get("file_ts"),
-                                      "undated": slate.get("file_dated") is False, "source": str(source or "")[:80]}
+        if file is not None:
+            d["files"][rec["sig"]] = file
         used = {r.get("sig") for r in rows if not r.get("dg")}
         _write({"version": VERSION, "lineups": rows, "files": {k: v for k, v in d["files"].items() if k in used}})
     return at["id"]

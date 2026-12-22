@@ -1,4 +1,4 @@
-"""Guards for the owner's saved NBA DFS lineups (nba_saved, 2026-12-22; section SV).
+"""Guards for the owner's saved DFS lineups, NBA and NFL Classic (saved_lineups, 2026-12-22; section SV).
 
 The owner: "Add a save button where I can save a lineup ... on my phone, it will reset the site ... Then I can just tap
 or click it and it brings it back up." The page's own run (save, reload with the browser emptied, one tap) is UI1 in
@@ -12,12 +12,15 @@ tests/guards_auto_nba_held.py; these hold the store and the door.
   SV2  nothing is lost or grows: two processes saving at once both land; the 41st is refused and drops nothing; a
        lineup goes two days after its slate's last tip; a damaged file is said to be one and set aside by the next
        save, never by a reader and never written over; a disk error is an error, not an empty list
+  SV4  football beside basketball: an NFL Classic lineup is kept with its slate, slots, prices and kickoffs, each sport
+       lists its own, a change never lands on the other sport's copy, the cap is a sport's own, and the lineups saved by
+       the first version (no sport named) are basketball's
   SV3  the door: the route answers his page; the automation token is refused on its presence, valid or not, reading and
        writing; the file is gitignored and no workflow or PC code asks for it
 
 Self-registered (tests/guards_auto_*.py, the AUTO section); also runs alone:
 
-    python3 tests/guards_auto_nba_saved.py      # exits 1 on any failed check
+    python3 tests/guards_auto_saved_lineups.py      # exits 1 on any failed check
 """
 import glob
 import json
@@ -85,7 +88,7 @@ def _err(fn, *a, **k):
 
 def _keep_checks(ck):
     import nba_dfs as N
-    import nba_saved as V
+    import saved_lineups as V
     text, sd_text = _text(157582), _text(157733)
     s = dict(N.parse_csv(text), file_ts=1796250000.0, file_dated=False)
     sd = dict(N.parse_csv(sd_text), file_ts=1796250000.0, file_dated=True)
@@ -142,7 +145,7 @@ def _keep_checks(ck):
 _PROC = """
 import sys, time
 sys.path.insert(0, sys.argv[1])
-import nba_dfs as N, nba_saved as V
+import nba_dfs as N, saved_lineups as V
 text = open(sys.argv[2], encoding="utf-8").read(); s = N.parse_csv(text); k = int(sys.argv[3])
 ids = [p["id"] for p in s["players"]]
 for j in range(12):
@@ -152,7 +155,7 @@ for j in range(12):
 
 def _safe_checks(ck):
     import nba_dfs as N
-    import nba_saved as V
+    import saved_lineups as V
     text = _text(157582)
     s = N.parse_csv(text)
     ids = [p["id"] for p in s["players"]]
@@ -203,6 +206,52 @@ def _safe_checks(ck):
        all(ok), str((ok, errs, full, keeps)))
 
 
+def _sport_checks(ck):
+    import nba_dfs as N
+    import saved_lineups as V
+    text = _text(157582)
+    s = N.parse_csv(text)
+    ids = [p["id"] for p in s["players"]]
+    now = max(p["start_ts"] for p in s["players"] if p["start_ts"]) - 9000
+    read = {"games": 3, "first_ts": now - 60, "last_ts": now + 26000}
+
+    def nine(k):
+        return [{"id": str(k * 100 + i), "name": f"Man {k}-{i}", "team": "BUF", "salary": 5000 + i} for i in range(9)]
+    with _Store() as E:
+        a = V.save(s, text, ids[:8], dg="158396", now=now)
+        f = V.save_nfl(nine(1), read, 158575, now=now + 1)
+        r = V.listing(now + 2, "nfl")
+        kept = (len(r) == 1 and r[0]["id"] == f and r[0]["dg"] == "158575" and r[0]["mode"] == "classic" and r[0]["games"] == 3
+                and [p["slot"] for p in r[0]["players"]] == ["QB", "RB", "RB", "WR", "WR", "WR", "TE", "FLEX", "DST"]
+                and r[0]["ids"] == [p["id"] for p in nine(1)] and r[0]["salary"] == sum(p["salary"] for p in nine(1))
+                and (r[0]["first_ts"], r[0]["last_ts"]) == (now - 60, now + 26000) and r[0]["over"] is False)
+        apart = [x["id"] for x in V.listing(now + 2)] == [a] and [x["id"] for x in V.listing(now + 2, "nba")] == [a]
+        again = V.save_nfl(nine(1), read, 158575, now=now + 3) == f
+        change = V.save_nfl(nine(2), read, 158575, replace=f, now=now + 4) == f and len(V.listing(now + 5, "nfl")) == 1
+        # another slate's same nine is another lineup; a change pointed at the other sport's copy is a new one of its own
+        other = V.save_nfl(nine(2), read, 158577, now=now + 6) != f
+        cross = V.save_nfl(nine(3), read, 158575, replace=a, now=now + 7) != a and [x["id"] for x in V.listing(now + 8)] == [a]
+        for k in range(4, 4 + V.MAX_SAVED - 3):
+            V.save_nfl(nine(k), read, 158575, now=now + 9)
+        full = _err(V.save_nfl, nine(99), read, 158575, now=now + 10)
+        own = V.save(s, text, ids[8:16], dg="158396", now=now + 11) != a and len(V.listing(now + 12)) == 2
+        cap = "delete one first" in (full or "") and len(V.listing(now + 12, "nfl")) == V.MAX_SAVED
+        # the first version wrote no sport: those are basketball's, and still open, change and delete
+        d = E.raw()
+        for x in d["lineups"]:
+            if x["sport"] == "nba":
+                del x["sport"]
+        with open(E.path, "w", encoding="utf-8") as fh:
+            json.dump(d, fh)
+        old = ({x["id"] for x in V.listing(now + 13)} >= {a} and a not in {x["id"] for x in V.listing(now + 13, "nfl")}
+               and V.save(s, text, ids[1:9], dg="158396", replace=a, now=now + 14) == a and V.delete(a, now + 15))
+        ok = [kept, apart, again, change, other, cross, cap, own, old, not E.noted]
+    ck("SV4 football beside basketball: an NFL Classic lineup is kept with its slate, slots, prices and kickoffs; each "
+       "sport lists only its own; the same nine saved again is one, on another slate another; a change goes over its own "
+       "copy and never the other sport's; forty is each sport's own; the lineups the first version saved, with no sport "
+       "named, are still basketball's to list, change and delete", all(ok), str((ok, full)))
+
+
 def _door_checks(ck):
     import app as A
     text = _text(157582)
@@ -213,7 +262,7 @@ def _door_checks(ck):
         c = A.app.test_client()
         url = "/api/nba/dfs/saved"
         body = {"action": "save", "lineup": a, "confirmed": [a[0]], "csv": text, "csv_ts": time.time() - 60, "source": "your file x.csv"}
-        import nba_saved as V
+        import saved_lineups as V
         keep = V.KEEP_AFTER_S
         V.KEEP_AFTER_S = 10 ** 9                                       # the fixture's slate is an old one
         try:
@@ -241,9 +290,9 @@ def _door_checks(ck):
     ign = subprocess.run(["git", "check-ignore", "vigil_lineups.json", "vigil_lineups.json.tmp", "vigil_lineups.json.bad"],
                          cwd=_ROOT, capture_output=True, text=True).stdout.split()
     users = [os.path.basename(p) for p in glob.glob(os.path.join(_ROOT, "*.py"))
-             if "nba_saved" in open(p, encoding="utf-8").read() and not p.endswith("nba_saved.py")]
+             if "saved_lineups" in open(p, encoding="utf-8").read() and not p.endswith("saved_lineups.py")]
     ok = [answers, bad == [400] * 5, all(shut) and len(shut) == 8, untouched, dl == {"lineups": []},
-          "dfs/saved" not in flows and "vigil_lineups" not in flows and "nba_saved" not in pc and "dfs/saved" not in pc,
+          "dfs/saved" not in flows and "vigil_lineups" not in flows and "saved_lineups" not in pc and "dfs/saved" not in pc,
           len(ign) == 3, users == ["app.py"]]
     ck("SV3 the owner's page saves, lists, opens and deletes through one route; the automation token is refused on its "
        "presence, valid or not, reading and writing, with no lineup in the answer and nothing changed; the file is "
@@ -252,7 +301,7 @@ def _door_checks(ck):
 
 def run(ck):
     import traceback
-    for label, fn in (("SV1", _keep_checks), ("SV2", _safe_checks), ("SV3", _door_checks)):
+    for label, fn in (("SV1", _keep_checks), ("SV2", _safe_checks), ("SV4", _sport_checks), ("SV3", _door_checks)):
         try:
             fn(ck)
         except Exception as e:

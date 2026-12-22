@@ -5982,7 +5982,7 @@ def api_nba_dfs_lateswap():
     return jsonify(res), (200 if not res.get("error") else 422)
 
 
-def _nba_saved_owner_only():
+def _saved_owner_only():
     """The saved lineups are the owner's own: the automation token may not read or write them, on its presence (a
     workflow that pulled them would publish his lineups on the public data branch)."""
     if request.headers.get("X-Sim-Token"):
@@ -5992,40 +5992,89 @@ def _nba_saved_owner_only():
 
 @app.route("/api/nba/dfs/saved", methods=["GET", "POST"])
 def api_nba_dfs_saved():
-    """The owner's saved lineups (nba_saved). GET lists them, newest first; ?id= answers the text of the file one was
-    built from, when it was not a DraftKings slate. POST {action: "save", lineup, confirmed, dg, source, replace} with
-    the file, as every other request sends it, keeps one; {action: "delete", id} forgets one. Both answer the list."""
-    refused = _nba_saved_owner_only() or _locked("dfs")
+    """The owner's saved NBA lineups (saved_lineups). GET lists them, newest first; ?id= answers the text of the file
+    one was built from, when it was not a DraftKings slate. POST {action: "save", lineup, confirmed, dg, source,
+    replace} with the file, as every other request sends it, keeps one; {action: "delete", id} forgets one. Both answer
+    the list."""
+    return _saved_answer("nba")
+
+
+@app.route("/api/nfl/dfs/saved", methods=["GET", "POST"])
+def api_nfl_dfs_saved():
+    """The owner's saved NFL Classic lineups: GET lists them; POST {action: "save", dg, lineup: [{slot, id or name,
+    team}], replace} checks the nine against DraftKings' pool for that slate and keeps them; {action: "delete", id}
+    forgets one. Both answer the list."""
+    return _saved_answer("nfl")
+
+
+def _saved_answer(sport):
+    refused = _saved_owner_only() or _locked("dfs")
     if refused:
         return refused
     import nba_dfs
-    import nba_saved
+    import saved_lineups
     try:
         if request.method == "GET":
             ident = request.args.get("id")
             if not ident:
-                return jsonify({"lineups": nba_saved.listing()})
-            got = nba_saved.file_of(ident)
+                return jsonify({"lineups": saved_lineups.listing(sport=sport)})
+            got = saved_lineups.file_of(ident)
             return jsonify(got) if got else (jsonify({"error": "that lineup's file is no longer kept"}), 404)
         d = request.get_json(force=True, silent=True) or {}
-        out = {}
+        out, lineup, replace = {}, d.get("lineup"), d.get("replace") or None
         if d.get("action") == "delete":
-            nba_saved.delete(str(d.get("id") or ""))
-        elif d.get("action") == "save":
-            lineup, conf = d.get("lineup"), d.get("confirmed") or []
-            if not isinstance(lineup, list) or len(lineup) > 20 or not isinstance(conf, list) or len(conf) > 400:
-                return jsonify({"error": "lineup: the upload ids in DraftKings' slot order"}), 400
-            slate, text = _nba_dfs_input(d)
-            out["id"] = nba_saved.save(slate, text, lineup, confirmed=conf, dg=d.get("dg"),
-                                       source=d.get("source") or "", replace=d.get("replace") or None)
-        else:
+            saved_lineups.delete(str(d.get("id") or ""))
+        elif d.get("action") != "save":
             return jsonify({"error": "action: save or delete"}), 400
-        return jsonify(dict(out, lineups=nba_saved.listing()))
+        elif not isinstance(lineup, list) or len(lineup) > 20:
+            return jsonify({"error": "lineup: its players in DraftKings' slot order"}), 400
+        elif sport == "nfl":
+            import nfl_lateswap
+            dg = _nfl_dg(d)
+            rows, read = nfl_lateswap.pool(dg)
+            out["id"] = saved_lineups.save_nfl(nfl_lateswap.resolve(lineup, rows), read, dg, replace=replace)
+        else:
+            conf = d.get("confirmed") or []
+            if not isinstance(conf, list) or len(conf) > 400:
+                return jsonify({"error": "confirmed: a list of upload ids"}), 400
+            slate, text = _nba_dfs_input(d)
+            out["id"] = saved_lineups.save(slate, text, lineup, confirmed=conf, dg=d.get("dg"),
+                                           source=d.get("source") or "", replace=replace)
+        return jsonify(dict(out, lineups=saved_lineups.listing(sport=sport)))
     except (nba_dfs.SlateError, ValueError) as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        errlog.note("NBASAVE-route", e)
+        errlog.note("SAVED-route", e, path=sport)
         return jsonify({"error": f"the saved lineups could not be reached ({type(e).__name__})"}), 502
+
+
+def _nfl_dg(d):
+    dg = str(d.get("dg") or "")
+    if not dg.isdigit() or len(dg) > 12:
+        raise ValueError("pick the DraftKings slate this lineup is for")
+    return int(dg)
+
+
+@app.route("/api/nfl/dfs/lateswap", methods=["POST"])
+def api_nfl_dfs_lateswap():
+    """Late swap on an NFL Classic lineup (nfl_lateswap.answer): {dg, lineup: [{slot, id or name, team}]} -> each
+    player's status, kickoff and projection now, the replacement for anyone who is out, the best projection the open
+    slots could hold, and the replacements for each. Reads only; nothing is saved."""
+    import nfl_lateswap
+    locked = _locked("dfs")
+    if locked:
+        return locked
+    d = request.get_json(force=True, silent=True) or {}
+    try:
+        lineup = d.get("lineup")
+        if not isinstance(lineup, list) or len(lineup) > 20:
+            return jsonify({"error": "lineup: its nine players"}), 400
+        return jsonify(_json_finite(nfl_lateswap.answer(_nfl_dg(d), lineup)))
+    except ValueError as e:                    # nfl_lateswap.Refused among them
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        errlog.note("NFLSWAP-route", e, path=str(d.get("dg"))[:12])
+        return jsonify({"error": f"late swap failed ({type(e).__name__})"}), 502
 
 
 @app.route("/api/nba/dfs/override", methods=["POST"])

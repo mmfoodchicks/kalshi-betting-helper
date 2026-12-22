@@ -466,6 +466,20 @@ data-only `sim-history` branch (which never deploys):
   itself a club that season), edges net of fee on YES and NO. ESPN's bare
   `/standings` serves the PRESEASON until opening night: both boards read
   `seasontype=2`. Report: `research/reports/pro_seasons.md`.
+- **NFL Classic late swap** (2026-12-22, `nfl_lateswap.py`, `static/nflsaved.js`, guards
+  `tests/guards_auto_nfl_lateswap.py` LW1-LW5 and LWU; the owner: "Yes go for it we need it"). The inactives come out 90
+  minutes before EACH game, so on Christmas (11:00, 2:30, 6:15 MT) the news about two games of three lands after the lock.
+  - ☆ Save stands on every classic lineup (the sheet's, the tournament board's, one typed in the evaluator). The Saved
+    lineups box tops the NFL DFS view; one tap answers at once, "Late swap" asks again.
+  - Two answers, never blended. `fix` replaces whoever is out and moves nobody else, keeping the stack's shape when a
+    legal lineup can. `better` leaves the quarterback and the men stacked with him alone and says "leave it" under a
+    projected point (`WORTH_PTS`, a display rule, not a measurement): a pure projection search would trade a tournament
+    stack for half a point. Any open spot can also take any playable man (past our depth gate too, marked).
+  - Projections are the lineup sheet's own (`lines`: Sleeper's weekly lines, no simulation, at most 10 minutes old);
+    DraftKings' statuses at most 2 minutes old; the sheet's roster gate says who may come in, and an unread depth chart
+    is said, never silent. A man with no projection is flagged, never called out (a name Sleeper spells another way).
+  - The search is exact (a knapsack bound, held to a brute force: 10 ms on Christmas's slate). Classic only: DraftKings
+    has no late swap in Showdown. Vigil never touches the entry.
 - **DFS information sources** (2026-10-18; each rule written before its
   numbers). **Recent usage SHIPPED** (`nfl_usage.py`, from 2026 week 7):
   inside `nfl_dfs_sim.weekly_games`, before `nfl_recon`, each team's
@@ -2277,12 +2291,13 @@ data-only `sim-history` branch (which never deploys):
     - Lineups and his confirmations are kept in the browser until the slate's last tip (`_ndKeepLineups`), so a closed
       page loses neither. An edited lineup's head shows its own mean (it kept the built one's).
   - **Saved lineups** (2026-12-22, the owner: his phone resets the page, "I can just tap or click it and it brings it
-    back up"; `nba_saved.py`, `/api/nba/dfs/saved`, guards SV1-SV3 and UI1). Save keeps a lineup ON THE SITE
-    (`vigil_lineups.json` beside the ledger, gitignored), so every device has it.
+    back up"; `saved_lineups.py`, one store for NBA and NFL Classic, `/api/nba/dfs/saved` and `/api/nfl/dfs/saved`,
+    guards SV1-SV4 and UI1). Save keeps a lineup ON THE SITE (`vigil_lineups.json` beside the ledger, gitignored), so
+    every device has it.
     - The list stands above everything before a slate is loaded. One tap reads that slate again (its draft group, or the
-      kept text of a pasted file) and brings back the lineup with his confirmations.
-    - The route refuses the automation token on its presence, and no workflow may pull it: these are his own lineups.
-    - 40 at most, never dropped behind his back; one goes two days after its slate's last tip.
+      kept text of a pasted NBA file) and brings back the lineup (NBA: with his confirmations).
+    - The routes refuse the automation token on its presence, and no workflow may pull them: these are his own lineups.
+    - 40 a sport, never dropped behind his back; one goes two days after its slate's last game starts.
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a
     projection on every Washington night (found 2026-12-22 on the owner's paste). `nba_projection._FIRST` holds the
     first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key
