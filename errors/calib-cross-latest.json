@@ -2591,15 +2591,15 @@
      },
      {
       "bin": "40-50%",
-      "hit": 0.434,
-      "mean": 0.451,
-      "n": 288
+      "hit": 0.4325,
+      "mean": 0.4511,
+      "n": 289
      },
      {
       "bin": "50-60%",
-      "hit": 0.5627,
-      "mean": 0.5475,
-      "n": 295
+      "hit": 0.5642,
+      "mean": 0.5474,
+      "n": 296
      },
      {
       "bin": "60-70%",
@@ -2629,9 +2629,9 @@
      },
      {
       "bin": "30-40%",
-      "hit": 0.4072,
+      "hit": 0.4107,
       "mean": 0.356,
-      "n": 167
+      "n": 168
      },
      {
       "bin": "40-50%",
@@ -2647,9 +2647,9 @@
      },
      {
       "bin": "60-70%",
-      "hit": 0.5928,
+      "hit": 0.5893,
       "mean": 0.644,
-      "n": 167
+      "n": 168
      },
      {
       "bin": "70-80%",
@@ -2665,20 +2665,20 @@
      }
     ]
    },
-   "days": 67,
-   "edge": -0.0274,
+   "days": 68,
+   "edge": -0.0282,
    "edge_se": 0.0052,
-   "graded": 924,
+   "graded": 926,
    "market_brier": 0.2322,
-   "market_ece": 0.0239,
+   "market_ece": 0.0249,
    "market_logloss": 0.6565,
-   "model_brier": 0.2452,
-   "model_ece": 0.031,
-   "model_logloss": 0.6839,
+   "model_brier": 0.2456,
+   "model_ece": 0.0324,
+   "model_logloss": 0.6847,
    "no_market": 0,
-   "paired": 924,
+   "paired": 926,
    "verdict": "market better on these rows (2 SE by day)",
-   "z": -5.27
+   "z": -5.38
   },
   "nhl_book": {
    "bins": {
@@ -2697,15 +2697,15 @@
      },
      {
       "bin": "40-50%",
-      "hit": 0.4234,
-      "mean": 0.4503,
-      "n": 222
+      "hit": 0.4215,
+      "mean": 0.4504,
+      "n": 223
      },
      {
       "bin": "50-60%",
-      "hit": 0.5739,
-      "mean": 0.548,
-      "n": 230
+      "hit": 0.5758,
+      "mean": 0.5479,
+      "n": 231
      },
      {
       "bin": "60-70%",
@@ -2741,9 +2741,9 @@
      },
      {
       "bin": "50-60%",
-      "hit": 0.5672,
-      "mean": 0.5465,
-      "n": 238
+      "hit": 0.5667,
+      "mean": 0.5461,
+      "n": 240
      },
      {
       "bin": "60-70%",
@@ -2759,18 +2759,18 @@
      }
     ]
    },
-   "days": 50,
-   "edge": -0.0008,
+   "days": 51,
+   "edge": -0.0009,
    "edge_se": null,
-   "graded": 710,
+   "graded": 712,
    "market_brier": 0.2332,
-   "market_ece": 0.0248,
+   "market_ece": 0.0261,
    "market_logloss": 0.6585,
    "model_brier": 0.2336,
-   "model_ece": 0.024,
-   "model_logloss": 0.6593,
+   "model_ece": 0.0239,
+   "model_logloss": 0.6594,
    "no_market": 0,
-   "paired": 710,
+   "paired": 712,
    "registered": "the book-as-level read at 10 dates and 150 games (accuracy_gaps.md 13.2, C1)",
    "verdict": "no verdict here: the book-as-level read at 10 dates and 150 games (accuracy_gaps.md 13.2, C1) decides this bucket",
    "z": null
@@ -2798,15 +2798,15 @@
      },
      {
       "bin": "40-50%",
-      "hit": 0.4392,
-      "mean": 0.4513,
-      "n": 148
+      "hit": 0.4362,
+      "mean": 0.4515,
+      "n": 149
      },
      {
       "bin": "50-60%",
-      "hit": 0.5592,
-      "mean": 0.5475,
-      "n": 152
+      "hit": 0.5621,
+      "mean": 0.5472,
+      "n": 153
      },
      {
       "bin": "60-70%",
@@ -2836,9 +2836,9 @@
      },
      {
       "bin": "30-40%",
-      "hit": 0.2742,
-      "mean": 0.3659,
-      "n": 62
+      "hit": 0.2857,
+      "mean": 0.366,
+      "n": 63
      },
      {
       "bin": "40-50%",
@@ -2854,9 +2854,9 @@
      },
      {
       "bin": "60-70%",
-      "hit": 0.7188,
-      "mean": 0.6315,
-      "n": 64
+      "hit": 0.7077,
+      "mean": 0.6314,
+      "n": 65
      },
      {
       "bin": "70-80%",
@@ -2866,18 +2866,18 @@
      }
     ]
    },
-   "days": 41,
-   "edge": -0.0209,
+   "days": 42,
+   "edge": -0.022,
    "edge_se": null,
-   "graded": 504,
+   "graded": 506,
    "market_brier": 0.2285,
-   "market_ece": 0.0351,
-   "market_logloss": 0.6485,
-   "model_brier": 0.2383,
-   "model_ece": 0.0317,
-   "model_logloss": 0.6694,
+   "market_ece": 0.0369,
+   "market_logloss": 0.6486,
+   "model_brier": 0.2389,
+   "model_ece": 0.0291,
+   "model_logloss": 0.6706,
    "no_market": 0,
-   "paired": 504,
+   "paired": 506,
    "registered": "the NHL deep weight's registered read at 400 graded games (accuracy_gaps.md 13.2, H2)",
    "verdict": "no verdict here: the NHL deep weight's registered read at 400 graded games (accuracy_gaps.md 13.2, H2) decides this bucket",
    "z": null
@@ -2893,33 +2893,33 @@
      },
      {
       "bin": "10-20%",
-      "hit": 0.1452,
+      "hit": 0.1451,
       "mean": 0.1572,
-      "n": 1570
+      "n": 1571
      },
      {
       "bin": "20-30%",
-      "hit": 0.2554,
+      "hit": 0.2556,
       "mean": 0.2511,
-      "n": 3970
+      "n": 3983
      },
      {
       "bin": "30-40%",
-      "hit": 0.3374,
-      "mean": 0.3437,
-      "n": 1950
+      "hit": 0.3371,
+      "mean": 0.3436,
+      "n": 1952
      },
      {
       "bin": "40-50%",
-      "hit": 0.457,
+      "hit": 0.4567,
       "mean": 0.4462,
-      "n": 1197
+      "n": 1202
      },
      {
       "bin": "50-60%",
-      "hit": 0.552,
+      "hit": 0.5524,
       "mean": 0.5477,
-      "n": 846
+      "n": 849
      },
      {
       "bin": "60-70%",
@@ -2961,27 +2961,27 @@
      },
      {
       "bin": "20-30%",
-      "hit": 0.2379,
+      "hit": 0.2381,
       "mean": 0.2489,
-      "n": 1997
+      "n": 2012
      },
      {
       "bin": "30-40%",
-      "hit": 0.3339,
+      "hit": 0.334,
       "mean": 0.3349,
-      "n": 6933
+      "n": 6935
      },
      {
       "bin": "40-50%",
-      "hit": 0.4872,
+      "hit": 0.4865,
       "mean": 0.445,
-      "n": 665
+      "n": 666
      },
      {
       "bin": "50-60%",
-      "hit": 0.5492,
-      "mean": 0.5449,
-      "n": 417
+      "hit": 0.5485,
+      "mean": 0.5446,
+      "n": 423
      },
      {
       "bin": "60-70%",
@@ -3011,18 +3011,18 @@
    },
    "days": 64,
    "edge": -0.036,
-   "edge_se": 0.0049,
-   "graded": 11070,
+   "edge_se": 0.0048,
+   "graded": 11094,
    "market_brier": 0.1922,
-   "market_ece": 0.0094,
+   "market_ece": 0.0096,
    "market_logloss": 0.5678,
    "model_brier": 0.2079,
-   "model_ece": 0.0083,
-   "model_logloss": 0.6037,
+   "model_ece": 0.0081,
+   "model_logloss": 0.6038,
    "no_market": 0,
-   "paired": 11070,
+   "paired": 11094,
    "verdict": "market better on these rows (2 SE by day)",
-   "z": -7.41
+   "z": -7.42
   },
   "soccer_btts": {
    "bins": {
@@ -3047,21 +3047,21 @@
      },
      {
       "bin": "40-50%",
-      "hit": 0.4928,
-      "mean": 0.4606,
-      "n": 485
+      "hit": 0.4908,
+      "mean": 0.4607,
+      "n": 487
      },
      {
       "bin": "50-60%",
-      "hit": 0.5353,
-      "mean": 0.5508,
-      "n": 1601
+      "hit": 0.5342,
+      "mean": 0.5507,
+      "n": 1606
      },
      {
       "bin": "60-70%",
-      "hit": 0.6119,
-      "mean": 0.6338,
-      "n": 871
+      "hit": 0.6124,
+      "mean": 0.6339,
+      "n": 872
      },
      {
       "bin": "70-80%",
@@ -3091,15 +3091,15 @@
      },
      {
       "bin": "40-50%",
-      "hit": 0.536,
+      "hit": 0.5355,
       "mean": 0.4742,
-      "n": 2166
+      "n": 2168
      },
      {
       "bin": "50-60%",
-      "hit": 0.5791,
+      "hit": 0.5772,
       "mean": 0.5459,
-      "n": 765
+      "n": 771
      },
      {
       "bin": "60-70%",
@@ -3110,19 +3110,19 @@
     ]
    },
    "days": 61,
-   "edge": -0.0097,
+   "edge": -0.0098,
    "edge_se": 0.0032,
-   "graded": 3121,
+   "graded": 3129,
    "market_brier": 0.2454,
    "market_ece": 0.0216,
-   "market_logloss": 0.6842,
-   "model_brier": 0.2503,
-   "model_ece": 0.0556,
+   "market_logloss": 0.6841,
+   "model_brier": 0.2504,
+   "model_ece": 0.0547,
    "model_logloss": 0.6939,
    "no_market": 0,
-   "paired": 3121,
+   "paired": 3129,
    "verdict": "market better on these rows (2 SE by day)",
-   "z": -3.05
+   "z": -3.07
   },
   "soccer_dk": {
    "bins": {
@@ -3135,33 +3135,33 @@
      },
      {
       "bin": "10-20%",
-      "hit": 0.1587,
+      "hit": 0.1586,
       "mean": 0.159,
-      "n": 1437
+      "n": 1438
      },
      {
       "bin": "20-30%",
-      "hit": 0.2506,
+      "hit": 0.2507,
       "mean": 0.2507,
-      "n": 3671
+      "n": 3685
      },
      {
       "bin": "30-40%",
-      "hit": 0.3414,
+      "hit": 0.3412,
       "mean": 0.3454,
-      "n": 1520
+      "n": 1521
      },
      {
       "bin": "40-50%",
-      "hit": 0.4543,
+      "hit": 0.454,
       "mean": 0.4467,
-      "n": 1083
+      "n": 1088
      },
      {
       "bin": "50-60%",
-      "hit": 0.5479,
+      "hit": 0.5483,
       "mean": 0.5471,
-      "n": 783
+      "n": 786
      },
      {
       "bin": "60-70%",
@@ -3197,33 +3197,33 @@
      },
      {
       "bin": "10-20%",
-      "hit": 0.1467,
+      "hit": 0.1466,
       "mean": 0.1597,
-      "n": 1322
+      "n": 1323
      },
      {
       "bin": "20-30%",
-      "hit": 0.2475,
-      "mean": 0.252,
-      "n": 3879
+      "hit": 0.2476,
+      "mean": 0.2521,
+      "n": 3893
      },
      {
       "bin": "30-40%",
-      "hit": 0.3379,
+      "hit": 0.3377,
       "mean": 0.3454,
-      "n": 1604
+      "n": 1605
      },
      {
       "bin": "40-50%",
-      "hit": 0.4619,
+      "hit": 0.4616,
       "mean": 0.4463,
-      "n": 1154
+      "n": 1159
      },
      {
       "bin": "50-60%",
-      "hit": 0.5705,
+      "hit": 0.5709,
       "mean": 0.5465,
-      "n": 787
+      "n": 790
      },
      {
       "bin": "60-70%",
@@ -3254,44 +3254,44 @@
    "days": 64,
    "edge": -0.0005,
    "edge_se": 0.0007,
-   "graded": 9858,
+   "graded": 9882,
    "market_brier": 0.1916,
    "market_ece": 0.0039,
    "market_logloss": 0.5663,
-   "model_brier": 0.1918,
+   "model_brier": 0.1919,
    "model_ece": 0.0112,
    "model_logloss": 0.5668,
    "no_market": 0,
-   "paired": 9858,
+   "paired": 9882,
    "verdict": "not separable on these rows",
-   "z": -0.69
+   "z": -0.68
   },
   "tennis": {
    "bins": {
     "market": [
      {
       "bin": "0-10%",
-      "hit": 0.0515,
-      "mean": 0.076,
-      "n": 524
+      "hit": 0.0514,
+      "mean": 0.0761,
+      "n": 525
      },
      {
       "bin": "10-20%",
-      "hit": 0.1126,
+      "hit": 0.1124,
       "mean": 0.153,
-      "n": 1643
+      "n": 1646
      },
      {
       "bin": "20-30%",
-      "hit": 0.2184,
+      "hit": 0.2183,
       "mean": 0.2527,
-      "n": 2834
+      "n": 2835
      },
      {
       "bin": "30-40%",
-      "hit": 0.3263,
+      "hit": 0.3264,
       "mean": 0.3526,
-      "n": 4064
+      "n": 4066
      },
      {
       "bin": "40-50%",
@@ -3303,31 +3303,31 @@
       "bin": "50-60%",
       "hit": 0.5279,
       "mean": 0.5096,
-      "n": 31213
+      "n": 31219
      },
      {
       "bin": "60-70%",
       "hit": 0.6719,
       "mean": 0.6465,
-      "n": 4103
+      "n": 4105
      },
      {
       "bin": "70-80%",
-      "hit": 0.7818,
+      "hit": 0.7819,
       "mean": 0.7463,
-      "n": 2823
+      "n": 2824
      },
      {
       "bin": "80-90%",
-      "hit": 0.8849,
+      "hit": 0.8851,
       "mean": 0.8459,
-      "n": 1668
+      "n": 1671
      },
      {
       "bin": "90-100%",
-      "hit": 0.9473,
+      "hit": 0.9474,
       "mean": 0.9236,
-      "n": 531
+      "n": 532
      }
     ],
     "model": [
@@ -3339,51 +3339,51 @@
      },
      {
       "bin": "10-20%",
-      "hit": 0.1044,
+      "hit": 0.1042,
       "mean": 0.1581,
-      "n": 1552
+      "n": 1554
      },
      {
       "bin": "20-30%",
-      "hit": 0.1928,
+      "hit": 0.1927,
       "mean": 0.2553,
-      "n": 3770
+      "n": 3772
      },
      {
       "bin": "30-40%",
-      "hit": 0.2878,
+      "hit": 0.2877,
       "mean": 0.3539,
-      "n": 7030
+      "n": 7034
      },
      {
       "bin": "40-50%",
       "hit": 0.3944,
       "mean": 0.4587,
-      "n": 13500
+      "n": 13502
      },
      {
       "bin": "50-60%",
       "hit": 0.5703,
       "mean": 0.5275,
-      "n": 19975
+      "n": 19977
      },
      {
       "bin": "60-70%",
       "hit": 0.7125,
       "mean": 0.6452,
-      "n": 7085
+      "n": 7089
      },
      {
       "bin": "70-80%",
-      "hit": 0.8072,
+      "hit": 0.8073,
       "mean": 0.7438,
-      "n": 3782
+      "n": 3784
      },
      {
       "bin": "80-90%",
-      "hit": 0.8914,
+      "hit": 0.8915,
       "mean": 0.8411,
-      "n": 1574
+      "n": 1576
      },
      {
       "bin": "90-100%",
@@ -3395,17 +3395,17 @@
    },
    "days": 133,
    "edge": 0.0219,
-   "edge_se": 0.0017,
-   "graded": 58886,
-   "market_brier": 0.2247,
+   "edge_se": 0.0016,
+   "graded": 58906,
+   "market_brier": 0.2246,
    "market_ece": 0.029,
    "market_logloss": 0.6376,
    "missing": "2 graded row(s) had no market price logged beside them: counted, not scored",
-   "model_brier": 0.214,
+   "model_brier": 0.2139,
    "model_ece": 0.0566,
-   "model_logloss": 0.6157,
+   "model_logloss": 0.6156,
    "no_market": 2,
-   "paired": 58884,
+   "paired": 58904,
    "verdict": "model better on these rows (2 SE by day)",
    "z": 13.3
   },
@@ -3414,15 +3414,15 @@
     "market": [
      {
       "bin": "0-10%",
-      "hit": 0.0404,
-      "mean": 0.0779,
-      "n": 198
+      "hit": 0.0402,
+      "mean": 0.078,
+      "n": 199
      },
      {
       "bin": "10-20%",
-      "hit": 0.1101,
+      "hit": 0.1096,
       "mean": 0.1531,
-      "n": 745
+      "n": 748
      },
      {
       "bin": "20-30%",
@@ -3432,9 +3432,9 @@
      },
      {
       "bin": "30-40%",
-      "hit": 0.3457,
-      "mean": 0.3502,
-      "n": 1461
+      "hit": 0.3459,
+      "mean": 0.3503,
+      "n": 1463
      },
      {
       "bin": "40-50%",
@@ -3446,13 +3446,13 @@
       "bin": "50-60%",
       "hit": 0.54,
       "mean": 0.5162,
-      "n": 5359
+      "n": 5365
      },
      {
       "bin": "60-70%",
-      "hit": 0.6526,
+      "hit": 0.6524,
       "mean": 0.6487,
-      "n": 1468
+      "n": 1470
      },
      {
       "bin": "70-80%",
@@ -3462,15 +3462,15 @@
      },
      {
       "bin": "80-90%",
-      "hit": 0.8886,
-      "mean": 0.846,
-      "n": 754
+      "hit": 0.889,
+      "mean": 0.8461,
+      "n": 757
      },
      {
       "bin": "90-100%",
-      "hit": 0.96,
-      "mean": 0.9219,
-      "n": 200
+      "hit": 0.9602,
+      "mean": 0.9218,
+      "n": 201
      }
     ],
     "model": [
@@ -3482,51 +3482,51 @@
      },
      {
       "bin": "10-20%",
-      "hit": 0.1354,
+      "hit": 0.1353,
       "mean": 0.1585,
-      "n": 790
+      "n": 791
      },
      {
       "bin": "20-30%",
-      "hit": 0.2252,
+      "hit": 0.2246,
       "mean": 0.2533,
-      "n": 1612
+      "n": 1616
      },
      {
       "bin": "30-40%",
       "hit": 0.3384,
       "mean": 0.3503,
-      "n": 2308
+      "n": 2311
      },
      {
       "bin": "40-50%",
-      "hit": 0.4452,
+      "hit": 0.4451,
       "mean": 0.4504,
-      "n": 2538
+      "n": 2539
      },
      {
       "bin": "50-60%",
-      "hit": 0.5551,
+      "hit": 0.5552,
       "mean": 0.5486,
-      "n": 2533
+      "n": 2534
      },
      {
       "bin": "60-70%",
       "hit": 0.6585,
       "mean": 0.6485,
-      "n": 2313
+      "n": 2316
      },
      {
       "bin": "70-80%",
-      "hit": 0.7737,
+      "hit": 0.7742,
       "mean": 0.7457,
-      "n": 1626
+      "n": 1630
      },
      {
       "bin": "80-90%",
-      "hit": 0.8638,
+      "hit": 0.864,
       "mean": 0.8404,
-      "n": 793
+      "n": 794
      },
      {
       "bin": "90-100%",
@@ -3537,17 +3537,17 @@
     ]
    },
    "days": 41,
-   "edge": 0.0053,
+   "edge": 0.0054,
    "edge_se": null,
-   "graded": 14782,
-   "market_brier": 0.2088,
+   "graded": 14800,
+   "market_brier": 0.2087,
    "market_ece": 0.0303,
-   "market_logloss": 0.6023,
-   "model_brier": 0.2056,
-   "model_ece": 0.0152,
-   "model_logloss": 0.597,
+   "market_logloss": 0.6021,
+   "model_brier": 0.2055,
+   "model_ece": 0.0154,
+   "model_logloss": 0.5967,
    "no_market": 0,
-   "paired": 14782,
+   "paired": 14800,
    "registered": "the tennis blend's registered read per series (accuracy_gaps.md 13.2)",
    "verdict": "no verdict here: the tennis blend's registered read per series (accuracy_gaps.md 13.2) decides this bucket",
    "z": null

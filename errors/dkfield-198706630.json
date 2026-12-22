@@ -1,0 +1,1109 @@
+{
+ "contest": {
+  "draft_group_id": 157868,
+  "entry_fee": 20.0,
+  "first_prize": 250000.0,
+  "max_entries": 58823,
+  "name": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
+  "places_paid": 12400,
+  "prize_pool": 1000000.0,
+  "starts": "2026-12-15T01:15:00.0000000Z"
+ },
+ "contest_id": 198706630,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 8385,
+   "10": 130,
+   "101": 1,
+   "104": 1,
+   "105": 1,
+   "106": 1,
+   "107": 1,
+   "108": 2,
+   "109": 1,
+   "11": 110,
+   "118": 2,
+   "12": 88,
+   "122": 1,
+   "127": 1,
+   "129": 1,
+   "13": 83,
+   "137": 1,
+   "138": 1,
+   "14": 75,
+   "140": 1,
+   "15": 66,
+   "154": 1,
+   "16": 52,
+   "162": 1,
+   "163": 1,
+   "17": 54,
+   "18": 28,
+   "181": 1,
+   "19": 32,
+   "2": 2460,
+   "20": 27,
+   "21": 22,
+   "22": 31,
+   "23": 16,
+   "24": 20,
+   "247": 1,
+   "25": 16,
+   "26": 10,
+   "27": 12,
+   "28": 14,
+   "29": 16,
+   "3": 1241,
+   "30": 15,
+   "31": 6,
+   "32": 15,
+   "33": 13,
+   "34": 9,
+   "35": 2,
+   "36": 10,
+   "37": 11,
+   "38": 11,
+   "39": 4,
+   "396": 1,
+   "4": 788,
+   "40": 5,
+   "400": 1,
+   "41": 8,
+   "42": 4,
+   "43": 8,
+   "44": 1,
+   "45": 4,
+   "46": 2,
+   "47": 5,
+   "48": 5,
+   "49": 3,
+   "5": 501,
+   "50": 6,
+   "51": 3,
+   "52": 5,
+   "53": 3,
+   "54": 5,
+   "55": 1,
+   "56": 6,
+   "57": 3,
+   "58": 7,
+   "6": 385,
+   "60": 1,
+   "61": 2,
+   "62": 1,
+   "63": 2,
+   "64": 2,
+   "65": 5,
+   "66": 5,
+   "67": 1,
+   "68": 2,
+   "7": 253,
+   "70": 1,
+   "71": 3,
+   "72": 2,
+   "73": 1,
+   "74": 2,
+   "76": 1,
+   "77": 2,
+   "79": 1,
+   "8": 222,
+   "81": 1,
+   "82": 1,
+   "83": 2,
+   "84": 1,
+   "87": 1,
+   "9": 163,
+   "90": 1,
+   "91": 2,
+   "92": 1,
+   "93": 2,
+   "94": 1,
+   "95": 2,
+   "97": 1,
+   "98": 1
+  },
+  "distinct_lineups": 15554,
+  "distinct_pair_collision": 0.0004662803010873508,
+  "entries_in_duplicated_lineups_pct": 85.72,
+  "max_copies": 400,
+  "most_copied": [
+   {
+    "copies": 400,
+    "lineup": [
+     "Trevor Lawrence",
+     "Brenton Strange",
+     "Cam Little",
+     "Chris Boswell",
+     "Jakobi Meyers",
+     "Jaylen Warren"
+    ]
+   },
+   {
+    "copies": 396,
+    "lineup": [
+     "Jakobi Meyers",
+     "Brenton Strange",
+     "Cam Little",
+     "Jaguars",
+     "Jaylen Warren",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 247,
+    "lineup": [
+     "Trevor Lawrence",
+     "Brenton Strange",
+     "Chris Boswell",
+     "Jaguars",
+     "Jakobi Meyers",
+     "Jaylen Warren"
+    ]
+   },
+   {
+    "copies": 181,
+    "lineup": [
+     "Trevor Lawrence",
+     "Bhayshul Tuten",
+     "Brenton Strange",
+     "Cam Little",
+     "Chris Boswell",
+     "Jakobi Meyers"
+    ]
+   },
+   {
+    "copies": 163,
+    "lineup": [
+     "Jaguars",
+     "Bhayshul Tuten",
+     "Brenton Strange",
+     "Cam Little",
+     "Jaylen Warren",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 162,
+    "lineup": [
+     "Bhayshul Tuten",
+     "Cam Little",
+     "Jaguars",
+     "Jaylen Warren",
+     "Steelers",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 154,
+    "lineup": [
+     "Brenton Strange",
+     "Jakobi Meyers",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Pat Freiermuth",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 140,
+    "lineup": [
+     "Bhayshul Tuten",
+     "Cam Little",
+     "Jaguars",
+     "Jakobi Meyers",
+     "Pat Freiermuth",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 138,
+    "lineup": [
+     "Bhayshul Tuten",
+     "Brenton Strange",
+     "Cam Little",
+     "Jaylen Warren",
+     "Pat Freiermuth",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 137,
+    "lineup": [
+     "Jaylen Warren",
+     "Brenton Strange",
+     "Cam Little",
+     "Jaguars",
+     "Jakobi Meyers",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 129,
+    "lineup": [
+     "Jakobi Meyers",
+     "Bhayshul Tuten",
+     "Cam Little",
+     "Chris Boswell",
+     "Jaguars",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 127,
+    "lineup": [
+     "Jakobi Meyers",
+     "Brenton Strange",
+     "Jaylen Warren",
+     "Josh Cameron",
+     "Pat Freiermuth",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 122,
+    "lineup": [
+     "Jakobi Meyers",
+     "Brenton Strange",
+     "Cam Little",
+     "Chris Boswell",
+     "Jaylen Warren",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 118,
+    "lineup": [
+     "Brenton Strange",
+     "Chris Boswell",
+     "DK Metcalf",
+     "Jakobi Meyers",
+     "Jaylen Warren",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 118,
+    "lineup": [
+     "Steelers",
+     "Bhayshul Tuten",
+     "Jaguars",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 109,
+    "lineup": [
+     "Bhayshul Tuten",
+     "Brenton Strange",
+     "Jaguars",
+     "Jaylen Warren",
+     "Steelers",
+     "Trevor Lawrence"
+    ]
+   },
+   {
+    "copies": 108,
+    "lineup": [
+     "Trevor Lawrence",
+     "Brenton Strange",
+     "Cam Little",
+     "DK Metcalf",
+     "Jaguars",
+     "Jakobi Meyers"
+    ]
+   },
+   {
+    "copies": 108,
+    "lineup": [
+     "Trevor Lawrence",
+     "Brenton Strange",
+     "Jakobi Meyers",
+     "Josh Cameron",
+     "Mason Rudolph",
+     "Pat Freiermuth"
+    ]
+   },
+   {
+    "copies": 107,
+    "lineup": [
+     "Trevor Lawrence",
+     "Brenton Strange",
+     "Cam Little",
+     "Jakobi Meyers",
+     "Jaylen Warren",
+     "Pat Freiermuth"
+    ]
+   },
+   {
+    "copies": 106,
+    "lineup": [
+     "Jakobi Meyers",
+     "Jaylen Warren",
+     "Mason Rudolph",
+     "Pat Freiermuth",
+     "Steelers",
+     "Trevor Lawrence"
+    ]
+   }
+  ]
+ },
+ "entries": 58823,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 28.31,
+ "ownership": [
+  {
+   "cpt_pct": 18.9,
+   "dk_pct": {
+    "CPT": 18.86,
+    "FLEX": 61.15
+   },
+   "fpts": 9.2,
+   "name": "Trevor Lawrence",
+   "pct": 80.18,
+   "pos": "QB",
+   "salary": 10400,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 13.76,
+   "dk_pct": {
+    "CPT": 13.73,
+    "FLEX": 49.09
+   },
+   "fpts": 9.4,
+   "name": "Jaylen Warren",
+   "pct": 62.95,
+   "pos": "RB",
+   "salary": 9600,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 15.55,
+   "dk_pct": {
+    "CPT": 15.52,
+    "FLEX": 44.95
+   },
+   "fpts": 23.8,
+   "name": "Jakobi Meyers",
+   "pct": 60.6,
+   "pos": "WR",
+   "salary": 8800,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 11.22,
+   "dk_pct": {
+    "CPT": 11.19,
+    "FLEX": 32.48
+   },
+   "fpts": 13.9,
+   "name": "Bhayshul Tuten",
+   "pct": 43.76,
+   "pos": "RB",
+   "salary": 10000,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 3.29,
+   "dk_pct": {
+    "CPT": 3.28,
+    "FLEX": 34.05
+   },
+   "fpts": 9.0,
+   "name": "Cam Little",
+   "pct": 37.41,
+   "pos": "K",
+   "salary": 5400,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 5.26,
+   "dk_pct": {
+    "CPT": 5.24,
+    "FLEX": 31.9
+   },
+   "fpts": 0.0,
+   "name": "Brenton Strange",
+   "pct": 37.22,
+   "pos": "TE",
+   "salary": 5200,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 6.51,
+   "dk_pct": {
+    "CPT": 6.49,
+    "FLEX": 28.67
+   },
+   "fpts": 9.0,
+   "name": "Jaguars",
+   "pct": 35.24,
+   "pos": "DST",
+   "salary": 5800,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 6.77,
+   "dk_pct": {
+    "CPT": 6.76,
+    "FLEX": 28.4
+   },
+   "fpts": 12.1,
+   "name": "DK Metcalf",
+   "pct": 35.23,
+   "pos": "WR",
+   "salary": 8400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 2.67,
+   "dk_pct": {
+    "CPT": 2.66,
+    "FLEX": 32.0
+   },
+   "fpts": 8.84,
+   "name": "Mason Rudolph",
+   "pct": 34.74,
+   "pos": "QB",
+   "salary": 9000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 3.99,
+   "dk_pct": {
+    "CPT": 3.98,
+    "FLEX": 23.54
+   },
+   "fpts": 4.0,
+   "name": "Steelers",
+   "pct": 27.58,
+   "pos": "DST",
+   "salary": 3400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 1.01,
+   "dk_pct": {
+    "CPT": 1.01,
+    "FLEX": 25.73
+   },
+   "fpts": 11.0,
+   "name": "Chris Boswell",
+   "pct": 26.79,
+   "pos": "K",
+   "salary": 5000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 4.12,
+   "dk_pct": {
+    "CPT": 4.11,
+    "FLEX": 20.08
+   },
+   "fpts": 9.9,
+   "name": "Josh Cameron",
+   "pct": 24.24,
+   "pos": "WR",
+   "salary": 6800,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 1.52,
+   "dk_pct": {
+    "CPT": 1.52,
+    "FLEX": 20.25
+   },
+   "fpts": 9.2,
+   "name": "Pat Freiermuth",
+   "pct": 21.82,
+   "pos": "TE",
+   "salary": 4400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.87,
+   "dk_pct": {
+    "CPT": 0.87,
+    "FLEX": 9.16
+   },
+   "fpts": 5.6,
+   "name": "Germie Bernard",
+   "pct": 10.05,
+   "pos": "WR",
+   "salary": 6400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.8,
+   "dk_pct": {
+    "CPT": 0.8,
+    "FLEX": 9.15
+   },
+   "fpts": 4.5,
+   "name": "Rico Dowdle",
+   "pct": 9.97,
+   "pos": "RB",
+   "salary": 6600,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.57,
+   "dk_pct": {
+    "CPT": 0.57,
+    "FLEX": 8.28
+   },
+   "fpts": 0.0,
+   "name": "Travis Hunter",
+   "pct": 8.87,
+   "pos": "WR",
+   "salary": 2800,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.3,
+   "dk_pct": {
+    "CPT": 0.3,
+    "FLEX": 6.22
+   },
+   "fpts": 0.0,
+   "name": "Max Hurleman",
+   "pct": 6.53,
+   "pos": "WR",
+   "salary": 2000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.27,
+   "dk_pct": {
+    "CPT": 0.27,
+    "FLEX": 6.23
+   },
+   "fpts": 1.6,
+   "name": "Darnell Washington",
+   "pct": 6.51,
+   "pos": "TE",
+   "salary": 3600,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.64,
+   "dk_pct": {
+    "CPT": 0.64,
+    "FLEX": 5.13
+   },
+   "fpts": 2.0,
+   "name": "Brian Thomas Jr.",
+   "pct": 5.77,
+   "pos": "WR",
+   "salary": 4800,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.59,
+   "dk_pct": {
+    "CPT": 0.59,
+    "FLEX": 4.94
+   },
+   "fpts": 0.0,
+   "name": "Ameer Abdullah",
+   "pct": 5.54,
+   "pos": "RB",
+   "salary": 7000,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.47,
+   "dk_pct": {
+    "CPT": 0.47,
+    "FLEX": 4.44
+   },
+   "fpts": 1.7,
+   "name": "Michael Pittman Jr.",
+   "pct": 4.92,
+   "pos": "WR",
+   "salary": 4000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.47,
+   "dk_pct": {
+    "CPT": 0.47,
+    "FLEX": 4.4
+   },
+   "fpts": 10.7,
+   "name": "J.K. Dobbins",
+   "pct": 4.88,
+   "pos": "RB",
+   "salary": 4600,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.11,
+   "dk_pct": {
+    "CPT": 0.11,
+    "FLEX": 2.89
+   },
+   "fpts": 3.0,
+   "name": "Roman Wilson",
+   "pct": 3.0,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.05,
+   "dk_pct": {
+    "CPT": 0.05,
+    "FLEX": 2.45
+   },
+   "fpts": 2.7,
+   "name": "Nate Boerkircher",
+   "pct": 2.51,
+   "pos": "TE",
+   "salary": 2600,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.24,
+   "dk_pct": {
+    "CPT": 0.23,
+    "FLEX": 1.32
+   },
+   "fpts": 0.0,
+   "name": "Chris Rodriguez Jr.",
+   "pct": 1.56,
+   "pos": "RB",
+   "salary": 7600,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.54
+   },
+   "fpts": 2.1,
+   "name": "LeQuint Allen Jr.",
+   "pct": 0.56,
+   "pos": "RB",
+   "salary": 200,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.44
+   },
+   "fpts": 0.0,
+   "name": "Tanner Koziol",
+   "pct": 0.45,
+   "pos": "TE",
+   "salary": 1600,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.31
+   },
+   "fpts": 0.0,
+   "name": "Robert Tonyan",
+   "pct": 0.32,
+   "pos": "TE",
+   "salary": 600,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.31
+   },
+   "fpts": 0.0,
+   "name": "Austin Trammell",
+   "pct": 0.31,
+   "pos": "WR",
+   "salary": 200,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.1
+   },
+   "fpts": 0.0,
+   "name": "Lew Nichols",
+   "pct": 0.1,
+   "pos": "RB",
+   "salary": 2400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.09
+   },
+   "fpts": 0.0,
+   "name": "Riley Nowakowski",
+   "pct": 0.09,
+   "pos": "RB",
+   "salary": 200,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.04,
+   "dk_pct": {
+    "CPT": 0.04,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Will Howard",
+   "pct": 0.07,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.06
+   },
+   "fpts": 0.0,
+   "name": "Quintin Morris",
+   "pct": 0.06,
+   "pos": "TE",
+   "salary": 1200,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Travis Homer",
+   "pct": 0.04,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "CJ Williams",
+   "pct": 0.04,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Quinn Ewers",
+   "pct": 0.03,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "JAX"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Brandon Smith",
+   "pct": 0.01,
+   "pos": "WR",
+   "salary": 200,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Drew Allar",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Brandon Johnson",
+   "pct": 0.01,
+   "pos": "WR",
+   "salary": 200,
+   "team": "PIT"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Eli Heidenreich",
+   "pct": 0.01,
+   "pos": "RB",
+   "salary": 400,
+   "team": "PIT"
+  }
+ ],
+ "points": {
+  "cash_line": 72.99,
+  "first": 91.600006,
+  "median": 64.6,
+  "top_0_1pct": 88.899994,
+  "top_10pct": 77.3,
+  "top_1pct": 85.0
+ },
+ "rank_points": [
+  [
+   1,
+   91.600006
+  ],
+  [
+   2,
+   91.600006
+  ],
+  [
+   5,
+   90.740005
+  ],
+  [
+   10,
+   90.740005
+  ],
+  [
+   20,
+   89.600006
+  ],
+  [
+   50,
+   88.9
+  ],
+  [
+   100,
+   88.0
+  ],
+  [
+   200,
+   87.8
+  ],
+  [
+   500,
+   85.740005
+  ],
+  [
+   1000,
+   83.7
+  ],
+  [
+   2000,
+   81.5
+  ],
+  [
+   5000,
+   78.3
+  ],
+  [
+   10000,
+   74.3
+  ],
+  [
+   20000,
+   69.1
+  ],
+  [
+   50000,
+   51.64
+  ],
+  [
+   58823,
+   0.0
+  ]
+ ],
+ "sha256": "552d36499dce14ee3f9f2517ad315def1892967df265689b8b22f105975627a2",
+ "shape": {
+  "resolved": 58700,
+  "salary_mean": 48471.1,
+  "salary_median": 49200.0,
+  "team_split_pct": {
+   "3-3": 29.76,
+   "4-2": 46.57,
+   "5-1": 23.66
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Jakobi Meyers"
+    ],
+    [
+     "FLEX",
+     "Bhayshul Tuten"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Josh Cameron"
+    ],
+    [
+     "FLEX",
+     "Cam Little"
+    ],
+    [
+     "FLEX",
+     "Chris Boswell"
+    ]
+   ],
+   "points": 91.600006,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Jakobi Meyers"
+    ],
+    [
+     "FLEX",
+     "Bhayshul Tuten"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Josh Cameron"
+    ],
+    [
+     "FLEX",
+     "Cam Little"
+    ],
+    [
+     "FLEX",
+     "Chris Boswell"
+    ]
+   ],
+   "points": 91.600006,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Jakobi Meyers"
+    ],
+    [
+     "FLEX",
+     "Bhayshul Tuten"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Josh Cameron"
+    ],
+    [
+     "FLEX",
+     "Cam Little"
+    ],
+    [
+     "FLEX",
+     "Chris Boswell"
+    ]
+   ],
+   "points": 91.600006,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Jakobi Meyers"
+    ],
+    [
+     "FLEX",
+     "Bhayshul Tuten"
+    ],
+    [
+     "FLEX",
+     "Mason Rudolph"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Chris Boswell"
+    ],
+    [
+     "FLEX",
+     "Pat Freiermuth"
+    ]
+   ],
+   "points": 90.740005,
+   "rank": 4
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Jakobi Meyers"
+    ],
+    [
+     "FLEX",
+     "Bhayshul Tuten"
+    ],
+    [
+     "FLEX",
+     "Mason Rudolph"
+    ],
+    [
+     "FLEX",
+     "DK Metcalf"
+    ],
+    [
+     "FLEX",
+     "Chris Boswell"
+    ],
+    [
+     "FLEX",
+     "Pat Freiermuth"
+    ]
+   ],
+   "points": 90.740005,
+   "rank": 4
+  }
+ ],
+ "with_lineup": 58700
+}

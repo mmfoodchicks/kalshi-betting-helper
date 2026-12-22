@@ -1,5 +1,5 @@
 {
- "build_ts": 1797947012,
+ "build_ts": 1797962679,
  "engines": [
   {
    "label": "NBA DFS projections",
@@ -39,7 +39,7 @@
  ],
  "pc": {
   "behind": false,
-  "commit": "722cf17",
+  "commit": "25c82ce",
   "disk": {
    "free_gb": 336,
    "total_gb": 2000.4
@@ -61,6 +61,6 @@
   "production": true,
   "trusted_ips_honoured": false
  },
- "server_commit": "722cf176e2ae",
- "v": "1797947012"
+ "server_commit": "25c82ce4c495",
+ "v": "1797962679"
 }

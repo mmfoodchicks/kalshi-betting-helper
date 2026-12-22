@@ -1,0 +1,1114 @@
+{
+ "contest": {
+  "draft_group_id": 158286,
+  "entry_fee": 20.0,
+  "first_prize": 250000.0,
+  "max_entries": 58823,
+  "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
+  "places_paid": 12400,
+  "prize_pool": 1000000.0,
+  "starts": "2026-12-18T01:15:00.0000000Z"
+ },
+ "contest_id": 198824677,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 5016,
+   "10": 139,
+   "101": 3,
+   "102": 1,
+   "103": 1,
+   "105": 2,
+   "109": 1,
+   "11": 123,
+   "112": 1,
+   "115": 1,
+   "116": 1,
+   "119": 2,
+   "12": 97,
+   "121": 2,
+   "122": 2,
+   "123": 1,
+   "124": 2,
+   "128": 1,
+   "129": 2,
+   "13": 83,
+   "130": 2,
+   "136": 1,
+   "14": 93,
+   "140": 1,
+   "144": 2,
+   "15": 72,
+   "152": 1,
+   "16": 76,
+   "17": 55,
+   "170": 1,
+   "18": 49,
+   "19": 47,
+   "2": 1810,
+   "20": 40,
+   "21": 44,
+   "22": 30,
+   "23": 23,
+   "236": 1,
+   "24": 25,
+   "25": 18,
+   "26": 20,
+   "27": 23,
+   "28": 7,
+   "29": 21,
+   "296": 1,
+   "3": 1042,
+   "30": 19,
+   "31": 16,
+   "32": 11,
+   "33": 14,
+   "34": 19,
+   "35": 9,
+   "36": 12,
+   "37": 8,
+   "38": 5,
+   "39": 11,
+   "4": 705,
+   "40": 9,
+   "41": 6,
+   "42": 8,
+   "43": 5,
+   "44": 4,
+   "45": 7,
+   "46": 5,
+   "47": 9,
+   "48": 3,
+   "49": 7,
+   "5": 456,
+   "50": 5,
+   "51": 3,
+   "52": 7,
+   "53": 3,
+   "54": 5,
+   "55": 3,
+   "56": 6,
+   "57": 1,
+   "58": 1,
+   "59": 4,
+   "6": 384,
+   "60": 3,
+   "61": 1,
+   "62": 1,
+   "63": 3,
+   "64": 1,
+   "65": 1,
+   "66": 1,
+   "67": 5,
+   "68": 1,
+   "69": 3,
+   "7": 255,
+   "72": 1,
+   "76": 3,
+   "77": 2,
+   "78": 1,
+   "79": 1,
+   "8": 232,
+   "82": 1,
+   "85": 1,
+   "86": 2,
+   "87": 1,
+   "89": 1,
+   "9": 174,
+   "90": 3,
+   "91": 1,
+   "93": 1,
+   "95": 3,
+   "96": 1,
+   "97": 5
+  },
+  "distinct_lineups": 11465,
+  "distinct_pair_collision": 0.0004748757146041617,
+  "entries_in_duplicated_lineups_pct": 91.45,
+  "max_copies": 296,
+  "most_copied": [
+   {
+    "copies": 296,
+    "lineup": [
+     "Quentin Johnston",
+     "Brock Purdy",
+     "Christian McCaffrey",
+     "David Njoku",
+     "Justin Herbert",
+     "Keenan Allen"
+    ]
+   },
+   {
+    "copies": 236,
+    "lineup": [
+     "Christian McCaffrey",
+     "49ers",
+     "Brock Purdy",
+     "David Njoku",
+     "George Kittle",
+     "Kaelon Black"
+    ]
+   },
+   {
+    "copies": 170,
+    "lineup": [
+     "Christian McCaffrey",
+     "Brock Purdy",
+     "Charlie Kolar",
+     "David Njoku",
+     "Justin Herbert",
+     "Ladd McConkey"
+    ]
+   },
+   {
+    "copies": 152,
+    "lineup": [
+     "49ers",
+     "Brock Purdy",
+     "Christian McCaffrey",
+     "David Njoku",
+     "Deebo Samuel Sr.",
+     "George Kittle"
+    ]
+   },
+   {
+    "copies": 144,
+    "lineup": [
+     "49ers",
+     "Brock Purdy",
+     "Cameron Dicker",
+     "Christian McCaffrey",
+     "Eddy Pineiro",
+     "George Kittle"
+    ]
+   },
+   {
+    "copies": 144,
+    "lineup": [
+     "49ers",
+     "Brock Purdy",
+     "Christian McCaffrey",
+     "George Kittle",
+     "Ladd McConkey",
+     "Oronde Gadsden II"
+    ]
+   },
+   {
+    "copies": 140,
+    "lineup": [
+     "David Njoku",
+     "Brock Purdy",
+     "Christian McCaffrey",
+     "Justin Herbert",
+     "Ladd McConkey",
+     "Quentin Johnston"
+    ]
+   },
+   {
+    "copies": 136,
+    "lineup": [
+     "Justin Herbert",
+     "Christian McCaffrey",
+     "David Njoku",
+     "Deebo Samuel Sr.",
+     "Ladd McConkey",
+     "Quentin Johnston"
+    ]
+   },
+   {
+    "copies": 130,
+    "lineup": [
+     "Christian McCaffrey",
+     "49ers",
+     "Brock Purdy",
+     "Cameron Dicker",
+     "Eddy Pineiro",
+     "Keenan Allen"
+    ]
+   },
+   {
+    "copies": 130,
+    "lineup": [
+     "Ladd McConkey",
+     "Brock Purdy",
+     "Deebo Samuel Sr.",
+     "Justin Herbert",
+     "Kaelon Black",
+     "Quentin Johnston"
+    ]
+   },
+   {
+    "copies": 129,
+    "lineup": [
+     "Christian McCaffrey",
+     "Brock Purdy",
+     "David Njoku",
+     "Derius Davis",
+     "Justin Herbert",
+     "Ladd McConkey"
+    ]
+   },
+   {
+    "copies": 129,
+    "lineup": [
+     "Christian McCaffrey",
+     "49ers",
+     "Brock Purdy",
+     "David Njoku",
+     "Eddy Pineiro",
+     "Mike Evans"
+    ]
+   },
+   {
+    "copies": 128,
+    "lineup": [
+     "Brock Purdy",
+     "49ers",
+     "Cameron Dicker",
+     "Christian McCaffrey",
+     "David Njoku",
+     "George Kittle"
+    ]
+   },
+   {
+    "copies": 124,
+    "lineup": [
+     "Brock Purdy",
+     "Charlie Kolar",
+     "Christian McCaffrey",
+     "David Njoku",
+     "Justin Herbert",
+     "Ladd McConkey"
+    ]
+   },
+   {
+    "copies": 124,
+    "lineup": [
+     "49ers",
+     "Brock Purdy",
+     "Christian McCaffrey",
+     "George Kittle",
+     "Kaelon Black",
+     "Quentin Johnston"
+    ]
+   },
+   {
+    "copies": 123,
+    "lineup": [
+     "Christian McCaffrey",
+     "Brock Purdy",
+     "Cameron Dicker",
+     "David Njoku",
+     "Keenan Allen",
+     "Ladd McConkey"
+    ]
+   },
+   {
+    "copies": 122,
+    "lineup": [
+     "Christian McCaffrey",
+     "49ers",
+     "Brock Purdy",
+     "David Njoku",
+     "Eddy Pineiro",
+     "Ladd McConkey"
+    ]
+   },
+   {
+    "copies": 122,
+    "lineup": [
+     "Ladd McConkey",
+     "Brock Purdy",
+     "David Njoku",
+     "George Kittle",
+     "Justin Herbert",
+     "Quentin Johnston"
+    ]
+   },
+   {
+    "copies": 121,
+    "lineup": [
+     "Ladd McConkey",
+     "Brock Purdy",
+     "Christian McCaffrey",
+     "Derius Davis",
+     "Eddy Pineiro",
+     "Justin Herbert"
+    ]
+   },
+   {
+    "copies": 121,
+    "lineup": [
+     "Brock Purdy",
+     "Christian McCaffrey",
+     "David Njoku",
+     "Eddy Pineiro",
+     "Keenan Allen",
+     "Ladd McConkey"
+    ]
+   }
+  ]
+ },
+ "entries": 58823,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 29.07,
+ "ownership": [
+  {
+   "cpt_pct": 18.11,
+   "dk_pct": {
+    "CPT": 18.06,
+    "FLEX": 63.02
+   },
+   "fpts": 27.58,
+   "name": "Brock Purdy",
+   "pct": 81.3,
+   "pos": "QB",
+   "salary": 11000,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 21.33,
+   "dk_pct": {
+    "CPT": 21.28,
+    "FLEX": 49.32
+   },
+   "fpts": 31.2,
+   "name": "Christian McCaffrey",
+   "pct": 70.77,
+   "pos": "RB",
+   "salary": 11400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 11.55,
+   "dk_pct": {
+    "CPT": 11.52,
+    "FLEX": 39.91
+   },
+   "fpts": 5.3,
+   "name": "Ladd McConkey",
+   "pct": 51.56,
+   "pos": "WR",
+   "salary": 7800,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 6.95,
+   "dk_pct": {
+    "CPT": 6.93,
+    "FLEX": 42.54
+   },
+   "fpts": 22.44,
+   "name": "Justin Herbert",
+   "pct": 49.6,
+   "pos": "QB",
+   "salary": 9600,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 6.63,
+   "dk_pct": {
+    "CPT": 6.61,
+    "FLEX": 28.41
+   },
+   "fpts": 13.8,
+   "name": "George Kittle",
+   "pct": 35.11,
+   "pos": "TE",
+   "salary": 9000,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 5.93,
+   "dk_pct": {
+    "CPT": 5.92,
+    "FLEX": 27.15
+   },
+   "fpts": 12.2,
+   "name": "Quentin Johnston",
+   "pct": 33.16,
+   "pos": "WR",
+   "salary": 5800,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 1.79,
+   "dk_pct": {
+    "CPT": 1.79,
+    "FLEX": 28.69
+   },
+   "fpts": 10.8,
+   "name": "David Njoku",
+   "pct": 30.55,
+   "pos": "TE",
+   "salary": 2800,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 4.4,
+   "dk_pct": {
+    "CPT": 4.39,
+    "FLEX": 22.22
+   },
+   "fpts": 3.3,
+   "name": "Keenan Allen",
+   "pct": 26.68,
+   "pos": "WR",
+   "salary": 6400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 3.82,
+   "dk_pct": {
+    "CPT": 3.81,
+    "FLEX": 22.79
+   },
+   "fpts": 8.0,
+   "name": "49ers",
+   "pct": 26.67,
+   "pos": "DST",
+   "salary": 5400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 4.46,
+   "dk_pct": {
+    "CPT": 4.44,
+    "FLEX": 21.74
+   },
+   "fpts": 9.5,
+   "name": "Deebo Samuel Sr.",
+   "pct": 26.25,
+   "pos": "WR",
+   "salary": 7400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 3.39,
+   "dk_pct": {
+    "CPT": 3.38,
+    "FLEX": 20.68
+   },
+   "fpts": 9.1,
+   "name": "Kaelon Black",
+   "pct": 24.12,
+   "pos": "RB",
+   "salary": 4400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 5.03,
+   "dk_pct": {
+    "CPT": 5.02,
+    "FLEX": 18.18
+   },
+   "fpts": 18.6,
+   "name": "Mike Evans",
+   "pct": 23.25,
+   "pos": "WR",
+   "salary": 8600,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.69,
+   "dk_pct": {
+    "CPT": 0.69,
+    "FLEX": 22.47
+   },
+   "fpts": 7.0,
+   "name": "Eddy Pineiro",
+   "pct": 23.21,
+   "pos": "K",
+   "salary": 5000,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 3.5,
+   "dk_pct": {
+    "CPT": 3.49,
+    "FLEX": 18.17
+   },
+   "fpts": 9.6,
+   "name": "Omarion Hampton",
+   "pct": 21.72,
+   "pos": "RB",
+   "salary": 8000,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.74,
+   "dk_pct": {
+    "CPT": 0.74,
+    "FLEX": 20.06
+   },
+   "fpts": 1.0,
+   "name": "Cameron Dicker",
+   "pct": 20.85,
+   "pos": "K",
+   "salary": 4800,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.34,
+   "dk_pct": {
+    "CPT": 0.33,
+    "FLEX": 9.41
+   },
+   "fpts": 14.4,
+   "name": "Derius Davis",
+   "pct": 9.77,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.32,
+   "dk_pct": {
+    "CPT": 0.32,
+    "FLEX": 8.77
+   },
+   "fpts": 1.7,
+   "name": "Oronde Gadsden II",
+   "pct": 9.11,
+   "pos": "TE",
+   "salary": 2600,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.1,
+   "dk_pct": {
+    "CPT": 0.1,
+    "FLEX": 6.2
+   },
+   "fpts": 16.2,
+   "name": "Charlie Kolar",
+   "pct": 6.31,
+   "pos": "TE",
+   "salary": 1600,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.27,
+   "dk_pct": {
+    "CPT": 0.27,
+    "FLEX": 4.81
+   },
+   "fpts": 13.0,
+   "name": "Chargers",
+   "pct": 5.08,
+   "pos": "DST",
+   "salary": 3000,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.11,
+   "dk_pct": {
+    "CPT": 0.11,
+    "FLEX": 4.06
+   },
+   "fpts": 1.9,
+   "name": "Keaton Mitchell",
+   "pct": 4.18,
+   "pos": "RB",
+   "salary": 3400,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.13,
+   "dk_pct": {
+    "CPT": 0.13,
+    "FLEX": 3.72
+   },
+   "fpts": 1.4,
+   "name": "Jordan Watkins",
+   "pct": 3.86,
+   "pos": "WR",
+   "salary": 2000,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.09,
+   "dk_pct": {
+    "CPT": 0.09,
+    "FLEX": 3.4
+   },
+   "fpts": 8.6,
+   "name": "Kyle Juszczyk",
+   "pct": 3.49,
+   "pos": "RB",
+   "salary": 2400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.06,
+   "dk_pct": {
+    "CPT": 0.06,
+    "FLEX": 3.31
+   },
+   "fpts": 0.0,
+   "name": "Luke Farrell",
+   "pct": 3.38,
+   "pos": "TE",
+   "salary": 600,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.09,
+   "dk_pct": {
+    "CPT": 0.09,
+    "FLEX": 3.03
+   },
+   "fpts": 0.0,
+   "name": "Demarcus Robinson",
+   "pct": 3.12,
+   "pos": "WR",
+   "salary": 1800,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.08,
+   "dk_pct": {
+    "CPT": 0.08,
+    "FLEX": 2.9
+   },
+   "fpts": 3.0,
+   "name": "KeAndre Lambert-Smith",
+   "pct": 2.99,
+   "pos": "WR",
+   "salary": 1200,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 1.23
+   },
+   "fpts": 0.0,
+   "name": "Gregory Desrosiers",
+   "pct": 1.25,
+   "pos": "RB",
+   "salary": 200,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.61
+   },
+   "fpts": 0.0,
+   "name": "Luke Grimm",
+   "pct": 0.63,
+   "pos": "WR",
+   "salary": 200,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.41
+   },
+   "fpts": 0.0,
+   "name": "Amar Johnson",
+   "pct": 0.41,
+   "pos": "RB",
+   "salary": 200,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.38
+   },
+   "fpts": 2.0,
+   "name": "Jordan James",
+   "pct": 0.39,
+   "pos": "RB",
+   "salary": 400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 0.23
+   },
+   "fpts": 0.0,
+   "name": "Tre' Harris",
+   "pct": 0.25,
+   "pos": "WR",
+   "salary": 5200,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.17
+   },
+   "fpts": 0.0,
+   "name": "Scott Matlock",
+   "pct": 0.17,
+   "pos": "RB",
+   "salary": 200,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.16
+   },
+   "fpts": 0.0,
+   "name": "Brandin Cooks",
+   "pct": 0.17,
+   "pos": "WR",
+   "salary": 800,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.15
+   },
+   "fpts": 0.0,
+   "name": "Brayden Willis",
+   "pct": 0.15,
+   "pos": "TE",
+   "salary": 200,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.13
+   },
+   "fpts": 0.0,
+   "name": "Jaleel McLaughlin",
+   "pct": 0.14,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 0.08
+   },
+   "fpts": -0.2,
+   "name": "Mac Jones",
+   "pct": 0.09,
+   "pos": "QB",
+   "salary": 8400,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.08
+   },
+   "fpts": 0.0,
+   "name": "KhaDarel Hodge",
+   "pct": 0.08,
+   "pos": "WR",
+   "salary": 200,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "DJ Uiagalelei",
+   "pct": 0.04,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Theo Wease Jr.",
+   "pct": 0.03,
+   "pos": "WR",
+   "salary": 200,
+   "team": "LAC"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Jacob Cowing",
+   "pct": 0.02,
+   "pos": "WR",
+   "salary": 200,
+   "team": "SF"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Kurtis Rourke",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "SF"
+  }
+ ],
+ "points": {
+  "cash_line": 110.67999,
+  "first": 146.02,
+  "median": 99.14,
+  "top_0_1pct": 138.81,
+  "top_10pct": 117.70999,
+  "top_1pct": 131.51
+ },
+ "rank_points": [
+  [
+   1,
+   146.02
+  ],
+  [
+   2,
+   146.02
+  ],
+  [
+   5,
+   146.02
+  ],
+  [
+   10,
+   144.21
+  ],
+  [
+   20,
+   140.24
+  ],
+  [
+   50,
+   138.81
+  ],
+  [
+   100,
+   138.81
+  ],
+  [
+   200,
+   135.57
+  ],
+  [
+   500,
+   131.61
+  ],
+  [
+   1000,
+   129.12001
+  ],
+  [
+   2000,
+   125.44
+  ],
+  [
+   5000,
+   118.78
+  ],
+  [
+   10000,
+   112.78
+  ],
+  [
+   20000,
+   104.979996
+  ],
+  [
+   50000,
+   84.78999
+  ],
+  [
+   58823,
+   0.0
+  ]
+ ],
+ "sha256": "c997b79d39eed8b29b73fb9dc6c8f62a54b442ccc54adb76f8b7ed1c08900760",
+ "shape": {
+  "resolved": 58672,
+  "salary_mean": 49207.1,
+  "salary_median": 49500.0,
+  "team_split_pct": {
+   "3-3": 30.8,
+   "4-2": 46.48,
+   "5-1": 22.72
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Christian McCaffrey"
+    ],
+    [
+     "FLEX",
+     "Brock Purdy"
+    ],
+    [
+     "FLEX",
+     "Justin Herbert"
+    ],
+    [
+     "FLEX",
+     "Mike Evans"
+    ],
+    [
+     "FLEX",
+     "Charlie Kolar"
+    ],
+    [
+     "FLEX",
+     "Derius Davis"
+    ]
+   ],
+   "points": 146.02,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Christian McCaffrey"
+    ],
+    [
+     "FLEX",
+     "Brock Purdy"
+    ],
+    [
+     "FLEX",
+     "Justin Herbert"
+    ],
+    [
+     "FLEX",
+     "Mike Evans"
+    ],
+    [
+     "FLEX",
+     "Charlie Kolar"
+    ],
+    [
+     "FLEX",
+     "Derius Davis"
+    ]
+   ],
+   "points": 146.02,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Christian McCaffrey"
+    ],
+    [
+     "FLEX",
+     "Brock Purdy"
+    ],
+    [
+     "FLEX",
+     "Justin Herbert"
+    ],
+    [
+     "FLEX",
+     "Mike Evans"
+    ],
+    [
+     "FLEX",
+     "Charlie Kolar"
+    ],
+    [
+     "FLEX",
+     "Derius Davis"
+    ]
+   ],
+   "points": 146.02,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Christian McCaffrey"
+    ],
+    [
+     "FLEX",
+     "Brock Purdy"
+    ],
+    [
+     "FLEX",
+     "Justin Herbert"
+    ],
+    [
+     "FLEX",
+     "Mike Evans"
+    ],
+    [
+     "FLEX",
+     "Charlie Kolar"
+    ],
+    [
+     "FLEX",
+     "Derius Davis"
+    ]
+   ],
+   "points": 146.02,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Christian McCaffrey"
+    ],
+    [
+     "FLEX",
+     "Brock Purdy"
+    ],
+    [
+     "FLEX",
+     "Justin Herbert"
+    ],
+    [
+     "FLEX",
+     "Mike Evans"
+    ],
+    [
+     "FLEX",
+     "Charlie Kolar"
+    ],
+    [
+     "FLEX",
+     "Derius Davis"
+    ]
+   ],
+   "points": 146.02,
+   "rank": 1
+  }
+ ],
+ "with_lineup": 58672
+}

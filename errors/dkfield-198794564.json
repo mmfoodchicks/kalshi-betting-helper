@@ -1,0 +1,1140 @@
+{
+ "contest": {
+  "draft_group_id": 157983,
+  "entry_fee": 25.0,
+  "first_prize": 1000000.0,
+  "max_entries": 117647,
+  "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+  "places_paid": 24400,
+  "prize_pool": 2500000.0,
+  "starts": "2026-12-20T18:00:00.0000000Z"
+ },
+ "contest_id": 198794564,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 102214,
+   "10": 23,
+   "11": 10,
+   "12": 14,
+   "13": 5,
+   "14": 8,
+   "15": 9,
+   "16": 6,
+   "17": 6,
+   "18": 4,
+   "19": 3,
+   "2": 3265,
+   "20": 3,
+   "21": 1,
+   "219": 1,
+   "23": 3,
+   "24": 2,
+   "25": 1,
+   "26": 4,
+   "27": 2,
+   "28": 1,
+   "3": 778,
+   "30": 2,
+   "31": 2,
+   "34": 2,
+   "37": 1,
+   "38": 1,
+   "4": 331,
+   "41": 1,
+   "5": 153,
+   "57": 1,
+   "6": 90,
+   "64": 1,
+   "68": 1,
+   "7": 62,
+   "73": 2,
+   "8": 59,
+   "9": 32
+  },
+  "distinct_lineups": 107104,
+  "distinct_pair_collision": 9.692976659417704e-06,
+  "entries_in_duplicated_lineups_pct": 12.87,
+  "max_copies": 219,
+  "most_copied": [
+   {
+    "copies": 219,
+    "lineup": [
+     "Blake Corum",
+     "Drake London",
+     "Harrison Wallace III",
+     "Ja'Marr Chase",
+     "Joe Burrow",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Texans",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 73,
+    "lineup": [
+     "Blake Corum",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Joe Burrow",
+     "Konata Mumpfield",
+     "Sean Tucker",
+     "Texans",
+     "Tommy Tremble",
+     "Tony Pollard"
+    ]
+   },
+   {
+    "copies": 73,
+    "lineup": [
+     "Blake Corum",
+     "Browns",
+     "Drake London",
+     "Harrison Wallace III",
+     "Ja'Marr Chase",
+     "Joe Burrow",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 68,
+    "lineup": [
+     "Blake Corum",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Joe Burrow",
+     "Konata Mumpfield",
+     "Sean Tucker",
+     "Tee Higgins",
+     "Texans",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 64,
+    "lineup": [
+     "Blake Corum",
+     "Drake London",
+     "Dylan Sampson",
+     "Gunnar Helm",
+     "Ja'Marr Chase",
+     "Josh Jacobs",
+     "KC Concepcion Jr.",
+     "Shedeur Sanders",
+     "Texans"
+    ]
+   },
+   {
+    "copies": 57,
+    "lineup": [
+     "Blake Corum",
+     "Bryce Young",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Tetairoa McMillan",
+     "Texans",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 41,
+    "lineup": [
+     "Blake Corum",
+     "Caleb Douglas",
+     "Chase Brown",
+     "Christian Watson",
+     "Jordan Love",
+     "Matthew Golden",
+     "Sean Tucker",
+     "Texans",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 38,
+    "lineup": [
+     "Bijan Robinson",
+     "Cade Otton",
+     "Giants",
+     "Harrison Wallace III",
+     "Ja'Marr Chase",
+     "Joe Burrow",
+     "Jonathan Taylor",
+     "Kyle Pitts Sr.",
+     "Omar Cooper Jr."
+    ]
+   },
+   {
+    "copies": 37,
+    "lineup": [
+     "Chase Brown",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Joe Burrow",
+     "Sean Tucker",
+     "Tee Higgins",
+     "Texans",
+     "Tommy Tremble",
+     "Tyler Allgeier"
+    ]
+   },
+   {
+    "copies": 34,
+    "lineup": [
+     "Drake London",
+     "Harrison Wallace III",
+     "Ja'Marr Chase",
+     "Joe Burrow",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Tee Higgins",
+     "Texans",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 34,
+    "lineup": [
+     "Blake Corum",
+     "Cade Otton",
+     "Drake London",
+     "Ja'Marr Chase",
+     "Joe Burrow",
+     "Josh Jacobs",
+     "Konata Mumpfield",
+     "Sean Tucker",
+     "Texans"
+    ]
+   },
+   {
+    "copies": 31,
+    "lineup": [
+     "Blake Corum",
+     "Drake London",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Jordan Love",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Steelers",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 31,
+    "lineup": [
+     "Anthony Richardson Sr.",
+     "Blake Corum",
+     "Drake London",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Texans",
+     "Tyler Warren"
+    ]
+   },
+   {
+    "copies": 30,
+    "lineup": [
+     "Carnell Tate",
+     "Chase Brown",
+     "Harrison Wallace III",
+     "Ja'Marr Chase",
+     "Joe Burrow",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Texans",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 30,
+    "lineup": [
+     "Blake Corum",
+     "Cade Otton",
+     "Carnell Tate",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Jordan Love",
+     "Josh Jacobs",
+     "Sean Tucker",
+     "Texans"
+    ]
+   },
+   {
+    "copies": 28,
+    "lineup": [
+     "Blake Corum",
+     "Cade Otton",
+     "Carnell Tate",
+     "Drake London",
+     "Giants",
+     "Ja'Marr Chase",
+     "Joe Burrow",
+     "Sean Tucker",
+     "Tommy Tremble"
+    ]
+   },
+   {
+    "copies": 27,
+    "lineup": [
+     "Blake Corum",
+     "Ja'Marr Chase",
+     "Jordan Love",
+     "Matthew Golden",
+     "Savion Williams",
+     "Sean Tucker",
+     "Texans",
+     "Tommy Tremble",
+     "Tony Pollard"
+    ]
+   },
+   {
+    "copies": 27,
+    "lineup": [
+     "Anthony Richardson Sr.",
+     "Carnell Tate",
+     "Drake London",
+     "Ja'Marr Chase",
+     "Jonathan Taylor",
+     "Sean Tucker",
+     "Texans",
+     "Tommy Tremble",
+     "Tyler Allgeier"
+    ]
+   },
+   {
+    "copies": 26,
+    "lineup": [
+     "Christian Watson",
+     "Gunnar Helm",
+     "Ja'Marr Chase",
+     "Jordan Love",
+     "Matthew Golden",
+     "Sean Tucker",
+     "Texans",
+     "Tommy Tremble",
+     "Tony Pollard"
+    ]
+   },
+   {
+    "copies": 26,
+    "lineup": [
+     "Blake Corum",
+     "Browns",
+     "Ja'Marr Chase",
+     "Jalen Coker",
+     "Joe Burrow",
+     "Konata Mumpfield",
+     "Sean Tucker",
+     "Tee Higgins",
+     "Tommy Tremble"
+    ]
+   }
+  ]
+ },
+ "entries": 117349,
+ "final": true,
+ "kind": "classic",
+ "malformed": 0,
+ "max_entry_users_pct": 17.38,
+ "model": {
+  "bring_back": 0.35,
+  "collision": 1.2e-07,
+  "dst_vs_own_qb": 0.08,
+  "max_own": 0.38,
+  "salary_used": 49400.0,
+  "stack_dist": [
+   0.174,
+   0.49,
+   0.289,
+   0.047
+  ]
+ },
+ "ownership": [
+  {
+   "dk_pct": {
+    "FLEX": 8.49,
+    "RB": 47.0
+   },
+   "fpts": 21.3,
+   "name": "Sean Tucker",
+   "pct": 55.5,
+   "pos": "RB",
+   "salary": 4200,
+   "team": "TB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.32,
+    "WR": 46.56
+   },
+   "fpts": 30.1,
+   "name": "Ja'Marr Chase",
+   "pct": 48.9,
+   "pos": "WR",
+   "salary": 8100,
+   "team": "CIN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 13.02,
+    "RB": 23.56
+   },
+   "fpts": 26.4,
+   "name": "Blake Corum",
+   "pct": 36.59,
+   "pos": "RB",
+   "salary": 7000,
+   "team": "LAR"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.9,
+    "TE": 26.75
+   },
+   "fpts": 17.0,
+   "name": "Tommy Tremble",
+   "pct": 28.66,
+   "pos": "TE",
+   "salary": 3700,
+   "team": "CAR"
+  },
+  {
+   "dk_pct": {
+    "DST": 28.58
+   },
+   "fpts": 4.0,
+   "name": "Texans",
+   "pct": 28.58,
+   "pos": "DST",
+   "salary": 2600,
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.24,
+    "WR": 26.55
+   },
+   "fpts": 5.1,
+   "name": "Carnell Tate",
+   "pct": 27.8,
+   "pos": "WR",
+   "salary": 6900,
+   "team": "TEN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.6,
+    "RB": 19.48
+   },
+   "fpts": 17.5,
+   "name": "Josh Jacobs",
+   "pct": 23.09,
+   "pos": "RB",
+   "salary": 6300,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.21,
+    "WR": 21.56
+   },
+   "fpts": 0.0,
+   "name": "Drake London",
+   "pct": 22.77,
+   "pos": "WR",
+   "salary": 6500,
+   "team": "ATL"
+  },
+  {
+   "dk_pct": {
+    "QB": 20.15
+   },
+   "fpts": 17.18,
+   "name": "Joe Burrow",
+   "pct": 20.15,
+   "pos": "QB",
+   "salary": 7200,
+   "team": "CIN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.89,
+    "WR": 17.58
+   },
+   "fpts": 21.6,
+   "name": "Tee Higgins",
+   "pct": 18.47,
+   "pos": "WR",
+   "salary": 7100,
+   "team": "CIN"
+  },
+  {
+   "dk_pct": {
+    "QB": 17.39
+   },
+   "fpts": 16.4,
+   "name": "Anthony Richardson Sr.",
+   "pct": 17.4,
+   "pos": "QB",
+   "salary": 5500,
+   "team": "IND"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.53,
+    "RB": 14.29
+   },
+   "fpts": 9.6,
+   "name": "Jonathan Taylor",
+   "pct": 16.82,
+   "pos": "RB",
+   "salary": 7300,
+   "team": "IND"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.31,
+    "WR": 14.92
+   },
+   "fpts": 4.8,
+   "name": "Jalen Coker",
+   "pct": 16.23,
+   "pos": "WR",
+   "salary": 5400,
+   "team": "CAR"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.4,
+    "RB": 13.81
+   },
+   "fpts": 29.0,
+   "name": "Chuba Hubbard",
+   "pct": 16.21,
+   "pos": "RB",
+   "salary": 8000,
+   "team": "CAR"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.82,
+    "RB": 14.24
+   },
+   "fpts": 20.8,
+   "name": "Tony Pollard",
+   "pct": 16.06,
+   "pos": "RB",
+   "salary": 7200,
+   "team": "TEN"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.0,
+    "WR": 12.05
+   },
+   "fpts": 16.9,
+   "name": "Konata Mumpfield",
+   "pct": 15.05,
+   "pos": "WR",
+   "salary": 4600,
+   "team": "LAR"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.7,
+    "WR": 13.44
+   },
+   "fpts": 8.4,
+   "name": "Matthew Golden",
+   "pct": 14.15,
+   "pos": "WR",
+   "salary": 7600,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.75,
+    "RB": 12.24
+   },
+   "fpts": 11.1,
+   "name": "Chase Brown",
+   "pct": 14.0,
+   "pos": "RB",
+   "salary": 6600,
+   "team": "CIN"
+  },
+  {
+   "dk_pct": {
+    "DST": 13.61
+   },
+   "fpts": 9.0,
+   "name": "Steelers",
+   "pct": 13.62,
+   "pos": "DST",
+   "salary": 2800,
+   "team": "PIT"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.03,
+    "WR": 11.47
+   },
+   "fpts": 21.4,
+   "name": "Pat Bryant",
+   "pct": 13.5,
+   "pos": "WR",
+   "salary": 5300,
+   "team": "DEN"
+  },
+  {
+   "dk_pct": {
+    "QB": 13.08
+   },
+   "fpts": 27.3,
+   "name": "Jordan Love",
+   "pct": 13.09,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.87,
+    "WR": 12.13
+   },
+   "fpts": 37.1,
+   "name": "Tetairoa McMillan",
+   "pct": 13.0,
+   "pos": "WR",
+   "salary": 6400,
+   "team": "CAR"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.11,
+    "WR": 9.93
+   },
+   "fpts": 4.1,
+   "name": "CeeDee Lamb",
+   "pct": 12.04,
+   "pos": "WR",
+   "salary": 8800,
+   "team": "DAL"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.26,
+    "RB": 9.49
+   },
+   "fpts": 2.4,
+   "name": "Jacory Croskey-Merritt",
+   "pct": 11.76,
+   "pos": "RB",
+   "salary": 5600,
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.62,
+    "WR": 11.07
+   },
+   "fpts": 17.6,
+   "name": "Christian Watson",
+   "pct": 11.68,
+   "pos": "WR",
+   "salary": 7500,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.26,
+    "TE": 10.06
+   },
+   "fpts": 5.2,
+   "name": "Cade Otton",
+   "pct": 11.32,
+   "pos": "TE",
+   "salary": 3500,
+   "team": "TB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 3.53,
+    "RB": 7.25
+   },
+   "fpts": 6.4,
+   "name": "Tyler Allgeier",
+   "pct": 10.78,
+   "pos": "RB",
+   "salary": 5100,
+   "team": "ARI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.08,
+    "WR": 8.31
+   },
+   "fpts": 19.4,
+   "name": "Harrison Wallace III",
+   "pct": 10.39,
+   "pos": "WR",
+   "salary": 4300,
+   "team": "ARI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.98,
+    "TE": 9.15
+   },
+   "fpts": 13.5,
+   "name": "Tyler Warren",
+   "pct": 10.13,
+   "pos": "TE",
+   "salary": 4300,
+   "team": "IND"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.64,
+    "WR": 8.64
+   },
+   "fpts": 22.4,
+   "name": "Chris Olave",
+   "pct": 9.29,
+   "pos": "WR",
+   "salary": 6600,
+   "team": "NO"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.85,
+    "WR": 8.09
+   },
+   "fpts": 5.6,
+   "name": "KC Concepcion Jr.",
+   "pct": 8.94,
+   "pos": "WR",
+   "salary": 5800,
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "DST": 8.24
+   },
+   "fpts": 3.0,
+   "name": "Browns",
+   "pct": 8.24,
+   "pos": "DST",
+   "salary": 2700,
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.9,
+    "WR": 7.1
+   },
+   "fpts": 4.1,
+   "name": "Emeka Egbuka",
+   "pct": 8.0,
+   "pos": "WR",
+   "salary": 5000,
+   "team": "TB"
+  },
+  {
+   "dk_pct": {
+    "QB": 7.84
+   },
+   "fpts": 33.5,
+   "name": "Bryce Young",
+   "pct": 7.85,
+   "pos": "QB",
+   "salary": 6300,
+   "team": "CAR"
+  },
+  {
+   "dk_pct": {
+    "DST": 7.78
+   },
+   "fpts": 8.0,
+   "name": "Packers",
+   "pct": 7.78,
+   "pos": "DST",
+   "salary": 3700,
+   "team": "GB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.03,
+    "TE": 6.5
+   },
+   "fpts": 4.0,
+   "name": "Isaiah Likely",
+   "pct": 7.54,
+   "pos": "TE",
+   "salary": 5800,
+   "team": "NYG"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.91,
+    "WR": 6.6
+   },
+   "fpts": 4.9,
+   "name": "Ted Hurst III",
+   "pct": 7.51,
+   "pos": "WR",
+   "salary": 4200,
+   "team": "TB"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.9,
+    "RB": 4.27
+   },
+   "fpts": 22.5,
+   "name": "Ashton Jeanty",
+   "pct": 7.17,
+   "pos": "RB",
+   "salary": 5700,
+   "team": "LV"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.18,
+    "RB": 5.81
+   },
+   "fpts": 12.5,
+   "name": "Bijan Robinson",
+   "pct": 6.99,
+   "pos": "RB",
+   "salary": 7700,
+   "team": "ATL"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.47,
+    "WR": 6.5
+   },
+   "fpts": 8.7,
+   "name": "Nico Collins",
+   "pct": 6.98,
+   "pos": "WR",
+   "salary": 6700,
+   "team": "HOU"
+  }
+ ],
+ "points": {
+  "cash_line": 151.4,
+  "first": 219.19998,
+  "median": 131.6,
+  "top_0_1pct": 206.0,
+  "top_10pct": 162.50002,
+  "top_1pct": 188.57999
+ },
+ "rank_points": [
+  [
+   1,
+   219.19998
+  ],
+  [
+   2,
+   219.0
+  ],
+  [
+   5,
+   218.0
+  ],
+  [
+   10,
+   214.6
+  ],
+  [
+   20,
+   213.00002
+  ],
+  [
+   50,
+   209.49998
+  ],
+  [
+   100,
+   207.29999
+  ],
+  [
+   200,
+   202.2
+  ],
+  [
+   500,
+   195.50002
+  ],
+  [
+   1000,
+   189.98
+  ],
+  [
+   2000,
+   183.4
+  ],
+  [
+   5000,
+   173.7
+  ],
+  [
+   10000,
+   164.69998
+  ],
+  [
+   20000,
+   154.6
+  ],
+  [
+   50000,
+   136.08
+  ],
+  [
+   100000,
+   106.1
+  ],
+  [
+   117349,
+   0.0
+  ]
+ ],
+ "sha256": "07e62e4a12f20742030e9eb43cca43f51c63a7c6cca3e7183856dac6dffd906c",
+ "shape": {
+  "bring_back_pct": 44.21,
+  "dst_vs_own_qb_pct": 0.29,
+  "resolved": 117317,
+  "salary_at_cap_pct": 50.33,
+  "salary_mean": 49880.9,
+  "salary_median": 50000,
+  "stack_pct": [
+   16.64,
+   50.05,
+   31.22,
+   2.08
+  ],
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "DST",
+     "Commanders"
+    ],
+    [
+     "FLEX",
+     "Harrison Wallace III"
+    ],
+    [
+     "QB",
+     "Bryce Young"
+    ],
+    [
+     "RB",
+     "Blake Corum"
+    ],
+    [
+     "RB",
+     "Sean Tucker"
+    ],
+    [
+     "TE",
+     "Tommy Tremble"
+    ],
+    [
+     "WR",
+     "Ja'Marr Chase"
+    ],
+    [
+     "WR",
+     "Chris Olave"
+    ],
+    [
+     "WR",
+     "Tetairoa McMillan"
+    ]
+   ],
+   "points": 219.19998,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Saints"
+    ],
+    [
+     "FLEX",
+     "Sean Tucker"
+    ],
+    [
+     "QB",
+     "Bryce Young"
+    ],
+    [
+     "RB",
+     "Blake Corum"
+    ],
+    [
+     "RB",
+     "Jonah Coleman"
+    ],
+    [
+     "TE",
+     "Tommy Tremble"
+    ],
+    [
+     "WR",
+     "Ja'Marr Chase"
+    ],
+    [
+     "WR",
+     "Tetairoa McMillan"
+    ],
+    [
+     "WR",
+     "Pat Bryant"
+    ]
+   ],
+   "points": 219.0,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Giants"
+    ],
+    [
+     "FLEX",
+     "Tee Higgins"
+    ],
+    [
+     "QB",
+     "Bryce Young"
+    ],
+    [
+     "RB",
+     "Blake Corum"
+    ],
+    [
+     "RB",
+     "Sean Tucker"
+    ],
+    [
+     "TE",
+     "Tommy Tremble"
+    ],
+    [
+     "WR",
+     "Ja'Marr Chase"
+    ],
+    [
+     "WR",
+     "Tetairoa McMillan"
+    ],
+    [
+     "WR",
+     "Harrison Wallace III"
+    ]
+   ],
+   "points": 218.4,
+   "rank": 3
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Giants"
+    ],
+    [
+     "FLEX",
+     "Harrison Wallace III"
+    ],
+    [
+     "QB",
+     "Bryce Young"
+    ],
+    [
+     "RB",
+     "Blake Corum"
+    ],
+    [
+     "RB",
+     "Sean Tucker"
+    ],
+    [
+     "TE",
+     "Tommy Tremble"
+    ],
+    [
+     "WR",
+     "Ja'Marr Chase"
+    ],
+    [
+     "WR",
+     "Tee Higgins"
+    ],
+    [
+     "WR",
+     "Tetairoa McMillan"
+    ]
+   ],
+   "points": 218.4,
+   "rank": 3
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Steelers"
+    ],
+    [
+     "FLEX",
+     "Blake Corum"
+    ],
+    [
+     "QB",
+     "Bryce Young"
+    ],
+    [
+     "RB",
+     "Chuba Hubbard"
+    ],
+    [
+     "RB",
+     "Sean Tucker"
+    ],
+    [
+     "TE",
+     "Tommy Tremble"
+    ],
+    [
+     "WR",
+     "Ja'Marr Chase"
+    ],
+    [
+     "WR",
+     "Tetairoa McMillan"
+    ],
+    [
+     "WR",
+     "Xavier Restrepo"
+    ]
+   ],
+   "points": 218.0,
+   "rank": 5
+  }
+ ],
+ "with_lineup": 117317
+}

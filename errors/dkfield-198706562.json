@@ -1,0 +1,1076 @@
+{
+ "contest": {
+  "draft_group_id": 157867,
+  "entry_fee": 25.0,
+  "first_prize": 250000.0,
+  "max_entries": 47058,
+  "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
+  "places_paid": 9854,
+  "prize_pool": 1000000.0,
+  "starts": "2026-12-14T01:20:00.0000000Z"
+ },
+ "contest_id": 198706562,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 4963,
+   "10": 148,
+   "11": 126,
+   "111": 1,
+   "12": 97,
+   "121": 1,
+   "123": 1,
+   "13": 92,
+   "139": 1,
+   "14": 68,
+   "15": 72,
+   "16": 61,
+   "17": 49,
+   "18": 40,
+   "19": 36,
+   "2": 1828,
+   "20": 24,
+   "21": 27,
+   "22": 33,
+   "23": 26,
+   "24": 26,
+   "25": 17,
+   "26": 8,
+   "27": 15,
+   "28": 11,
+   "29": 9,
+   "3": 1026,
+   "30": 13,
+   "31": 7,
+   "32": 12,
+   "33": 10,
+   "34": 7,
+   "35": 4,
+   "36": 9,
+   "37": 4,
+   "38": 7,
+   "39": 9,
+   "4": 684,
+   "40": 3,
+   "41": 7,
+   "42": 6,
+   "43": 4,
+   "44": 2,
+   "45": 2,
+   "46": 2,
+   "47": 5,
+   "48": 4,
+   "49": 4,
+   "5": 495,
+   "50": 4,
+   "51": 1,
+   "52": 2,
+   "53": 4,
+   "54": 2,
+   "55": 1,
+   "56": 2,
+   "59": 3,
+   "6": 356,
+   "61": 2,
+   "62": 1,
+   "63": 2,
+   "64": 2,
+   "66": 2,
+   "7": 259,
+   "72": 1,
+   "74": 1,
+   "75": 1,
+   "77": 1,
+   "78": 1,
+   "8": 223,
+   "80": 1,
+   "86": 2,
+   "87": 1,
+   "9": 197,
+   "91": 1,
+   "92": 1
+  },
+  "distinct_lineups": 11180,
+  "distinct_pair_collision": 0.0003198978310381718,
+  "entries_in_duplicated_lineups_pct": 89.44,
+  "max_copies": 139,
+  "most_copied": [
+   {
+    "copies": 139,
+    "lineup": [
+     "James Cook III",
+     "Bills",
+     "Josh Allen",
+     "Matthew Golden",
+     "Trey Smack",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 123,
+    "lineup": [
+     "Matthew Golden",
+     "Chris Brooks",
+     "Christian Watson",
+     "James Cook III",
+     "Jordan Love",
+     "Ty Johnson"
+    ]
+   },
+   {
+    "copies": 121,
+    "lineup": [
+     "Matthew Golden",
+     "Jordan Love",
+     "Josh Allen",
+     "Josh Jacobs",
+     "Keon Coleman",
+     "Ty Johnson"
+    ]
+   },
+   {
+    "copies": 111,
+    "lineup": [
+     "James Cook III",
+     "Chris Brooks",
+     "Christian Watson",
+     "Jordan Love",
+     "Keon Coleman",
+     "Matthew Golden"
+    ]
+   },
+   {
+    "copies": 92,
+    "lineup": [
+     "James Cook III",
+     "Jordan Love",
+     "Josh Allen",
+     "Keon Coleman",
+     "Trey Smack",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 91,
+    "lineup": [
+     "James Cook III",
+     "Josh Allen",
+     "Keon Coleman",
+     "Matthew Golden",
+     "Tucker Kraft",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 87,
+    "lineup": [
+     "Matthew Golden",
+     "Christian Watson",
+     "James Cook III",
+     "Jonnu Smith",
+     "Jordan Love",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 86,
+    "lineup": [
+     "James Cook III",
+     "Dalton Kincaid",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Trey Smack",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 86,
+    "lineup": [
+     "James Cook III",
+     "Christian Watson",
+     "Josh Jacobs",
+     "Khalil Shakir",
+     "Trey Smack",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 80,
+    "lineup": [
+     "James Cook III",
+     "Josh Jacobs",
+     "Khalil Shakir",
+     "Matthew Golden",
+     "Trey Smack",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 78,
+    "lineup": [
+     "Matthew Golden",
+     "Jordan Love",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Savion Williams",
+     "Ty Johnson"
+    ]
+   },
+   {
+    "copies": 77,
+    "lineup": [
+     "Matthew Golden",
+     "James Cook III",
+     "Jordan Love",
+     "Khalil Shakir",
+     "Packers",
+     "Trey Smack"
+    ]
+   },
+   {
+    "copies": 75,
+    "lineup": [
+     "Jordan Love",
+     "Chris Brooks",
+     "Christian Watson",
+     "James Cook III",
+     "Keon Coleman",
+     "Matthew Golden"
+    ]
+   },
+   {
+    "copies": 74,
+    "lineup": [
+     "Packers",
+     "Christian Watson",
+     "James Cook III",
+     "Jordan Love",
+     "Matthew Golden",
+     "Trey Smack"
+    ]
+   },
+   {
+    "copies": 72,
+    "lineup": [
+     "Matthew Golden",
+     "Chris Brooks",
+     "Christian Watson",
+     "Dawson Knox",
+     "Jordan Love",
+     "Josh Allen"
+    ]
+   },
+   {
+    "copies": 66,
+    "lineup": [
+     "Matthew Golden",
+     "Chris Brooks",
+     "Christian Watson",
+     "James Cook III",
+     "Jordan Love",
+     "Keon Coleman"
+    ]
+   },
+   {
+    "copies": 66,
+    "lineup": [
+     "Josh Jacobs",
+     "Christian Watson",
+     "Jordan Love",
+     "Matthew Golden",
+     "Packers",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 64,
+    "lineup": [
+     "James Cook III",
+     "Bills",
+     "DJ Moore",
+     "Josh Allen",
+     "Tucker Kraft",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 64,
+    "lineup": [
+     "James Cook III",
+     "Bills",
+     "Josh Allen",
+     "Josh Jacobs",
+     "Tucker Kraft",
+     "Tyler Bass"
+    ]
+   },
+   {
+    "copies": 63,
+    "lineup": [
+     "Christian Watson",
+     "James Cook III",
+     "Jonnu Smith",
+     "Jordan Love",
+     "Josh Allen",
+     "Keon Coleman"
+    ]
+   }
+  ]
+ },
+ "entries": 47058,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 30.92,
+ "ownership": [
+  {
+   "cpt_pct": 15.01,
+   "dk_pct": {
+    "CPT": 14.98,
+    "FLEX": 50.47
+   },
+   "fpts": 36.14,
+   "name": "Josh Allen",
+   "pct": 65.56,
+   "pos": "QB",
+   "salary": 11200,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 6.65,
+   "dk_pct": {
+    "CPT": 6.64,
+    "FLEX": 55.06
+   },
+   "fpts": 29.28,
+   "name": "Jordan Love",
+   "pct": 61.8,
+   "pos": "QB",
+   "salary": 10200,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 21.07,
+   "dk_pct": {
+    "CPT": 21.03,
+    "FLEX": 37.59
+   },
+   "fpts": 26.7,
+   "name": "James Cook III",
+   "pct": 58.72,
+   "pos": "RB",
+   "salary": 10400,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 14.8,
+   "dk_pct": {
+    "CPT": 14.77,
+    "FLEX": 37.66
+   },
+   "fpts": 25.4,
+   "name": "Matthew Golden",
+   "pct": 52.52,
+   "pos": "WR",
+   "salary": 9400,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 10.79,
+   "dk_pct": {
+    "CPT": 10.77,
+    "FLEX": 31.88
+   },
+   "fpts": 16.8,
+   "name": "Christian Watson",
+   "pct": 42.71,
+   "pos": "WR",
+   "salary": 9800,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 9.65,
+   "dk_pct": {
+    "CPT": 9.63,
+    "FLEX": 29.7
+   },
+   "fpts": 18.1,
+   "name": "Josh Jacobs",
+   "pct": 39.4,
+   "pos": "RB",
+   "salary": 8000,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 1.27,
+   "dk_pct": {
+    "CPT": 1.26,
+    "FLEX": 27.6
+   },
+   "fpts": 4.0,
+   "name": "Tyler Bass",
+   "pct": 28.91,
+   "pos": "K",
+   "salary": 5000,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 3.31,
+   "dk_pct": {
+    "CPT": 3.3,
+    "FLEX": 24.46
+   },
+   "fpts": 21.3,
+   "name": "Khalil Shakir",
+   "pct": 27.81,
+   "pos": "WR",
+   "salary": 6800,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 3.82,
+   "dk_pct": {
+    "CPT": 3.82,
+    "FLEX": 22.3
+   },
+   "fpts": 8.7,
+   "name": "Tucker Kraft",
+   "pct": 26.16,
+   "pos": "TE",
+   "salary": 5800,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 1.3,
+   "dk_pct": {
+    "CPT": 1.3,
+    "FLEX": 24.73
+   },
+   "fpts": 7.0,
+   "name": "Trey Smack",
+   "pct": 26.07,
+   "pos": "K",
+   "salary": 4800,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 4.61,
+   "dk_pct": {
+    "CPT": 4.6,
+    "FLEX": 20.1
+   },
+   "fpts": 21.0,
+   "name": "DJ Moore",
+   "pct": 24.75,
+   "pos": "WR",
+   "salary": 7800,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 1.25,
+   "dk_pct": {
+    "CPT": 1.24,
+    "FLEX": 18.32
+   },
+   "fpts": 2.5,
+   "name": "Keon Coleman",
+   "pct": 19.6,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 1.76,
+   "dk_pct": {
+    "CPT": 1.76,
+    "FLEX": 15.05
+   },
+   "fpts": 7.8,
+   "name": "Dalton Kincaid",
+   "pct": 16.84,
+   "pos": "TE",
+   "salary": 6600,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.7,
+   "dk_pct": {
+    "CPT": 0.7,
+    "FLEX": 15.84
+   },
+   "fpts": 1.1,
+   "name": "Ty Johnson",
+   "pct": 16.57,
+   "pos": "RB",
+   "salary": 3400,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 1.18,
+   "dk_pct": {
+    "CPT": 1.18,
+    "FLEX": 13.04
+   },
+   "fpts": 0.0,
+   "name": "Packers",
+   "pct": 14.24,
+   "pos": "DST",
+   "salary": 3600,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.91,
+   "dk_pct": {
+    "CPT": 0.91,
+    "FLEX": 13.18
+   },
+   "fpts": -4.0,
+   "name": "Bills",
+   "pct": 14.11,
+   "pos": "DST",
+   "salary": 4000,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.71,
+   "dk_pct": {
+    "CPT": 0.71,
+    "FLEX": 13.37
+   },
+   "fpts": 9.2,
+   "name": "Savion Williams",
+   "pct": 14.1,
+   "pos": "WR",
+   "salary": 3800,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.25,
+   "dk_pct": {
+    "CPT": 0.25,
+    "FLEX": 10.3
+   },
+   "fpts": 2.6,
+   "name": "Dawson Knox",
+   "pct": 10.57,
+   "pos": "TE",
+   "salary": 2600,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.23,
+   "dk_pct": {
+    "CPT": 0.23,
+    "FLEX": 10.25
+   },
+   "fpts": 4.8,
+   "name": "Chris Brooks",
+   "pct": 10.5,
+   "pos": "RB",
+   "salary": 2000,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.13,
+   "dk_pct": {
+    "CPT": 0.13,
+    "FLEX": 4.85
+   },
+   "fpts": 2.5,
+   "name": "Bo Melton",
+   "pct": 4.99,
+   "pos": "WR",
+   "salary": 2800,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.13,
+   "dk_pct": {
+    "CPT": 0.13,
+    "FLEX": 4.75
+   },
+   "fpts": 8.0,
+   "name": "Tyrell Shavers",
+   "pct": 4.89,
+   "pos": "WR",
+   "salary": 1600,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.11,
+   "dk_pct": {
+    "CPT": 0.11,
+    "FLEX": 3.76
+   },
+   "fpts": 0.0,
+   "name": "Jonnu Smith",
+   "pct": 3.87,
+   "pos": "TE",
+   "salary": 400,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.05,
+   "dk_pct": {
+    "CPT": 0.05,
+    "FLEX": 3.12
+   },
+   "fpts": 0.6,
+   "name": "Ray Davis",
+   "pct": 3.17,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.07,
+   "dk_pct": {
+    "CPT": 0.07,
+    "FLEX": 2.69
+   },
+   "fpts": 0.0,
+   "name": "J. Michael Sturdivant",
+   "pct": 2.76,
+   "pos": "WR",
+   "salary": 800,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.06,
+   "dk_pct": {
+    "CPT": 0.06,
+    "FLEX": 1.65
+   },
+   "fpts": 0.0,
+   "name": "Greg Dortch",
+   "pct": 1.7,
+   "pos": "WR",
+   "salary": 200,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 1.56
+   },
+   "fpts": 2.2,
+   "name": "Mark Redman",
+   "pct": 1.58,
+   "pos": "TE",
+   "salary": 1200,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.05,
+   "dk_pct": {
+    "CPT": 0.05,
+    "FLEX": 1.52
+   },
+   "fpts": 0.0,
+   "name": "Keleki Latu",
+   "pct": 1.57,
+   "pos": "TE",
+   "salary": 200,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 1.54
+   },
+   "fpts": 0.0,
+   "name": "Jackson Hawes",
+   "pct": 1.56,
+   "pos": "TE",
+   "salary": 600,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.07,
+   "dk_pct": {
+    "CPT": 0.07,
+    "FLEX": 1.46
+   },
+   "fpts": 0.0,
+   "name": "Kaleb Johnson",
+   "pct": 1.53,
+   "pos": "RB",
+   "salary": 4400,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.56
+   },
+   "fpts": 0.0,
+   "name": "Pierre Strong Jr.",
+   "pct": 0.57,
+   "pos": "RB",
+   "salary": 200,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.37
+   },
+   "fpts": 0.0,
+   "name": "MarShawn Lloyd",
+   "pct": 0.39,
+   "pos": "RB",
+   "salary": 2400,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.3
+   },
+   "fpts": 3.3,
+   "name": "Coleman Owen",
+   "pct": 0.32,
+   "pos": "WR",
+   "salary": 200,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Frank Gore Jr.",
+   "pct": 0.04,
+   "pos": "RB",
+   "salary": 200,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Skyler Bell",
+   "pct": 0.04,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Tyrod Taylor",
+   "pct": 0.03,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Kyle Allen",
+   "pct": 0.03,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Clayton Tune",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "BUF"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Cam Miller",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.0
+   },
+   "fpts": 0.0,
+   "name": "Skyy Moore",
+   "pct": 0.0,
+   "pos": "WR",
+   "salary": 1800,
+   "team": "GB"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.0
+   },
+   "fpts": 0.0,
+   "name": "Kenny Fletcher Jr.",
+   "pct": 0.0,
+   "pos": "TE",
+   "salary": 200,
+   "team": "GB"
+  }
+ ],
+ "points": {
+  "cash_line": 126.270004,
+  "first": 147.38998,
+  "median": 117.32,
+  "top_0_1pct": 144.51,
+  "top_10pct": 131.42,
+  "top_1pct": 140.39001
+ },
+ "rank_points": [
+  [
+   1,
+   147.38998
+  ],
+  [
+   2,
+   147.38998
+  ],
+  [
+   5,
+   147.19
+  ],
+  [
+   10,
+   147.09
+  ],
+  [
+   20,
+   145.48999
+  ],
+  [
+   50,
+   144.34
+  ],
+  [
+   100,
+   143.67
+  ],
+  [
+   200,
+   143.02
+  ],
+  [
+   500,
+   139.98999
+  ],
+  [
+   1000,
+   137.87
+  ],
+  [
+   2000,
+   135.06
+  ],
+  [
+   5000,
+   131.27
+  ],
+  [
+   10000,
+   126.19
+  ],
+  [
+   20000,
+   119.479996
+  ],
+  [
+   47058,
+   0.0
+  ]
+ ],
+ "sha256": "cdc293d6e080a1433d3d0b284255bf2adc6ec908704f4ffab49b1b75c231a4a7",
+ "shape": {
+  "resolved": 46980,
+  "salary_mean": 49347.4,
+  "salary_median": 49600.0,
+  "team_split_pct": {
+   "3-3": 36.49,
+   "4-2": 46.87,
+   "5-1": 16.64
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Allen"
+    ],
+    [
+     "FLEX",
+     "Jordan Love"
+    ],
+    [
+     "FLEX",
+     "Matthew Golden"
+    ],
+    [
+     "FLEX",
+     "Khalil Shakir"
+    ],
+    [
+     "FLEX",
+     "Savion Williams"
+    ],
+    [
+     "FLEX",
+     "Tyrell Shavers"
+    ]
+   ],
+   "points": 147.38998,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Allen"
+    ],
+    [
+     "FLEX",
+     "Jordan Love"
+    ],
+    [
+     "FLEX",
+     "Matthew Golden"
+    ],
+    [
+     "FLEX",
+     "Khalil Shakir"
+    ],
+    [
+     "FLEX",
+     "Savion Williams"
+    ],
+    [
+     "FLEX",
+     "Tyrell Shavers"
+    ]
+   ],
+   "points": 147.38998,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Allen"
+    ],
+    [
+     "FLEX",
+     "Jordan Love"
+    ],
+    [
+     "FLEX",
+     "Matthew Golden"
+    ],
+    [
+     "FLEX",
+     "Khalil Shakir"
+    ],
+    [
+     "FLEX",
+     "Savion Williams"
+    ],
+    [
+     "FLEX",
+     "Tyrell Shavers"
+    ]
+   ],
+   "points": 147.38998,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Allen"
+    ],
+    [
+     "FLEX",
+     "Jordan Love"
+    ],
+    [
+     "FLEX",
+     "Josh Jacobs"
+    ],
+    [
+     "FLEX",
+     "DJ Moore"
+    ],
+    [
+     "FLEX",
+     "Khalil Shakir"
+    ],
+    [
+     "FLEX",
+     "Coleman Owen"
+    ]
+   ],
+   "points": 147.19,
+   "rank": 4
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Josh Allen"
+    ],
+    [
+     "FLEX",
+     "Jordan Love"
+    ],
+    [
+     "FLEX",
+     "Josh Jacobs"
+    ],
+    [
+     "FLEX",
+     "DJ Moore"
+    ],
+    [
+     "FLEX",
+     "Khalil Shakir"
+    ],
+    [
+     "FLEX",
+     "Coleman Owen"
+    ]
+   ],
+   "points": 147.19,
+   "rank": 4
+  }
+ ],
+ "with_lineup": 46980
+}
