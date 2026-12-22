@@ -1,32 +1,6 @@
 {
- "n": 21,
+ "n": 19,
  "rows": [
-  {
-   "ask": 19.0,
-   "bid": 18.0,
-   "event_key": "26DEC12PAVPER",
-   "fight": "Sergei Pavlovich vs Alex Pereira",
-   "mid": 18.5,
-   "oi": 13363.68,
-   "sim_dec": 26.4,
-   "start_ts": 1797127200,
-   "ticker": "KXUFCDISTANCE-26DEC12PAVPER-DIST",
-   "ts": 1797115713,
-   "vol": 13489.12
-  },
-  {
-   "ask": 64.0,
-   "bid": 63.0,
-   "event_key": "26DEC12PHIEWI",
-   "fight": "Kyler Phillips vs Ethyn Ewing",
-   "mid": 63.5,
-   "oi": 522.6,
-   "sim_dec": 66.8,
-   "start_ts": 1797120000,
-   "ticker": "KXUFCDISTANCE-26DEC12PHIEWI-DIST",
-   "ts": 1797115713,
-   "vol": 650.98
-  },
   {
    "ask": 35.0,
    "bid": 34.0,
