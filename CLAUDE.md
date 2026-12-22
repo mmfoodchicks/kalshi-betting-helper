@@ -2269,6 +2269,11 @@ data-only `sim-history` branch (which never deploys):
     DraftKings' own words are only as new as his last load of the slate: "↻ Reload" beside the picker reads the pool
     again in one tap (never automatic; lineups, locks and confirmations stay).
   - **The held strip** lists the players waiting for his word, best value first, with one-tap Confirm.
+  - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a
+    projection on every Washington night (found 2026-12-22 on the owner's paste). `nba_projection._FIRST` holds the
+    first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key
+    now. The card names every priced ($4,000+) player DraftKings does not list as out who has no projection
+    (`_ndUnmatched`): that line is how the next pair is found.
   - **The second minutes model** is the switch "newer minutes model (unproven)", OFF by default: PREREG 2's
     `fill="headroom"` on the same inputs and seed (`nba_dfs_live.recalc_alt`), in its own files (`nbadfs_alt_*`).
     - It runs on the PC only, for a night the switch is on, after every recalculation the watch owes, in a child the

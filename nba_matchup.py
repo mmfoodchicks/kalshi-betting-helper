@@ -1438,9 +1438,13 @@ def dfs_projections(date, players, state=None, statuses=None, games=None):
 
 
 def _norm(n):
+    """DraftKings' names against the book's (ESPN's), in dfs_projections only: the ONE key every NBA pool join uses
+    (nba_projection._norm). It was Kalshi's title key until 2026-12-22, which joins neither initials ("PJ" / "P.J.
+    Washington") nor a short first name ("Alexandre" / "Alex Sarr"), so a man under the board's 18-minute floor with
+    either was lost here after the board's own join had learned to find him."""
     try:
-        import kalshi_nba_props as KP
-        return KP.norm_name(n)
+        import nba_projection as NP
+        return NP._norm(n)
     except ImportError as e:
         errlog.note("NBAM-norm", e)
         import re

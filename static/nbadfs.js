@@ -850,8 +850,24 @@ function _ndHeadBox() {
     const pm = pj.meta || {};
     const simTs = pm.live_recalc_ts || (pm.store || {}).built_ts;
     h += `<div class="small nd-head">Projections: ${c.projected} of ${c.pool} players${c.no_projection ? ` (${c.no_projection} without one are never built)` : ""}${c.outside_file_ignored ? ` · ${c.outside_file_ignored} projected players outside this file ignored` : ""}${pj.n_worlds ? ` · ${pj.n_worlds.toLocaleString()} simulated worlds` : ""}${simTs ? ` · simulated ${_ndMT(simTs)}` : ""}${(pj.minutes_model || {}).served === "headroom" ? " · <b>newer minutes model (unproven)</b>" : ""}</div>`;
+    h += _ndUnmatchedLine(s.players, Date.now() / 1000);
   }
   return h;
+}
+
+// Priced players DraftKings does not list as out whom Vigil has no projection for: a name the two lists spell
+// differently ("Alexandre Sarr" on DraftKings, "Alex" on ESPN, 2026-12-22) reads as a dash and is never built, and
+// nothing said so. A cheap man without one is a deep bench player and is left out of the list.
+const _ND_PRICED = 4000;
+function _ndUnmatched(players, nowS) {
+  return (players || []).filter((p) => p.mean == null && (p.salary || 0) >= _ND_PRICED && !(p.start_ts && p.start_ts <= nowS)
+    && !["out", "doubtful"].includes((p.gate || {}).level)).sort((a, b) => b.salary - a.salary);
+}
+function _ndUnmatchedLine(players, nowS) {
+  const m = _ndUnmatched(players, nowS);
+  if (!m.length) return "";
+  const who = m.slice(0, 4).map((p) => `<b>${_ndEsc(p.name)}</b> (${_ndEsc(p.team)}, ${_ndMoney(p.salary)})`).join(", ");
+  return `<p class="nd-warn small nd-unmatched">No projection for ${who}${m.length > 4 ? ` and ${m.length - 4} more` : ""}, and DraftKings does not list ${m.length === 1 ? "him" : "them"} as out. ESPN may spell the name differently, or ${m.length === 1 ? "he is" : "one is"} back from a long absence. No built lineup can hold ${m.length === 1 ? "him" : "them"}: type ${m.length === 1 ? "him" : "one"} into a lineup by hand if you want ${m.length === 1 ? "him" : "them"}.</p>`;
 }
 
 // The projection model's own verdict with its caveats (printed, never folded), and the file's notes.

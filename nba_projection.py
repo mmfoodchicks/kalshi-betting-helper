@@ -167,12 +167,21 @@ def load(date, now=None, boards=None):
     return {"records": recs, "meta": _meta(idx, age, None), "why": None if recs else "no game piece published"}
 
 
+# A first name the two sides spell differently, by its short form: DraftKings lists "Alexandre Sarr", ESPN "Alex Sarr"
+# (read on both, 2026-12-22: a healthy $5,000 centre with no projection, no injury read, and never in a built lineup on
+# any Washington night). Both sides go through the table, so a man they spell alike still keys alike. A pair is added
+# only once seen on both sides; the card names every priced, healthy player left without a projection (nbadfs.js
+# _ndUnmatched), which is how the next one is found.
+_FIRST = {"alexandre": "alex"}
+
+
 def _norm(n):
-    """The name key both sides of every NBA join use: letters only, accents and Jr/II-style suffixes dropped, and a
-    run of single letters joined -- initials. DraftKings writes "PJ Washington", ESPN "P.J. Washington"; before
+    """The name key both sides of every NBA join use: letters only, accents and Jr/II-style suffixes dropped, a
+    run of single letters joined -- initials -- and a first name in _FIRST by its short form. DraftKings writes "PJ
+    Washington", ESPN "P.J. Washington"; before
     2026-12-04 the periods split ESPN's into "p j washington" against DraftKings' "pj washington", so on that night's
     two-game slate Washington (a $5,000 starter) had no projection and no injury read ("status unknown, no read
-    time") and the optimizer never saw him (guards NN1-NN3)."""
+    time") and the optimizer never saw him (guards NN1-NN5)."""
     import unicodedata
     import re
     s = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
@@ -188,6 +197,8 @@ def _norm(n):
         out.append(t)
     if run:
         out.append(run)
+    if len(out) > 1:
+        out[0] = _FIRST.get(out[0], out[0])
     return " ".join(out)
 
 
