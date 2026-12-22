@@ -25,6 +25,7 @@ OUT = os.path.join(ROOT, "research", "data", "field_refit_effect.json")
 CONTESTS = ((157298, 198386148), (157983, 198794564))      # the rule's two TEST contests: (draft group, contest)
 CONFIGS = ("now", "stack_dist", "salary_used", "dst_vs_own_qb")
 SEED, STEER_N, CROWD_N, CAL_N = 20261222, 10000, 40000, 4000
+STACK_THEN = (0.174, 0.490, 0.289, 0.047)      # the mix the boards ran with; the refit shipped the same day
 
 
 def one(job):
@@ -38,7 +39,7 @@ def one(job):
     dec = json.load(open(os.path.join(ROOT, "research", "data", "field_refit.json")))["decision"]
     ents = [dict(p) for p in board["players"]]
     fm, n = board["field_model"], len(ents)
-    kw = {}
+    kw = {"stack_dist": STACK_THEN}
     if cfg == "stack_dist":
         tot = sum(dec[cfg]["refit"])
         kw["stack_dist"] = tuple(x / tot for x in dec[cfg]["refit"])

@@ -63,13 +63,45 @@ def run(ck):
                and abs(now[c]["dst_vs_own_qb_pct"] - now[c]["real_dst_vs_own_qb_pct"]) < 0.3 for c in tests), str(eff)[:300])
 
     rep = open(os.path.join(_ROOT, "research", "reports", "field_refit.md")).read()
-    ck("FR3 production keeps the two constants the measurement refused -- $49,400 and 0.08 -- while the stack mix is "
-       "either today's or the rule's own refit value (renormalised), nothing else, and the report says which ships and why",
-       T.CL_SALARY_USED == 49400.0 and T.CL_DST_VS_OWN_QB == 0.08
-       and (tuple(T.CL_STACK_DIST) == (0.174, 0.490, 0.289, 0.047)
-            or max(abs(a - b) for a, b in zip(T.CL_STACK_DIST, dec["decision"]["stack_dist"]["refit"])) < 0.001)
-       and "does not AVOID" in rep and "steers the calibrated draw only" in rep and "The **stack mix** is the one that ships" in rep,
-       f"{T.CL_SALARY_USED} {T.CL_DST_VS_OWN_QB} {T.CL_STACK_DIST}")
+    refit = dec["decision"]["stack_dist"]["refit"]
+    ck("FR3 production runs the stack mix the rule passed (to three decimals, summing to one) and keeps the two "
+       "constants the measurement refused -- $49,400 and 0.08; the board's version moved with it, and the report says "
+       "which shipped and why",
+       tuple(T.CL_STACK_DIST) == (0.137, 0.505, 0.334, 0.024) and abs(sum(T.CL_STACK_DIST) - 1.0) < 1e-9
+       and max(abs(a - b) for a, b in zip(T.CL_STACK_DIST, refit)) < 0.001 and T.ENGINE >= 11
+       and T.CL_SALARY_USED == 49400.0 and T.CL_DST_VS_OWN_QB == 0.08
+       and "does not AVOID" in rep and "steers the calibrated draw only" in rep and "**Shipped 2026-12-22**" in rep,
+       f"{T.CL_SALARY_USED} {T.CL_DST_VS_OWN_QB} {T.CL_STACK_DIST} {T.ENGINE}")
+
+    # the default a production draw uses, not the constant's name: the crowd, then our own candidates (never unstacked)
+    mix = lambda **kw: T.field_stats(T.classic_sample(pool, 12000, np.random.default_rng(7), 0.1, 0.0, **kw), pool)["stack_dist"]
+    got_c, got_o = mix(), mix(rules=True)
+    want_o = [0.0] + [x / sum(T.CL_STACK_DIST[1:]) for x in T.CL_STACK_DIST[1:]]
+    src = open(os.path.join(_ROOT, "dfs_tourney.py")).read()
+    ck("FR4 a production draw plays that mix without being told: the crowd holds none / one / two / three-plus of its "
+       "quarterback's receivers at 13.7 / 50.5 / 33.4 / 2.4%, our own candidate draws the same mix without the unstacked "
+       "part (two receivers 38.7%, it was 35.0%), and the board's note names real contests, not the old source",
+       max(abs(a - b) for a, b in zip(got_c, T.CL_STACK_DIST)) < 0.02 and max(abs(a - b) for a, b in zip(got_o, want_o)) < 0.02
+       and got_o[0] == 0.0 and abs(want_o[2] - 0.387) < 0.001 and '"stack_dist": list(CL_STACK_DIST)' in src
+       and "three real 2026 Millionaires, sharpness set" in src and "Milly Maker record, sharpness" not in src,
+       f"{[round(x, 3) for x in got_c]} {[round(x, 3) for x in got_o]}")
+
+    import contextlib
+    import io
+    from research import field_refit as FR
+    path, before = os.path.join(_ROOT, "research", "data", "field_refit.json"), None
+    with open(path, "rb") as f:
+        before = f.read()
+    refused = False
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            FR.main([])
+    except SystemExit as e:
+        refused = "read once" in str(e)
+    with open(path, "rb") as f:
+        after = f.read()
+    ck("FR5 the rule is read once: a second run is refused and leaves the decision as it was -- it would set the refit "
+       "beside constants the first read moved, and write that over the record", refused and before == after)
 
 
 if __name__ == "__main__":

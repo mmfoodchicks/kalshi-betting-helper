@@ -13269,7 +13269,7 @@ if _dt14.available():
        and bool((_srt16[:, 1:] != _srt16[:, :-1]).all())
        and float(_np14.abs(_dist16 - _np14.asarray(_dt14.CL_STACK_DIST) / sum(_dt14.CL_STACK_DIST)).max()) < 0.03
        and abs(float((_bring16 > 0).mean()) - _dt14.CL_BRING_BACK) < 0.04,
-       "Establish The Run: naked QB 17.4%, one teammate 49.0%, two 28.9%, three-plus 4.2%")
+       "three real Millionaires: naked QB 13.7%, one teammate 50.5%, two 33.4%, three-plus 2.4% (CL_STACK_DIST)")
     _fs16 = _dt14.field_stats(_idx16, _pl16)
     ck("field_stats reads the receipts off a sample: the bring-back share lands on the configured rate, the defense-vs-own-QB share is positive and below the share of the field that does not avoid one (8% not avoiding, the softmax picks that defense about one time in thirty), the stack distribution matches the published one",
        abs(_fs16["bring_back"] - _dt14.CL_BRING_BACK) < 0.04
@@ -13547,9 +13547,10 @@ if _dt14.available():
 ck("the board stamps its engine semantics, the field's targets and achieved receipts, and names its experimental columns; the PC rebuilds a classic board built by an older engine",
    # 7 since the engine model (2026-10-16); the version comment says why
    # (8 its passing anchor, 9 the money list, the same day; 10 the optimizer
-   # field, 2026-10-18)
-   _dt14.ENGINE == 10 and "# 7: the worlds are the engine model's" in _dts1
+   # field, 2026-10-18; 11 the stack mix real fields play, 2026-12-22)
+   _dt14.ENGINE == 11 and "# 7: the worlds are the engine model's" in _dts1
    and "# 10: the optimizer field (FIELD_MODEL, 2026-10-18)" in _dts1
+   and "# 11: the stack mix real fields play (CL_STACK_DIST, 2026-12-22)" in _dts1
    and "# 8: the engine's passing volume anchored" in _dts1
    and '# 9: "best chance to win money" (2026-10-16)' in _dts1 and '"engine": ENGINE, "kind": "classic"' in _dts1
    and '"achieved": achieved,' in _dts1 and '"targets": {"max_own": CL_FIELD_MAX_OWN' in _dts1
@@ -14616,7 +14617,7 @@ ck("and the showdown engine moved, so every board built under the old scorer is 
    and _pw_s1._expected_engine("showdown") == _dt14.SD_ENGINE
    and _pw_s1._rebuild_reason(_sdb(engine=2), "AAA", None, {}, 1, None)[0] == "engine updated"
    and _pw_s1._rebuild_reason(_sdb(engine=4), "AAA", None, {}, 1, None)[0] == "engine updated"
-   and _dt14.ENGINE == 10,         # classic's own reasons: the engine model, its anchor, the money list, the optimizer field
+   and _dt14.ENGINE == 11,         # classic's own reasons: the engine model, its anchor, the money list, the optimizer field, the stack mix
    "showdown's numbers mean something new; classic's do not")
 ck("and it stamps itself differently, so a board built with it could never be mistaken for a production one",
    _sim2.sim_stamp(n=1, discrete=True)["model"].endswith("-discrete")
@@ -15192,7 +15193,7 @@ ck("and the tab says it too, under the number, rather than leaving it to read as
    and "these worlds also chose the lineups" in _js_s1
    and "basis.measured_optimism_pct.worst" in _js_s1)
 ck("no board was invalidated for the label, because no number changed (the versions moved later -- 3 -> 4 -> 5 -> 6 -> 7 and 6 -> 7 -> 8 -> 9 -> 10, for the engine model, its passing anchor, the money list, showdown's wider field and classic's optimizer field -- and say so)",
-   _dt14.SD_ENGINE == 7 and _dt14.ENGINE == 10
+   _dt14.SD_ENGINE == 7 and _dt14.ENGINE == 11
    and "# 5: the engine's passing volume anchored" in open(_os.path.join(_root, "dfs_tourney.py")).read()
    and "# 8: the engine's passing volume anchored" in open(_os.path.join(_root, "dfs_tourney.py")).read()
    and "# 4: the worlds are the engine model's" in open(_os.path.join(_root, "dfs_tourney.py")).read()
@@ -17829,7 +17830,7 @@ ck("the classic field model's six hand-set targets and benchmarks beside the wee
    and _cl8_coll["ratio_real_over_model"] == 10.8 and round(_cl8_coll["effective_lineups_pairs"]) == 771367
    and _cl8_coll["effective_lineups"] == 400043.8 and _cl8e["max_lineup_copies"] == 346
    and _cl8c["CL_FIELD_COLLISION"]["model"] == _dt7b.CL_FIELD_COLLISION and _cl8c["CL_FIELD_COLLISION"]["real"] == _cl8_coll["distinct_pairs"]
-   and _cl8e["stack_pct"]["0_1_2_3plus"] == [19.16, 53.04, 26.14, 1.66] and _cl8c["CL_STACK_DIST"]["model"] == list(_dt7b.CL_STACK_DIST)
+   and _cl8e["stack_pct"]["0_1_2_3plus"] == [19.16, 53.04, 26.14, 1.66] and _cl8c["CL_STACK_DIST"]["model"] == [0.174, 0.49, 0.289, 0.047]
    and _cl8e["bring_back_pct"]["all_entries"] == 32.15 and _cl8e["bring_back_pct"]["among_stacked"] == 34.52 and _cl8c["CL_BRING_BACK"]["model"] == _dt7b.CL_BRING_BACK
    and _cl8e["distinct_lineups"] == 773891 and _cl8e["duplicates"]["1-1"]["entry_share_pct"] == 89.76 and _cl8e["duplicates"]["51-plus"]["entry_share_pct"] == 0.51
    and _cl8e["players_used"] == 665 and _cl8e["pool_players"] == 746 and _cl8e["share_from_150_max_users_pct"] == 22.67
@@ -18021,7 +18022,8 @@ ck("the third artifact's report answers the reviewer's question no on both count
    "No on both counts" in _clm_rep and "falsified as the cause of the chalk miss" in _clm_rep and "lineup-construction pattern" in _clm_rep
    and "One seed (20260913) per arm" in _clm_rep and "One slate" in _clm_rep and "no production change follows" in _clm_rep
    and "not proposed in detail or fitted here" in _clm_rep and "the best is salary alone" in _clm_rep and "21 times" not in _clm_rep
-   and _dt7b.CL_FIELD_COLLISION == 1.2e-7 and _dt7b.CL_DST_VS_OWN_QB == 0.08 and _dt7b.CL_BRING_BACK == 0.35 and _dt7b.CL_STACK_DIST == (0.174, 0.490, 0.289, 0.047))
+   and _dt7b.CL_FIELD_COLLISION == 1.2e-7 and _dt7b.CL_DST_VS_OWN_QB == 0.08 and _dt7b.CL_BRING_BACK == 0.35
+   and _dt7b.CL_STACK_DIST == (0.137, 0.505, 0.334, 0.024))       # moved 2026-12-22 by research/field_refit.py, not by this study
 
 # ---- Slot-allocation v1: pre-registered, fitted on week 1 only, frozen before the week-2 lock (research/cl_slot.py) ----
 _sl = _json18.load(open(_os.path.join(_root, "research", "data", "cl_slot_frozen.json")))
@@ -18048,7 +18050,8 @@ ck("slot-allocation v1 is frozen as pre-registered: beta 0.15, eta 0, delta 3.05
    and _sl["production_unchanged"] is True and len(_sl["sampler"]["substitutions"]) == 5
    and _slf["meta"]["frozen_sha256"] == _slr["meta"]["frozen_sha256"] and _slf["meta"]["in_sample"] is True and _slf["meta"]["fit_free"] is False
    and "the frozen file is written once and never rewritten" in _sl_src
-   and _dt7b.CL_FIELD_MAX_OWN == 0.38 and _dt7b.CL_SALARY_USED == 49400.0 and _dt7b.CL_FIELD_COLLISION == 1.2e-7 and _dt7b.CL_STACK_DIST == (0.174, 0.490, 0.289, 0.047))
+   and _dt7b.CL_FIELD_MAX_OWN == 0.38 and _dt7b.CL_SALARY_USED == 49400.0 and _dt7b.CL_FIELD_COLLISION == 1.2e-7
+   and _dt7b.CL_STACK_DIST == (0.137, 0.505, 0.334, 0.024))       # moved 2026-12-22 by research/field_refit.py, not by this study
 try:
     from research import cl_slot as _CLS2
     from research import cl_sampler as _CLS2S

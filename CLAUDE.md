@@ -501,8 +501,9 @@ data-only `sim-history` branch (which never deploys):
   2026-12-22** (weeks 10-12 fitted, 13 and 15 tested; its code took any day and
   was corrected to the rule's Sundays before the read): the stack mix, the
   salary spent and the defense against its own quarterback pass BY THE LETTER;
-  only the stack mix is a change to ship (the owner's go; the crowd's stack error
-  10.2 -> 1.8 and 7.5 -> 5.2 points). `CL_DST_VS_OWN_QB` is the share that does not
+  only the stack mix SHIPPED (2026-12-22, the owner's yes: `CL_STACK_DIST` 0.137 /
+  0.505 / 0.334 / 0.024, ENGINE 11; the crowd's stack error 10.2 -> 1.8 and
+  7.5 -> 5.2 points). `CL_DST_VS_OWN_QB` is the share that does not
   AVOID it, not the share that plays it: the crowd already played it 0.39-0.45%
   against a real 0.29-0.37%, and 0.0035 would make it 0.01%. `CL_SALARY_USED` steers
   only the calibrated draw since the optimizer field: $49,861 moves the crowd's mean

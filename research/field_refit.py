@@ -112,6 +112,10 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--store")
     a = ap.parse_args(argv)
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "field_refit.json")
+    if os.path.exists(out):
+        # read once, 2026-12-22: a second run would set the refit beside constants the first one moved
+        raise SystemExit(f"{out} exists: the rule is read once")
     import deep_cache
     import dk_standings
     if a.store:
@@ -123,7 +127,7 @@ def main(argv):
     res = {"rule": __doc__.split("Usage:")[0], "contests": [r["contest_id"] for r in use[:N_FIT + N_TEST]],
            "readable": len(vals) >= N_FIT + N_TEST,
            "decision": decide(vals[:N_FIT], vals[N_FIT:], current) if len(vals) >= N_FIT + N_TEST else None}
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "field_refit.json"), "w") as fh:
+    with open(out, "w") as fh:
         json.dump(res, fh, indent=1)
     print(json.dumps({k: res[k] for k in ("contests", "readable")}, indent=1))
 

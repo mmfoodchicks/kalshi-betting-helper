@@ -62,9 +62,11 @@ The first row of each block reproduces the board's own stamps: mean salary $49,1
 
 ## 4. What follows
 
-- The **stack mix** is the one that ships, when the owner says so. It is a small change: the crowd's stacks, and the
-  random draws among our own candidates (two-catcher stacks 35% -> 39% of those). Nothing here shows it changes what
-  a lineup wins.
+- The **stack mix** is the one change. **Shipped 2026-12-22** on the owner's yes: `CL_STACK_DIST` (0.137, 0.505,
+  0.334, 0.024), the refit to three decimals, and the classic board's `ENGINE` 11. It is a small change: the crowd's
+  stacks, and the random draws among our own candidates (two-catcher stacks 35% -> 39% of those). Nothing here shows
+  it changes what a lineup wins. The finished classic-field studies (`research/cl_*.py`) drew with the old mix; a
+  re-run that should reproduce them passes `stack_dist=(0.174, 0.490, 0.289, 0.047)`.
 - **Salary spent** and **defense vs own QB** stay as they are. The rule said a constant ships "only if" it passes;
   passing by the letter is not enough when the number compared is not the number the sampler uses. This departs from
   the rule's intent and is written down for that reason. The rule's text, its read and its decision file are unchanged.

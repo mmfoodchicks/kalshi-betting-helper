@@ -81,7 +81,10 @@ VERSION = 3                              # 3: every leaf a plain Python value (n
 # 10: the optimizer field (FIELD_MODEL, 2026-10-18): each player's field
 # ownership steered to 0.9 x his best-lineup share + 0.1 x the calibrated
 # field's, the candidates drawn with the same pulls. Every list moves.
-ENGINE = 10
+# 11: the stack mix real fields play (CL_STACK_DIST, 2026-12-22): the crowd's
+# stacks and our own candidate draws both come from it, so a board says which
+# mix it ran with by its version as well as by the mix it stamps.
+ENGINE = 11
 # Showdown carries its OWN semantic version. The two engines change for
 # different reasons -- a classic field-model fix has nothing to say about a
 # single-game board -- and each build is expensive enough (an hour for
@@ -2605,13 +2608,19 @@ CL_FIELD_MAX_OWN = 0.38
 # after lock. The first cut bisected on the sample's collision rate and
 # chased noise: eight duplicate pairs among 8,000 draws is not a signal.
 CL_FIELD_COLLISION = 1.2e-7    # reported, not fitted: P(two random entries hold the same lineup)
-CL_STACK_DIST = (0.174, 0.490, 0.289, 0.047)
-# Establish The Run (Levitan, Milly Maker trends): entries with a naked
-# QB 17.4%, one teammate 49.0%, two 28.9%, three-plus 4.2% (the remainder
-# folded into three-plus).
+CL_STACK_DIST = (0.137, 0.505, 0.334, 0.024)
+# How many of the quarterback's own receivers and tight ends a lineup holds
+# (none, one, two, three or more): what three real Sunday Millionaires played
+# (2026 weeks 10, 11 and 12, 434,820 lineups, their mean). Shipped 2026-12-22
+# by the rule written 2026-10-18 (research/field_refit.py), after it sat closer
+# than the old mix to the two Millionaires held back to test it: the crowd's
+# summed miss 10.2 -> 1.8 points on week 13 and 7.5 -> 5.2 on week 15
+# (research/reports/field_refit.md). Until then (0.174, 0.490, 0.289, 0.047),
+# Establish The Run's Milly Maker trends (Levitan).
 CL_BRING_BACK = 0.35        # a pass-catcher from the QB's opponent; assumed, not published
 CL_SALARY_USED = 49400.0    # mean salary the field spends; assumed near the cap
-CL_DST_VS_OWN_QB = 0.08     # share of the field that plays a defense against its own QB
+CL_DST_VS_OWN_QB = 0.08     # share of the field that does not AVOID a defense facing its own QB, not the
+#                             share that holds one (0.4%, by chance; the real fields 0.3-0.4%)
 _CL_KEEP = {"QB": 16, "RB": 40, "WR": 60, "TE": 20, "DST": 32}   # the solver's pool, by 90th pct
 _CL_FIELD_KEEP = 60         # depth-gated players the field still plays (WR4s, third backs)
 _CL_PUNT_SALARY = 3000
@@ -4906,7 +4915,7 @@ def build_nfl_classic(dg, min_pool=1_000_000, contest_ids=None, n_sims=60000, n_
                             "top_share_pct": round(100.0 * top_share, 4),
                             "stack_dist": list(CL_STACK_DIST), "bring_back": CL_BRING_BACK,
                             "note": ("the field is a sample of the public's builds: stack rates from "
-                                     "Establish The Run's Milly Maker record, sharpness set so the "
+                                     "three real 2026 Millionaires, sharpness set so the "
                                      f"most-owned player sits at {100 * CL_FIELD_MAX_OWN:.0f}%. Dollar "
                                      "figures assume the sim is the truth; read the ranks."
                                      + (" Each player's ownership is then steered to 90% of his share of "
