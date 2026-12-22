@@ -33,6 +33,7 @@ import io
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -1027,7 +1028,23 @@ def _browser_checks(ck):
         keep_pool = N.fetch_pool
         N.fetch_pool = lambda dg: {"csv": E.csv({1002: "Q", 1004: "O", 1010: "O"}), "draft_group_id": int(dg),
                                    "source": "draftkings", "age_s": 0.0, "fetched_ts": time.time()}
-        srv = make_server("127.0.0.1", 0, DispatcherMiddleware(A.app, {"/__guard": ctl}), threaded=True, request_handler=_Quiet)
+        # The page boots the whole site: every other route is answered here. Let through, they start the boards' own
+        # background builds in this process, which went looking for the network long after this check (it failed the
+        # next guard file, which counts connections: BR6, 2026-12-22).
+        ours = ("/api/nba/dfs/", "/api/tiers")
+
+        def site(env, start):
+            if env.get("PATH_INFO", "").startswith("/api/") and not env["PATH_INFO"].startswith(ours):
+                start("503 Service Unavailable", [("Content-Type", "application/json")])
+                return [b'{"error": "not in this check"}']
+            return A.app(env, start)
+        reached, keep_conn = [], socket.create_connection
+
+        def reach(address, *a, **k):
+            reached.append(address)
+            return keep_conn(address, *a, **k)
+        socket.create_connection = reach
+        srv = make_server("127.0.0.1", 0, DispatcherMiddleware(site, {"/__guard": ctl}), threaded=True, request_handler=_Quiet)
         th = threading.Thread(target=srv.serve_forever, daemon=True)
         th.start()
         try:
@@ -1037,7 +1054,7 @@ def _browser_checks(ck):
             r = subprocess.run([node, f, f"http://127.0.0.1:{srv.server_port}"], capture_output=True, text=True, timeout=150,
                                env=dict(os.environ, NODE_PATH=path))
         finally:
-            N.fetch_pool = keep_pool
+            N.fetch_pool, socket.create_connection = keep_pool, keep_conn
             srv.shutdown()
             th.join(timeout=10)
         line = next((ln for ln in r.stdout.splitlines() if ln.startswith("RESULT ")), None)
@@ -1060,11 +1077,11 @@ def _browser_checks(ck):
             "one tap": nm(1002) in o["relisted"] and "Confirmed" in o["tap"] and o["allowed"] is True,
             "the reload": o["repool"][0] is True and o["repool"][1]["avail"] == "out" and "DK file" in o["repool"][1]["cell"]
             and o["repool"][2] is True, "the paste": o["pasted"][0] == "O" and "pasted text (loaded " in o["pasted"][1],
-            "the screen": o["width"] <= 412 and o["errors"] == []}
+            "the screen": o["width"] <= 412 and o["errors"] == [], "no network": reached == []}
         ok = bool(want) and static and all(want.values())
         why = str([k for k, v in want.items() if not v] or (r.stdout[-900:] + r.stderr[-300:])) + " " + json.dumps(
             {k: o.get(k) for k in ("held", "held2", "busybox", "later", "head", "waiting", "offagain", "relisted", "tap",
-                                   "allowed", "repool", "pasted")})
+                                   "allowed", "repool", "pasted")}) + str(reached[:3])
     ck("UI1 the real page at 412 px, the app's own routes, a night played through: the held players lead the card, best "
        "value first; when ESPN drops one the table, the strip and the next build let him in without a tap, while "
        "DraftKings' own Out stays out; the setting he is typing, a minutes limit typed inside the table and the folds he "
