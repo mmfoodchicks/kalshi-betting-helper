@@ -19,7 +19,7 @@ const _ND = {
   csv: "", source: "", dg: "", slate: null, slates: null, sort: { key: "salary", dir: -1 },
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
   locks: [], excludes: [], captains: [], exposure: {}, confirmed: [], busy: false, msg: "", bad: false, swap: {},
-  live: null, builtTs: null, ovMin: {}, poll: null,
+  live: null, builtTs: null, keptTs: null, ovMin: {}, poll: null,
   // the owner's attribution for his next word (where he read it, that source's time in MT "HH:MM", a note) and the
   // club whose players he is confirming at once ({team, ids})
   src: { source: "nba_report", at: "", note: "" }, cfm: null,
@@ -524,10 +524,11 @@ async function _ndReadSlate(el, extra) {
   if (_ND.slate && _ND.slate.signature !== d.signature) {
     _ND.sinceTs = null; _ND.heldAll = false;
     _ND.res = null; _ND.lineups = []; _ND.checks = []; _ND.locks = []; _ND.excludes = []; _ND.captains = []; _ND.exposure = {};
-    _ND.confirmed = []; _ND.builtTs = null; _ND.live = null; _ND.cmp = null; _ND.prevExpo = null;
+    _ND.confirmed = []; _ND.builtTs = null; _ND.live = null; _ND.cmp = null; _ND.prevExpo = null; _ND.keptTs = null; _ND.swap = {};
   }
   _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60; _ND.autoTs = null;
   if (!_ND.sinceTs) _ND.sinceTs = d.read_ts;
+  _ndRestoreLineups();
   _ndDraw(el);
   _ndPoll(el);
 }
@@ -572,7 +573,7 @@ async function _ndBuild(el) {
   _ND.builtTs = Date.now() / 1000;
   _ND.lineups = (d.export_ids || []).map((x) => x.slice());
   _ND.checks = (d.lineups || []).map(() => null);
-  _ND.edit = null; _ND.swap = {};
+  _ND.edit = null; _ND.swap = {}; _ND.keptTs = null;
   _ND.msg = (d.refused && d.refused.length) ? d.refused.join(" · ") : ""; _ND.bad = !!(d.refused && d.refused.length);
   _ndDraw(el);
 }
@@ -637,10 +638,86 @@ async function _ndExport(el) {
 }
 
 async function _ndLateSwap(el, i) {
+  const ask = { busy: true }, table = _ND.slate.read_ts;
+  _ND.swap[i] = ask; _ndDraw(el);          // the press answers at once, beside the button
   const d = await _ndJSON("/api/nba/dfs/lateswap", _ndReq({ lineup: _ND.lineups[i], settings: _ndSettingsBody() }))
     .catch(() => ({ error: "network error" }));
-  _ND.swap[i] = d;
+  if (_ND.swap[i] !== ask) return;         // a new build, his own edit or a second press while the server worked
+  _ND.swap[i] = Object.assign(d, { table });
   _ndDraw(el);
+}
+// The server's answer is slot by slot, and the players who stay move too (the later games go to UTIL, G and F): on 1,653
+// swaps of made-up slates two lists in three held more slots than players changed. So who leaves and who comes in is
+// said first; the slots follow, because each one is what he sets on DraftKings.
+function _ndMoves(rows) {
+  const ins = new Set(rows.map((c) => c.in)), outs = new Set(rows.map((c) => c.out));
+  const slots = rows.map((c) => `${_ndEsc(c.slot)} ${_ndEsc(c.out)} → <b>${_ndEsc(c.in)}</b>`).join(" · ");
+  const leave = rows.filter((c) => !ins.has(c.out)).map((c) => _ndEsc(c.out));
+  const come = rows.filter((c) => !outs.has(c.in)).map((c) => _ndEsc(c.in));
+  if (leave.length === rows.length) return slots;
+  return leave.length ? `<b>${leave.join(", ")}</b> out, <b>${come.join(", ")}</b> in. Slot by slot: ${slots}`
+    : `the same players in other slots, the later games in UTIL, G and F: ${slots}`;
+}
+// What Late swap found, right under its button: until 2026-12-22 it stood below the players, the simulated line and the
+// notes, and the owner tapped it on a fresh build, saw nothing move and took it for broken. Before a game of the
+// lineup has started nothing is locked, so it says it does Build's job; a change he takes is only Vigil's copy. An
+// answer the table has moved past (an Out, a new simulation) stays, and says to ask again.
+function _ndSwapBox(i) {
+  const sw = _ND.swap[i], ids = _ND.lineups[i] || [];
+  if (!sw) return "";
+  const box = (cls, t) => `<div class="small nd-swap ${cls}" role="status">${t}</div>`;
+  if (sw.busy) return box("nd-muted", "Late swap: looking at the games that have not started…");
+  if (sw.error) return box("nd-q", `Late swap: ${_ndEsc(sw.error)}`);
+  const rows = sw.done || sw.changes || [], list = rows.length ? _ndMoves(rows) : "", now = (_ND.slate || {}).read_ts;
+  const since = sw.table && now > sw.table ? ` <b class="nd-q">The table was updated after this answer (${_ndMT(now)}): tap Late swap again.</b>` : "";
+  if (sw.done) return box("nd-ok", `Changed here: ${list}. Now make the same change in your DraftKings entry: Vigil never touches it.${since}`);
+  const locked = sw.locked || [], proven = !!(sw.lineup || {}).proven;
+  const use = list ? ` <button type="button" class="track-mini" data-nd="takeswap" data-i="${i}">Use it</button>` : "";
+  if (!locked.length) {
+    const tips = ((_ND.slate || {}).players || []).filter((p) => ids.includes(p.id) && p.start_ts).map((p) => p.start_ts);
+    return box("", `Late swap: none of this lineup's games has started, so nobody is locked. ${list ? `On the newest numbers a better one is ${list}.${use}`
+      : proven ? "On the newest numbers this is still the best one." : "Nothing better was found in the time allowed."} Until the first tip${tips.length ? ` (${_ndMT(Math.min(...tips))})` : ""} it does the same job as Build; after it, players whose games have started stay and the rest are chosen again.${since}`);
+  }
+  return box("", `Late swap: ${locked.length} locked (${locked.map((x) => _ndEsc(x.name)).join(", ")}). ${list ? `Better for the open slots: ${list}.${use}`
+    : proven ? "The open slots already hold the best players left." : "Nothing better was found in the time allowed."}${since}`);
+}
+
+// The lineups on screen, kept in this browser until their slate's last game starts: late swap comes hours after the
+// build, and a page closed in between had lost the lineup he entered. They come back to a file that holds every one of
+// their players (DraftKings' upload ids belong to one slate), so a player added to the pool since loses nothing, and
+// his confirmations come with them, as on a page left open: without them late swap would trade away the questionable
+// man he had confirmed. (No confirmation lifts an Out.) A convenience, never the record of what he entered on DraftKings.
+const _ND_LU_KEY = "vigil.nbadfs.lineups";
+const _ND_LU_KEEP = 20;
+function _ndKept() {
+  try {
+    const all = JSON.parse(localStorage.getItem(_ND_LU_KEY) || "{}") || {}, live = {};
+    for (const [k, v] of Object.entries(all)) if (v && Array.isArray(v.lineups) && Number(v.until) * 1000 > Date.now()) live[k] = v;
+    return live;
+  } catch (e) { return {}; }
+}
+function _ndKeepLineups() {
+  const s = _ND.slate, lus = _ND.lineups.filter((l) => l.some(Boolean)).slice(0, _ND_LU_KEEP);
+  if (!s || !s.signature || !lus.length) return;
+  const all = _ndKept(), was = all[s.signature], conf = _ND.confirmed.slice(), same = JSON.stringify(lus);
+  if (was && JSON.stringify(was.lineups) === same && JSON.stringify(was.confirmed) === JSON.stringify(conf)) return;
+  const old = Object.values(all).find((v) => JSON.stringify(v.lineups) === same);      // unchanged lineups: their time stands
+  all[s.signature] = { ts: old ? old.ts : Date.now() / 1000, until: Math.max(0, ...(s.players || []).map((p) => p.start_ts || 0)),
+    lineups: lus, confirmed: conf };
+  try { localStorage.setItem(_ND_LU_KEY, JSON.stringify(all)); } catch (e) { /* not kept: fine */ }
+}
+function _ndRestoreLineups() {
+  const s = _ND.slate;
+  if (!s || _ND.lineups.length) return;
+  const ids = new Set(), n = ((s.rules || {}).slots || []).length;
+  for (const p of s.players || []) { ids.add(p.id); if (p.cpt_id) ids.add(p.cpt_id); }
+  for (const k of Object.values(_ndKept()).sort((a, b) => b.ts - a.ts)) {
+    const good = k.lineups.filter((l) => Array.isArray(l) && l.length === n && l.some(Boolean) && l.every((x) => x === "" || ids.has(x)));
+    if (!good.length) continue;
+    _ND.lineups = good.map((l) => l.slice()); _ND.checks = good.map(() => null); _ND.keptTs = k.ts;
+    for (const id of Array.isArray(k.confirmed) ? k.confirmed : []) if (ids.has(id) && !_ND.confirmed.includes(id)) _ND.confirmed.push(id);
+    return;
+  }
 }
 
 // ---- events -------------------------------------------------------------------------------------------------------
@@ -695,7 +772,7 @@ function _ndClick(el, ev) {
     const e = _ND.edit;
     if (e && b.dataset.arr) {
       const lu = b.dataset.arr.split(",");
-      _ND.lineups[e.i] = lu; _ND.checks[e.i] = null;
+      _ND.lineups[e.i] = lu; _ND.checks[e.i] = null; delete _ND.swap[e.i];       // late swap answered another lineup
       const next = lu.indexOf("");                 // a lineup by hand: on to its next empty slot, checked once full
       if (next >= 0) { _ND.edit = { i: e.i, k: next }; _ndDraw(el); } else { _ND.edit = null; _ndCheck(el, e.i); }
     }
@@ -706,7 +783,7 @@ function _ndClick(el, ev) {
     _ndLateSwap(el, i); return;
   } else if (act === "takeswap") {
     const d = _ND.swap[i];
-    if (d && d.lineup) { _ND.lineups[i] = d.lineup.lineup.map((x) => x.id); _ND.checks[i] = null; delete _ND.swap[i]; _ndCheck(el, i); }
+    if (d && d.lineup) { _ND.lineups[i] = d.lineup.lineup.map((x) => x.id); _ND.checks[i] = null; _ND.swap[i] = { done: d.changes || [], table: d.table }; _ndCheck(el, i); }
     return;
   } else if (act === "reslates") {
     _ndLoadSlates(el); return;
@@ -775,7 +852,7 @@ function _ndChange(el, ev) {
     const e = _ND.edit;
     if (e && t.value) {
       const lu = _ND.lineups[e.i];
-      lu[e.k] = t.value; _ND.checks[e.i] = null;
+      lu[e.k] = t.value; _ND.checks[e.i] = null; delete _ND.swap[e.i];
       const next = lu.indexOf("");                 // a lineup by hand: on to its next empty slot, checked once full
       if (next >= 0) { _ND.edit = { i: e.i, k: next }; _ndDraw(el); } else { _ND.edit = null; _ndCheck(el, e.i); }
     }
@@ -828,6 +905,7 @@ function _ndDraw(el) {
   }
   _ND.dirty.clear();
   el.querySelector(".nd-body").innerHTML = h;
+  _ndKeepLineups();
 }
 
 // What the file is, DraftKings' rules for it, and the projections in the table.
@@ -1122,6 +1200,7 @@ function _ndLineups() {
   const mmNote = r.minutes_model === "headroom" ? `<b class="nd-q">Built on the newer minutes model (unproven).</b> ` : "";
   let h = `<h3 class="nd-h3">Lineups</h3><p class="small nd-muted">${mmNote}${r.labels ? _ndEsc(r.labels.objective) + ". " : ""}${qNote}${r.sequential ? _ndEsc(r.labels.portfolio) + ". " : ""}Ownership is not modelled yet; nothing here is an estimate of a contest finish.</p>`;
   h += `<div class="nd-ctl"><button type="button" class="primary" data-nd="export">Export ${_ND.lineups.length} for DraftKings upload</button><span class="small nd-muted">Every lineup is re-checked against the salary file before the file is written.</span></div>`;
+  if (_ND.keptTs) h += `<p class="small nd-kept">Your lineup${_ND.lineups.length === 1 ? "" : "s"} from ${_ndMT(_ND.keptTs)} and your confirmations, kept in this browser until the slate's last game starts.</p>`;
   if (r.concentration && r.concentration.entries >= 3) {
     const c = r.concentration;
     h += `<p class="small">Most used: ${c.players.slice(0, 6).map((x) => `${_ndEsc(x.name)} ${x.n}/${c.entries}`).join(" · ")}${c.flags.length ? ` <span class="nd-q">${c.flags.map(_ndEsc).join(" · ")}</span>` : ""}</p>`;
@@ -1157,24 +1236,19 @@ function _ndLineups() {
     const sim = sObj ? `<div class="small">Simulated (${Number(sObj.n_worlds).toLocaleString()} worlds${built && !edited ? "" : ", your lineup as checked"}): mean ${_ndNum(sObj.mean)}, p10 ${_ndNum(sObj.p10)}, p25 ${_ndNum(sObj.p25)}, median ${_ndNum(sObj.p50)}, p90 ${_ndNum(sObj.p90)}, p95 ${_ndNum(sObj.p95)}</div>` : "";
     const whyHtml = built && !edited && lu.explain ? `<ul class="nd-why small">${lu.explain.map((x) => `<li>${_ndEsc(x)}</li>`).join("")}</ul>` : "";
     const objTxt = lu.objective === "mean" ? "" : ` · ${_ndEsc(lu.objective)} ${_ndNum(lu.objective_value, 2)}`;
-    const head = !built ? `by hand` : edited ? `edited by you` : `${lu.proven ? "proven optimal" : "NOT proven optimal (time limit)"}${objTxt}`;
+    const head = !built ? (_ND.keptTs ? `kept` : `by hand`) : edited ? `edited by you` : `${lu.proven ? "proven optimal" : "NOT proven optimal (time limit)"}${objTxt}`;
     const check = ck ? (ck.errors && ck.errors.length ? `<p class="nd-msg neg small">${ck.errors.map(_ndEsc).join(" · ")}</p>` : `<p class="small nd-ok">Legal under DraftKings' rules${ck.warnings && ck.warnings.length ? `: ${ck.warnings.map(_ndEsc).join(" · ")}` : ""}.</p>`) : "";
-    const sw = _ND.swap[i];
-    let swh = "";
-    if (sw) {
-      if (sw.error) swh = `<p class="small nd-q">Late swap: ${_ndEsc(sw.error)}</p>`;
-      else swh = `<div class="small nd-swap">Late swap (${sw.locked.length} locked where they are): ${sw.changes.length ? sw.changes.map((c) => `${_ndEsc(c.slot)} ${_ndEsc(c.out)} → ${_ndEsc(c.in)}`).join(" · ") : "no change improves it"} ${sw.changes.length ? `<button type="button" class="track-mini" data-nd="takeswap" data-i="${i}">Use it</button>` : ""}</div>`;
-    }
     // what is left under the cap, at both ends of the lineup (the owner reads it while swapping on a phone, 12.1)
     const cap = (s.rules || {}).cap || 50000, left = cap - sal;
     const capTxt = `${_ndMoney(sal)} <span class="${left < 0 ? "nd-out" : "nd-muted"}">(${left < 0 ? `${_ndMoney(-left)} over` : `${_ndMoney(left)} left`})</span>`;
     const foot = `<tr class="nd-lutot"><td>Total</td><td>${filled} of ${ids.length} filled</td><td>${capTxt}</td><td>${_ndNum(pts)}</td><td></td></tr>`;
-    // the table under it may have moved since: the lineup's own mean is the one it was built on, the same men's now beside it
+    // the table under it may have moved since: the lineup's own mean is the one it was built on, the same men's now beside
+    // it. One he edited, swapped or typed has only the table's: until 2026-12-22 its head kept the built lineup's mean
     const nowTxt = built && !edited && lu.sum_mean != null && filled === ids.length && Math.abs(pts - lu.sum_mean) >= 0.05
       ? ` when built, <b>${_ndNum(pts)}</b> on the table now` : "";
-    h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(lu.sum_mean)}${nowTxt}
-      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="Keep players whose games have started where they are; re-optimize the rest">Late swap</button>` : ""}</div>
-      <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}${foot}</tbody></table></div>${check}${sim}${whyHtml}${swh}</div>`;
+    h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(built && !edited ? lu.sum_mean : filled ? pts : null)}${nowTxt}
+      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="After a game has started: keep the players who have started where they are and choose the rest again">Late swap</button>` : ""}</div>${_ndSwapBox(i)}
+      <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}${foot}</tbody></table></div>${check}${sim}${whyHtml}</div>`;
   });
   return h + _ND_HAND;
 }

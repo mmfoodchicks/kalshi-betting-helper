@@ -2269,6 +2269,13 @@ data-only `sim-history` branch (which never deploys):
     DraftKings' own words are only as new as his last load of the slate: "↻ Reload" beside the picker reads the pool
     again in one tap (never automatic; lineups, locks and confirmations stay).
   - **The held strip** lists the players waiting for his word, best value first, with one-tap Confirm.
+  - **Late swap answers beside its button** (2026-12-22, the owner: "I tap it after build and nothing happens"; guard
+    UI1). Its answer stood under the players in small print, and before a tip it is only ever "nothing better".
+    - It says so at once, then who is locked and what is better: who leaves and who comes in FIRST, then the slots (the
+      players who stay move to UTIL, G and F, so two lists in three held more slots than players changed).
+    - A taken change says to make it on DraftKings: Vigil never touches the entry.
+    - Lineups and his confirmations are kept in the browser until the slate's last tip (`_ndKeepLineups`), so a closed
+      page loses neither. An edited lineup's head shows its own mean (it kept the built one's).
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a
     projection on every Washington night (found 2026-12-22 on the owner's paste). `nba_projection._FIRST` holds the
     first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key

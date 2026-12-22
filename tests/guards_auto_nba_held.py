@@ -972,6 +972,33 @@ const { chromium } = require("playwright");
   // the morning's text pasted after it: the PC's recalculation keeps the newest file's words
   await page.evaluate((t) => { const x = document.querySelector('[data-nd="paste"]'); x.value = t; x.dispatchEvent(new Event("change", { bubbles: true })); }, csv);
   await page.waitForTimeout(250); await settle(); out.pasted = [await get("word"), await page.$eval(".nd-headbox", (x) => x.innerText)];
+  // late swap answers beside its button, and the lineups outlive the page (2026-12-22, the owner: "nothing happens")
+  await page.evaluate(() => _ndBuild(window.__el)); await settle(); const lu2 = await lus();
+  const swap = () => page.evaluate(() => { const a = document.querySelector(".nd-swap"), t = document.querySelector(".nd-lutable"), b = document.querySelector('[data-nd="swap"]'); return [a ? a.innerText.replace(/\s+/g, " ") : null, !!a && a.getBoundingClientRect().top < t.getBoundingClientRect().top && a.getBoundingClientRect().top >= b.getBoundingClientRect().top]; });
+  out.nswap = await page.evaluate(() => { document.querySelector('[data-nd="swap"]').click(); return document.querySelector(".nd-swap").innerText; });
+  await page.waitForFunction(() => !(_ND.swap[0] || {}).busy, null, { timeout: 20000 }); out.swap = await swap(); out.swapsame = (await lus()) === lu2;
+  await page.evaluate(() => { const real = _ndJSON, ids = _ND.lineups[0].slice(); const spare = _ND.slate.players.find((p) => !ids.includes(p.id));
+    window._ndJSON = async (u, b) => (u.includes("lateswap") ? { locked: [{ slot: "PG", name: "Tipped <Man>" }], changes: [{ slot: "UTIL", out: "Old Man", in: spare.name }], lineup: { proven: true, lineup: ids.map((id, k) => ({ id: k === 7 ? spare.id : id })) } } : real(u, b)); });
+  await page.click('[data-nd="swap"]'); await page.waitForTimeout(120); out.swapped = await swap();
+  // the table moves on after the answer: it says so. His own edit drops an answer that was about another lineup
+  out.since = await page.evaluate(() => { const s = _ND.slate, was = s.read_ts; s.read_ts = was + 60; const later = _ndSwapBox(0); s.read_ts = was; return [later.includes("tap Late swap again"), _ndSwapBox(0).includes("tap Late swap again")]; });
+  out.edited = await page.evaluate(() => { const el = window.__el, keep = [_ND.swap[0], _ND.lineups[0].slice(), _ND.edit], got = [];
+    for (const how of ["replace", "arrange"]) { _ND.swap[0] = keep[0]; _ND.edit = { i: 0, k: 7 };
+      const n = document.createElement(how === "replace" ? "select" : "button"); n.dataset.nd = how; el.querySelector(".nd-body").appendChild(n);
+      if (how === "replace") { n.innerHTML = `<option value="${keep[1][7]}" selected></option>`; n.dispatchEvent(new Event("change", { bubbles: true })); }
+      else { n.dataset.arr = keep[1].join(","); n.click(); }
+      got.push(_ND.swap[0] === undefined); }
+    _ND.swap[0] = keep[0]; _ND.lineups[0] = keep[1]; _ND.edit = keep[2]; _ndDraw(el); return got; });
+  await page.waitForTimeout(250); await settle();
+  const txt = (q) => page.$$eval(q, (x) => (x.length ? x[0].innerText : ""));
+  const mean = async () => [((await txt(".nd-luhead")).match(/mean ([\d.]+)/) || [])[1], await txt(".nd-lutot td:nth-child(4)")];
+  await page.click('[data-nd="takeswap"]'); await page.waitForTimeout(150); await settle(); out.taken = await swap(); const lu3 = await lus(); out.moved = lu3 !== lu2; out.mean = await mean();
+  out.moves = await page.evaluate(() => [_ndMoves([{ slot: "PG", out: "A", in: "B" }, { slot: "UTIL", out: "B", in: "C" }]), _ndMoves([{ slot: "PG", out: "A", in: "B" }, { slot: "UTIL", out: "B", in: "A" }]), _ndMoves([{ slot: "C", out: "A", in: "<i>" }])]);
+  const conf = () => page.evaluate(() => JSON.stringify(_ND.confirmed)); out.conf = [await conf()];
+  await page.reload({ waitUntil: "load" }); await page.waitForTimeout(500); await page.evaluate(() => { showPage("nba", "dfs"); }); await page.waitForTimeout(500);
+  await page.evaluate((t) => { window.__el = document.querySelector(".nd-body").parentElement; const x = document.querySelector('[data-nd="paste"]'); x.value = t; x.dispatchEvent(new Event("change", { bubbles: true })); }, csv);
+  await page.waitForTimeout(250); await settle(); out.kept = [(await lus()) === lu3, await page.$$eval(".nd-kept", (x) => x.map((y) => y.innerText).join(" "))]; out.conf.push(await conf()); out.mean = out.mean.concat(await mean());
+  await page.evaluate(() => _ndBuild(window.__el)); await settle(); out.rebuilt = await page.$$eval(".nd-kept", (x) => x.length);
   out.width = await page.evaluate(() => document.scrollingElement.scrollWidth); out.errors = errs;
   console.log("RESULT " + JSON.stringify(out)); await b.close();
 })().catch((e) => { console.log("FAILED " + String(e && e.stack || e).slice(0, 900)); process.exit(1); });
@@ -1077,11 +1104,26 @@ def _browser_checks(ck):
             "one tap": nm(1002) in o["relisted"] and "Confirmed" in o["tap"] and o["allowed"] is True,
             "the reload": o["repool"][0] is True and o["repool"][1]["avail"] == "out" and "DK file" in o["repool"][1]["cell"]
             and o["repool"][2] is True, "the paste": o["pasted"][0] == "O" and "pasted text (loaded " in o["pasted"][1],
+            "late swap says it is working": "looking at the games that have not started" in o["nswap"],
+            "late swap before the first tip": "none of this lineup's games has started" in o["swap"][0]
+            and "same job as Build" in o["swap"][0] and o["swapsame"] is True,
+            "its answer is by the button": o["swap"][1] is True and o["swapped"][1] is True,
+            "late swap after a tip": "1 locked (Tipped <Man>)" in o["swapped"][0] and "Old Man" in o["swapped"][0]
+            and "Use it" in o["swapped"][0],
+            "a taken swap": o["moved"] is True and "make the same change in your DraftKings entry" in o["taken"][0],
+            "news after the answer": o["since"] == [True, False], "his own edit drops the answer": o["edited"] == [True, True],
+            "who leaves and who comes in": o["moves"][0].startswith("<b>A</b> out, <b>C</b> in. Slot by slot: PG A → <b>B</b>")
+            and o["moves"][1].startswith("the same players in other slots") and o["moves"][2] == "C A → <b>&lt;i&gt;</b>",
+            "the head's mean is the lineup's": o["mean"][0] == o["mean"][1] and o["mean"][2] == o["mean"][3],
+            "the lineups outlive the page": o["kept"][0] is True and "kept in this browser" in o["kept"][1],
+            "so do his confirmations": o["conf"][0] == o["conf"][1] and json.loads(o["conf"][0]),
+            "a new build is not an old lineup": o["rebuilt"] == 0,
             "the screen": o["width"] <= 412 and o["errors"] == [], "no network": reached == []}
         ok = bool(want) and static and all(want.values())
         why = str([k for k, v in want.items() if not v] or (r.stdout[-900:] + r.stderr[-300:])) + " " + json.dumps(
             {k: o.get(k) for k in ("held", "held2", "busybox", "later", "head", "waiting", "offagain", "relisted", "tap",
-                                   "allowed", "repool", "pasted")}) + str(reached[:3])
+                                   "allowed", "repool", "pasted", "nswap", "swap", "swapsame", "swapped", "taken",
+                                   "moved", "moves", "mean", "conf", "kept", "rebuilt", "since", "edited")}) + str(reached[:3])
     ck("UI1 the real page at 412 px, the app's own routes, a night played through: the held players lead the card, best "
        "value first; when ESPN drops one the table, the strip and the next build let him in without a tap, while "
        "DraftKings' own Out stays out; the setting he is typing, a minutes limit typed inside the table and the folds he "
@@ -1090,7 +1132,11 @@ def _browser_checks(ck):
        "simulated and on which minutes model; the switch says it is waiting, changes over by itself, labels the table "
        "and the lineups unproven, and gives the standard figures back; one tap on the strip lets a held man into the "
        "next build; Reload takes DraftKings' newest words and leaves his lineups and confirmations alone, and old text "
-       "pasted after it does not undo them for the PC; nothing wider than the screen, no script error", ok, why if not ok else "")
+       "pasted after it does not undo them for the PC; Late swap answers beside its own button (working, nobody locked "
+       "yet, or who is locked and what is better, who leaves and who comes in before the slots), says when the table has "
+       "moved on since, and goes when he edits the lineup himself; a taken change says to make it on DraftKings and the "
+       "lineup's head shows its own mean, and the lineups and his confirmations are back "
+       "after the page is closed and opened; nothing wider than the screen, no script error", ok, why if not ok else "")
 
 
 def run(ck):
