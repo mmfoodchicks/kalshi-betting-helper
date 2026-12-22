@@ -107,8 +107,9 @@ def solve(slots, budget, cands, keep=(), held=(), stack=0, bring=0, time_s=SOLVE
         if any(kept[k] > cnt[k] for k in kept):
             continue
         free = {k: cnt[k] - kept[k] for k in ("QB", "DST", "TE", "RB", "WR")}
-        if fx == "TE" and free["TE"]:
-            continue                                       # a newcomer is never a tight end in the FLEX
+        at7 = [p["id"] for p in list(keep) + list(cands) if p["pos"] == "TE" and p.get("at") == SLOTS.index("FLEX")]
+        if fx == "TE" and not at7:
+            continue                                       # a tight end sits in the FLEX only where his own already does
         groups = []
         for pos in ("DST", "QB", "TE", "RB", "WR"):        # the defense first: everyone chosen after it is held to it
             if not free[pos]:
@@ -137,14 +138,19 @@ def solve(slots, budget, cands, keep=(), held=(), stack=0, bring=0, time_s=SOLVE
             V[g] = T
             nxt = T[c][0]
         end = len(groups)
+        kind = [xs[0]["pos"] if xs else None for _c, xs in groups]
+        after = [sum(groups[h][0] for h in range(g + 1, end) if kind[h] in CATCH) for g in range(end)]
 
         def rec(g, c, i, b, acc, picked, dst, qb):
-            if g == end:
-                team, opp = (qb or {}).get("team"), (qb or {}).get("opp")
-                have = [p for p in fixed + picked if p["pos"] in CATCH]
-                if stack and sum(1 for p in have if p["team"] == team) < stack:
+            owe = {}
+            if (stack or bring) and qb:                    # catchers the shape still wants, by club
+                have = collections.Counter(p["team"] for p in fixed + picked if p["pos"] in CATCH)
+                owe = {t: n - have[t] for t, n in ((qb["team"], stack), (qb.get("opp"), bring)) if n > have[t]}
+                left = after[g] + (c if kind[g] in CATCH else 0) if g < end else 0
+                if sum(owe.values()) > left:
                     return
-                if bring and (not opp or sum(1 for p in have if p["team"] == opp) < bring):
+            if g == end:
+                if fx == "TE" and not any(p["id"] in at7 for p in fixed + picked):
                     return
                 if len({p["game"] for p in fixed + picked}) < 2:
                     return                                 # DraftKings: players from two games at least
@@ -165,6 +171,8 @@ def solve(slots, budget, cands, keep=(), held=(), stack=0, bring=0, time_s=SOLVE
                     proven[0] = False
                     return
                 p = xs[j]
+                if owe and kind[g] in CATCH and not owe.get(p["team"]) and sum(owe.values()) == after[g] + c:
+                    continue                               # every catcher still to come is the stack's
                 w = -(-int(p["salary"]) // 100)
                 if w > b or (dst and p["pos"] != "DST" and _facing(dst, p) and not (p.get("own") and dst.get("own"))):
                     continue
@@ -218,6 +226,10 @@ def swap(lineup, pool, now, time_s=SOLVE_S):
     bad = [p for p in opened if p.get("out")]
     fine = [p for p in opened if not p.get("out")]
     S, B = shape(lu)
+    end = time.time() + time_s
+
+    def left():
+        return max(0.05, end - time.time())
     out = {"locked": len(held), "open": len(opened), "out": [p["name"] for p in bad], "stack": [S, B],
            "fix": None, "better": None, "arrange": None, "worth_pts": WORTH_PTS}
     qb = next(p for p in lu if p["pos"] == "QB")
@@ -239,15 +251,17 @@ def swap(lineup, pool, now, time_s=SOLVE_S):
     base = lu
     if bad:
         # the shape he entered first, then the nearest one a legal lineup can hold
+        sure = True
         for s, b in sorted(((s, b) for s in range(S + 1) for b in range(B + 1)), key=lambda x: (-(x[0] + x[1]), -x[0])):
-            got, _v, proven = solve(slots, budget, new, keep=val, held=held, stack=s, bring=b, time_s=time_s)
+            got, _v, proven = solve(slots, budget, new, keep=val, held=held, stack=s, bring=b, time_s=left())
+            sure = sure and proven
             after = finish(got) if got else None
             if after:
                 base = after
-                out["fix"] = pack(after, proven)
+                out["fix"] = pack(after, sure)
                 break
         else:
-            out["fix"] = {"none": True}
+            out["fix"] = {"none": True, "proven": sure}
     if held and opened and not (bad and out["fix"].get("none")):
         # his quarterback and the men stacked with him stay (in a lineup that has a stack), and so does anyone whose
         # projection is not known: "better" would be a guess
@@ -260,7 +274,7 @@ def swap(lineup, pool, now, time_s=SOLVE_S):
         pool2 = [dict(p, proj=p.get("proj") or 0.0) for p in cur if p["id"] not in stay_ids] + [
             p for p in new if p["id"] not in {c["id"] for c in cur}]
         got, _v, proven = solve(slots, budget, pool2, keep=[dict(p, proj=p.get("proj") or 0.0) for p in stay], held=held,
-                                time_s=time_s)
+                                time_s=left())
         after = finish(got) if got else None
         if after:
             gain = round(total(after) - total(base), 2)
@@ -329,8 +343,7 @@ def _pool_rows(dg):
         raise Refused("DraftKings did not return that slate's players; try again in a minute")
     if any(p.get("cpt_salary") for p in got):
         raise Refused("DraftKings allows no late swap in Showdown: it is one game")
-    hit = racing._form_cache.get(key)
-    return got, (hit[0] if hit else time.time())
+    return got, dk.players_read(dg)                 # when DraftKings answered, not when a relayed copy was handed over
 
 
 def lines(season, week):
@@ -358,7 +371,7 @@ def lines(season, week):
 def pool(dg):
     """(DraftKings' rows for the slate's players, what was read): enough to save a lineup. No projection and nobody let
     in yet."""
-    raw, status_ts = _pool_rows(dg)
+    raw, (status_ts, via) = _pool_rows(dg)
     rows, starts = [], []
     for p in raw:
         ts = nfl_dfs.iso_ts(p.get("starts"))
@@ -375,7 +388,7 @@ def pool(dg):
                      "out": f"DraftKings: {st or 'not available'}"
                      if st in nfl_dfs._OUT_STATUS or not p.get("available", True) else None,
                      "questionable": st in ("Q", "QUESTIONABLE"), "entry": False})
-    return rows, {"status_ts": status_ts, "first_ts": min(starts)[0] if starts else None,
+    return rows, {"status_ts": status_ts, "status_via": via, "first_ts": min(starts)[0] if starts else None,
                   "last_ts": max(starts)[0] if starts else None, "first": min(starts)[1] if starts else None,
                   "games": len({r["game"] for r in rows if r["game"]})}
 

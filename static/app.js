@@ -7316,7 +7316,7 @@ function renderNflDfs(d) {
   }).join("");
   const rows = rowsOf(d.lineup);
   // ☆ Save (static/nflsaved.js): for the slate the picker is on, or the one the server loaded by itself; Classic only
-  const saveDg = (d.dk_slate || {}).draft_group_id || (($("dfsDkSlate") || {}).value || "");
+  const saveDg = (d.dk_slate || {}).draft_group_id || d._dg || "";
   const saveBtn = (i, lineup) => (d.mode !== "showdown" && typeof nflSaveBtn === "function" ? nflSaveBtn("sheet", i, saveDg, lineup) : "");
   // A showdown multi-entry: one build per captain (the server spreads the
   // captains, which is how a big single-game GPP is played), each scored
@@ -7390,6 +7390,7 @@ function dfsDetectSport(text) {
 
 async function runDfsSim() {
   const box = $("simResults");
+  const dgAtRun = ($("dfsDkSlate") || {}).value || "";      // ☆ Save keeps a lineup with the slate it was run on
   const csv = $("dfsCsv").value;
   const sp = $("dfsSport").value;
   if (!csv.trim()) {
@@ -7432,7 +7433,7 @@ async function runDfsSim() {
       : "";
     if (d.total_ceil != null) { box.innerHTML = dkNote + renderMlbDfs(d); return; }   // sim-driven MLB
     if (d.is_lol) { box.innerHTML = dkNote + renderLolDfs(d); return; }
-    if (d.lineup && d.lineup[0] && d.lineup[0].slot) { box.innerHTML = dkNote + renderNflDfs(d); return; }
+    if (d.lineup && d.lineup[0] && d.lineup[0].slot) { d._dg = dgAtRun; box.innerHTML = dkNote + renderNflDfs(d); return; }
     const dfsRow = (p) => {
       const startTag = p.start != null ? `<span class="legtag">P${p.start}</span> ` : "";
       let pd = "";

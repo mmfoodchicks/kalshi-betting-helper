@@ -478,16 +478,32 @@ def slate_shape(draft_group_id, sport=None):
     return _lobby_cached(("dk_shape", draft_group_id, (sport or "").lower()), 600, build)
 
 
+_PLAYERS_READ = {}            # {draft group: (when DraftKings answered, who asked)} for the pool players() last returned
+
+
+def players_read(draft_group_id):
+    """(when DraftKings answered the pool players() returns for this group, "draftkings" or "pc-relay"), or (None,
+    None). A copy the PC relayed is dated by its arrival (_get's `meta`), which can be half an hour before it was
+    served: "statuses read 12:35" over a 12:15 copy is worse than no time at all (the NFL late swap's review,
+    2026-12-22)."""
+    return _PLAYERS_READ.get(str(draft_group_id), (None, None))
+
+
 def players(draft_group_id):
     """The slate's player pool: [{name, salary, position, roster_pos, game, team,
     avg_ppg, status, opp_pitcher, available, cpt_salary}] — de-duplicated (DK
     lists a player once per roster slot). `salary` is the BASE price; in a
     captain format (F1, Showdown) the 1.5x captain price is `cpt_salary`."""
     def build():
+        meta = {}
         try:
-            d = _get(_DRAFTABLES.format(dg=draft_group_id), timeout=30)
+            d = _get(_DRAFTABLES.format(dg=draft_group_id), timeout=30, meta=meta)
         except Exception:
             return None
+        _PLAYERS_READ.pop(str(draft_group_id), None)
+        _PLAYERS_READ[str(draft_group_id)] = (time.time() - float(meta.get("age_s") or 0.0), meta.get("source") or "draftkings")
+        while len(_PLAYERS_READ) > _FAILURES_MAX:
+            _PLAYERS_READ.pop(next(iter(_PLAYERS_READ)))
         seen = {}
         for x in d.get("draftables") or []:
             nm = x.get("displayName")

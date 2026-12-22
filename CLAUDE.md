@@ -476,10 +476,14 @@ data-only `sim-history` branch (which never deploys):
     projected point (`WORTH_PTS`, a display rule, not a measurement): a pure projection search would trade a tournament
     stack for half a point. Any open spot can also take any playable man (past our depth gate too, marked).
   - Projections are the lineup sheet's own (`lines`: Sleeper's weekly lines, no simulation, at most 10 minutes old);
-    DraftKings' statuses at most 2 minutes old; the sheet's roster gate says who may come in, and an unread depth chart
-    is said, never silent. A man with no projection is flagged, never called out (a name Sleeper spells another way).
-  - The search is exact (a knapsack bound, held to a brute force: 10 ms on Christmas's slate). Classic only: DraftKings
-    has no late swap in Showdown. Vigil never touches the entry.
+    DraftKings' statuses are asked for again after 2 minutes and dated by when DraftKings ANSWERED (`dk.players_read`):
+    a copy the PC relayed can be half an hour old, and stamped "read now" it would hide an inactive list. The page says
+    its age from ten minutes on. The sheet's roster gate says who may come in, and an unread depth chart is said, never
+    silent. A man with no projection is flagged, never called out (a name Sleeper spells another way).
+  - The search is exact (a knapsack bound, held to a brute force: 10 ms on Christmas's slate), on one clock for the
+    whole answer (`SOLVE_S`); one that ran out of time says so, never "no legal lineup". His own tight end may stay in
+    the FLEX; a newcomer never goes there. Classic only: DraftKings has no late swap in Showdown. Vigil never touches
+    the entry.
 - **DFS information sources** (2026-10-18; each rule written before its
   numbers). **Recent usage SHIPPED** (`nfl_usage.py`, from 2026 week 7):
   inside `nfl_dfs_sim.weekly_games`, before `nfl_recon`, each team's

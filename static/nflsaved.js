@@ -5,7 +5,7 @@
 // drops the page and on the computer too. One tap brings it back with everyone's status, kickoff and projection as they
 // stand, and what late swap would do. Vigil never touches the DraftKings entry. No inline handlers; every string escaped.
 const _NS_SLOTS = ["QB", "RB", "RB", "WR", "WR", "WR", "TE", "FLEX", "DST"];
-const _NS = { el: null, list: null, listTs: 0, open: false, lu: null, ans: null, opt: null, all: false, saving: {}, reg: {}, seq: 0 };
+const _NS = { el: null, list: null, listTs: 0, open: false, lu: null, ans: null, opt: null, all: false, saving: {}, reg: {}, as: {}, seq: 0 };
 
 function _nsEsc(x) {
   return String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -51,7 +51,8 @@ function _nsRows() { return Array.isArray(_NS.list) ? _NS.list : []; }
 // `where` and `i` name the lineup's place on the page; its players are kept beside the button's own key, so a board
 // redrawn under it never saves another lineup.
 function _nsKey(dg, lineup) { return `${dg}|${(lineup || []).map((p) => p.name).sort().join("|")}`; }
-function _nsSavedAs(key) { return _nsRows().find((r) => _nsKey(r.dg, r.players) === key) || null; }
+// ... or the one it was just saved as: a board can spell a name another way than DraftKings, whose spelling the list keeps
+function _nsSavedAs(key) { return _nsRows().find((r) => _nsKey(r.dg, r.players) === key || r.id === _NS.as[key]) || null; }
 function nflSaveBtn(where, i, dg, lineup) {
   const slots = (lineup || []).map((p) => p.slot).sort().join();
   if (!dg || slots !== _NS_SLOTS.slice().sort().join()) return "";         // Classic only, and never a half lineup
@@ -75,6 +76,7 @@ async function _nsSaveClick(ev) {
   b.disabled = true; b.textContent = "Saving…"; if (err) err.textContent = "";
   const d = await _nsCall({ action: "save", dg: r.dg, lineup: r.lineup });
   b.disabled = false;
+  if (d.id) _NS.as[r.key] = d.id;
   if (d.error && err) err.textContent = ` Not saved: ${d.error}`;
   _nsMarks(); _nsDraw();
 }
@@ -141,9 +143,11 @@ function _nsAnswer() {
     const who = out.map((r) => `<b>${_nsEsc(r.name)}</b> is out (${_nsEsc(r.out)})`).join("; ");
     if (a.fix && !a.fix.none) {
       const lost = a.fix.stack[0] < a.stack[0] || a.fix.stack[1] < a.stack[1];
-      h += line("nd-out", `${who}. Best replacement: ${_ndMoves(a.fix.changes)}.${use("fix")}${lost ? " No legal lineup keeps your whole stack." : ""}`);
-    } else h += line("nd-out", `${who}, and no legal lineup fits a replacement under the cap.`);
-  } else if (open.length) h += line("nd-ok", "Nobody in your open spots is listed out.");
+      h += line("nd-out", `${who}. Best replacement: ${_ndMoves(a.fix.changes)}.${use("fix")}${!a.fix.proven ? " The search ran out of time, so a better one may exist: check ⇄ too." : lost ? " No legal lineup keeps your whole stack." : ""}`);
+    } else h += line("nd-out", a.fix && !a.fix.proven ? `${who}. The search ran out of time: pick a replacement with ⇄ below.` : `${who}, and no legal lineup fits a replacement under the cap.`);
+  } else if (open.length) h += line("nd-ok", `Nobody in your open spots is listed out, as of ${_nsMT(a.read.status_ts)}.`);
+  const old = Math.round((a.now - a.read.status_ts) / 60);
+  if (open.length && old >= 10) h += line("nd-q", `DraftKings' statuses here are ${old} minutes old: DraftKings refused the site and your PC passed them on. Check your open players on DraftKings, or tap Late swap again in a minute.`);
   const b = a.better;
   if (b && !b.none && b.worth) {
     h += line("", `${out.length ? "Or go further" : "More projected points"}: <b>+${_nsPts(b.gain)}</b>. ${_ndMoves(b.changes)}.${use("better")}${a.stack[0] ? " Your quarterback and his stack stay." : ""}`);
@@ -160,7 +164,7 @@ function _nsAnswer() {
   const nop = open.filter((r) => r.no_proj && !r.out);
   if (nop.length) h += line("nd-q", `No projection found for ${nop.map((r) => _nsEsc(r.name)).join(", ")}: check on DraftKings that they are playing.`);
   if (a.read.gate !== "ok") h += line("nd-q", "The depth charts could not be read just now: check that anyone new is a starter.");
-  return h + line("nd-muted", `DraftKings' statuses read ${_nsMT(a.read.status_ts)} · Sleeper's projections read ${_nsMT(a.read.lines_ts)}. Projections are not results.`);
+  return h + line("nd-muted", `DraftKings' statuses read ${_nsMT(a.read.status_ts)}${a.read.status_via === "pc-relay" ? " through your PC" : ""} · Sleeper's projections read ${_nsMT(a.read.lines_ts)}. Projections are not results.`);
 }
 function _nsTable() {
   const a = _NS.ans || {}, rows = a.rows || (a.was || {}).rows;

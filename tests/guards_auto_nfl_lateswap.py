@@ -9,6 +9,8 @@ The owner, after the NBA one: "Would this feature be useful in nfl for classic? 
        nobody else, holding the stack's shape whenever a legal lineup can; `better` leaves the quarterback and the men
        stacked with him alone, is the brute force's best over the rest and says when it is not worth a change; both are
        legal; before the first kickoff there is no `better`, and nobody ever leaves for being unprojected
+  LW2b the clock: a big slate with most of the lineup out is still answered with his stack, in seconds; a search the
+       clock stops is said to be unfinished, never that no legal lineup exists
   LW3  the replacements listed for a slot are legal lineups one tap away, best projection first; the FLEX hint trades
        places with the latest kickoff at the FLEX's own position, and only before the first kickoff
   LW4  what it reads: DraftKings' word is out (O, OUT, IR, D, a disabled row) or Questionable, Sleeper's word too, a
@@ -84,8 +86,8 @@ def _entered(rng, rows, L):
         opps = [p for p in rows if p["team"] == qb["opp"] and p["pos"] in ("WR", "TE")]
         core = rng.sample(mates, rng.choice((0, 1, 2, 2))) + (rng.sample(opps, 1) if rng.random() < 0.6 else [])
         take = {"WR": [p for p in core if p["pos"] == "WR"], "TE": [p for p in core if p["pos"] == "TE"], "RB": []}
-        fx = rng.choice(("RB", "WR"))
-        want = {"RB": 2 + (fx == "RB"), "WR": 3 + (fx == "WR"), "TE": 1}
+        fx = rng.choice(("RB", "WR", "RB", "WR", "RB", "WR", "TE"))
+        want = {"RB": 2 + (fx == "RB"), "WR": 3 + (fx == "WR"), "TE": 1 + (fx == "TE")}
         if any(len(take[k]) > want[k] for k in want):
             continue
         used = {p["id"] for p in core} | {qb["id"]}
@@ -95,7 +97,7 @@ def _entered(rng, rows, L):
         d = rng.choice([p for p in rows if p["pos"] == "DST"])
         for k in take:
             rng.shuffle(take[k])
-        lu = [qb] + take["RB"][:2] + take["WR"][:3] + take["TE"][:1] + (take["RB"][2:] or take["WR"][3:]) + [d]
+        lu = [qb] + take["RB"][:2] + take["WR"][:3] + take["TE"][:1] + (take["RB"][2:] or take["WR"][3:] or take["TE"][1:]) + [d]
         if _legal(lu, L) and not _faces(lu):
             return lu
     raise RuntimeError("no lineup")
@@ -110,12 +112,14 @@ def _brute(L, slots, budget, cands, keep, held, stack=0, bring=0):
     for fx in (("RB", "WR", "TE") if any(s == "FLEX" for _i, s in slots) else (None,)):
         cnt = need + collections.Counter([fx] if fx else [])
         free = {k: cnt[k] - kept[k] for k in ("QB", "RB", "WR", "TE", "DST")}
-        if min(free.values()) < 0 or (fx == "TE" and free["TE"]):
+        if min(free.values()) < 0:
             continue
         by = {k: [p for p in cands if p["pos"] == k and p["id"] not in {q["id"] for q in fixed}] for k in free}
         for combo in itertools.product(*[itertools.combinations(by[k], free[k]) for k in free]):
             new = [p for c in combo for p in c]
             allp = fixed + new
+            if fx == "TE" and not any(p["pos"] == "TE" and p.get("at") == 7 for p in list(keep) + new):
+                continue
             if sum(p["salary"] for p in keep) + sum(p["salary"] for p in new) > budget:
                 continue
             if len({p["game"] for p in allp}) < 2:
@@ -137,7 +141,7 @@ def _brute(L, slots, budget, cands, keep, held, stack=0, bring=0):
 def _solver_checks(ck):
     import nfl_lateswap as L
     rng = random.Random(2612)
-    bad, n, shaped, none = [], 0, 0, 0
+    bad, n, shaped, none, te7 = [], 0, 0, 0, 0
     for case in range(260):
         rows = _slate(rng, wr=2 if case % 3 else 3)
         lu = [dict(p, own=True, at=i) for i, p in enumerate(_entered(rng, rows, L))]
@@ -154,6 +158,7 @@ def _solver_checks(ck):
         s, b = (rng.choice((0, 0, 1, 2)), rng.choice((0, 0, 1)))
         # a tight cap makes the money bind
         budget = 50000 - sum(p["salary"] for p in held) - rng.choice((0, 0, 1500, 4000))
+        te7 += any(p["pos"] == "TE" and p["at"] == 7 for p in opened)
         got, v, proven = L.solve(slots, budget, cands, keep=keep, held=held, stack=s, bring=b)
         want = _brute(L, slots, budget, cands, keep, held, s, b)
         n += 1
@@ -178,10 +183,67 @@ def _solver_checks(ck):
     alone, _v, _p = L.solve([(5, "WR")], 9000, [star], held=held)
     if not got or got[0]["id"] != other["id"] or v != 4.0 or alone is not None:
         bad.append(("one game", got, v, alone))
+    # his own tight end holds the FLEX: one new tight end may take the other spot, never both
+    base = _slate(random.Random(4), games=2)
+    te = [dict(p, own=False, at=None, salary=3000) for p in base if p["pos"] == "TE"][:3]
+    his, first, second = dict(te[0], own=True, at=7, proj=2.0), dict(te[1], proj=12.0), dict(te[2], proj=11.0)
+    seven = [dict(p, own=True) for k, n in (("QB", 1), ("RB", 2), ("WR", 3), ("DST", 1)) for p in [x for x in base if x["pos"] == k][:n]]
+    seven[-1], seven[1] = dict(seven[-1], opp="nobody"), dict(seven[1], game="A1 @ H1")          # two games
+    for keep, cands in (([], [his, first, second]), ([his], [first, second])):
+        got, v, _p = L.solve([(6, "TE"), (7, "FLEX")], 9000, cands, keep=keep, held=seven)
+        seat = L.assign([(6, "TE"), (7, "FLEX")], got) if got else None
+        if v != 14.0 or not seat or seat[6]["id"] != first["id"] or seat[7]["id"] != his["id"]:
+            bad.append(("his tight end in the FLEX", v, seat))
     ck("LW1 the late-swap search is exact: on random three-game slates, part played, with players kept, money tight and "
        "the stack's shape asked for, its total is the brute force's over every combination of newcomers (cap, FLEX "
        "without a new tight end, defense rule, two games), it finds nothing exactly when the brute force does, and its "
-       "answer seats in legal slots", not bad and n >= 150 and shaped >= 60 and none >= 3, str((bad[:4], n, shaped, none)))
+       "answer seats in legal slots; a tight end he plays in the FLEX may stay there, a new one never sits there",
+       not bad and n >= 150 and shaped >= 60 and none >= 3 and te7 >= 10, str((bad[:4], n, shaped, none, te7)))
+
+
+def _clock_checks(ck):
+    import nfl_lateswap as L
+    rng = random.Random(8)
+    big = []
+    for g in range(5):
+        for r in _slate(rng, games=3):
+            big.append(dict(r, id=f"{g}{r['id']}", name=f"{g} {r['name']}", team=f"{g}{r['team']}", opp=f"{g}{r['opp']}",
+                            game=f"{g}{r['game']}", start_ts=T0 if (g, r["game"]) == (0, "A0 @ H0") else T0 + 3 * 86400))
+    # six of nine out of a fifteen-game slate: the shape he entered is found, not given up on
+    slow, lost, n = 0.0, [], 0
+    for case in range(12):
+        lu = _entered(rng, big, L)
+        open_ = [p["id"] for p in lu if p["start_ts"] > T0]
+        out = set(rng.sample(open_, min(6, len(open_))))
+        rows = [dict(p, out="O", entry=False) if p["id"] in out else p for p in big]
+        by = {p["id"]: p for p in rows}
+        t = time.time()
+        a = L.swap([by[p["id"]] for p in lu], rows, T0 + 60)
+        slow = max(slow, time.time() - t)
+        n += 1
+        if a["fix"].get("none") or not a["fix"]["proven"] or a["fix"]["stack"][0] < a["stack"][0] or a["fix"]["stack"][1] < a["stack"][1]:
+            lost.append((case, a["stack"], a["fix"].get("stack"), a["fix"]["proven"]))
+    # a search the clock stops says so: it is never "no legal lineup"
+    lu = _entered(rng, big, L)
+    while sum(L.shape(lu)) < 2 or not any(p["start_ts"] > T0 for p in lu):
+        lu = _entered(rng, big, L)
+    rows = [dict(p, out="O", entry=False) if p["id"] in {x["id"] for x in lu if x["start_ts"] > T0} else p for p in big]
+    by = {p["id"]: p for p in rows}
+    real, calls = L.solve, []
+
+    def stopped(*a, **k):
+        calls.append(k["time_s"])
+        time.sleep(0.02)
+        return None, None, False
+    L.solve = stopped
+    try:
+        a = L.swap([by[p["id"]] for p in lu], rows, T0 + 60, time_s=0.1)
+    finally:
+        L.solve = real
+    said = a["fix"] == {"none": True, "proven": False} and len(calls) >= 3 and all(a_ > b_ for a_, b_ in zip(calls, calls[1:3]))
+    ck("LW2b the clock: with six of nine players out on a fifteen-game slate the replacement still holds the stack he "
+       "entered, proven, in seconds; one clock runs for the whole answer, and a search it stops is said to be unfinished, "
+       "never that no legal lineup exists", not lost and n == 12 and slow < 4.0 and said, str((lost, round(slow, 2), a["fix"], calls)))
 
 
 def _seats(slots, players):
@@ -245,7 +307,7 @@ def _answer_checks(ck):
                     break
             if want is None:
                 seen["no legal fix"] += 1
-                if a["fix"] != {"none": True}:
+                if a["fix"] != {"none": True, "proven": True}:
                     say("a fix the rules do not allow", a["fix"])
                 continue
             fx = [by[i] for i in a["fix"]["ids"]]
@@ -436,9 +498,12 @@ class _Slate(object):
                      self.S.kicker_projections)
         self.cache = dict(self.S._cache)
         self.gate = None
+        self.relayed = 0
 
         def get(url, timeout=25, meta=None):
             self.reads["dk"] += 1
+            if meta is not None:
+                meta.update(source="pc-relay" if self.relayed else "draftkings", age_s=float(self.relayed))
             rows = [{"displayName": r["name"], "salary": r["salary"], "position": r["position"], "status": r["status"],
                      "teamAbbreviation": r["team"], "playerDkId": r["dk_id"], "isDisabled": not r["available"],
                      "competition": {"name": r["game"], "startTime": r["starts"]}} for r in self.rows]
@@ -545,6 +610,14 @@ def _read_checks(ck):
         again = ({x: E.reads[x] - n0.get(x, 0) for x in ("dk", "nfl_sleeper", "nfl_dst")} == {"dk": 1, "nfl_sleeper": 1, "nfl_dst": 1}
                  and next(x for x in rows2 if x["name"] == E.by["A1WR0"]["name"])["out"] == "DraftKings: O"
                  and read2["status_ts"] > read["status_ts"] and read2["lines_ts"] > read["lines_ts"])
+        # DraftKings refused the site and the PC's copy of twenty minutes ago stands in: it is dated by itself
+        E.rc._form_cache.pop(k, None)
+        E.relayed = 1200
+        _r, relay = L.slate(E.dg)
+        aged = (read2["status_via"] == "draftkings" and abs(read2["status_ts"] - time.time()) < 60
+                and relay["status_via"] == "pc-relay" and abs(relay["status_ts"] - (time.time() - 1200)) < 60)
+        E.relayed = 0
+        E.fresh()
         E.gate = "Sleeper is down"
         rows3, read3 = L.slate(E.dg)
         blind = (read3["gate"] != "ok" and any(x["entry"] for x in rows3)
@@ -574,11 +647,12 @@ def _read_checks(ck):
         E.D.slate_season_type = lambda rows, starts=None: (True, None)
         aug = _err(L.slate, E.dg)
         refused = "Showdown" in (sd or "") and "did not return" in (empty or "") and "regular-season" in (aug or "")
-    ok = [status, sheet, calm, again, blind, res, named, refused]
+    ok = [status, sheet, calm, again, aged, blind, res, named, refused]
     ck("LW4 what it reads: DraftKings' O and Doubtful, a disabled row, and Sleeper's Out and Injured Reserve are out with "
        "whose word it is, either one's Questionable is flagged, and a man Sleeper does not know, or has no projection for, "
        "is not called out and does not come in; every projection is the lineup sheet's own (player_pool's, run here); the "
-       "statuses and the lines are read again once old and not before; with no trustworthy depth chart it still answers and "
+       "statuses and the lines are read again once old and not before, and a copy the PC relayed is dated by its arrival, "
+       "never by the tap; with no trustworthy depth chart it still answers and "
        "says so; a showdown, an unread pool and a slate outside the regular season are refused in words; a lineup resolves "
        "by id or by name and club in any order, and a stranger, a repeat or a man in the wrong slot is named",
        all(ok), str((ok, words, said, (sd, empty, aug), [x for x in same if (x[1] or 0) != (x[2] or 0)][:4])))
@@ -671,9 +745,17 @@ const { chromium } = require("playwright");
   // two asks in flight: the old one's answer, landing last, is not the card's
   out.race = await page.evaluate(async () => { const real = _nsJSON; let n = 0; window._nsJSON = (u, b) => (++n === 1 ? new Promise((r) => setTimeout(() => r({ error: "the old answer" }), 250)) : real(u, b));
     _nsAsk(); await _nsAsk(); await new Promise((r) => setTimeout(r, 400)); window._nsJSON = real; return _NS.ans.error || "the new one"; });
+  out.age = await page.evaluate(() => { const a = _NS.ans, was = Object.assign({}, a.read); a.read.status_ts = a.now - 1260; a.read.status_via = "pc-relay"; const t = _nsAnswer(); Object.assign(a.read, was); return [t.replace(/<[^>]+>/g, " "), _nsAnswer().includes("minutes old")]; });
+  out.spelt = await page.evaluate(() => { const l = _NS_SLOTS.map((s, i) => ({ slot: s, name: "Other " + i, team: "X" })), k = _nsKey(1, l), before = nflSaveBtn("t", 5, 1, l).includes("★"); _NS.as[k] = _NS.list[0].id; const after = nflSaveBtn("t", 5, 1, l).includes("★"); delete _NS.as[k]; return [before, after]; });
   await page.click("[data-ns=close]"); out.closed = await page.$$eval(".ns-card", (x) => x.length);
   out.width = await page.evaluate(() => document.scrollingElement.scrollWidth);
-  await page.click("[data-ns=del]"); await page.waitForFunction(() => _NS.list.length === 0, null, { timeout: 20000 }); out.gone = await txt("#nflSavedBox"); out.errors = errs;
+  await page.click("[data-ns=del]"); await page.waitForFunction(() => _NS.list.length === 0, null, { timeout: 20000 }); out.gone = await txt("#nflSavedBox");
+  // he presses Run, then moves the slate picker while it works: the lineups are still the first slate's
+  out.slate = await page.evaluate(async (F) => { const sel = document.getElementById("dfsDkSlate"), real = window.fetch, sheet = Object.assign({}, F.sheet); delete sheet.dk_slate;
+    sel.innerHTML = '<option value="111">a</option><option value="222">b</option>'; sel.value = "111"; document.getElementById("dfsCsv").value = "x";
+    window.fetch = (u, o) => (String(u).includes("/api/simulate/dfs") ? new Promise((r) => setTimeout(() => r({ json: async () => sheet }), 80)) : real(u, o));
+    const run = runDfsSim(); sel.value = "222"; await run; window.fetch = real; return String(_NS.reg["sheet:0"].dg); }, F);
+  out.errors = errs;
   console.log("RESULT " + JSON.stringify(out)); await b.close();
 })().catch((e) => { console.log("FAILED " + e.message); process.exit(1); });
 """
@@ -751,12 +833,14 @@ def _page_checks(ck, shots=""):
             "every status in the table": len(o["rows"]) == 10 and "🔒 locked" in o["rows"][0] and qb in o["rows"][0] and wr in o["rows"][3]
             and "OUT" in o["rows"][1] and "QUESTIONABLE" in o["rows"][6] and "🔒" not in o["rows"][1],
             "a replacement taken": o["fixed"][2] is True and "Changed here" in o["fixed"][0] and rb in o["fixed"][0]
-            and "make the same change in your DraftKings entry" in o["fixed"][0] and "Nobody in your open spots is listed out" in o["fixed"][0]
+            and "make the same change in your DraftKings entry" in o["fixed"][0] and "Nobody in your open spots is listed out, as of" in o["fixed"][0]
             and o["fixed"][1] == "☆ Save change",
             "another player for a spot": len(o["opts"]) >= 2 and all("$" in t and h >= 44 for t, h in o["opts"]) and o["picked"][0] is True
             and "Tap Save change" in o["picked"][1],
             "saved over its own copy": o["saved"][:2] == [1, True] and "Changed here" in o["saved"][2] and "Tap Save change" not in o["saved"][2],
             "a slow old answer": o["race"] == "the new one",
+            "how old, and through whom": "21 minutes old" in o["age"][0] and "through your PC" in o["age"][0] and o["age"][1] is False,
+            "the slate he ran": o["slate"] == "111", "a name spelt another way": o["spelt"] == [False, True],
             "closed and deleted": o["closed"] == 0 and "none yet" in o["gone"], "the screen": o["width"] <= 412 and o["errors"] == []}
         ok = bool(want) and all(want.values())
         why = str([k for k, v in want.items() if not v] or (r.stdout[-700:] + r.stderr[-300:])) + " " + json.dumps(o)[:2600]
@@ -770,7 +854,7 @@ def _page_checks(ck, shots=""):
 
 def run(ck):
     import traceback
-    for label, fn in (("LW1", _solver_checks), ("LW2", _answer_checks), ("LW3", _option_checks), ("LW4", _read_checks),
+    for label, fn in (("LW1", _solver_checks), ("LW2", _answer_checks), ("LW2b", _clock_checks), ("LW3", _option_checks), ("LW4", _read_checks),
                       ("LW5", _route_checks), ("LWU", _page_checks)):
         try:
             fn(ck)
