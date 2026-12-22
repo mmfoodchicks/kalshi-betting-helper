@@ -53,7 +53,11 @@ The first row of each block reproduces the board's own stamps: mean salary $49,1
 
 - **Stack mix**: closer on both, by a lot on 12-06. Ownership does not move.
 - **Salary spent**: the crowd's mean salary moves $22 and $90 of a gap of about $750. The gap is real; this
-  constant does not close it.
+  constant does not close it. One limit (the Fable review): the calibration behind this row is a short one (one round
+  of 4,000-lineup draws; production runs up to four of 40,000), and its draw reached $48,726 and $49,683 of the
+  $49,861 it was asked for. On 12-06 the board's own calibration falls short the same way ($48,627 of $49,400: that
+  slate cannot meet the ownership and salary targets together). A calibration that hit its target would move the
+  crowd somewhat more, but it is a tenth of the ownership target either way.
 - **Defense vs own QB**: the crowd goes from near the real share to almost never (0.007% and 0.015%).
 
 ## 4. What follows

@@ -130,6 +130,8 @@ The owner tried all three on 2026-12-22 and DraftKings served an empty file (0 b
 | MIN @ NE, 12-10 | 198629234 | the same |
 
 **Waiting for an export**: DET @ MIN (12-20, 198946261) and NE @ KC (12-21, 198946367), both $1M with a board built
-before lock. In the calendar's order they come before any later game. How long DraftKings keeps an export is not known
+before lock. In the calendar's order they come before any later game. The reads, the skips and these two are every
+showdown whose largest contest was $1M or more among the boards on the data branch since the registration (the PC
+builds one for each of $500,000 or more). How long DraftKings keeps an export is not known
 exactly: 12-10's was gone twelve days later, and the two of 12-13 and 12-14 were written on game night, so they may
 have been downloaded then. Ask the morning after each game.
