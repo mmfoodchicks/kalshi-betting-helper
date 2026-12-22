@@ -227,6 +227,32 @@ def run(ck):
        and dev["frozen"] == SF.FROZEN and sorted(int(c) for c in dev["contests"]) == sorted(SF.DEVELOPMENT)
        and reg["development_table_sha256"] == _sha("research/data/sd_field/dev.json"), str(e)[:200])
 
+    # ---- SF6: the reads on file are the test's own, and still say what their summaries say (2026-12-22) ------------
+    ddir, fdir = os.path.join(ROOT, "research", "data", "sd_field"), os.path.join(ROOT, "research", "data", "dk_fields")
+    reads = [json.load(open(os.path.join(ddir, f))) for f in sorted(os.listdir(ddir)) if f.startswith("read_")]
+    idx_f = json.load(open(os.path.join(fdir, "index.json")))
+    import nfl_dfs as _nd6
+    skipped = {198502028, 198502097, 198629234}
+    off = []
+    for r in reads:
+        c = str(r["contest_id"])
+        lock6 = _nd6.iso_ts(r["starts"])
+        if (r["contest_id"] in SF.DEVELOPMENT or r["contest_id"] in skipped or not (idx_f.get(c) or {}).get("final")
+                or r["registration_block"] != reg["block"] or r["summary_sha256"] != _sha(f"research/data/dk_fields/dk_field_{c}.json")
+                or not _nd6.iso_ts(reg["registered_utc"]) < lock6 or not int(r["board_built_ts"]) < lock6
+                or r["verdicts"] != {n: SF.verdict(r, n) for n in ("F0", "S1", "S2")}):
+            off.append(c)
+    rep6 = open(os.path.join(ROOT, "research", "reports", "sd_field.md")).read().split("## 6. Reads")[1]
+    held = SF.test_verdict(reads)["S1"]["held_on"]
+    ck("SF6 every committed read is a test contest's (locked after the registration, its board built before lock, not a "
+       "development or a skipped contest), carries the registration's block and its summary's own sha256, and its "
+       "verdicts are what its figures give; the report's section 6 counts them, names every skip with its reason, and "
+       "claims no verdict before the eighth",
+       len(reads) >= 4 and not off and f"**{len(reads)} of 8" in rep6 and all(str(c) in rep6 for c in skipped)
+       and f"| **S1 (primary)** | {held['P1']} of {len(reads)} | {held['P2']} of {len(reads)} | {held['P3']} of {len(reads)} |" in rep6
+       and SF.test_verdict(reads)["complete"] is (len(reads) >= 8) and ("No verdict until all eight" in rep6 or len(reads) >= 8),
+       f"{off} {len(reads)} {held}")
+
 
 if __name__ == "__main__":
     PASS, FAIL = [], []

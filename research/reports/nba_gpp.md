@@ -30,7 +30,7 @@ exact search over the draft group's pool). Ownership sums are the sum of the eig
 
 | Contest | Slate | Entries | Winner | Top 0.1% | Top 1% | Real optimum | Winner / optimum |
 |---|---|---|---|---|---|---|---|
-| 198863468 Zone Special ($5) | 12-16, 12 games | 64,542 | 349.25 | 314.25 | 294.25 | 395.75 | 0.883 |
+| 198863468 Zone Special ($5) | 12-16, 12 games | 64,542 | 349.25 | 314.5 | 294.5 | 395.75 | 0.883 |
 | 198821701 Shootaround ($20) | 12-15, 2 games | 17,647 | 290.0 | 280.0 | 267.5 | 297.0 | 0.976 |
 | 198724525 Fadeaway ($18) | 12-12, 6 games | 11,154 | 334.5 | 316.0 | 301.75 | 375.0 | 0.892 |
 | 198675109 Cup showdown ($20) | 12-11, SAS @ BOS | 20,588 | 243.75 (4 copies) | 238.75 | 235.0 | 243.75 | 1.000 |
@@ -51,7 +51,11 @@ Read with care: four contests are anecdotes, not a fitted relationship.
 - On the two multi-game classics, winning took about 0.88-0.89 of the best possible lineup. The top 0.1% took
   0.79-0.84 of it. `nba_gpp.TOP_FRAC` (0.82) was set between those two values, before any test slate.
 - The 12-16 export was downloaded while MIL @ HOU was still in the fourth quarter (DraftKings' time remaining was not
-  0 for every entry). The winner's line was already final.
+  0 for every entry). The winner's line was already final. **Corrected 2026-12-22** from the owner's final export, which
+  replaced the committed summary: eight players' points moved (at most 3.5, none over 3.7% owned), so the top 0.1% and
+  top 1% lines read 314.5 and 294.5 (they read 314.25 and 294.25) and the cash line 248.25 (248.0). The winner and the
+  best possible lineup are unchanged. The ownership and stacking figures of the 12-16 row below the first table are
+  still the first export's. The registered test does not read this contest.
 
 ## 3. Why there is no historical backtest
 

@@ -1,0 +1,880 @@
+{
+ "board_built_ts": 1797295247,
+ "board_sha256": "c8917573ee4e9fb3422fc4d8a06825e219aae066877a306a44bfe6029b3e60d5",
+ "contest_id": 198706630,
+ "entries": 58700,
+ "fields": {
+  "F0": {
+   "beta": 0.4441,
+   "builds": {
+    "geomean_copies_ratio": 0.1236,
+    "in_top_k": 9,
+    "median_copies_ratio": 0.1117,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 400,
+      "expected": 55.18,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jakobi Meyers",
+       "Jaylen Warren"
+      ],
+      "rank": 17
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 396,
+      "expected": 19.87,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaguars",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 206
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 247,
+      "expected": 38.68,
+      "flex": [
+       "Brenton Strange",
+       "Chris Boswell",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Jaylen Warren"
+      ],
+      "rank": 42
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 181,
+      "expected": 78.72,
+      "flex": [
+       "Bhayshul Tuten",
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jakobi Meyers"
+      ],
+      "rank": 7
+     },
+     {
+      "captain": "Jaguars",
+      "copies": 163,
+      "expected": 15.22,
+      "flex": [
+       "Bhayshul Tuten",
+       "Brenton Strange",
+       "Cam Little",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 375
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 162,
+      "expected": 6.55,
+      "flex": [
+       "Cam Little",
+       "Jaguars",
+       "Jaylen Warren",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 1440
+     },
+     {
+      "captain": "Brenton Strange",
+      "copies": 154,
+      "expected": 29.63,
+      "flex": [
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 84
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 140,
+      "expected": 15.22,
+      "flex": [
+       "Cam Little",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 344
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 138,
+      "expected": 25.94,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaylen Warren",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 119
+     },
+     {
+      "captain": "Jaylen Warren",
+      "copies": 137,
+      "expected": 20.77,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Trevor Lawrence"
+      ],
+      "rank": 187
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 129,
+      "expected": 10.21,
+      "flex": [
+       "Bhayshul Tuten",
+       "Cam Little",
+       "Chris Boswell",
+       "Jaguars",
+       "Trevor Lawrence"
+      ],
+      "rank": 733
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 127,
+      "expected": 14.56,
+      "flex": [
+       "Brenton Strange",
+       "Jaylen Warren",
+       "Josh Cameron",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 386
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 122,
+      "expected": 11.15,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 647
+     },
+     {
+      "captain": "Brenton Strange",
+      "copies": 118,
+      "expected": 4.8,
+      "flex": [
+       "Chris Boswell",
+       "DK Metcalf",
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 2240
+     },
+     {
+      "captain": "Steelers",
+      "copies": 118,
+      "expected": 4.8,
+      "flex": [
+       "Bhayshul Tuten",
+       "Jaguars",
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Trevor Lawrence"
+      ],
+      "rank": 2249
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 109,
+      "expected": 7.15,
+      "flex": [
+       "Brenton Strange",
+       "Jaguars",
+       "Jaylen Warren",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 1289
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 108,
+      "expected": 21.71,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "DK Metcalf",
+       "Jaguars",
+       "Jakobi Meyers"
+      ],
+      "rank": 167
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 108,
+      "expected": 82.29,
+      "flex": [
+       "Brenton Strange",
+       "Jakobi Meyers",
+       "Josh Cameron",
+       "Mason Rudolph",
+       "Pat Freiermuth"
+      ],
+      "rank": 6
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 107,
+      "expected": 65.91,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Pat Freiermuth"
+      ],
+      "rank": 12
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 106,
+      "expected": 8.17,
+      "flex": [
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Pat Freiermuth",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 1059
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 0.30838654544274724,
+   "cpt_mae": 1.9812,
+   "flex_mae": 4.1506,
+   "own_players": 40,
+   "pair_collision": 0.00014379457126033218,
+   "salary_mean": 47466.8,
+   "top_copies": 117.4
+  },
+  "S1": {
+   "beta": 0.5474,
+   "builds": {
+    "geomean_copies_ratio": 0.2646,
+    "in_top_k": 10,
+    "median_copies_ratio": 0.2339,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 400,
+      "expected": 142.95,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jakobi Meyers",
+       "Jaylen Warren"
+      ],
+      "rank": 16
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 396,
+      "expected": 40.59,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaguars",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 144
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 247,
+      "expected": 132.23,
+      "flex": [
+       "Brenton Strange",
+       "Chris Boswell",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Jaylen Warren"
+      ],
+      "rank": 17
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 181,
+      "expected": 317.48,
+      "flex": [
+       "Bhayshul Tuten",
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jakobi Meyers"
+      ],
+      "rank": 4
+     },
+     {
+      "captain": "Jaguars",
+      "copies": 163,
+      "expected": 22.31,
+      "flex": [
+       "Bhayshul Tuten",
+       "Brenton Strange",
+       "Cam Little",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 322
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 162,
+      "expected": 10.35,
+      "flex": [
+       "Cam Little",
+       "Jaguars",
+       "Jaylen Warren",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 807
+     },
+     {
+      "captain": "Brenton Strange",
+      "copies": 154,
+      "expected": 95.21,
+      "flex": [
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 34
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 140,
+      "expected": 34.99,
+      "flex": [
+       "Cam Little",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 181
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 138,
+      "expected": 80.79,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaylen Warren",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 49
+     },
+     {
+      "captain": "Jaylen Warren",
+      "copies": 137,
+      "expected": 61.44,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Trevor Lawrence"
+      ],
+      "rank": 78
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 129,
+      "expected": 21.38,
+      "flex": [
+       "Bhayshul Tuten",
+       "Cam Little",
+       "Chris Boswell",
+       "Jaguars",
+       "Trevor Lawrence"
+      ],
+      "rank": 336
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 127,
+      "expected": 27.67,
+      "flex": [
+       "Brenton Strange",
+       "Jaylen Warren",
+       "Josh Cameron",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 250
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 122,
+      "expected": 9.79,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 849
+     },
+     {
+      "captain": "Brenton Strange",
+      "copies": 118,
+      "expected": 10.09,
+      "flex": [
+       "Chris Boswell",
+       "DK Metcalf",
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 822
+     },
+     {
+      "captain": "Steelers",
+      "copies": 118,
+      "expected": 9.22,
+      "flex": [
+       "Bhayshul Tuten",
+       "Jaguars",
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Trevor Lawrence"
+      ],
+      "rank": 913
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 109,
+      "expected": 9.64,
+      "flex": [
+       "Brenton Strange",
+       "Jaguars",
+       "Jaylen Warren",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 865
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 108,
+      "expected": 31.59,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "DK Metcalf",
+       "Jaguars",
+       "Jakobi Meyers"
+      ],
+      "rank": 203
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 108,
+      "expected": 280.1,
+      "flex": [
+       "Brenton Strange",
+       "Jakobi Meyers",
+       "Josh Cameron",
+       "Mason Rudolph",
+       "Pat Freiermuth"
+      ],
+      "rank": 6
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 107,
+      "expected": 103.69,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Pat Freiermuth"
+      ],
+      "rank": 27
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 106,
+      "expected": 19.46,
+      "flex": [
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Pat Freiermuth",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 383
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.2809766919517107,
+   "cpt_mae": 1.4174,
+   "flex_mae": 3.4026,
+   "own_players": 40,
+   "pair_collision": 0.0005972941976091223,
+   "salary_mean": 48399.2,
+   "top_copies": 410.9
+  },
+  "S2": {
+   "beta": 0.4366,
+   "builds": {
+    "geomean_copies_ratio": 0.342,
+    "in_top_k": 10,
+    "median_copies_ratio": 0.3185,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 400,
+      "expected": 137.79,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jakobi Meyers",
+       "Jaylen Warren"
+      ],
+      "rank": 21
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 396,
+      "expected": 50.48,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaguars",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 153
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 247,
+      "expected": 157.03,
+      "flex": [
+       "Brenton Strange",
+       "Chris Boswell",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Jaylen Warren"
+      ],
+      "rank": 14
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 181,
+      "expected": 315.75,
+      "flex": [
+       "Bhayshul Tuten",
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jakobi Meyers"
+      ],
+      "rank": 3
+     },
+     {
+      "captain": "Jaguars",
+      "copies": 163,
+      "expected": 27.1,
+      "flex": [
+       "Bhayshul Tuten",
+       "Brenton Strange",
+       "Cam Little",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 384
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 162,
+      "expected": 16.95,
+      "flex": [
+       "Cam Little",
+       "Jaguars",
+       "Jaylen Warren",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 703
+     },
+     {
+      "captain": "Brenton Strange",
+      "copies": 154,
+      "expected": 120.85,
+      "flex": [
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 27
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 140,
+      "expected": 49.39,
+      "flex": [
+       "Cam Little",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 161
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 138,
+      "expected": 106.01,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaylen Warren",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 38
+     },
+     {
+      "captain": "Jaylen Warren",
+      "copies": 137,
+      "expected": 85.22,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jaguars",
+       "Jakobi Meyers",
+       "Trevor Lawrence"
+      ],
+      "rank": 60
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 129,
+      "expected": 33.34,
+      "flex": [
+       "Bhayshul Tuten",
+       "Cam Little",
+       "Chris Boswell",
+       "Jaguars",
+       "Trevor Lawrence"
+      ],
+      "rank": 291
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 127,
+      "expected": 37.19,
+      "flex": [
+       "Brenton Strange",
+       "Jaylen Warren",
+       "Josh Cameron",
+       "Pat Freiermuth",
+       "Trevor Lawrence"
+      ],
+      "rank": 245
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 122,
+      "expected": 10.96,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Chris Boswell",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 1143
+     },
+     {
+      "captain": "Brenton Strange",
+      "copies": 118,
+      "expected": 20.18,
+      "flex": [
+       "Chris Boswell",
+       "DK Metcalf",
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Trevor Lawrence"
+      ],
+      "rank": 588
+     },
+     {
+      "captain": "Steelers",
+      "copies": 118,
+      "expected": 17.9,
+      "flex": [
+       "Bhayshul Tuten",
+       "Jaguars",
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Trevor Lawrence"
+      ],
+      "rank": 662
+     },
+     {
+      "captain": "Bhayshul Tuten",
+      "copies": 109,
+      "expected": 14.55,
+      "flex": [
+       "Brenton Strange",
+       "Jaguars",
+       "Jaylen Warren",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 842
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 108,
+      "expected": 34.09,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "DK Metcalf",
+       "Jaguars",
+       "Jakobi Meyers"
+      ],
+      "rank": 278
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 108,
+      "expected": 259.46,
+      "flex": [
+       "Brenton Strange",
+       "Jakobi Meyers",
+       "Josh Cameron",
+       "Mason Rudolph",
+       "Pat Freiermuth"
+      ],
+      "rank": 6
+     },
+     {
+      "captain": "Trevor Lawrence",
+      "copies": 107,
+      "expected": 79.86,
+      "flex": [
+       "Brenton Strange",
+       "Cam Little",
+       "Jakobi Meyers",
+       "Jaylen Warren",
+       "Pat Freiermuth"
+      ],
+      "rank": 69
+     },
+     {
+      "captain": "Jakobi Meyers",
+      "copies": 106,
+      "expected": 34.07,
+      "flex": [
+       "Jaylen Warren",
+       "Mason Rudolph",
+       "Pat Freiermuth",
+       "Steelers",
+       "Trevor Lawrence"
+      ],
+      "rank": 284
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.547425321526891,
+   "cpt_mae": 1.9518,
+   "flex_mae": 4.0618,
+   "own_players": 40,
+   "pair_collision": 0.0007215339448317493,
+   "salary_mean": 49393.6,
+   "top_copies": 352.2
+  }
+ },
+ "name": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
+ "read_utc": "2026-12-22T17:22:08Z",
+ "real": {
+  "builds": 20,
+  "max_copies": 400,
+  "pair_collision": 0.0004662803010873508,
+  "salary_mean": 48471.1
+ },
+ "registration_block": "a4e635c6004e02ad512e3f6df2707fbf3f31711485235720310d60ac82fb72f4",
+ "starts": "2026-12-15T01:15:00.0000000Z",
+ "summary_sha256": "dfdb5a72af939a7d4ca23ce362031f7de549e824839a9df3d61c476411e1078a",
+ "universe": {
+  "lineups": 779192,
+  "players": 24
+ },
+ "verdicts": {
+  "F0": {
+   "P1": false,
+   "P2": false,
+   "P3": false
+  },
+  "S1": {
+   "P1": true,
+   "P2": false,
+   "P3": true
+  },
+  "S2": {
+   "P1": true,
+   "P2": false,
+   "P3": false
+  }
+ }
+}

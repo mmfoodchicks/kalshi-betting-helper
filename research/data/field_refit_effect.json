@@ -1,0 +1,232 @@
+{
+ "crowd_n": 40000,
+ "rows": [
+  {
+   "calibrated_draw_salary": 48627,
+   "changed": "now",
+   "contest_id": 198386148,
+   "draft_group_id": 157298,
+   "dst_vs_own_qb_pct": 0.385,
+   "mean_salary": 49147,
+   "real_dst_vs_own_qb_pct": 0.374,
+   "real_mean_salary": 49895,
+   "real_stack_pct": [
+    14.51,
+    50.57,
+    32.53,
+    2.39
+   ],
+   "stack_error": 10.2,
+   "stack_pct": [
+    17.4,
+    49.2,
+    28.8,
+    4.6
+   ],
+   "stamped_on_the_board": {
+    "bring_back": 0.34979333333333334,
+    "dst_vs_own_qb": 0.0039,
+    "max_own": 0.2634,
+    "mean_salary": 49170.99833333334,
+    "n": 300000,
+    "stack_dist": [
+     0.17348,
+     0.4897433333333333,
+     0.29078333333333334,
+     0.04599333333333333
+    ]
+   },
+   "top40_ownership_mae": 5.51
+  },
+  {
+   "calibrated_draw_salary": 48629,
+   "changed": "stack_dist",
+   "contest_id": 198386148,
+   "draft_group_id": 157298,
+   "dst_vs_own_qb_pct": 0.378,
+   "mean_salary": 49146,
+   "real_dst_vs_own_qb_pct": 0.374,
+   "real_mean_salary": 49895,
+   "real_stack_pct": [
+    14.51,
+    50.57,
+    32.53,
+    2.39
+   ],
+   "stack_error": 1.8,
+   "stack_pct": [
+    13.7,
+    50.6,
+    33.4,
+    2.3
+   ],
+   "stamped_on_the_board": null,
+   "top40_ownership_mae": 5.5
+  },
+  {
+   "calibrated_draw_salary": 48726,
+   "changed": "salary_used",
+   "contest_id": 198386148,
+   "draft_group_id": 157298,
+   "dst_vs_own_qb_pct": 0.378,
+   "mean_salary": 49169,
+   "real_dst_vs_own_qb_pct": 0.374,
+   "real_mean_salary": 49895,
+   "real_stack_pct": [
+    14.51,
+    50.57,
+    32.53,
+    2.39
+   ],
+   "stack_error": 10.4,
+   "stack_pct": [
+    17.4,
+    49.0,
+    28.9,
+    4.7
+   ],
+   "stamped_on_the_board": null,
+   "top40_ownership_mae": 5.46
+  },
+  {
+   "calibrated_draw_salary": 48627,
+   "changed": "dst_vs_own_qb",
+   "contest_id": 198386148,
+   "draft_group_id": 157298,
+   "dst_vs_own_qb_pct": 0.007,
+   "mean_salary": 49148,
+   "real_dst_vs_own_qb_pct": 0.374,
+   "real_mean_salary": 49895,
+   "real_stack_pct": [
+    14.51,
+    50.57,
+    32.53,
+    2.39
+   ],
+   "stack_error": 10.2,
+   "stack_pct": [
+    17.4,
+    49.2,
+    28.8,
+    4.6
+   ],
+   "stamped_on_the_board": null,
+   "top40_ownership_mae": 5.51
+  },
+  {
+   "calibrated_draw_salary": 49384,
+   "changed": "now",
+   "contest_id": 198794564,
+   "draft_group_id": 157983,
+   "dst_vs_own_qb_pct": 0.562,
+   "mean_salary": 49141,
+   "real_dst_vs_own_qb_pct": 0.29,
+   "real_mean_salary": 49881,
+   "real_stack_pct": [
+    16.64,
+    50.05,
+    31.22,
+    2.08
+   ],
+   "stack_error": 7.5,
+   "stack_pct": [
+    17.8,
+    48.8,
+    28.7,
+    4.7
+   ],
+   "stamped_on_the_board": {
+    "bring_back": 0.35073666666666664,
+    "dst_vs_own_qb": 0.0044733333333333335,
+    "max_own": 0.23794666666666667,
+    "mean_salary": 49140.793666666665,
+    "n": 300000,
+    "stack_dist": [
+     0.1737,
+     0.48915,
+     0.28950333333333333,
+     0.047646666666666664
+    ]
+   },
+   "top40_ownership_mae": 6.8
+  },
+  {
+   "calibrated_draw_salary": 49396,
+   "changed": "stack_dist",
+   "contest_id": 198794564,
+   "draft_group_id": 157983,
+   "dst_vs_own_qb_pct": 0.547,
+   "mean_salary": 49146,
+   "real_dst_vs_own_qb_pct": 0.29,
+   "real_mean_salary": 49881,
+   "real_stack_pct": [
+    16.64,
+    50.05,
+    31.22,
+    2.08
+   ],
+   "stack_error": 5.2,
+   "stack_pct": [
+    14.0,
+    50.5,
+    33.1,
+    2.4
+   ],
+   "stamped_on_the_board": null,
+   "top40_ownership_mae": 6.8
+  },
+  {
+   "calibrated_draw_salary": 49683,
+   "changed": "salary_used",
+   "contest_id": 198794564,
+   "draft_group_id": 157983,
+   "dst_vs_own_qb_pct": 0.477,
+   "mean_salary": 49231,
+   "real_dst_vs_own_qb_pct": 0.29,
+   "real_mean_salary": 49881,
+   "real_stack_pct": [
+    16.64,
+    50.05,
+    31.22,
+    2.08
+   ],
+   "stack_error": 6.8,
+   "stack_pct": [
+    17.3,
+    48.7,
+    29.2,
+    4.8
+   ],
+   "stamped_on_the_board": null,
+   "top40_ownership_mae": 6.88
+  },
+  {
+   "calibrated_draw_salary": 49383,
+   "changed": "dst_vs_own_qb",
+   "contest_id": 198794564,
+   "draft_group_id": 157983,
+   "dst_vs_own_qb_pct": 0.015,
+   "mean_salary": 49142,
+   "real_dst_vs_own_qb_pct": 0.29,
+   "real_mean_salary": 49881,
+   "real_stack_pct": [
+    16.64,
+    50.05,
+    31.22,
+    2.08
+   ],
+   "stack_error": 7.5,
+   "stack_pct": [
+    17.8,
+    48.8,
+    28.7,
+    4.7
+   ],
+   "stamped_on_the_board": null,
+   "top40_ownership_mae": 6.8
+  }
+ ],
+ "seed": 20261222,
+ "steer_n": 10000,
+ "what": "What does each constant research/field_refit.py passed DO to the crowd a classic board scores against?\n(2026-12-22; descriptive -- it decides nothing the rule decided, it reads what the rule's words mean.)"
+}

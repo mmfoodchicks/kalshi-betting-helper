@@ -39,14 +39,14 @@
   "starts": "2026-12-16T01:00:00.0000000Z"
  },
  "198863468": {
-  "cash_line": 248.0,
+  "cash_line": 248.25,
   "draft_group_id": 158376,
   "entries": 64542,
-  "final": false,
+  "final": true,
   "first": 349.25,
   "kind": "classic",
   "name": "NBA $300K Zone Special [$100K to 1st]",
-  "sha256": "68299ad09960cf537ce004ff41a8c2921c8a77fecbbbacf7d223c584cecad28e",
+  "sha256": "b75a16acc720b979bda4327a348bc10154eda3655f1dc47ec6dcb10d357b6077",
   "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
   "sport": "nba",
   "starts": "2026-12-17T00:00:00.0000000Z"

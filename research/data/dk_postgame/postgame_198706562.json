@@ -1,0 +1,1370 @@
+{
+ "best": {
+  "captain": {
+   "name": "Josh Allen",
+   "points": 54.21,
+   "team": "BUF"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 47058,
+   "prize": 250000.0,
+   "rank": 1,
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "Jordan Love",
+    "points": 29.28,
+    "team": "GB"
+   },
+   {
+    "name": "James Cook III",
+    "points": 26.7,
+    "team": "BUF"
+   },
+   {
+    "name": "Khalil Shakir",
+    "points": 21.3,
+    "team": "BUF"
+   },
+   {
+    "name": "Savion Williams",
+    "points": 9.2,
+    "team": "GB"
+   },
+   {
+    "name": "Tyrell Shavers",
+    "points": 8.0,
+    "team": "BUF"
+   }
+  ],
+  "points": 148.69,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 49600,
+  "unknown": 12
+ },
+ "board": {
+  "built_ts": 1797208616,
+  "draft_group_id": 157867,
+  "mins_before_lock": 43,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1797960053,
+ "contest_id": 198706562,
+ "duplication": {
+  "board_pair_collision": 0.00016770120559383148,
+  "distinct_lineups": 11180,
+  "entries": 46980,
+  "max_copies": 139,
+  "most_copied": {
+   "copies": 139,
+   "lineup": [
+    "James Cook III (CPT)",
+    "Bills",
+    "Josh Allen",
+    "Matthew Golden",
+    "Trey Smack",
+    "Tyler Bass"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 121,
+    "expected_copies": 25.6,
+    "lineup": [
+     "Matthew Golden (CPT)",
+     "Jordan Love",
+     "Josh Allen",
+     "Josh Jacobs",
+     "Keon Coleman",
+     "Ty Johnson"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 91,
+    "expected_copies": 25.0,
+    "lineup": [
+     "James Cook III (CPT)",
+     "Josh Allen",
+     "Keon Coleman",
+     "Matthew Golden",
+     "Tucker Kraft",
+     "Tyler Bass"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 86,
+    "expected_copies": 1.0,
+    "lineup": [
+     "James Cook III (CPT)",
+     "Christian Watson",
+     "Josh Jacobs",
+     "Khalil Shakir",
+     "Trey Smack",
+     "Tyler Bass"
+    ],
+    "list": "portfolio"
+   },
+   {
+    "copies": 80,
+    "expected_copies": 0.8,
+    "lineup": [
+     "James Cook III (CPT)",
+     "Josh Jacobs",
+     "Khalil Shakir",
+     "Matthew Golden",
+     "Trey Smack",
+     "Tyler Bass"
+    ],
+    "list": "top_win"
+   },
+   {
+    "copies": 77,
+    "expected_copies": 3.2,
+    "lineup": [
+     "Matthew Golden (CPT)",
+     "James Cook III",
+     "Jordan Love",
+     "Khalil Shakir",
+     "Packers",
+     "Trey Smack"
+    ],
+    "list": "portfolio"
+   },
+   {
+    "copies": 75,
+    "expected_copies": 24.4,
+    "lineup": [
+     "Jordan Love (CPT)",
+     "Chris Brooks",
+     "Christian Watson",
+     "James Cook III",
+     "Keon Coleman",
+     "Matthew Golden"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 66,
+    "expected_copies": 4.1,
+    "lineup": [
+     "Josh Jacobs (CPT)",
+     "Christian Watson",
+     "Jordan Love",
+     "Matthew Golden",
+     "Packers",
+     "Tyler Bass"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 64,
+    "expected_copies": 2.4,
+    "lineup": [
+     "James Cook III (CPT)",
+     "Bills",
+     "DJ Moore",
+     "Josh Allen",
+     "Tucker Kraft",
+     "Tyler Bass"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 64,
+    "expected_copies": 3.0,
+    "lineup": [
+     "James Cook III (CPT)",
+     "Bills",
+     "Josh Allen",
+     "Josh Jacobs",
+     "Tucker Kraft",
+     "Tyler Bass"
+    ],
+    "list": "top_top1"
+   }
+  ],
+  "pair_collision": 0.0003198978310381718,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.082,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 139,
+     "expected_copies": 8.24,
+     "field_rank": 852,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Bills",
+      "Josh Allen",
+      "Matthew Golden",
+      "Trey Smack",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 123,
+     "expected_copies": 4.97,
+     "field_rank": 1751,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Chris Brooks",
+      "Christian Watson",
+      "James Cook III",
+      "Jordan Love",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 121,
+     "expected_copies": 25.57,
+     "field_rank": 92,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Jordan Love",
+      "Josh Allen",
+      "Josh Jacobs",
+      "Keon Coleman",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 111,
+     "expected_copies": 19.62,
+     "field_rank": 149,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Chris Brooks",
+      "Christian Watson",
+      "Jordan Love",
+      "Keon Coleman",
+      "Matthew Golden"
+     ]
+    },
+    {
+     "copies": 92,
+     "expected_copies": 38.52,
+     "field_rank": 27,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Jordan Love",
+      "Josh Allen",
+      "Keon Coleman",
+      "Trey Smack",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 91,
+     "expected_copies": 24.96,
+     "field_rank": 95,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Josh Allen",
+      "Keon Coleman",
+      "Matthew Golden",
+      "Tucker Kraft",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 87,
+     "expected_copies": 10.23,
+     "field_rank": 568,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Christian Watson",
+      "James Cook III",
+      "Jonnu Smith",
+      "Jordan Love",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 86,
+     "expected_copies": 1.52,
+     "field_rank": 6893,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Dalton Kincaid",
+      "Josh Allen",
+      "Khalil Shakir",
+      "Trey Smack",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 86,
+     "expected_copies": 0.99,
+     "field_rank": 9902,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Christian Watson",
+      "Josh Jacobs",
+      "Khalil Shakir",
+      "Trey Smack",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 80,
+     "expected_copies": 0.81,
+     "field_rank": 11409,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Josh Jacobs",
+      "Khalil Shakir",
+      "Matthew Golden",
+      "Trey Smack",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 78,
+     "expected_copies": 1.29,
+     "field_rank": 7971,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Jordan Love",
+      "Josh Allen",
+      "Khalil Shakir",
+      "Savion Williams",
+      "Ty Johnson"
+     ]
+    },
+    {
+     "copies": 77,
+     "expected_copies": 3.22,
+     "field_rank": 3200,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "James Cook III",
+      "Jordan Love",
+      "Khalil Shakir",
+      "Packers",
+      "Trey Smack"
+     ]
+    },
+    {
+     "copies": 75,
+     "expected_copies": 24.37,
+     "field_rank": 96,
+     "lineup": [
+      "Jordan Love (CPT)",
+      "Chris Brooks",
+      "Christian Watson",
+      "James Cook III",
+      "Keon Coleman",
+      "Matthew Golden"
+     ]
+    },
+    {
+     "copies": 74,
+     "expected_copies": 8.86,
+     "field_rank": 783,
+     "lineup": [
+      "Packers (CPT)",
+      "Christian Watson",
+      "James Cook III",
+      "Jordan Love",
+      "Matthew Golden",
+      "Trey Smack"
+     ]
+    },
+    {
+     "copies": 72,
+     "expected_copies": 9.75,
+     "field_rank": 651,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Chris Brooks",
+      "Christian Watson",
+      "Dawson Knox",
+      "Jordan Love",
+      "Josh Allen"
+     ]
+    },
+    {
+     "copies": 66,
+     "expected_copies": 14.34,
+     "field_rank": 291,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Chris Brooks",
+      "Christian Watson",
+      "James Cook III",
+      "Jordan Love",
+      "Keon Coleman"
+     ]
+    },
+    {
+     "copies": 66,
+     "expected_copies": 4.1,
+     "field_rank": 2408,
+     "lineup": [
+      "Josh Jacobs (CPT)",
+      "Christian Watson",
+      "Jordan Love",
+      "Matthew Golden",
+      "Packers",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 64,
+     "expected_copies": 2.35,
+     "field_rank": 4531,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Bills",
+      "DJ Moore",
+      "Josh Allen",
+      "Tucker Kraft",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 64,
+     "expected_copies": 2.99,
+     "field_rank": 3436,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Bills",
+      "Josh Allen",
+      "Josh Jacobs",
+      "Tucker Kraft",
+      "Tyler Bass"
+     ]
+    },
+    {
+     "copies": 63,
+     "expected_copies": 60.89,
+     "field_rank": 8,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "James Cook III",
+      "Jonnu Smith",
+      "Jordan Love",
+      "Josh Allen",
+      "Keon Coleman"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 10.56
+ },
+ "entries": 47058,
+ "entry_fee": 25.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 125.22,
+   "best_rank": 11446,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Josh Allen",
+      "Ty Johnson",
+      "Jordan Love",
+      "Josh Jacobs",
+      "Keon Coleman"
+     ],
+     "points": 125.22,
+     "prize": 0.0,
+     "proj": 87.2,
+     "rank": 11446,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Ty Johnson",
+      "Jordan Love",
+      "Christian Watson",
+      "Khalil Shakir",
+      "Keon Coleman"
+     ],
+     "points": 125.19,
+     "prize": 0.0,
+     "proj": 86.6,
+     "rank": 11490,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Jacobs (CPT)",
+      "Josh Allen",
+      "Jordan Love",
+      "DJ Moore",
+      "Keon Coleman",
+      "Tucker Kraft"
+     ],
+     "points": 124.77,
+     "prize": 0.0,
+     "proj": 86.0,
+     "rank": 12116,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "DJ Moore (CPT)",
+      "Tyler Bass",
+      "Josh Allen",
+      "Jordan Love",
+      "Christian Watson",
+      "Chris Brooks"
+     ],
+     "points": 122.52,
+     "prize": 0.0,
+     "proj": 84.1,
+     "rank": 15469,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Packers",
+      "James Cook III",
+      "Jordan Love",
+      "Khalil Shakir"
+     ],
+     "points": 122.38,
+     "prize": 0.0,
+     "proj": 82.8,
+     "rank": 15678,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Matthew Golden",
+      "DJ Moore",
+      "Khalil Shakir"
+     ],
+     "points": 121.91,
+     "prize": 0.0,
+     "proj": 82.2,
+     "rank": 16379,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Bills",
+      "Josh Allen",
+      "Matthew Golden",
+      "Khalil Shakir",
+      "Keon Coleman"
+     ],
+     "points": 121.39,
+     "prize": 0.0,
+     "proj": 84.9,
+     "rank": 17153,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Josh Allen",
+      "Jordan Love",
+      "Keon Coleman",
+      "Dalton Kincaid"
+     ],
+     "points": 120.82,
+     "prize": 0.0,
+     "proj": 87.2,
+     "rank": 18003,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jordan Love (CPT)",
+      "Tyler Bass",
+      "Josh Allen",
+      "Matthew Golden",
+      "Keon Coleman",
+      "Tucker Kraft"
+     ],
+     "points": 120.66,
+     "prize": 0.0,
+     "proj": 88.5,
+     "rank": 18241,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Tyler Bass",
+      "Trey Smack",
+      "Jordan Love",
+      "Josh Jacobs",
+      "DJ Moore"
+     ],
+     "points": 117.48,
+     "prize": 0.0,
+     "proj": 83.0,
+     "rank": 20453,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Josh Allen",
+      "Jordan Love",
+      "Josh Jacobs",
+      "Keon Coleman",
+      "Dawson Knox"
+     ],
+     "points": 113.82,
+     "prize": 0.0,
+     "proj": 86.1,
+     "rank": 21282,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Tyler Bass",
+      "James Cook III",
+      "Josh Jacobs",
+      "Keon Coleman",
+      "Dalton Kincaid"
+     ],
+     "points": 113.31,
+     "prize": 0.0,
+     "proj": 85.1,
+     "rank": 21397,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Trey Smack",
+      "Jordan Love",
+      "Matthew Golden",
+      "DJ Moore",
+      "Keon Coleman"
+     ],
+     "points": 110.38,
+     "prize": 0.0,
+     "proj": 86.1,
+     "rank": 22061,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Trey Smack",
+      "Christian Watson",
+      "Josh Jacobs",
+      "Khalil Shakir"
+     ],
+     "points": 107.25,
+     "prize": 0.0,
+     "proj": 80.4,
+     "rank": 22770,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Josh Allen",
+      "DJ Moore",
+      "Tucker Kraft"
+     ],
+     "points": 105.89,
+     "prize": 0.0,
+     "proj": 82.2,
+     "rank": 23078,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Tyler Bass",
+      "Josh Allen",
+      "Jordan Love",
+      "Keon Coleman",
+      "Tucker Kraft"
+     ],
+     "points": 105.82,
+     "prize": 0.0,
+     "proj": 88.0,
+     "rank": 23094,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "James Cook III (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Jordan Love",
+      "Matthew Golden",
+      "Tucker Kraft"
+     ],
+     "points": 103.43,
+     "prize": 0.0,
+     "proj": 83.9,
+     "rank": 23635,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Jacobs (CPT)",
+      "Tyler Bass",
+      "Packers",
+      "Jordan Love",
+      "Matthew Golden",
+      "Christian Watson"
+     ],
+     "points": 102.63,
+     "prize": 0.0,
+     "proj": 83.3,
+     "rank": 23816,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Trey Smack",
+      "Packers",
+      "James Cook III",
+      "Jordan Love",
+      "Tucker Kraft"
+     ],
+     "points": 96.88,
+     "prize": 0.0,
+     "proj": 83.8,
+     "rank": 25118,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian Watson (CPT)",
+      "Tyler Bass",
+      "James Cook III",
+      "Jordan Love",
+      "Keon Coleman",
+      "Dalton Kincaid"
+     ],
+     "points": 95.48,
+     "prize": 0.0,
+     "proj": 84.7,
+     "rank": 25435,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 115.65,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 121.91,
+   "best_rank": 16379,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Tyler Bass",
+      "Bills",
+      "Matthew Golden",
+      "DJ Moore",
+      "Khalil Shakir"
+     ],
+     "points": 121.91,
+     "prize": 0.0,
+     "proj": 82.2,
+     "rank": 16379,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Packers",
+      "Jordan Love",
+      "Josh Jacobs",
+      "DJ Moore",
+      "Tucker Kraft"
+     ],
+     "points": 115.18,
+     "prize": 0.0,
+     "proj": 82.2,
+     "rank": 20974,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Packers",
+      "Jordan Love",
+      "Josh Jacobs",
+      "Khalil Shakir"
+     ],
+     "points": 113.78,
+     "prize": 0.0,
+     "proj": 78.2,
+     "rank": 21291,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 101.73,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 134.29,
+   "best_rank": 2609,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Jordan Love",
+      "Matthew Golden",
+      "Josh Jacobs",
+      "Chris Brooks",
+      "Keon Coleman"
+     ],
+     "points": 134.29,
+     "prize": 50.0,
+     "proj": 87.5,
+     "rank": 2609,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Jordan Love",
+      "Matthew Golden",
+      "Josh Jacobs",
+      "Keon Coleman",
+      "Dawson Knox"
+     ],
+     "points": 132.09,
+     "prize": 40.0,
+     "proj": 87.7,
+     "rank": 4351,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen (CPT)",
+      "Trey Smack",
+      "Jordan Love",
+      "Matthew Golden",
+      "Keon Coleman",
+      "Tucker Kraft"
+     ],
+     "points": 127.09,
+     "prize": 40.0,
+     "proj": 89.7,
+     "rank": 9114,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 121.27,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 130.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 125.22,
+   "best_rank": 11446,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Josh Allen",
+      "Ty Johnson",
+      "Jordan Love",
+      "Josh Jacobs",
+      "Keon Coleman"
+     ],
+     "points": 125.22,
+     "prize": 0.0,
+     "proj": 87.2,
+     "rank": 11446,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Jacobs (CPT)",
+      "Josh Allen",
+      "Jordan Love",
+      "DJ Moore",
+      "Keon Coleman",
+      "Tucker Kraft"
+     ],
+     "points": 124.77,
+     "prize": 0.0,
+     "proj": 86.0,
+     "rank": 12116,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Jordan Love",
+      "Josh Jacobs",
+      "Khalil Shakir",
+      "Tucker Kraft"
+     ],
+     "points": 122.48,
+     "prize": 0.0,
+     "proj": 81.7,
+     "rank": 15529,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 112.63,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 113.78,
+   "best_rank": 21291,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Matthew Golden (CPT)",
+      "Trey Smack",
+      "Packers",
+      "Jordan Love",
+      "Josh Jacobs",
+      "Khalil Shakir"
+     ],
+     "points": 113.78,
+     "prize": 0.0,
+     "proj": 78.2,
+     "rank": 21291,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Jacobs (CPT)",
+      "Trey Smack",
+      "Packers",
+      "Jordan Love",
+      "Matthew Golden",
+      "Khalil Shakir"
+     ],
+     "points": 110.13,
+     "prize": 0.0,
+     "proj": 76.5,
+     "rank": 22117,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Jacobs (CPT)",
+      "Trey Smack",
+      "Packers",
+      "Jordan Love",
+      "Matthew Golden",
+      "DJ Moore"
+     ],
+     "points": 109.83,
+     "prize": 0.0,
+     "proj": 79.2,
+     "rank": 22185,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 97.89,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 25.4,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 15.6,
+     "real": 15.01
+    },
+    {
+     "field": 16.1,
+     "name": "Jordan Love",
+     "on_board": true,
+     "opt": 8.04,
+     "real": 6.65
+    },
+    {
+     "field": 5.2,
+     "name": "Keon Coleman",
+     "on_board": true,
+     "opt": 2.89,
+     "real": 1.25
+    },
+    {
+     "field": 3.2,
+     "name": "Trey Smack",
+     "on_board": true,
+     "opt": 1.15,
+     "real": 1.3
+    },
+    {
+     "field": 2.4,
+     "name": "Tyler Bass",
+     "on_board": true,
+     "opt": 1.88,
+     "real": 1.27
+    },
+    {
+     "field": 1.8,
+     "name": "Packers",
+     "on_board": true,
+     "opt": 1.21,
+     "real": 1.18
+    },
+    {
+     "field": 1.4,
+     "name": "Bills",
+     "on_board": true,
+     "opt": 1.25,
+     "real": 0.91
+    },
+    {
+     "field": 0.6,
+     "name": "Chris Brooks",
+     "on_board": true,
+     "opt": 0.26,
+     "real": 0.23
+    },
+    {
+     "field": 1.0,
+     "name": "Ty Johnson",
+     "on_board": true,
+     "opt": 0.68,
+     "real": 0.7
+    },
+    {
+     "field": 0.4,
+     "name": "Jonnu Smith",
+     "on_board": true,
+     "opt": 0.06,
+     "real": 0.11
+    }
+   ],
+   "board_under": [
+    {
+     "field": 9.6,
+     "name": "James Cook III",
+     "on_board": true,
+     "opt": 12.52,
+     "real": 21.07
+    },
+    {
+     "field": 4.0,
+     "name": "Josh Jacobs",
+     "on_board": true,
+     "opt": 8.33,
+     "real": 9.65
+    },
+    {
+     "field": 9.3,
+     "name": "Matthew Golden",
+     "on_board": true,
+     "opt": 14.04,
+     "real": 14.8
+    },
+    {
+     "field": 1.3,
+     "name": "Khalil Shakir",
+     "on_board": true,
+     "opt": 3.19,
+     "real": 3.31
+    },
+    {
+     "field": 8.8,
+     "name": "Christian Watson",
+     "on_board": true,
+     "opt": 13.3,
+     "real": 10.79
+    },
+    {
+     "field": 3.3,
+     "name": "DJ Moore",
+     "on_board": true,
+     "opt": 6.43,
+     "real": 4.61
+    },
+    {
+     "field": 3.0,
+     "name": "Tucker Kraft",
+     "on_board": true,
+     "opt": 4.62,
+     "real": 3.82
+    },
+    {
+     "field": 0.4,
+     "name": "Savion Williams",
+     "on_board": true,
+     "opt": 0.46,
+     "real": 0.71
+    },
+    {
+     "field": 1.6,
+     "name": "Dalton Kincaid",
+     "on_board": true,
+     "opt": 3.4,
+     "real": 1.76
+    },
+    {
+     "field": 0.0,
+     "name": "Bo Melton",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.13
+    }
+   ],
+   "field_mae": 1.48,
+   "opt_mae": 0.58,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 36.0,
+     "name": "Keon Coleman",
+     "on_board": true,
+     "opt": 26.94,
+     "real": 18.35
+    },
+    {
+     "field": 11.9,
+     "name": "Jonnu Smith",
+     "on_board": true,
+     "opt": 6.13,
+     "real": 3.76
+    },
+    {
+     "field": 37.7,
+     "name": "Christian Watson",
+     "on_board": true,
+     "opt": 32.47,
+     "real": 31.92
+    },
+    {
+     "field": 8.4,
+     "name": "J. Michael Sturdivant",
+     "on_board": true,
+     "opt": 3.6,
+     "real": 2.69
+    },
+    {
+     "field": 54.7,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 46.41,
+     "real": 50.55
+    },
+    {
+     "field": 17.2,
+     "name": "Packers",
+     "on_board": true,
+     "opt": 15.89,
+     "real": 13.06
+    },
+    {
+     "field": 5.8,
+     "name": "Ray Davis",
+     "on_board": true,
+     "opt": 2.79,
+     "real": 3.12
+    },
+    {
+     "field": 15.2,
+     "name": "Bills",
+     "on_board": true,
+     "opt": 17.5,
+     "real": 13.2
+    },
+    {
+     "field": 21.9,
+     "name": "DJ Moore",
+     "on_board": true,
+     "opt": 27.56,
+     "real": 20.14
+    },
+    {
+     "field": 38.9,
+     "name": "Matthew Golden",
+     "on_board": true,
+     "opt": 34.1,
+     "real": 37.72
+    }
+   ],
+   "board_under": [
+    {
+     "field": 12.4,
+     "name": "Khalil Shakir",
+     "on_board": true,
+     "opt": 20.78,
+     "real": 24.5
+    },
+    {
+     "field": 19.6,
+     "name": "Tyler Bass",
+     "on_board": true,
+     "opt": 30.28,
+     "real": 27.64
+    },
+    {
+     "field": 7.1,
+     "name": "Savion Williams",
+     "on_board": true,
+     "opt": 9.63,
+     "real": 13.39
+    },
+    {
+     "field": 23.8,
+     "name": "Josh Jacobs",
+     "on_board": true,
+     "opt": 29.31,
+     "real": 29.75
+    },
+    {
+     "field": 50.2,
+     "name": "Jordan Love",
+     "on_board": true,
+     "opt": 55.08,
+     "real": 55.15
+    },
+    {
+     "field": 0.0,
+     "name": "Bo Melton",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 4.86
+    },
+    {
+     "field": 12.4,
+     "name": "Ty Johnson",
+     "on_board": true,
+     "opt": 14.07,
+     "real": 15.87
+    },
+    {
+     "field": 22.6,
+     "name": "Trey Smack",
+     "on_board": true,
+     "opt": 23.68,
+     "real": 24.77
+    },
+    {
+     "field": 0.0,
+     "name": "Greg Dortch",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.64
+    },
+    {
+     "field": 0.0,
+     "name": "Mark Redman",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.57
+    }
+   ],
+   "field_mae": 2.87,
+   "opt_mae": 2.14,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 126.270004,
+  "first": 147.38998,
+  "first_prize": 250000.0,
+  "median": 117.32,
+  "places_paid": 9854,
+  "top_1pct": 140.39001,
+  "winner": {
+   "lineup": [
+    "Josh Allen (CPT)",
+    "Jordan Love",
+    "Matthew Golden",
+    "Khalil Shakir",
+    "Savion Williams",
+    "Tyrell Shavers"
+   ],
+   "points": 147.38998
+  }
+ },
+ "starts_mt": "Sun Dec 13, 6:20 PM MT",
+ "starts_utc": "2026-12-14T01:20:00.0000000Z",
+ "version": 1
+}

@@ -191,6 +191,30 @@
   "source": "the owner's final export, sent 2026-12-04, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
   "starts": "2026-12-04T01:15:00.0000000Z"
  },
+ "198706562": {
+  "cash_line": 126.270004,
+  "draft_group_id": 157867,
+  "entries": 47058,
+  "final": true,
+  "first": 147.38998,
+  "kind": "showdown",
+  "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
+  "sha256": "cdc293d6e080a1433d3d0b284255bf2adc6ec908704f4ffab49b1b75c231a4a7",
+  "source": "the owner's final export, sent 2026-12-22, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-14T01:20:00.0000000Z"
+ },
+ "198706630": {
+  "cash_line": 72.99,
+  "draft_group_id": 157868,
+  "entries": 58823,
+  "final": true,
+  "first": 91.600006,
+  "kind": "showdown",
+  "name": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
+  "sha256": "552d36499dce14ee3f9f2517ad315def1892967df265689b8b22f105975627a2",
+  "source": "the owner's final export, sent 2026-12-22, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-15T01:15:00.0000000Z"
+ },
  "198794564": {
   "cash_line": 151.4,
   "draft_group_id": 157983,

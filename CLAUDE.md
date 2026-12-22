@@ -500,10 +500,14 @@ data-only `sim-history` branch (which never deploys):
   7+ Sunday GPPs (fit 3, test 2); until then nothing changes a board. **Read
   2026-12-22** (weeks 10-12 fitted, 13 and 15 tested; its code took any day and
   was corrected to the rule's Sundays before the read): the stack mix, the
-  salary spent ($49,400 -> $49,861) and the defense against its own quarterback
-  (8% -> 0.35%) PASS; the top ownership and the bring-back stay. NOT in
-  `dfs_tourney` yet: `CL_SALARY_USED` also steers our own candidate draws, so the
-  sampler is measured at the new target first (the owner's go).
+  salary spent and the defense against its own quarterback pass BY THE LETTER;
+  only the stack mix is a change to ship (the owner's go; the crowd's stack error
+  10.2 -> 1.8 and 7.5 -> 5.2 points). `CL_DST_VS_OWN_QB` is the share that does not
+  AVOID it, not the share that plays it: the crowd already played it 0.39-0.45%
+  against a real 0.29-0.37%, and 0.0035 would make it 0.01%. `CL_SALARY_USED` steers
+  only the calibrated draw since the optimizer field: $49,861 moves the crowd's mean
+  $22-90 of a ~$750 gap, which needs a salary term in the steered field and its own
+  test (`research/reports/field_refit.md`, `research/field_refit_effect.py`, guards FR).
   **From away** (2026-10-19): an export the owner sends to a session is
   summarized there exactly as intake does and only the SUMMARY is committed
   (`research/data/dk_fields/`, `final` in it). `dk_standings.listing`/`summary`
@@ -1108,7 +1112,7 @@ data-only `sim-history` branch (which never deploys):
   PAPER: our entries are not in the field; a tie is split only over the ranks the knots show at one exact score
   (DAL @ GB's portfolio held the lineup tied from 5th to past 200th: 5th place read $15,000, the split $517). The PC
   makes one after each intake (`tick`, the export read for its player table only, deep store `dk_postgame_<cid>`);
-  the committed ones (19 by 2026-12-22; `research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
+  the committed ones (21 by 2026-12-22; `research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
   on sim-history; three classics without an export at hand are scored off Sleeper and say so) win, as committed
   summaries do. `/api/dfs/fields?cid=` only loads it; the Real fields card folds it out, kickoff in Mountain time.
   Player names and counts only -- never a handle.
@@ -1128,7 +1132,8 @@ data-only `sim-history` branch (which never deploys):
     a maximum salary, and defense/kicker preferences (exclude, "only where the model strongly supports it" off the
     automatic board's best-lineup share, class caps, a defense salary ceiling) for the owner's builds only, the
     unrestricted result shown beside. No builder penalises unused salary, but the classic board's CANDIDATE draws
-    inherit the field sampler's spend pull (`CL_SALARY_USED` 49,400) -- a kappa-0 candidate test needs dfs_tourney.py
+    inherit the field sampler's pulls (the spend pull, `CL_SALARY_USED` 49,400, only through where the steering starts:
+    measured 2026-12-22, `research/reports/field_refit.md`) -- a kappa-0 candidate test needs dfs_tourney.py
     (cl_field2's pin released with its 12-06 read, 2026-12-07). An ADP identity bug sits in pinned nfl_dfs_sim.py (`adp.get(name.lower())`
     vs `nfl_adp._norm`): the owner's call.
   - **The viewer's Players tab** (`nfl_viewer.py`, report section 11): every player's DraftKings mean / median /
@@ -1141,9 +1146,9 @@ data-only `sim-history` branch (which never deploys):
     - The owner's real entries are private, in the PC's deep store `dfs_mine`, never tracked.
     - His DraftKings username is `pc_worker.OWNER_DK_USERNAME` (the owner, 2026-12-03: "Idc if git has my username
       my git username is mmfoodchicks"); vigil-pc.cfg's `dk_username` overrides it.
-    - Verified record: 2 contests (Thanksgiving's Millionaire; KC @ LAR 2026-12-03, its board first pulled from the
-      server 34 minutes before lock); the 12-06 Millionaire's board was first pulled after lock, so it sits in the PC-clock
-      tier (12 contests). NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
+    - Verified record: 3 contests (Thanksgiving's Millionaire; KC @ LAR 2026-12-03, its board first pulled from the
+      server 34 minutes before lock; the 12-19 Saturday Special); the 12-06 Millionaire's board was first pulled after
+      lock, so it sits in the PC-clock tier (16 contests). NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
       entries are not.
   - **NFL projection map** (`nfl_projection.py`, `static/nflproj.js`, `research/reports/nfl_projection_map.md`, guards
     `tests/guards_auto_nfl_projection.py`): every NFL payload (slate, combo, presets, week board, Pick 6, DFS sheet,
@@ -1156,7 +1161,8 @@ data-only `sim-history` branch (which never deploys):
     the owner's NBA exports in `pc-standings-nba/` (gitignored) summarized on the PC like football's, handles refused at
     any depth; the away script REFUSES a field under `COMMIT_MIN_ENTRIES` (1,000): a small contest's committed summary
     ties its lineups to the owner by elimination. No workflow may pull `/api/nba/fields` (NF10). Eight real exports
-    summarized by 2026-12-22 (six classic nights, two showdowns).
+    summarized by 2026-12-22 (six classic nights, two showdowns). The away script also refuses an export with time
+    remaining (NF11): 12-16's field had been committed from a fourth-quarter copy and stood for five days.
   - **NBA DFS** (`nba_dfs.py`, `nba_dfs_proj.py`, `nba_dfs_live.py`, `static/nbadfs.js`, routes `/api/nba/dfs/*`;
     reports `research/reports/nba_dfs_proj.md`; guards `tests/guards_auto_nba_dfs{,_proj,_live}.py`). DraftKings' NBA
     Classic and Showdown (`dk._LINEUP_TYPES["nba"]` {70, 81}), CSV or draftables import, an exact optimizer (held to a
@@ -1275,7 +1281,11 @@ data-only `sim-history` branch (which never deploys):
   ownership better on 7 of 9 (S2: 0 of 9), copies within 2x on 1 of 7. Test: the next EIGHT $1M+ NFL showdowns
   locking after 2026-12-02 17:42 UTC, each read once from the served board (data branch, built before lock) and
   the committed final summary; P1 collision, P2 the 20 builds, P3 ownership, each needing 6 of 8; P2 is EXPECTED
-  to fail. The owner must send every such contest's export. Nothing changes a board.
+  to fail. The owner must send every such contest's export. Nothing changes a board. **Read so far (2026-12-22, 4 of
+  8, guard SF6)**: S1 held P1 and P3 on all four (KC @ LAR, BUF @ GB, PIT @ JAX, SF @ LAC) and P2 on none, so
+  "calibrated" is out of reach and "concentration and ownership improved" needs 2 of the next 4. HOU @ PIT, DAL @ SEA
+  and MIN @ NE are skips: DraftKings clears an export after a while and serves a 0-BYTE file, so get each one the
+  morning after. DET @ MIN (12-20) and NE @ KC (12-21) are still owed.
 - **Owner decisions, 2026-11-27** (coaching and C3).
   - The 5% family-wise one-sided false-positive rate for R1's criterion 4 and its confirmatory test is
     APPROVED, on the condition that the calculation covers every scheduled look and the conditional

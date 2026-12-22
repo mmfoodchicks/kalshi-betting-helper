@@ -1,0 +1,1357 @@
+{
+ "best": {
+  "captain": {
+   "name": "Jakobi Meyers",
+   "points": 35.7,
+   "team": "JAX"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 58823,
+   "prize": 250000.0,
+   "rank": 1,
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "Bhayshul Tuten",
+    "points": 13.9,
+    "team": "JAX"
+   },
+   {
+    "name": "DK Metcalf",
+    "points": 12.1,
+    "team": "PIT"
+   },
+   {
+    "name": "Chris Boswell",
+    "points": 11.0,
+    "team": "PIT"
+   },
+   {
+    "name": "J.K. Dobbins",
+    "points": 10.7,
+    "team": "JAX"
+   },
+   {
+    "name": "Josh Cameron",
+    "points": 9.9,
+    "team": "JAX"
+   }
+  ],
+  "points": 93.3,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 48000,
+  "unknown": 1
+ },
+ "board": {
+  "built_ts": 1797295247,
+  "draft_group_id": 157868,
+  "mins_before_lock": 34,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1797960055,
+ "contest_id": 198706630,
+ "duplication": {
+  "board_pair_collision": 0.00014379457126033205,
+  "distinct_lineups": 15554,
+  "entries": 58700,
+  "max_copies": 400,
+  "most_copied": {
+   "copies": 400,
+   "lineup": [
+    "Trevor Lawrence (CPT)",
+    "Brenton Strange",
+    "Cam Little",
+    "Chris Boswell",
+    "Jakobi Meyers",
+    "Jaylen Warren"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 400,
+    "expected_copies": 55.3,
+    "lineup": [
+     "Trevor Lawrence (CPT)",
+     "Brenton Strange",
+     "Cam Little",
+     "Chris Boswell",
+     "Jakobi Meyers",
+     "Jaylen Warren"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 396,
+    "expected_copies": 19.9,
+    "lineup": [
+     "Jakobi Meyers (CPT)",
+     "Brenton Strange",
+     "Cam Little",
+     "Jaguars",
+     "Jaylen Warren",
+     "Trevor Lawrence"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 247,
+    "expected_copies": 38.8,
+    "lineup": [
+     "Trevor Lawrence (CPT)",
+     "Brenton Strange",
+     "Chris Boswell",
+     "Jaguars",
+     "Jakobi Meyers",
+     "Jaylen Warren"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 181,
+    "expected_copies": 78.9,
+    "lineup": [
+     "Trevor Lawrence (CPT)",
+     "Bhayshul Tuten",
+     "Brenton Strange",
+     "Cam Little",
+     "Chris Boswell",
+     "Jakobi Meyers"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 140,
+    "expected_copies": 15.3,
+    "lineup": [
+     "Bhayshul Tuten (CPT)",
+     "Cam Little",
+     "Jaguars",
+     "Jakobi Meyers",
+     "Pat Freiermuth",
+     "Trevor Lawrence"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 138,
+    "expected_copies": 26.0,
+    "lineup": [
+     "Bhayshul Tuten (CPT)",
+     "Brenton Strange",
+     "Cam Little",
+     "Jaylen Warren",
+     "Pat Freiermuth",
+     "Trevor Lawrence"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 122,
+    "expected_copies": 11.2,
+    "lineup": [
+     "Jakobi Meyers (CPT)",
+     "Brenton Strange",
+     "Cam Little",
+     "Chris Boswell",
+     "Jaylen Warren",
+     "Trevor Lawrence"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 107,
+    "expected_copies": 66.0,
+    "lineup": [
+     "Trevor Lawrence (CPT)",
+     "Brenton Strange",
+     "Cam Little",
+     "Jakobi Meyers",
+     "Jaylen Warren",
+     "Pat Freiermuth"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.0004662803010873508,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.124,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 400,
+     "expected_copies": 55.18,
+     "field_rank": 17,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Brenton Strange",
+      "Cam Little",
+      "Chris Boswell",
+      "Jakobi Meyers",
+      "Jaylen Warren"
+     ]
+    },
+    {
+     "copies": 396,
+     "expected_copies": 19.87,
+     "field_rank": 206,
+     "lineup": [
+      "Jakobi Meyers (CPT)",
+      "Brenton Strange",
+      "Cam Little",
+      "Jaguars",
+      "Jaylen Warren",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 247,
+     "expected_copies": 38.68,
+     "field_rank": 42,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Brenton Strange",
+      "Chris Boswell",
+      "Jaguars",
+      "Jakobi Meyers",
+      "Jaylen Warren"
+     ]
+    },
+    {
+     "copies": 181,
+     "expected_copies": 78.72,
+     "field_rank": 7,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Bhayshul Tuten",
+      "Brenton Strange",
+      "Cam Little",
+      "Chris Boswell",
+      "Jakobi Meyers"
+     ]
+    },
+    {
+     "copies": 163,
+     "expected_copies": 15.22,
+     "field_rank": 375,
+     "lineup": [
+      "Jaguars (CPT)",
+      "Bhayshul Tuten",
+      "Brenton Strange",
+      "Cam Little",
+      "Jaylen Warren",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 162,
+     "expected_copies": 6.55,
+     "field_rank": 1440,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Cam Little",
+      "Jaguars",
+      "Jaylen Warren",
+      "Steelers",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 154,
+     "expected_copies": 29.63,
+     "field_rank": 84,
+     "lineup": [
+      "Brenton Strange (CPT)",
+      "Jakobi Meyers",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Pat Freiermuth",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 140,
+     "expected_copies": 15.22,
+     "field_rank": 344,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Cam Little",
+      "Jaguars",
+      "Jakobi Meyers",
+      "Pat Freiermuth",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 138,
+     "expected_copies": 25.94,
+     "field_rank": 119,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Brenton Strange",
+      "Cam Little",
+      "Jaylen Warren",
+      "Pat Freiermuth",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 137,
+     "expected_copies": 20.77,
+     "field_rank": 187,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Brenton Strange",
+      "Cam Little",
+      "Jaguars",
+      "Jakobi Meyers",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 129,
+     "expected_copies": 10.21,
+     "field_rank": 733,
+     "lineup": [
+      "Jakobi Meyers (CPT)",
+      "Bhayshul Tuten",
+      "Cam Little",
+      "Chris Boswell",
+      "Jaguars",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 127,
+     "expected_copies": 14.56,
+     "field_rank": 386,
+     "lineup": [
+      "Jakobi Meyers (CPT)",
+      "Brenton Strange",
+      "Jaylen Warren",
+      "Josh Cameron",
+      "Pat Freiermuth",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 122,
+     "expected_copies": 11.15,
+     "field_rank": 647,
+     "lineup": [
+      "Jakobi Meyers (CPT)",
+      "Brenton Strange",
+      "Cam Little",
+      "Chris Boswell",
+      "Jaylen Warren",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 118,
+     "expected_copies": 4.8,
+     "field_rank": 2240,
+     "lineup": [
+      "Brenton Strange (CPT)",
+      "Chris Boswell",
+      "DK Metcalf",
+      "Jakobi Meyers",
+      "Jaylen Warren",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 118,
+     "expected_copies": 4.8,
+     "field_rank": 2249,
+     "lineup": [
+      "Steelers (CPT)",
+      "Bhayshul Tuten",
+      "Jaguars",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 109,
+     "expected_copies": 7.15,
+     "field_rank": 1289,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Brenton Strange",
+      "Jaguars",
+      "Jaylen Warren",
+      "Steelers",
+      "Trevor Lawrence"
+     ]
+    },
+    {
+     "copies": 108,
+     "expected_copies": 21.71,
+     "field_rank": 167,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Brenton Strange",
+      "Cam Little",
+      "DK Metcalf",
+      "Jaguars",
+      "Jakobi Meyers"
+     ]
+    },
+    {
+     "copies": 108,
+     "expected_copies": 82.29,
+     "field_rank": 6,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Brenton Strange",
+      "Jakobi Meyers",
+      "Josh Cameron",
+      "Mason Rudolph",
+      "Pat Freiermuth"
+     ]
+    },
+    {
+     "copies": 107,
+     "expected_copies": 65.91,
+     "field_rank": 12,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Brenton Strange",
+      "Cam Little",
+      "Jakobi Meyers",
+      "Jaylen Warren",
+      "Pat Freiermuth"
+     ]
+    },
+    {
+     "copies": 106,
+     "expected_copies": 8.17,
+     "field_rank": 1059,
+     "lineup": [
+      "Jakobi Meyers (CPT)",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Pat Freiermuth",
+      "Steelers",
+      "Trevor Lawrence"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 14.28
+ },
+ "entries": 58823,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 78.7,
+   "best_rank": 4625,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Bhayshul Tuten",
+      "Jakobi Meyers",
+      "Pat Freiermuth"
+     ],
+     "points": 78.7,
+     "prize": 30.0,
+     "proj": 75.6,
+     "rank": 4625,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jakobi Meyers (CPT)",
+      "Cam Little",
+      "Chris Boswell",
+      "Trevor Lawrence",
+      "Rico Dowdle",
+      "Mason Rudolph"
+     ],
+     "points": 78.24,
+     "prize": 30.0,
+     "proj": 70.2,
+     "rank": 5075,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Cam Little",
+      "Mason Rudolph",
+      "Jakobi Meyers",
+      "Josh Cameron",
+      "Pat Freiermuth"
+     ],
+     "points": 74.54,
+     "prize": 30.0,
+     "proj": 76.1,
+     "rank": 9700,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Cam Little",
+      "Chris Boswell",
+      "Trevor Lawrence",
+      "Jakobi Meyers",
+      "Brenton Strange"
+     ],
+     "points": 73.85,
+     "prize": 30.0,
+     "proj": 73.1,
+     "rank": 10865,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jakobi Meyers (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Trevor Lawrence",
+      "Jaylen Warren",
+      "Brenton Strange"
+     ],
+     "points": 72.3,
+     "prize": 0.0,
+     "proj": 73.1,
+     "rank": 13846,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Trevor Lawrence",
+      "Jakobi Meyers",
+      "Josh Cameron"
+     ],
+     "points": 72.0,
+     "prize": 0.0,
+     "proj": 68.0,
+     "rank": 14423,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Rico Dowdle",
+      "Jakobi Meyers",
+      "Josh Cameron"
+     ],
+     "points": 70.0,
+     "prize": 0.0,
+     "proj": 72.5,
+     "rank": 18269,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Cam Little",
+      "Chris Boswell",
+      "Jaylen Warren",
+      "Jakobi Meyers",
+      "Brenton Strange"
+     ],
+     "points": 67.0,
+     "prize": 0.0,
+     "proj": 75.3,
+     "rank": 23608,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "DK Metcalf (CPT)",
+      "Cam Little",
+      "Steelers",
+      "Bhayshul Tuten",
+      "Jaylen Warren",
+      "Mason Rudolph"
+     ],
+     "points": 63.29,
+     "prize": 0.0,
+     "proj": 61.8,
+     "rank": 29983,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Trevor Lawrence",
+      "Rico Dowdle",
+      "Josh Cameron"
+     ],
+     "points": 62.45,
+     "prize": 0.0,
+     "proj": 70.3,
+     "rank": 31426,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Trevor Lawrence",
+      "Mason Rudolph",
+      "Josh Cameron",
+      "Pat Freiermuth"
+     ],
+     "points": 62.24,
+     "prize": 0.0,
+     "proj": 70.7,
+     "rank": 31787,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Rico Dowdle",
+      "Mason Rudolph",
+      "Jakobi Meyers",
+      "Brenton Strange",
+      "Pat Freiermuth"
+     ],
+     "points": 60.14,
+     "prize": 0.0,
+     "proj": 74.5,
+     "rank": 35395,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Cam Little",
+      "Trevor Lawrence",
+      "Jaylen Warren",
+      "Brenton Strange",
+      "Pat Freiermuth"
+     ],
+     "points": 57.65,
+     "prize": 0.0,
+     "proj": 73.7,
+     "rank": 39674,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Trevor Lawrence",
+      "Bhayshul Tuten",
+      "Rico Dowdle"
+     ],
+     "points": 56.7,
+     "prize": 0.0,
+     "proj": 67.2,
+     "rank": 41306,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Cam Little",
+      "Chris Boswell",
+      "Trevor Lawrence",
+      "Mason Rudolph",
+      "Brenton Strange"
+     ],
+     "points": 52.14,
+     "prize": 0.0,
+     "proj": 72.3,
+     "rank": 49141,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Jaylen Warren",
+      "Josh Cameron",
+      "Brenton Strange"
+     ],
+     "points": 51.1,
+     "prize": 0.0,
+     "proj": 74.5,
+     "rank": 50092,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Cam Little",
+      "Bhayshul Tuten",
+      "Rico Dowdle",
+      "Josh Cameron",
+      "Brenton Strange"
+     ],
+     "points": 51.1,
+     "prize": 0.0,
+     "proj": 74.5,
+     "rank": 50092,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Chris Boswell",
+      "Rico Dowdle",
+      "Mason Rudolph",
+      "DK Metcalf",
+      "Brenton Strange"
+     ],
+     "points": 50.24,
+     "prize": 0.0,
+     "proj": 70.8,
+     "rank": 50239,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Jaguars",
+      "Trevor Lawrence",
+      "Jaylen Warren",
+      "Michael Pittman Jr.",
+      "Brenton Strange"
+     ],
+     "points": 50.15,
+     "prize": 0.0,
+     "proj": 71.3,
+     "rank": 50255,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Jaylen Warren",
+      "Mason Rudolph",
+      "Josh Cameron",
+      "Brenton Strange",
+      "Darnell Washington"
+     ],
+     "points": 43.54,
+     "prize": 0.0,
+     "proj": 74.0,
+     "rank": 51384,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 62.34,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 120.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 78.9,
+   "best_rank": 4437,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Bhayshul Tuten",
+      "Jakobi Meyers",
+      "DK Metcalf"
+     ],
+     "points": 78.9,
+     "prize": 30.0,
+     "proj": 60.9,
+     "rank": 4437,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Mason Rudolph",
+      "Jakobi Meyers",
+      "DK Metcalf"
+     ],
+     "points": 73.84,
+     "prize": 30.0,
+     "proj": 60.4,
+     "rank": 10885,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Bhayshul Tuten",
+      "Rico Dowdle",
+      "Jakobi Meyers"
+     ],
+     "points": 71.3,
+     "prize": 0.0,
+     "proj": 60.0,
+     "rank": 15769,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 60.49,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 60.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 78.7,
+   "best_rank": 4625,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Bhayshul Tuten",
+      "Jakobi Meyers",
+      "Pat Freiermuth"
+     ],
+     "points": 78.7,
+     "prize": 30.0,
+     "proj": 75.6,
+     "rank": 4625,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Cam Little",
+      "Chris Boswell",
+      "Trevor Lawrence",
+      "Jakobi Meyers",
+      "Brenton Strange"
+     ],
+     "points": 73.85,
+     "prize": 30.0,
+     "proj": 73.1,
+     "rank": 10865,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Trevor Lawrence (CPT)",
+      "Cam Little",
+      "Chris Boswell",
+      "Bhayshul Tuten",
+      "Jakobi Meyers",
+      "Brenton Strange"
+     ],
+     "points": 71.5,
+     "prize": 0.0,
+     "proj": 76.2,
+     "rank": 15385,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 57.62,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 60.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 81.05,
+   "best_rank": 2422,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Trevor Lawrence",
+      "Jakobi Meyers",
+      "Pat Freiermuth"
+     ],
+     "points": 81.05,
+     "prize": 40.0,
+     "proj": 72.5,
+     "rank": 2422,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Bhayshul Tuten",
+      "Jakobi Meyers",
+      "DK Metcalf"
+     ],
+     "points": 78.9,
+     "prize": 30.0,
+     "proj": 60.9,
+     "rank": 4437,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bhayshul Tuten (CPT)",
+      "Jaguars",
+      "Cam Little",
+      "Trevor Lawrence",
+      "Jakobi Meyers",
+      "Michael Pittman Jr."
+     ],
+     "points": 73.55,
+     "prize": 30.0,
+     "proj": 71.0,
+     "rank": 11442,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 63.0,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 100.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 78.9,
+   "best_rank": 4437,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Bhayshul Tuten",
+      "Jakobi Meyers",
+      "DK Metcalf"
+     ],
+     "points": 78.9,
+     "prize": 30.0,
+     "proj": 60.9,
+     "rank": 4437,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Mason Rudolph",
+      "Jakobi Meyers",
+      "DK Metcalf"
+     ],
+     "points": 73.84,
+     "prize": 30.0,
+     "proj": 60.4,
+     "rank": 10885,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jaylen Warren (CPT)",
+      "Chris Boswell",
+      "Steelers",
+      "Bhayshul Tuten",
+      "Rico Dowdle",
+      "Jakobi Meyers"
+     ],
+     "points": 71.3,
+     "prize": 0.0,
+     "proj": 60.0,
+     "rank": 15769,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 60.49,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 60.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 49.2,
+     "name": "Trevor Lawrence",
+     "on_board": true,
+     "opt": 21.61,
+     "real": 18.9
+    },
+    {
+     "field": 6.7,
+     "name": "Mason Rudolph",
+     "on_board": true,
+     "opt": 2.78,
+     "real": 2.67
+    },
+    {
+     "field": 4.7,
+     "name": "Cam Little",
+     "on_board": true,
+     "opt": 3.1,
+     "real": 3.29
+    },
+    {
+     "field": 2.4,
+     "name": "Pat Freiermuth",
+     "on_board": true,
+     "opt": 1.74,
+     "real": 1.52
+    },
+    {
+     "field": 1.1,
+     "name": "Michael Pittman Jr.",
+     "on_board": true,
+     "opt": 0.94,
+     "real": 0.47
+    },
+    {
+     "field": 1.4,
+     "name": "Rico Dowdle",
+     "on_board": true,
+     "opt": 5.62,
+     "real": 0.8
+    },
+    {
+     "field": 1.6,
+     "name": "Chris Boswell",
+     "on_board": true,
+     "opt": 1.74,
+     "real": 1.01
+    },
+    {
+     "field": 0.7,
+     "name": "Darnell Washington",
+     "on_board": true,
+     "opt": 0.58,
+     "real": 0.27
+    },
+    {
+     "field": 1.2,
+     "name": "Germie Bernard",
+     "on_board": true,
+     "opt": 1.42,
+     "real": 0.87
+    },
+    {
+     "field": 5.5,
+     "name": "Brenton Strange",
+     "on_board": true,
+     "opt": 5.49,
+     "real": 5.26
+    }
+   ],
+   "board_under": [
+    {
+     "field": 5.6,
+     "name": "Jakobi Meyers",
+     "on_board": true,
+     "opt": 9.73,
+     "real": 15.55
+    },
+    {
+     "field": 4.6,
+     "name": "Jaylen Warren",
+     "on_board": true,
+     "opt": 12.71,
+     "real": 13.76
+    },
+    {
+     "field": 1.1,
+     "name": "DK Metcalf",
+     "on_board": true,
+     "opt": 2.38,
+     "real": 6.77
+    },
+    {
+     "field": 5.7,
+     "name": "Bhayshul Tuten",
+     "on_board": true,
+     "opt": 14.88,
+     "real": 11.22
+    },
+    {
+     "field": 2.7,
+     "name": "Jaguars",
+     "on_board": true,
+     "opt": 3.35,
+     "real": 6.51
+    },
+    {
+     "field": 0.8,
+     "name": "Steelers",
+     "on_board": true,
+     "opt": 1.86,
+     "real": 3.99
+    },
+    {
+     "field": 0.1,
+     "name": "Ameer Abdullah",
+     "on_board": true,
+     "opt": 0.85,
+     "real": 0.59
+    },
+    {
+     "field": 0.2,
+     "name": "Brian Thomas Jr.",
+     "on_board": true,
+     "opt": 0.62,
+     "real": 0.64
+    },
+    {
+     "field": 3.7,
+     "name": "Josh Cameron",
+     "on_board": true,
+     "opt": 6.6,
+     "real": 4.12
+    },
+    {
+     "field": 0.0,
+     "name": "Max Hurleman",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.3
+    }
+   ],
+   "field_mae": 1.99,
+   "opt_mae": 0.89,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 17.2,
+     "name": "Michael Pittman Jr.",
+     "on_board": true,
+     "opt": 14.14,
+     "real": 4.45
+    },
+    {
+     "field": 40.6,
+     "name": "Mason Rudolph",
+     "on_board": true,
+     "opt": 31.56,
+     "real": 32.07
+    },
+    {
+     "field": 27.8,
+     "name": "Josh Cameron",
+     "on_board": true,
+     "opt": 26.52,
+     "real": 20.12
+    },
+    {
+     "field": 39.4,
+     "name": "Brenton Strange",
+     "on_board": true,
+     "opt": 30.14,
+     "real": 31.96
+    },
+    {
+     "field": 16.3,
+     "name": "Rico Dowdle",
+     "on_board": true,
+     "opt": 23.78,
+     "real": 9.17
+    },
+    {
+     "field": 27.2,
+     "name": "Pat Freiermuth",
+     "on_board": true,
+     "opt": 18.8,
+     "real": 20.3
+    },
+    {
+     "field": 13.1,
+     "name": "Darnell Washington",
+     "on_board": true,
+     "opt": 10.19,
+     "real": 6.24
+    },
+    {
+     "field": 14.8,
+     "name": "Germie Bernard",
+     "on_board": true,
+     "opt": 15.87,
+     "real": 9.18
+    },
+    {
+     "field": 6.8,
+     "name": "Nate Boerkircher",
+     "on_board": true,
+     "opt": 6.56,
+     "real": 2.46
+    },
+    {
+     "field": 36.5,
+     "name": "Bhayshul Tuten",
+     "on_board": true,
+     "opt": 34.95,
+     "real": 32.54
+    }
+   ],
+   "board_under": [
+    {
+     "field": 32.3,
+     "name": "Jaylen Warren",
+     "on_board": true,
+     "opt": 34.17,
+     "real": 49.19
+    },
+    {
+     "field": 13.0,
+     "name": "DK Metcalf",
+     "on_board": true,
+     "opt": 17.16,
+     "real": 28.46
+    },
+    {
+     "field": 47.3,
+     "name": "Trevor Lawrence",
+     "on_board": true,
+     "opt": 56.57,
+     "real": 61.28
+    },
+    {
+     "field": 35.2,
+     "name": "Jakobi Meyers",
+     "on_board": true,
+     "opt": 31.93,
+     "real": 45.05
+    },
+    {
+     "field": 15.4,
+     "name": "Steelers",
+     "on_board": true,
+     "opt": 17.54,
+     "real": 23.59
+    },
+    {
+     "field": 0.0,
+     "name": "Max Hurleman",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 6.23
+    },
+    {
+     "field": 20.6,
+     "name": "Chris Boswell",
+     "on_board": true,
+     "opt": 26.12,
+     "real": 25.78
+    },
+    {
+     "field": 25.8,
+     "name": "Jaguars",
+     "on_board": true,
+     "opt": 26.64,
+     "real": 28.73
+    },
+    {
+     "field": 3.6,
+     "name": "Ameer Abdullah",
+     "on_board": true,
+     "opt": 7.81,
+     "real": 4.95
+    },
+    {
+     "field": 0.0,
+     "name": "Chris Rodriguez Jr.",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.32
+    }
+   ],
+   "field_mae": 4.15,
+   "opt_mae": 3.32,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 72.99,
+  "first": 91.600006,
+  "first_prize": 250000.0,
+  "median": 64.6,
+  "places_paid": 12400,
+  "top_1pct": 85.0,
+  "winner": {
+   "lineup": [
+    "Jakobi Meyers (CPT)",
+    "Bhayshul Tuten",
+    "DK Metcalf",
+    "Josh Cameron",
+    "Cam Little",
+    "Chris Boswell"
+   ],
+   "points": 91.600006
+  }
+ },
+ "starts_mt": "Mon Dec 14, 6:15 PM MT",
+ "starts_utc": "2026-12-15T01:15:00.0000000Z",
+ "version": 1
+}

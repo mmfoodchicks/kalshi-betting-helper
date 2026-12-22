@@ -313,7 +313,7 @@
   "unique_entries_pct": 90.74
  },
  "entries": 64542,
- "final": false,
+ "final": true,
  "kind": "classic",
  "malformed": 0,
  "malformed_lineups": 0,
@@ -1590,7 +1590,7 @@
     "SG": 0.93,
     "UTIL": 0.78
    },
-   "fpts": 33.75,
+   "fpts": 36.75,
    "name": "Brayden Burries",
    "pct": 3.62,
    "positions": [
@@ -1613,7 +1613,7 @@
     "SF": 0.73,
     "UTIL": 0.59
    },
-   "fpts": 25.75,
+   "fpts": 27.75,
    "name": "Tari Eason",
    "pct": 3.48,
    "positions": [
@@ -1810,7 +1810,7 @@
     "PG": 0.38,
     "UTIL": 0.82
    },
-   "fpts": 27.75,
+   "fpts": 29.25,
    "name": "Ryan Rollins",
    "pct": 2.65,
    "positions": [
@@ -2236,7 +2236,7 @@
     "SF": 0.93,
     "UTIL": 0.22
    },
-   "fpts": 14.25,
+   "fpts": 12.25,
    "name": "Mikal Bridges",
    "pct": 1.77,
    "positions": [
@@ -3390,7 +3390,7 @@
     "SG": 0.13,
     "UTIL": 0.04
    },
-   "fpts": 26.0,
+   "fpts": 28.0,
    "name": "Josh Hart",
    "pct": 0.53,
    "positions": [
@@ -4141,7 +4141,7 @@
     "SG": 0.05,
     "UTIL": 0.05
    },
-   "fpts": 15.0,
+   "fpts": 16.5,
    "name": "Jordan McLaughlin",
    "pct": 0.22,
    "positions": [
@@ -5485,7 +5485,7 @@
     "PG": 0.0,
     "UTIL": 0.01
    },
-   "fpts": 6.0,
+   "fpts": 9.5,
    "name": "Cormac Ryan",
    "pct": 0.02,
    "positions": [
@@ -5949,7 +5949,7 @@
     "F": 0.01,
     "SF": 0.0
    },
-   "fpts": 13.0,
+   "fpts": 16.0,
    "name": "Gary Trent Jr.",
    "pct": 0.01,
    "positions": [
@@ -7127,12 +7127,12 @@
   }
  ],
  "points": {
-  "cash_line": 248.0,
+  "cash_line": 248.25,
   "first": 349.25,
   "median": 225.0,
-  "top_0_1pct": 314.25,
-  "top_10pct": 263.75,
-  "top_1pct": 294.25
+  "top_0_1pct": 314.5,
+  "top_10pct": 264.0,
+  "top_1pct": 294.5
  },
  "rank_points": [
   [
@@ -7145,11 +7145,11 @@
   ],
   [
    5,
-   329.5
+   332.5
   ],
   [
    10,
-   325.5
+   326.5
   ],
   [
    20,
@@ -7157,39 +7157,39 @@
   ],
   [
    50,
-   316.5
+   317.0
   ],
   [
    100,
-   311.25
+   311.75
   ],
   [
    200,
-   306.25
+   306.5
   ],
   [
    500,
-   296.75
+   297.25
   ],
   [
    1000,
-   289.0
+   289.5
   ],
   [
    2000,
-   281.0
+   281.25
   ],
   [
    5000,
-   268.0
+   268.5
   ],
   [
    10000,
-   255.75
+   256.0
   ],
   [
    20000,
-   239.75
+   240.0
   ],
   [
    50000,
@@ -7211,7 +7211,7 @@
   "unresolved": 0
  },
  "schema": 1,
- "sha256": "68299ad09960cf537ce004ff41a8c2921c8a77fecbbbacf7d223c584cecad28e",
+ "sha256": "b75a16acc720b979bda4327a348bc10154eda3655f1dc47ec6dcb10d357b6077",
  "shape": {
   "games_spanned_pct": {
    "2": 0.31,
@@ -7314,6 +7314,44 @@
    "lineup": [
     [
      "PG",
+     "Brayden Burries"
+    ],
+    [
+     "SG",
+     "Mikel Brown Jr."
+    ],
+    [
+     "SF",
+     "Brandon Miller"
+    ],
+    [
+     "PF",
+     "Tari Eason"
+    ],
+    [
+     "C",
+     "Aday Mara"
+    ],
+    [
+     "G",
+     "Keaton Wagler"
+    ],
+    [
+     "F",
+     "Cooper Flagg"
+    ],
+    [
+     "UTIL",
+     "Cedric Coward"
+    ]
+   ],
+   "points": 335.75,
+   "rank": 3
+  },
+  {
+   "lineup": [
+    [
+     "PG",
      "Trae Young"
     ],
     [
@@ -7346,44 +7384,6 @@
     ]
    ],
    "points": 332.75,
-   "rank": 3
-  },
-  {
-   "lineup": [
-    [
-     "PG",
-     "Brayden Burries"
-    ],
-    [
-     "SG",
-     "Mikel Brown Jr."
-    ],
-    [
-     "SF",
-     "Brandon Miller"
-    ],
-    [
-     "PF",
-     "Tari Eason"
-    ],
-    [
-     "C",
-     "Aday Mara"
-    ],
-    [
-     "G",
-     "Keaton Wagler"
-    ],
-    [
-     "F",
-     "Cooper Flagg"
-    ],
-    [
-     "UTIL",
-     "Cedric Coward"
-    ]
-   ],
-   "points": 330.75,
    "rank": 4
   },
   {
@@ -7421,7 +7421,7 @@
      "Brayden Burries"
     ]
    ],
-   "points": 329.5,
+   "points": 332.5,
    "rank": 5
   }
  ],

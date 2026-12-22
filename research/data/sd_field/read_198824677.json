@@ -1,0 +1,880 @@
+{
+ "board_built_ts": 1797553111,
+ "board_sha256": "1504b3d2990bf7b8d4b8481881c6fd7e9b4be0f80fa93d0ccd20a4f202b35d0e",
+ "contest_id": 198824677,
+ "entries": 58672,
+ "fields": {
+  "F0": {
+   "beta": 0.4006,
+   "builds": {
+    "geomean_copies_ratio": 0.0725,
+    "in_top_k": 7,
+    "median_copies_ratio": 0.0964,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Quentin Johnston",
+      "copies": 296,
+      "expected": 3.46,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Justin Herbert",
+       "Keenan Allen"
+      ],
+      "rank": 3654
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 236,
+      "expected": 6.56,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "George Kittle",
+       "Kaelon Black"
+      ],
+      "rank": 1739
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 170,
+      "expected": 78.61,
+      "flex": [
+       "Brock Purdy",
+       "Charlie Kolar",
+       "David Njoku",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 11
+     },
+     {
+      "captain": "49ers",
+      "copies": 152,
+      "expected": 5.7,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Deebo Samuel Sr.",
+       "George Kittle"
+      ],
+      "rank": 2069
+     },
+     {
+      "captain": "49ers",
+      "copies": 144,
+      "expected": 2.66,
+      "flex": [
+       "Brock Purdy",
+       "Cameron Dicker",
+       "Christian McCaffrey",
+       "Eddy Pineiro",
+       "George Kittle"
+      ],
+      "rank": 4767
+     },
+     {
+      "captain": "49ers",
+      "copies": 144,
+      "expected": 7.25,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "George Kittle",
+       "Ladd McConkey",
+       "Oronde Gadsden II"
+      ],
+      "rank": 1534
+     },
+     {
+      "captain": "David Njoku",
+      "copies": 140,
+      "expected": 30.06,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "Justin Herbert",
+       "Ladd McConkey",
+       "Quentin Johnston"
+      ],
+      "rank": 116
+     },
+     {
+      "captain": "Justin Herbert",
+      "copies": 136,
+      "expected": 1.75,
+      "flex": [
+       "Christian McCaffrey",
+       "David Njoku",
+       "Deebo Samuel Sr.",
+       "Ladd McConkey",
+       "Quentin Johnston"
+      ],
+      "rank": 6909
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 130,
+      "expected": 2.51,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "Cameron Dicker",
+       "Eddy Pineiro",
+       "Keenan Allen"
+      ],
+      "rank": 5094
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 130,
+      "expected": 1.49,
+      "flex": [
+       "Brock Purdy",
+       "Deebo Samuel Sr.",
+       "Justin Herbert",
+       "Kaelon Black",
+       "Quentin Johnston"
+      ],
+      "rank": 7940
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 129,
+      "expected": 36.72,
+      "flex": [
+       "Brock Purdy",
+       "David Njoku",
+       "Derius Davis",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 71
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 129,
+      "expected": 32.56,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Mike Evans"
+      ],
+      "rank": 93
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 128,
+      "expected": 28.88,
+      "flex": [
+       "49ers",
+       "Cameron Dicker",
+       "Christian McCaffrey",
+       "David Njoku",
+       "George Kittle"
+      ],
+      "rank": 122
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 124,
+      "expected": 117.34,
+      "flex": [
+       "Charlie Kolar",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 1
+     },
+     {
+      "captain": "49ers",
+      "copies": 124,
+      "expected": 1.1,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "George Kittle",
+       "Kaelon Black",
+       "Quentin Johnston"
+      ],
+      "rank": 9914
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 123,
+      "expected": 14.61,
+      "flex": [
+       "Brock Purdy",
+       "Cameron Dicker",
+       "David Njoku",
+       "Keenan Allen",
+       "Ladd McConkey"
+      ],
+      "rank": 518
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 122,
+      "expected": 19.34,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Ladd McConkey"
+      ],
+      "rank": 311
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 122,
+      "expected": 9.04,
+      "flex": [
+       "Brock Purdy",
+       "David Njoku",
+       "George Kittle",
+       "Justin Herbert",
+       "Quentin Johnston"
+      ],
+      "rank": 1151
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 121,
+      "expected": 16.48,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "Derius Davis",
+       "Eddy Pineiro",
+       "Justin Herbert"
+      ],
+      "rank": 428
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 121,
+      "expected": 23.63,
+      "flex": [
+       "Christian McCaffrey",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Keenan Allen",
+       "Ladd McConkey"
+      ],
+      "rank": 197
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 0.3970984649297849,
+   "cpt_mae": 1.4288,
+   "flex_mae": 4.5443,
+   "own_players": 40,
+   "pair_collision": 0.00018857241730174724,
+   "salary_mean": 48176.2,
+   "top_copies": 117.3
+  },
+  "S1": {
+   "beta": 0.5541,
+   "builds": {
+    "geomean_copies_ratio": 0.1242,
+    "in_top_k": 7,
+    "median_copies_ratio": 0.1526,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Quentin Johnston",
+      "copies": 296,
+      "expected": 3.8,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Justin Herbert",
+       "Keenan Allen"
+      ],
+      "rank": 3257
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 236,
+      "expected": 8.14,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "George Kittle",
+       "Kaelon Black"
+      ],
+      "rank": 1485
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 170,
+      "expected": 282.68,
+      "flex": [
+       "Brock Purdy",
+       "Charlie Kolar",
+       "David Njoku",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 7
+     },
+     {
+      "captain": "49ers",
+      "copies": 152,
+      "expected": 6.3,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Deebo Samuel Sr.",
+       "George Kittle"
+      ],
+      "rank": 1988
+     },
+     {
+      "captain": "49ers",
+      "copies": 144,
+      "expected": 1.81,
+      "flex": [
+       "Brock Purdy",
+       "Cameron Dicker",
+       "Christian McCaffrey",
+       "Eddy Pineiro",
+       "George Kittle"
+      ],
+      "rank": 5604
+     },
+     {
+      "captain": "49ers",
+      "copies": 144,
+      "expected": 10.49,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "George Kittle",
+       "Ladd McConkey",
+       "Oronde Gadsden II"
+      ],
+      "rank": 1092
+     },
+     {
+      "captain": "David Njoku",
+      "copies": 140,
+      "expected": 68.71,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "Justin Herbert",
+       "Ladd McConkey",
+       "Quentin Johnston"
+      ],
+      "rank": 71
+     },
+     {
+      "captain": "Justin Herbert",
+      "copies": 136,
+      "expected": 1.14,
+      "flex": [
+       "Christian McCaffrey",
+       "David Njoku",
+       "Deebo Samuel Sr.",
+       "Ladd McConkey",
+       "Quentin Johnston"
+      ],
+      "rank": 7333
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 130,
+      "expected": 6.09,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "Cameron Dicker",
+       "Eddy Pineiro",
+       "Keenan Allen"
+      ],
+      "rank": 2065
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 130,
+      "expected": 10.55,
+      "flex": [
+       "Brock Purdy",
+       "Deebo Samuel Sr.",
+       "Justin Herbert",
+       "Kaelon Black",
+       "Quentin Johnston"
+      ],
+      "rank": 1085
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 129,
+      "expected": 57.74,
+      "flex": [
+       "Brock Purdy",
+       "David Njoku",
+       "Derius Davis",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 97
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 129,
+      "expected": 83.75,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Mike Evans"
+      ],
+      "rank": 45
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 128,
+      "expected": 70.71,
+      "flex": [
+       "49ers",
+       "Cameron Dicker",
+       "Christian McCaffrey",
+       "David Njoku",
+       "George Kittle"
+      ],
+      "rank": 68
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 124,
+      "expected": 410.7,
+      "flex": [
+       "Charlie Kolar",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 1
+     },
+     {
+      "captain": "49ers",
+      "copies": 124,
+      "expected": 0.78,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "George Kittle",
+       "Kaelon Black",
+       "Quentin Johnston"
+      ],
+      "rank": 8840
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 123,
+      "expected": 27.86,
+      "flex": [
+       "Brock Purdy",
+       "Cameron Dicker",
+       "David Njoku",
+       "Keenan Allen",
+       "Ladd McConkey"
+      ],
+      "rank": 282
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 122,
+      "expected": 20.88,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Ladd McConkey"
+      ],
+      "rank": 427
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 122,
+      "expected": 16.36,
+      "flex": [
+       "Brock Purdy",
+       "David Njoku",
+       "George Kittle",
+       "Justin Herbert",
+       "Quentin Johnston"
+      ],
+      "rank": 600
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 121,
+      "expected": 27.51,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "Derius Davis",
+       "Eddy Pineiro",
+       "Justin Herbert"
+      ],
+      "rank": 286
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 121,
+      "expected": 53.6,
+      "flex": [
+       "Christian McCaffrey",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Keenan Allen",
+       "Ladd McConkey"
+      ],
+      "rank": 113
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.5885527227100686,
+   "cpt_mae": 1.1657,
+   "flex_mae": 3.3651,
+   "own_players": 40,
+   "pair_collision": 0.0007543651093833305,
+   "salary_mean": 49176.8,
+   "top_copies": 410.7
+  },
+  "S2": {
+   "beta": 0.4435,
+   "builds": {
+    "geomean_copies_ratio": 0.1686,
+    "in_top_k": 7,
+    "median_copies_ratio": 0.1991,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Quentin Johnston",
+      "copies": 296,
+      "expected": 8.87,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Justin Herbert",
+       "Keenan Allen"
+      ],
+      "rank": 1433
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 236,
+      "expected": 14.18,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "George Kittle",
+       "Kaelon Black"
+      ],
+      "rank": 929
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 170,
+      "expected": 282.01,
+      "flex": [
+       "Brock Purdy",
+       "Charlie Kolar",
+       "David Njoku",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 6
+     },
+     {
+      "captain": "49ers",
+      "copies": 152,
+      "expected": 12.14,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Deebo Samuel Sr.",
+       "George Kittle"
+      ],
+      "rank": 1072
+     },
+     {
+      "captain": "49ers",
+      "copies": 144,
+      "expected": 3.24,
+      "flex": [
+       "Brock Purdy",
+       "Cameron Dicker",
+       "Christian McCaffrey",
+       "Eddy Pineiro",
+       "George Kittle"
+      ],
+      "rank": 3053
+     },
+     {
+      "captain": "49ers",
+      "copies": 144,
+      "expected": 20.15,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "George Kittle",
+       "Ladd McConkey",
+       "Oronde Gadsden II"
+      ],
+      "rank": 644
+     },
+     {
+      "captain": "David Njoku",
+      "copies": 140,
+      "expected": 86.27,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "Justin Herbert",
+       "Ladd McConkey",
+       "Quentin Johnston"
+      ],
+      "rank": 63
+     },
+     {
+      "captain": "Justin Herbert",
+      "copies": 136,
+      "expected": 2.91,
+      "flex": [
+       "Christian McCaffrey",
+       "David Njoku",
+       "Deebo Samuel Sr.",
+       "Ladd McConkey",
+       "Quentin Johnston"
+      ],
+      "rank": 3293
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 130,
+      "expected": 4.89,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "Cameron Dicker",
+       "Eddy Pineiro",
+       "Keenan Allen"
+      ],
+      "rank": 2302
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 130,
+      "expected": 3.49,
+      "flex": [
+       "Brock Purdy",
+       "Deebo Samuel Sr.",
+       "Justin Herbert",
+       "Kaelon Black",
+       "Quentin Johnston"
+      ],
+      "rank": 2903
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 129,
+      "expected": 59.1,
+      "flex": [
+       "Brock Purdy",
+       "David Njoku",
+       "Derius Davis",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 138
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 129,
+      "expected": 106.29,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Mike Evans"
+      ],
+      "rank": 41
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 128,
+      "expected": 93.05,
+      "flex": [
+       "49ers",
+       "Cameron Dicker",
+       "Christian McCaffrey",
+       "David Njoku",
+       "George Kittle"
+      ],
+      "rank": 53
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 124,
+      "expected": 345.67,
+      "flex": [
+       "Charlie Kolar",
+       "Christian McCaffrey",
+       "David Njoku",
+       "Justin Herbert",
+       "Ladd McConkey"
+      ],
+      "rank": 2
+     },
+     {
+      "captain": "49ers",
+      "copies": 124,
+      "expected": 1.97,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "George Kittle",
+       "Kaelon Black",
+       "Quentin Johnston"
+      ],
+      "rank": 4163
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 123,
+      "expected": 43.78,
+      "flex": [
+       "Brock Purdy",
+       "Cameron Dicker",
+       "David Njoku",
+       "Keenan Allen",
+       "Ladd McConkey"
+      ],
+      "rank": 223
+     },
+     {
+      "captain": "Christian McCaffrey",
+      "copies": 122,
+      "expected": 22.87,
+      "flex": [
+       "49ers",
+       "Brock Purdy",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Ladd McConkey"
+      ],
+      "rank": 537
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 122,
+      "expected": 25.71,
+      "flex": [
+       "Brock Purdy",
+       "David Njoku",
+       "George Kittle",
+       "Justin Herbert",
+       "Quentin Johnston"
+      ],
+      "rank": 474
+     },
+     {
+      "captain": "Ladd McConkey",
+      "copies": 121,
+      "expected": 39.34,
+      "flex": [
+       "Brock Purdy",
+       "Christian McCaffrey",
+       "Derius Davis",
+       "Eddy Pineiro",
+       "Justin Herbert"
+      ],
+      "rank": 269
+     },
+     {
+      "captain": "Brock Purdy",
+      "copies": 121,
+      "expected": 74.54,
+      "flex": [
+       "Christian McCaffrey",
+       "David Njoku",
+       "Eddy Pineiro",
+       "Keenan Allen",
+       "Ladd McConkey"
+      ],
+      "rank": 87
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.7869611528054017,
+   "cpt_mae": 1.4353,
+   "flex_mae": 4.5644,
+   "own_players": 40,
+   "pair_collision": 0.0008485844544083417,
+   "salary_mean": 49443.7,
+   "top_copies": 352.0
+  }
+ },
+ "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
+ "read_utc": "2026-12-22T17:22:23Z",
+ "real": {
+  "builds": 20,
+  "max_copies": 296,
+  "pair_collision": 0.0004748757146041617,
+  "salary_mean": 49207.1
+ },
+ "registration_block": "a4e635c6004e02ad512e3f6df2707fbf3f31711485235720310d60ac82fb72f4",
+ "starts": "2026-12-18T01:15:00.0000000Z",
+ "summary_sha256": "f9994197d574d8d081bf78184457348825e762510406953b2a6d0977c38c446b",
+ "universe": {
+  "lineups": 781780,
+  "players": 24
+ },
+ "verdicts": {
+  "F0": {
+   "P1": false,
+   "P2": false,
+   "P3": false
+  },
+  "S1": {
+   "P1": true,
+   "P2": false,
+   "P3": true
+  },
+  "S2": {
+   "P1": true,
+   "P2": false,
+   "P3": false
+  }
+ }
+}

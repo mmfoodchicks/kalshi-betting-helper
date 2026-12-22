@@ -1,0 +1,880 @@
+{
+ "board_built_ts": 1797208616,
+ "board_sha256": "293ec41cd91f817719d43590a8f50b07e2e2e187d9915e041566a765301f3758",
+ "contest_id": 198706562,
+ "entries": 46980,
+ "fields": {
+  "F0": {
+   "beta": 0.482,
+   "builds": {
+    "geomean_copies_ratio": 0.0823,
+    "in_top_k": 6,
+    "median_copies_ratio": 0.0898,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "James Cook III",
+      "copies": 139,
+      "expected": 8.24,
+      "flex": [
+       "Bills",
+       "Josh Allen",
+       "Matthew Golden",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 852
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 123,
+      "expected": 4.97,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Ty Johnson"
+      ],
+      "rank": 1751
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 121,
+      "expected": 25.57,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Josh Jacobs",
+       "Keon Coleman",
+       "Ty Johnson"
+      ],
+      "rank": 92
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 111,
+      "expected": 19.62,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "Jordan Love",
+       "Keon Coleman",
+       "Matthew Golden"
+      ],
+      "rank": 149
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 92,
+      "expected": 38.52,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Keon Coleman",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 27
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 91,
+      "expected": 24.96,
+      "flex": [
+       "Josh Allen",
+       "Keon Coleman",
+       "Matthew Golden",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 95
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 87,
+      "expected": 10.23,
+      "flex": [
+       "Christian Watson",
+       "James Cook III",
+       "Jonnu Smith",
+       "Jordan Love",
+       "Tyler Bass"
+      ],
+      "rank": 568
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 86,
+      "expected": 1.52,
+      "flex": [
+       "Dalton Kincaid",
+       "Josh Allen",
+       "Khalil Shakir",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 6893
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 86,
+      "expected": 0.99,
+      "flex": [
+       "Christian Watson",
+       "Josh Jacobs",
+       "Khalil Shakir",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 9902
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 80,
+      "expected": 0.81,
+      "flex": [
+       "Josh Jacobs",
+       "Khalil Shakir",
+       "Matthew Golden",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 11409
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 78,
+      "expected": 1.29,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Khalil Shakir",
+       "Savion Williams",
+       "Ty Johnson"
+      ],
+      "rank": 7971
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 77,
+      "expected": 3.22,
+      "flex": [
+       "James Cook III",
+       "Jordan Love",
+       "Khalil Shakir",
+       "Packers",
+       "Trey Smack"
+      ],
+      "rank": 3200
+     },
+     {
+      "captain": "Jordan Love",
+      "copies": 75,
+      "expected": 24.37,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Keon Coleman",
+       "Matthew Golden"
+      ],
+      "rank": 96
+     },
+     {
+      "captain": "Packers",
+      "copies": 74,
+      "expected": 8.86,
+      "flex": [
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Matthew Golden",
+       "Trey Smack"
+      ],
+      "rank": 783
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 72,
+      "expected": 9.75,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "Dawson Knox",
+       "Jordan Love",
+       "Josh Allen"
+      ],
+      "rank": 651
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 66,
+      "expected": 14.34,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Keon Coleman"
+      ],
+      "rank": 291
+     },
+     {
+      "captain": "Josh Jacobs",
+      "copies": 66,
+      "expected": 4.1,
+      "flex": [
+       "Christian Watson",
+       "Jordan Love",
+       "Matthew Golden",
+       "Packers",
+       "Tyler Bass"
+      ],
+      "rank": 2408
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 64,
+      "expected": 2.35,
+      "flex": [
+       "Bills",
+       "DJ Moore",
+       "Josh Allen",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 4531
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 64,
+      "expected": 2.99,
+      "flex": [
+       "Bills",
+       "Josh Allen",
+       "Josh Jacobs",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 3436
+     },
+     {
+      "captain": "Christian Watson",
+      "copies": 63,
+      "expected": 60.89,
+      "flex": [
+       "James Cook III",
+       "Jonnu Smith",
+       "Jordan Love",
+       "Josh Allen",
+       "Keon Coleman"
+      ],
+      "rank": 8
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 0.524233643753029,
+   "cpt_mae": 1.4726,
+   "flex_mae": 2.8774,
+   "own_players": 40,
+   "pair_collision": 0.00016770120559383162,
+   "salary_mean": 48482.7,
+   "top_copies": 94.0
+  },
+  "S1": {
+   "beta": 0.6456,
+   "builds": {
+    "geomean_copies_ratio": 0.1683,
+    "in_top_k": 6,
+    "median_copies_ratio": 0.15,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "James Cook III",
+      "copies": 139,
+      "expected": 14.74,
+      "flex": [
+       "Bills",
+       "Josh Allen",
+       "Matthew Golden",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 421
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 123,
+      "expected": 6.87,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Ty Johnson"
+      ],
+      "rank": 1122
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 121,
+      "expected": 57.55,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Josh Jacobs",
+       "Keon Coleman",
+       "Ty Johnson"
+      ],
+      "rank": 54
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 111,
+      "expected": 44.14,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "Jordan Love",
+       "Keon Coleman",
+       "Matthew Golden"
+      ],
+      "rank": 83
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 92,
+      "expected": 91.04,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Keon Coleman",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 21
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 91,
+      "expected": 60.96,
+      "flex": [
+       "Josh Allen",
+       "Keon Coleman",
+       "Matthew Golden",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 50
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 87,
+      "expected": 16.88,
+      "flex": [
+       "Christian Watson",
+       "James Cook III",
+       "Jonnu Smith",
+       "Jordan Love",
+       "Tyler Bass"
+      ],
+      "rank": 354
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 86,
+      "expected": 3.49,
+      "flex": [
+       "Dalton Kincaid",
+       "Josh Allen",
+       "Khalil Shakir",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 2705
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 86,
+      "expected": 2.6,
+      "flex": [
+       "Christian Watson",
+       "Josh Jacobs",
+       "Khalil Shakir",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 3805
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 80,
+      "expected": 3.25,
+      "flex": [
+       "Josh Jacobs",
+       "Khalil Shakir",
+       "Matthew Golden",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 2919
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 78,
+      "expected": 2.78,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Khalil Shakir",
+       "Savion Williams",
+       "Ty Johnson"
+      ],
+      "rank": 3522
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 77,
+      "expected": 4.43,
+      "flex": [
+       "James Cook III",
+       "Jordan Love",
+       "Khalil Shakir",
+       "Packers",
+       "Trey Smack"
+      ],
+      "rank": 1985
+     },
+     {
+      "captain": "Jordan Love",
+      "copies": 75,
+      "expected": 53.94,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Keon Coleman",
+       "Matthew Golden"
+      ],
+      "rank": 63
+     },
+     {
+      "captain": "Packers",
+      "copies": 74,
+      "expected": 15.25,
+      "flex": [
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Matthew Golden",
+       "Trey Smack"
+      ],
+      "rank": 404
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 72,
+      "expected": 16.44,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "Dawson Knox",
+       "Jordan Love",
+       "Josh Allen"
+      ],
+      "rank": 374
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 66,
+      "expected": 18.5,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Keon Coleman"
+      ],
+      "rank": 315
+     },
+     {
+      "captain": "Josh Jacobs",
+      "copies": 66,
+      "expected": 6.59,
+      "flex": [
+       "Christian Watson",
+       "Jordan Love",
+       "Matthew Golden",
+       "Packers",
+       "Tyler Bass"
+      ],
+      "rank": 1184
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 64,
+      "expected": 5.52,
+      "flex": [
+       "Bills",
+       "DJ Moore",
+       "Josh Allen",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 1481
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 64,
+      "expected": 6.08,
+      "flex": [
+       "Bills",
+       "Josh Allen",
+       "Josh Jacobs",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 1312
+     },
+     {
+      "captain": "Christian Watson",
+      "copies": 63,
+      "expected": 183.93,
+      "flex": [
+       "James Cook III",
+       "Jonnu Smith",
+       "Jordan Love",
+       "Josh Allen",
+       "Keon Coleman"
+      ],
+      "rank": 7
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.779106884885052,
+   "cpt_mae": 0.9288,
+   "flex_mae": 2.2694,
+   "own_players": 40,
+   "pair_collision": 0.0005691324336598065,
+   "salary_mean": 49218.3,
+   "top_copies": 328.9
+  },
+  "S2": {
+   "beta": 0.5159,
+   "builds": {
+    "geomean_copies_ratio": 0.1869,
+    "in_top_k": 6,
+    "median_copies_ratio": 0.2315,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "James Cook III",
+      "copies": 139,
+      "expected": 23.09,
+      "flex": [
+       "Bills",
+       "Josh Allen",
+       "Matthew Golden",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 355
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 123,
+      "expected": 11.91,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Ty Johnson"
+      ],
+      "rank": 868
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 121,
+      "expected": 68.84,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Josh Jacobs",
+       "Keon Coleman",
+       "Ty Johnson"
+      ],
+      "rank": 51
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 111,
+      "expected": 58.44,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "Jordan Love",
+       "Keon Coleman",
+       "Matthew Golden"
+      ],
+      "rank": 68
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 92,
+      "expected": 94.66,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Keon Coleman",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 22
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 91,
+      "expected": 75.64,
+      "flex": [
+       "Josh Allen",
+       "Keon Coleman",
+       "Matthew Golden",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 38
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 87,
+      "expected": 25.83,
+      "flex": [
+       "Christian Watson",
+       "James Cook III",
+       "Jonnu Smith",
+       "Jordan Love",
+       "Tyler Bass"
+      ],
+      "rank": 298
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 86,
+      "expected": 3.8,
+      "flex": [
+       "Dalton Kincaid",
+       "Josh Allen",
+       "Khalil Shakir",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 2602
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 86,
+      "expected": 2.39,
+      "flex": [
+       "Christian Watson",
+       "Josh Jacobs",
+       "Khalil Shakir",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 3713
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 80,
+      "expected": 1.2,
+      "flex": [
+       "Josh Jacobs",
+       "Khalil Shakir",
+       "Matthew Golden",
+       "Trey Smack",
+       "Tyler Bass"
+      ],
+      "rank": 5555
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 78,
+      "expected": 1.74,
+      "flex": [
+       "Jordan Love",
+       "Josh Allen",
+       "Khalil Shakir",
+       "Savion Williams",
+       "Ty Johnson"
+      ],
+      "rank": 4505
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 77,
+      "expected": 7.49,
+      "flex": [
+       "James Cook III",
+       "Jordan Love",
+       "Khalil Shakir",
+       "Packers",
+       "Trey Smack"
+      ],
+      "rank": 1416
+     },
+     {
+      "captain": "Jordan Love",
+      "copies": 75,
+      "expected": 65.38,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Keon Coleman",
+       "Matthew Golden"
+      ],
+      "rank": 58
+     },
+     {
+      "captain": "Packers",
+      "copies": 74,
+      "expected": 24.95,
+      "flex": [
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Matthew Golden",
+       "Trey Smack"
+      ],
+      "rank": 321
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 72,
+      "expected": 24.53,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "Dawson Knox",
+       "Jordan Love",
+       "Josh Allen"
+      ],
+      "rank": 329
+     },
+     {
+      "captain": "Matthew Golden",
+      "copies": 66,
+      "expected": 22.94,
+      "flex": [
+       "Chris Brooks",
+       "Christian Watson",
+       "James Cook III",
+       "Jordan Love",
+       "Keon Coleman"
+      ],
+      "rank": 356
+     },
+     {
+      "captain": "Josh Jacobs",
+      "copies": 66,
+      "expected": 10.93,
+      "flex": [
+       "Christian Watson",
+       "Jordan Love",
+       "Matthew Golden",
+       "Packers",
+       "Tyler Bass"
+      ],
+      "rank": 955
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 64,
+      "expected": 2.94,
+      "flex": [
+       "Bills",
+       "DJ Moore",
+       "Josh Allen",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 3219
+     },
+     {
+      "captain": "James Cook III",
+      "copies": 64,
+      "expected": 4.84,
+      "flex": [
+       "Bills",
+       "Josh Allen",
+       "Josh Jacobs",
+       "Tucker Kraft",
+       "Tyler Bass"
+      ],
+      "rank": 2153
+     },
+     {
+      "captain": "Christian Watson",
+      "copies": 63,
+      "expected": 174.23,
+      "flex": [
+       "James Cook III",
+       "Jonnu Smith",
+       "Jordan Love",
+       "Josh Allen",
+       "Keon Coleman"
+      ],
+      "rank": 7
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.9915322721121251,
+   "cpt_mae": 1.4929,
+   "flex_mae": 2.9465,
+   "own_players": 40,
+   "pair_collision": 0.000637086854291191,
+   "salary_mean": 49508.0,
+   "top_copies": 281.9
+  }
+ },
+ "name": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (BUF @ GB)",
+ "read_utc": "2026-12-22T17:22:08Z",
+ "real": {
+  "builds": 20,
+  "max_copies": 139,
+  "pair_collision": 0.0003198978310381718,
+  "salary_mean": 49347.4
+ },
+ "registration_block": "a4e635c6004e02ad512e3f6df2707fbf3f31711485235720310d60ac82fb72f4",
+ "starts": "2026-12-14T01:20:00.0000000Z",
+ "summary_sha256": "e1663bb05e3ac4dd2a03a99c43894d4959bbbd0ad78a205071eac5b1e5ecbcaa",
+ "universe": {
+  "lineups": 778965,
+  "players": 24
+ },
+ "verdicts": {
+  "F0": {
+   "P1": true,
+   "P2": false,
+   "P3": false
+  },
+  "S1": {
+   "P1": true,
+   "P2": false,
+   "P3": true
+  },
+  "S2": {
+   "P1": true,
+   "P2": false,
+   "P3": false
+  }
+ }
+}

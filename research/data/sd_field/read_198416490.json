@@ -1,0 +1,880 @@
+{
+ "board_built_ts": 1796344080,
+ "board_sha256": "9bdb16288a93a0fb97b855f53522db6cad13ec53a04499e1fed0c3852953df7e",
+ "contest_id": 198416490,
+ "entries": 70024,
+ "fields": {
+  "F0": {
+   "beta": 0.5123,
+   "builds": {
+    "geomean_copies_ratio": 0.064,
+    "in_top_k": 5,
+    "median_copies_ratio": 0.0618,
+    "n": 20,
+    "not_in_universe": 1,
+    "rows": [
+     {
+      "captain": "Blake Corum",
+      "copies": 374,
+      "expected": 9.76,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": 1296
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 296,
+      "expected": 3.0,
+      "flex": [
+       "Brandon McManus",
+       "Justin Tucker",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Travis Kelce"
+      ],
+      "rank": 4782
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 251,
+      "expected": 28.61,
+      "flex": [
+       "Josh Downs",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 224
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 218,
+      "expected": 14.7,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Kenneth Walker III",
+       "Patrick Mahomes",
+       "Rams"
+      ],
+      "rank": 745
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 201,
+      "expected": 24.54,
+      "flex": [
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 324
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 196,
+      "expected": 108.4,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Justin Tucker",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 5
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 195,
+      "expected": 6.48,
+      "flex": [
+       "Brandon McManus",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Noah Gray",
+       "Patrick Mahomes"
+      ],
+      "rank": 2182
+     },
+     {
+      "captain": "Rams",
+      "copies": 179,
+      "expected": 0.3,
+      "flex": [
+       "Blake Corum",
+       "Chiefs",
+       "Emmett Johnson",
+       "Kenneth Walker III",
+       "Kyren Williams"
+      ],
+      "rank": 24921
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 169,
+      "expected": 0.0,
+      "flex": [
+       "Brennan Presley",
+       "Josh Downs",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": null
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 168,
+      "expected": 4.53,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 3142
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 165,
+      "expected": 9.27,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Travis Kelce"
+      ],
+      "rank": 1366
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 163,
+      "expected": 52.91,
+      "flex": [
+       "Brandon McManus",
+       "Justin Tucker",
+       "Patrick Mahomes",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 48
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 163,
+      "expected": 2.21,
+      "flex": [
+       "Brandon McManus",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Kyren Williams",
+       "Rams"
+      ],
+      "rank": 6134
+     },
+     {
+      "captain": "Konata Mumpfield",
+      "copies": 156,
+      "expected": 2.05,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Josh Downs",
+       "Matthew Stafford",
+       "Patrick Mahomes"
+      ],
+      "rank": 6649
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 147,
+      "expected": 50.27,
+      "flex": [
+       "Blake Corum",
+       "Chiefs",
+       "Josh Downs",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 54
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 143,
+      "expected": 38.91,
+      "flex": [
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Rashee Rice"
+      ],
+      "rank": 114
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 135,
+      "expected": 7.55,
+      "flex": [
+       "Chiefs",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 1791
+     },
+     {
+      "captain": "Kyren Williams",
+      "copies": 121,
+      "expected": 50.27,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Justin Tucker",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 56
+     },
+     {
+      "captain": "Josh Downs",
+      "copies": 120,
+      "expected": 9.76,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 1303
+     },
+     {
+      "captain": "Josh Downs",
+      "copies": 119,
+      "expected": 21.04,
+      "flex": [
+       "Blake Corum",
+       "CJ Daniels",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": 416
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 0.5173855711789161,
+   "cpt_mae": 1.4492,
+   "flex_mae": 3.4774,
+   "own_players": 40,
+   "pair_collision": 0.00019433424850189232,
+   "salary_mean": 48322.2,
+   "top_copies": 140.0
+  },
+  "S1": {
+   "beta": 0.7074,
+   "builds": {
+    "geomean_copies_ratio": 0.0827,
+    "in_top_k": 5,
+    "median_copies_ratio": 0.0573,
+    "n": 20,
+    "not_in_universe": 1,
+    "rows": [
+     {
+      "captain": "Blake Corum",
+      "copies": 374,
+      "expected": 15.17,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": 682
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 296,
+      "expected": 3.03,
+      "flex": [
+       "Brandon McManus",
+       "Justin Tucker",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Travis Kelce"
+      ],
+      "rank": 3511
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 251,
+      "expected": 60.3,
+      "flex": [
+       "Josh Downs",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 145
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 218,
+      "expected": 24.63,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Kenneth Walker III",
+       "Patrick Mahomes",
+       "Rams"
+      ],
+      "rank": 423
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 201,
+      "expected": 21.16,
+      "flex": [
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 485
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 196,
+      "expected": 412.02,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Justin Tucker",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 2
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 195,
+      "expected": 8.83,
+      "flex": [
+       "Brandon McManus",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Noah Gray",
+       "Patrick Mahomes"
+      ],
+      "rank": 1138
+     },
+     {
+      "captain": "Rams",
+      "copies": 179,
+      "expected": 0.07,
+      "flex": [
+       "Blake Corum",
+       "Chiefs",
+       "Emmett Johnson",
+       "Kenneth Walker III",
+       "Kyren Williams"
+      ],
+      "rank": 38599
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 169,
+      "expected": 0.0,
+      "flex": [
+       "Brennan Presley",
+       "Josh Downs",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": null
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 168,
+      "expected": 8.43,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 1191
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 165,
+      "expected": 9.64,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Travis Kelce"
+      ],
+      "rank": 1054
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 163,
+      "expected": 117.46,
+      "flex": [
+       "Brandon McManus",
+       "Justin Tucker",
+       "Patrick Mahomes",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 43
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 163,
+      "expected": 1.38,
+      "flex": [
+       "Brandon McManus",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Kyren Williams",
+       "Rams"
+      ],
+      "rank": 7564
+     },
+     {
+      "captain": "Konata Mumpfield",
+      "copies": 156,
+      "expected": 2.21,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Josh Downs",
+       "Matthew Stafford",
+       "Patrick Mahomes"
+      ],
+      "rank": 4826
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 147,
+      "expected": 142.6,
+      "flex": [
+       "Blake Corum",
+       "Chiefs",
+       "Josh Downs",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 32
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 143,
+      "expected": 45.07,
+      "flex": [
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Rashee Rice"
+      ],
+      "rank": 207
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 135,
+      "expected": 6.72,
+      "flex": [
+       "Chiefs",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 1513
+     },
+     {
+      "captain": "Kyren Williams",
+      "copies": 121,
+      "expected": 99.74,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Justin Tucker",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 63
+     },
+     {
+      "captain": "Josh Downs",
+      "copies": 120,
+      "expected": 6.73,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 1508
+     },
+     {
+      "captain": "Josh Downs",
+      "copies": 119,
+      "expected": 39.17,
+      "flex": [
+       "Blake Corum",
+       "CJ Daniels",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": 248
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.8342117632268378,
+   "cpt_mae": 1.1605,
+   "flex_mae": 2.7852,
+   "own_players": 40,
+   "pair_collision": 0.000688944927064375,
+   "salary_mean": 49158.1,
+   "top_copies": 490.2
+  },
+  "S2": {
+   "beta": 0.566,
+   "builds": {
+    "geomean_copies_ratio": 0.1189,
+    "in_top_k": 5,
+    "median_copies_ratio": 0.093,
+    "n": 20,
+    "not_in_universe": 1,
+    "rows": [
+     {
+      "captain": "Blake Corum",
+      "copies": 374,
+      "expected": 24.96,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": 593
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 296,
+      "expected": 6.79,
+      "flex": [
+       "Brandon McManus",
+       "Justin Tucker",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Travis Kelce"
+      ],
+      "rank": 1892
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 251,
+      "expected": 81.94,
+      "flex": [
+       "Josh Downs",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 126
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 218,
+      "expected": 39.26,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Kenneth Walker III",
+       "Patrick Mahomes",
+       "Rams"
+      ],
+      "rank": 367
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 201,
+      "expected": 20.83,
+      "flex": [
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 704
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 196,
+      "expected": 402.46,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Justin Tucker",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 3
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 195,
+      "expected": 15.87,
+      "flex": [
+       "Brandon McManus",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Noah Gray",
+       "Patrick Mahomes"
+      ],
+      "rank": 931
+     },
+     {
+      "captain": "Rams",
+      "copies": 179,
+      "expected": 0.26,
+      "flex": [
+       "Blake Corum",
+       "Chiefs",
+       "Emmett Johnson",
+       "Kenneth Walker III",
+       "Kyren Williams"
+      ],
+      "rank": 11668
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 169,
+      "expected": 0.0,
+      "flex": [
+       "Brennan Presley",
+       "Josh Downs",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": null
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 168,
+      "expected": 5.2,
+      "flex": [
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 2287
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 165,
+      "expected": 16.46,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Josh Downs",
+       "Konata Mumpfield",
+       "Travis Kelce"
+      ],
+      "rank": 889
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 163,
+      "expected": 127.13,
+      "flex": [
+       "Brandon McManus",
+       "Justin Tucker",
+       "Patrick Mahomes",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 56
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 163,
+      "expected": 2.35,
+      "flex": [
+       "Brandon McManus",
+       "Kenneth Walker III",
+       "Konata Mumpfield",
+       "Kyren Williams",
+       "Rams"
+      ],
+      "rank": 3892
+     },
+     {
+      "captain": "Konata Mumpfield",
+      "copies": 156,
+      "expected": 5.01,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Josh Downs",
+       "Matthew Stafford",
+       "Patrick Mahomes"
+      ],
+      "rank": 2362
+     },
+     {
+      "captain": "Patrick Mahomes",
+      "copies": 147,
+      "expected": 172.19,
+      "flex": [
+       "Blake Corum",
+       "Chiefs",
+       "Josh Downs",
+       "Rashee Rice",
+       "Travis Kelce"
+      ],
+      "rank": 21
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 143,
+      "expected": 44.06,
+      "flex": [
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Rams",
+       "Rashee Rice"
+      ],
+      "rank": 308
+     },
+     {
+      "captain": "Blake Corum",
+      "copies": 135,
+      "expected": 11.64,
+      "flex": [
+       "Chiefs",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Rams",
+       "Travis Kelce"
+      ],
+      "rank": 1208
+     },
+     {
+      "captain": "Kyren Williams",
+      "copies": 121,
+      "expected": 106.55,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Justin Tucker",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 78
+     },
+     {
+      "captain": "Josh Downs",
+      "copies": 120,
+      "expected": 9.56,
+      "flex": [
+       "Blake Corum",
+       "Brandon McManus",
+       "Kyren Williams",
+       "Patrick Mahomes",
+       "Travis Kelce"
+      ],
+      "rank": 1437
+     },
+     {
+      "captain": "Josh Downs",
+      "copies": 119,
+      "expected": 58.35,
+      "flex": [
+       "Blake Corum",
+       "CJ Daniels",
+       "Kenneth Walker III",
+       "Kyren Williams",
+       "Patrick Mahomes"
+      ],
+      "rank": 206
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 2.2619803255374618,
+   "cpt_mae": 1.653,
+   "flex_mae": 3.9041,
+   "own_players": 40,
+   "pair_collision": 0.0008496182947038117,
+   "salary_mean": 49507.7,
+   "top_copies": 420.1
+  }
+ },
+ "name": "NFL Showdown $1.2M Thursday Night Showdown [$300K to 1st] (KC @ LAR)",
+ "read_utc": "2026-12-22T17:22:21Z",
+ "real": {
+  "builds": 20,
+  "max_copies": 374,
+  "pair_collision": 0.00037560817179165196,
+  "salary_mean": 49142.8
+ },
+ "registration_block": "a4e635c6004e02ad512e3f6df2707fbf3f31711485235720310d60ac82fb72f4",
+ "starts": "2026-12-04T01:15:00.0000000Z",
+ "summary_sha256": "8a25eb7ee16ad3784e1cc1cb134fb22a8c7f18550a38da6e3bf399fa5ebb98c8",
+ "universe": {
+  "lineups": 559238,
+  "players": 23
+ },
+ "verdicts": {
+  "F0": {
+   "P1": true,
+   "P2": false,
+   "P3": false
+  },
+  "S1": {
+   "P1": true,
+   "P2": false,
+   "P3": true
+  },
+  "S2": {
+   "P1": false,
+   "P2": false,
+   "P3": false
+  }
+ }
+}

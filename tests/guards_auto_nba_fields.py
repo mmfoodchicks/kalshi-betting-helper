@@ -530,15 +530,19 @@ def run(ck):
         small, _t = _export(random.Random(9), pool9, lus9)
         pool10, lus10 = _classic_set(random.Random(10), n=1200)
         big, truth10 = _export(random.Random(10), pool10, lus10)
+        live, _t = _export(random.Random(10), pool10, lus10, pmr=12)
         paths = {}
-        for name, text in (("small", small), ("big", big)):
-            paths[name] = os.path.join(tmp9, f"contest-standings-{9090 if name == 'small' else 9191}.csv")
+        for name, text in (("small", small), ("big", big), ("live", live)):
+            paths[name] = os.path.join(tmp9, f"contest-standings-{ {'small': 9090, 'big': 9191, 'live': 9292}[name]}.csv")
             with open(paths[name], "w") as f:
                 f.write(text)
         common = ["--out-dir", out_d, "--postgame-dir", pg_d]
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             rc_small = nfb.main([paths["small"]] + common)
             wrote_small = os.path.exists(out_d) and os.listdir(out_d)
+            rc_live = nfb.main([paths["live"]] + common)
+            wrote_live = os.path.exists(out_d) and os.listdir(out_d)
+            rc_live_dry = nfb.main([paths["live"], "--dry-run"] + common)
             rc_dry = nfb.main([paths["small"], "--dry-run"] + common)
             rc_big = nfb.main([paths["big"]] + common)
         wrote_big = sorted(os.listdir(out_d)) if os.path.exists(out_d) else []
@@ -568,6 +572,21 @@ def run(ck):
        and wrote_big == ["dk_field_nba_9191.json", "index.json"] and refused_pg and not pg_written
        and SN.committable({"entries": 999})[0] is False and SN.committable({"entries": 1000})[0] is True,
        f"{rc_small} {wrote_small} {rc_dry} {rc_big} {wrote_big} {refused_pg} {pg_written}")
+
+    # ==== NF11: a committed field is the field's LAST word (2026-12-22) ===============================================
+    fdir = os.path.join(_ROOT, "research", "data", "dk_fields_nba")
+    idx_n = json.load(open(os.path.join(fdir, "index.json")))
+    docs_n = {f[len("dk_field_nba_"):-len(".json")]: json.load(open(os.path.join(fdir, f)))
+              for f in os.listdir(fdir) if f.startswith("dk_field_nba_")}
+    bad_n = [c for c, d in docs_n.items() if not d.get("final") or not (idx_n.get(c) or {}).get("final")
+             or d["sha256"] != idx_n[c]["sha256"] or d["entries"] != idx_n[c]["entries"]
+             or d["points"]["cash_line"] != idx_n[c]["cash_line"]]
+    ck("NF11 an export taken while entries still have time remaining is refused by the away script (exit 2, nothing "
+       "written; --dry-run still prints it), and every committed NBA field is final with its index row saying the same "
+       "file, entries and cash line -- 198863468 was committed on 2026-12-17 from a fourth-quarter copy and stood as "
+       "the field's last word for five days: nothing refused it and no guard read the flag",
+       rc_live == 2 and not wrote_live and rc_live_dry == 0 and set(docs_n) == set(idx_n) and len(docs_n) >= 8
+       and not bad_n, f"{rc_live} {wrote_live} {rc_live_dry} {bad_n} {sorted(set(docs_n) ^ set(idx_n))}")
 
     # ==== NF10: no workflow publishes the NBA fields (sim-history is public; the small-field rule lives in the away
     # script only -- the review of acc4737, N4) ======================================================================

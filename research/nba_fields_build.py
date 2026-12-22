@@ -15,7 +15,10 @@ secret scan refuses one by name, header, gzipped or zipped). --fetch reads the c
 group's pool from DraftKings live (dk.contest_detail, dk.players); --detail / --pool read saved copies of those
 two answers instead. Without either, the summary has no cash line, payouts, salaries or shape and says so.
 A field under dk_standings_nba.COMMIT_MIN_ENTRIES (1,000) is refused (exit 2, nothing written): a small contest's
-summary would tie its lineups to the owner by elimination. --dry-run still prints its headline figures.
+summary would tie its lineups to the owner by elimination. An export taken while entries still have time remaining is
+refused too: 198863468 was committed on 2026-12-17 from a copy written during MIL @ HOU's fourth quarter and stood as
+the field's last word until the owner sent the final one (2026-12-22: eight players' points had moved, the cash line
+248.0 -> 248.25). --dry-run still prints either's headline figures.
 """
 import argparse
 import json
@@ -77,6 +80,12 @@ def main(argv=None):
         del text
         handles.clear()
         print(f"refused: {why}", file=sys.stderr)
+        return 2
+    if not summ["final"] and not a.dry_run:
+        del text
+        handles.clear()
+        print("refused: entries still have time remaining -- a committed summary is made from the FINAL export; "
+              "download it again once the contest is over", file=sys.stderr)
         return 2
     summ["source"] = ("the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself "
                       "stays out of git")
