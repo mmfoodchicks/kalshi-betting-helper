@@ -190,5 +190,41 @@
   "sha256": "0d59a161f26767d466aa735cad53d40ffe727e4f08d0c72e650df89f5ccda8e5",
   "source": "the owner's final export, sent 2026-12-04, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
   "starts": "2026-12-04T01:15:00.0000000Z"
+ },
+ "198794564": {
+  "cash_line": 151.4,
+  "draft_group_id": 157983,
+  "entries": 117349,
+  "final": true,
+  "first": 219.19998,
+  "kind": "classic",
+  "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+  "sha256": "07e62e4a12f20742030e9eb43cca43f51c63a7c6cca3e7183856dac6dffd906c",
+  "source": "the owner's final export, sent 2026-12-22, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-20T18:00:00.0000000Z"
+ },
+ "198814546": {
+  "cash_line": 148.24,
+  "draft_group_id": 158320,
+  "entries": 47058,
+  "final": true,
+  "first": 179.64001,
+  "kind": "classic",
+  "name": "NFL $1M Saturday Special [$250K to 1st] (Sat)",
+  "sha256": "d9cd57f9546fa91a07c0584528ce2fff9b95571262e1af5429659e9c324d4433",
+  "source": "the owner's final export, sent 2026-12-22, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-19T22:00:00.0000000Z"
+ },
+ "198824677": {
+  "cash_line": 110.67999,
+  "draft_group_id": 158286,
+  "entries": 58823,
+  "final": true,
+  "first": 146.02,
+  "kind": "showdown",
+  "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
+  "sha256": "c997b79d39eed8b29b73fb9dc6c8f62a54b442ccc54adb76f8b7ed1c08900760",
+  "source": "the owner's final export, sent 2026-12-22, summarized off the PC as dk_standings.intake does and committed; the export itself stays out of git",
+  "starts": "2026-12-18T01:15:00.0000000Z"
  }
 }

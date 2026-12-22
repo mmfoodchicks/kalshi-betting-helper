@@ -1,0 +1,1070 @@
+{
+ "best": {
+  "finish": {
+   "cashed": true,
+   "of": 47058,
+   "prize": 88000.0,
+   "rank": 2,
+   "tied": {
+    "from": 1,
+    "to_at_least": 5
+   },
+   "top_pct": 0.004
+  },
+  "optimizer_s": 0.4,
+  "players": [
+   {
+    "name": "Seahawks",
+    "points": 7.0,
+    "pos": "DST",
+    "team": "SEA"
+   },
+   {
+    "name": "Caleb Williams",
+    "points": 35.54,
+    "pos": "QB",
+    "team": "CHI"
+   },
+   {
+    "name": "AJ Barner",
+    "points": 8.0,
+    "pos": "TE",
+    "team": "SEA"
+   },
+   {
+    "name": "D'Andre Swift",
+    "points": 16.5,
+    "pos": "RB",
+    "team": "CHI"
+   },
+   {
+    "name": "James Cook III",
+    "points": 14.5,
+    "pos": "RB",
+    "team": "BUF"
+   },
+   {
+    "name": "Luther Burden III",
+    "points": 21.2,
+    "pos": "WR",
+    "team": "CHI"
+   },
+   {
+    "name": "Khalil Shakir",
+    "points": 28.0,
+    "pos": "WR",
+    "team": "BUF"
+   },
+   {
+    "name": "DJ Moore",
+    "points": 32.3,
+    "pos": "WR",
+    "team": "BUF"
+   },
+   {
+    "name": "Cooper Kupp",
+    "points": 16.6,
+    "pos": "WR",
+    "team": "SEA"
+   }
+  ],
+  "points": 179.64,
+  "rules": "the sheet's rules: no tight end at FLEX, no defense facing your own players (the best lineup our builder could have built, not necessarily DraftKings' true optimum)",
+  "salary": 49300,
+  "unknown": 25
+ },
+ "board": {
+  "built_ts": 1797709480,
+  "draft_group_id": 158320,
+  "mins_before_lock": 135,
+  "priced_this_contest": true,
+  "requested_by": "PC request"
+ },
+ "computed_ts": 1797959380,
+ "contest_id": 198814546,
+ "duplication": {
+  "board_pair_collision": 7.663354433403666e-05,
+  "distinct_lineups": 18221,
+  "entries": 46930,
+  "max_copies": 273,
+  "most_copied": {
+   "copies": 273,
+   "lineup": [
+    "DJ Moore",
+    "Dalton Kincaid",
+    "James Cook III",
+    "Josh Allen",
+    "Kalif Raymond",
+    "Khalil Shakir",
+    "Rome Odunze",
+    "Seahawks",
+    "Zach Charbonnet"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 142,
+    "expected_copies": null,
+    "lineup": [
+     "Emanuel Wilson",
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Rome Odunze",
+     "Sam Roush",
+     "Seahawks"
+    ],
+    "list": "top_win"
+   },
+   {
+    "copies": 73,
+    "expected_copies": null,
+    "lineup": [
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Keon Coleman",
+     "Rome Odunze",
+     "Sam Roush",
+     "Seahawks",
+     "Zach Charbonnet"
+    ],
+    "list": "top_win"
+   }
+  ],
+  "pair_collision": 0.0002985563826721351,
+  "real_builds_listed": 20,
+  "unique_entries_pct": 25.06
+ },
+ "entries": 47058,
+ "entry_fee": 25.0,
+ "kind": "classic",
+ "lists": {
+  "portfolio": {
+   "best": 168.84,
+   "best_rank": 964,
+   "cashed": 7,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "Kyle Monangai",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "AJ Barner",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 168.84,
+     "prize": 60.0,
+     "proj": 116.9,
+     "rank": 964,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "James Cook III",
+      "D'Andre Swift",
+      "Cooper Kupp",
+      "DeVonta Smith",
+      "Rome Odunze",
+      "AJ Barner",
+      "DJ Moore",
+      "Eagles"
+     ],
+     "points": 161.54,
+     "prize": 50.0,
+     "proj": 116.4,
+     "rank": 2527,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "James Cook III",
+      "D'Andre Swift",
+      "DeVonta Smith",
+      "Luther Burden III",
+      "Kalif Raymond",
+      "AJ Barner",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 156.24,
+     "prize": 40.0,
+     "proj": 119.6,
+     "rank": 4676,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "James Cook III",
+      "Zach Charbonnet",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "AJ Barner",
+      "Keon Coleman",
+      "Seahawks"
+     ],
+     "points": 155.74,
+     "prize": 40.0,
+     "proj": 116.3,
+     "rank": 4878,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Emanuel Wilson",
+      "D'Andre Swift",
+      "Jaxon Smith-Njigba",
+      "Luther Burden III",
+      "Kalif Raymond",
+      "Eli Stowers",
+      "DJ Moore",
+      "Seahawks"
+     ],
+     "points": 155.04,
+     "prize": 40.0,
+     "proj": 116.3,
+     "rank": 5274,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "James Cook III",
+      "Emanuel Wilson",
+      "Jaxon Smith-Njigba",
+      "Rome Odunze",
+      "DJ Moore",
+      "Sam Roush",
+      "Keon Coleman",
+      "Seahawks"
+     ],
+     "points": 153.14,
+     "prize": 40.0,
+     "proj": 115.6,
+     "rank": 6575,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "Jaxon Smith-Njigba",
+      "Luther Burden III",
+      "Khalil Shakir",
+      "Eli Stowers",
+      "Keon Coleman",
+      "Seahawks"
+     ],
+     "points": 152.54,
+     "prize": 40.0,
+     "proj": 115.1,
+     "rank": 6986,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "Saquon Barkley",
+      "D'Andre Swift",
+      "DJ Moore",
+      "Keon Coleman",
+      "Rome Odunze",
+      "AJ Barner",
+      "Jaxon Smith-Njigba",
+      "Eagles"
+     ],
+     "points": 146.94,
+     "prize": 0.0,
+     "proj": 117.2,
+     "rank": 11188,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "James Cook III",
+      "Zach Charbonnet",
+      "Rashid Shaheed",
+      "DeVonta Smith",
+      "Luther Burden III",
+      "Sam Roush",
+      "DJ Moore",
+      "Seahawks"
+     ],
+     "points": 143.14,
+     "prize": 0.0,
+     "proj": 119.0,
+     "rank": 14950,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "James Cook III",
+      "Zach Charbonnet",
+      "DeVonta Smith",
+      "Rome Odunze",
+      "Kalif Raymond",
+      "Dalton Kincaid",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 140.04,
+     "prize": 0.0,
+     "proj": 117.1,
+     "rank": 18020,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "DeVonta Smith",
+      "Rome Odunze",
+      "Luther Burden III",
+      "Dalton Kincaid",
+      "Keon Coleman",
+      "Seahawks"
+     ],
+     "points": 136.94,
+     "prize": 0.0,
+     "proj": 118.8,
+     "rank": 20216,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Caleb Williams",
+      "James Cook III",
+      "Saquon Barkley",
+      "Jaxon Smith-Njigba",
+      "Rome Odunze",
+      "Luther Burden III",
+      "Eli Stowers",
+      "Keon Coleman",
+      "Eagles"
+     ],
+     "points": 135.64,
+     "prize": 0.0,
+     "proj": 114.4,
+     "rank": 20470,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Sam Darnold",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "Jaxon Smith-Njigba",
+      "DeVonta Smith",
+      "Kalif Raymond",
+      "Eli Stowers",
+      "DJ Moore",
+      "Bears"
+     ],
+     "points": 130.04,
+     "prize": 0.0,
+     "proj": 112.5,
+     "rank": 21568,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "Kyle Monangai",
+      "Saquon Barkley",
+      "Jaxon Smith-Njigba",
+      "Rome Odunze",
+      "Kalif Raymond",
+      "Dalton Kincaid",
+      "Khalil Shakir",
+      "Eagles"
+     ],
+     "points": 128.94,
+     "prize": 0.0,
+     "proj": 114.1,
+     "rank": 21784,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Sam Darnold",
+      "James Cook III",
+      "Zach Charbonnet",
+      "Jaxon Smith-Njigba",
+      "Luther Burden III",
+      "Kalif Raymond",
+      "Eli Stowers",
+      "Khalil Shakir",
+      "Bills"
+     ],
+     "points": 125.04,
+     "prize": 0.0,
+     "proj": 117.4,
+     "rank": 22548,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Sam Darnold",
+      "Saquon Barkley",
+      "D'Andre Swift",
+      "Jaxon Smith-Njigba",
+      "DeVonta Smith",
+      "Keon Coleman",
+      "AJ Barner",
+      "Luther Burden III",
+      "Bears"
+     ],
+     "points": 122.74,
+     "prize": 0.0,
+     "proj": 109.0,
+     "rank": 22999,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "James Cook III",
+      "Zach Charbonnet",
+      "Jaxon Smith-Njigba",
+      "Rome Odunze",
+      "Kalif Raymond",
+      "Sam Roush",
+      "Keon Coleman",
+      "Seahawks"
+     ],
+     "points": 122.54,
+     "prize": 0.0,
+     "proj": 124.9,
+     "rank": 23038,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Sam Darnold",
+      "James Cook III",
+      "D'Andre Swift",
+      "Jaxon Smith-Njigba",
+      "Rome Odunze",
+      "Kalif Raymond",
+      "Dalton Kincaid",
+      "Keon Coleman",
+      "Seahawks"
+     ],
+     "points": 110.94,
+     "prize": 0.0,
+     "proj": 119.3,
+     "rank": 25312,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Josh Allen",
+      "James Cook III",
+      "Saquon Barkley",
+      "Jaxon Smith-Njigba",
+      "Rashid Shaheed",
+      "Luther Burden III",
+      "Dalton Kincaid",
+      "Kalif Raymond",
+      "Eagles"
+     ],
+     "points": 107.34,
+     "prize": 0.0,
+     "proj": 118.5,
+     "rank": 26018,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Sam Darnold",
+      "James Cook III",
+      "Saquon Barkley",
+      "Jaxon Smith-Njigba",
+      "DeVonta Smith",
+      "Makai Lemon",
+      "AJ Barner",
+      "Kalif Raymond",
+      "Bills"
+     ],
+     "points": 106.24,
+     "prize": 0.0,
+     "proj": 110.3,
+     "rank": 26233,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 138.49,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 310.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 172.24,
+   "best_rank": 411,
+   "cashed": 9,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "Eli Stowers",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 172.24,
+     "prize": 100.0,
+     "proj": 117.9,
+     "rank": 411,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "Kyle Monangai",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "AJ Barner",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 168.84,
+     "prize": 60.0,
+     "proj": 116.9,
+     "rank": 964,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Zach Charbonnet",
+      "Emanuel Wilson",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "Dalton Kincaid",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 163.14,
+     "prize": 50.0,
+     "proj": 109.9,
+     "rank": 1948,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 145.29,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 450.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 172.24,
+   "best_rank": 411,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "Eli Stowers",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 172.24,
+     "prize": 100.0,
+     "proj": 117.9,
+     "rank": 411,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "DeVonta Smith",
+      "Rome Odunze",
+      "Luther Burden III",
+      "Eli Stowers",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 159.84,
+     "prize": 40.0,
+     "proj": 118.2,
+     "rank": 3216,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "James Cook III",
+      "Zach Charbonnet",
+      "Cooper Kupp",
+      "Rome Odunze",
+      "Luther Burden III",
+      "Sam Roush",
+      "DJ Moore",
+      "Seahawks"
+     ],
+     "points": 156.24,
+     "prize": 40.0,
+     "proj": 119.9,
+     "rank": 4676,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 145.09,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 300.0,
+   "scored": 20
+  },
+  "top_top01": {
+   "best": 172.24,
+   "best_rank": 411,
+   "cashed": 7,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "Eli Stowers",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 172.24,
+     "prize": 100.0,
+     "proj": 117.9,
+     "rank": 411,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "Kyle Monangai",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "AJ Barner",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 168.84,
+     "prize": 60.0,
+     "proj": 116.9,
+     "rank": 964,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Emanuel Wilson",
+      "D'Andre Swift",
+      "DeVonta Smith",
+      "Rome Odunze",
+      "Luther Burden III",
+      "Dalton Kincaid",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 157.54,
+     "prize": 40.0,
+     "proj": 114.6,
+     "rank": 4149,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 144.49,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 360.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 172.24,
+   "best_rank": 411,
+   "cashed": 8,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "Eli Stowers",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 172.24,
+     "prize": 100.0,
+     "proj": 117.9,
+     "rank": 411,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "Kyle Monangai",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "AJ Barner",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 168.84,
+     "prize": 60.0,
+     "proj": 116.9,
+     "rank": 964,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "James Cook III",
+      "Zach Charbonnet",
+      "Cooper Kupp",
+      "Rome Odunze",
+      "Luther Burden III",
+      "Sam Roush",
+      "DJ Moore",
+      "Seahawks"
+     ],
+     "points": 156.24,
+     "prize": 40.0,
+     "proj": 119.9,
+     "rank": 4676,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 145.84,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 400.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 172.24,
+   "best_rank": 411,
+   "cashed": 9,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "D'Andre Swift",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "Eli Stowers",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 172.24,
+     "prize": 100.0,
+     "proj": 117.9,
+     "rank": 411,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Josh Allen",
+      "Zach Charbonnet",
+      "Kyle Monangai",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "AJ Barner",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 168.84,
+     "prize": 60.0,
+     "proj": 116.9,
+     "rank": 964,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Caleb Williams",
+      "Zach Charbonnet",
+      "Emanuel Wilson",
+      "Rome Odunze",
+      "Luther Burden III",
+      "DJ Moore",
+      "Dalton Kincaid",
+      "Khalil Shakir",
+      "Seahawks"
+     ],
+     "points": 163.14,
+     "prize": 50.0,
+     "proj": 109.9,
+     "rank": 1948,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 145.29,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 450.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL $1M Saturday Special [$250K to 1st] (Sat)",
+ "ownership": {
+  "any": {
+   "board_over": [
+    {
+     "field": 44.4,
+     "name": "DeVonta Smith",
+     "on_board": true,
+     "opt": 36.27,
+     "real": 22.57
+    },
+    {
+     "field": 32.6,
+     "name": "Eagles",
+     "on_board": true,
+     "opt": 26.36,
+     "real": 15.77
+    },
+    {
+     "field": 24.4,
+     "name": "Saquon Barkley",
+     "on_board": true,
+     "opt": 22.99,
+     "real": 12.24
+    },
+    {
+     "field": 18.3,
+     "name": "Cooper Kupp",
+     "on_board": true,
+     "opt": 13.73,
+     "real": 7.83
+    },
+    {
+     "field": 74.5,
+     "name": "Jaxon Smith-Njigba",
+     "on_board": true,
+     "opt": 63.48,
+     "real": 65.1
+    },
+    {
+     "field": 19.9,
+     "name": "Bears",
+     "on_board": true,
+     "opt": 17.82,
+     "real": 11.21
+    },
+    {
+     "field": 16.6,
+     "name": "Bills",
+     "on_board": true,
+     "opt": 15.8,
+     "real": 8.14
+    },
+    {
+     "field": 13.2,
+     "name": "Ty Johnson",
+     "on_board": true,
+     "opt": 11.51,
+     "real": 4.78
+    },
+    {
+     "field": 30.7,
+     "name": "Caleb Williams",
+     "on_board": true,
+     "opt": 30.67,
+     "real": 22.34
+    },
+    {
+     "field": 15.3,
+     "name": "Eli Stowers",
+     "on_board": true,
+     "opt": 11.48,
+     "real": 7.3
+    }
+   ],
+   "board_under": [
+    {
+     "field": 30.9,
+     "name": "Seahawks",
+     "on_board": true,
+     "opt": 40.02,
+     "real": 64.88
+    },
+    {
+     "field": 22.8,
+     "name": "Khalil Shakir",
+     "on_board": true,
+     "opt": 31.02,
+     "real": 48.0
+    },
+    {
+     "field": 33.3,
+     "name": "Rome Odunze",
+     "on_board": true,
+     "opt": 46.71,
+     "real": 51.51
+    },
+    {
+     "field": 52.9,
+     "name": "James Cook III",
+     "on_board": true,
+     "opt": 49.52,
+     "real": 70.67
+    },
+    {
+     "field": 12.2,
+     "name": "Sam Roush",
+     "on_board": true,
+     "opt": 16.95,
+     "real": 29.28
+    },
+    {
+     "field": 22.3,
+     "name": "Dalton Kincaid",
+     "on_board": true,
+     "opt": 29.86,
+     "real": 36.08
+    },
+    {
+     "field": 28.1,
+     "name": "DJ Moore",
+     "on_board": true,
+     "opt": 37.93,
+     "real": 39.65
+    },
+    {
+     "field": 41.4,
+     "name": "Josh Allen",
+     "on_board": true,
+     "opt": 41.53,
+     "real": 51.93
+    },
+    {
+     "field": 20.5,
+     "name": "Kalif Raymond",
+     "on_board": true,
+     "opt": 28.43,
+     "real": 28.22
+    },
+    {
+     "field": 6.5,
+     "name": "Zach Ertz",
+     "on_board": true,
+     "opt": 4.18,
+     "real": 10.86
+    }
+   ],
+   "field_mae": 7.96,
+   "opt_mae": 6.02,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 148.24,
+  "first": 179.64001,
+  "first_prize": 250000.0,
+  "median": 134.64,
+  "places_paid": 9854,
+  "top_1pct": 171.44,
+  "winner": {
+   "lineup": [
+    "Seahawks",
+    "Khalil Shakir",
+    "Caleb Williams",
+    "James Cook III",
+    "D'Andre Swift",
+    "AJ Barner",
+    "Luther Burden III",
+    "DJ Moore",
+    "Cooper Kupp"
+   ],
+   "points": 179.64001
+  }
+ },
+ "starts_mt": "Sat Dec 19, 3:00 PM MT",
+ "starts_utc": "2026-12-19T22:00:00.0000000Z",
+ "version": 1
+}

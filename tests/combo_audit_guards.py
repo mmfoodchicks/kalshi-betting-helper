@@ -22033,7 +22033,8 @@ _st_idx = [{"contest_id": 1, "kind": "classic", "entries": 900000, "starts": "20
            {"contest_id": 2, "kind": "classic", "entries": 100000, "starts": "2026-10-25T17:00Z"},
            {"contest_id": 3, "kind": "classic", "entries": 40000, "starts": "2026-11-01T17:00Z"},
            {"contest_id": 4, "kind": "showdown", "entries": 300000, "starts": "2026-11-01T17:00Z"},
-           {"contest_id": 5, "kind": "classic", "entries": 800000, "starts": "2026-10-18T17:00Z"}]
+           {"contest_id": 5, "kind": "classic", "entries": 800000, "starts": "2026-10-18T17:00Z"},
+           {"contest_id": 6, "kind": "classic", "entries": 594530, "starts": "2026-11-26T18:00:00.0000000Z"}]   # a Thursday
 ck("the field-refit rule was written before any export after week 1 was read: Sunday classic GPPs of 50,000+ entries from "
    "week 7, the largest per day; fit each constant on three, ship it only if it beats the current one on BOTH of the next two "
    "(a constant one test contest prefers the old value for stays)",
@@ -22043,6 +22044,18 @@ ck("the field-refit rule was written before any export after week 1 was read: Su
    and _st_dec["stack_dist"]["ship"] and not _st_dec["max_own"]["ship"]
    and not any(v["ship"] for v in _fr_st.decide(_st_fit, _st_fit[:1], _st_cur).values()),
    str({k: v["ship"] for k, v in _st_dec.items()}))
+_fr_rec = __import__("json").load(open(_os.path.join(_root, "research", "data", "field_refit.json")))
+_fr_val = [_fr_st.real_values(__import__("json").load(open(_os.path.join(_root, "research", "data", "dk_fields", f"dk_field_{c}.json"))))
+           for c in _fr_rec["contests"]]
+_fr_again = _fr_st.decide(_fr_val[:3], _fr_val[3:], {k: v["current"] for k, v in _fr_rec["decision"].items()})
+ck("the refit rule's one read (2026-12-22): the Millionaires of weeks 10, 11 and 12 fitted, 13 and 15 tested, Thanksgiving's "
+   "Thursday contest not among them (the code took any day until that morning; corrected to the written rule before the first "
+   "read); the stack mix, the salary spent and the defense against its own quarterback pass on BOTH, the top ownership and "
+   "the bring-back stay; the committed summaries give the same decision again",
+   _fr_rec["contests"] == [197645153, 197882014, 198107824, 198386148, 198794564] and _fr_rec["readable"] is True
+   and {k for k, v in _fr_rec["decision"].items() if v["ship"]} == {"stack_dist", "salary_used", "dst_vs_own_qb"}
+   and round(_fr_rec["decision"]["salary_used"]["refit"], 2) == 49860.77 and _fr_again == _fr_rec["decision"],
+   str({k: (v["refit"], v["ship"]) for k, v in _fr_again.items()}))
 _st_pcw = open(_os.path.join(_root, "pc_worker.py")).read()
 _st_app = open(_os.path.join(_root, "app.py")).read()
 _st_route = _st_app[_st_app.index('@app.route("/api/dfs/fields")'):][:900]
@@ -22754,7 +22767,10 @@ ck("the committed summaries are the final exports the owner sent from away -- th
    "the week-12 Monday-night CAR @ TB showdown (65,359), the same checks; and the one of 2026-12-04 -- the week-13 Thursday KC @ LAR $1.2M showdown (70,349), final and checked against all 21,909 handles; and the one of 2026-12-07 -- the week-13 Sunday $2.5M Millionaire (classic, 117,647, first 213.30), final and checked against all 41,340 handles",
    set(_cs_idx) == {"196653900", "196786588", "196786690", "197645153", "197882014", "197912905", "198005475", "198150093",
                     "197897298", "198130093", "198107824", "198174394", "198214967", "198215064",
-                    "198416490", "198386148"}
+                    "198416490", "198386148",
+                    "198824677", "198814546", "198794564"}       # sent 2026-12-22, each checked against every handle in it
+   and [(_cs_sums[c]["kind"], _cs_sums[c]["entries"]) for c in ("198824677", "198814546", "198794564")]
+   == [("showdown", 58823), ("classic", 47058), ("classic", 117349)]
    and _cs_sums["198386148"]["kind"] == "classic" and _cs_sums["198386148"]["entries"] == 117647
    and abs(_cs_sums["198386148"]["points"]["first"] - 213.3) < 0.01
    and _cs_sums["198416490"]["kind"] == "showdown" and _cs_sums["198416490"]["entries"] == 70349
@@ -22790,7 +22806,8 @@ ck("listing merges the deep store's index with the committed one, one row a cont
    "and a contest only in the deep store still reads from it",
    sorted(r["contest_id"] for r in _cs_list) == [555, 196653900, 196786588, 196786690, 197645153, 197882014,
                                                   197897298, 197912905, 198005475, 198107824, 198130093, 198150093,
-                                                  198174394, 198214967, 198215064, 198386148, 198416490]
+                                                  198174394, 198214967, 198215064, 198386148, 198416490, 198794564,
+                                                  198814546, 198824677]
    and next(r for r in _cs_list if r["contest_id"] == 196653900)["name"].startswith("NFL $2.75M")
    and (_cs_s1 or {}).get("entries") == 158904 and (_cs_s2 or {}).get("from") == "deep",
    str([(r["contest_id"], r.get("name")) for r in _cs_list]))

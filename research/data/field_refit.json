@@ -1,0 +1,98 @@
+{
+ "rule": "Should the classic field model's constants move to what real fields play?\nRESEARCH; the rule below was written 2026-10-18 13:55 UTC, before any\nstandings export after week 1 had been read (the intake, dk_standings, ships\nwith it; week 1's Millionaire is the only classic export read so far, by\nresearch/cl_field.py).\n\nThe classic sampler (dfs_tourney.classic_sample) is steered by constants about\nthe public: the most-owned player's share (CL_FIELD_MAX_OWN), the stack mix\n(CL_STACK_DIST), the bring-back rate (CL_BRING_BACK), the salary spent\n(CL_SALARY_USED), the defense-against-own-quarterback share (CL_DST_VS_OWN_QB).\nWeek 1 read several of them off (cl_field.json: defense vs own QB 0.5%\nagainst 8%, bring-back 32% against 35%, salary $49,850 against $49,400), but\none contest is one slate. This decides each constant on contests not yet\nplayed.\n\nTHE RULE (written before any standings export after week 1 had been read)\n  Contests: Sunday main-slate classic GPPs with 50,000+ entries, from 2026\n  week 7 on, summarized by dk_standings (its definitions are cl_field's,\n  reproduced exactly on week 1), in order of start time; at most one per\n  week (the largest).\n  Real value of each constant per contest: max_own = the top any-slot\n  ownership / 100; stack_dist = the four stack shares / 100; bring_back,\n  dst_vs_own_qb and salary_used likewise from the summary's shape.\n  1. FIT on the first three: each constant's refit value is the mean of the\n     three real values (stack_dist component by component).\n  2. TEST on the next two: a constant ships at its refit value only if, on\n     BOTH test contests, the refit value is closer to the real value than the\n     current constant is (stack_dist by the sum of absolute errors over its\n     four shares).\n  3. Fewer than five such contests by the end of the 2026 regular season:\n     nothing ships; the question carries to 2027 by a rule written then.\n  CL_FIELD_COLLISION is reported, not fitted (the sampler reports it; the\n  sampler's own collision is what a change to the others moves).\n  What a shipped constant changes: its value in dfs_tourney, and the field\n  every classic tournament board samples. A board built after the change says\n  which constants it ran with (the board's stamp already carries them).\n\n",
+ "contests": [
+  197645153,
+  197882014,
+  198107824,
+  198386148,
+  198794564
+ ],
+ "readable": true,
+ "decision": {
+  "max_own": {
+   "refit": 0.6077666666666667,
+   "current": 0.38,
+   "test_errors": [
+    {
+     "refit": 0.20786666666666664,
+     "current": 0.01990000000000003
+    },
+    {
+     "refit": 0.05276666666666663,
+     "current": 0.17500000000000004
+    }
+   ],
+   "ship": false
+  },
+  "bring_back": {
+   "refit": 0.3731333333333333,
+   "current": 0.35,
+   "test_errors": [
+    {
+     "refit": 0.03663333333333335,
+     "current": 0.013500000000000012
+    },
+    {
+     "refit": 0.06896666666666668,
+     "current": 0.09210000000000002
+    }
+   ],
+   "ship": false
+  },
+  "dst_vs_own_qb": {
+   "refit": 0.0035299999999999997,
+   "current": 0.08,
+   "test_errors": [
+    {
+     "refit": 0.00021000000000000012,
+     "current": 0.07626000000000001
+    },
+    {
+     "refit": 0.0006299999999999999,
+     "current": 0.0771
+    }
+   ],
+   "ship": true
+  },
+  "salary_used": {
+   "refit": 49860.76666666666,
+   "current": 49400.0,
+   "test_errors": [
+    {
+     "refit": 34.33333333333576,
+     "current": 495.09999999999854
+    },
+    {
+     "refit": 20.13333333333867,
+     "current": 480.90000000000146
+    }
+   ],
+   "ship": true
+  },
+  "stack_dist": {
+   "refit": [
+    0.1374,
+    0.5047333333333333,
+    0.3343,
+    0.023533333333333333
+   ],
+   "current": [
+    0.174,
+    0.49,
+    0.289,
+    0.047
+   ],
+   "test_errors": [
+    {
+     "refit": 0.018033333333333415,
+     "current": 0.10400000000000008
+    },
+    {
+     "refit": 0.058066666666666655,
+     "current": 0.06749999999999995
+    }
+   ],
+   "ship": true
+  }
+ }
+}

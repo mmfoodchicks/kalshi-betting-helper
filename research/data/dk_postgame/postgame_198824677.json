@@ -1,0 +1,1309 @@
+{
+ "best": {
+  "captain": {
+   "name": "Christian McCaffrey",
+   "points": 46.8,
+   "team": "SF"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 58823,
+   "prize": 90000.0,
+   "rank": 1,
+   "tied": {
+    "from": 1,
+    "to_at_least": 5
+   },
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "Brock Purdy",
+    "points": 27.58,
+    "team": "SF"
+   },
+   {
+    "name": "Justin Herbert",
+    "points": 22.44,
+    "team": "LAC"
+   },
+   {
+    "name": "Mike Evans",
+    "points": 18.6,
+    "team": "SF"
+   },
+   {
+    "name": "Charlie Kolar",
+    "points": 16.2,
+    "team": "LAC"
+   },
+   {
+    "name": "Derius Davis",
+    "points": 14.4,
+    "team": "LAC"
+   }
+  ],
+  "points": 146.02,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 48900,
+  "unknown": 6
+ },
+ "board": {
+  "built_ts": 1797553111,
+  "draft_group_id": 158286,
+  "mins_before_lock": 56,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1797959378,
+ "contest_id": 198824677,
+ "duplication": {
+  "board_pair_collision": 0.00018857241730174735,
+  "distinct_lineups": 11465,
+  "entries": 58672,
+  "max_copies": 296,
+  "most_copied": {
+   "copies": 296,
+   "lineup": [
+    "Quentin Johnston (CPT)",
+    "Brock Purdy",
+    "Christian McCaffrey",
+    "David Njoku",
+    "Justin Herbert",
+    "Keenan Allen"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 129,
+    "expected_copies": 32.6,
+    "lineup": [
+     "Christian McCaffrey (CPT)",
+     "49ers",
+     "Brock Purdy",
+     "David Njoku",
+     "Eddy Pineiro",
+     "Mike Evans"
+    ],
+    "list": "portfolio"
+   },
+   {
+    "copies": 124,
+    "expected_copies": 117.6,
+    "lineup": [
+     "Brock Purdy (CPT)",
+     "Charlie Kolar",
+     "Christian McCaffrey",
+     "David Njoku",
+     "Justin Herbert",
+     "Ladd McConkey"
+    ],
+    "list": "chalk"
+   },
+   {
+    "copies": 122,
+    "expected_copies": 19.4,
+    "lineup": [
+     "Christian McCaffrey (CPT)",
+     "49ers",
+     "Brock Purdy",
+     "David Njoku",
+     "Eddy Pineiro",
+     "Ladd McConkey"
+    ],
+    "list": "portfolio"
+   },
+   {
+    "copies": 122,
+    "expected_copies": 9.1,
+    "lineup": [
+     "Ladd McConkey (CPT)",
+     "Brock Purdy",
+     "David Njoku",
+     "George Kittle",
+     "Justin Herbert",
+     "Quentin Johnston"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.0004748757146041617,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.073,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 296,
+     "expected_copies": 3.46,
+     "field_rank": 3654,
+     "lineup": [
+      "Quentin Johnston (CPT)",
+      "Brock Purdy",
+      "Christian McCaffrey",
+      "David Njoku",
+      "Justin Herbert",
+      "Keenan Allen"
+     ]
+    },
+    {
+     "copies": 236,
+     "expected_copies": 6.56,
+     "field_rank": 1739,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Brock Purdy",
+      "David Njoku",
+      "George Kittle",
+      "Kaelon Black"
+     ]
+    },
+    {
+     "copies": 170,
+     "expected_copies": 78.61,
+     "field_rank": 11,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Brock Purdy",
+      "Charlie Kolar",
+      "David Njoku",
+      "Justin Herbert",
+      "Ladd McConkey"
+     ]
+    },
+    {
+     "copies": 152,
+     "expected_copies": 5.7,
+     "field_rank": 2069,
+     "lineup": [
+      "49ers (CPT)",
+      "Brock Purdy",
+      "Christian McCaffrey",
+      "David Njoku",
+      "Deebo Samuel Sr.",
+      "George Kittle"
+     ]
+    },
+    {
+     "copies": 144,
+     "expected_copies": 2.66,
+     "field_rank": 4767,
+     "lineup": [
+      "49ers (CPT)",
+      "Brock Purdy",
+      "Cameron Dicker",
+      "Christian McCaffrey",
+      "Eddy Pineiro",
+      "George Kittle"
+     ]
+    },
+    {
+     "copies": 144,
+     "expected_copies": 7.25,
+     "field_rank": 1534,
+     "lineup": [
+      "49ers (CPT)",
+      "Brock Purdy",
+      "Christian McCaffrey",
+      "George Kittle",
+      "Ladd McConkey",
+      "Oronde Gadsden II"
+     ]
+    },
+    {
+     "copies": 140,
+     "expected_copies": 30.06,
+     "field_rank": 116,
+     "lineup": [
+      "David Njoku (CPT)",
+      "Brock Purdy",
+      "Christian McCaffrey",
+      "Justin Herbert",
+      "Ladd McConkey",
+      "Quentin Johnston"
+     ]
+    },
+    {
+     "copies": 136,
+     "expected_copies": 1.75,
+     "field_rank": 6909,
+     "lineup": [
+      "Justin Herbert (CPT)",
+      "Christian McCaffrey",
+      "David Njoku",
+      "Deebo Samuel Sr.",
+      "Ladd McConkey",
+      "Quentin Johnston"
+     ]
+    },
+    {
+     "copies": 130,
+     "expected_copies": 2.51,
+     "field_rank": 5094,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Brock Purdy",
+      "Cameron Dicker",
+      "Eddy Pineiro",
+      "Keenan Allen"
+     ]
+    },
+    {
+     "copies": 130,
+     "expected_copies": 1.49,
+     "field_rank": 7940,
+     "lineup": [
+      "Ladd McConkey (CPT)",
+      "Brock Purdy",
+      "Deebo Samuel Sr.",
+      "Justin Herbert",
+      "Kaelon Black",
+      "Quentin Johnston"
+     ]
+    },
+    {
+     "copies": 129,
+     "expected_copies": 36.72,
+     "field_rank": 71,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Brock Purdy",
+      "David Njoku",
+      "Derius Davis",
+      "Justin Herbert",
+      "Ladd McConkey"
+     ]
+    },
+    {
+     "copies": 129,
+     "expected_copies": 32.56,
+     "field_rank": 93,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Brock Purdy",
+      "David Njoku",
+      "Eddy Pineiro",
+      "Mike Evans"
+     ]
+    },
+    {
+     "copies": 128,
+     "expected_copies": 28.88,
+     "field_rank": 122,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "49ers",
+      "Cameron Dicker",
+      "Christian McCaffrey",
+      "David Njoku",
+      "George Kittle"
+     ]
+    },
+    {
+     "copies": 124,
+     "expected_copies": 117.34,
+     "field_rank": 1,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Charlie Kolar",
+      "Christian McCaffrey",
+      "David Njoku",
+      "Justin Herbert",
+      "Ladd McConkey"
+     ]
+    },
+    {
+     "copies": 124,
+     "expected_copies": 1.1,
+     "field_rank": 9914,
+     "lineup": [
+      "49ers (CPT)",
+      "Brock Purdy",
+      "Christian McCaffrey",
+      "George Kittle",
+      "Kaelon Black",
+      "Quentin Johnston"
+     ]
+    },
+    {
+     "copies": 123,
+     "expected_copies": 14.61,
+     "field_rank": 518,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Brock Purdy",
+      "Cameron Dicker",
+      "David Njoku",
+      "Keenan Allen",
+      "Ladd McConkey"
+     ]
+    },
+    {
+     "copies": 122,
+     "expected_copies": 19.34,
+     "field_rank": 311,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Brock Purdy",
+      "David Njoku",
+      "Eddy Pineiro",
+      "Ladd McConkey"
+     ]
+    },
+    {
+     "copies": 122,
+     "expected_copies": 9.04,
+     "field_rank": 1151,
+     "lineup": [
+      "Ladd McConkey (CPT)",
+      "Brock Purdy",
+      "David Njoku",
+      "George Kittle",
+      "Justin Herbert",
+      "Quentin Johnston"
+     ]
+    },
+    {
+     "copies": 121,
+     "expected_copies": 16.48,
+     "field_rank": 428,
+     "lineup": [
+      "Ladd McConkey (CPT)",
+      "Brock Purdy",
+      "Christian McCaffrey",
+      "Derius Davis",
+      "Eddy Pineiro",
+      "Justin Herbert"
+     ]
+    },
+    {
+     "copies": 121,
+     "expected_copies": 23.63,
+     "field_rank": 197,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Christian McCaffrey",
+      "David Njoku",
+      "Eddy Pineiro",
+      "Keenan Allen",
+      "Ladd McConkey"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 8.55
+ },
+ "entries": 58823,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 121.72,
+   "best_rank": 3676,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Keaton Mitchell",
+      "Quentin Johnston",
+      "David Njoku"
+     ],
+     "points": 121.72,
+     "prize": 30.0,
+     "proj": 89.5,
+     "rank": 3676,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Eddy Pineiro",
+      "Brock Purdy",
+      "Mike Evans",
+      "David Njoku"
+     ],
+     "points": 118.78,
+     "prize": 30.0,
+     "proj": 91.5,
+     "rank": 5000,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Eddy Pineiro",
+      "Justin Herbert",
+      "Mike Evans",
+      "Deebo Samuel Sr.",
+      "David Njoku"
+     ],
+     "points": 109.71,
+     "prize": 0.0,
+     "proj": 90.5,
+     "rank": 13936,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Ladd McConkey",
+      "Quentin Johnston",
+      "David Njoku"
+     ],
+     "points": 106.22,
+     "prize": 0.0,
+     "proj": 90.1,
+     "rank": 18410,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "49ers",
+      "Eddy Pineiro",
+      "Brock Purdy",
+      "Ladd McConkey",
+      "David Njoku"
+     ],
+     "points": 105.48,
+     "prize": 0.0,
+     "proj": 90.2,
+     "rank": 19359,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Justin Herbert (CPT)",
+      "Cameron Dicker",
+      "Chargers",
+      "Christian McCaffrey",
+      "Mike Evans",
+      "Ladd McConkey"
+     ],
+     "points": 102.76,
+     "prize": 0.0,
+     "proj": 85.0,
+     "rank": 23299,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Ladd McConkey (CPT)",
+      "Christian McCaffrey",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Keaton Mitchell",
+      "David Njoku"
+     ],
+     "points": 101.87,
+     "prize": 0.0,
+     "proj": 91.6,
+     "rank": 24621,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Omarion Hampton",
+      "Quentin Johnston",
+      "Oronde Gadsden II"
+     ],
+     "points": 101.42,
+     "prize": 0.0,
+     "proj": 85.5,
+     "rank": 25290,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Eddy Pineiro",
+      "George Kittle",
+      "Mike Evans",
+      "Omarion Hampton",
+      "David Njoku"
+     ],
+     "points": 101.17,
+     "prize": 0.0,
+     "proj": 89.3,
+     "rank": 25661,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Eddy Pineiro",
+      "Christian McCaffrey",
+      "Brock Purdy",
+      "Deebo Samuel Sr.",
+      "David Njoku"
+     ],
+     "points": 100.48,
+     "prize": 0.0,
+     "proj": 86.3,
+     "rank": 26686,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Deebo Samuel Sr. (CPT)",
+      "49ers",
+      "Eddy Pineiro",
+      "Christian McCaffrey",
+      "Brock Purdy",
+      "Quentin Johnston"
+     ],
+     "points": 100.23,
+     "prize": 0.0,
+     "proj": 84.4,
+     "rank": 27058,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Justin Herbert (CPT)",
+      "Brock Purdy",
+      "Omarion Hampton",
+      "Ladd McConkey",
+      "Quentin Johnston",
+      "David Njoku"
+     ],
+     "points": 99.14,
+     "prize": 0.0,
+     "proj": 86.8,
+     "rank": 28678,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Kittle (CPT)",
+      "49ers",
+      "Eddy Pineiro",
+      "Christian McCaffrey",
+      "Brock Purdy",
+      "Keaton Mitchell"
+     ],
+     "points": 96.38,
+     "prize": 0.0,
+     "proj": 85.4,
+     "rank": 32779,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Kittle (CPT)",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Deebo Samuel Sr.",
+      "Quentin Johnston",
+      "Oronde Gadsden II"
+     ],
+     "points": 94.12,
+     "prize": 0.0,
+     "proj": 83.2,
+     "rank": 36137,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "George Kittle (CPT)",
+      "Eddy Pineiro",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Ladd McConkey",
+      "David Njoku"
+     ],
+     "points": 93.82,
+     "prize": 0.0,
+     "proj": 87.9,
+     "rank": 36582,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Eddy Pineiro",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Keaton Mitchell",
+      "Ladd McConkey"
+     ],
+     "points": 92.12,
+     "prize": 0.0,
+     "proj": 88.0,
+     "rank": 39108,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Christian McCaffrey (CPT)",
+      "Cameron Dicker",
+      "Justin Herbert",
+      "Omarion Hampton",
+      "Ladd McConkey",
+      "Oronde Gadsden II"
+     ],
+     "points": 86.84,
+     "prize": 0.0,
+     "proj": 84.3,
+     "rank": 46954,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Cameron Dicker",
+      "Brock Purdy",
+      "Justin Herbert",
+      "George Kittle",
+      "Keaton Mitchell"
+     ],
+     "points": 81.12,
+     "prize": 0.0,
+     "proj": 82.6,
+     "rank": 50382,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Ladd McConkey (CPT)",
+      "Eddy Pineiro",
+      "Cameron Dicker",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Deebo Samuel Sr."
+     ],
+     "points": 75.47,
+     "prize": 0.0,
+     "proj": 86.1,
+     "rank": 50970,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Eddy Pineiro",
+      "Cameron Dicker",
+      "Brock Purdy",
+      "Mike Evans",
+      "Ladd McConkey"
+     ],
+     "points": 73.88,
+     "prize": 0.0,
+     "proj": 84.8,
+     "rank": 51135,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 100.36,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 60.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 100.64,
+   "best_rank": 26449,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Cameron Dicker",
+      "Chargers",
+      "Christian McCaffrey",
+      "Justin Herbert",
+      "Mike Evans"
+     ],
+     "points": 100.64,
+     "prize": 0.0,
+     "proj": 80.6,
+     "rank": 26449,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Chargers",
+      "Christian McCaffrey",
+      "Justin Herbert",
+      "Ladd McConkey",
+      "Quentin Johnston"
+     ],
+     "points": 98.54,
+     "prize": 0.0,
+     "proj": 80.0,
+     "rank": 29569,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Ladd McConkey (CPT)",
+      "Chargers",
+      "Christian McCaffrey",
+      "Justin Herbert",
+      "Omarion Hampton",
+      "Quentin Johnston"
+     ],
+     "points": 96.39,
+     "prize": 0.0,
+     "proj": 81.2,
+     "rank": 32764,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 82.78,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 107.61,
+   "best_rank": 16628,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Brock Purdy (CPT)",
+      "Kaelon Black",
+      "Justin Herbert",
+      "Mike Evans",
+      "Ladd McConkey",
+      "David Njoku"
+     ],
+     "points": 107.61,
+     "prize": 0.0,
+     "proj": 90.5,
+     "rank": 16628,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Justin Herbert (CPT)",
+      "Eddy Pineiro",
+      "Brock Purdy",
+      "Mike Evans",
+      "Omarion Hampton",
+      "David Njoku"
+     ],
+     "points": 107.24,
+     "prize": 0.0,
+     "proj": 87.7,
+     "rank": 17103,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Ladd McConkey",
+      "Quentin Johnston",
+      "David Njoku"
+     ],
+     "points": 106.22,
+     "prize": 0.0,
+     "proj": 90.1,
+     "rank": 18410,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 97.54,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 108.22,
+   "best_rank": 15846,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Chargers",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Mike Evans",
+      "Quentin Johnston"
+     ],
+     "points": 108.22,
+     "prize": 0.0,
+     "proj": 83.3,
+     "rank": 15846,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Mike Evans (CPT)",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Ladd McConkey",
+      "Quentin Johnston",
+      "David Njoku"
+     ],
+     "points": 106.22,
+     "prize": 0.0,
+     "proj": 90.1,
+     "rank": 18410,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Brock Purdy",
+      "Justin Herbert",
+      "Mike Evans",
+      "Quentin Johnston",
+      "David Njoku"
+     ],
+     "points": 106.02,
+     "prize": 0.0,
+     "proj": 86.0,
+     "rank": 18667,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 97.53,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 98.54,
+   "best_rank": 29569,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Chargers",
+      "Christian McCaffrey",
+      "Justin Herbert",
+      "Ladd McConkey",
+      "Quentin Johnston"
+     ],
+     "points": 98.54,
+     "prize": 0.0,
+     "proj": 80.0,
+     "rank": 29569,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Cameron Dicker",
+      "Chargers",
+      "Christian McCaffrey",
+      "Justin Herbert",
+      "George Kittle"
+     ],
+     "points": 95.84,
+     "prize": 0.0,
+     "proj": 79.5,
+     "rank": 33581,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Omarion Hampton (CPT)",
+      "Cameron Dicker",
+      "Chargers",
+      "Christian McCaffrey",
+      "Justin Herbert",
+      "Quentin Johnston"
+     ],
+     "points": 94.24,
+     "prize": 0.0,
+     "proj": 73.7,
+     "rank": 35958,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 79.4,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 37.8,
+     "name": "Brock Purdy",
+     "on_board": true,
+     "opt": 17.66,
+     "real": 18.11
+    },
+    {
+     "field": 7.7,
+     "name": "Mike Evans",
+     "on_board": true,
+     "opt": 9.82,
+     "real": 5.03
+    },
+    {
+     "field": 1.9,
+     "name": "Cameron Dicker",
+     "on_board": true,
+     "opt": 0.87,
+     "real": 0.74
+    },
+    {
+     "field": 1.7,
+     "name": "Eddy Pineiro",
+     "on_board": true,
+     "opt": 1.09,
+     "real": 0.69
+    },
+    {
+     "field": 0.9,
+     "name": "Jordan Watkins",
+     "on_board": true,
+     "opt": 0.38,
+     "real": 0.13
+    },
+    {
+     "field": 2.5,
+     "name": "David Njoku",
+     "on_board": true,
+     "opt": 1.78,
+     "real": 1.79
+    },
+    {
+     "field": 0.7,
+     "name": "Charlie Kolar",
+     "on_board": true,
+     "opt": 0.29,
+     "real": 0.1
+    },
+    {
+     "field": 0.7,
+     "name": "Keaton Mitchell",
+     "on_board": true,
+     "opt": 0.75,
+     "real": 0.11
+    },
+    {
+     "field": 0.5,
+     "name": "Luke Farrell",
+     "on_board": true,
+     "opt": 0.05,
+     "real": 0.06
+    },
+    {
+     "field": 0.7,
+     "name": "Oronde Gadsden II",
+     "on_board": true,
+     "opt": 0.41,
+     "real": 0.32
+    }
+   ],
+   "board_under": [
+    {
+     "field": 6.8,
+     "name": "Ladd McConkey",
+     "on_board": true,
+     "opt": 11.18,
+     "real": 11.55
+    },
+    {
+     "field": 1.4,
+     "name": "Quentin Johnston",
+     "on_board": true,
+     "opt": 3.55,
+     "real": 5.93
+    },
+    {
+     "field": 0.6,
+     "name": "Keenan Allen",
+     "on_board": true,
+     "opt": 1.25,
+     "real": 4.4
+    },
+    {
+     "field": 3.6,
+     "name": "George Kittle",
+     "on_board": true,
+     "opt": 6.96,
+     "real": 6.63
+    },
+    {
+     "field": 0.5,
+     "name": "Kaelon Black",
+     "on_board": true,
+     "opt": 1.39,
+     "real": 3.39
+    },
+    {
+     "field": 18.5,
+     "name": "Christian McCaffrey",
+     "on_board": true,
+     "opt": 16.02,
+     "real": 21.33
+    },
+    {
+     "field": 2.0,
+     "name": "Deebo Samuel Sr.",
+     "on_board": true,
+     "opt": 4.46,
+     "real": 4.46
+    },
+    {
+     "field": 1.5,
+     "name": "49ers",
+     "on_board": true,
+     "opt": 1.71,
+     "real": 3.82
+    },
+    {
+     "field": 2.1,
+     "name": "Omarion Hampton",
+     "on_board": true,
+     "opt": 9.31,
+     "real": 3.5
+    },
+    {
+     "field": 6.5,
+     "name": "Justin Herbert",
+     "on_board": true,
+     "opt": 10.41,
+     "real": 6.95
+    }
+   ],
+   "field_mae": 1.43,
+   "opt_mae": 0.81,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 38.9,
+     "name": "Mike Evans",
+     "on_board": true,
+     "opt": 31.69,
+     "real": 18.22
+    },
+    {
+     "field": 16.8,
+     "name": "Jordan Watkins",
+     "on_board": true,
+     "opt": 11.29,
+     "real": 3.73
+    },
+    {
+     "field": 16.7,
+     "name": "Charlie Kolar",
+     "on_board": true,
+     "opt": 11.43,
+     "real": 6.21
+    },
+    {
+     "field": 13.0,
+     "name": "Luke Farrell",
+     "on_board": true,
+     "opt": 5.87,
+     "real": 3.32
+    },
+    {
+     "field": 57.8,
+     "name": "Christian McCaffrey",
+     "on_board": true,
+     "opt": 35.94,
+     "real": 49.44
+    },
+    {
+     "field": 12.1,
+     "name": "Keaton Mitchell",
+     "on_board": true,
+     "opt": 13.94,
+     "real": 4.07
+    },
+    {
+     "field": 9.8,
+     "name": "KeAndre Lambert-Smith",
+     "on_board": true,
+     "opt": 4.01,
+     "real": 2.91
+    },
+    {
+     "field": 13.7,
+     "name": "Oronde Gadsden II",
+     "on_board": true,
+     "opt": 11.29,
+     "real": 8.79
+    },
+    {
+     "field": 9.7,
+     "name": "Chargers",
+     "on_board": true,
+     "opt": 9.91,
+     "real": 4.81
+    },
+    {
+     "field": 6.7,
+     "name": "Kyle Juszczyk",
+     "on_board": true,
+     "opt": 3.39,
+     "real": 3.4
+    }
+   ],
+   "board_under": [
+    {
+     "field": 8.1,
+     "name": "Keenan Allen",
+     "on_board": true,
+     "opt": 12.64,
+     "real": 22.28
+    },
+    {
+     "field": 7.9,
+     "name": "Kaelon Black",
+     "on_board": true,
+     "opt": 10.99,
+     "real": 20.73
+    },
+    {
+     "field": 14.9,
+     "name": "Quentin Johnston",
+     "on_board": true,
+     "opt": 22.33,
+     "real": 27.23
+    },
+    {
+     "field": 54.4,
+     "name": "Brock Purdy",
+     "on_board": true,
+     "opt": 60.15,
+     "real": 63.19
+    },
+    {
+     "field": 34.1,
+     "name": "Justin Herbert",
+     "on_board": true,
+     "opt": 44.03,
+     "real": 42.65
+    },
+    {
+     "field": 15.2,
+     "name": "49ers",
+     "on_board": true,
+     "opt": 18.88,
+     "real": 22.85
+    },
+    {
+     "field": 16.8,
+     "name": "Eddy Pineiro",
+     "on_board": true,
+     "opt": 26.01,
+     "real": 22.52
+    },
+    {
+     "field": 17.9,
+     "name": "Deebo Samuel Sr.",
+     "on_board": true,
+     "opt": 24.21,
+     "real": 21.79
+    },
+    {
+     "field": 24.6,
+     "name": "George Kittle",
+     "on_board": true,
+     "opt": 28.16,
+     "real": 28.48
+    },
+    {
+     "field": 0.0,
+     "name": "Demarcus Robinson",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 3.03
+    }
+   ],
+   "field_mae": 4.54,
+   "opt_mae": 3.32,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 110.67999,
+  "first": 146.02,
+  "first_prize": 250000.0,
+  "median": 99.14,
+  "places_paid": 12400,
+  "top_1pct": 131.51,
+  "winner": {
+   "lineup": [
+    "Christian McCaffrey (CPT)",
+    "Brock Purdy",
+    "Justin Herbert",
+    "Mike Evans",
+    "Charlie Kolar",
+    "Derius Davis"
+   ],
+   "points": 146.02
+  }
+ },
+ "starts_mt": "Thu Dec 17, 6:15 PM MT",
+ "starts_utc": "2026-12-18T01:15:00.0000000Z",
+ "version": 1
+}

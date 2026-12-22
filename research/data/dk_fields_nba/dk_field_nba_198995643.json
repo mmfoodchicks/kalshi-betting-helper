@@ -1,0 +1,954 @@
+{
+ "contest": {
+  "draft_group_id": 158627,
+  "entry_fee": 18.0,
+  "first_prize": 10000.0,
+  "max_entries": 2614,
+  "name": "NBA Showdown $40K Fadeaway [$10K to 1st] (IND @ LAC)",
+  "places_paid": 575,
+  "prize_pool": 40000.0,
+  "starts": "2026-12-21T03:00:00.0000000Z"
+ },
+ "contest_id": 198995643,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 607,
+   "10": 6,
+   "11": 4,
+   "12": 2,
+   "13": 4,
+   "14": 1,
+   "15": 2,
+   "17": 4,
+   "18": 2,
+   "19": 1,
+   "2": 171,
+   "20": 1,
+   "21": 2,
+   "24": 1,
+   "3": 63,
+   "34": 1,
+   "36": 1,
+   "37": 1,
+   "4": 41,
+   "44": 1,
+   "46": 1,
+   "49": 1,
+   "5": 29,
+   "57": 1,
+   "6": 25,
+   "7": 15,
+   "78": 1,
+   "8": 3,
+   "9": 7
+  },
+  "distinct_lineups": 999,
+  "distinct_pair_collision": 0.004333969289263881,
+  "entries_in_duplicated_lineups_pct": 76.68,
+  "max_copies": 78,
+  "most_copied": [
+   {
+    "copies": 78,
+    "lineup": [
+     "Brandon Ingram",
+     "Jalen Pickett",
+     "Johnny Furphy",
+     "Kobe Brown",
+     "Max Strus",
+     "Obi Toppin"
+    ]
+   },
+   {
+    "copies": 57,
+    "lineup": [
+     "Brandon Ingram",
+     "Baba Miller",
+     "Darius Garland",
+     "Ivica Zubac",
+     "Jalen Slawson",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 49,
+    "lineup": [
+     "Darius Garland",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Ivica Zubac",
+     "Jalen Slawson",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 46,
+    "lineup": [
+     "Darius Garland",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Ivica Zubac",
+     "Kobe Sanders",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 44,
+    "lineup": [
+     "Ivica Zubac",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Darius Garland",
+     "Jalen Slawson",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 37,
+    "lineup": [
+     "Ivica Zubac",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Darius Garland",
+     "Kobe Sanders",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 36,
+    "lineup": [
+     "Pascal Siakam",
+     "Andrew Nembhard",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Darius Garland",
+     "Jalen Slawson"
+    ]
+   },
+   {
+    "copies": 34,
+    "lineup": [
+     "Pascal Siakam",
+     "Andrew Nembhard",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Ivica Zubac",
+     "Kobe Sanders"
+    ]
+   },
+   {
+    "copies": 24,
+    "lineup": [
+     "Pascal Siakam",
+     "Andrew Nembhard",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Ivica Zubac",
+     "Jalen Slawson"
+    ]
+   },
+   {
+    "copies": 21,
+    "lineup": [
+     "Pascal Siakam",
+     "Andrew Nembhard",
+     "Darius Garland",
+     "Ivica Zubac",
+     "Jalen Slawson",
+     "Kobe Sanders"
+    ]
+   },
+   {
+    "copies": 21,
+    "lineup": [
+     "Ivica Zubac",
+     "Andrew Nembhard",
+     "Brandon Ingram",
+     "Darius Garland",
+     "Isaiah Jackson",
+     "Jalen Slawson"
+    ]
+   },
+   {
+    "copies": 20,
+    "lineup": [
+     "Ivica Zubac",
+     "Aaron Nesmith",
+     "Darius Garland",
+     "Jalen Slawson",
+     "Keaton Wagler",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 19,
+    "lineup": [
+     "Jalen Slawson",
+     "Brandon Ingram",
+     "Darius Garland",
+     "Ivica Zubac",
+     "Keaton Wagler",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 18,
+    "lineup": [
+     "Pascal Siakam",
+     "Andrew Nembhard",
+     "Baba Miller",
+     "Darius Garland",
+     "Ivica Zubac",
+     "Kobe Sanders"
+    ]
+   },
+   {
+    "copies": 18,
+    "lineup": [
+     "Darius Garland",
+     "Andrew Nembhard",
+     "Ivica Zubac",
+     "Jalen Slawson",
+     "Kobe Sanders",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 17,
+    "lineup": [
+     "Baba Miller",
+     "Brandon Ingram",
+     "Brook Lopez",
+     "Darius Garland",
+     "Ivica Zubac",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 17,
+    "lineup": [
+     "Brandon Ingram",
+     "Andrew Nembhard",
+     "Baba Miller",
+     "Darius Garland",
+     "Kobe Sanders",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 17,
+    "lineup": [
+     "Darius Garland",
+     "Andrew Nembhard",
+     "Brandon Ingram",
+     "Jalen Slawson",
+     "Kobe Sanders",
+     "Pascal Siakam"
+    ]
+   },
+   {
+    "copies": 17,
+    "lineup": [
+     "Jalen Slawson",
+     "Aaron Nesmith",
+     "Andrew Nembhard",
+     "Brandon Ingram",
+     "Darius Garland",
+     "Ivica Zubac"
+    ]
+   },
+   {
+    "copies": 15,
+    "lineup": [
+     "Aaron Nesmith",
+     "Andrew Nembhard",
+     "Baba Miller",
+     "Brandon Ingram",
+     "Darius Garland",
+     "Kelly Oubre Jr."
+    ]
+   }
+  ],
+  "unique_entries_pct": 23.32
+ },
+ "entries": 2614,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "malformed_lineups": 0,
+ "max_entry_users_pct": 0.0,
+ "ownership": [
+  {
+   "cpt_pct": 17.9,
+   "dk_pct": {
+    "CPT": 17.83,
+    "UTIL": 59.68
+   },
+   "fpts": 35.25,
+   "name": "Pascal Siakam",
+   "pct": 77.83,
+   "positions": [
+    "PF"
+   ],
+   "salary": 10600,
+   "team": "IND",
+   "util_pct": 59.93
+  },
+  {
+   "cpt_pct": 17.52,
+   "dk_pct": {
+    "CPT": 17.44,
+    "UTIL": 53.44
+   },
+   "fpts": 34.75,
+   "name": "Brandon Ingram",
+   "pct": 71.19,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 10000,
+   "team": "LAC",
+   "util_pct": 53.67
+  },
+  {
+   "cpt_pct": 16.52,
+   "dk_pct": {
+    "CPT": 16.45,
+    "UTIL": 52.79
+   },
+   "fpts": 41.25,
+   "name": "Darius Garland",
+   "pct": 69.54,
+   "positions": [
+    "PG"
+   ],
+   "salary": 9600,
+   "team": "LAC",
+   "util_pct": 53.02
+  },
+  {
+   "cpt_pct": 16.29,
+   "dk_pct": {
+    "CPT": 16.22,
+    "UTIL": 50.65
+   },
+   "fpts": 37.25,
+   "name": "Ivica Zubac",
+   "pct": 67.15,
+   "positions": [
+    "C"
+   ],
+   "salary": 9400,
+   "team": "IND",
+   "util_pct": 50.86
+  },
+  {
+   "cpt_pct": 5.92,
+   "dk_pct": {
+    "CPT": 5.89,
+    "UTIL": 42.35
+   },
+   "fpts": 43.25,
+   "name": "Andrew Nembhard",
+   "pct": 48.44,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 9000,
+   "team": "IND",
+   "util_pct": 42.53
+  },
+  {
+   "cpt_pct": 4.57,
+   "dk_pct": {
+    "CPT": 4.55,
+    "UTIL": 41.12
+   },
+   "fpts": 30.75,
+   "name": "Baba Miller",
+   "pct": 45.87,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 2400,
+   "team": "LAC",
+   "util_pct": 41.3
+  },
+  {
+   "cpt_pct": 5.03,
+   "dk_pct": {
+    "CPT": 5.01,
+    "UTIL": 34.7
+   },
+   "fpts": 3.5,
+   "name": "Jalen Slawson",
+   "pct": 39.88,
+   "positions": [
+    "SF"
+   ],
+   "salary": 2800,
+   "team": "IND",
+   "util_pct": 34.84
+  },
+  {
+   "cpt_pct": 2.73,
+   "dk_pct": {
+    "CPT": 2.72,
+    "UTIL": 22.92
+   },
+   "fpts": 25.5,
+   "name": "Aaron Nesmith",
+   "pct": 25.74,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 7400,
+   "team": "IND",
+   "util_pct": 23.01
+  },
+  {
+   "cpt_pct": 1.15,
+   "dk_pct": {
+    "CPT": 1.15,
+    "UTIL": 21.92
+   },
+   "fpts": 12.5,
+   "name": "Kobe Sanders",
+   "pct": 23.17,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3200,
+   "team": "LAC",
+   "util_pct": 22.01
+  },
+  {
+   "cpt_pct": 2.27,
+   "dk_pct": {
+    "CPT": 2.26,
+    "UTIL": 19.82
+   },
+   "fpts": 20.25,
+   "name": "Keaton Wagler",
+   "pct": 22.17,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 5400,
+   "team": "LAC",
+   "util_pct": 19.9
+  },
+  {
+   "cpt_pct": 2.54,
+   "dk_pct": {
+    "CPT": 2.52,
+    "UTIL": 17.44
+   },
+   "fpts": 36.0,
+   "name": "Brook Lopez",
+   "pct": 20.05,
+   "positions": [
+    "C"
+   ],
+   "salary": 6400,
+   "team": "LAC",
+   "util_pct": 17.52
+  },
+  {
+   "cpt_pct": 1.96,
+   "dk_pct": {
+    "CPT": 1.95,
+    "UTIL": 17.83
+   },
+   "fpts": 22.75,
+   "name": "Kelly Oubre Jr.",
+   "pct": 19.86,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 7800,
+   "team": "IND",
+   "util_pct": 17.9
+  },
+  {
+   "cpt_pct": 2.23,
+   "dk_pct": {
+    "CPT": 2.22,
+    "UTIL": 15.38
+   },
+   "fpts": 9.75,
+   "name": "Isaiah Jackson",
+   "pct": 17.67,
+   "positions": [
+    "C"
+   ],
+   "salary": 4400,
+   "team": "LAC",
+   "util_pct": 15.44
+  },
+  {
+   "cpt_pct": 1.27,
+   "dk_pct": {
+    "CPT": 1.26,
+    "UTIL": 12.39
+   },
+   "fpts": 29.75,
+   "name": "Obi Toppin",
+   "pct": 13.71,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 5000,
+   "team": "IND",
+   "util_pct": 12.45
+  },
+  {
+   "cpt_pct": 1.34,
+   "dk_pct": {
+    "CPT": 1.34,
+    "UTIL": 12.09
+   },
+   "fpts": 26.0,
+   "name": "T.J. McConnell",
+   "pct": 13.48,
+   "positions": [
+    "PG"
+   ],
+   "salary": 5800,
+   "team": "IND",
+   "util_pct": 12.14
+  },
+  {
+   "cpt_pct": 0.46,
+   "dk_pct": {
+    "CPT": 0.46,
+    "UTIL": 10.79
+   },
+   "fpts": 37.25,
+   "name": "Max Strus",
+   "pct": 11.29,
+   "positions": [
+    "SF"
+   ],
+   "salary": 4800,
+   "team": "LAC",
+   "util_pct": 10.83
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 3.18
+   },
+   "fpts": 0.0,
+   "name": "Jalen Pickett",
+   "pct": 3.19,
+   "positions": [
+    "PG"
+   ],
+   "salary": 1000,
+   "team": "LAC",
+   "util_pct": 3.19
+  },
+  {
+   "cpt_pct": 0.12,
+   "dk_pct": {
+    "CPT": 0.11,
+    "UTIL": 3.06
+   },
+   "fpts": 3.75,
+   "name": "Johnny Furphy",
+   "pct": 3.19,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 1000,
+   "team": "IND",
+   "util_pct": 3.07
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 2.98
+   },
+   "fpts": 0.0,
+   "name": "Kobe Brown",
+   "pct": 3.0,
+   "positions": [
+    "SF"
+   ],
+   "salary": 1000,
+   "team": "IND",
+   "util_pct": 3.0
+  },
+  {
+   "cpt_pct": 0.08,
+   "dk_pct": {
+    "CPT": 0.08,
+    "UTIL": 1.87
+   },
+   "fpts": 16.0,
+   "name": "Gradey Dick",
+   "pct": 1.96,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 1600,
+   "team": "LAC",
+   "util_pct": 1.88
+  },
+  {
+   "cpt_pct": 0.04,
+   "dk_pct": {
+    "CPT": 0.04,
+    "UTIL": 0.5
+   },
+   "fpts": 0.0,
+   "name": "Jay Huff",
+   "pct": 0.54,
+   "positions": [
+    "C"
+   ],
+   "salary": 2000,
+   "team": "IND",
+   "util_pct": 0.5
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.31
+   },
+   "fpts": 0.0,
+   "name": "Nick Martinelli",
+   "pct": 0.31,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 1000,
+   "team": "LAC",
+   "util_pct": 0.31
+  },
+  {
+   "cpt_pct": 0.08,
+   "dk_pct": {
+    "CPT": 0.08,
+    "UTIL": 0.15
+   },
+   "fpts": 0.0,
+   "name": "Jarace Walker",
+   "pct": 0.23,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 1000,
+   "team": "IND",
+   "util_pct": 0.15
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.19
+   },
+   "fpts": 0.0,
+   "name": "Zeke Nnaji",
+   "pct": 0.19,
+   "positions": [
+    "C"
+   ],
+   "salary": 1000,
+   "team": "LAC",
+   "util_pct": 0.19
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.15
+   },
+   "fpts": 0.0,
+   "name": "Cam Christie",
+   "pct": 0.15,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 1000,
+   "team": "LAC",
+   "util_pct": 0.15
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.15
+   },
+   "fpts": 19.75,
+   "name": "Larry Nance Jr.",
+   "pct": 0.15,
+   "positions": [
+    "C"
+   ],
+   "salary": 1000,
+   "team": "IND",
+   "util_pct": 0.15
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "UTIL": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Braden Smith",
+   "pct": 0.04,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3800,
+   "team": "IND",
+   "util_pct": 0.04
+  }
+ ],
+ "points": {
+  "cash_line": 214.125,
+  "first": 246.125,
+  "median": 200.625,
+  "top_0_1pct": 245.125,
+  "top_10pct": 222.375,
+  "top_1pct": 239.125
+ },
+ "rank_points": [
+  [
+   1,
+   246.125
+  ],
+  [
+   2,
+   245.125
+  ],
+  [
+   5,
+   245.125
+  ],
+  [
+   10,
+   243.125
+  ],
+  [
+   20,
+   241.25
+  ],
+  [
+   50,
+   236.625
+  ],
+  [
+   100,
+   230.625
+  ],
+  [
+   200,
+   225.375
+  ],
+  [
+   500,
+   215.625
+  ],
+  [
+   1000,
+   206.375
+  ],
+  [
+   2000,
+   187.125
+  ],
+  [
+   2614,
+   0.0
+  ]
+ ],
+ "salary": {
+  "at_cap_pct": 12.18,
+  "mean": 48790.8,
+  "median": 49600,
+  "over_cap": 0,
+  "p10": 48500,
+  "p90": 50000,
+  "resolved": 2603,
+  "unresolved": 0
+ },
+ "schema": 1,
+ "sha256": "c026eb3e1955ed77c66eb1b08585090ef59f4a230fbdda50fb10209706053bf9",
+ "shape": {
+  "captain_team_4plus_pct": 36.69,
+  "resolved": 2603,
+  "team_split_pct": {
+   "3-3": 47.45,
+   "4-2": 47.29,
+   "5-1": 5.26
+  }
+ },
+ "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+ "sport": "nba",
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Andrew Nembhard"
+    ],
+    [
+     "UTIL",
+     "Brandon Ingram"
+    ],
+    [
+     "UTIL",
+     "Darius Garland"
+    ],
+    [
+     "UTIL",
+     "Ivica Zubac"
+    ],
+    [
+     "UTIL",
+     "Max Strus"
+    ],
+    [
+     "UTIL",
+     "Baba Miller"
+    ]
+   ],
+   "points": 246.125,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Darius Garland"
+    ],
+    [
+     "UTIL",
+     "Brandon Ingram"
+    ],
+    [
+     "UTIL",
+     "Ivica Zubac"
+    ],
+    [
+     "UTIL",
+     "Andrew Nembhard"
+    ],
+    [
+     "UTIL",
+     "Max Strus"
+    ],
+    [
+     "UTIL",
+     "Baba Miller"
+    ]
+   ],
+   "points": 245.125,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Darius Garland"
+    ],
+    [
+     "UTIL",
+     "Brandon Ingram"
+    ],
+    [
+     "UTIL",
+     "Ivica Zubac"
+    ],
+    [
+     "UTIL",
+     "Andrew Nembhard"
+    ],
+    [
+     "UTIL",
+     "Max Strus"
+    ],
+    [
+     "UTIL",
+     "Baba Miller"
+    ]
+   ],
+   "points": 245.125,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Darius Garland"
+    ],
+    [
+     "UTIL",
+     "Brandon Ingram"
+    ],
+    [
+     "UTIL",
+     "Ivica Zubac"
+    ],
+    [
+     "UTIL",
+     "Andrew Nembhard"
+    ],
+    [
+     "UTIL",
+     "Max Strus"
+    ],
+    [
+     "UTIL",
+     "Baba Miller"
+    ]
+   ],
+   "points": 245.125,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Darius Garland"
+    ],
+    [
+     "UTIL",
+     "Brandon Ingram"
+    ],
+    [
+     "UTIL",
+     "Ivica Zubac"
+    ],
+    [
+     "UTIL",
+     "Andrew Nembhard"
+    ],
+    [
+     "UTIL",
+     "Max Strus"
+    ],
+    [
+     "UTIL",
+     "Baba Miller"
+    ]
+   ],
+   "points": 245.125,
+   "rank": 2
+  }
+ ],
+ "with_lineup": 2603
+}

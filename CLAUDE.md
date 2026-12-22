@@ -497,7 +497,13 @@ data-only `sim-history` branch (which never deploys):
   deep store (`dk_field_<cid>`, `dk_field_index`), the deep sync ships them,
   and the server only reads them (`/api/dfs/fields`, the tab's Real fields
   card). `research/field_refit.py` decides the CL_* field constants on week
-  7+ Sunday GPPs (fit 3, test 2); until then nothing changes a board.
+  7+ Sunday GPPs (fit 3, test 2); until then nothing changes a board. **Read
+  2026-12-22** (weeks 10-12 fitted, 13 and 15 tested; its code took any day and
+  was corrected to the rule's Sundays before the read): the stack mix, the
+  salary spent ($49,400 -> $49,861) and the defense against its own quarterback
+  (8% -> 0.35%) PASS; the top ownership and the bring-back stay. NOT in
+  `dfs_tourney` yet: `CL_SALARY_USED` also steers our own candidate draws, so the
+  sampler is measured at the new target first (the owner's go).
   **From away** (2026-10-19): an export the owner sends to a session is
   summarized there exactly as intake does and only the SUMMARY is committed
   (`research/data/dk_fields/`, `final` in it). `dk_standings.listing`/`summary`
@@ -1102,7 +1108,7 @@ data-only `sim-history` branch (which never deploys):
   PAPER: our entries are not in the field; a tie is split only over the ranks the knots show at one exact score
   (DAL @ GB's portfolio held the lineup tied from 5th to past 200th: 5th place read $15,000, the split $517). The PC
   makes one after each intake (`tick`, the export read for its player table only, deep store `dk_postgame_<cid>`);
-  the committed ones (16 by 2026-12-07; `research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
+  the committed ones (19 by 2026-12-22; `research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
   on sim-history; three classics without an export at hand are scored off Sleeper and say so) win, as committed
   summaries do. `/api/dfs/fields?cid=` only loads it; the Real fields card folds it out, kickoff in Mountain time.
   Player names and counts only -- never a handle.
@@ -1149,8 +1155,8 @@ data-only `sim-history` branch (which never deploys):
   - **NBA real fields** (`dk_standings_nba.py`, `dk_postgame_nba.py`, `research/nba_fields_build.py`, guards NF1-NF10):
     the owner's NBA exports in `pc-standings-nba/` (gitignored) summarized on the PC like football's, handles refused at
     any depth; the away script REFUSES a field under `COMMIT_MIN_ENTRIES` (1,000): a small contest's committed summary
-    ties its lineups to the owner by elimination. No workflow may pull `/api/nba/fields` (NF10). No real NBA export
-    has been read yet.
+    ties its lineups to the owner by elimination. No workflow may pull `/api/nba/fields` (NF10). Eight real exports
+    summarized by 2026-12-22 (six classic nights, two showdowns).
   - **NBA DFS** (`nba_dfs.py`, `nba_dfs_proj.py`, `nba_dfs_live.py`, `static/nbadfs.js`, routes `/api/nba/dfs/*`;
     reports `research/reports/nba_dfs_proj.md`; guards `tests/guards_auto_nba_dfs{,_proj,_live}.py`). DraftKings' NBA
     Classic and Showdown (`dk._LINEUP_TYPES["nba"]` {70, 81}), CSV or draftables import, an exact optimizer (held to a

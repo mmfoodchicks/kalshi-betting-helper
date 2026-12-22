@@ -1,0 +1,6159 @@
+{
+ "contest": {
+  "draft_group_id": 158396,
+  "entry_fee": 18.0,
+  "first_prize": 100000.0,
+  "max_entries": 19607,
+  "name": "NBA $300K Fadeaway [$100K to 1st]",
+  "places_paid": 4044,
+  "prize_pool": 300000.0,
+  "starts": "2026-12-19T00:00:00.0000000Z"
+ },
+ "contest_id": 198944655,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 17662,
+   "10": 1,
+   "11": 1,
+   "13": 1,
+   "14": 1,
+   "15": 1,
+   "18": 1,
+   "2": 273,
+   "3": 92,
+   "4": 21,
+   "42": 1,
+   "5": 7,
+   "6": 9,
+   "7": 2,
+   "8": 3,
+   "9": 4
+  },
+  "distinct_lineups": 18080,
+  "distinct_pair_collision": 1.4280310258139339e-05,
+  "entries_in_duplicated_lineups_pct": 6.32,
+  "max_copies": 42,
+  "most_copied": [
+   {
+    "copies": 42,
+    "lineup": [
+     "Dejounte Murray",
+     "Desmond Bane",
+     "Dylan Harper",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Nikola Vucevic",
+     "Ousmane Dieng",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 18,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Immanuel Quickley",
+     "Kevin Porter Jr.",
+     "Ryan Conwell",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 15,
+    "lineup": [
+     "Aday Mara",
+     "Austin Reaves",
+     "Brayden Burries",
+     "Cedric Coward",
+     "Dillon Brooks",
+     "Jeremiah Fears",
+     "Maxime Raynaud",
+     "Zach LaVine"
+    ]
+   },
+   {
+    "copies": 14,
+    "lineup": [
+     "Brayden Burries",
+     "Darius Acuff Jr.",
+     "Dennis Schroder",
+     "Dillon Brooks",
+     "Nikola Vucevic",
+     "RJ Barrett",
+     "Victor Wembanyama",
+     "Will Riley"
+    ]
+   },
+   {
+    "copies": 13,
+    "lineup": [
+     "Alexandre Sarr",
+     "Brandon Ingram",
+     "Dru Smith",
+     "Evan Mobley",
+     "Kel'el Ware",
+     "LaMelo Ball",
+     "Lauri Markkanen",
+     "Trae Young"
+    ]
+   },
+   {
+    "copies": 11,
+    "lineup": [
+     "AJ Dybantsa",
+     "Bones Hyland",
+     "Giannis Antetokounmpo",
+     "Jalen Green",
+     "Keaton Wagler",
+     "Nikola Vucevic",
+     "Ryan Rollins",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 10,
+    "lineup": [
+     "Alexandre Sarr",
+     "Brayden Burries",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Immanuel Quickley",
+     "Nikola Vucevic",
+     "RJ Barrett",
+     "Ryan Rollins"
+    ]
+   },
+   {
+    "copies": 9,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Brayden Burries",
+     "Giannis Antetokounmpo",
+     "Immanuel Quickley",
+     "Kevin Porter Jr.",
+     "Nikola Vucevic",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 9,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Jamal Shead",
+     "Jordan Goodwin",
+     "Trae Young",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 9,
+    "lineup": [
+     "Alexandre Sarr",
+     "Dejounte Murray",
+     "Derik Queen",
+     "Giannis Antetokounmpo",
+     "Jordan Goodwin",
+     "Keaton Wagler",
+     "Ryan Conwell",
+     "Victor Wembanyama"
+    ]
+   },
+   {
+    "copies": 9,
+    "lineup": [
+     "Dejounte Murray",
+     "Derik Queen",
+     "Devin Booker",
+     "Jordan Goodwin",
+     "Keaton Wagler",
+     "Ryan Conwell",
+     "Victor Wembanyama",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 8,
+    "lineup": [
+     "Alexandre Sarr",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Immanuel Quickley",
+     "Kevin Porter Jr.",
+     "Myron Gardner",
+     "RJ Barrett",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 8,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Brandon Miller",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Keaton Wagler",
+     "Kevin Porter Jr.",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 8,
+    "lineup": [
+     "Bilal Coulibaly",
+     "Devin Booker",
+     "Dillon Brooks",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Jalen Brunson",
+     "Kevin Porter Jr.",
+     "Kobe Sanders"
+    ]
+   },
+   {
+    "copies": 7,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Alperen Sengun",
+     "Isaiah Collier",
+     "Jamal Shead",
+     "Kyshawn George",
+     "Luka Doncic",
+     "Will Riley"
+    ]
+   },
+   {
+    "copies": 7,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Brandon Ingram",
+     "Giannis Antetokounmpo",
+     "Goga Bitadze",
+     "Kevin Porter Jr.",
+     "Ryan Conwell",
+     "Zion Williamson"
+    ]
+   },
+   {
+    "copies": 6,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Brayden Burries",
+     "Jamal Shead",
+     "Jayson Tatum",
+     "Karl-Anthony Towns",
+     "Nikola Vucevic",
+     "Ryan Rollins"
+    ]
+   },
+   {
+    "copies": 6,
+    "lineup": [
+     "AJ Dybantsa",
+     "Alexandre Sarr",
+     "Brayden Burries",
+     "Darius Acuff Jr.",
+     "Giannis Antetokounmpo",
+     "Jamal Shead",
+     "Nikola Vucevic",
+     "Ryan Rollins"
+    ]
+   },
+   {
+    "copies": 6,
+    "lineup": [
+     "Alexandre Sarr",
+     "Brayden Burries",
+     "Darius Acuff Jr.",
+     "Giannis Antetokounmpo",
+     "Jamal Shead",
+     "Khaman Maluach",
+     "Ousmane Dieng",
+     "RJ Barrett"
+    ]
+   },
+   {
+    "copies": 6,
+    "lineup": [
+     "Bam Adebayo",
+     "Brayden Burries",
+     "Kyshawn George",
+     "Ousmane Dieng",
+     "Pelle Larsson",
+     "Ryan Rollins",
+     "Victor Wembanyama",
+     "Will Riley"
+    ]
+   }
+  ],
+  "unique_entries_pct": 93.68
+ },
+ "entries": 18869,
+ "final": true,
+ "kind": "classic",
+ "malformed": 0,
+ "malformed_lineups": 0,
+ "max_entry_users_pct": 42.13,
+ "ownership": [
+  {
+   "dk_pct": {
+    "C": 29.35,
+    "UTIL": 3.84
+   },
+   "fpts": 34.25,
+   "name": "Alexandre Sarr",
+   "pct": 33.22,
+   "positions": [
+    "C"
+   ],
+   "salary": 4400,
+   "slots": {
+    "C": 29.37,
+    "UTIL": 3.85
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "C": 5.08,
+    "F": 8.26,
+    "PF": 13.29,
+    "UTIL": 1.27
+   },
+   "fpts": 22.75,
+   "name": "Nikola Vucevic",
+   "pct": 27.92,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 3200,
+   "slots": {
+    "C": 5.09,
+    "F": 8.26,
+    "PF": 13.3,
+    "UTIL": 1.27
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "F": 13.55,
+    "PF": 8.46,
+    "UTIL": 4.47
+   },
+   "fpts": 60.5,
+   "name": "Giannis Antetokounmpo",
+   "pct": 26.51,
+   "positions": [
+    "PF"
+   ],
+   "salary": 11000,
+   "slots": {
+    "F": 13.56,
+    "PF": 8.47,
+    "UTIL": 4.48
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "C": 11.63,
+    "UTIL": 14.81
+   },
+   "fpts": 62.75,
+   "name": "Victor Wembanyama",
+   "pct": 26.46,
+   "positions": [
+    "C"
+   ],
+   "salary": 12000,
+   "slots": {
+    "C": 11.64,
+    "UTIL": 14.82
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "F": 1.08,
+    "PF": 7.58,
+    "SF": 16.58,
+    "UTIL": 0.21
+   },
+   "fpts": 29.0,
+   "name": "AJ Dybantsa",
+   "pct": 25.46,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 6600,
+   "slots": {
+    "F": 1.08,
+    "PF": 7.58,
+    "SF": 16.6,
+    "UTIL": 0.21
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "F": 13.77,
+    "PF": 8.17,
+    "UTIL": 2.77
+   },
+   "fpts": 31.0,
+   "name": "Zion Williamson",
+   "pct": 24.72,
+   "positions": [
+    "PF"
+   ],
+   "salary": 7500,
+   "slots": {
+    "F": 13.78,
+    "PF": 8.17,
+    "UTIL": 2.77
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "G": 1.78,
+    "PG": 9.47,
+    "SG": 10.36,
+    "UTIL": 0.43
+   },
+   "fpts": 18.75,
+   "name": "Jamal Shead",
+   "pct": 22.05,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 4300,
+   "slots": {
+    "G": 1.78,
+    "PG": 9.48,
+    "SG": 10.36,
+    "UTIL": 0.43
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "G": 6.02,
+    "PG": 2.38,
+    "SG": 8.47,
+    "UTIL": 2.49
+   },
+   "fpts": 36.0,
+   "name": "Brayden Burries",
+   "pct": 19.38,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 5700,
+   "slots": {
+    "G": 6.02,
+    "PG": 2.39,
+    "SG": 8.48,
+    "UTIL": 2.49
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "G": 3.37,
+    "PG": 15.05,
+    "UTIL": 0.4
+   },
+   "fpts": 40.75,
+   "name": "Immanuel Quickley",
+   "pct": 18.83,
+   "positions": [
+    "PG"
+   ],
+   "salary": 7200,
+   "slots": {
+    "G": 3.37,
+    "PG": 15.06,
+    "UTIL": 0.4
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "C": 10.89,
+    "UTIL": 7.65
+   },
+   "fpts": 32.5,
+   "name": "Goga Bitadze",
+   "pct": 18.56,
+   "positions": [
+    "C"
+   ],
+   "salary": 5100,
+   "slots": {
+    "C": 10.9,
+    "UTIL": 7.66
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "F": 1.77,
+    "G": 0.82,
+    "SF": 10.11,
+    "SG": 5.03,
+    "UTIL": 0.21
+   },
+   "fpts": 19.75,
+   "name": "Brandon Miller",
+   "pct": 17.95,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 7000,
+   "slots": {
+    "F": 1.77,
+    "G": 0.82,
+    "SF": 10.11,
+    "SG": 5.03,
+    "UTIL": 0.21
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "G": 3.43,
+    "PG": 4.79,
+    "SG": 7.58,
+    "UTIL": 0.63
+   },
+   "fpts": 6.25,
+   "name": "Kevin Porter Jr.",
+   "pct": 16.44,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 4400,
+   "slots": {
+    "G": 3.44,
+    "PG": 4.79,
+    "SG": 7.58,
+    "UTIL": 0.63
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "C": 11.87,
+    "UTIL": 3.62
+   },
+   "fpts": 48.75,
+   "name": "Karl-Anthony Towns",
+   "pct": 15.5,
+   "positions": [
+    "C"
+   ],
+   "salary": 9000,
+   "slots": {
+    "C": 11.88,
+    "UTIL": 3.63
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 7.93,
+    "PG": 3.21,
+    "UTIL": 2.88
+   },
+   "fpts": 38.25,
+   "name": "Ryan Rollins",
+   "pct": 14.04,
+   "positions": [
+    "PG"
+   ],
+   "salary": 5900,
+   "slots": {
+    "G": 7.94,
+    "PG": 3.21,
+    "UTIL": 2.89
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "F": 3.65,
+    "PF": 2.77,
+    "SF": 6.33,
+    "UTIL": 0.94
+   },
+   "fpts": 13.0,
+   "name": "Dillon Brooks",
+   "pct": 13.69,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 5600,
+   "slots": {
+    "F": 3.65,
+    "PF": 2.77,
+    "SF": 6.33,
+    "UTIL": 0.94
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "F": 4.2,
+    "PF": 1.83,
+    "SF": 6.75,
+    "UTIL": 0.91
+   },
+   "fpts": 8.25,
+   "name": "Ousmane Dieng",
+   "pct": 13.69,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4200,
+   "slots": {
+    "F": 4.2,
+    "PF": 1.84,
+    "SF": 6.75,
+    "UTIL": 0.91
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "G": 4.07,
+    "PG": 3.1,
+    "SG": 5.2,
+    "UTIL": 1.28
+   },
+   "fpts": 16.5,
+   "name": "Ryan Conwell",
+   "pct": 13.66,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3800,
+   "slots": {
+    "G": 4.07,
+    "PG": 3.1,
+    "SG": 5.2,
+    "UTIL": 1.28
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "G": 4.57,
+    "SG": 6.87,
+    "UTIL": 1.77
+   },
+   "fpts": 52.75,
+   "name": "Devin Booker",
+   "pct": 13.22,
+   "positions": [
+    "SG"
+   ],
+   "salary": 8000,
+   "slots": {
+    "G": 4.57,
+    "SG": 6.88,
+    "UTIL": 1.77
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "G": 1.96,
+    "PG": 10.95,
+    "UTIL": 0.3
+   },
+   "fpts": 35.5,
+   "name": "Trae Young",
+   "pct": 13.22,
+   "positions": [
+    "PG"
+   ],
+   "salary": 6800,
+   "slots": {
+    "G": 1.96,
+    "PG": 10.96,
+    "UTIL": 0.3
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "F": 1.61,
+    "SF": 11.32,
+    "UTIL": 0.21
+   },
+   "fpts": 39.0,
+   "name": "RJ Barrett",
+   "pct": 13.14,
+   "positions": [
+    "SF"
+   ],
+   "salary": 7400,
+   "slots": {
+    "F": 1.61,
+    "SF": 11.33,
+    "UTIL": 0.21
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "C": 5.62,
+    "UTIL": 7.5
+   },
+   "fpts": 41.5,
+   "name": "Bam Adebayo",
+   "pct": 13.13,
+   "positions": [
+    "C"
+   ],
+   "salary": 7800,
+   "slots": {
+    "C": 5.62,
+    "UTIL": 7.51
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "F": 2.69,
+    "G": 2.2,
+    "SF": 5.41,
+    "SG": 2.25,
+    "UTIL": 0.48
+   },
+   "fpts": 12.75,
+   "name": "Jordan Goodwin",
+   "pct": 13.04,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4300,
+   "slots": {
+    "F": 2.69,
+    "G": 2.2,
+    "SF": 5.42,
+    "SG": 2.25,
+    "UTIL": 0.48
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "F": 1.08,
+    "PF": 3.87,
+    "SF": 6.66,
+    "UTIL": 0.3
+   },
+   "fpts": 27.25,
+   "name": "Allen Graves",
+   "pct": 11.92,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4000,
+   "slots": {
+    "F": 1.08,
+    "PF": 3.88,
+    "SF": 6.66,
+    "UTIL": 0.3
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "G": 5.52,
+    "PG": 5.51,
+    "UTIL": 0.63
+   },
+   "fpts": 11.5,
+   "name": "Isaiah Collier",
+   "pct": 11.67,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3200,
+   "slots": {
+    "G": 5.52,
+    "PG": 5.52,
+    "UTIL": 0.63
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "G": 3.63,
+    "PG": 1.84,
+    "SG": 4.67,
+    "UTIL": 1.22
+   },
+   "fpts": 41.25,
+   "name": "Jalen Green",
+   "pct": 11.38,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 5200,
+   "slots": {
+    "G": 3.63,
+    "PG": 1.85,
+    "SG": 4.67,
+    "UTIL": 1.23
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "G": 1.31,
+    "SG": 9.61,
+    "UTIL": 0.19
+   },
+   "fpts": 41.0,
+   "name": "Kyshawn George",
+   "pct": 11.12,
+   "positions": [
+    "SG"
+   ],
+   "salary": 6400,
+   "slots": {
+    "G": 1.31,
+    "SG": 9.62,
+    "UTIL": 0.19
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "F": 1.6,
+    "PF": 8.82,
+    "UTIL": 0.34
+   },
+   "fpts": 16.5,
+   "name": "OG Anunoby",
+   "pct": 10.77,
+   "positions": [
+    "PF"
+   ],
+   "salary": 6200,
+   "slots": {
+    "F": 1.6,
+    "PF": 8.83,
+    "UTIL": 0.34
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 4.76,
+    "PG": 3.86,
+    "UTIL": 2.09
+   },
+   "fpts": 43.25,
+   "name": "LaMelo Ball",
+   "pct": 10.72,
+   "positions": [
+    "PG"
+   ],
+   "salary": 8200,
+   "slots": {
+    "G": 4.76,
+    "PG": 3.87,
+    "UTIL": 2.09
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "G": 2.88,
+    "PG": 2.85,
+    "SG": 3.74,
+    "UTIL": 1.2
+   },
+   "fpts": 41.25,
+   "name": "Darius Acuff Jr.",
+   "pct": 10.67,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 8800,
+   "slots": {
+    "G": 2.88,
+    "PG": 2.85,
+    "SG": 3.74,
+    "UTIL": 1.2
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "C": 1.61,
+    "F": 5.22,
+    "PF": 2.62,
+    "UTIL": 1.14
+   },
+   "fpts": 39.5,
+   "name": "Kel'el Ware",
+   "pct": 10.6,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 6700,
+   "slots": {
+    "C": 1.61,
+    "F": 5.22,
+    "PF": 2.62,
+    "UTIL": 1.15
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "G": 3.35,
+    "PG": 2.06,
+    "SG": 3.69,
+    "UTIL": 1.41
+   },
+   "fpts": 29.5,
+   "name": "Keaton Wagler",
+   "pct": 10.52,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 4000,
+   "slots": {
+    "G": 3.35,
+    "PG": 2.06,
+    "SG": 3.7,
+    "UTIL": 1.41
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "F": 2.06,
+    "G": 1.58,
+    "SF": 3.89,
+    "SG": 2.22,
+    "UTIL": 0.41
+   },
+   "fpts": 14.0,
+   "name": "Brandon Ingram",
+   "pct": 10.16,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 7100,
+   "slots": {
+    "F": 2.06,
+    "G": 1.58,
+    "SF": 3.89,
+    "SG": 2.22,
+    "UTIL": 0.41
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "C": 1.28,
+    "F": 4.6,
+    "PF": 3.31,
+    "UTIL": 0.88
+   },
+   "fpts": 14.25,
+   "name": "Derik Queen",
+   "pct": 10.07,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 5100,
+   "slots": {
+    "C": 1.28,
+    "F": 4.6,
+    "PF": 3.31,
+    "UTIL": 0.88
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "G": 5.32,
+    "PG": 2.95,
+    "UTIL": 1.53
+   },
+   "fpts": 17.5,
+   "name": "Dejounte Murray",
+   "pct": 9.81,
+   "positions": [
+    "PG"
+   ],
+   "salary": 5300,
+   "slots": {
+    "G": 5.32,
+    "PG": 2.95,
+    "UTIL": 1.53
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "G": 4.85,
+    "PG": 2.65,
+    "UTIL": 1.57
+   },
+   "fpts": 20.0,
+   "name": "Dru Smith",
+   "pct": 9.09,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3100,
+   "slots": {
+    "G": 4.86,
+    "PG": 2.65,
+    "UTIL": 1.58
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "F": 1.59,
+    "PF": 1.85,
+    "SF": 4.57,
+    "UTIL": 0.38
+   },
+   "fpts": 67.0,
+   "name": "Jayson Tatum",
+   "pct": 8.4,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 10500,
+   "slots": {
+    "F": 1.59,
+    "PF": 1.85,
+    "SF": 4.58,
+    "UTIL": 0.38
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "C": 1.04,
+    "F": 1.3,
+    "PF": 5.56,
+    "UTIL": 0.2
+   },
+   "fpts": 49.75,
+   "name": "Collin Murray-Boyles",
+   "pct": 8.11,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 4500,
+   "slots": {
+    "C": 1.04,
+    "F": 1.3,
+    "PF": 5.57,
+    "UTIL": 0.2
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "F": 1.89,
+    "PF": 4.99,
+    "UTIL": 0.32
+   },
+   "fpts": 19.0,
+   "name": "Will Riley",
+   "pct": 7.2,
+   "positions": [
+    "PF"
+   ],
+   "salary": 3300,
+   "slots": {
+    "F": 1.89,
+    "PF": 4.99,
+    "UTIL": 0.32
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "C": 1.22,
+    "F": 1.92,
+    "PF": 3.72,
+    "UTIL": 0.25
+   },
+   "fpts": 24.0,
+   "name": "Evan Mobley",
+   "pct": 7.12,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 7100,
+   "slots": {
+    "C": 1.22,
+    "F": 1.93,
+    "PF": 3.72,
+    "UTIL": 0.25
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "G": 1.14,
+    "SG": 5.58,
+    "UTIL": 0.26
+   },
+   "fpts": 38.25,
+   "name": "Grayson Allen",
+   "pct": 6.99,
+   "positions": [
+    "SG"
+   ],
+   "salary": 4900,
+   "slots": {
+    "G": 1.15,
+    "SG": 5.59,
+    "UTIL": 0.26
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "G": 3.26,
+    "PG": 1.89,
+    "UTIL": 1.62
+   },
+   "fpts": 70.75,
+   "name": "Luka Doncic",
+   "pct": 6.78,
+   "positions": [
+    "PG"
+   ],
+   "salary": 11900,
+   "slots": {
+    "G": 3.26,
+    "PG": 1.89,
+    "UTIL": 1.62
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "C": 0.81,
+    "F": 0.97,
+    "PF": 4.92,
+    "UTIL": 0.04
+   },
+   "fpts": 33.5,
+   "name": "Naz Reid",
+   "pct": 6.75,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 6800,
+   "slots": {
+    "C": 0.81,
+    "F": 0.97,
+    "PF": 4.92,
+    "UTIL": 0.04
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "G": 1.25,
+    "PG": 5.11,
+    "UTIL": 0.25
+   },
+   "fpts": 18.25,
+   "name": "Dennis Schroder",
+   "pct": 6.62,
+   "positions": [
+    "PG"
+   ],
+   "salary": 4000,
+   "slots": {
+    "G": 1.25,
+    "PG": 5.12,
+    "UTIL": 0.25
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "G": 2.31,
+    "PG": 3.53,
+    "UTIL": 0.44
+   },
+   "fpts": 67.75,
+   "name": "Jalen Suggs",
+   "pct": 6.29,
+   "positions": [
+    "PG"
+   ],
+   "salary": 6500,
+   "slots": {
+    "G": 2.31,
+    "PG": 3.54,
+    "UTIL": 0.44
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "F": 1.31,
+    "G": 0.99,
+    "SF": 2.19,
+    "SG": 1.27,
+    "UTIL": 0.43
+   },
+   "fpts": 22.5,
+   "name": "Klay Thompson",
+   "pct": 6.21,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4800,
+   "slots": {
+    "F": 1.32,
+    "G": 0.99,
+    "SF": 2.19,
+    "SG": 1.27,
+    "UTIL": 0.43
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "G": 1.85,
+    "SG": 3.12,
+    "UTIL": 0.7
+   },
+   "fpts": 17.25,
+   "name": "Cedric Coward",
+   "pct": 5.68,
+   "positions": [
+    "SG"
+   ],
+   "salary": 8100,
+   "slots": {
+    "G": 1.85,
+    "SG": 3.12,
+    "UTIL": 0.71
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "C": 1.72,
+    "F": 0.99,
+    "PF": 2.7,
+    "UTIL": 0.17
+   },
+   "fpts": 12.0,
+   "name": "Aday Mara",
+   "pct": 5.59,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 6200,
+   "slots": {
+    "C": 1.72,
+    "F": 0.99,
+    "PF": 2.7,
+    "UTIL": 0.18
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "G": 1.79,
+    "PG": 0.85,
+    "SG": 2.21,
+    "UTIL": 0.63
+   },
+   "fpts": 38.75,
+   "name": "Dylan Harper",
+   "pct": 5.48,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 6800,
+   "slots": {
+    "G": 1.79,
+    "PG": 0.85,
+    "SG": 2.21,
+    "UTIL": 0.63
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.87,
+    "PG": 1.44,
+    "SG": 2.43,
+    "UTIL": 0.32
+   },
+   "fpts": 32.75,
+   "name": "Anthony Black",
+   "pct": 5.07,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 6200,
+   "slots": {
+    "G": 0.88,
+    "PG": 1.44,
+    "SG": 2.43,
+    "UTIL": 0.32
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "F": 1.67,
+    "PF": 2.86,
+    "UTIL": 0.34
+   },
+   "fpts": 39.75,
+   "name": "Julius Randle",
+   "pct": 4.88,
+   "positions": [
+    "PF"
+   ],
+   "salary": 7600,
+   "slots": {
+    "F": 1.67,
+    "PF": 2.86,
+    "UTIL": 0.34
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "G": 1.11,
+    "PG": 1.23,
+    "SG": 1.88,
+    "UTIL": 0.64
+   },
+   "fpts": 62.75,
+   "name": "Austin Reaves",
+   "pct": 4.86,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 8500,
+   "slots": {
+    "G": 1.11,
+    "PG": 1.23,
+    "SG": 1.88,
+    "UTIL": 0.64
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.75,
+    "G": 0.59,
+    "SF": 1.76,
+    "SG": 1.58,
+    "UTIL": 0.1
+   },
+   "fpts": 30.75,
+   "name": "Desmond Bane",
+   "pct": 4.79,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 6900,
+   "slots": {
+    "F": 0.75,
+    "G": 0.59,
+    "SF": 1.77,
+    "SG": 1.58,
+    "UTIL": 0.1
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "C": 2.04,
+    "UTIL": 2.26
+   },
+   "fpts": 36.0,
+   "name": "Khaman Maluach",
+   "pct": 4.31,
+   "positions": [
+    "C"
+   ],
+   "salary": 4200,
+   "slots": {
+    "C": 2.04,
+    "UTIL": 2.26
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "F": 0.75,
+    "PF": 1.2,
+    "SF": 2.01,
+    "UTIL": 0.12
+   },
+   "fpts": 20.0,
+   "name": "Tristan da Silva",
+   "pct": 4.09,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 5000,
+   "slots": {
+    "F": 0.75,
+    "PF": 1.2,
+    "SF": 2.02,
+    "UTIL": 0.12
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "F": 1.64,
+    "SF": 2.09,
+    "UTIL": 0.31
+   },
+   "fpts": 25.25,
+   "name": "Pelle Larsson",
+   "pct": 4.04,
+   "positions": [
+    "SF"
+   ],
+   "salary": 4300,
+   "slots": {
+    "F": 1.64,
+    "SF": 2.09,
+    "UTIL": 0.31
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.97,
+    "PG": 2.62,
+    "UTIL": 0.17
+   },
+   "fpts": 35.25,
+   "name": "Jalen Brunson",
+   "pct": 3.77,
+   "positions": [
+    "PG"
+   ],
+   "salary": 8700,
+   "slots": {
+    "G": 0.97,
+    "PG": 2.62,
+    "UTIL": 0.18
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "C": 1.43,
+    "UTIL": 2.14
+   },
+   "fpts": 2.0,
+   "name": "Isaiah Jackson",
+   "pct": 3.56,
+   "positions": [
+    "C"
+   ],
+   "salary": 3900,
+   "slots": {
+    "C": 1.43,
+    "UTIL": 2.14
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.52,
+    "F": 1.44,
+    "PF": 0.85,
+    "UTIL": 0.41
+   },
+   "fpts": 47.25,
+   "name": "Precious Achiuwa",
+   "pct": 3.22,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 4400,
+   "slots": {
+    "C": 0.52,
+    "F": 1.44,
+    "PF": 0.85,
+    "UTIL": 0.41
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "G": 0.96,
+    "PG": 1.96,
+    "UTIL": 0.21
+   },
+   "fpts": 38.75,
+   "name": "Stephen Curry",
+   "pct": 3.14,
+   "positions": [
+    "PG"
+   ],
+   "salary": 8400,
+   "slots": {
+    "G": 0.97,
+    "PG": 1.96,
+    "UTIL": 0.21
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "F": 0.54,
+    "G": 0.31,
+    "SF": 1.35,
+    "SG": 0.76,
+    "UTIL": 0.1
+   },
+   "fpts": 29.25,
+   "name": "Trey Murphy III",
+   "pct": 3.07,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 6200,
+   "slots": {
+    "F": 0.54,
+    "G": 0.31,
+    "SF": 1.35,
+    "SG": 0.76,
+    "UTIL": 0.1
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.49,
+    "G": 0.37,
+    "SF": 1.31,
+    "SG": 0.61,
+    "UTIL": 0.16
+   },
+   "fpts": 34.0,
+   "name": "Ja'Kobe Walter",
+   "pct": 2.95,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4600,
+   "slots": {
+    "F": 0.49,
+    "G": 0.37,
+    "SF": 1.32,
+    "SG": 0.62,
+    "UTIL": 0.16
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "F": 1.03,
+    "SF": 1.59,
+    "UTIL": 0.26
+   },
+   "fpts": 29.0,
+   "name": "Zach LaVine",
+   "pct": 2.89,
+   "positions": [
+    "SF"
+   ],
+   "salary": 5800,
+   "slots": {
+    "F": 1.03,
+    "SF": 1.59,
+    "UTIL": 0.26
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "F": 1.11,
+    "PF": 0.62,
+    "UTIL": 0.52
+   },
+   "fpts": 44.25,
+   "name": "Alperen Sengun",
+   "pct": 2.77,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 9700,
+   "slots": {
+    "C": 0.52,
+    "F": 1.11,
+    "PF": 0.62,
+    "UTIL": 0.52
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "C": 2.27,
+    "UTIL": 0.49
+   },
+   "fpts": 17.75,
+   "name": "Jakob Poeltl",
+   "pct": 2.76,
+   "positions": [
+    "C"
+   ],
+   "salary": 6000,
+   "slots": {
+    "C": 2.27,
+    "UTIL": 0.49
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "F": 0.98,
+    "PF": 1.46,
+    "UTIL": 0.24
+   },
+   "fpts": 42.25,
+   "name": "Ausar Thompson",
+   "pct": 2.68,
+   "positions": [
+    "PF"
+   ],
+   "salary": 7200,
+   "slots": {
+    "F": 0.98,
+    "PF": 1.46,
+    "UTIL": 0.24
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "G": 0.66,
+    "PG": 0.76,
+    "SG": 0.85,
+    "UTIL": 0.33
+   },
+   "fpts": 38.25,
+   "name": "Cam Spencer",
+   "pct": 2.61,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 7100,
+   "slots": {
+    "G": 0.66,
+    "PG": 0.76,
+    "SG": 0.85,
+    "UTIL": 0.33
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "G": 1.21,
+    "PG": 0.88,
+    "UTIL": 0.38
+   },
+   "fpts": 23.75,
+   "name": "Jeremiah Fears",
+   "pct": 2.47,
+   "positions": [
+    "PG"
+   ],
+   "salary": 6200,
+   "slots": {
+    "G": 1.21,
+    "PG": 0.88,
+    "UTIL": 0.38
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "G": 0.57,
+    "PG": 0.68,
+    "SG": 1.1,
+    "UTIL": 0.11
+   },
+   "fpts": 31.0,
+   "name": "Mikel Brown Jr.",
+   "pct": 2.46,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 5700,
+   "slots": {
+    "G": 0.57,
+    "PG": 0.68,
+    "SG": 1.1,
+    "UTIL": 0.11
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.52,
+    "G": 0.32,
+    "SF": 0.82,
+    "SG": 0.59,
+    "UTIL": 0.2
+   },
+   "fpts": 12.0,
+   "name": "Myron Gardner",
+   "pct": 2.45,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.52,
+    "G": 0.32,
+    "SF": 0.82,
+    "SG": 0.59,
+    "UTIL": 0.2
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "F": 1.34,
+    "PF": 0.74,
+    "UTIL": 0.28
+   },
+   "fpts": 32.75,
+   "name": "Kyle Kuzma",
+   "pct": 2.35,
+   "positions": [
+    "PF"
+   ],
+   "salary": 5000,
+   "slots": {
+    "F": 1.34,
+    "PF": 0.74,
+    "UTIL": 0.28
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.46,
+    "PF": 0.83,
+    "SF": 0.91,
+    "UTIL": 0.1
+   },
+   "fpts": 19.5,
+   "name": "Gui Santos",
+   "pct": 2.29,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4300,
+   "slots": {
+    "F": 0.46,
+    "PF": 0.83,
+    "SF": 0.91,
+    "UTIL": 0.1
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "C": 1.73,
+    "UTIL": 0.46
+   },
+   "fpts": 12.5,
+   "name": "Moussa Diabate",
+   "pct": 2.2,
+   "positions": [
+    "C"
+   ],
+   "salary": 5700,
+   "slots": {
+    "C": 1.73,
+    "UTIL": 0.46
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.36,
+    "PF": 0.57,
+    "SF": 1.17,
+    "UTIL": 0.08
+   },
+   "fpts": 29.0,
+   "name": "Lauri Markkanen",
+   "pct": 2.19,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 6400,
+   "slots": {
+    "F": 0.36,
+    "PF": 0.57,
+    "SF": 1.17,
+    "UTIL": 0.08
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.62,
+    "PF": 0.38,
+    "SF": 0.84,
+    "UTIL": 0.25
+   },
+   "fpts": 12.0,
+   "name": "Kobe Sanders",
+   "pct": 2.1,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3700,
+   "slots": {
+    "F": 0.62,
+    "PF": 0.38,
+    "SF": 0.84,
+    "UTIL": 0.25
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "C": 1.19,
+    "UTIL": 0.91
+   },
+   "fpts": 14.0,
+   "name": "Maxime Raynaud",
+   "pct": 2.1,
+   "positions": [
+    "C"
+   ],
+   "salary": 3900,
+   "slots": {
+    "C": 1.19,
+    "UTIL": 0.91
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "G": 1.0,
+    "PG": 0.75,
+    "UTIL": 0.33
+   },
+   "fpts": 31.0,
+   "name": "Darius Garland",
+   "pct": 2.08,
+   "positions": [
+    "PG"
+   ],
+   "salary": 7000,
+   "slots": {
+    "G": 1.0,
+    "PG": 0.75,
+    "UTIL": 0.33
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.35,
+    "F": 0.74,
+    "PF": 0.65,
+    "UTIL": 0.28
+   },
+   "fpts": 13.0,
+   "name": "Trey Lyles",
+   "pct": 2.03,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 4400,
+   "slots": {
+    "C": 0.35,
+    "F": 0.74,
+    "PF": 0.65,
+    "UTIL": 0.28
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.47,
+    "SF": 1.43,
+    "UTIL": 0.11
+   },
+   "fpts": 35.75,
+   "name": "Mikal Bridges",
+   "pct": 2.01,
+   "positions": [
+    "SF"
+   ],
+   "salary": 5600,
+   "slots": {
+    "F": 0.47,
+    "SF": 1.43,
+    "UTIL": 0.11
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 0.31,
+    "PG": 1.49,
+    "UTIL": 0.12
+   },
+   "fpts": 36.5,
+   "name": "Shai Gilgeous-Alexander",
+   "pct": 1.92,
+   "positions": [
+    "PG"
+   ],
+   "salary": 10300,
+   "slots": {
+    "G": 0.31,
+    "PG": 1.49,
+    "UTIL": 0.12
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "C": 1.46,
+    "UTIL": 0.43
+   },
+   "fpts": 14.75,
+   "name": "Neemias Queta",
+   "pct": 1.89,
+   "positions": [
+    "C"
+   ],
+   "salary": 5700,
+   "slots": {
+    "C": 1.46,
+    "UTIL": 0.43
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.5,
+    "PG": 0.48,
+    "SG": 0.65,
+    "UTIL": 0.25
+   },
+   "fpts": 21.0,
+   "name": "Bones Hyland",
+   "pct": 1.88,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 6600,
+   "slots": {
+    "G": 0.5,
+    "PG": 0.48,
+    "SG": 0.65,
+    "UTIL": 0.25
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.29,
+    "PF": 0.58,
+    "SF": 0.94,
+    "UTIL": 0.04
+   },
+   "fpts": 19.5,
+   "name": "Yaxel Lendeborg",
+   "pct": 1.85,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 8000,
+   "slots": {
+    "F": 0.29,
+    "PF": 0.58,
+    "SF": 0.94,
+    "UTIL": 0.04
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "C": 1.38,
+    "UTIL": 0.44
+   },
+   "fpts": 24.5,
+   "name": "Charles Bassey",
+   "pct": 1.82,
+   "positions": [
+    "C"
+   ],
+   "salary": 5000,
+   "slots": {
+    "C": 1.38,
+    "UTIL": 0.44
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "F": 0.88,
+    "PF": 0.65,
+    "UTIL": 0.22
+   },
+   "fpts": 30.5,
+   "name": "Tobias Harris",
+   "pct": 1.75,
+   "positions": [
+    "PF"
+   ],
+   "salary": 4100,
+   "slots": {
+    "F": 0.88,
+    "PF": 0.65,
+    "UTIL": 0.22
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.28,
+    "G": 0.11,
+    "SF": 0.73,
+    "SG": 0.48
+   },
+   "fpts": 33.0,
+   "name": "Ayo Dosunmu",
+   "pct": 1.69,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 7800,
+   "slots": {
+    "F": 0.28,
+    "G": 0.11,
+    "SF": 0.73,
+    "SG": 0.48,
+    "UTIL": 0.11
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "G": 0.31,
+    "PG": 0.62,
+    "SG": 0.6,
+    "UTIL": 0.15
+   },
+   "fpts": 28.25,
+   "name": "Daniss Jenkins",
+   "pct": 1.69,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 6300,
+   "slots": {
+    "G": 0.31,
+    "PG": 0.62,
+    "SG": 0.6,
+    "UTIL": 0.15
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "F": 0.51,
+    "SF": 1.06,
+    "UTIL": 0.09
+   },
+   "fpts": 40.0,
+   "name": "Michael Porter Jr.",
+   "pct": 1.66,
+   "positions": [
+    "SF"
+   ],
+   "salary": 7200,
+   "slots": {
+    "F": 0.51,
+    "SF": 1.06,
+    "UTIL": 0.09
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "F": 0.28,
+    "G": 0.25,
+    "SF": 0.64,
+    "SG": 0.36,
+    "UTIL": 0.09
+   },
+   "fpts": 16.75,
+   "name": "Duncan Robinson",
+   "pct": 1.62,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 5000,
+   "slots": {
+    "F": 0.28,
+    "G": 0.25,
+    "SF": 0.64,
+    "SG": 0.36,
+    "UTIL": 0.09
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "G": 0.52,
+    "PG": 0.96,
+    "UTIL": 0.09
+   },
+   "fpts": 26.75,
+   "name": "Christian Anderson",
+   "pct": 1.57,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3900,
+   "slots": {
+    "G": 0.52,
+    "PG": 0.96,
+    "UTIL": 0.09
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.29,
+    "PG": 0.45,
+    "SG": 0.68,
+    "UTIL": 0.14
+   },
+   "fpts": 28.0,
+   "name": "Brandin Podziemski",
+   "pct": 1.56,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 6600,
+   "slots": {
+    "G": 0.29,
+    "PG": 0.45,
+    "SG": 0.68,
+    "UTIL": 0.14
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "G": 0.53,
+    "PG": 0.78,
+    "UTIL": 0.23
+   },
+   "fpts": 34.5,
+   "name": "Derrick White",
+   "pct": 1.54,
+   "positions": [
+    "PG"
+   ],
+   "salary": 6400,
+   "slots": {
+    "G": 0.53,
+    "PG": 0.78,
+    "UTIL": 0.23
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.32,
+    "PF": 0.3,
+    "SF": 0.65,
+    "UTIL": 0.07
+   },
+   "fpts": 23.25,
+   "name": "Danny Wolf",
+   "pct": 1.34,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4700,
+   "slots": {
+    "F": 0.32,
+    "PF": 0.3,
+    "SF": 0.65,
+    "UTIL": 0.07
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.46,
+    "SF": 0.72,
+    "UTIL": 0.14
+   },
+   "fpts": 24.75,
+   "name": "Kevin Durant",
+   "pct": 1.32,
+   "positions": [
+    "SF"
+   ],
+   "salary": 7600,
+   "slots": {
+    "F": 0.46,
+    "SF": 0.72,
+    "UTIL": 0.14
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "C": 0.14,
+    "F": 0.57,
+    "PF": 0.35,
+    "UTIL": 0.24
+   },
+   "fpts": 9.0,
+   "name": "Bobby Portis",
+   "pct": 1.3,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 3600,
+   "slots": {
+    "C": 0.14,
+    "F": 0.57,
+    "PF": 0.35,
+    "UTIL": 0.24
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.39,
+    "G": 0.26,
+    "SF": 0.38,
+    "SG": 0.17,
+    "UTIL": 0.08
+   },
+   "fpts": 13.5,
+   "name": "Max Strus",
+   "pct": 1.29,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4200,
+   "slots": {
+    "F": 0.39,
+    "G": 0.26,
+    "SF": 0.38,
+    "SG": 0.18,
+    "UTIL": 0.08
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.24,
+    "G": 0.08,
+    "SF": 0.43,
+    "SG": 0.39,
+    "UTIL": 0.05
+   },
+   "fpts": 29.25,
+   "name": "Josh Hart",
+   "pct": 1.21,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 6000,
+   "slots": {
+    "F": 0.24,
+    "G": 0.08,
+    "SF": 0.43,
+    "SG": 0.39,
+    "UTIL": 0.05
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 0.35,
+    "SG": 0.66,
+    "UTIL": 0.17
+   },
+   "fpts": 43.0,
+   "name": "Stephon Castle",
+   "pct": 1.18,
+   "positions": [
+    "SG"
+   ],
+   "salary": 8300,
+   "slots": {
+    "G": 0.35,
+    "SG": 0.66,
+    "UTIL": 0.17
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.25,
+    "PG": 0.26,
+    "SG": 0.39,
+    "UTIL": 0.2
+   },
+   "fpts": 29.75,
+   "name": "Amen Thompson",
+   "pct": 1.11,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 7200,
+   "slots": {
+    "G": 0.25,
+    "PG": 0.27,
+    "SG": 0.39,
+    "UTIL": 0.2
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "G": 0.48,
+    "PG": 0.37,
+    "UTIL": 0.14
+   },
+   "fpts": 17.25,
+   "name": "Keyonte George",
+   "pct": 0.99,
+   "positions": [
+    "PG"
+   ],
+   "salary": 7200,
+   "slots": {
+    "G": 0.48,
+    "PG": 0.37,
+    "UTIL": 0.14
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.21,
+    "G": 0.11,
+    "PG": 0.21,
+    "SF": 0.39,
+    "UTIL": 0.05
+   },
+   "fpts": 22.5,
+   "name": "Ajay Mitchell",
+   "pct": 0.97,
+   "positions": [
+    "PG",
+    "SF"
+   ],
+   "salary": 6300,
+   "slots": {
+    "F": 0.21,
+    "G": 0.11,
+    "PG": 0.21,
+    "SF": 0.39,
+    "UTIL": 0.05
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.25,
+    "PF": 0.24,
+    "SF": 0.41,
+    "UTIL": 0.07
+   },
+   "fpts": 16.25,
+   "name": "Devin Vassell",
+   "pct": 0.97,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 5600,
+   "slots": {
+    "F": 0.25,
+    "PF": 0.24,
+    "SF": 0.41,
+    "UTIL": 0.07
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.33,
+    "SG": 0.47,
+    "UTIL": 0.15
+   },
+   "fpts": 27.0,
+   "name": "De'Andre Hunter",
+   "pct": 0.95,
+   "positions": [
+    "SG"
+   ],
+   "salary": 5400,
+   "slots": {
+    "G": 0.33,
+    "SG": 0.47,
+    "UTIL": 0.15
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.47,
+    "PF": 0.3,
+    "UTIL": 0.12
+   },
+   "fpts": 37.25,
+   "name": "Miles Bridges",
+   "pct": 0.89,
+   "positions": [
+    "PF"
+   ],
+   "salary": 6500,
+   "slots": {
+    "F": 0.47,
+    "PF": 0.3,
+    "UTIL": 0.12
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "C": 0.45,
+    "UTIL": 0.41
+   },
+   "fpts": 20.0,
+   "name": "Zach Edey",
+   "pct": 0.86,
+   "positions": [
+    "C"
+   ],
+   "salary": 4700,
+   "slots": {
+    "C": 0.45,
+    "UTIL": 0.41
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "F": 0.21,
+    "PF": 0.17,
+    "SF": 0.38,
+    "UTIL": 0.08
+   },
+   "fpts": 26.0,
+   "name": "Jabari Smith Jr.",
+   "pct": 0.85,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 6100,
+   "slots": {
+    "F": 0.21,
+    "PF": 0.18,
+    "SF": 0.38,
+    "UTIL": 0.08
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "C": 0.17,
+    "F": 0.3,
+    "PF": 0.31,
+    "UTIL": 0.07
+   },
+   "fpts": 16.75,
+   "name": "Nikola Jovic",
+   "pct": 0.85,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 3200,
+   "slots": {
+    "C": 0.18,
+    "F": 0.3,
+    "PF": 0.31,
+    "UTIL": 0.07
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.33,
+    "PG": 0.08,
+    "SG": 0.3,
+    "UTIL": 0.11
+   },
+   "fpts": 21.75,
+   "name": "Jamaree Bouyea",
+   "pct": 0.83,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3400,
+   "slots": {
+    "G": 0.33,
+    "PG": 0.08,
+    "SG": 0.3,
+    "UTIL": 0.11
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "F": 0.13,
+    "PF": 0.2,
+    "SF": 0.46,
+    "UTIL": 0.04
+   },
+   "fpts": 34.25,
+   "name": "Paul George",
+   "pct": 0.83,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 7800,
+   "slots": {
+    "F": 0.13,
+    "PF": 0.2,
+    "SF": 0.46,
+    "UTIL": 0.04
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "C": 0.54,
+    "UTIL": 0.27
+   },
+   "fpts": 36.75,
+   "name": "Day'Ron Sharpe",
+   "pct": 0.81,
+   "positions": [
+    "C"
+   ],
+   "salary": 6100,
+   "slots": {
+    "C": 0.54,
+    "UTIL": 0.27
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "C": 0.61,
+    "UTIL": 0.2
+   },
+   "fpts": 0.0,
+   "name": "Jalen Duren",
+   "pct": 0.81,
+   "positions": [
+    "C"
+   ],
+   "salary": 5900,
+   "slots": {
+    "C": 0.61,
+    "UTIL": 0.2
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "F": 0.29,
+    "PF": 0.15,
+    "SF": 0.22
+   },
+   "fpts": 37.75,
+   "name": "Tari Eason",
+   "pct": 0.81,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4900,
+   "slots": {
+    "F": 0.29,
+    "PF": 0.15,
+    "SF": 0.22,
+    "UTIL": 0.15
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "F": 0.09,
+    "G": 0.13,
+    "SF": 0.2,
+    "SG": 0.19,
+    "UTIL": 0.14
+   },
+   "fpts": 26.25,
+   "name": "Brice Sensabaugh",
+   "pct": 0.75,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 5400,
+   "slots": {
+    "F": 0.09,
+    "G": 0.13,
+    "SF": 0.2,
+    "SG": 0.19,
+    "UTIL": 0.14
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.18,
+    "PG": 0.13,
+    "SG": 0.33,
+    "UTIL": 0.1
+   },
+   "fpts": 33.75,
+   "name": "Jared McCain",
+   "pct": 0.74,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 5200,
+   "slots": {
+    "G": 0.18,
+    "PG": 0.13,
+    "SG": 0.33,
+    "UTIL": 0.1
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.08,
+    "F": 0.21,
+    "PF": 0.25,
+    "UTIL": 0.15
+   },
+   "fpts": 38.25,
+   "name": "John Collins",
+   "pct": 0.7,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 5400,
+   "slots": {
+    "C": 0.08,
+    "F": 0.21,
+    "PF": 0.25,
+    "UTIL": 0.15
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "G": 0.24,
+    "PG": 0.38,
+    "UTIL": 0.06
+   },
+   "fpts": 39.75,
+   "name": "James Harden",
+   "pct": 0.69,
+   "positions": [
+    "PG"
+   ],
+   "salary": 7800,
+   "slots": {
+    "G": 0.24,
+    "PG": 0.38,
+    "UTIL": 0.06
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "F": 0.12,
+    "PF": 0.23,
+    "SF": 0.29,
+    "UTIL": 0.02
+   },
+   "fpts": 50.0,
+   "name": "Jaden McDaniels",
+   "pct": 0.65,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 7700,
+   "slots": {
+    "F": 0.12,
+    "PF": 0.23,
+    "SF": 0.29,
+    "UTIL": 0.02
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "G": 0.17,
+    "SG": 0.39,
+    "UTIL": 0.08
+   },
+   "fpts": 14.25,
+   "name": "Kasparas Jakucionis",
+   "pct": 0.64,
+   "positions": [
+    "SG"
+   ],
+   "salary": 3300,
+   "slots": {
+    "G": 0.17,
+    "SG": 0.39,
+    "UTIL": 0.08
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "G": 0.34,
+    "SG": 0.23,
+    "UTIL": 0.06
+   },
+   "fpts": 21.25,
+   "name": "Sam Merrill",
+   "pct": 0.64,
+   "positions": [
+    "SG"
+   ],
+   "salary": 4100,
+   "slots": {
+    "G": 0.34,
+    "SG": 0.23,
+    "UTIL": 0.06
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "PF": 0.12,
+    "SF": 0.2,
+    "UTIL": 0.11
+   },
+   "fpts": 21.0,
+   "name": "Jake LaRavia",
+   "pct": 0.63,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4000,
+   "slots": {
+    "F": 0.2,
+    "PF": 0.12,
+    "SF": 0.2,
+    "UTIL": 0.11
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "G": 0.12,
+    "PG": 0.19,
+    "SG": 0.24,
+    "UTIL": 0.05
+   },
+   "fpts": 31.5,
+   "name": "Payton Pritchard",
+   "pct": 0.61,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 5800,
+   "slots": {
+    "G": 0.12,
+    "PG": 0.19,
+    "SG": 0.24,
+    "UTIL": 0.05
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.16,
+    "SF": 0.19,
+    "SG": 0.1,
+    "UTIL": 0.07
+   },
+   "fpts": 17.0,
+   "name": "Quentin Grimes",
+   "pct": 0.61,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 6000,
+   "slots": {
+    "F": 0.16,
+    "G": 0.1,
+    "SF": 0.19,
+    "SG": 0.1,
+    "UTIL": 0.07
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.19,
+    "PF": 0.1,
+    "SF": 0.24,
+    "UTIL": 0.08
+   },
+   "fpts": 20.75,
+   "name": "Sam Hauser",
+   "pct": 0.6,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4300,
+   "slots": {
+    "F": 0.19,
+    "PF": 0.1,
+    "SF": 0.24,
+    "UTIL": 0.08
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.17,
+    "G": 0.08,
+    "SF": 0.2,
+    "SG": 0.1,
+    "UTIL": 0.04
+   },
+   "fpts": 24.25,
+   "name": "Julian Champagnie",
+   "pct": 0.59,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 5100,
+   "slots": {
+    "F": 0.17,
+    "G": 0.08,
+    "SF": 0.2,
+    "SG": 0.1,
+    "UTIL": 0.04
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "C": 0.12,
+    "F": 0.2,
+    "PF": 0.2,
+    "UTIL": 0.05
+   },
+   "fpts": 19.5,
+   "name": "Jaren Jackson Jr.",
+   "pct": 0.57,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 5200,
+   "slots": {
+    "C": 0.12,
+    "F": 0.2,
+    "PF": 0.2,
+    "UTIL": 0.05
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.08,
+    "G": 0.09,
+    "SF": 0.21,
+    "SG": 0.15,
+    "UTIL": 0.04
+   },
+   "fpts": 28.75,
+   "name": "Norman Powell",
+   "pct": 0.57,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 6500,
+   "slots": {
+    "F": 0.08,
+    "G": 0.09,
+    "SF": 0.21,
+    "SG": 0.15,
+    "UTIL": 0.04
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "F": 0.16,
+    "PF": 0.15,
+    "SF": 0.17,
+    "UTIL": 0.04
+   },
+   "fpts": 21.5,
+   "name": "Kenrich Williams",
+   "pct": 0.53,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4600,
+   "slots": {
+    "F": 0.16,
+    "PF": 0.15,
+    "SF": 0.17,
+    "UTIL": 0.04
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.41,
+    "UTIL": 0.1
+   },
+   "fpts": 55.75,
+   "name": "Domantas Sabonis",
+   "pct": 0.51,
+   "positions": [
+    "C"
+   ],
+   "salary": 7700,
+   "slots": {
+    "C": 0.41,
+    "UTIL": 0.1
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.12,
+    "F": 0.19,
+    "UTIL": 0.08
+   },
+   "fpts": 21.25,
+   "name": "Jalen Smith",
+   "pct": 0.5,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 5900,
+   "slots": {
+    "C": 0.12,
+    "F": 0.19,
+    "PF": 0.12,
+    "UTIL": 0.08
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "C": 0.12,
+    "F": 0.11,
+    "PF": 0.21,
+    "UTIL": 0.05
+   },
+   "fpts": 0.0,
+   "name": "Anthony Davis",
+   "pct": 0.49,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 9300,
+   "slots": {
+    "C": 0.12,
+    "F": 0.11,
+    "PF": 0.21,
+    "UTIL": 0.05
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.17,
+    "SG": 0.27,
+    "UTIL": 0.05
+   },
+   "fpts": 36.75,
+   "name": "Donovan Mitchell",
+   "pct": 0.49,
+   "positions": [
+    "SG"
+   ],
+   "salary": 8900,
+   "slots": {
+    "G": 0.18,
+    "SG": 0.27,
+    "UTIL": 0.05
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "F": 0.08,
+    "G": 0.06,
+    "SF": 0.17,
+    "SG": 0.1,
+    "UTIL": 0.07
+   },
+   "fpts": 17.0,
+   "name": "Bilal Coulibaly",
+   "pct": 0.48,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3500,
+   "slots": {
+    "F": 0.08,
+    "G": 0.06,
+    "SF": 0.18,
+    "SG": 0.1,
+    "UTIL": 0.07
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.24,
+    "PG": 0.15,
+    "UTIL": 0.05
+   },
+   "fpts": 33.75,
+   "name": "Fred VanVleet",
+   "pct": 0.45,
+   "positions": [
+    "PG"
+   ],
+   "salary": 5700,
+   "slots": {
+    "G": 0.24,
+    "PG": 0.15,
+    "UTIL": 0.05
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "G": 0.25,
+    "PG": 0.14,
+    "UTIL": 0.05
+   },
+   "fpts": 48.0,
+   "name": "Josh Giddey",
+   "pct": 0.45,
+   "positions": [
+    "PG"
+   ],
+   "salary": 7500,
+   "slots": {
+    "G": 0.25,
+    "PG": 0.14,
+    "UTIL": 0.05
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "G": 0.2,
+    "PG": 0.1,
+    "SG": 0.07,
+    "UTIL": 0.04
+   },
+   "fpts": 20.75,
+   "name": "Javon Small",
+   "pct": 0.41,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 4100,
+   "slots": {
+    "G": 0.2,
+    "PG": 0.1,
+    "SG": 0.07,
+    "UTIL": 0.04
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "F": 0.1,
+    "G": 0.06,
+    "SF": 0.13,
+    "SG": 0.08,
+    "UTIL": 0.02
+   },
+   "fpts": 31.75,
+   "name": "Saddiq Bey",
+   "pct": 0.39,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 5000,
+   "slots": {
+    "F": 0.1,
+    "G": 0.06,
+    "SF": 0.13,
+    "SG": 0.08,
+    "UTIL": 0.02
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "F": 0.1,
+    "SF": 0.12,
+    "SG": 0.05,
+    "UTIL": 0.06
+   },
+   "fpts": 30.25,
+   "name": "Isaac Okoro",
+   "pct": 0.37,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4500,
+   "slots": {
+    "F": 0.1,
+    "G": 0.05,
+    "SF": 0.12,
+    "SG": 0.05,
+    "UTIL": 0.06
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "F": 0.05,
+    "G": 0.08,
+    "SF": 0.12,
+    "SG": 0.07,
+    "UTIL": 0.04
+   },
+   "fpts": 31.0,
+   "name": "Kevin Huerter",
+   "pct": 0.37,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4600,
+   "slots": {
+    "F": 0.05,
+    "G": 0.08,
+    "SF": 0.12,
+    "SG": 0.07,
+    "UTIL": 0.04
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "C": 0.19,
+    "UTIL": 0.16
+   },
+   "fpts": 6.75,
+   "name": "Jaxson Hayes",
+   "pct": 0.35,
+   "positions": [
+    "C"
+   ],
+   "salary": 4000,
+   "slots": {
+    "C": 0.19,
+    "UTIL": 0.16
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "C": 0.18,
+    "UTIL": 0.16
+   },
+   "fpts": 25.25,
+   "name": "Deandre Ayton",
+   "pct": 0.34,
+   "positions": [
+    "C"
+   ],
+   "salary": 3000,
+   "slots": {
+    "C": 0.18,
+    "UTIL": 0.16
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "C": 0.22,
+    "UTIL": 0.11
+   },
+   "fpts": 16.75,
+   "name": "Mitchell Robinson",
+   "pct": 0.33,
+   "positions": [
+    "C"
+   ],
+   "salary": 4200,
+   "slots": {
+    "C": 0.22,
+    "UTIL": 0.11
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.08,
+    "PG": 0.11,
+    "SG": 0.08,
+    "UTIL": 0.03
+   },
+   "fpts": 33.0,
+   "name": "Cam Thomas",
+   "pct": 0.31,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3400,
+   "slots": {
+    "G": 0.08,
+    "PG": 0.11,
+    "SG": 0.08,
+    "UTIL": 0.03
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.12,
+    "UTIL": 0.06
+   },
+   "fpts": 11.75,
+   "name": "Jordan Walsh",
+   "pct": 0.31,
+   "positions": [
+    "SG"
+   ],
+   "salary": 3600,
+   "slots": {
+    "G": 0.12,
+    "SG": 0.12,
+    "UTIL": 0.06
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.1,
+    "PG": 0.11,
+    "UTIL": 0.08
+   },
+   "fpts": 11.5,
+   "name": "Jordan Poole",
+   "pct": 0.29,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3800,
+   "slots": {
+    "G": 0.1,
+    "PG": 0.11,
+    "UTIL": 0.08
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "C": 0.21,
+    "UTIL": 0.08
+   },
+   "fpts": 30.0,
+   "name": "Walker Kessler",
+   "pct": 0.29,
+   "positions": [
+    "C"
+   ],
+   "salary": 7700,
+   "slots": {
+    "C": 0.21,
+    "UTIL": 0.08
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "C": 0.19,
+    "UTIL": 0.09
+   },
+   "fpts": 37.0,
+   "name": "Jusuf Nurkic",
+   "pct": 0.28,
+   "positions": [
+    "C"
+   ],
+   "salary": 5600,
+   "slots": {
+    "C": 0.19,
+    "UTIL": 0.09
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "C": 0.14,
+    "UTIL": 0.12
+   },
+   "fpts": 17.5,
+   "name": "Brook Lopez",
+   "pct": 0.26,
+   "positions": [
+    "C"
+   ],
+   "salary": 5000,
+   "slots": {
+    "C": 0.14,
+    "UTIL": 0.12
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.21,
+    "UTIL": 0.04
+   },
+   "fpts": 25.25,
+   "name": "Isaiah Hartenstein",
+   "pct": 0.25,
+   "positions": [
+    "C"
+   ],
+   "salary": 6100,
+   "slots": {
+    "C": 0.21,
+    "UTIL": 0.04
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.08,
+    "PF": 0.05,
+    "SF": 0.05,
+    "UTIL": 0.06
+   },
+   "fpts": 3.5,
+   "name": "Matisse Thybulle",
+   "pct": 0.24,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3800,
+   "slots": {
+    "F": 0.08,
+    "PF": 0.05,
+    "SF": 0.05,
+    "UTIL": 0.06
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.11,
+    "SF": 0.08,
+    "UTIL": 0.03
+   },
+   "fpts": 5.0,
+   "name": "Herbert Jones",
+   "pct": 0.23,
+   "positions": [
+    "SF"
+   ],
+   "salary": 3500,
+   "slots": {
+    "F": 0.11,
+    "SF": 0.08,
+    "UTIL": 0.03
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "F": 0.07,
+    "SF": 0.14,
+    "UTIL": 0.01
+   },
+   "fpts": 18.5,
+   "name": "Leaky Black",
+   "pct": 0.22,
+   "positions": [
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.07,
+    "SF": 0.14,
+    "UTIL": 0.01
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.08,
+    "PF": 0.05,
+    "SF": 0.07,
+    "UTIL": 0.01
+   },
+   "fpts": 18.5,
+   "name": "Ronald Holland II",
+   "pct": 0.22,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3600,
+   "slots": {
+    "F": 0.08,
+    "PF": 0.05,
+    "SF": 0.07,
+    "UTIL": 0.01
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "F": 0.06,
+    "PF": 0.02,
+    "SF": 0.08,
+    "UTIL": 0.04
+   },
+   "fpts": 22.5,
+   "name": "Grant Williams",
+   "pct": 0.21,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3400,
+   "slots": {
+    "F": 0.06,
+    "PF": 0.02,
+    "SF": 0.08,
+    "UTIL": 0.04
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.1,
+    "SF": 0.04,
+    "UTIL": 0.06
+   },
+   "fpts": 4.5,
+   "name": "Jaylen Wells",
+   "pct": 0.2,
+   "positions": [
+    "SF"
+   ],
+   "salary": 4200,
+   "slots": {
+    "F": 0.1,
+    "SF": 0.04,
+    "UTIL": 0.06
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "C": 0.07,
+    "UTIL": 0.13
+   },
+   "fpts": 5.25,
+   "name": "Oso Ighodaro",
+   "pct": 0.2,
+   "positions": [
+    "C"
+   ],
+   "salary": 4100,
+   "slots": {
+    "C": 0.07,
+    "UTIL": 0.13
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "G": 0.08,
+    "PG": 0.09,
+    "UTIL": 0.02
+   },
+   "fpts": 16.5,
+   "name": "Brandon Williams",
+   "pct": 0.19,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3900,
+   "slots": {
+    "G": 0.08,
+    "PG": 0.09,
+    "UTIL": 0.02
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "F": 0.06,
+    "PF": 0.03,
+    "SF": 0.08,
+    "UTIL": 0.01
+   },
+   "fpts": 8.0,
+   "name": "Carter Bryant",
+   "pct": 0.19,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3800,
+   "slots": {
+    "F": 0.06,
+    "PF": 0.03,
+    "SF": 0.08,
+    "UTIL": 0.01
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.05,
+    "G": 0.04,
+    "SG": 0.04,
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Landry Shamet",
+   "pct": 0.19,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4300,
+   "slots": {
+    "F": 0.05,
+    "G": 0.04,
+    "SF": 0.04,
+    "SG": 0.04,
+    "UTIL": 0.01
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "F": 0.05,
+    "PF": 0.1,
+    "UTIL": 0.04
+   },
+   "fpts": 21.5,
+   "name": "Matas Buzelis",
+   "pct": 0.18,
+   "positions": [
+    "PF"
+   ],
+   "salary": 6300,
+   "slots": {
+    "F": 0.05,
+    "PF": 0.1,
+    "UTIL": 0.04
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "G": 0.09,
+    "PG": 0.05,
+    "UTIL": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Mike Conley",
+   "pct": 0.18,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3700,
+   "slots": {
+    "G": 0.09,
+    "PG": 0.05,
+    "UTIL": 0.04
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.06,
+    "G": 0.03,
+    "SG": 0.02,
+    "UTIL": 0.03
+   },
+   "fpts": 14.75,
+   "name": "AJ Green",
+   "pct": 0.17,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3700,
+   "slots": {
+    "F": 0.06,
+    "G": 0.03,
+    "SF": 0.03,
+    "SG": 0.02,
+    "UTIL": 0.03
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "G": 0.09,
+    "PG": 0.07,
+    "UTIL": 0.01
+   },
+   "fpts": 14.75,
+   "name": "Ebuka Okorie",
+   "pct": 0.17,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3300,
+   "slots": {
+    "G": 0.09,
+    "PG": 0.07,
+    "UTIL": 0.01
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "G": 0.06,
+    "SG": 0.03,
+    "UTIL": 0.04
+   },
+   "fpts": 22.75,
+   "name": "Reed Sheppard",
+   "pct": 0.17,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3800,
+   "slots": {
+    "G": 0.06,
+    "PG": 0.03,
+    "SG": 0.03,
+    "UTIL": 0.04
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "F": 0.04,
+    "PF": 0.02,
+    "SF": 0.09,
+    "UTIL": 0.02
+   },
+   "fpts": 15.25,
+   "name": "Ryan Dunn",
+   "pct": 0.17,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3600,
+   "slots": {
+    "F": 0.04,
+    "PF": 0.02,
+    "SF": 0.09,
+    "UTIL": 0.02
+   },
+   "team": "PHX"
+  },
+  {
+   "dk_pct": {
+    "F": 0.02,
+    "G": 0.04,
+    "SF": 0.03,
+    "SG": 0.07,
+    "UTIL": 0.01
+   },
+   "fpts": 20.0,
+   "name": "Isaiah Joe",
+   "pct": 0.16,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 6000,
+   "slots": {
+    "F": 0.02,
+    "G": 0.04,
+    "SF": 0.03,
+    "SG": 0.07,
+    "UTIL": 0.01
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "C": 0.13,
+    "UTIL": 0.03
+   },
+   "fpts": 28.75,
+   "name": "Jarrett Allen",
+   "pct": 0.16,
+   "positions": [
+    "C"
+   ],
+   "salary": 6300,
+   "slots": {
+    "C": 0.13,
+    "UTIL": 0.03
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "F": 0.07,
+    "SF": 0.04
+   },
+   "fpts": 18.25,
+   "name": "Jerami Grant",
+   "pct": 0.16,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4000,
+   "slots": {
+    "F": 0.07,
+    "PF": 0.04,
+    "SF": 0.04
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "C": 0.04,
+    "UTIL": 0.13
+   },
+   "fpts": 34.25,
+   "name": "Ryan Kalkbrenner",
+   "pct": 0.16,
+   "positions": [
+    "C"
+   ],
+   "salary": 3300,
+   "slots": {
+    "C": 0.04,
+    "UTIL": 0.13
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.06,
+    "PG": 0.03,
+    "SG": 0.05,
+    "UTIL": 0.02
+   },
+   "fpts": 19.25,
+   "name": "Collin Sexton",
+   "pct": 0.15,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3900,
+   "slots": {
+    "G": 0.06,
+    "PG": 0.03,
+    "SG": 0.05,
+    "UTIL": 0.02
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "C": 0.07,
+    "UTIL": 0.08
+   },
+   "fpts": 7.0,
+   "name": "Isaiah Stewart",
+   "pct": 0.15,
+   "positions": [
+    "C"
+   ],
+   "salary": 4200,
+   "slots": {
+    "C": 0.07,
+    "UTIL": 0.08
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "G": 0.05,
+    "PG": 0.07,
+    "UTIL": 0.02
+   },
+   "fpts": 18.5,
+   "name": "Tyler Kolek",
+   "pct": 0.14,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3500,
+   "slots": {
+    "G": 0.05,
+    "PG": 0.07,
+    "UTIL": 0.02
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "F": 0.04,
+    "SF": 0.06,
+    "UTIL": 0.03
+   },
+   "fpts": 32.25,
+   "name": "Ace Bailey",
+   "pct": 0.13,
+   "positions": [
+    "SF"
+   ],
+   "salary": 5900,
+   "slots": {
+    "F": 0.04,
+    "SF": 0.06,
+    "UTIL": 0.03
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "PF": 0.06,
+    "UTIL": 0.02
+   },
+   "fpts": 19.25,
+   "name": "Baba Miller",
+   "pct": 0.13,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 3500,
+   "slots": {
+    "C": 0.02,
+    "F": 0.03,
+    "PF": 0.06,
+    "UTIL": 0.02
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.08,
+    "UTIL": 0.05
+   },
+   "fpts": 29.5,
+   "name": "Rudy Gobert",
+   "pct": 0.13,
+   "positions": [
+    "C"
+   ],
+   "salary": 6700,
+   "slots": {
+    "C": 0.08,
+    "UTIL": 0.05
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "PF": 0.06,
+    "SF": 0.03,
+    "UTIL": 0.01
+   },
+   "fpts": 30.75,
+   "name": "Jonathan Kuminga",
+   "pct": 0.12,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 6500,
+   "slots": {
+    "F": 0.03,
+    "PF": 0.06,
+    "SF": 0.03,
+    "UTIL": 0.01
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "PF": 0.04,
+    "SF": 0.03,
+    "UTIL": 0.02
+   },
+   "fpts": 19.75,
+   "name": "Noah Clowney",
+   "pct": 0.12,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4300,
+   "slots": {
+    "F": 0.03,
+    "PF": 0.04,
+    "SF": 0.03,
+    "UTIL": 0.02
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.04,
+    "PF": 0.06,
+    "SF": 0.01
+   },
+   "fpts": 27.75,
+   "name": "Peyton Watson",
+   "pct": 0.12,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4800,
+   "slots": {
+    "F": 0.04,
+    "PF": 0.06,
+    "SF": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "G": 0.04,
+    "PG": 0.03,
+    "UTIL": 0.05
+   },
+   "fpts": 26.25,
+   "name": "Tre Jones",
+   "pct": 0.12,
+   "positions": [
+    "PG"
+   ],
+   "salary": 5200,
+   "slots": {
+    "G": 0.04,
+    "PG": 0.03,
+    "UTIL": 0.05
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01,
+    "F": 0.05,
+    "PF": 0.02,
+    "UTIL": 0.03
+   },
+   "fpts": 5.25,
+   "name": "Trendon Watford",
+   "pct": 0.12,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 3100,
+   "slots": {
+    "C": 0.01,
+    "F": 0.05,
+    "PF": 0.02,
+    "UTIL": 0.03
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "C": 0.07,
+    "UTIL": 0.04
+   },
+   "fpts": 28.0,
+   "name": "Al Horford",
+   "pct": 0.11,
+   "positions": [
+    "C"
+   ],
+   "salary": 3300,
+   "slots": {
+    "C": 0.07,
+    "UTIL": 0.04
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "F": 0.04,
+    "G": 0.02,
+    "SF": 0.03,
+    "UTIL": 0.02
+   },
+   "fpts": 2.5,
+   "name": "Nique Clifford",
+   "pct": 0.11,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3800,
+   "slots": {
+    "F": 0.04,
+    "G": 0.02,
+    "SF": 0.03,
+    "UTIL": 0.02
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "C": 0.07,
+    "UTIL": 0.04
+   },
+   "fpts": 20.5,
+   "name": "Yves Missi",
+   "pct": 0.11,
+   "positions": [
+    "C"
+   ],
+   "salary": 4300,
+   "slots": {
+    "C": 0.07,
+    "UTIL": 0.04
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "PF": 0.06,
+    "UTIL": 0.01
+   },
+   "fpts": 1.5,
+   "name": "Kris Murray",
+   "pct": 0.1,
+   "positions": [
+    "PF"
+   ],
+   "salary": 4400,
+   "slots": {
+    "F": 0.03,
+    "PF": 0.06,
+    "UTIL": 0.01
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "PF": 0.02,
+    "UTIL": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Mario Hezonja",
+   "pct": 0.1,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.03,
+    "PF": 0.02,
+    "SF": 0.02,
+    "UTIL": 0.04
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "F": 0.02,
+    "SF": 0.01,
+    "SG": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Baylor Scheierman",
+   "pct": 0.08,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 4700,
+   "slots": {
+    "F": 0.02,
+    "G": 0.02,
+    "SF": 0.01,
+    "SG": 0.02,
+    "UTIL": 0.02
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.04,
+    "PG": 0.02,
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "fpts": 15.25,
+   "name": "Bennett Stirtz",
+   "pct": 0.08,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 4500,
+   "slots": {
+    "G": 0.04,
+    "PG": 0.02,
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.04,
+    "G": 0.02,
+    "SG": 0.01
+   },
+   "fpts": 3.5,
+   "name": "Chaz Lanier",
+   "pct": 0.08,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3400,
+   "slots": {
+    "F": 0.04,
+    "G": 0.02,
+    "SF": 0.02,
+    "SG": 0.01
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "PG": 0.02,
+    "SF": 0.02
+   },
+   "fpts": 23.75,
+   "name": "Meleek Thomas",
+   "pct": 0.08,
+   "positions": [
+    "PG",
+    "SF"
+   ],
+   "salary": 4000,
+   "slots": {
+    "F": 0.03,
+    "G": 0.02,
+    "PG": 0.02,
+    "SF": 0.02
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "G": 0.02,
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 21.0,
+   "name": "Buddy Hield",
+   "pct": 0.07,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 5400,
+   "slots": {
+    "F": 0.03,
+    "G": 0.02,
+    "SF": 0.01,
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "SF": 0.04,
+    "UTIL": 0.01
+   },
+   "fpts": 7.75,
+   "name": "Dalton Knecht",
+   "pct": 0.07,
+   "positions": [
+    "SF"
+   ],
+   "salary": 3200,
+   "slots": {
+    "F": 0.03,
+    "SF": 0.04,
+    "UTIL": 0.01
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 0.02,
+    "SG": 0.02,
+    "UTIL": 0.04
+   },
+   "fpts": 26.75,
+   "name": "Hugo Gonzalez",
+   "pct": 0.07,
+   "positions": [
+    "SG"
+   ],
+   "salary": 3400,
+   "slots": {
+    "G": 0.02,
+    "SG": 0.02,
+    "UTIL": 0.04
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.02,
+    "PG": 0.01,
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "fpts": 13.0,
+   "name": "Malik Monk",
+   "pct": 0.07,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3700,
+   "slots": {
+    "G": 0.02,
+    "PG": 0.01,
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.03,
+    "PF": 0.01,
+    "SF": 0.03,
+    "UTIL": 0.01
+   },
+   "fpts": 13.75,
+   "name": "Patrick Williams",
+   "pct": 0.07,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3800,
+   "slots": {
+    "F": 0.03,
+    "PF": 0.01,
+    "SF": 0.03,
+    "UTIL": 0.01
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "F": 0.02,
+    "G": 0.02,
+    "SF": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Bryce McGowens",
+   "pct": 0.06,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3300,
+   "slots": {
+    "F": 0.02,
+    "G": 0.02,
+    "SF": 0.01,
+    "SG": 0.01,
+    "UTIL": 0.02
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "fpts": 1.25,
+   "name": "Jordan Hawkins",
+   "pct": 0.06,
+   "positions": [
+    "SG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.03,
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "G": 0.04,
+    "UTIL": 0.02
+   },
+   "fpts": 11.75,
+   "name": "Jose Alvarado",
+   "pct": 0.06,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.04,
+    "UTIL": 0.02
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "PG": 0.02,
+    "SG": 0.01,
+    "UTIL": 0.02
+   },
+   "fpts": 27.5,
+   "name": "Marcus Smart",
+   "pct": 0.06,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 4000,
+   "slots": {
+    "G": 0.02,
+    "PG": 0.02,
+    "SG": 0.01,
+    "UTIL": 0.02
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "G": 0.03,
+    "PG": 0.01,
+    "SG": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Tyler Herro",
+   "pct": 0.06,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 7400,
+   "slots": {
+    "G": 0.03,
+    "PG": 0.01,
+    "SG": 0.02,
+    "UTIL": 0.01
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "G": 0.02,
+    "SG": 0.01
+   },
+   "fpts": 18.75,
+   "name": "Will Richard",
+   "pct": 0.06,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3400,
+   "slots": {
+    "F": 0.01,
+    "G": 0.02,
+    "SF": 0.01,
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "G": 0.04,
+    "PG": 0.01
+   },
+   "fpts": 2.0,
+   "name": "Jordan McLaughlin",
+   "pct": 0.05,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3200,
+   "slots": {
+    "G": 0.04,
+    "PG": 0.01,
+    "SG": 0.01
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "C": 0.05,
+    "UTIL": 0.01
+   },
+   "fpts": 8.0,
+   "name": "Pete Nance",
+   "pct": 0.05,
+   "positions": [
+    "C"
+   ],
+   "salary": 3800,
+   "slots": {
+    "C": 0.05,
+    "UTIL": 0.01
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "C": 0.02,
+    "UTIL": 0.03
+   },
+   "fpts": 6.0,
+   "name": "Sandro Mamukelashvili",
+   "pct": 0.05,
+   "positions": [
+    "C"
+   ],
+   "salary": 3600,
+   "slots": {
+    "C": 0.02,
+    "UTIL": 0.03
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "C": 0.04,
+    "UTIL": 0.01
+   },
+   "fpts": 16.25,
+   "name": "Tolu Smith",
+   "pct": 0.05,
+   "positions": [
+    "C"
+   ],
+   "salary": 3700,
+   "slots": {
+    "C": 0.04,
+    "UTIL": 0.01
+   },
+   "team": "DET"
+  },
+  {
+   "dk_pct": {
+    "C": 0.02,
+    "UTIL": 0.03
+   },
+   "fpts": 0.0,
+   "name": "Andre Drummond",
+   "pct": 0.04,
+   "positions": [
+    "C"
+   ],
+   "salary": 3900,
+   "slots": {
+    "C": 0.02,
+    "UTIL": 0.03
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 0.03,
+    "PG": 0.01
+   },
+   "fpts": 5.75,
+   "name": "Bub Carrington",
+   "pct": 0.04,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.03,
+    "PG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "C": 0.03,
+    "UTIL": 0.02
+   },
+   "fpts": 11.25,
+   "name": "Jaylin Williams",
+   "pct": 0.04,
+   "positions": [
+    "C"
+   ],
+   "salary": 4000,
+   "slots": {
+    "C": 0.03,
+    "UTIL": 0.02
+   },
+   "team": "OKC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "SF": 0.02,
+    "SG": 0.01
+   },
+   "fpts": 8.25,
+   "name": "Ron Harper Jr.",
+   "pct": 0.04,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3300,
+   "slots": {
+    "F": 0.01,
+    "SF": 0.02,
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "fpts": 7.0,
+   "name": "Svi Mykhailiuk",
+   "pct": 0.04,
+   "positions": [
+    "SG"
+   ],
+   "salary": 3800,
+   "slots": {
+    "G": 0.01,
+    "SG": 0.03,
+    "UTIL": 0.01
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.02,
+    "SF": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 4.25,
+   "name": "Ziaire Williams",
+   "pct": 0.04,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3500,
+   "slots": {
+    "F": 0.02,
+    "SF": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 14.25,
+   "name": "Alijah Martin",
+   "pct": 0.03,
+   "positions": [
+    "SG"
+   ],
+   "salary": 3100,
+   "slots": {
+    "G": 0.01,
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "C": 0.02
+   },
+   "fpts": 3.75,
+   "name": "DeAndre Jordan",
+   "pct": 0.03,
+   "positions": [
+    "C"
+   ],
+   "salary": 3000,
+   "slots": {
+    "C": 0.02,
+    "UTIL": 0.02
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "SF": 0.02
+   },
+   "fpts": 25.25,
+   "name": "Gary Trent Jr.",
+   "pct": 0.03,
+   "positions": [
+    "SF"
+   ],
+   "salary": 3200,
+   "slots": {
+    "F": 0.01,
+    "SF": 0.02
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "SF": 0.02,
+    "UTIL": 0.01
+   },
+   "fpts": 5.0,
+   "name": "Gradey Dick",
+   "pct": 0.03,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3300,
+   "slots": {
+    "F": 0.01,
+    "SF": 0.02,
+    "UTIL": 0.01
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "UTIL": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Jamison Battle",
+   "pct": 0.03,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 4400,
+   "slots": {
+    "F": 0.01,
+    "PF": 0.01,
+    "UTIL": 0.02
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "SF": 0.01
+   },
+   "fpts": 14.5,
+   "name": "Keon Ellis",
+   "pct": 0.03,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3100,
+   "slots": {
+    "F": 0.01,
+    "G": 0.01,
+    "SF": 0.01,
+    "SG": 0.01
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.03
+   },
+   "fpts": 24.75,
+   "name": "Luka Garza",
+   "pct": 0.03,
+   "positions": [
+    "C"
+   ],
+   "salary": 3100,
+   "slots": {
+    "UTIL": 0.03
+   },
+   "team": "BOS"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01,
+    "UTIL": 0.02
+   },
+   "fpts": 16.5,
+   "name": "Nic Claxton",
+   "pct": 0.03,
+   "positions": [
+    "C"
+   ],
+   "salary": 4300,
+   "slots": {
+    "C": 0.01,
+    "UTIL": 0.02
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "G": 0.02,
+    "SG": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Simone Fontecchio",
+   "pct": 0.03,
+   "positions": [
+    "SG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.02,
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 8.5,
+   "name": "Sion James",
+   "pct": 0.03,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01,
+    "SF": 0.01,
+    "SG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01,
+    "F": 0.02,
+    "PF": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Wendell Carter Jr.",
+   "pct": 0.03,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 5500,
+   "slots": {
+    "C": 0.01,
+    "F": 0.02,
+    "PF": 0.01
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "G": 0.03,
+    "PG": 0.01
+   },
+   "fpts": 1.5,
+   "name": "Zyon Pullin",
+   "pct": 0.03,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3700,
+   "slots": {
+    "G": 0.03,
+    "PG": 0.01
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01,
+    "PG": 0.01
+   },
+   "fpts": 9.5,
+   "name": "Craig Porter Jr.",
+   "pct": 0.02,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3300,
+   "slots": {
+    "G": 0.01,
+    "PG": 0.01
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "PG": 0.01
+   },
+   "fpts": 8.5,
+   "name": "Emanuel Sharp",
+   "pct": 0.02,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3200,
+   "slots": {
+    "G": 0.01,
+    "PG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "G": 0.02,
+    "SF": 0.01
+   },
+   "fpts": 32.25,
+   "name": "Gary Payton II",
+   "pct": 0.02,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3200,
+   "slots": {
+    "G": 0.02,
+    "SF": 0.01
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "F": 0.02
+   },
+   "fpts": 6.75,
+   "name": "Georges Niang",
+   "pct": 0.02,
+   "positions": [
+    "PF"
+   ],
+   "salary": 3500,
+   "slots": {
+    "F": 0.02
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Harrison Barnes",
+   "pct": 0.02,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3400,
+   "slots": {
+    "F": 0.01,
+    "PF": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jamal Cain",
+   "pct": 0.02,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01,
+    "G": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "C": 0.02
+   },
+   "fpts": 15.5,
+   "name": "James Wiseman",
+   "pct": 0.02,
+   "positions": [
+    "C"
+   ],
+   "salary": 3300,
+   "slots": {
+    "C": 0.02
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "PF": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jaylon Tyson",
+   "pct": 0.02,
+   "positions": [
+    "PF"
+   ],
+   "salary": 3900,
+   "slots": {
+    "F": 0.01,
+    "PF": 0.01
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 3.5,
+   "name": "Jevon Carter",
+   "pct": 0.02,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3100,
+   "slots": {
+    "G": 0.01,
+    "PG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "ORL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01,
+    "PF": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Kyle Filipowski",
+   "pct": 0.02,
+   "positions": [
+    "PF",
+    "C"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01,
+    "PF": 0.01
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 11.0,
+   "name": "Luke Kornet",
+   "pct": 0.02,
+   "positions": [
+    "C"
+   ],
+   "salary": 3500,
+   "slots": {
+    "C": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "PG": 0.01,
+    "SG": 0.01
+   },
+   "fpts": 3.25,
+   "name": "Malachi Smith",
+   "pct": 0.02,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "PG": 0.01,
+    "SG": 0.01
+   },
+   "team": "TOR"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 2.25,
+   "name": "Moritz Wagner",
+   "pct": 0.02,
+   "positions": [
+    "C"
+   ],
+   "salary": 3700,
+   "slots": {
+    "C": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "F": 0.02
+   },
+   "fpts": 0.0,
+   "name": "Royce O'Neale",
+   "pct": 0.02,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.02
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01,
+    "UTIL": 0.02
+   },
+   "fpts": 18.25,
+   "name": "Scotty Pippen Jr.",
+   "pct": 0.02,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3700,
+   "slots": {
+    "G": 0.01,
+    "UTIL": 0.02
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Tarris Reed Jr.",
+   "pct": 0.02,
+   "positions": [
+    "C"
+   ],
+   "salary": 3600,
+   "slots": {
+    "C": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "PF": 0.01,
+    "UTIL": 0.01
+   },
+   "fpts": 23.25,
+   "name": "Taylor Hendricks",
+   "pct": 0.02,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3500,
+   "slots": {
+    "PF": 0.01,
+    "SF": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 27.75,
+   "name": "Tidjane Salaun",
+   "pct": 0.02,
+   "positions": [
+    "PF"
+   ],
+   "salary": 3200,
+   "slots": {
+    "F": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "SF": 0.02
+   },
+   "fpts": 22.75,
+   "name": "Tim Hardaway Jr.",
+   "pct": 0.02,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "SF": 0.02
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "G": 0.02,
+    "UTIL": 0.01
+   },
+   "fpts": 16.25,
+   "name": "Tre Johnson",
+   "pct": 0.02,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3200,
+   "slots": {
+    "G": 0.02,
+    "UTIL": 0.01
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 17.25,
+   "name": "Adou Thiero",
+   "pct": 0.01,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3100,
+   "slots": {
+    "F": 0.01,
+    "PF": 0.01
+   },
+   "team": "LAL"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Andrew Wiggins",
+   "pct": 0.01,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3300,
+   "slots": {
+    "UTIL": 0.01
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 13.25,
+   "name": "Cam Christie",
+   "pct": 0.01,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "UTIL": 0.01
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 12.25,
+   "name": "Clint Capela",
+   "pct": 0.01,
+   "positions": [
+    "C"
+   ],
+   "salary": 3100,
+   "slots": {
+    "C": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "HOU"
+  },
+  {
+   "dk_pct": {
+    "PG": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Cormac Ryan",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3100,
+   "slots": {
+    "PG": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Dailyn Swain",
+   "pct": 0.01,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3300,
+   "slots": {
+    "F": 0.01,
+    "PF": 0.01
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "PG": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Davion Mitchell",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 6800,
+   "slots": {
+    "PG": 0.01
+   },
+   "team": "MIA"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Drake Powell",
+   "pct": 0.01,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "SG": 0.01
+   },
+   "fpts": 4.5,
+   "name": "Gabe Vincent",
+   "pct": 0.01,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3300,
+   "slots": {
+    "SG": 0.01
+   },
+   "team": "SAC"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 14.75,
+   "name": "Grant Nelson",
+   "pct": 0.01,
+   "positions": [
+    "C"
+   ],
+   "salary": 3200,
+   "slots": {
+    "UTIL": 0.01
+   },
+   "team": "BKN"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Ja'Kobi Gillespie",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3500,
+   "slots": {
+    "G": 0.01
+   },
+   "team": "SAS"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jaden Akins",
+   "pct": 0.01,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.01
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 11.5,
+   "name": "Jahmai Mashack",
+   "pct": 0.01,
+   "positions": [
+    "PG",
+    "SG"
+   ],
+   "salary": 3200,
+   "slots": {
+    "UTIL": 0.01
+   },
+   "team": "MEM"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jaime Jaquez Jr.",
+   "pct": 0.01,
+   "positions": [
+    "SF"
+   ],
+   "salary": 5400,
+   "slots": {
+    "F": 0.01
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jaron Pierre Jr.",
+   "pct": 0.01,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.01
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "SF": 0.01
+   },
+   "fpts": 12.0,
+   "name": "Jaylen Clark",
+   "pct": 0.01,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3200,
+   "slots": {
+    "SF": 0.01,
+    "SG": 0.01
+   },
+   "team": "MIN"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jaylin Sellers",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.01
+   },
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jericho Sims",
+   "pct": 0.01,
+   "positions": [
+    "C"
+   ],
+   "salary": 3500,
+   "slots": {
+    "C": 0.01
+   },
+   "team": "MIL"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "John Ukomadu",
+   "pct": 0.01,
+   "positions": [
+    "PF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 16.0,
+   "name": "Josh Okogie",
+   "pct": 0.01,
+   "positions": [
+    "PF"
+   ],
+   "salary": 3100,
+   "slots": {
+    "F": 0.01
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "SF": 0.01
+   },
+   "fpts": 10.0,
+   "name": "Khris Middleton",
+   "pct": 0.01,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3100,
+   "slots": {
+    "F": 0.01,
+    "SF": 0.01
+   },
+   "team": "WAS"
+  },
+  {
+   "dk_pct": {
+    "PG": 0.01
+   },
+   "fpts": 0.0,
+   "name": "L.J. Cryer",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3100,
+   "slots": {
+    "PG": 0.01
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "SF": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Malevy Leons",
+   "pct": 0.01,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "SF": 0.01
+   },
+   "team": "GSW"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Michael Ajayi",
+   "pct": 0.01,
+   "positions": [
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01
+   },
+   "team": "CHA"
+  },
+  {
+   "dk_pct": {
+    "C": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Mo Bamba",
+   "pct": 0.01,
+   "positions": [
+    "C"
+   ],
+   "salary": 3000,
+   "slots": {
+    "C": 0.01
+   },
+   "team": "UTA"
+  },
+  {
+   "dk_pct": {
+    "SF": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Norchad Omier",
+   "pct": 0.01,
+   "positions": [
+    "SF",
+    "PF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "SF": 0.01
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Pacome Dadiet",
+   "pct": 0.01,
+   "positions": [
+    "PF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Terance Mann",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3000,
+   "slots": {
+    "G": 0.01
+   },
+   "team": "NOP"
+  },
+  {
+   "dk_pct": {
+    "F": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Tyler Nickel",
+   "pct": 0.01,
+   "positions": [
+    "SG",
+    "SF"
+   ],
+   "salary": 3000,
+   "slots": {
+    "F": 0.01
+   },
+   "team": "NYK"
+  },
+  {
+   "dk_pct": {
+    "G": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Tyrese Proctor",
+   "pct": 0.01,
+   "positions": [
+    "PG"
+   ],
+   "salary": 3100,
+   "slots": {
+    "G": 0.01,
+    "UTIL": 0.01
+   },
+   "team": "CLE"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 19.75,
+   "name": "Yanic Konan Niederhauser",
+   "pct": 0.01,
+   "positions": [
+    "C"
+   ],
+   "salary": 3000,
+   "slots": {
+    "UTIL": 0.01
+   },
+   "team": "LAC"
+  },
+  {
+   "dk_pct": {
+    "UTIL": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Zach Collins",
+   "pct": 0.01,
+   "positions": [
+    "C"
+   ],
+   "salary": 3200,
+   "slots": {
+    "UTIL": 0.01
+   },
+   "team": "CHI"
+  }
+ ],
+ "points": {
+  "cash_line": 274.75,
+  "first": 363.0,
+  "median": 253.75,
+  "top_0_1pct": 340.0,
+  "top_10pct": 288.0,
+  "top_1pct": 317.5
+ },
+ "rank_points": [
+  [
+   1,
+   363.0
+  ],
+  [
+   2,
+   362.5
+  ],
+  [
+   5,
+   352.25
+  ],
+  [
+   10,
+   343.75
+  ],
+  [
+   20,
+   339.75
+  ],
+  [
+   50,
+   332.0
+  ],
+  [
+   100,
+   324.0
+  ],
+  [
+   200,
+   316.75
+  ],
+  [
+   500,
+   306.75
+  ],
+  [
+   1000,
+   297.75
+  ],
+  [
+   2000,
+   287.0
+  ],
+  [
+   5000,
+   270.75
+  ],
+  [
+   10000,
+   251.75
+  ],
+  [
+   18869,
+   0.0
+  ]
+ ],
+ "salary": {
+  "at_cap_pct": 49.96,
+  "mean": 49879.4,
+  "median": 49900,
+  "over_cap": 0,
+  "p10": 49700,
+  "p90": 50000,
+  "resolved": 18854,
+  "unresolved": 0
+ },
+ "schema": 1,
+ "sha256": "c608e583b17fbab34b7dfd1fa997124035a0478cd12ac61a135b7ad64c3117bc",
+ "shape": {
+  "games_spanned_pct": {
+   "2": 0.22,
+   "3": 2.28,
+   "4": 11.82,
+   "5": 31.71,
+   "6": 35.49,
+   "7": 16.29,
+   "8": 2.19
+  },
+  "most_from_one_team_pct": {
+   "1": 14.94,
+   "2": 65.56,
+   "3": 17.32,
+   "4": 1.96,
+   "5+": 0.22
+  },
+  "resolved": 18854
+ },
+ "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+ "sport": "nba",
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "PG",
+     "Jalen Suggs"
+    ],
+    [
+     "SG",
+     "Devin Booker"
+    ],
+    [
+     "SF",
+     "Brandon Miller"
+    ],
+    [
+     "PF",
+     "Collin Murray-Boyles"
+    ],
+    [
+     "C",
+     "Nikola Vucevic"
+    ],
+    [
+     "G",
+     "Brayden Burries"
+    ],
+    [
+     "F",
+     "Jayson Tatum"
+    ],
+    [
+     "UTIL",
+     "Precious Achiuwa"
+    ]
+   ],
+   "points": 363.0,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "PG",
+     "Ryan Conwell"
+    ],
+    [
+     "SG",
+     "Austin Reaves"
+    ],
+    [
+     "SF",
+     "Allen Graves"
+    ],
+    [
+     "PF",
+     "Nikola Vucevic"
+    ],
+    [
+     "C",
+     "Karl-Anthony Towns"
+    ],
+    [
+     "G",
+     "Jalen Suggs"
+    ],
+    [
+     "F",
+     "Jayson Tatum"
+    ],
+    [
+     "UTIL",
+     "Collin Murray-Boyles"
+    ]
+   ],
+   "points": 362.5,
+   "rank": 2
+  },
+  {
+   "lineup": [
+    [
+     "PG",
+     "Immanuel Quickley"
+    ],
+    [
+     "SG",
+     "Brayden Burries"
+    ],
+    [
+     "SF",
+     "Jayson Tatum"
+    ],
+    [
+     "PF",
+     "Collin Murray-Boyles"
+    ],
+    [
+     "C",
+     "Alexandre Sarr"
+    ],
+    [
+     "G",
+     "Jalen Suggs"
+    ],
+    [
+     "F",
+     "Nikola Vucevic"
+    ],
+    [
+     "UTIL",
+     "Bam Adebayo"
+    ]
+   ],
+   "points": 359.75,
+   "rank": 3
+  },
+  {
+   "lineup": [
+    [
+     "PG",
+     "Jalen Suggs"
+    ],
+    [
+     "SG",
+     "Devin Booker"
+    ],
+    [
+     "SF",
+     "Jayson Tatum"
+    ],
+    [
+     "PF",
+     "Evan Mobley"
+    ],
+    [
+     "C",
+     "Alexandre Sarr"
+    ],
+    [
+     "G",
+     "Ryan Rollins"
+    ],
+    [
+     "F",
+     "Nikola Vucevic"
+    ],
+    [
+     "UTIL",
+     "Precious Achiuwa"
+    ]
+   ],
+   "points": 354.0,
+   "rank": 4
+  },
+  {
+   "lineup": [
+    [
+     "PG",
+     "Jalen Suggs"
+    ],
+    [
+     "SG",
+     "Jordan Goodwin"
+    ],
+    [
+     "SF",
+     "Jayson Tatum"
+    ],
+    [
+     "PF",
+     "Nikola Vucevic"
+    ],
+    [
+     "C",
+     "Khaman Maluach"
+    ],
+    [
+     "G",
+     "Ryan Rollins"
+    ],
+    [
+     "F",
+     "Precious Achiuwa"
+    ],
+    [
+     "UTIL",
+     "Giannis Antetokounmpo"
+    ]
+   ],
+   "points": 352.25,
+   "rank": 5
+  }
+ ],
+ "with_lineup": 18854
+}

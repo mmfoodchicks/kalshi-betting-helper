@@ -50,5 +50,57 @@
   "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
   "sport": "nba",
   "starts": "2026-12-17T00:00:00.0000000Z"
+ },
+ "198921836": {
+  "cash_line": 285.25,
+  "draft_group_id": 158388,
+  "entries": 9803,
+  "final": true,
+  "first": 337.25,
+  "kind": "classic",
+  "name": "NBA $150K Fadeaway [$50K to 1st]",
+  "sha256": "958daecb4dda0d39cb4229758c15a7ff0d3acd1e4a3dc569ff473bf84c0466a7",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-18T00:00:00.0000000Z"
+ },
+ "198944655": {
+  "cash_line": 274.75,
+  "draft_group_id": 158396,
+  "entries": 18869,
+  "final": true,
+  "first": 363.0,
+  "kind": "classic",
+  "name": "NBA $300K Fadeaway [$100K to 1st]",
+  "sha256": "c608e583b17fbab34b7dfd1fa997124035a0478cd12ac61a135b7ad64c3117bc",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-19T00:00:00.0000000Z"
+ },
+ "198995643": {
+  "cash_line": 214.125,
+  "draft_group_id": 158627,
+  "entries": 2614,
+  "final": true,
+  "first": 246.125,
+  "kind": "showdown",
+  "name": "NBA Showdown $40K Fadeaway [$10K to 1st] (IND @ LAC)",
+  "sha256": "c026eb3e1955ed77c66eb1b08585090ef59f4a230fbdda50fb10209706053bf9",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-21T03:00:00.0000000Z"
+ },
+ "199050225": {
+  "cash_line": 298.25,
+  "draft_group_id": 158630,
+  "entries": 9803,
+  "final": true,
+  "first": 376.25,
+  "kind": "classic",
+  "name": "NBA $150K Fadeaway [$50K to 1st]",
+  "sha256": "c55c1514d6c2283494375daad3593368d66643e369d07dac2a424311c40b29b5",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-22T00:00:00.0000000Z"
  }
 }

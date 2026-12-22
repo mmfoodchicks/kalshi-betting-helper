@@ -63,10 +63,23 @@ def real_values(summ):
             "salary_used": float(sh.get("salary_mean") or 0.0)}
 
 
+def _sunday(starts):
+    """True for a contest that starts on a Sunday, Eastern (DraftKings writes `starts` in UTC)."""
+    import datetime
+    import clock
+    try:
+        t = datetime.datetime.fromisoformat(str(starts)[:16] + "+00:00")
+    except ValueError:
+        return False
+    return t.astimezone(clock.ET).weekday() == 6
+
+
 def eligible(index_rows):
-    """The contests the rule reads, in start order, the largest per week."""
+    """The contests the rule reads, in start order, the largest per week. SUNDAY main slates, as the rule says: until
+    2026-12-22 this took any day, so Thanksgiving's Thursday Millionaire would have been the third fitted contest.
+    Corrected before the first read (research/data/field_refit.json did not exist)."""
     rows = [r for r in index_rows if r.get("kind") == "classic" and (r.get("entries") or 0) >= MIN_ENTRIES
-            and str(r.get("starts") or "") >= FIRST_WEEK_START]
+            and str(r.get("starts") or "") >= FIRST_WEEK_START and _sunday(r.get("starts"))]
     by_day = {}
     for r in rows:
         day = str(r.get("starts"))[:10]

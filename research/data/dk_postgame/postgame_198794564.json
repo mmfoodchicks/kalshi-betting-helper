@@ -1,0 +1,1033 @@
+{
+ "best": {
+  "finish": {
+   "cashed": true,
+   "of": 117349,
+   "prize": 1000000.0,
+   "rank": 1,
+   "top_pct": 0.001
+  },
+  "optimizer_s": 0.8,
+  "players": [
+   {
+    "name": "Saints",
+    "points": 14.0,
+    "pos": "DST",
+    "team": "NO"
+   },
+   {
+    "name": "Bryce Young",
+    "points": 33.5,
+    "pos": "QB",
+    "team": "CAR"
+   },
+   {
+    "name": "Audric Estime",
+    "points": 21.3,
+    "pos": "RB",
+    "team": "NO"
+   },
+   {
+    "name": "Chuba Hubbard",
+    "points": 29.0,
+    "pos": "RB",
+    "team": "CAR"
+   },
+   {
+    "name": "Kyle Pitts Sr.",
+    "points": 17.7,
+    "pos": "TE",
+    "team": "ATL"
+   },
+   {
+    "name": "Ja'Marr Chase",
+    "points": 30.1,
+    "pos": "WR",
+    "team": "CIN"
+   },
+   {
+    "name": "Tetairoa McMillan",
+    "points": 37.1,
+    "pos": "WR",
+    "team": "CAR"
+   },
+   {
+    "name": "Reggie Virgil",
+    "points": 18.9,
+    "pos": "WR",
+    "team": "ARI"
+   },
+   {
+    "name": "Blake Corum",
+    "points": 26.4,
+    "pos": "RB",
+    "team": "LAR"
+   }
+  ],
+  "points": 228.0,
+  "rules": "the sheet's rules: no tight end at FLEX, no defense facing your own players (the best lineup our builder could have built, not necessarily DraftKings' true optimum)",
+  "salary": 49300,
+  "unknown": 269
+ },
+ "board": {
+  "built_ts": 1797787307,
+  "draft_group_id": 157983,
+  "mins_before_lock": 38,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1797959386,
+ "contest_id": 198794564,
+ "duplication": {
+  "board_pair_collision": 2.546675155583852e-08,
+  "distinct_lineups": 107104,
+  "entries": 117317,
+  "max_copies": 219,
+  "most_copied": {
+   "copies": 219,
+   "lineup": [
+    "Blake Corum",
+    "Drake London",
+    "Harrison Wallace III",
+    "Ja'Marr Chase",
+    "Joe Burrow",
+    "Josh Jacobs",
+    "Sean Tucker",
+    "Texans",
+    "Tommy Tremble"
+   ]
+  },
+  "on_board": [],
+  "pair_collision": 9.692976659417704e-06,
+  "real_builds_listed": 20,
+  "unique_entries_pct": 87.13
+ },
+ "entries": 117349,
+ "entry_fee": 25.0,
+ "kind": "classic",
+ "lists": {
+  "portfolio": {
+   "best": 169.88,
+   "best_rank": 7122,
+   "cashed": 6,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Tetairoa McMillan",
+      "Harrison Wallace III",
+      "Mike Gesicki",
+      "Ted Hurst III",
+      "Saints"
+     ],
+     "points": 169.88,
+     "prize": 50.0,
+     "proj": 132.3,
+     "rank": 7122,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bo Nix",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Jalen Coker",
+      "Pat Bryant",
+      "Tyler Warren",
+      "Sean Tucker",
+      "Browns"
+     ],
+     "points": 167.34,
+     "prize": 50.0,
+     "proj": 131.9,
+     "rank": 8533,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Cam Ward",
+      "Blake Corum",
+      "Josh Jacobs",
+      "Carnell Tate",
+      "Elic Ayomanor",
+      "Ja'Marr Chase",
+      "Tyler Warren",
+      "Konata Mumpfield",
+      "Saints"
+     ],
+     "points": 161.26,
+     "prize": 40.0,
+     "proj": 128.0,
+     "rank": 13406,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jordan Love",
+      "Blake Corum",
+      "Josh Jacobs",
+      "Christian Watson",
+      "Caleb Douglas",
+      "Ja'Marr Chase",
+      "Gunnar Helm",
+      "Tyler Allgeier",
+      "Saints"
+     ],
+     "points": 158.5,
+     "prize": 40.0,
+     "proj": 135.9,
+     "rank": 16139,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Joe Burrow",
+      "Tyler Allgeier",
+      "Josh Jacobs",
+      "Tee Higgins",
+      "Ja'Marr Chase",
+      "Tetairoa McMillan",
+      "Cade Otton",
+      "Sean Tucker",
+      "Cowboys"
+     ],
+     "points": 155.38,
+     "prize": 40.0,
+     "proj": 129.2,
+     "rank": 19228,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bryce Young",
+      "Tyler Allgeier",
+      "Blake Corum",
+      "Jalen Coker",
+      "Ja'Marr Chase",
+      "Drake London",
+      "Tommy Tremble",
+      "Ashton Jeanty",
+      "Saints"
+     ],
+     "points": 154.7,
+     "prize": 40.0,
+     "proj": 133.2,
+     "rank": 19901,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Cam Ward",
+      "Jonathan Taylor",
+      "Blake Corum",
+      "Carnell Tate",
+      "Harrison Wallace III",
+      "Tetairoa McMillan",
+      "Tyler Warren",
+      "Tyler Allgeier",
+      "Texans"
+     ],
+     "points": 140.26,
+     "prize": 0.0,
+     "proj": 133.4,
+     "rank": 43229,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Chuba Hubbard",
+      "Kyren Williams",
+      "Emeka Egbuka",
+      "Tetairoa McMillan",
+      "Jalen Coker",
+      "Cade Otton",
+      "Ja'Marr Chase",
+      "Ravens"
+     ],
+     "points": 140.08,
+     "prize": 0.0,
+     "proj": 132.5,
+     "rank": 43521,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jordan Love",
+      "Sean Tucker",
+      "Ashton Jeanty",
+      "Matthew Golden",
+      "Christian Watson",
+      "Caleb Douglas",
+      "Tyler Warren",
+      "Tony Pollard",
+      "Browns"
+     ],
+     "points": 138.0,
+     "prize": 0.0,
+     "proj": 134.6,
+     "rank": 46890,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Joe Burrow",
+      "Chuba Hubbard",
+      "Josh Jacobs",
+      "Tee Higgins",
+      "Jalen Coker",
+      "Chris Godwin Jr.",
+      "Tyler Warren",
+      "Kyren Williams",
+      "Saints"
+     ],
+     "points": 131.48,
+     "prize": 0.0,
+     "proj": 129.6,
+     "rank": 57672,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jordan Love",
+      "Tony Pollard",
+      "Blake Corum",
+      "Matthew Golden",
+      "Ted Hurst III",
+      "Caleb Douglas",
+      "Tyler Warren",
+      "Josh Jacobs",
+      "Browns"
+     ],
+     "points": 125.4,
+     "prize": 0.0,
+     "proj": 137.7,
+     "rank": 67812,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Emeka Egbuka",
+      "Chris Godwin Jr.",
+      "Tyler Warren",
+      "Josh Jacobs",
+      "Browns"
+     ],
+     "points": 122.28,
+     "prize": 0.0,
+     "proj": 137.3,
+     "rank": 73015,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Josh Jacobs",
+      "Jonah Coleman",
+      "Ted Hurst III",
+      "Tee Higgins",
+      "Carnell Tate",
+      "Tommy Tremble",
+      "Blake Corum",
+      "Browns"
+     ],
+     "points": 120.58,
+     "prize": 0.0,
+     "proj": 133.7,
+     "rank": 75851,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Joe Burrow",
+      "Tony Pollard",
+      "Josh Jacobs",
+      "Tee Higgins",
+      "Jalen Coker",
+      "Caleb Douglas",
+      "Tommy Tremble",
+      "Jacory Croskey-Merritt",
+      "Steelers"
+     ],
+     "points": 113.88,
+     "prize": 0.0,
+     "proj": 131.8,
+     "rank": 87025,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Tony Pollard",
+      "Blake Corum",
+      "Emeka Egbuka",
+      "Christian Watson",
+      "Drake London",
+      "Tommy Tremble",
+      "Tyler Allgeier",
+      "Texans"
+     ],
+     "points": 103.18,
+     "prize": 0.0,
+     "proj": 139.8,
+     "rank": 100477,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Jayden Daniels",
+      "Sean Tucker",
+      "Tony Pollard",
+      "Stefon Diggs",
+      "Drake London",
+      "Carnell Tate",
+      "Chig Okonkwo",
+      "Josh Jacobs",
+      "Browns"
+     ],
+     "points": 97.78,
+     "prize": 0.0,
+     "proj": 126.8,
+     "rank": 101360,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Tyler Allgeier",
+      "Chase Brown",
+      "Ted Hurst III",
+      "Chris Olave",
+      "CeeDee Lamb",
+      "Cade Otton",
+      "Blake Corum",
+      "Ravens"
+     ],
+     "points": 96.38,
+     "prize": 0.0,
+     "proj": 128.5,
+     "rank": 101589,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Cam Ward",
+      "Tony Pollard",
+      "Jacory Croskey-Merritt",
+      "Carnell Tate",
+      "Nico Collins",
+      "Jalen Coker",
+      "Tyler Warren",
+      "Tyler Allgeier",
+      "Browns"
+     ],
+     "points": 83.46,
+     "prize": 0.0,
+     "proj": 127.0,
+     "rank": 103702,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Kyren Williams",
+      "Tony Pollard",
+      "Emeka Egbuka",
+      "Ted Hurst III",
+      "CeeDee Lamb",
+      "Tyler Warren",
+      "Carnell Tate",
+      "Ravens"
+     ],
+     "points": 82.28,
+     "prize": 0.0,
+     "proj": 128.4,
+     "rank": 103895,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Josh Jacobs",
+      "Jonathan Taylor",
+      "Emeka Egbuka",
+      "Chris Olave",
+      "Matthew Golden",
+      "Cade Otton",
+      "Jacory Croskey-Merritt",
+      "Browns"
+     ],
+     "points": 79.48,
+     "prize": 0.0,
+     "proj": 130.4,
+     "rank": 104353,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 128.44,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 260.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 179.1,
+   "best_rank": 3330,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Bryce Young",
+      "Tony Pollard",
+      "Josh Jacobs",
+      "Jalen Coker",
+      "Tetairoa McMillan",
+      "Tee Higgins",
+      "Tyler Warren",
+      "Sean Tucker",
+      "Steelers"
+     ],
+     "points": 179.1,
+     "prize": 60.0,
+     "proj": 132.1,
+     "rank": 3330,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bryce Young",
+      "Tyler Allgeier",
+      "Blake Corum",
+      "Jalen Coker",
+      "Ja'Marr Chase",
+      "Drake London",
+      "Tommy Tremble",
+      "Ashton Jeanty",
+      "Saints"
+     ],
+     "points": 154.7,
+     "prize": 40.0,
+     "proj": 133.2,
+     "rank": 19901,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jordan Love",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Savion Williams",
+      "Caleb Douglas",
+      "Tyler Warren",
+      "Josh Jacobs",
+      "Browns"
+     ],
+     "points": 153.4,
+     "prize": 40.0,
+     "proj": 137.1,
+     "rank": 21944,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 118.58,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 140.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 153.4,
+   "best_rank": 21944,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Jordan Love",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Savion Williams",
+      "Caleb Douglas",
+      "Tyler Warren",
+      "Josh Jacobs",
+      "Browns"
+     ],
+     "points": 153.4,
+     "prize": 40.0,
+     "proj": 137.1,
+     "rank": 21944,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Joe Burrow",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Emeka Egbuka",
+      "Ted Hurst III",
+      "Tyler Warren",
+      "Sean Tucker",
+      "Browns"
+     ],
+     "points": 141.28,
+     "prize": 0.0,
+     "proj": 134.2,
+     "rank": 41577,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Josh Jacobs",
+      "Blake Corum",
+      "Chris Godwin Jr.",
+      "Tetairoa McMillan",
+      "Christian Watson",
+      "Cade Otton",
+      "Tony Pollard",
+      "Ravens"
+     ],
+     "points": 140.48,
+     "prize": 0.0,
+     "proj": 137.4,
+     "rank": 42873,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 123.58,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 40.0,
+   "scored": 20
+  },
+  "top_top01": {
+   "best": 179.1,
+   "best_rank": 3330,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Bryce Young",
+      "Tony Pollard",
+      "Josh Jacobs",
+      "Jalen Coker",
+      "Tetairoa McMillan",
+      "Tee Higgins",
+      "Tyler Warren",
+      "Sean Tucker",
+      "Steelers"
+     ],
+     "points": 179.1,
+     "prize": 60.0,
+     "proj": 132.1,
+     "rank": 3330,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jordan Love",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Savion Williams",
+      "Caleb Douglas",
+      "Tyler Warren",
+      "Josh Jacobs",
+      "Browns"
+     ],
+     "points": 153.4,
+     "prize": 40.0,
+     "proj": 137.1,
+     "rank": 21944,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Cam Ward",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Elic Ayomanor",
+      "Emeka Egbuka",
+      "Tyler Warren",
+      "Tyler Allgeier",
+      "Browns"
+     ],
+     "points": 142.06,
+     "prize": 0.0,
+     "proj": 130.4,
+     "rank": 40313,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 121.08,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 100.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 142.06,
+   "best_rank": 40313,
+   "cashed": 0,
+   "entries": [
+    {
+     "cashed": false,
+     "lineup": [
+      "Cam Ward",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Elic Ayomanor",
+      "Emeka Egbuka",
+      "Tyler Warren",
+      "Tyler Allgeier",
+      "Browns"
+     ],
+     "points": 142.06,
+     "prize": 0.0,
+     "proj": 130.4,
+     "rank": 40313,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Joe Burrow",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Emeka Egbuka",
+      "Ted Hurst III",
+      "Tyler Warren",
+      "Sean Tucker",
+      "Browns"
+     ],
+     "points": 141.28,
+     "prize": 0.0,
+     "proj": 134.2,
+     "rank": 41577,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Baker Mayfield",
+      "Josh Jacobs",
+      "Blake Corum",
+      "Chris Godwin Jr.",
+      "Tetairoa McMillan",
+      "Christian Watson",
+      "Cade Otton",
+      "Tony Pollard",
+      "Ravens"
+     ],
+     "points": 140.48,
+     "prize": 0.0,
+     "proj": 137.4,
+     "rank": 42873,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 122.13,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 0.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 179.1,
+   "best_rank": 3330,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Bryce Young",
+      "Tony Pollard",
+      "Josh Jacobs",
+      "Jalen Coker",
+      "Tetairoa McMillan",
+      "Tee Higgins",
+      "Tyler Warren",
+      "Sean Tucker",
+      "Steelers"
+     ],
+     "points": 179.1,
+     "prize": 60.0,
+     "proj": 132.1,
+     "rank": 3330,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Bryce Young",
+      "Tyler Allgeier",
+      "Blake Corum",
+      "Jalen Coker",
+      "Ja'Marr Chase",
+      "Drake London",
+      "Tommy Tremble",
+      "Ashton Jeanty",
+      "Saints"
+     ],
+     "points": 154.7,
+     "prize": 40.0,
+     "proj": 133.2,
+     "rank": 19901,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Jordan Love",
+      "Tony Pollard",
+      "Blake Corum",
+      "Ja'Marr Chase",
+      "Savion Williams",
+      "Caleb Douglas",
+      "Tyler Warren",
+      "Josh Jacobs",
+      "Browns"
+     ],
+     "points": 153.4,
+     "prize": 40.0,
+     "proj": 137.1,
+     "rank": 21944,
+     "tied": null
+    }
+   ],
+   "fees": 500.0,
+   "median": 120.93,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 140.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
+ "ownership": {
+  "any": {
+   "board_over": [
+    {
+     "field": 22.4,
+     "name": "Tony Pollard",
+     "on_board": true,
+     "opt": 22.38,
+     "real": 16.06
+    },
+    {
+     "field": 16.5,
+     "name": "Christian Watson",
+     "on_board": true,
+     "opt": 15.57,
+     "real": 11.68
+    },
+    {
+     "field": 15.4,
+     "name": "CeeDee Lamb",
+     "on_board": true,
+     "opt": 15.28,
+     "real": 12.04
+    },
+    {
+     "field": 10.2,
+     "name": "Nico Collins",
+     "on_board": true,
+     "opt": 10.44,
+     "real": 6.98
+    },
+    {
+     "field": 10.7,
+     "name": "Emeka Egbuka",
+     "on_board": true,
+     "opt": 10.75,
+     "real": 8.0
+    },
+    {
+     "field": 16.3,
+     "name": "Matthew Golden",
+     "on_board": true,
+     "opt": 15.47,
+     "real": 14.15
+    },
+    {
+     "field": 8.4,
+     "name": "Bijan Robinson",
+     "on_board": true,
+     "opt": 8.68,
+     "real": 6.99
+    },
+    {
+     "field": 14.4,
+     "name": "Tetairoa McMillan",
+     "on_board": true,
+     "opt": 14.18,
+     "real": 13.0
+    },
+    {
+     "field": 8.3,
+     "name": "Ted Hurst III",
+     "on_board": true,
+     "opt": 8.47,
+     "real": 7.51
+    },
+    {
+     "field": 10.4,
+     "name": "Tyler Warren",
+     "on_board": true,
+     "opt": 10.78,
+     "real": 10.13
+    }
+   ],
+   "board_under": [
+    {
+     "field": 8.0,
+     "name": "Sean Tucker",
+     "on_board": true,
+     "opt": 8.54,
+     "real": 55.5
+    },
+    {
+     "field": 23.8,
+     "name": "Ja'Marr Chase",
+     "on_board": true,
+     "opt": 22.59,
+     "real": 48.9
+    },
+    {
+     "field": 4.4,
+     "name": "Texans",
+     "on_board": true,
+     "opt": 5.68,
+     "real": 28.58
+    },
+    {
+     "field": 7.1,
+     "name": "Tommy Tremble",
+     "on_board": true,
+     "opt": 7.43,
+     "real": 28.66
+    },
+    {
+     "field": 23.5,
+     "name": "Blake Corum",
+     "on_board": true,
+     "opt": 22.45,
+     "real": 36.59
+    },
+    {
+     "field": 5.0,
+     "name": "Anthony Richardson Sr.",
+     "on_board": true,
+     "opt": 5.24,
+     "real": 17.4
+    },
+    {
+     "field": 16.3,
+     "name": "Carnell Tate",
+     "on_board": true,
+     "opt": 16.68,
+     "real": 27.8
+    },
+    {
+     "field": 12.5,
+     "name": "Drake London",
+     "on_board": true,
+     "opt": 12.16,
+     "real": 22.77
+    },
+    {
+     "field": 5.1,
+     "name": "Steelers",
+     "on_board": true,
+     "opt": 6.96,
+     "real": 13.62
+    },
+    {
+     "field": 7.6,
+     "name": "Konata Mumpfield",
+     "on_board": true,
+     "opt": 7.74,
+     "real": 15.05
+    }
+   ],
+   "field_mae": 6.89,
+   "opt_mae": 6.79,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 151.4,
+  "first": 219.19998,
+  "first_prize": 1000000.0,
+  "median": 131.6,
+  "places_paid": 24400,
+  "top_1pct": 188.57999,
+  "winner": {
+   "lineup": [
+    "Commanders",
+    "Harrison Wallace III",
+    "Bryce Young",
+    "Blake Corum",
+    "Sean Tucker",
+    "Tommy Tremble",
+    "Ja'Marr Chase",
+    "Chris Olave",
+    "Tetairoa McMillan"
+   ],
+   "points": 219.19998
+  }
+ },
+ "starts_mt": "Sun Dec 20, 11:00 AM MT",
+ "starts_utc": "2026-12-20T18:00:00.0000000Z",
+ "version": 1
+}

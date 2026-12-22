@@ -1,0 +1,1168 @@
+{
+ "contest": {
+  "draft_group_id": 158320,
+  "entry_fee": 25.0,
+  "first_prize": 250000.0,
+  "max_entries": 47058,
+  "name": "NFL $1M Saturday Special [$250K to 1st] (Sat)",
+  "places_paid": 9854,
+  "prize_pool": 1000000.0,
+  "starts": "2026-12-19T22:00:00.0000000Z"
+ },
+ "contest_id": 198814546,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 11763,
+   "10": 88,
+   "11": 76,
+   "116": 1,
+   "12": 74,
+   "120": 1,
+   "13": 49,
+   "14": 41,
+   "142": 1,
+   "149": 1,
+   "15": 35,
+   "16": 44,
+   "17": 31,
+   "177": 1,
+   "18": 31,
+   "19": 30,
+   "2": 2696,
+   "20": 24,
+   "21": 15,
+   "22": 18,
+   "23": 19,
+   "24": 17,
+   "25": 12,
+   "26": 8,
+   "27": 7,
+   "273": 1,
+   "28": 10,
+   "29": 8,
+   "3": 1128,
+   "30": 4,
+   "31": 3,
+   "32": 7,
+   "33": 8,
+   "34": 8,
+   "35": 7,
+   "36": 5,
+   "37": 3,
+   "38": 3,
+   "39": 3,
+   "4": 685,
+   "40": 7,
+   "41": 3,
+   "42": 1,
+   "43": 1,
+   "44": 2,
+   "45": 4,
+   "46": 3,
+   "47": 1,
+   "48": 1,
+   "49": 2,
+   "5": 408,
+   "50": 2,
+   "52": 1,
+   "53": 2,
+   "54": 3,
+   "55": 1,
+   "56": 3,
+   "57": 2,
+   "58": 1,
+   "59": 3,
+   "6": 292,
+   "61": 2,
+   "63": 1,
+   "69": 1,
+   "7": 211,
+   "71": 1,
+   "73": 3,
+   "77": 1,
+   "8": 176,
+   "84": 2,
+   "9": 109,
+   "91": 3,
+   "95": 1,
+   "96": 1
+  },
+  "distinct_lineups": 18221,
+  "distinct_pair_collision": 0.0002985563826721351,
+  "entries_in_duplicated_lineups_pct": 74.94,
+  "max_copies": 273,
+  "most_copied": [
+   {
+    "copies": 273,
+    "lineup": [
+     "DJ Moore",
+     "Dalton Kincaid",
+     "James Cook III",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Rome Odunze",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 177,
+    "lineup": [
+     "Dalton Kincaid",
+     "James Cook III",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 149,
+    "lineup": [
+     "Emanuel Wilson",
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Rome Odunze",
+     "Seahawks",
+     "Zach Ertz"
+    ]
+   },
+   {
+    "copies": 142,
+    "lineup": [
+     "Emanuel Wilson",
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Rome Odunze",
+     "Sam Roush",
+     "Seahawks"
+    ]
+   },
+   {
+    "copies": 120,
+    "lineup": [
+     "AJ Barner",
+     "Dalton Kincaid",
+     "James Cook III",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 116,
+    "lineup": [
+     "AJ Barner",
+     "Dalton Kincaid",
+     "Emanuel Wilson",
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Khalil Shakir",
+     "Rome Odunze",
+     "Sam Darnold",
+     "Seahawks"
+    ]
+   },
+   {
+    "copies": 96,
+    "lineup": [
+     "AJ Barner",
+     "DJ Moore",
+     "Dalton Kincaid",
+     "James Cook III",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Luther Burden III",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 95,
+    "lineup": [
+     "Caleb Williams",
+     "DJ Moore",
+     "Dalton Kincaid",
+     "James Cook III",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Sam Roush",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 91,
+    "lineup": [
+     "D'Andre Swift",
+     "DJ Moore",
+     "Dalton Kincaid",
+     "James Cook III",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Rome Odunze",
+     "Seahawks"
+    ]
+   },
+   {
+    "copies": 91,
+    "lineup": [
+     "Caleb Williams",
+     "DJ Moore",
+     "Emanuel Wilson",
+     "James Cook III",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Sam Roush",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 91,
+    "lineup": [
+     "AJ Barner",
+     "DJ Moore",
+     "Dalton Kincaid",
+     "James Cook III",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Rome Odunze",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 84,
+    "lineup": [
+     "D'Andre Swift",
+     "DJ Moore",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Sam Roush",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 84,
+    "lineup": [
+     "AJ Barner",
+     "Caleb Williams",
+     "DJ Moore",
+     "James Cook III",
+     "Kalif Raymond",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 77,
+    "lineup": [
+     "Dalton Kincaid",
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Rashid Shaheed",
+     "Sam Roush",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 73,
+    "lineup": [
+     "AJ Barner",
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Khalil Shakir",
+     "Kyle Monangai",
+     "Rome Odunze",
+     "Sam Darnold",
+     "Sam Roush",
+     "Seahawks"
+    ]
+   },
+   {
+    "copies": 73,
+    "lineup": [
+     "AJ Barner",
+     "D'Andre Swift",
+     "Dalton Kincaid",
+     "Jaxon Smith-Njigba",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 73,
+    "lineup": [
+     "James Cook III",
+     "Jaxon Smith-Njigba",
+     "Josh Allen",
+     "Kalif Raymond",
+     "Keon Coleman",
+     "Rome Odunze",
+     "Sam Roush",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   },
+   {
+    "copies": 71,
+    "lineup": [
+     "Caleb Williams",
+     "DJ Moore",
+     "Dalton Kincaid",
+     "Emanuel Wilson",
+     "James Cook III",
+     "Khalil Shakir",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Seahawks"
+    ]
+   },
+   {
+    "copies": 69,
+    "lineup": [
+     "DJ Moore",
+     "Dalton Kincaid",
+     "Emanuel Wilson",
+     "James Cook III",
+     "Josh Allen",
+     "Khalil Shakir",
+     "Kyle Monangai",
+     "Rome Odunze",
+     "Seahawks"
+    ]
+   },
+   {
+    "copies": 63,
+    "lineup": [
+     "Caleb Williams",
+     "Dalton Kincaid",
+     "James Cook III",
+     "Kalif Raymond",
+     "Khalil Shakir",
+     "Luther Burden III",
+     "Rome Odunze",
+     "Seahawks",
+     "Zach Charbonnet"
+    ]
+   }
+  ]
+ },
+ "entries": 47058,
+ "final": true,
+ "kind": "classic",
+ "malformed": 0,
+ "max_entry_users_pct": 33.15,
+ "model": {
+  "bring_back": 0.35,
+  "collision": 1.2e-07,
+  "dst_vs_own_qb": 0.08,
+  "max_own": 0.38,
+  "salary_used": 49400.0,
+  "stack_dist": [
+   0.174,
+   0.49,
+   0.289,
+   0.047
+  ]
+ },
+ "ownership": [
+  {
+   "dk_pct": {
+    "FLEX": 6.78,
+    "RB": 63.7
+   },
+   "fpts": 14.5,
+   "name": "James Cook III",
+   "pct": 70.67,
+   "pos": "RB",
+   "salary": 7400,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.04,
+    "WR": 62.88
+   },
+   "fpts": 17.5,
+   "name": "Jaxon Smith-Njigba",
+   "pct": 65.1,
+   "pos": "WR",
+   "salary": 9600,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "DST": 64.7
+   },
+   "fpts": 7.0,
+   "name": "Seahawks",
+   "pct": 64.88,
+   "pos": "DST",
+   "salary": 3600,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.49,
+    "RB": 50.42
+   },
+   "fpts": 7.7,
+   "name": "Zach Charbonnet",
+   "pct": 52.05,
+   "pos": "RB",
+   "salary": 6500,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "QB": 51.79
+   },
+   "fpts": 33.54,
+   "name": "Josh Allen",
+   "pct": 51.93,
+   "pos": "QB",
+   "salary": 7100,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 5.56,
+    "WR": 45.8
+   },
+   "fpts": 18.2,
+   "name": "Rome Odunze",
+   "pct": 51.51,
+   "pos": "WR",
+   "salary": 5900,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 8.18,
+    "WR": 39.69
+   },
+   "fpts": 28.0,
+   "name": "Khalil Shakir",
+   "pct": 48.0,
+   "pos": "WR",
+   "salary": 5100,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 6.82,
+    "RB": 32.83
+   },
+   "fpts": 16.5,
+   "name": "D'Andre Swift",
+   "pct": 39.76,
+   "pos": "RB",
+   "salary": 6400,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 5.28,
+    "WR": 34.26
+   },
+   "fpts": 32.3,
+   "name": "DJ Moore",
+   "pct": 39.65,
+   "pos": "WR",
+   "salary": 6100,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 9.55,
+    "TE": 26.44
+   },
+   "fpts": 1.6,
+   "name": "Dalton Kincaid",
+   "pct": 36.08,
+   "pos": "TE",
+   "salary": 4400,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 7.75,
+    "WR": 27.34
+   },
+   "fpts": 21.2,
+   "name": "Luther Burden III",
+   "pct": 35.19,
+   "pos": "WR",
+   "salary": 6200,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.8,
+    "TE": 27.6
+   },
+   "fpts": 8.0,
+   "name": "AJ Barner",
+   "pct": 30.49,
+   "pos": "TE",
+   "salary": 3600,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 5.74,
+    "TE": 23.46
+   },
+   "fpts": 5.2,
+   "name": "Sam Roush",
+   "pct": 29.28,
+   "pos": "TE",
+   "salary": 3000,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 9.34,
+    "WR": 18.8
+   },
+   "fpts": 7.6,
+   "name": "Kalif Raymond",
+   "pct": 28.22,
+   "pos": "WR",
+   "salary": 3700,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.94,
+    "RB": 19.86
+   },
+   "fpts": 11.6,
+   "name": "Emanuel Wilson",
+   "pct": 22.87,
+   "pos": "RB",
+   "salary": 4500,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.06,
+    "WR": 21.45
+   },
+   "fpts": 19.9,
+   "name": "DeVonta Smith",
+   "pct": 22.57,
+   "pos": "WR",
+   "salary": 6600,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "QB": 22.28
+   },
+   "fpts": 35.54,
+   "name": "Caleb Williams",
+   "pct": 22.34,
+   "pos": "QB",
+   "salary": 6800,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "QB": 20.3
+   },
+   "fpts": 16.74,
+   "name": "Sam Darnold",
+   "pct": 20.35,
+   "pos": "QB",
+   "salary": 5900,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.58,
+    "RB": 16.11
+   },
+   "fpts": 12.9,
+   "name": "Kyle Monangai",
+   "pct": 18.74,
+   "pos": "RB",
+   "salary": 5900,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "DST": 15.73
+   },
+   "fpts": 2.0,
+   "name": "Eagles",
+   "pct": 15.77,
+   "pos": "DST",
+   "salary": 2400,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.83,
+    "WR": 13.87
+   },
+   "fpts": 10.4,
+   "name": "Makai Lemon",
+   "pct": 15.74,
+   "pos": "WR",
+   "salary": 4300,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 5.81,
+    "WR": 9.88
+   },
+   "fpts": 11.3,
+   "name": "Keon Coleman",
+   "pct": 15.73,
+   "pos": "WR",
+   "salary": 3100,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 2.41,
+    "WR": 12.64
+   },
+   "fpts": 1.8,
+   "name": "Rashid Shaheed",
+   "pct": 15.09,
+   "pos": "WR",
+   "salary": 3300,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.85,
+    "RB": 11.35
+   },
+   "fpts": 7.6,
+   "name": "Saquon Barkley",
+   "pct": 12.24,
+   "pos": "RB",
+   "salary": 5800,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "DST": 11.18
+   },
+   "fpts": 4.0,
+   "name": "Bears",
+   "pct": 11.21,
+   "pos": "DST",
+   "salary": 2600,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.86,
+    "TE": 8.97
+   },
+   "fpts": 3.2,
+   "name": "Zach Ertz",
+   "pct": 10.86,
+   "pos": "TE",
+   "salary": 3100,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "DST": 8.12
+   },
+   "fpts": 4.0,
+   "name": "Bills",
+   "pct": 8.14,
+   "pos": "DST",
+   "salary": 3000,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.62,
+    "WR": 6.19
+   },
+   "fpts": 16.6,
+   "name": "Cooper Kupp",
+   "pct": 7.83,
+   "pos": "WR",
+   "salary": 4100,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.95,
+    "TE": 6.33
+   },
+   "fpts": 7.8,
+   "name": "Eli Stowers",
+   "pct": 7.3,
+   "pos": "TE",
+   "salary": 2600,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.67,
+    "TE": 4.9
+   },
+   "fpts": 0.0,
+   "name": "Dawson Knox",
+   "pct": 6.58,
+   "pos": "TE",
+   "salary": 2900,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "QB": 5.33
+   },
+   "fpts": 22.8,
+   "name": "Joe Milton III",
+   "pct": 5.34,
+   "pos": "QB",
+   "salary": 4900,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.82,
+    "RB": 3.95
+   },
+   "fpts": 4.4,
+   "name": "Ty Johnson",
+   "pct": 4.78,
+   "pos": "RB",
+   "salary": 4400,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 1.81,
+    "WR": 2.34
+   },
+   "fpts": 1.6,
+   "name": "Zavion Thomas",
+   "pct": 4.16,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.21,
+    "WR": 2.29
+   },
+   "fpts": 4.2,
+   "name": "Elijah Moore",
+   "pct": 2.51,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.71,
+    "WR": 1.06
+   },
+   "fpts": 0.0,
+   "name": "Tyrell Shavers",
+   "pct": 1.77,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "BUF"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.36,
+    "TE": 1.13
+   },
+   "fpts": 0.0,
+   "name": "Qadir Ismail",
+   "pct": 1.49,
+   "pos": "TE",
+   "salary": 2500,
+   "team": "CHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.15,
+    "WR": 0.43
+   },
+   "fpts": 1.9,
+   "name": "Tory Horton",
+   "pct": 0.58,
+   "pos": "WR",
+   "salary": 3000,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.07,
+    "RB": 0.41
+   },
+   "fpts": 1.3,
+   "name": "Tank Bigsby",
+   "pct": 0.49,
+   "pos": "RB",
+   "salary": 4300,
+   "team": "PHI"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.07,
+    "RB": 0.31
+   },
+   "fpts": 0.0,
+   "name": "Joe Mixon",
+   "pct": 0.37,
+   "pos": "RB",
+   "salary": 5000,
+   "team": "SEA"
+  },
+  {
+   "dk_pct": {
+    "FLEX": 0.07,
+    "TE": 0.24
+   },
+   "fpts": 2.6,
+   "name": "Hayden Large",
+   "pct": 0.31,
+   "pos": "TE",
+   "salary": 2500,
+   "team": "CHI"
+  }
+ ],
+ "points": {
+  "cash_line": 148.24,
+  "first": 179.64001,
+  "median": 134.64,
+  "top_0_1pct": 176.24,
+  "top_10pct": 156.04,
+  "top_1pct": 171.44
+ },
+ "rank_points": [
+  [
+   1,
+   179.64001
+  ],
+  [
+   2,
+   179.64
+  ],
+  [
+   5,
+   179.64
+  ],
+  [
+   10,
+   178.04001
+  ],
+  [
+   20,
+   177.64
+  ],
+  [
+   50,
+   176.24
+  ],
+  [
+   100,
+   175.04
+  ],
+  [
+   200,
+   174.14
+  ],
+  [
+   500,
+   171.44
+  ],
+  [
+   1000,
+   168.64001
+  ],
+  [
+   2000,
+   162.84
+  ],
+  [
+   5000,
+   155.44
+  ],
+  [
+   10000,
+   148.14
+  ],
+  [
+   20000,
+   138.04001
+  ],
+  [
+   47058,
+   0.0
+  ]
+ ],
+ "sha256": "d9cd57f9546fa91a07c0584528ce2fff9b95571262e1af5429659e9c324d4433",
+ "shape": {
+  "bring_back_pct": 81.77,
+  "dst_vs_own_qb_pct": 4.724,
+  "resolved": 46930,
+  "salary_at_cap_pct": 27.2,
+  "salary_mean": 49688.2,
+  "salary_median": 49800,
+  "stack_pct": [
+   2.27,
+   28.82,
+   50.23,
+   18.68
+  ],
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "DST",
+     "Seahawks"
+    ],
+    [
+     "FLEX",
+     "Khalil Shakir"
+    ],
+    [
+     "QB",
+     "Caleb Williams"
+    ],
+    [
+     "RB",
+     "James Cook III"
+    ],
+    [
+     "RB",
+     "D'Andre Swift"
+    ],
+    [
+     "TE",
+     "AJ Barner"
+    ],
+    [
+     "WR",
+     "Luther Burden III"
+    ],
+    [
+     "WR",
+     "DJ Moore"
+    ],
+    [
+     "WR",
+     "Cooper Kupp"
+    ]
+   ],
+   "points": 179.64001,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Seahawks"
+    ],
+    [
+     "FLEX",
+     "Luther Burden III"
+    ],
+    [
+     "QB",
+     "Caleb Williams"
+    ],
+    [
+     "RB",
+     "D'Andre Swift"
+    ],
+    [
+     "RB",
+     "Kyle Monangai"
+    ],
+    [
+     "TE",
+     "AJ Barner"
+    ],
+    [
+     "WR",
+     "DJ Moore"
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ],
+    [
+     "WR",
+     "Khalil Shakir"
+    ]
+   ],
+   "points": 179.64,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Seahawks"
+    ],
+    [
+     "FLEX",
+     "Luther Burden III"
+    ],
+    [
+     "QB",
+     "Caleb Williams"
+    ],
+    [
+     "RB",
+     "D'Andre Swift"
+    ],
+    [
+     "RB",
+     "Kyle Monangai"
+    ],
+    [
+     "TE",
+     "AJ Barner"
+    ],
+    [
+     "WR",
+     "DJ Moore"
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ],
+    [
+     "WR",
+     "Khalil Shakir"
+    ]
+   ],
+   "points": 179.64,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Seahawks"
+    ],
+    [
+     "FLEX",
+     "DJ Moore"
+    ],
+    [
+     "QB",
+     "Caleb Williams"
+    ],
+    [
+     "RB",
+     "D'Andre Swift"
+    ],
+    [
+     "RB",
+     "Kyle Monangai"
+    ],
+    [
+     "TE",
+     "AJ Barner"
+    ],
+    [
+     "WR",
+     "Luther Burden III"
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ],
+    [
+     "WR",
+     "Khalil Shakir"
+    ]
+   ],
+   "points": 179.64,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "DST",
+     "Seahawks"
+    ],
+    [
+     "FLEX",
+     "Luther Burden III"
+    ],
+    [
+     "QB",
+     "Caleb Williams"
+    ],
+    [
+     "RB",
+     "D'Andre Swift"
+    ],
+    [
+     "RB",
+     "Kyle Monangai"
+    ],
+    [
+     "TE",
+     "AJ Barner"
+    ],
+    [
+     "WR",
+     "DJ Moore"
+    ],
+    [
+     "WR",
+     "Rome Odunze"
+    ],
+    [
+     "WR",
+     "Khalil Shakir"
+    ]
+   ],
+   "points": 179.64,
+   "rank": 1
+  }
+ ],
+ "with_lineup": 46930
+}
