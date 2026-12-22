@@ -19,7 +19,7 @@ const _ND = {
   csv: "", source: "", dg: "", slate: null, slates: null, sort: { key: "salary", dir: -1 },
   filter: { q: "", pos: "", status: "" }, open: {}, res: null, lineups: [], checks: [], edit: null, shown: 60,
   locks: [], excludes: [], captains: [], exposure: {}, confirmed: [], busy: false, msg: "", bad: false, swap: {},
-  live: null, builtTs: null, keptTs: null, ovMin: {}, poll: null,
+  live: null, builtTs: null, keptTs: null, ovMin: {}, poll: null, sig: null,
   // the lineups he saved on the site (nba_saved): the list, whether it is unfolded, which saved one a lineup on screen
   // is (by its place), and what its Save button is doing or why it failed
   saved: null, savOpen: false, from: {}, saving: {},
@@ -524,13 +524,15 @@ async function _ndReadSlate(el, extra) {
   const d = await _ndJSON("/api/nba/dfs/slate", _ndReq(extra)).catch(() => ({ error: "network error" }));
   _ND.busy = false;
   if (d.error) { _ND.slate = null; _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
-  if (_ND.slate && _ND.slate.signature !== d.signature) {
+  // against the last slate READ, not the one on screen: a failed read clears that, and the old slate's lineups, locks
+  // and confirmations stood on the next one ("id ... is not in this file")
+  if (_ND.sig && _ND.sig !== d.signature) {
     _ND.sinceTs = null; _ND.heldAll = false;
     _ND.res = null; _ND.lineups = []; _ND.checks = []; _ND.locks = []; _ND.excludes = []; _ND.captains = []; _ND.exposure = {};
     _ND.confirmed = []; _ND.builtTs = null; _ND.live = null; _ND.cmp = null; _ND.prevExpo = null; _ND.keptTs = null; _ND.swap = {};
     _ND.from = {}; _ND.saving = {};
   }
-  _ND.slate = d; _ND.msg = ""; _ND.open = {}; _ND.shown = 60; _ND.autoTs = null;
+  _ND.slate = d; _ND.sig = d.signature; _ND.msg = ""; _ND.open = {}; _ND.shown = 60; _ND.autoTs = null;
   if (!_ND.sinceTs) _ND.sinceTs = d.read_ts;
   _ndRestoreLineups();
   _ndDraw(el);
@@ -674,7 +676,7 @@ function _ndSwapBox(i) {
   if (sw.error) return box("nd-q", `Late swap: ${_ndEsc(sw.error)}`);
   const rows = sw.done || sw.changes || [], list = rows.length ? _ndMoves(rows) : "", now = (_ND.slate || {}).read_ts;
   const since = sw.table && now > sw.table ? ` <b class="nd-q">The table was updated after this answer (${_ndMT(now)}): tap Late swap again.</b>` : "";
-  if (sw.done) return box("nd-ok", `Changed here: ${list}. Now make the same change in your DraftKings entry: Vigil never touches it.${_ND.from[i] ? " Tap Save change to keep this version." : ""}${since}`);
+  if (sw.done) return box("nd-ok", `Changed here: ${list}. Now make the same change in your DraftKings entry: Vigil never touches it.${_ndSavedOf(i) ? " Tap Save change to keep this version." : ""}${since}`);
   const locked = sw.locked || [], proven = !!(sw.lineup || {}).proven;
   const use = list ? ` <button type="button" class="track-mini" data-nd="takeswap" data-i="${i}">Use it</button>` : "";
   if (!locked.length) {

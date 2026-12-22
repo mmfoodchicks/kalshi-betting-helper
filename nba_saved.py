@@ -39,9 +39,10 @@ def _lock():
     return nba_dfs_live._FileLock(_LOCK)
 
 
-def _read():
-    """The file, or an empty one when there is none. One that is not ours to read is set aside (`.bad`) and ledgered,
-    never written over; a disk error is raised, so a save can never replace what it could not read."""
+def _read(locked=False):
+    """The file, or an empty one when there is none. A damaged one is ledgered, and set aside (`.bad`), never written
+    over, by a caller that holds the lock: a reader that moved it could move the good file another worker had just
+    put in its place. A disk error is raised, so a save can never replace what it could not read."""
     p = path()
     try:
         with open(p, encoding="utf-8") as fh:
@@ -54,6 +55,8 @@ def _read():
         pass
     except ValueError as e:
         errlog.note("NBASAVE-damaged", e)
+        if not locked:
+            raise ValueError("the file they are kept in is damaged; saving a lineup sets it aside and starts a new one")
         os.replace(p, p + ".bad")
     return {"version": VERSION, "lineups": [], "files": {}}
 
@@ -123,7 +126,7 @@ def save(slate, text, lineup, confirmed=(), dg=None, source="", replace=None, no
            "first_ts": min(starts, default=None), "last_ts": max(starts, default=None),
            "confirmed": sorted(mine & conf)}
     with _lock():
-        d = _read()
+        d = _read(locked=True)
         rows = _live(d, now)
         at = next((r for r in rows if replace and r.get("id") == replace), None) \
             or next((r for r in rows if r["ids"] == ids and (r.get("dg"), r.get("sig")) == (dg, rec["sig"])), None)
@@ -145,7 +148,7 @@ def delete(ident, now=None):
     """Forgets one saved lineup (and its file's text when no other uses it). True when it was there."""
     now = time.time() if now is None else now
     with _lock():
-        d = _read()
+        d = _read(locked=True)
         rows = [r for r in _live(d, now) if r.get("id") != ident]
         found = any(r.get("id") == ident for r in d["lineups"])
         used = {r.get("sig") for r in rows if not r.get("dg")}

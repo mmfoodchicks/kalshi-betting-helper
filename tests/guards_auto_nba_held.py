@@ -1016,6 +1016,13 @@ const { chromium } = require("playwright");
   out.opened2 = [(await lus()) === sv2, await page.evaluate(() => _ND.dg), await btn()];
   await page.click('[data-nd="savtoggle"]'); await page.click(".nd-saved li:nth-child(2) .nd-savopen"); await page.waitForTimeout(150); await settle(); out.both = await page.evaluate(() => _ND.lineups.length);
   await page.click('[data-nd="savtoggle"]'); await page.click('.nd-saved li:nth-child(1) [data-nd="delsaved"]'); await page.waitForFunction(() => _ND.saved.length === 1, null, { timeout: 20000 }); out.deleted = [await list(), await btn()];
+  // a taken change says Save change only while there is a saved copy to change; and a read that failed in between never
+  // leaves one slate's lineups and confirmations on the next one
+  out.words = await page.evaluate(() => { const on = _ND.lineups.findIndex((l, i) => _ndSavedOf(i)), off = _ND.lineups.findIndex((l, i) => !_ndSavedOf(i)); const say = (i) => { _ND.swap[i] = { done: [{ slot: "C", out: "A", in: "B" }] }; const t = _ndSwapBox(i); delete _ND.swap[i]; return t.includes("Tap Save change"); }; return [say(on), say(off)]; });
+  out.failed = await page.evaluate(async () => { const real = _ndJSON, was = _ND.slate, el = window.__el, had = [_ND.lineups.length, _ND.confirmed.length];
+    window._ndJSON = async () => ({ error: "the server answered 502" }); await _ndReadSlate(el); const gone = _ND.slate === null;
+    window._ndJSON = async (u) => (u.includes("/slate") ? Object.assign({}, was, { signature: "another", players: [] }) : { error: "x" }); await _ndReadSlate(el);
+    window._ndJSON = real; return [had, gone, _ND.lineups.length, _ND.confirmed.length]; });
   out.width = await page.evaluate(() => document.scrollingElement.scrollWidth); out.errors = errs;
   console.log("RESULT " + JSON.stringify(out)); await b.close();
 })().catch((e) => { console.log("FAILED " + String(e && e.stack || e).slice(0, 900)); process.exit(1); });
@@ -1150,14 +1157,15 @@ def _browser_checks(ck):
             and "saved" in o["opened"][3] and o["opened"][4][:3] == ["", True, "pasted text"] and 60 <= o["opened"][4][3] <= 400
             and "Saved lineups (2)" in o["opened"][5],
             "off DraftKings' slate, read again": o["opened2"] == [True, "4242", "★ Saved"] and o["both"] == 2,
-            "deleted": len(o["deleted"][0]) == 1 and o["deleted"][1] == "☆ Save",
+            "deleted": len(o["deleted"][0]) == 1 and o["deleted"][1] == "☆ Save", "Save change only with a copy": o["words"] == [True, False],
+            "a failed read between two slates": o["failed"][0][0] == 2 and o["failed"][0][1] >= 1 and o["failed"][1:] == [True, 0, 0],
             "the screen": o["width"] <= 412 and o["errors"] == [], "no network": reached == []}
         ok = bool(want) and static and all(want.values())
         why = str([k for k, v in want.items() if not v] or (r.stdout[-900:] + r.stderr[-300:])) + " " + json.dumps(
             {k: o.get(k) for k in ("held", "held2", "busybox", "later", "head", "waiting", "offagain", "relisted", "tap",
                                    "allowed", "repool", "pasted", "nswap", "swap", "swapsame", "swapped", "taken",
                                    "moved", "moves", "mean", "conf", "kept", "rebuilt", "since", "edited", "save", "lists",
-                                   "strip", "opened", "opened2", "both", "deleted")}) + str(reached[:3])
+                                   "strip", "opened", "opened2", "both", "deleted", "words", "failed")}) + str(reached[:3])
     ck("UI1 the real page at 412 px, the app's own routes, a night played through: the held players lead the card, best "
        "value first; when ESPN drops one the table, the strip and the next build let him in without a tap, while "
        "DraftKings' own Out stays out; the setting he is typing, a minutes limit typed inside the table and the folds he "

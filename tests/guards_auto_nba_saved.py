@@ -10,8 +10,8 @@ tests/guards_auto_nba_held.py; these hold the store and the door.
        twice is one, a change replaces its own copy, a DraftKings slate keeps no text and a pasted file's is kept once
        and goes with its last lineup
   SV2  nothing is lost or grows: two processes saving at once both land; the 41st is refused and drops nothing; a
-       lineup goes two days after its slate's last tip; a damaged file is set aside and ledgered, never written over;
-       a disk error is an error, not an empty list
+       lineup goes two days after its slate's last tip; a damaged file is said to be one and set aside by the next
+       save, never by a reader and never written over; a disk error is an error, not an empty list
   SV3  the door: the route answers his page; the automation token is refused on its presence, valid or not, reading and
        writing; the file is gitignored and no workflow or PC code asks for it
 
@@ -177,9 +177,11 @@ def _safe_checks(ck):
         # a damaged file: set aside and said so, and the next save starts a new one
         with open(E.path, "w", encoding="utf-8") as fh:
             fh.write('{"lineups": [')
-        empty = V.listing(now)
-        aside = os.path.exists(E.path + ".bad") and E.noted == ["NBASAVE-damaged"]
+        said = _err(V.listing, now)
+        left = not os.path.exists(E.path + ".bad") and E.noted == ["NBASAVE-damaged"]      # a reader never moves it
         V.save(s, text, ids[:8], now=now)
+        with open(E.path + ".bad", encoding="utf-8") as fh:
+            aside = fh.read() == '{"lineups": [' and len(V.listing(now)) == 1
         # a disk that fails is an error, never an empty list to save over
         real = V.open if hasattr(V, "open") else None
         V.open = lambda *a, **k: (_ for _ in ()).throw(PermissionError("disk"))
@@ -193,10 +195,11 @@ def _safe_checks(ck):
             del V.open
         after = len(V.listing(now))
         ok = [both, "40 lineups are saved" in (full or ""), still == 40, keeps == (40, 0), swept == 1, clean,
-              empty == [], aside, raised == [True] * 3, after == 1]
+              "damaged" in (said or ""), left, aside, raised == [True] * 3, after == 1]
     ck("SV2 nothing is lost and nothing grows: three processes saving at once all land; the 41st lineup is refused in "
        "words and drops nothing, while a change to a saved one still fits; a lineup goes two days after its slate's last "
-       "tip; a damaged file is set aside and ledgered, never written over; a disk error is an error, not an empty list",
+       "tip; a damaged file is said to be one, and set aside by the next save under its lock, never by a reader and "
+       "never written over; a disk error is an error, not an empty list",
        all(ok), str((ok, errs, full, keeps)))
 
 
