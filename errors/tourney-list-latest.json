@@ -1,8 +1,8 @@
 {
  "boards": [
   {
-   "age_s": 1694,
-   "built_ts": 1797978036,
+   "age_s": 352,
+   "built_ts": 1797979855,
    "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (WAS @ MIN)",
    "dg": 158543,
    "ends_ts": 1798347600,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 52648,
+   "age_s": 53127,
    "built_ts": 1797927081,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (HOU @ PHI)",
    "dg": 158538,
@@ -37,7 +37,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 80397,
+   "age_s": 80875,
    "built_ts": 1797899333,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (NE @ KC)",
    "dg": 158301,
@@ -55,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 95199,
+   "age_s": 95677,
    "built_ts": 1797884529,
    "contest": "NFL $600K Merry Showdown [$200K to 1st] (LAR @ SEA)",
    "dg": 158541,
@@ -73,7 +73,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 164782,
+   "age_s": 165260,
    "built_ts": 1797814939,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DET @ MIN)",
    "dg": 158300,
@@ -91,7 +91,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 192421,
+   "age_s": 192899,
    "built_ts": 1797787307,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157983,
@@ -107,7 +107,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 254374,
+   "age_s": 254852,
    "built_ts": 1797725353,
    "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (CHI @ BUF)",
    "dg": 158288,
@@ -125,7 +125,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 270247,
+   "age_s": 270726,
    "built_ts": 1797709480,
    "contest": "NFL $1M Saturday Special [$250K to 1st] (Sat)",
    "dg": 158320,
@@ -141,7 +141,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 426614,
+   "age_s": 427092,
    "built_ts": 1797553111,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
    "dg": 158286,
@@ -159,7 +159,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 684475,
+   "age_s": 684953,
    "built_ts": 1797295247,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
    "dg": 157868,

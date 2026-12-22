@@ -38,16 +38,16 @@
   }
  ],
  "pc": {
-  "behind": true,
-  "commit": "398cb4a",
+  "behind": false,
+  "commit": "098f65b",
   "disk": {
    "free_gb": 336,
    "total_gb": 2000.4
   },
   "failing": [],
   "pull_error": false,
-  "state": "behind",
-  "task": "showdown board 158543 (WAS @ MIN) - requested by Schedule: the DraftKings pool changed, 7 min in"
+  "state": "on",
+  "task": null
  },
  "proxy": {
   "cf_connecting_ip": true,
@@ -55,7 +55,7 @@
   "xff_entries": 2,
   "xff_first_is_client": true
  },
- "same_code": false,
+ "same_code": true,
  "security": {
   "login_configured": true,
   "production": true,
