@@ -6,7 +6,7 @@
 | `CRYPTO-log` | 231 | 12-22 14:55 | Paced: cooling down after a 429 |
 | `CRYPTO-429` | 181 | 12-22 17:35 | Kalshi answered 429 to 2 of 13 crypto reads since the last note; page reads paused 15 s |
 | `UFCP-market-map` | 112 | 12-22 18:25 | HTTPError: HTTP Error 429: Too Many Requests |
-| `CRYPTO-src` | 95 | 12-21 20:30 | TimeoutError: The read operation timed out |
+| `CRYPTO-src` | 94 | 12-21 20:30 | TimeoutError: The read operation timed out |
 | `CRYPTO-grade` | 46 | 12-22 13:35 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-pred-grade` | 43 | 12-19 17:25 | HTTPError: HTTP Error 503: Service Unavailable |
 | `UFCDIST-tick` | 22 | 12-22 18:03 | HTTPError: HTTP Error 429: Too Many Requests |

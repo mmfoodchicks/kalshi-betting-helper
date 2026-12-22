@@ -1,5 +1,5 @@
 {
- "build_ts": 1797964540,
+ "build_ts": 1797979608,
  "engines": [
   {
    "label": "NBA DFS projections",
@@ -38,7 +38,7 @@
   }
  ],
  "pc": {
-  "behind": false,
+  "behind": true,
   "commit": "398cb4a",
   "disk": {
    "free_gb": 336,
@@ -46,8 +46,8 @@
   },
   "failing": [],
   "pull_error": false,
-  "state": "on",
-  "task": null
+  "state": "behind",
+  "task": "showdown board 158543 (WAS @ MIN) - requested by Schedule: the DraftKings pool changed, 6 min in"
  },
  "proxy": {
   "cf_connecting_ip": true,
@@ -55,12 +55,12 @@
   "xff_entries": 2,
   "xff_first_is_client": true
  },
- "same_code": true,
+ "same_code": false,
  "security": {
   "login_configured": true,
   "production": true,
   "trusted_ips_honoured": false
  },
- "server_commit": "398cb4a96b2f",
- "v": "1797964540"
+ "server_commit": "098f65b16e44",
+ "v": "1797979608"
 }
