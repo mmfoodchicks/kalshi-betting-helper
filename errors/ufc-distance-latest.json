@@ -1,32 +1,6 @@
 {
- "n": 19,
+ "n": 17,
  "rows": [
-  {
-   "ask": 35.0,
-   "bid": 34.0,
-   "event_key": "26DEC12PADHOO",
-   "fight": "Chris Padilla vs Chase Hooper",
-   "mid": 34.5,
-   "oi": 2136.15,
-   "sim_dec": 57.8,
-   "start_ts": 1797120000,
-   "ticker": "KXUFCDISTANCE-26DEC12PADHOO-DIST",
-   "ts": 1797116330,
-   "vol": 2365.67
-  },
-  {
-   "ask": 11.0,
-   "bid": 10.0,
-   "event_key": "26DEC12PINEWE",
-   "fight": "Chris Ewert vs Damian Pinas",
-   "mid": 10.5,
-   "oi": 33367.11,
-   "sim_dec": 21.8,
-   "start_ts": 1797127200,
-   "ticker": "KXUFCDISTANCE-26DEC12PINEWE-DIST",
-   "ts": 1797116330,
-   "vol": 36237.54
-  },
   {
    "ask": 44.0,
    "bid": 43.0,

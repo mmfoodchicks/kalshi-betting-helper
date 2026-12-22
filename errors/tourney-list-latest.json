@@ -1,7 +1,7 @@
 {
  "boards": [
   {
-   "age_s": 352,
+   "age_s": 641,
    "built_ts": 1797979855,
    "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (WAS @ MIN)",
    "dg": 158543,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 53127,
+   "age_s": 53415,
    "built_ts": 1797927081,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (HOU @ PHI)",
    "dg": 158538,
@@ -37,7 +37,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 80875,
+   "age_s": 81164,
    "built_ts": 1797899333,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (NE @ KC)",
    "dg": 158301,
@@ -55,7 +55,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 95677,
+   "age_s": 95966,
    "built_ts": 1797884529,
    "contest": "NFL $600K Merry Showdown [$200K to 1st] (LAR @ SEA)",
    "dg": 158541,
@@ -73,7 +73,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 165260,
+   "age_s": 165549,
    "built_ts": 1797814939,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DET @ MIN)",
    "dg": 158300,
@@ -91,7 +91,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 192899,
+   "age_s": 193188,
    "built_ts": 1797787307,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157983,
@@ -107,7 +107,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 254852,
+   "age_s": 255141,
    "built_ts": 1797725353,
    "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (CHI @ BUF)",
    "dg": 158288,
@@ -125,7 +125,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 270726,
+   "age_s": 271014,
    "built_ts": 1797709480,
    "contest": "NFL $1M Saturday Special [$250K to 1st] (Sat)",
    "dg": 158320,
@@ -141,7 +141,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 427092,
+   "age_s": 427381,
    "built_ts": 1797553111,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (SF @ LAC)",
    "dg": 158286,
@@ -159,7 +159,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 684953,
+   "age_s": 685242,
    "built_ts": 1797295247,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (PIT @ JAX)",
    "dg": 157868,
