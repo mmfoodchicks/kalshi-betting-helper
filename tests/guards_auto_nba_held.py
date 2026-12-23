@@ -1004,11 +1004,21 @@ const { chromium } = require("playwright");
   const reopen = async () => { await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: "load" }); await page.waitForTimeout(400);
     await page.evaluate(() => { showPage("nba", "dfs"); window.__el = document.querySelector(".nd-body").parentElement; }); await page.waitForFunction(() => Array.isArray(_ND.saved), null, { timeout: 20000 }); await page.waitForTimeout(100); };
   await page.evaluate(() => { const b0 = document.querySelectorAll(".nd-lubox .nd-conf:not(.pk-on)"); for (const b of b0) b.click(); });
-  out.save = [await btn()]; await page.click('[data-nd="save"]'); await page.waitForFunction(() => /Saved/.test(document.querySelector(".nd-save").innerText), null, { timeout: 20000 }); out.save.push(await btn(), await txt(".nd-saved"));
+  out.save = [await btn()]; await page.click('[data-nd="save"]'); await page.waitForFunction(() => /Saved/.test(document.querySelector(".nd-save").innerText), null, { timeout: 20000 }); out.save.push(await btn(), await txt(".nd-saved")); out.mark = await page.$eval(".nd-save", (x) => getComputedStyle(x).color);
   await page.evaluate(() => { const l = _ND.lineups[0], sp = _ND.slate.players.find((p) => !l.includes(p.id) && p.mean != null); l[7] = sp.id; _ndDraw(window.__el); }); out.save.push(await btn());
   await page.click('[data-nd="save"]'); await page.waitForFunction(() => /Saved/.test(document.querySelector(".nd-save").innerText), null, { timeout: 20000 }); const one = await list(), sv1 = await lus(), cf1 = await conf();
   await page.evaluate(() => _ndLoadPool(window.__el, "4242")); await settle(); await page.evaluate(() => _ndBuild(window.__el)); await settle(); const sv2 = await lus();
-  out.save.push(await btn()); await page.click('[data-nd="save"]'); await page.waitForFunction(() => /Saved/.test(document.querySelector(".nd-save").innerText), null, { timeout: 20000 }); out.lists = [one, await list()];
+  out.save.push(await btn());
+  // a rebuilt lineup never passes for the saved one (2026-12-23, the owner: "the star kept saying saved by the lineup so I assumed it was the same one")
+  const boxes = () => page.$$eval(".nd-notmine", (x) => x.map((y) => y.innerText.replace(/\s+/g, " ").trim())), look = () => page.$eval(".nd-save", (x) => getComputedStyle(x).color);
+  out.other = [await boxes(), await page.evaluate(() => { const l = _ND.lineups[0], r = _ND.saved[0], nm = (x) => _ND.slate.players.find((p) => p.id === x).name; return [l.filter((x) => !r.ids.includes(x)).map(nm).join(", "), r.ids.filter((x) => !l.includes(x)).map(nm).join(", ")]; }), await look()];
+  out.others = await page.evaluate(() => { const el = window.__el, keep = [_ND.lineups, _ND.checks, Object.assign({}, _ND.from)], l = keep[0][0], r = _ND.saved[0].ids, turn = (x, k) => [...x.slice(k), ...x.slice(0, k)], got = [];
+    const show = (ls) => { _ND.lineups = ls; _ND.from = {}; _ND.checks = ls.map(() => null); _ndDraw(el); got.push([...document.querySelectorAll(".nd-notmine")].map((y) => y.innerText.replace(/\s+/g, " ").trim())); };
+    show([l, turn(l, 1), turn(l, 2), turn(l, 3)]); show([l, turn(l, 1), r.slice(), turn(l, 3)]); show([turn(r, 1)]); show([r.slice()]); show([l.map(() => "")]);
+    [_ND.lineups, _ND.checks, _ND.from] = keep; _ndDraw(el); return got; });
+  await page.click('.nd-notmine [data-nd="opensaved"]'); await page.waitForTimeout(150); await settle();
+  out.back = [await page.evaluate(() => [_ND.lineups.length, JSON.stringify(_ND.lineups[1]) === JSON.stringify(_ND.saved[0].ids)]), await page.$$eval(".nd-save", (x) => x.map((y) => y.innerText)), await boxes()];
+  await page.click('[data-nd="save"]'); await page.waitForFunction(() => /Saved/.test(document.querySelector(".nd-save").innerText), null, { timeout: 20000 }); out.lists = [one, await list()];
   await reopen(); out.strip = [await page.evaluate(() => _ND.slate === null), await page.$$eval(".nd-savopen", (x) => x.map((y) => [y.innerText, y.getBoundingClientRect().height])), await page.evaluate(() => document.scrollingElement.scrollWidth)];
   await page.click(".nd-saved li:nth-child(2) .nd-savopen"); await page.waitForFunction(() => _ND.lineups.length > 0, null, { timeout: 20000 }); await settle();
   out.opened = [(await lus()) === sv1, (await conf()) === cf1, await btn(), await txt(".nd-luhead"), await page.evaluate(() => [_ND.dg, _ND.csvUndated, _ND.source, Math.round(document.querySelector(".nd-lu").getBoundingClientRect().top)]), await txt(".nd-saved")];
@@ -1147,17 +1157,24 @@ def _browser_checks(ck):
             "the lineups outlive the page": o["kept"][0] is True and "kept in this browser" in o["kept"][1],
             "so do his confirmations": o["conf"][0] == o["conf"][1] and json.loads(o["conf"][0]),
             "a new build is not an old lineup": o["rebuilt"] == 0,
-            "the Save button's words": o["save"][0] == "☆ Save" and o["save"][1] == "★ Saved" and "Saved lineups (1)" in o["save"][2]
-            and o["save"][3] == "☆ Save change" and o["save"][4] == "☆ Save",
+            "the Save button's words": o["save"][0] == "☆ Save" and o["save"][1] == "✓ Saved" and "Saved lineups (1)" in o["save"][2]
+            and o["save"][3] == "Save change" and o["save"][4] == "Not saved · Save",
+            "a rebuilt lineup is not the saved one": len(o["other"][0]) == 1 and o["other"][0][0].startswith("Not the lineup you saved (")
+            and all(o["other"][1]) and f"In: {o['other'][1][0]}. Out: {o['other'][1][1]}. Yours has not changed. Open my saved lineup" in o["other"][0][0]
+            and o["other"][2] != o["mark"],
+            "said once over a portfolio": [len(x) for x in o["others"]] == [1, 1, 1, 0, 0] and o["others"][0][0].startswith("None of these 4 is a lineup you saved. Yours has not changed.")
+            and o["others"][1][0].startswith("Only #3 is a lineup you saved.") and "The same players in other spots." in o["others"][2][0],
+            "one tap brings the saved one beside it": o["back"][0] == [2, True] and o["back"][1] == ["Not saved · Save", "✓ Saved"]
+            and len(o["back"][2]) == 1 and "Yours is #2." in o["back"][2][0],
             "a change is saved over its own copy": len(o["lists"][0]) == 1 and len(o["lists"][1]) == 2
             and o["lists"][1][0][0] == "4242" and o["lists"][1][1] == o["lists"][0][0] and o["lists"][0][0][0] is None,
             "the list stands before any slate": o["strip"][0] is True and len(o["strip"][1]) == 2 and o["strip"][2] <= 412
             and all("$" in t and "game classic" in t and h >= 44 for t, h in o["strip"][1]),
-            "one tap brings it back": o["opened"][0] is True and o["opened"][1] is True and o["opened"][2] == "★ Saved"
+            "one tap brings it back": o["opened"][0] is True and o["opened"][1] is True and o["opened"][2] == "✓ Saved"
             and "saved" in o["opened"][3] and o["opened"][4][:3] == ["", True, "pasted text"] and 60 <= o["opened"][4][3] <= 400
             and "Saved lineups (2)" in o["opened"][5],
-            "off DraftKings' slate, read again": o["opened2"] == [True, "4242", "★ Saved"] and o["both"] == 2,
-            "deleted": len(o["deleted"][0]) == 1 and o["deleted"][1] == "☆ Save", "Save change only with a copy": o["words"] == [True, False],
+            "off DraftKings' slate, read again": o["opened2"] == [True, "4242", "✓ Saved"] and o["both"] == 2,
+            "deleted": len(o["deleted"][0]) == 1 and o["deleted"][1] == "Not saved · Save", "Save change only with a copy": o["words"] == [True, False],
             "a failed read between two slates": o["failed"][0][0] == 2 and o["failed"][0][1] >= 1 and o["failed"][1:] == [True, 0, 0],
             "the screen": o["width"] <= 412 and o["errors"] == [], "no network": reached == []}
         ok = bool(want) and static and all(want.values())
@@ -1165,7 +1182,7 @@ def _browser_checks(ck):
             {k: o.get(k) for k in ("held", "held2", "busybox", "later", "head", "waiting", "offagain", "relisted", "tap",
                                    "allowed", "repool", "pasted", "nswap", "swap", "swapsame", "swapped", "taken",
                                    "moved", "moves", "mean", "conf", "kept", "rebuilt", "since", "edited", "save", "lists",
-                                   "strip", "opened", "opened2", "both", "deleted", "words", "failed")}) + str(reached[:3])
+                                   "other", "others", "back", "mark", "strip", "opened", "opened2", "both", "deleted", "words", "failed")}) + str(reached[:3])
     ck("UI1 the real page at 412 px, the app's own routes, a night played through: the held players lead the card, best "
        "value first; when ESPN drops one the table, the strip and the next build let him in without a tap, while "
        "DraftKings' own Out stays out; the setting he is typing, a minutes limit typed inside the table and the folds he "
@@ -1180,7 +1197,8 @@ def _browser_checks(ck):
        "lineup's head shows its own mean, and the lineups and his confirmations are back "
        "after the page is closed and opened; Save keeps a lineup on the site: after a reload that empties the browser the "
        "list stands above everything with no slate loaded, one tap reads that slate again and brings back the lineup and "
-       "his confirmations, a change is saved over its own copy, and ✕ deletes it; nothing wider than the screen, no "
+       "his confirmations; a rebuilt lineup never passes for the saved one (amber, who is in and who is out, once over a "
+       "portfolio, and one tap to the saved one), a change is saved over its own copy, and ✕ deletes it; nothing wider than the screen, no "
        "script error", ok, why if not ok else "")
 
 

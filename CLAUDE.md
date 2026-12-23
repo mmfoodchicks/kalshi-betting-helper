@@ -2302,6 +2302,12 @@ data-only `sim-history` branch (which never deploys):
       kept text of a pasted NBA file) and brings back the lineup (NBA: with his confirmations).
     - The routes refuse the automation token on its presence, and no workflow may pull them: these are his own lineups.
     - 40 a sport, never dropped behind his back; one goes two days after its slate's last game starts.
+    - **A rebuilt lineup never passes for the saved one** (2026-12-23, the owner: "the star kept saying saved by the lineup
+      so I assumed it was the same one because most of the people were the same"). The saved copy had not moved (replayed on
+      the real page: reload, news, Build, late swap); Build picks from scratch on the newest numbers, and all that changed
+      was "★ Saved" to "☆ Save". Now "✓ Saved" is green; beside a saved lineup of the slate anything else is amber, "Not
+      saved · Save", with who is in, who is out and one tap to the saved one (`_ndOther`, `_ndNotMine`; past three lineups
+      it is said once). Same people in other spots is not the saved lineup either. NFL: the sheet's lineups only.
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a
     projection on every Washington night (found 2026-12-22 on the owner's paste). `nba_projection._FIRST` holds the
     first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key

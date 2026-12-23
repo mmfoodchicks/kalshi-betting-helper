@@ -740,13 +740,13 @@ const { chromium } = require("playwright");
   if (process.argv[4]) { await page.evaluate(() => document.querySelector(".ns-opts").scrollIntoView({ block: "center" })); await page.screenshot({ path: process.argv[4] + "/nfl_3_options.png" }); }
   const want = await page.$eval(".ns-opt:nth-of-type(2)", (x) => x.dataset.id); await page.click(".ns-opt:nth-of-type(2)"); await settled(); await page.waitForTimeout(80);
   out.picked = [(await ids()).split(",")[4] === want, await txt(".ns-ans .nd-ok")];
-  await page.click('.ns-card [data-ns=save]'); await page.waitForFunction(() => /★/.test(document.querySelector(".ns-card .nd-save").textContent), null, { timeout: 20000 });
+  await page.click('.ns-card [data-ns=save]'); await page.waitForFunction(() => /Saved/.test(document.querySelector(".ns-card .nd-save").textContent), null, { timeout: 20000 });
   out.saved = [await page.evaluate(() => _NS.list.length), await page.evaluate(() => _NS.list[0].ids.join() === _NS.lu.ids.join()), await txt(".ns-ans .nd-ok")];
   // two asks in flight: the old one's answer, landing last, is not the card's
   out.race = await page.evaluate(async () => { const real = _nsJSON; let n = 0; window._nsJSON = (u, b) => (++n === 1 ? new Promise((r) => setTimeout(() => r({ error: "the old answer" }), 250)) : real(u, b));
     _nsAsk(); await _nsAsk(); await new Promise((r) => setTimeout(r, 400)); window._nsJSON = real; return _NS.ans.error || "the new one"; });
   out.age = await page.evaluate(() => { const a = _NS.ans, was = Object.assign({}, a.read); a.read.status_ts = a.now - 1260; a.read.status_via = "pc-relay"; const t = _nsAnswer(); Object.assign(a.read, was); return [t.replace(/<[^>]+>/g, " "), _nsAnswer().includes("minutes old")]; });
-  out.spelt = await page.evaluate(() => { const l = _NS_SLOTS.map((s, i) => ({ slot: s, name: "Other " + i, team: "X" })), k = _nsKey(1, l), before = nflSaveBtn("t", 5, 1, l).includes("★"); _NS.as[k] = _NS.list[0].id; const after = nflSaveBtn("t", 5, 1, l).includes("★"); delete _NS.as[k]; return [before, after]; });
+  out.spelt = await page.evaluate(() => { const l = _NS_SLOTS.map((s, i) => ({ slot: s, name: "Other " + i, team: "X" })), k = _nsKey(1, l), before = nflSaveBtn("t", 5, 1, l).includes("✓"); _NS.as[k] = _NS.list[0].id; const after = nflSaveBtn("t", 5, 1, l).includes("✓"); delete _NS.as[k]; return [before, after]; });
   await page.click("[data-ns=close]"); out.closed = await page.$$eval(".ns-card", (x) => x.length);
   out.width = await page.evaluate(() => document.scrollingElement.scrollWidth);
   await page.click("[data-ns=del]"); await page.waitForFunction(() => _NS.list.length === 0, null, { timeout: 20000 }); out.gone = await txt("#nflSavedBox");
@@ -824,9 +824,9 @@ def _page_checks(ck, shots=""):
             "nothing saved yet": "none yet" in o["empty"],
             "a button on every classic lineup": sorted(k for k, _t in o["buttons"]) == ["portfolio:0", "sheet:0", "sheet:1", "top_top1:0"]
             and all(t == "☆ Save" for _k, t in o["buttons"]) and o["showdown"] is False,
-            "saved once, marked wherever it stands": dict(o["marks"]) == {"sheet:0": "★ Saved", "sheet:1": "☆ Save",
-                                                                         "portfolio:0": "★ Saved", "top_top1:0": "★ Saved"},
-            "a stranger is named": o["refused"][0] == "☆ Save" and "Zed Nobody" in o["refused"][1],
+            "saved once, marked wherever it stands": dict(o["marks"]) == {"sheet:0": "✓ Saved", "sheet:1": "Not saved · Save",
+                                                                         "portfolio:0": "✓ Saved", "top_top1:0": "✓ Saved"},
+            "a stranger is named": o["refused"][0] == "Not saved · Save" and "Zed Nobody" in o["refused"][1],
             "there after a reload": "Saved lineups (1)" in o["list"] and "3-game classic" in o["list"] and o["tall"] >= 44,
             "the answer by the button": "2 of 9 locked" in o["ans"] and f"{rb} is out (DraftKings: O)" in o["ans"] and "Best replacement" in o["ans"]
             and f"Questionable: {te}" in o["ans"] and "inactive list" in o["ans"] and o["where"][1] is True and 60 <= o["where"][0] <= 420,
@@ -834,7 +834,7 @@ def _page_checks(ck, shots=""):
             and "OUT" in o["rows"][1] and "QUESTIONABLE" in o["rows"][6] and "🔒" not in o["rows"][1],
             "a replacement taken": o["fixed"][2] is True and "Changed here" in o["fixed"][0] and rb in o["fixed"][0]
             and "make the same change in your DraftKings entry" in o["fixed"][0] and "Nobody in your open spots is listed out, as of" in o["fixed"][0]
-            and o["fixed"][1] == "☆ Save change",
+            and o["fixed"][1] == "Save change",
             "another player for a spot": len(o["opts"]) >= 2 and all("$" in t and h >= 44 for t, h in o["opts"]) and o["picked"][0] is True
             and "Tap Save change" in o["picked"][1],
             "saved over its own copy": o["saved"][:2] == [1, True] and "Changed here" in o["saved"][2] and "Tap Save change" not in o["saved"][2],

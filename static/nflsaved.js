@@ -53,19 +53,26 @@ function _nsRows() { return Array.isArray(_NS.list) ? _NS.list : []; }
 function _nsKey(dg, lineup) { return `${dg}|${(lineup || []).map((p) => p.name).sort().join("|")}`; }
 // ... or the one it was just saved as: a board can spell a name another way than DraftKings, whose spelling the list keeps
 function _nsSavedAs(key) { return _nsRows().find((r) => _nsKey(r.dg, r.players) === key || r.id === _NS.as[key]) || null; }
+// What the button says. The sheet's own lineup beside one he saved off the same slate says it is not that one (on the NBA
+// page a rebuilt lineup passed for the saved one, 2026-12-23); a board's rows are choices, not his.
+function _nsWord(id, r) {
+  if (_nsSavedAs(r.key)) return ["✓ Saved", " pk-on"];
+  return id.startsWith("sheet:") && _nsRows().some((x) => String(x.dg) === String(r.dg)) ? ["Not saved · Save", " nd-unsaved"] : ["☆ Save", ""];
+}
 function nflSaveBtn(where, i, dg, lineup) {
   const slots = (lineup || []).map((p) => p.slot).sort().join();
   if (!dg || slots !== _NS_SLOTS.slice().sort().join()) return "";         // Classic only, and never a half lineup
   const id = `${where}:${i}`, key = _nsKey(dg, lineup);
   _NS.reg[id] = { dg, key, lineup: lineup.map((p) => ({ slot: p.slot, name: p.name, team: p.team || "" })) };
-  return ` <button type="button" class="pk-btn ns-save${_nsSavedAs(key) ? " pk-on" : ""}" data-nsave="${_nsEsc(id)}" title="Keep this lineup in Saved lineups at the top of this page, for Late swap">${_nsSavedAs(key) ? "★ Saved" : "☆ Save"}</button><span class="small nd-q ns-err"></span>`;
+  return ` <button type="button" class="pk-btn ns-save${_nsWord(id, _NS.reg[id])[1]}" data-nsave="${_nsEsc(id)}" title="Keep this lineup in Saved lineups at the top of this page, for Late swap">${_nsWord(id, _NS.reg[id])[0]}</button><span class="small nd-q ns-err"></span>`;
 }
 function _nsMarks() {
   for (const b of document.querySelectorAll("[data-nsave]")) {
     const r = _NS.reg[b.dataset.nsave];
     if (!r || b.disabled) continue;
-    const on = !!_nsSavedAs(r.key);
-    b.classList.toggle("pk-on", on); b.textContent = on ? "★ Saved" : "☆ Save";
+    const [word, cls] = _nsWord(b.dataset.nsave, r);
+    for (const c of ["pk-on", "nd-unsaved"]) b.classList.toggle(c, cls === ` ${c}`);
+    b.textContent = word;
   }
 }
 async function _nsSaveClick(ev) {
@@ -195,7 +202,7 @@ function _nsDraw() {
   if (_NS.lu) {
     const mine = _nsRows().find((r) => r.id === _NS.lu.id), same = !!mine && JSON.stringify(mine.ids) === JSON.stringify(_NS.lu.ids), sv = _NS.saving;
     h += `<div class="matchup-card nd-lu ns-card"><div class="nd-luhead"><b>Your lineup</b> saved ${_nsMT((mine || _NS.lu).ts)} · ${Number(_NS.lu.games)}-game classic
-      <button type="button" class="track-mini" data-ns="ask"${(_NS.ans || {}).busy ? " disabled" : ""}>Late swap</button><button type="button" class="track-mini nd-save${same ? " pk-on" : ""}" data-ns="save"${sv.busy ? " disabled" : ""}>${sv.busy ? "Saving…" : same ? "★ Saved" : mine ? "☆ Save change" : "☆ Save"}</button><button type="button" class="track-mini" data-ns="close">Close</button></div>
+      <button type="button" class="track-mini" data-ns="ask"${(_NS.ans || {}).busy ? " disabled" : ""}>Late swap</button><button type="button" class="track-mini nd-save${same ? " pk-on" : mine ? " nd-unsaved" : ""}" data-ns="save"${sv.busy ? " disabled" : ""}>${sv.busy ? "Saving…" : same ? "✓ Saved" : mine ? "Save change" : "☆ Save"}</button><button type="button" class="track-mini" data-ns="close">Close</button></div>
       ${sv.error ? `<p class="ns-line nd-q" role="status">Not saved: ${_nsEsc(sv.error)}</p>` : ""}<div class="ns-ans" role="status">${_nsAnswer()}</div>${_nsTable()}</div>`;
   }
   el.innerHTML = h;

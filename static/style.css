@@ -1703,6 +1703,10 @@ body.nv-lock { overflow: hidden; }
   color: inherit; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
 .nd-saved .pk-btn { flex: none; min-width: 36px; min-height: 36px; }
 .nd-lu { scroll-margin-top: 120px; }
+/* saved is green, anything else beside a saved lineup is amber: the two used to differ by one letter */
+.nd-save.pk-on { border-color: var(--yes); color: var(--yes); font-weight: 600; }
+.nd-save.nd-unsaved, .ns-save.nd-unsaved { border-color: var(--hold); color: var(--hold); }
+.nd-notmine { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--hold); background: var(--card2); line-height: 1.45; overflow-wrap: anywhere; }
 /* the same, on the NFL page (static/nflsaved.js): the late-swap answer line by line, and a spot's other players */
 #nflSavedBox:empty { display: none; }
 .ns-line { margin: 6px 0; font-size: 0.85rem; line-height: 1.45; overflow-wrap: anywhere; }

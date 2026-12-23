@@ -755,6 +755,34 @@ function _ndSavedOf(i) {
   const all = Array.isArray(_ND.saved) ? _ND.saved : [], ids = JSON.stringify(_ND.lineups[i]);
   return all.find((r) => r.id === _ND.from[i]) || all.find((r) => JSON.stringify(r.ids) === ids) || null;
 }
+// The owner, 2026-12-23: he reloaded, pressed Build again and "the star kept saying saved by the lineup so I assumed it was the
+// same one because most of the people were the same". Build picks from scratch on the newest numbers, and all that moved
+// was "★ Saved" to "☆ Save". So a lineup that is not one he saved says so, names who is in and who is out, and brings
+// the saved one back in one tap. DraftKings' upload ids belong to one slate, so they say which saved lineups are its.
+function _ndMine() {
+  const ids = _ndIds();
+  return Array.isArray(_ND.saved) ? _ND.saved.filter((r) => (r.ids || []).some(Boolean) && r.ids.every((x) => x === "" || ids.has(x))) : [];
+}
+// The saved lineup that lineup i is NOT, the nearest one of the slate; null when i is a saved one, a change of the one it
+// was opened from ("Save change" says that), still empty, or when none is saved.
+function _ndOther(i, mine) {
+  const l = _ND.lineups[i] || [], key = JSON.stringify(l);
+  if (!l.some(Boolean) || mine.some((r) => r.id === _ND.from[i] || JSON.stringify(r.ids) === key)) return null;
+  const shared = (r) => r.ids.filter((x) => x && l.includes(x)).length;
+  return mine.reduce((best, r) => (!best || shared(r) > shared(best) ? r : best), null);
+}
+function _ndNotMine(i, mine) {
+  const r = _ndOther(i, mine);
+  if (!r) return "";
+  const l = _ND.lineups[i], name = {};
+  for (const p of (_ND.slate || {}).players || []) { name[p.id] = p.name; if (p.cpt_id) name[p.cpt_id] = p.name; }
+  const say = (ids) => ids.map((x) => _ndEsc(name[x] || "a player")).join(", ");
+  const come = l.filter((x) => x && !r.ids.includes(x)), leave = r.ids.filter((x) => x && !l.includes(x));
+  const at = _ND.lineups.findIndex((x) => JSON.stringify(x) === JSON.stringify(r.ids));
+  return `<div class="small nd-notmine" role="status"><b class="nd-q">Not the lineup you saved</b> (${_ndMT(r.ts)}). ${come.length || leave.length
+    ? `In: <b>${say(come) || "nobody"}</b>. Out: <b>${say(leave) || "nobody"}</b>.` : "The same players in other spots."} ${at >= 0 ? `Yours is #${at + 1}.` : "Yours has not changed."}
+    <button type="button" class="track-mini" data-nd="opensaved" data-id="${_ndEsc(r.id)}">Open my saved lineup</button></div>`;
+}
 async function _ndSave(el, i) {
   const was = _ndSavedOf(i), ask = { busy: true };
   _ND.saving[i] = ask; _ndDraw(el);
@@ -1293,7 +1321,14 @@ function _ndLineups() {
   const mmNote = r.minutes_model === "headroom" ? `<b class="nd-q">Built on the newer minutes model (unproven).</b> ` : "";
   let h = `<h3 class="nd-h3">Lineups</h3><p class="small nd-muted">${mmNote}${r.labels ? _ndEsc(r.labels.objective) + ". " : ""}${qNote}${r.sequential ? _ndEsc(r.labels.portfolio) + ". " : ""}Ownership is not modelled yet; nothing here is an estimate of a contest finish.</p>`;
   h += `<div class="nd-ctl"><button type="button" class="primary" data-nd="export">Export ${_ND.lineups.length} for DraftKings upload</button><span class="small nd-muted">Every lineup is re-checked against the salary file before the file is written.</span></div>`;
-  if (_ND.keptTs) h += `<p class="small nd-kept">Your lineup${_ND.lineups.length === 1 ? "" : "s"} from ${_ndMT(_ND.keptTs)} and your confirmations, kept in this browser until the slate's last game starts.</p>`;
+  if (_ND.keptTs) h += `<p class="small nd-kept">The lineup${_ND.lineups.length === 1 ? "" : "s"} last on this page, from ${_ndMT(_ND.keptTs)}, with your confirmations: kept in this browser until the slate's last game starts.</p>`;
+  // his saved lineups of this slate: a few on screen each say who differs, a portfolio says it once
+  const mineAll = _ndMine(), few = _ND.lineups.length <= 3, others = _ND.lineups.filter((_l, i) => _ndOther(i, mineAll)).length;
+  if (!few && others) {
+    const yours = _ND.lineups.map((_l, i) => i).filter((i) => _ND.lineups[i].some(Boolean) && !_ndOther(i, mineAll)).map((i) => `#${i + 1}`);
+    h += `<div class="small nd-notmine" role="status"><b class="nd-q">${yours.length ? `Only ${yours.join(", ")} ${yours.length === 1 ? "is a lineup" : "are lineups"} you saved` : `None of these ${_ND.lineups.length} is a lineup you saved`}.</b> Yours ${mineAll.length === 1 ? "has" : "have"} not changed.
+      <button type="button" class="track-mini" data-nd="opensaved" data-id="${_ndEsc(mineAll[0].id)}">Open my ${mineAll.length === 1 ? "saved lineup" : "newest saved lineup"}</button></div>`;
+  }
   if (r.concentration && r.concentration.entries >= 3) {
     const c = r.concentration;
     h += `<p class="small">Most used: ${c.players.slice(0, 6).map((x) => `${_ndEsc(x.name)} ${x.n}/${c.entries}`).join(" · ")}${c.flags.length ? ` <span class="nd-q">${c.flags.map(_ndEsc).join(" · ")}</span>` : ""}</p>`;
@@ -1332,7 +1367,7 @@ function _ndLineups() {
     // his saved copy of it: the button says whether what is on screen is what is saved
     const mine = _ndSavedOf(i), same = !!mine && JSON.stringify(mine.ids) === JSON.stringify(ids), sv = _ND.saving[i] || {};
     if (same) _ND.from[i] = mine.id;
-    const saveBtn = `<button type="button" class="track-mini nd-save${same ? " pk-on" : ""}" data-nd="save" data-i="${i}" title="Keep this lineup on the site: it is in Saved lineups at the top after the page reloads, on any device"${sv.busy ? " disabled" : ""}>${sv.busy ? "Saving…" : same ? "★ Saved" : mine ? "☆ Save change" : "☆ Save"}</button>`;
+    const saveBtn = `<button type="button" class="track-mini nd-save${same ? " pk-on" : mine || _ndOther(i, mineAll) ? " nd-unsaved" : ""}" data-nd="save" data-i="${i}" title="Keep this lineup on the site: it is in Saved lineups at the top after the page reloads, on any device"${sv.busy ? " disabled" : ""}>${sv.busy ? "Saving…" : same ? "✓ Saved" : mine ? "Save change" : _ndOther(i, mineAll) ? "Not saved · Save" : "☆ Save"}</button>`;
     const saveErr = sv.error ? `<div class="small nd-swap nd-q" role="status">Not saved: ${_ndEsc(sv.error)}</div>` : "";
     const head = !built ? (same ? `saved` : _ND.keptTs ? `kept` : `by hand`) : edited ? `edited by you` : `${lu.proven ? "proven optimal" : "NOT proven optimal (time limit)"}${objTxt}`;
     const check = ck ? (ck.errors && ck.errors.length ? `<p class="nd-msg neg small">${ck.errors.map(_ndEsc).join(" · ")}</p>` : `<p class="small nd-ok">Legal under DraftKings' rules${ck.warnings && ck.warnings.length ? `: ${ck.warnings.map(_ndEsc).join(" · ")}` : ""}.</p>`) : "";
@@ -1345,7 +1380,7 @@ function _ndLineups() {
     const nowTxt = built && !edited && lu.sum_mean != null && filled === ids.length && Math.abs(pts - lu.sum_mean) >= 0.05
       ? ` when built, <b>${_ndNum(pts)}</b> on the table now` : "";
     h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(built && !edited ? lu.sum_mean : filled ? pts : null)}${nowTxt}
-      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="After a game has started: keep the players who have started where they are and choose the rest again">Late swap</button>` : ""}${saveBtn}</div>${saveErr}${_ndSwapBox(i)}
+      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="After a game has started: keep the players who have started where they are and choose the rest again">Late swap</button>` : ""}${saveBtn}</div>${saveErr}${few || _ND.swap[i] ? _ndNotMine(i, mineAll) : ""}${_ndSwapBox(i)}
       <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}${foot}</tbody></table></div>${check}${sim}${whyHtml}</div>`;
   });
   return h + _ND_HAND;
