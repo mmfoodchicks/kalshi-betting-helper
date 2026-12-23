@@ -44,12 +44,7 @@
    "free_gb": 336,
    "total_gb": 2000.4
   },
-  "failing": [
-   {
-    "fails": 1,
-    "job": "deep nightly"
-   }
-  ],
+  "failing": [],
   "pull_error": false,
   "state": "on",
   "task": null
