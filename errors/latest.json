@@ -1,6 +1,28 @@
 {
  "errors": [
   {
+   "code": "CRYPTO-src",
+   "id": 4733,
+   "last_ts": 1797993789.465174,
+   "msg": "TimeoutError: The read operation timed out",
+   "n": 1,
+   "path": "kraken:SOLUSD",
+   "pid": 196,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 406, in _proxy_now\n    q = fn(sym)\n        ^^^^^^^\n  File \"/app/crypto_terminal.py\", line 375, in _src_kraken\n    d = (_get(f\"https://api.kraken.com/0/public/Ticker?pair={sym}\") or {}).get(\"result\") or {}\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 519, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 536, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1404, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1365, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1443, in getresponse\n    response.begin()\n  File \"/usr/local/lib/python3.11/http/client.py\", line 337, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 298, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/socket.py\", line 718, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1327, in recv_into\n    return self.read(nbytes, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1179, in read\n    return self._sslobj.read(len, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+   "ts": 1797993789.465174
+  },
+  {
+   "code": "CRYPTO-src",
+   "id": 4732,
+   "last_ts": 1797992709.0390582,
+   "msg": "TimeoutError: The read operation timed out",
+   "n": 1,
+   "path": "kraken:SOLUSD",
+   "pid": 196,
+   "tb": "Traceback (most recent call last):\n  File \"/app/crypto_terminal.py\", line 406, in _proxy_now\n    q = fn(sym)\n        ^^^^^^^\n  File \"/app/crypto_terminal.py\", line 375, in _src_kraken\n    d = (_get(f\"https://api.kraken.com/0/public/Ticker?pair={sym}\") or {}).get(\"result\") or {}\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/crypto_terminal.py\", line 119, in _get\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 519, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 536, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1404, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1365, in do_open\n    r = h.getresponse()\n        ^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1443, in getresponse\n    response.begin()\n  File \"/usr/local/lib/python3.11/http/client.py\", line 337, in begin\n    version, status, reason = self._read_status()\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/http/client.py\", line 298, in _read_status\n    line = str(self.fp.readline(_MAXLINE + 1), \"iso-8859-1\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/socket.py\", line 718, in readinto\n    return self._sock.recv_into(b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1327, in recv_into\n    return self.read(nbytes, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1179, in read\n    return self._sslobj.read(len, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: The read operation timed out\n",
+   "ts": 1797992709.0390582
+  },
+  {
    "code": "UFCP-market-map",
    "id": 4731,
    "last_ts": 1797963947.2894368,
@@ -6962,39 +6984,17 @@
    "pid": 4894,
    "tb": "",
    "ts": 1797401715.031768
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4098,
-   "last_ts": 1797399898.758058,
-   "msg": "Rush Yds: the model sits -12.9 points off Kalshi's mid over 54 rungs in 6 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 4894,
-   "tb": "",
-   "ts": 1797399898.758058
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4097,
-   "last_ts": 1797398970.2682037,
-   "msg": "Rush Yds: the model sits -12.6 points off Kalshi's mid over 51 rungs in 6 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 4849,
-   "tb": "",
-   "ts": 1797398970.2682037
   }
  ],
- "generated_at": 1797980498.4144354,
+ "generated_at": 1798005413.8175223,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1797398970.2682037,
+   "first_ts": 1797401715.031768,
    "last_msg": "Receptions: the model sits -4.1 points off Kalshi's mid over 360 rungs in 13 games",
    "last_ts": 1797783430.9420323,
-   "n": 300,
-   "variants": 223
+   "n": 298,
+   "variants": 221
   },
   {
    "code": "CRYPTO-log",
@@ -7024,9 +7024,9 @@
    "code": "CRYPTO-src",
    "first_ts": 1797697201.174556,
    "last_msg": "TimeoutError: The read operation timed out",
-   "last_ts": 1797885010.5618877,
-   "n": 94,
-   "variants": 4
+   "last_ts": 1797993789.465174,
+   "n": 96,
+   "variants": 6
   },
   {
    "code": "CRYPTO-grade",
