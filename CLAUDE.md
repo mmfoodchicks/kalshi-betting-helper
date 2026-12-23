@@ -2341,6 +2341,11 @@ data-only `sim-history` branch (which never deploys):
       simulation had landed before his tip.
     - `readfill` simulates both fills itself, so the switch cannot touch the February read. It becomes the default only
       if that read says so.
+  - **Minutes on the day after a game** (2026-12-23, `research/nba_b2b_read.py`, `research/reports/nba_b2b.md`, guards B21-B22;
+    the owner asked whether minutes or effort tires a man). On the seen seasons a big night adds no tiredness beyond its
+    minutes, and 35+ minutes cost about a minute the next day. The registered correction (0.148 minutes off for every minute
+    over 26 played the day before) FAILED its one read on 2023-24 (minutes z 0.61, points z -0.01): the engine keeps its one
+    back-to-back constant. Not confirmed, not shown to be zero; a retry is a new registration on fresh games.
   - **A stopped lane takes its workers with it** (`nba_dfs_proj._end_with_parent`, MS6). An update ends the lane with
     terminate(), one process; a simulation's pool workers played on, then waited for good with their books in memory
     (three of three, reproduced). Any other pool a lane can be stopped in the middle of needs the same initializer.

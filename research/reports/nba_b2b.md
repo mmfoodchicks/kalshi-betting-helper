@@ -67,3 +67,20 @@ numbers were fitted there): P1 z about 2.8, P2 about 1.6.
 A PASS makes it a change that may go into the projection, off the path the registered tests read (their rows and `simulate`
 stay as they are), on the owner's word. A FAIL leaves the engine as it is; another shape is a new registration on fresh games.
 <!-- B2BPREREG END -->
+
+## The read (2026-12-23 21:41 UTC, once; `research/data/nba_b2b/read.json`): FAIL
+
+The rule was committed (cd3e38a) before the season's rows were built. 283 games, 2,976 next-day men.
+
+| Registered criterion | Result | |
+|---|---|---|
+| P1 next-day men's minutes, z >= 2 | +0.09 +/- 0.15, z 0.61 | fails |
+| P2 next-day men's points, better | -0.002 +/- 0.24, z -0.01 | fails |
+| P3 everyone in those games, points, z >= -1 | +0.07 +/- 0.13, z 0.57 | holds |
+| P4 tails in [0.07, 0.13] | 0.122 / 0.104 | holds |
+
+**Nothing changes in the engine.** In 2023-24 men who had played 35+ minutes came in 0.65 minutes and 0.39 points under the
+engine (475 men); the candidate took off more than that and left them 0.53 points over. The effect is not shown to be zero:
+the interval on minutes (-0.20 to +0.39) still holds the development figure (+0.38), and the engine's own minutes model
+had 2023-24 in its fit, which flatters it here. It is not confirmed, so it does not ship; another shape, or this one again,
+is a new registration on fresh games.

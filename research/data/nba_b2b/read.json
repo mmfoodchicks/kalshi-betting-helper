@@ -1,0 +1,93 @@
+{
+ "CAP": 40.0,
+ "FREE": 26.0,
+ "K": 0.148,
+ "bands": [
+  {
+   "minutes_missed_new": -0.45,
+   "minutes_missed_now": -0.23,
+   "n": 1015,
+   "points_missed_new": -0.45,
+   "points_missed_now": -0.26,
+   "yesterday": [
+    0,
+    20
+   ]
+  },
+  {
+   "minutes_missed_new": 0.13,
+   "minutes_missed_now": 0.34,
+   "n": 990,
+   "points_missed_new": -0.17,
+   "points_missed_now": 0.01,
+   "yesterday": [
+    20,
+    30
+   ]
+  },
+  {
+   "minutes_missed_new": -0.03,
+   "minutes_missed_now": -0.38,
+   "n": 496,
+   "points_missed_new": -0.16,
+   "points_missed_now": -0.52,
+   "yesterday": [
+    30,
+    35
+   ]
+  },
+  {
+   "minutes_missed_new": 0.17,
+   "minutes_missed_now": -0.65,
+   "n": 475,
+   "points_missed_new": 0.53,
+   "points_missed_now": -0.39,
+   "yesterday": [
+    35,
+    60
+   ]
+  }
+ ],
+ "games": 283,
+ "minutes_next_day_men": {
+  "gain": 0.09150010080645192,
+  "n": 2976,
+  "se": 0.1499688821022129,
+  "z": 0.6101272445579013
+ },
+ "points_everyone": {
+  "gain": 0.07146255067390185,
+  "n": 5713,
+  "se": 0.1257589574108939,
+  "z": 0.5682501838848052
+ },
+ "points_next_day_men": {
+  "gain": -0.0024120060483867538,
+  "n": 2976,
+  "se": 0.2398561832963193,
+  "z": -0.010056051152147917
+ },
+ "read_utc": "2026-12-23T21:41:15",
+ "rows_sha256": "e61c70d090650dd4db4b9a0fdc0af698af81d30731bc361b6e518aa4cc2aedaa",
+ "rule": {
+  "P1 minutes, next-day men": false,
+  "P2 points, next-day men": false,
+  "P3 points, everyone in those games": true,
+  "P4 tails": true,
+  "verdict": "FAIL"
+ },
+ "rule_sha256": "4bb6fa5a1eb2f71d871da30b93dc9d6a4e264ade957d497583cca89335e2d959",
+ "season": 2023,
+ "since": "2023-12-01",
+ "tails_below_p10_above_p90": {
+  "new": [
+   0.12180779569892473,
+   0.10416666666666667
+  ],
+  "now": [
+   0.12214381720430108,
+   0.10450268817204302
+  ]
+ },
+ "worlds": 500
+}
