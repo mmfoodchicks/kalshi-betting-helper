@@ -7243,7 +7243,7 @@ _lobby12 = {"DraftGroups": [
     {"DraftGroupId": 153098, "Sport": "F1", "StartDateEst": "2026-09-06T09:00:00",
      "GameCount": 1, "ContestTypeId": 192, "ContestStartTimeSuffix": "(Monza Snake)"}]}
 _odg12 = _dk12._get
-_dk12._get = lambda url, timeout=25: _lobby12
+_dk12._get = lambda url, timeout=25, meta=None: _lobby12
 _rc12._form_cache.pop(("dk_slates", "f1"), None)
 try:
     _sl12 = _dk12.slates("f1")
@@ -7275,7 +7275,7 @@ _du12 = {"contestDetail": {
     "totalPayouts": 18000.0, "maximumEntries": 2000, "entries": 5,
     "payoutSummary": [{"minPosition": 1, "maxPosition": 900, "payoutDescriptions": [{"value": 20.0}]}]}}
 _odg12 = _dk12._get
-_dk12._get = lambda url, timeout=25: _det12 if "/194347482?" in url else _du12
+_dk12._get = lambda url, timeout=25, meta=None: _det12 if "/194347482?" in url else _du12
 for _k12 in (("dk_contest", 194347482), ("dk_contest", 7)):
     _rc12._form_cache.pop(_k12, None)
 try:
@@ -7304,7 +7304,7 @@ _df12 = {"draftables": [dict(_g1, displayName=f"d{i % 22}", salary=8000 if i < 2
 # classic NFL: position + FLEX rows for every skill player, across 16 games
 _dc12 = {"draftables": [{"displayName": f"p{i % 20}", "salary": 5000, "rosterSlotId": 67 if i < 20 else 70,
                          "competition": {"competitionId": i % 16, "name": f"g{i % 16}"}} for i in range(40)]}
-_dk12._get = lambda url, timeout=25: _dr12 if "/901/" in url else _df12 if "/902/" in url else _dc12
+_dk12._get = lambda url, timeout=25, meta=None: _dr12 if "/901/" in url else _df12 if "/902/" in url else _dc12
 for _k12 in (("dk_shape", 901, "nfl"), ("dk_shape", 902, "f1"), ("dk_shape", 903, "nfl")):
     _rc12._form_cache.pop(_k12, None)
 try:
@@ -7342,7 +7342,7 @@ _sdd12 = {"draftables": [{"displayName": "Drake Maye", "salary": 15000, "positio
                          {"displayName": "Drake Maye", "salary": 10000, "position": "QB", "rosterSlotId": 512, "playerDkId": 1}]}
 _mlb12 = {"draftables": [{"displayName": "Mookie Betts", "salary": 5200, "position": "2B", "rosterSlotId": 1, "playerDkId": 9},
                          {"displayName": "Mookie Betts", "salary": 5200, "position": "OF", "rosterSlotId": 2, "playerDkId": 9}]}
-_dk12._get = lambda url, timeout=25: _f1d12 if "/911/" in url else _sdd12 if "/912/" in url else _mlb12
+_dk12._get = lambda url, timeout=25, meta=None: _f1d12 if "/911/" in url else _sdd12 if "/912/" in url else _mlb12
 for _k12 in (("dk_players", 911), ("dk_players", 912), ("dk_players", 913)):
     _rc12._form_cache.pop(_k12, None)
 try:
@@ -19611,7 +19611,7 @@ _nba6 = {"DraftGroups": [
     "Contests": [{"n": "NHL $250K Shot", "dg": 11}, {"n": "NHL Snake $10,600 3-Player", "dg": 12}, {"n": "NHL Snake $5,300 3-Player", "dg": 12}]}
 try:
     _dk6.racing._cached = lambda key, ttl, build: build()
-    _dk6._get = lambda url, timeout=25: _nba6 if "sport=NHL" in url else _lobby6
+    _dk6._get = lambda url, timeout=25, meta=None: _nba6 if "sport=NHL" in url else _lobby6
     _sl6 = [s["draft_group_id"] for s in _dk6.slates("nfl")]
     _sb6 = [s["draft_group_id"] for s in _dk6.slates("nhl")]
 finally:
@@ -19635,7 +19635,7 @@ _dr6 = {"draftables": [
      "competition": {"name": "WAS @ SF", "startTime": "2026-10-20T00:15:00.0000000Z"}}]}
 try:
     _dk6.racing._cached = lambda key, ttl, build: build()
-    _dk6._get = lambda url, timeout=25: _dr6
+    _dk6._get = lambda url, timeout=25, meta=None: _dr6
     _pl6 = {p["name"]: p for p in _dk6.players(99)}
     _csv6 = _dk6.salaries_csv(99, dated=True)
     _csv6u = _dk6.salaries_csv(99)
@@ -23458,7 +23458,7 @@ _lobby_bb = {"Contests": [
     {"DraftGroupId": 155204, "Sport": "NFL", "StartDateEst": _thu_bb, "GameCount": 1, "ContestTypeId": 96},
     {"DraftGroupId": 155198, "Sport": "NFL", "StartDateEst": _sun_bb, "GameCount": 10, "ContestTypeId": 21}]}
 _odg_bb = _dk_bb._get
-_dk_bb._get = lambda url, timeout=25: _lobby_bb
+_dk_bb._get = lambda url, timeout=25, meta=None: _lobby_bb
 _rc_bb._form_cache.pop(("dk_slates", "nfl"), None)
 try:
     _sl_bb = _dk_bb.slates("nfl")
