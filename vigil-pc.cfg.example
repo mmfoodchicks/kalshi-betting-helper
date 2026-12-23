@@ -45,7 +45,7 @@
   "email": {
     "to": "YOUR-ADDRESS@gmail.com",
     "app_pass": "PASTE-THE-16-CHARACTER-GOOGLE-CODE-HERE",
-    "events": ["tourney", "failed", "nba", "eval", "nightly", "swap"],
+    "events": ["tourney", "failed", "nba", "eval", "nightly"],
     "message": "Your PC finished a simulation for the {sim}."
   },
   "alpaca": {

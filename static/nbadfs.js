@@ -645,10 +645,10 @@ async function _ndExport(el) {
   _ndDraw(el);
 }
 
-async function _ndLateSwap(el, i) {
+async function _ndLateSwap(el, i, settings) {
   const ask = { busy: true }, table = _ND.slate.read_ts;
   _ND.swap[i] = ask; _ndDraw(el);          // the press answers at once, beside the button
-  const d = await _ndJSON("/api/nba/dfs/lateswap", _ndReq({ lineup: _ND.lineups[i], settings: _ndSettingsBody() }))
+  const d = await _ndJSON("/api/nba/dfs/lateswap", _ndReq({ lineup: _ND.lineups[i], settings: settings || _ndSettingsBody() }))
     .catch(() => ({ error: "network error" }));
   if (_ND.swap[i] !== ask) return;         // a new build, his own edit or a second press while the server worked
   _ND.swap[i] = Object.assign(d, { table });
@@ -757,7 +757,7 @@ function _ndWatchLine(w, rows) {
   if (!w.next_ts && !found) return "";
   const mail = { on: "and emails you only if there is something to change", failing: `<span class="nd-q">but your PC's last email did not go out</span>`,
     off: `<span class="nd-q">but email is not set up on your PC, so look here</span>` }[w.email] || `<span class="nd-q">but no email has gone out from your PC yet, so look here too</span>`;
-  const says = !w.next_ts ? "" : !w.pc_on ? `<span class="nd-q">Your PC is off, so Vigil is not checking these: tap Late swap yourself before each start.</span>`
+  const says = !w.next_ts ? "" : !w.asking ? `<span class="nd-q">Your PC is not checking these right now (it is off, or finishing something before it updates): tap Late swap yourself before each start.</span>`
     : `Vigil runs Late swap on these by itself, ${mail}. Next look <b>${_ndMT(w.next_ts)}</b>.`;
   return `<p class="small nd-watch">${says}${found}</p>`;
 }
@@ -772,7 +772,9 @@ async function _ndAsked(el) {
   await _ndOpenSaved(el, ask.id);
   const i = _ND.lineups.findIndex((l, k) => _ND.from[k] === ask.id);
   if (i < 0 || !((_ND.slate || {}).rules || {}).late_swap) return;
-  await _ndLateSwap(el, i);
+  // the settings it was saved with, as Vigil's own look used them: this phone's may be others
+  const kept = (_ND.saved.find((r) => r.id === ask.id) || {}).settings;
+  await _ndLateSwap(el, i, kept ? Object.assign({}, kept, { confirmed: _ND.confirmed.slice() }) : null);
   const card = el.querySelectorAll(".nd-lu")[i];
   if (card) card.scrollIntoView({ block: "start" });
 }

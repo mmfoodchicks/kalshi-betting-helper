@@ -14,7 +14,9 @@ PC's own checkout can never mail anyone.
               "app_pass": "the 16-character code Google shows once",
               "from": optional, the Gmail ACCOUNT address (default "to"; not "Name <addr>", not an alias),
               "smtp": optional ("smtp.gmail.com:587" -- STARTTLS only; port 465 is not supported),
-              "events": optional, default every one: ["tourney", "failed", "nba", "eval", "nightly", "swap"],
+              "events": optional, default every one: ["tourney", "failed", "nba", "eval", "nightly"],
+              "swap": optional, false switches the late-swap answers off (a list of events written before they
+                      existed, 2026-12-23, never does),
               "message": optional, the owner's own opening line for every FINISHED simulation, "{sim}" replaced
                          by what finished (the contest's name, "HOU @ PIT showdown", "NBA DFS slate on 2026-12-06")}
 
@@ -83,10 +85,13 @@ def config(cfg=None):
 
 
 def wants(event, cfg=None):
-    """Whether this event type is switched on (every one, unless "events" lists the ones wanted)."""
+    """Whether this event type is switched on (every one, unless "events" lists the ones wanted; the late-swap
+    answers have a switch of their own)."""
     c = config(cfg)
     if c is None:
         return False
+    if event == "swap":
+        return c.get("swap") is not False
     ev = c.get("events")
     return event in EVENTS and (ev is None or event in ev)
 
@@ -388,9 +393,12 @@ def _swap_steps(look, v, at):
 
 def swap_found(look, v, **kw):
     """Vigil ran Late swap on a saved lineup by itself and there is a reason to change it (swap_watch's verdict `v` on
-    the look it was made for). The same answer is sent once; one about a man who is out, once a start time."""
+    the look it was made for). The time to do it by is the NEXT start of the slate (`by_ts`): with two starts closer
+    than the lead, the later one's look runs while the earlier is still ahead. The same answer is sent once; one about a
+    man who is out, once a start time."""
     import hashlib
-    sport, at = str(look["sport"]), _mt_time(look["wave_ts"])
+    by = v.get("by_ts") or look["wave_ts"]
+    sport, at = str(look["sport"]), _mt_time(by)
     gain, moved = v.get("gain"), [r for r in v["lineup"] if r["was"]]
     was, now_in = [r["was"] for r in moved], [r["name"] for r in moved]
     leave, come = [x for x in was if x not in now_in], [x for x in now_in if x not in was]
@@ -408,7 +416,7 @@ def swap_found(look, v, **kw):
         lines += ["", f"Note: {v['note']}."]
     lines += _swap_steps(look, v, at) + ["", "Projections are not results."]
     sig = hashlib.sha1("|".join(v["out"] + v["doubt"] + [r["name"] for r in v["lineup"]]).encode()).hexdigest()[:12]
-    return send("swap", f"swap:{v['id']}:{sig}" + (f":{int(look['wave_ts'])}" if v["out"] else ""),
+    return send("swap", f"swap:{v['id']}:{sig}" + (f":{int(by)}" if v["out"] else ""),
                 f"{sport.upper()} {title}", lines, **kw)
 
 

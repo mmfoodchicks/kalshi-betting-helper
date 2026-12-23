@@ -41,7 +41,9 @@ def nba(slate, pj, rec, now):
         return none()
     if not (pj or {}).get("available"):
         return none(error=(pj or {}).get("why") or "the projections are not available")
-    conf = [x for x in rec.get("confirmed") or [] if N._pid_of(slate, x) is not None]
+    # every confirmation he had when he saved it, as his own Late swap button sends them
+    conf = [x for x in dict.fromkeys(list(rec.get("confirmed") or []) + list((rec.get("settings") or {}).get("confirmed") or []))
+            if N._pid_of(slate, x) is not None]
     gates = N.gate_pool(slate, pj, now=now, confirmed=conf)
     held = [pid for pid in ahead if not gates[pid]["allowed"]]
     out = [pid for pid in held if gates[pid]["level"] == "out"]
@@ -86,8 +88,9 @@ def nfl_verdict(a, now):
         v["note"] = f"DraftKings' statuses here are {old} minutes old: check your open players on DraftKings too"
     pick = better if better.get("worth") else fix if fix.get("ids") else None
     if pick:
-        v.update(act=True, gain=round(pick["proj"] - sum(r["proj"] or 0.0 for r in rows if not r["out"]), 1),
+        v.update(act=True, gain=round(pick["proj"] - sum(r["proj"] or 0.0 for r in rows if r["locked"] or not r["out"]), 1),
                  lineup=_rows(nfl_lateswap.SLOTS, [r["name"] for r in rows], pick["names"]))
     elif v["act"]:
         v["note"] = "no legal replacement was found" + (f"; {v['note']}" if v["note"] else "")
-    return v
+    # "nothing better" off statuses from before the inactives is not an answer
+    return v if v["act"] or old < 10 else dict(v, error=v["note"])

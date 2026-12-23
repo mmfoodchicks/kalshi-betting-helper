@@ -105,17 +105,18 @@ def _time_checks(ck):
         F.edit(lambda rows: [r.pop(k) for r in rows for k in ("waves", "starts")])
         old = when(day, "nba") == [(-12, 0, [a]), (-5, 0, [a]), (-12, 120, [a]), (-5, 120, [a])] and len(when(day, "nfl")) == 4
         # what the last look found, on his page's row, until he saves a change
-        V.note_look(a, True, None, now=t - 700)
-        V.note_look("gone", True, None)
+        mine = next(x for x in V.listing(t - 800) if x["id"] == a)["ts"]
+        marks = [V.note_look(a, True, None, now=t - 700, of=mine), V.note_look("gone", True, None),
+                 V.note_look(a, False, "x", now=t - 600, of=mine - 1)] == [True, False, False]     # saved again since: not its verdict
         found = V.listing(t - 600)[0]["look"] == {"ts": t - 700, "act": True, "why": None}
         V.save(s, "", ["0", "2", "1"], dg="5", replace=a, now=t - 500)
         reset = V.listing(t - 400)[0]["look"] is None
-    ok = [full, due, later, over, shared, empty, one, nfl, old, found, reset]
+    ok = [full, due, later, over, shared, empty, one, nfl, old, marks, found, reset]
     ck("SW1 Vigil looks at a saved lineup before every start time at which somebody of his has not started, basketball 12 "
        "and 5 minutes before and football 80 and 15, one list a start however many lineups wait on it; a start later than "
        "his last man's is none of his, a lineup with an empty slot is not one yet, a look he saved after is not made "
        "again, a showdown has its one start, a row saved before the times were kept uses its slate's first and last; "
-       "what a look found stands on his page until he saves a change", all(ok), str(ok))
+       "what a look found stands on his page until he saves a change, and never lands on a lineup saved again since", all(ok), str(ok))
 
 
 # ---- SW2 ----------------------------------------------------------------------------------------------------------------
@@ -193,6 +194,11 @@ def _nba_checks(ck):
         q, qc = ask(best, pj3), ask(best, pj3, conf=[star])
         doubt = q["act"] and q["doubt"] == [f"{by[star]['name']} (questionable)"] and not q["out"] and q["gain"] < 0 \
             and not qc["act"] and not qc["doubt"]
+        # a man he had confirmed who is not in the lineup may come in, as his own button would let him
+        without = [next(p["id"] for p in P if p["name"] == x["name"]) for x in q["lineup"]]
+        may = [star in [next(p["id"] for p in P if p["name"] == x["name"]) for x in ask(without, pj3, settings=c)["lineup"]]
+               for c in ({"confirmed": [star]}, {})]
+        doubt = doubt and may == [True, False]
         # a status nobody could read lately: he is kept, and the look was not made; a real change is still told
         pid = by[star]["pid"]
         dim = dict(pj, statuses={k: dict(x, read_ts=now - 9000) if k == pid else x for k, x in pj["statuses"].items()})
@@ -212,7 +218,8 @@ def _nba_checks(ck):
     ck("SW2 basketball, through the app's own reads: the best lineup is left alone; a worse one is told with the page's own "
        "late swap, player for player and slot for slot, from one point up, in the terms of the objective he saved it "
        "with; a man the watch reads Out is always told, with who replaces him, or that nobody fits; a questionable man he "
-       "has not confirmed is told even though leaving him out costs points, and not once he has confirmed him; a man "
+       "has not confirmed is told even though leaving him out costs points, and not once he has confirmed him; one he had confirmed may come in, as "
+       "his own button lets him; a man "
        "whose status could not be read lately is never traded away, the look counts as not made unless there is a real "
        "change beside him; no projections, a player gone from the slate and a finished night are said for what they are; "
        "a showdown says only who will not play", all(ok), str((ok, calm, v, o, q, qc, u, up, stuck))[:1800])
@@ -249,13 +256,17 @@ def _nfl_checks(ck):
     stuck = ask(rows=rows[:8] + [row(8, out="Out")], out=["P8"], fix={"none": True, "proven": True})
     none = stuck["act"] and not stuck["lineup"] and "no legal replacement" in stuck["note"]
     old = ask(better=big, read={"status_ts": now - 1300})["note"]
-    aged = "21 minutes old" in old
+    dated = ask(read={"status_ts": now - 1300})
+    aged = "21 minutes old" in old and "21 minutes old" in dated["error"] and not dated["act"] and ask(read={"status_ts": now - 500}) == W.none()
+    # a man whose game has started counts the same before and after, out or not
+    lost = ask(rows=[row(0, locked=True, out="Out")] + rows[1:], better=big)["gain"] == 2.0
     over = ask(rows=[row(i, locked=True, out="Out") for i in range(9)], out=["P1"], better=big) == W.none()
-    ok = [same, out, small, better, none, aged, over]
+    ok = [same, out, small, better, none, aged, lost, over]
     ck("SW3 football, through the late swap's own reads: a man DraftKings lists out is always told, with the card's own "
        "replacement (the better lineup when that is worth a change) and the points against his lineup without him, or that "
        "no legal one was found; with nobody out only a change the card itself calls worth making; statuses ten minutes "
-       "old are said; with every game started nothing is", all(ok), str((ok, calm, v, stuck, old))[:1500])
+       "old are said, and off those \"nothing better\" is a look not made; a man whose game has started counts the same before "
+       "and after; with every game started nothing is", all(ok), str((ok, calm, v, stuck, old))[:1500])
 
 
 # ---- SW4 ----------------------------------------------------------------------------------------------------------------
@@ -348,7 +359,8 @@ def _mail_checks(ck):
             {"slot": "UTIL", "name": "Moved Man", "was": "New Guard"}, {"slot": "F", "name": "Third", "was": "Moved Man"}]
     v = {"id": "abc123", "saved_ts": t - 3000, "act": True, "out": ["Hurt Star"], "doubt": [], "gain": 31.4,
          "measure": "projected points", "lineup": rows, "note": None}
-    before = N.state(cfg=CFG, state_path=sp), N.state(cfg={}, state_path=sp), N.state(cfg=dict(CFG, events=["nba"]), state_path=sp)
+    before = N.state(cfg=CFG, state_path=sp), N.state(cfg={}, state_path=sp), N.state(cfg=dict(CFG, swap=False), state_path=sp), \
+        N.state(cfg=dict(CFG, events=["nba"]), state_path=sp)
     a = [N.swap_found(look, v, **kw), N.swap_found(look, v, **kw), N.swap_found(dict(look, wave_ts=t + 1800), v, **kw)]
     s, b = box[0]
     says = s == "Vigil: NBA Hurt Star OUT, swap before Thu 5:30 PM MT" and "OUT: Hurt Star\nTake out: Hurt Star\nPut in: Third\n" in b \
@@ -359,6 +371,9 @@ def _mail_checks(ck):
     c = [N.swap_found(look, better, **kw), N.swap_found(dict(look, wave_ts=t + 1800), better, **kw),
          N.swap_found(look, dict(better, id="other"), **kw)]
     better_ok = c == ["sent", "dup", "sent"] and box[2][0] == "Vigil: NBA better lineup, +2.3 projected points, before Thu 5:30 PM MT"
+    # two starts closer than the lead: the later one's look, run before the earlier, is due by the earlier and is no second email
+    soon = [N.swap_found(dict(look, wave_ts=t + 600), dict(v, by_ts=t), **kw), N.swap_found(dict(look, wave_ts=t + 600), dict(v, id="z", by_ts=t), **kw)]
+    near = soon == ["dup", "sent"] and "before Thu 5:30 PM MT" in box[-1][0] and "5:40" not in box[-1][1]
     N.swap_found({"sport": "nfl", "wave_ts": t}, dict(v, id="q", out=[], doubt=["Hurt Star (questionable)"], gain=-4.0, note="no fresh injury read for X"), **kw)
     doubt = "NFL check Hurt Star (questionable) before" in box[-1][0] and "you have not confirmed him: Hurt Star (questionable)" in box[-1][1] \
         and "-4.0 projected points" in box[-1][1] and "Note: no fresh injury read for X." in box[-1][1]
@@ -388,14 +403,15 @@ def _mail_checks(ck):
         states.append(N.state(cfg=CFG, state_path=sp))
     finally:
         errlog.note = keep
-    word = states == [("untested", "off", "off"), "on", "failing", "on"]
+    word = states == [("untested", "off", "off", "untested"), "on", "failing", "on"]
     private = "mnop" not in json.dumps([open(os.path.join(tmp, f), encoding="utf-8").read() for f in os.listdir(tmp)])
-    ok = [a == ["sent", "dup", "sent"], says, better_ok, doubt, bare, unrun, capped, word, private]
+    ok = [a == ["sent", "dup", "sent"], says, better_ok, near, doubt, bare, unrun, capped, word, private]
     ck("SW5 the email says it all: who is out or in doubt, who to take out and put in, the points, the whole lineup after "
-       "it with who each new man replaces, the time to do it by, that Vigil never touches the entry, and the link; the "
+       "it with who each new man replaces, the time to do it by (the next start, though the look was for a later one), that Vigil never touches the entry, and the link; the "
        "same better lineup is told once, a man who is out once a start time, a look Vigil could not make once a start "
        "with why; past the day's cap the simulations' emails stop and these have room of their own; the word the site "
-       "shows is off, untested, on or failing, and a send that works clears a failure", all(ok),
+       "shows is off, untested, on or failing, and a send that works clears a failure; a list of events written before "
+       "these existed does not switch them off, \"swap\": false does", all(ok),
        str((ok, a, c, u, room[:2], room[-2:], states, box[0]))[:1800])
 
 
@@ -431,9 +447,19 @@ def _door_checks(ck):
             keep_rows, E.rows = E.rows, []
             E.fresh()
             bad = c.post(url, json={"id": i}, headers=h).get_json()
+            # he saves a change while it is being checked: the old lineup's verdict is not the new one's
+            real = A._swap_look
+            A._swap_look = lambda rec: F.edit(lambda rows: rows[0].update(ts=time.time() - 60, look=None)) or dict(v, act=True)
+            try:
+                raced = c.post(url, json={"id": i}, headers=h).get_json()
+            finally:
+                A._swap_look = real
+            race = raced["act"] is False and "changed while" in raced["error"] and V.listing(sport="nfl")[0]["look"] is None
+            F.edit(lambda rows: rows[0].update(ts=time.time() - 7200))
             E.rows = keep_rows
             E.fresh()
-            failed = bad["act"] is False and "did not return" in bad["error"] and "did not return" in V.listing(sport="nfl")[0]["look"]["why"]
+            failed = bad["act"] is False and "did not return" in bad["error"]
+            due = v["by_ts"] == min(x["wave_ts"] for x in d["looks"])
             # the heartbeat's word, and what his page is told
             says = []
             for w in ("on", None, "<b>", "failing"):
@@ -443,17 +469,28 @@ def _door_checks(ck):
             words = says == ["on", "on", "on", "failing"] and c.get("/api/version/full").get_json()["pc"]["email"] == "failing"
             w = c.get("/api/nfl/dfs/saved").get_json()["watch"]
             nxt = [x["due_ts"] for x in V.looks(sport="nfl") if x["due_ts"] > time.time()][0]
-            page = w == {"next_ts": nxt, "pc_on": True, "email": "failing"}
+            page = w == {"next_ts": nxt, "asking": True, "email": "failing"}
+            # its light is on, and it last asked for the looks a while ago (older code, or the watcher off): nobody is looking
+            with open(A._PC_STATUS_PATH, encoding="utf-8") as fh:
+                was = json.load(fh)
+            with open(A._PC_STATUS_PATH, "w", encoding="utf-8") as fh:
+                json.dump(dict(was, swap_ts=time.time() - 600), fh)
+            A._pc_seen_last[0] = 0
+            c.get("/api/pc/ping", headers=h)
+            idle = c.get("/api/nfl/dfs/saved").get_json()["watch"] == {"next_ts": nxt, "asking": False, "email": None} \
+                and boardshare.pc_status(A._PC_STATUS_PATH)["state"] == "on"
             nb = c.get("/api/nba/dfs/saved").get_json()
             os.remove(A._PC_STATUS_PATH)
-            dark = c.get("/api/nfl/dfs/saved").get_json()["watch"]["pc_on"] is False and nb["watch"]["next_ts"] is None
+            dark = c.get("/api/nfl/dfs/saved").get_json()["watch"]["asking"] is False and nb["watch"]["next_ts"] is None
         finally:
             A._SIM_TOKEN, A._PC_STATUS_PATH, A._pc_seen_last[0] = keep
-    ok = [all(shut), untouched, listed, answered, kept, gone, failed, words, page, dark]
+    ok = [all(shut), untouched, listed, answered, due, kept, gone, failed, race, words, page, idle, dark]
     ck("SW6 the PC's door needs the token; the list it reads holds times and the lineups' ids, never a player; asked about "
        "one lineup it runs the page's own late swap, answers the verdict and keeps what it found for his page; a deleted "
        "one is gone, a slate DraftKings did not return is a look not made, with why; the heartbeat takes only the four "
-       "words about the email; his page is told when the next look is, whether the PC is on and whether an email can come",
+       "words about the email; his page is told when the next look is, whether the PC is asking for the looks right now "
+       "(its light alone is not enough) and whether an email can come; a lineup saved again while it was being checked does "
+       "not take the old one's verdict",
        all(ok), str((ok, shut, d, v, bad, says, w))[:1500])
 
 
@@ -470,9 +507,10 @@ const { chromium } = require("playwright");
   const nba = sport === "nba", card = nba ? ".nd-lubox .nd-lu" : ".ns-card";
   const answered = () => page.waitForFunction((n) => (n ? _ND.swap[0] && !_ND.swap[0].busy : _NS.ans && !_NS.ans.busy), nba, { timeout: 30000 });
   // the email's link, on a phone that has never opened the page
+  const sent = []; page.on("request", (q) => { if (q.url().endsWith("/lateswap")) sent.push((JSON.parse(q.postData()).settings || {}).objective); });
   await page.goto(`${base}/#${sport}/dfs/${id}`, { waitUntil: "load" }); await answered(); await page.waitForTimeout(150);
   out.link = [await page.evaluate((n) => (n ? _ND.from[0] : _NS.lu.id), nba), await txt(nba ? ".nd-swap" : ".ns-ans"), await page.evaluate(() => location.hash),
-    await page.$eval(card, (x) => Math.round(x.getBoundingClientRect().top)), await page.evaluate(() => _askedLineup)];
+    await page.$eval(card, (x) => Math.round(x.getBoundingClientRect().top)), await page.evaluate(() => _askedLineup)]; out.sent = sent.slice();
   if (shots) await page.screenshot({ path: `${shots}/${sport}_link.png` });
   out.box = await txt(nba ? ".nd-savbox" : "#nflSavedBox .nd-saved");
   if (nba) await page.evaluate(async () => { _ndSettings.objective = "ceiling"; await _ndSave(document.querySelector(".nd-body").parentElement, 0); });
@@ -483,9 +521,9 @@ const { chromium } = require("playwright");
   out.list = await txt(nba ? ".nd-savbox" : "#nflSavedBox .nd-saved");
   if (shots) await page.screenshot({ path: `${shots}/${sport}_list.png` });
   out.lines = await page.evaluate((n) => { const w = Object.assign({}, n ? _ND.watch : _NS.watch), now = Date.now() / 1000, t = (x, rows) => _ndWatchLine(Object.assign({}, w, x), rows || []).replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
-    return { on: t({ email: "on", pc_on: true }), off: t({ email: "off", pc_on: true }), failing: t({ email: "failing", pc_on: true }), new: t({ email: null, pc_on: true }), pcoff: t({ email: "on", pc_on: false }),
-      calm: t({ email: "on", pc_on: true }, [{ look: { ts: now - 60, act: false, why: null } }]), found: t({ email: "on", pc_on: true, next_ts: null }, [{ look: { ts: now - 600, act: false } }, { look: { ts: now - 60, act: true } }, {}]),
-      why: t({ email: "on", pc_on: true, next_ts: null }, [{ look: { ts: now - 60, act: false, why: "a <b> reason" } }]), old: t({ next_ts: null }, [{ look: { ts: now - 90000, act: true } }]), none: _ndWatchLine(null, []) }; }, nba);
+    return { on: t({ email: "on", asking: true }), off: t({ email: "off", asking: true }), failing: t({ email: "failing", asking: true }), new: t({ email: null, asking: true }), pcoff: t({ email: "on", asking: false }),
+      calm: t({ email: "on", asking: true }, [{ look: { ts: now - 60, act: false, why: null } }]), found: t({ email: "on", asking: true, next_ts: null }, [{ look: { ts: now - 600, act: false } }, { look: { ts: now - 60, act: true } }, {}]),
+      why: t({ email: "on", asking: true, next_ts: null }, [{ look: { ts: now - 60, act: false, why: "a <b> reason" } }]), old: t({ next_ts: null }, [{ look: { ts: now - 90000, act: true } }]), none: _ndWatchLine(null, []) }; }, nba);
   out.past = await page.evaluate(() => { const now = Date.now() / 1000; return [_ndWatchPast({ next_ts: now - 61 }), _ndWatchPast({ next_ts: now - 5 }), _ndWatchPast(null)]; });
   // a link to a lineup he has deleted
   await page.goto("about:blank"); await page.goto(`${base}/#${sport}/dfs/ffffffffffff`, { waitUntil: "load" });
@@ -547,7 +585,7 @@ def _page_checks(ck, shots=""):
         E.tick(); E.lane(); E.tick()
         keep = N.fetch_pool
         N.fetch_pool = lambda dg: {"csv": E.csv(), "draft_group_id": int(dg), "source": "draftkings", "age_s": 0.0, "fetched_ts": time.time()}
-        real, boardshare.pc_status = boardshare.pc_status, lambda *a: {"state": "on", "email": "on"}
+        real, boardshare.pc_status = boardshare.pc_status, lambda *a: {"state": "on", "email": "on", "swap_s": 20}
         try:
             c = A.app.test_client()
             s = dict(N.parse_csv(E.csv()), file_ts=time.time(), file_dated=True)
@@ -560,9 +598,10 @@ def _page_checks(ck, shots=""):
             want["nba: Save sends the page's own settings"] = V.get(i)["settings"]["objective"] == "ceiling"
         finally:
             N.fetch_pool, boardshare.pc_status = keep, real
+        want["nba: the link asks with the settings it was saved with"] = o.get("sent") == ["median"]
         want.update(_read(o, "nba", i, "Late swap: none of this lineup's games has started"))
     with _File() as F, _Slate() as E:
-        real, boardshare.pc_status = boardshare.pc_status, lambda *a: {"state": "on", "email": "on"}
+        real, boardshare.pc_status = boardshare.pc_status, lambda *a: {"state": "on", "email": "on", "swap_s": 20}
         try:
             c = A.app.test_client()
             i = c.post("/api/nfl/dfs/saved", json={"action": "save", "dg": E.dg, "lineup": E.lineup(_NINE)}).get_json()["id"]
@@ -575,7 +614,7 @@ def _page_checks(ck, shots=""):
     ck("SWU the real page at 412 px, basketball and football: the email's link opens that saved lineup on a phone that has "
        "never been there, with Late swap already answered, and only once; the page opened by hand opens nothing; the box "
        "says Vigil runs Late swap by itself and when it looks next, what the last look found, and whether an email can "
-       "come (not set up, the last one failed, none yet, the PC off); a link to a deleted lineup opens none; nothing "
+       "come (not set up, the last one failed, none yet, the PC not asking); a link to a deleted lineup opens none; nothing "
        "wider than the screen, no script error; Save keeps the page's own settings with the lineup, so Vigil's look asks for "
        "what his Late swap button would", all(want.values()),
        str([k for k, v in want.items() if not v]) + " " + (why if not o else "") + (why2 if not o2 else "") + json.dumps([o, o2])[:3000])
@@ -591,7 +630,7 @@ def _read(o, sport, ident, answer):
         f"{sport}: by hand": o["quiet"] is True and "Saved lineups (1)" in o["list"] and says in o["list"],
         f"{sport}: said beside an open lineup too": says in o["box"],
         f"{sport}: the email's truth": n["on"].startswith(says) and "email is not set up on your PC" in n["off"] and "last email did not go out" in n["failing"]
-        and "no email has gone out from your PC yet" in n["new"] and n["pcoff"].startswith("Your PC is off, so Vigil is not checking"),
+        and "no email has gone out from your PC yet" in n["new"] and n["pcoff"].startswith("Your PC is not checking these right now"),
         f"{sport}: what it found": n["calm"].startswith(says) and "nothing better." in n["calm"] and "something to change" in n["found"] and "Next look" not in n["found"]
         and "it could not run (a &lt;b&gt; reason)" in n["why"] and n["old"] == "" and n["none"] == "",
         f"{sport}: asks again after it": o["past"] == [True, False, False],

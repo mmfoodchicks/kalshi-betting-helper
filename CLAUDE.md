@@ -2319,9 +2319,12 @@ data-only `sim-history` branch (which never deploys):
     - It emails only for a reason: a man who is out, an NBA man in doubt he has not confirmed, or one point or more (`WORTH_PTS`,
       the display rule, not a measurement). The same answer once; about an Out, once a start time. "Nothing better" is
       silence, and the Saved lineups box says when it last looked, when it looks next and whether an email can come
-      (`notify.state`: off / untested / on / failing, on the heartbeat, `pc.email` in `/api/version/full`).
-    - A man whose status could not be READ is kept, never traded away: that look counts as not made. One the site cannot
-      make is tried three times, then he is told to look himself.
+      (`notify.state`: off / untested / on / failing, `pc.email` in `/api/version/full`). It promises a look only while the
+      PC is asking for them (`swap_s`, its last ask), not while its light is on: the light is on for hours on older code.
+      `"swap": false` in the email block switches these off; an old "events" list does not.
+    - A man whose status could not be READ is kept, never traded away: that look counts as not made, as football's "nothing
+      better" off statuses 10+ minutes old does. One the site cannot make is tried three times, then he is told to look himself.
+    - The email's deadline is the slate's NEXT start (`by_ts`), not the start the look was for.
     - `/api/pc/swaps` POST is the ONE automation answer that holds his players. No workflow may name it (SV3).
     - The email's link (`#nba/dfs/<id>`) opens that lineup with Late swap already run. Vigil never touches the entry.
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a

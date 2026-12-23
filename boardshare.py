@@ -324,7 +324,10 @@ def pc_status(path=None):
             "disk": st.get("disk") if isinstance(st.get("disk"), dict) else None,
             "failing": st.get("fails") if isinstance(st.get("fails"), list) else None,
             "diag_s": round(time.time() - dts) if isinstance(dts, (int, float)) else None,
-            "email": st.get("email") if st.get("email") in PC_EMAIL else None}
+            "email": st.get("email") if st.get("email") in PC_EMAIL else None,
+            # how long ago the PC last asked for the late-swap looks: its light can be on while it still runs the code
+            # from before them, or with the watcher switched off
+            "swap_s": round(time.time() - st["swap_ts"]) if isinstance(st.get("swap_ts"), (int, float)) else None}
 
 
 def pc_diag(disk, fails):

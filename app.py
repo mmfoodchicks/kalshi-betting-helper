@@ -595,6 +595,7 @@ def _pc_note_seen(commit, task=None, pull=None, disk=None, fails=None, email=Non
                "pull": prev.get("pull") if pull is None else (pull or None)}
         import boardshare
         rec["email"] = email if email in boardshare.PC_EMAIL else prev.get("email")
+        rec["swap_ts"] = rec["ts"] if email in boardshare.PC_EMAIL else prev.get("swap_ts")
         dg = boardshare.pc_diag(disk, fails)
         for k in ("disk", "fails"):
             rec[k] = dg[k] if k in dg else prev.get(k)
@@ -6053,13 +6054,17 @@ def _saved_answer(sport):
 
 
 def _saved_list(sport):
-    """The sport's saved lineups, when Vigil next runs Late swap on them by itself, and whether the PC (which asks for the
-    look and sends the email) is on and can mail him."""
+    """The sport's saved lineups, when Vigil next runs Late swap on them by itself, whether the PC is asking for the looks
+    right now (every 30 s while it is) and whether it can mail him."""
     import saved_lineups
     now, st = time.time(), _pc_status()
     ahead = [x for x in saved_lineups.looks(now, sport) if x["due_ts"] > now]
+    asking = st.get("swap_s") is not None and st["swap_s"] < _SWAP_ASKING_S
     return {"lineups": saved_lineups.listing(now, sport), "watch": {
-        "next_ts": ahead[0]["due_ts"] if ahead else None, "pc_on": st.get("state") != "off", "email": st.get("email")}}
+        "next_ts": ahead[0]["due_ts"] if ahead else None, "asking": asking, "email": st.get("email") if asking else None}}
+
+
+_SWAP_ASKING_S = 240            # the PC asks every 30 s, and a look or two can keep it for a minute or more
 
 
 @app.route("/api/pc/swaps", methods=["GET", "POST"])
@@ -6079,8 +6084,10 @@ def api_pc_swaps():
         if rec is None:
             return jsonify({"gone": True})
         v = _swap_look(rec)
-        saved_lineups.note_look(ident, v["act"], v["error"])
-        return jsonify(_json_finite(dict(v, id=ident, sport=rec["sport"], saved_ts=rec["ts"])))
+        if not saved_lineups.note_look(ident, v["act"], v["error"], of=rec["ts"]):
+            v = {"act": False, "error": "the lineup was changed while it was being checked"}       # the PC asks again
+        return jsonify(_json_finite(dict(v, id=ident, sport=rec["sport"], saved_ts=rec["ts"],
+                                         by_ts=min(saved_lineups.starts_ahead(rec), default=None))))
     except Exception as e:
         errlog.note("SWAP-look", e)
         return jsonify({"error": f"the look failed ({type(e).__name__})"}), 502

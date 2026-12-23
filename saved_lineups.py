@@ -87,14 +87,15 @@ def _row(r, now):
     out = {k: r.get(k) for k in ("id", "ts", "mode", "dg", "ids", "players", "salary", "games", "first_ts", "last_ts",
                                  "confirmed")}
     out["over"] = bool(r.get("last_ts") and r["last_ts"] <= now)
-    out["look"] = r.get("look")
+    out["look"], out["settings"] = r.get("look"), r.get("settings")
     return out
 
 
-def _waves(r, now):
+def starts_ahead(r, now=None):
     """The slate's start times still ahead at which this lineup has somebody who has not started: he locks then, or
     could be replaced by somebody who does. A lineup with an empty slot is not one yet. A row saved before the times
     were kept has its slate's first and last."""
+    now = time.time() if now is None else now
     if not all(r["ids"]):
         return []
     waves = r.get("waves") or sorted({t for t in (r.get("first_ts"), r.get("last_ts")) if t})
@@ -112,7 +113,7 @@ def looks(now=None, sport=None):
         sp = _sport(r)
         if sport not in (None, sp):
             continue
-        for w in _waves(r, now):
+        for w in starts_ahead(r, now):
             for lead in LOOKS_S[sp]:
                 if (r.get("ts") or 0) < w - lead:
                     out.setdefault((w - lead, w, sp), []).append(r["id"])
@@ -126,16 +127,18 @@ def get(ident):
     return r and dict(r, sport=_sport(r), file=None if r.get("dg") else d["files"].get(r.get("sig")))
 
 
-def note_look(ident, act, why=None, now=None):
+def note_look(ident, act, why=None, now=None, of=None):
     """Remember what the last look at a saved lineup found, for his page: `act` something to change, `why` it could not
-    look."""
+    look. False when that lineup is no longer the one looked at: saved again since (`of`, its time), or deleted."""
     now = time.time() if now is None else now
     with _lock():
         d = _read(locked=True)
         r = next((x for x in d["lineups"] if x.get("id") == ident), None)
-        if r is not None:
-            r["look"] = {"ts": now, "act": bool(act), "why": str(why)[:200] if why else None}
-            _write(d)
+        if r is None or of not in (None, r.get("ts")):
+            return False
+        r["look"] = {"ts": now, "act": bool(act), "why": str(why)[:200] if why else None}
+        _write(d)
+    return True
 
 
 def _sport(r):
