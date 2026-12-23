@@ -14,7 +14,7 @@ PC's own checkout can never mail anyone.
               "app_pass": "the 16-character code Google shows once",
               "from": optional, the Gmail ACCOUNT address (default "to"; not "Name <addr>", not an alias),
               "smtp": optional ("smtp.gmail.com:587" -- STARTTLS only; port 465 is not supported),
-              "events": optional, default every one: ["tourney", "failed", "nba", "eval", "nightly"],
+              "events": optional, default every one: ["tourney", "failed", "nba", "eval", "nightly", "swap"],
               "message": optional, the owner's own opening line for every FINISHED simulation, "{sim}" replaced
                          by what finished (the contest's name, "HOU @ PIT showdown", "NBA DFS slate on 2026-12-06")}
 
@@ -29,7 +29,8 @@ can never flood the inbox (Fable's review, 2026-12-06):
     Mountain-time day -- a nightly job that raises every 10-minute cycle mails once a day, not hourly;
   - a key with `min_gap_s` (an NBA night's SUCCESSFUL recalculations: one email a date per NBA_MIN_GAP_S) is sent
     again only after that gap; a failed recalculation has its own key, so it never hides the next success;
-  - MAX_PER_DAY emails in all a Mountain-time day; the one that reaches the cap says so.
+  - MAX_PER_DAY emails in all a Mountain-time day; the one that reaches the cap says so. Late-swap answers
+    ("swap", 2026-12-23) have SWAP_EXTRA more: a busy night's simulations must not eat the ones that cannot wait.
 The state file is shared by the PC's processes (the cycle, the boards pass, the NBA and evaluator lanes): it is read
 again and merged just before every write, and a write that Windows refuses is retried once and its temp file removed.
 `python3 pc_worker.py --email-test` sends one test email and prints what happened (and why, when it fails).
@@ -42,8 +43,9 @@ import time
 import errlog
 
 SITE = "https://vigil-vdoh.onrender.com"
-EVENTS = ("tourney", "failed", "nba", "eval", "nightly")
+EVENTS = ("tourney", "failed", "nba", "eval", "nightly", "swap")
 MAX_PER_DAY = 40                # a busy Sunday: ~6 boards, a few NBA nights' recalcs, nightly digests -- well under
+SWAP_EXTRA = 20                 # late-swap answers past the cap: only when there is something to change
 NBA_MIN_GAP_S = 15 * 60         # an NBA night's recalculations: at most one email a date this often
 KEEP_KEYS_S = 8 * 86400         # sent keys remembered this long (a board's key never repeats after it)
 SMTP_TIMEOUT_S = 20
@@ -148,6 +150,34 @@ def _record(path, key, now, day):
             pass
 
 
+def _fail_path(path):
+    return path + ".failed"
+
+
+def _note_failed(path, failed):
+    """Remember that the last email did not go out (a mark beside the state file), or forget it once one has."""
+    try:
+        if failed:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(_fail_path(path), "w") as fh:
+                fh.write("the last email did not go out")
+        elif os.path.exists(_fail_path(path)):
+            os.remove(_fail_path(path))
+    except OSError as e:
+        errlog.note("NOTIFY-state", e)
+
+
+def state(event="swap", cfg=None, state_path=None):
+    """One word for the site, so an email it promises is one that can arrive: "off" (no email block, or this event is
+    switched off), "failing" (the last email did not go out), "untested" (none has gone out in KEEP_KEYS_S) or "on"."""
+    if not wants(event, cfg):
+        return "off"
+    path = state_path or _state_path()
+    if os.path.exists(_fail_path(path)):
+        return "failing"
+    return "on" if _load_state(path)["sent"] else "untested"
+
+
 def _mt_day(now):
     import datetime
     import clock
@@ -195,6 +225,7 @@ def send(event, key, subject, lines, cfg=None, now=None, min_gap_s=None, transpo
     key was sent already, or within min_gap_s), "capped" (MAX_PER_DAY reached) or "failed" (ledgered NOTIFY-send,
     the reason in LAST_ERROR). Never raises. `sim` names what finished, for the owner's opening line (`opening`); a
     failure passes none. `transport(cfg, subject, body)` and `state_path` are for the guards."""
+    path = None
     try:
         c = config(cfg)
         if c is None or not wants(event, c):
@@ -208,23 +239,26 @@ def send(event, key, subject, lines, cfg=None, now=None, min_gap_s=None, transpo
             return "dup"
         day = _mt_day(now)
         count = int(st.get("count") or 0) if st.get("day") == day else 0
-        if count >= MAX_PER_DAY:
+        if count >= MAX_PER_DAY + (SWAP_EXTRA if event == "swap" else 0):
             return "capped"
         body = "\n".join(str(x) for x in lines if x is not None)
         first = opening(c, sim)
         if first:
             body = f"{first}\n\n{body}"
         if count == MAX_PER_DAY - 1:
-            body += (f"\n\n(This is the {MAX_PER_DAY}th email today, the daily cap: nothing more is sent until "
-                     "midnight Mountain time. The site still has everything.)")
+            body += (f"\n\n(This is the {MAX_PER_DAY}th email today, the daily cap: only late-swap answers are sent "
+                     "until midnight Mountain time. The site still has everything.)")
         body += f"\n\n{SITE}\n-- Vigil, from your PC"
         (transport or _smtp_send)(c, f"Vigil: {subject}", body)
         _record(path, key, now, day)
+        _note_failed(path, False)
         LAST_ERROR[0] = None
         return "sent"
     except Exception as e:
         LAST_ERROR[0] = f"{type(e).__name__}: {e}"[:300]
         errlog.note("NOTIFY-send", e, path=str(event))
+        if path:
+            _note_failed(path, True)
         return "failed"
 
 
@@ -344,3 +378,44 @@ def nightly(jobs, now=None, **kw):
                     "", "The PC's console shows why; it tries again next cycle."], now=now, **kw)
         out = got if out in ("off", "dup") else out
     return out
+
+
+def _swap_steps(look, v, at):
+    return ["", f"To do it: make the change in your DraftKings entry before {at}. Vigil never touches the entry. Then "
+            f"open the lineup here, tap Use it and Save change, so the next look starts from what you entered:",
+            f"{SITE}/#{look['sport']}/dfs/{v['id']}"]
+
+
+def swap_found(look, v, **kw):
+    """Vigil ran Late swap on a saved lineup by itself and there is a reason to change it (swap_watch's verdict `v` on
+    the look it was made for). The same answer is sent once; one about a man who is out, once a start time."""
+    import hashlib
+    sport, at = str(look["sport"]), _mt_time(look["wave_ts"])
+    gain, moved = v.get("gain"), [r for r in v["lineup"] if r["was"]]
+    was, now_in = [r["was"] for r in moved], [r["name"] for r in moved]
+    leave, come = [x for x in was if x not in now_in], [x for x in now_in if x not in was]
+    size = f"{gain:+.1f} {v['measure']}" if gain is not None else ""
+    title = (f"{', '.join(v['out'])} OUT, swap before {at}" if v["out"] else
+             f"check {', '.join(v['doubt'])} before {at}" if v["doubt"] else f"better lineup, {size}, before {at}")
+    lines = [f"Vigil ran Late swap on the {sport.upper()} lineup you saved {_mt_time(v.get('saved_ts'))}.", ""]
+    lines += [f"OUT: {x}" for x in v["out"]]
+    lines += [f"In doubt, and you have not confirmed him: {x}. Late swap leaves him out until you do." for x in v["doubt"]]
+    if moved:
+        lines += [f"Take out: {', '.join(leave)}", f"Put in: {', '.join(come)}", f"Change: {size}", "",
+                  "The whole lineup after it:"]
+        lines += [f"  {r['slot']:<5}{r['name']}" + (f"   (was {r['was']})" if r["was"] else "") for r in v["lineup"]]
+    if v.get("note"):
+        lines += ["", f"Note: {v['note']}."]
+    lines += _swap_steps(look, v, at) + ["", "Projections are not results."]
+    sig = hashlib.sha1("|".join(v["out"] + v["doubt"] + [r["name"] for r in v["lineup"]]).encode()).hexdigest()[:12]
+    return send("swap", f"swap:{v['id']}:{sig}" + (f":{int(look['wave_ts'])}" if v["out"] else ""),
+                f"{sport.upper()} {title}", lines, **kw)
+
+
+def swap_unrun(look, v, **kw):
+    """Vigil could not run Late swap (no projections, no fresh injury read, the site down): he is told to look himself,
+    once a sport and start time. Silence would read as "nothing better"."""
+    sport, at = str(look["sport"]), _mt_time(look["wave_ts"])
+    return send("swap", f"swap-unrun:{sport}:{int(look['wave_ts'])}", f"{sport.upper()} run Late swap yourself before {at}",
+                [f"Vigil could not check your saved lineup for the games at {at}.", f"Why: {v.get('error')}", "",
+                 "Open it and tap Late swap:", f"{SITE}/#{sport}/dfs/{v['id']}"], **kw)

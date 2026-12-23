@@ -2289,9 +2289,11 @@ function showPage(page, view, opts) {
   else if (open) document.addEventListener("DOMContentLoaded", () => { if (_page === page && _lastView[page] === view) open(view); }, { once: true });
   setTimeout(_foldCheck, 0);
 }
+// The link in a late-swap email names a saved lineup too (#nba/dfs/<its id>): the page opens it and runs Late swap.
+let _askedLineup = null;
 function _placeFromAddress() {
   const h = (location.hash || "").replace(/^#/, "");
-  if (h) { const [p, v] = h.split("/"); return [p, v || null]; }
+  if (h) { const [p, v, id] = h.split("/"); _askedLineup = id ? { page: p, id } : null; return [p, v || null]; }
   try {
     const s = localStorage.getItem("vigilPlace");
     if (s) { const [p, v] = s.split("/"); return [p, v || null]; }

@@ -390,6 +390,7 @@ def pool(dg):
                      "questionable": st in ("Q", "QUESTIONABLE"), "entry": False})
     return rows, {"status_ts": status_ts, "status_via": via, "first_ts": min(starts)[0] if starts else None,
                   "last_ts": max(starts)[0] if starts else None, "first": min(starts)[1] if starts else None,
+                  "waves": sorted({t for t, _s in starts}),
                   "games": len({r["game"] for r in rows if r["game"]})}
 
 

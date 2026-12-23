@@ -61,6 +61,7 @@ KINDS = {
     "capture": "Showdown capture",          # a frozen pre-lock snapshot of a showdown (sd_capture)
     "bench": "GPU benchmark",               # the unattended GPU-vs-CPU check
     "nba": "NBA recalculation",             # the injury watch saw a change: the night re-simulated (50,000 worlds)
+    "swap": "Late swap check",               # a saved lineup's next games are near: Late swap run on it by itself
     "ai": "Vigil AI question",              # a question from the site, answered by the local model
     "arena": "Arena job",                   # an arena run the owner authorized on the site (ai_arena_remote)
 }

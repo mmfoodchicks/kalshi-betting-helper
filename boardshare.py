@@ -290,6 +290,9 @@ PC_STATUS_PATH = os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR")
                               "pc-status.json")
 
 
+PC_EMAIL = ("off", "failing", "untested", "on")          # notify.state's words: would an email from the PC arrive
+
+
 def pc_status(path=None):
     """green / yellow / red for the header light. 'on' needs a heartbeat in
     the last 5 minutes (five misses is a verdict, one slow deep-sim cycle is
@@ -320,7 +323,8 @@ def pc_status(path=None):
             # heartbeat that carried them (diag_s ago); None until a heartbeat has
             "disk": st.get("disk") if isinstance(st.get("disk"), dict) else None,
             "failing": st.get("fails") if isinstance(st.get("fails"), list) else None,
-            "diag_s": round(time.time() - dts) if isinstance(dts, (int, float)) else None}
+            "diag_s": round(time.time() - dts) if isinstance(dts, (int, float)) else None,
+            "email": st.get("email") if st.get("email") in PC_EMAIL else None}
 
 
 def pc_diag(disk, fails):

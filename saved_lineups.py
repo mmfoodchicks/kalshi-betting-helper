@@ -10,7 +10,9 @@ of the file or the pool here, never taken from the page.
 
 These are his own lineups. The file is gitignored, every route refuses the automation token on its presence (a
 workflow that pulled them would publish them on the public data branch), and nothing else in Vigil reads it: no
-grading, no learning record, no model. It is Vigil's copy only; the DraftKings entry is his to change.
+grading, no learning record, no model. One door answers the PC: the late swap run on a saved lineup by itself, for the
+email his own PC sends him (/api/pc/swaps; POST, and no workflow may name it). It is Vigil's copy only; the DraftKings
+entry is his to change.
 """
 import json
 import os
@@ -22,6 +24,13 @@ import errlog
 VERSION = 1
 MAX_SAVED = 40                    # a sport: he plays a handful a night; past it he is told, and nothing is dropped
 KEEP_AFTER_S = 2 * 86400          # a lineup goes two days after its slate's last game started
+# When Vigil runs Late swap on a saved lineup by itself: seconds before each start time (the owner, 2026-12-23: "could you
+# have it actually run the late swap then email me if there's a better lineup option?"). Basketball's starters are due
+# half an hour before a tip, the injury watch reads every five minutes and the PC needs a minute or two to simulate a
+# change: at twelve minutes the news is in and he has time to change the entry, and five minutes catches the late
+# scratch. Football's inactive lists come out 90 minutes before each kickoff; the second look catches a name DraftKings
+# marked late.
+LOOKS_S = {"nba": (12 * 60, 5 * 60), "nfl": (80 * 60, 15 * 60)}
 _LOCK = "nba_saved"               # the first version's name: an old worker and a new one lock the same file at a swap
 
 
@@ -78,7 +87,55 @@ def _row(r, now):
     out = {k: r.get(k) for k in ("id", "ts", "mode", "dg", "ids", "players", "salary", "games", "first_ts", "last_ts",
                                  "confirmed")}
     out["over"] = bool(r.get("last_ts") and r["last_ts"] <= now)
+    out["look"] = r.get("look")
     return out
+
+
+def _waves(r, now):
+    """The slate's start times still ahead at which this lineup has somebody who has not started: he locks then, or
+    could be replaced by somebody who does. A lineup with an empty slot is not one yet. A row saved before the times
+    were kept has its slate's first and last."""
+    if not all(r["ids"]):
+        return []
+    waves = r.get("waves") or sorted({t for t in (r.get("first_ts"), r.get("last_ts")) if t})
+    starts = r.get("starts") or [r.get("last_ts")]
+    return [w for w in waves if w > now and any(t is not None and t >= w for t in starts)]
+
+
+def looks(now=None, sport=None):
+    """The looks Late swap owes the saved lineups, soonest first: [{sport, wave_ts (the start time it is for), due_ts,
+    ids (the saved lineups' own)}]. One due and not past its start is listed until then. A lineup saved after a look
+    was due had just been looked at, so that one is left out."""
+    now = time.time() if now is None else now
+    out = {}
+    for r in _live(_read(), now):
+        sp = _sport(r)
+        if sport not in (None, sp):
+            continue
+        for w in _waves(r, now):
+            for lead in LOOKS_S[sp]:
+                if (r.get("ts") or 0) < w - lead:
+                    out.setdefault((w - lead, w, sp), []).append(r["id"])
+    return [{"sport": sp, "wave_ts": w, "due_ts": due, "ids": ids} for (due, w, sp), ids in sorted(out.items())]
+
+
+def get(ident):
+    """One saved lineup whole, with its file's text when it was not a DraftKings slate's (`file`), or None."""
+    d = _read()
+    r = next((x for x in d["lineups"] if x.get("id") == ident), None)
+    return r and dict(r, sport=_sport(r), file=None if r.get("dg") else d["files"].get(r.get("sig")))
+
+
+def note_look(ident, act, why=None, now=None):
+    """Remember what the last look at a saved lineup found, for his page: `act` something to change, `why` it could not
+    look."""
+    now = time.time() if now is None else now
+    with _lock():
+        d = _read(locked=True)
+        r = next((x for x in d["lineups"] if x.get("id") == ident), None)
+        if r is not None:
+            r["look"] = {"ts": now, "act": bool(act), "why": str(why)[:200] if why else None}
+            _write(d)
 
 
 def _sport(r):
@@ -100,27 +157,36 @@ def file_of(ident):
     return d["files"].get(r.get("sig")) if r and not r.get("dg") else None
 
 
-def save(slate, text, lineup, confirmed=(), dg=None, source="", replace=None, now=None):
+def _kept_settings(x):
+    """The page's build settings, kept so that Vigil's own look asks for what his Late swap button would: a small
+    dict, or none."""
+    return x if isinstance(x, dict) and len(json.dumps(x)) <= 8000 else None
+
+
+def save(slate, text, lineup, confirmed=(), dg=None, source="", replace=None, now=None, settings=None, model=None):
     """Keeps one lineup and returns its id. `slate` is nba_dfs.parse_csv's (with file_ts / file_dated) of `text`;
     `lineup` the upload ids in its slot order, "" for an empty slot; `confirmed` the ids he has confirmed (kept for
-    this lineup's players only); `replace` the saved lineup this one is a change of. The same lineup saved again is
-    the same one. ValueError says what is wrong, in words for the card."""
+    this lineup's players only); `replace` the saved lineup this one is a change of; `settings` and `model` the page's
+    build settings and minutes model. The same lineup saved again is the same one. ValueError says what is wrong, in
+    words for the card."""
     now = time.time() if now is None else now
     ids = [str(x or "").strip() for x in lineup]
     if len(ids) != len(slate["slots"]):
         raise ValueError(f"a {slate['mode']} lineup is {len(slate['slots'])} players in DraftKings' slot order")
     if not any(ids):
         raise ValueError("the lineup is empty")
-    P, players, mine = slate["players"], [], set()
+    P, players, mine, at = slate["players"], [], set(), []
     for slot, ident in zip(slate["slots"], ids):
         if not ident:
             players.append({"slot": slot, "name": "", "team": "", "salary": 0})
+            at.append(None)
             continue
         hit = slate["rows"].get(ident)
         if hit is None:
             raise ValueError(f"the player in {slot} is not in this salary file")
         p = P[hit[0]]
         mine.add(p["id"])
+        at.append(p["start_ts"])
         players.append({"slot": slot, "name": p["name"], "team": p["team"],
                         "salary": (p["cpt_salary"] if hit[1] == "CPT" else p["salary"]) or 0})
     starts = [p["start_ts"] for p in P if p["start_ts"]]
@@ -129,6 +195,8 @@ def save(slate, text, lineup, confirmed=(), dg=None, source="", replace=None, no
     rec = {"sport": "nba", "ts": now, "mode": slate["mode"], "dg": dg, "sig": slate["signature"], "ids": ids,
            "players": players, "salary": sum(x["salary"] for x in players), "games": len(slate["games"]),
            "first_ts": min(starts, default=None), "last_ts": max(starts, default=None),
+           "waves": sorted(set(starts)), "starts": at, "look": None, "settings": _kept_settings(settings),
+           "model": str(model)[:20] if model else None,
            "confirmed": sorted(mine & conf)}
     return _keep(rec, replace, now, None if dg else {"csv": text, "csv_ts": slate.get("file_ts"),
                                                      "undated": slate.get("file_dated") is False,
@@ -144,7 +212,8 @@ def save_nfl(players, read, dg, replace=None, now=None):
            "players": [{"slot": s, "name": p["name"], "team": p["team"], "salary": p["salary"]}
                        for s, p in zip(SLOTS, players)],
            "salary": sum(p["salary"] for p in players), "games": read["games"], "first_ts": read["first_ts"],
-           "last_ts": read["last_ts"], "confirmed": []}
+           "last_ts": read["last_ts"], "waves": read.get("waves") or [], "starts": [p.get("start_ts") for p in players],
+           "look": None, "confirmed": []}
     return _keep(rec, replace, now)
 
 

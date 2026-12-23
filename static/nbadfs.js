@@ -22,7 +22,7 @@ const _ND = {
   live: null, builtTs: null, keptTs: null, ovMin: {}, poll: null, sig: null,
   // the lineups he saved on the site (saved_lineups): the list, whether it is unfolded, which saved one a lineup on screen
   // is (by its place), and what its Save button is doing or why it failed
-  saved: null, savOpen: false, from: {}, saving: {},
+  saved: null, savOpen: false, from: {}, saving: {}, watch: null,
   // the owner's attribution for his next word (where he read it, that source's time in MT "HH:MM", a note) and the
   // club whose players he is confirming at once ({team, ids})
   src: { source: "nba_report", at: "", note: "" }, cfm: null,
@@ -106,11 +106,11 @@ function nbaDfsShow(el) {
     el.addEventListener("change", (ev) => _ndChange(el, ev));
     el.addEventListener("input", (ev) => _ndInput(el, ev));
     _ndDraw(el);
-    _ndLoadSlates(el); _ndLoadSaved(el);
+    _ndLoadSlates(el); _ndLoadSaved(el).then(() => _ndAsked(el));
     _ND.poll = setInterval(() => _ndPoll(el), _ND_POLL_MS);
     // a phone that slept, or another app: look at once instead of up to a minute later
     document.addEventListener("visibilitychange", () => { if (!document.hidden) _ndPoll(el); });
-  } else _ndPoll(el);
+  } else { _ndPoll(el); _ndAsked(el); }
 }
 
 // ---- the injury watch ---------------------------------------------------------------------------------------------
@@ -118,6 +118,7 @@ function _ndSince() { return _ND.builtTs || _ND.sinceTs || (_ND.slate && _ND.sla
 
 async function _ndPoll(el) {
   if (!_ND.slate || _ND.busy || document.hidden || !el.offsetParent) return;
+  if (_ndWatchPast(_ND.watch)) _ndSavedCall().then(() => _ndRedraw(el, ["nd-savbox"]));
   const d = await _ndJSON("/api/nba/dfs/live", _ndReq({ since: _ndSince() })).catch(() => null);
   if (!d || d.error || !_ND.slate || _ND.busy) return;
   _ND.live = d;
@@ -162,6 +163,7 @@ function _ndReadTimes(el, d) {
 // ---- redrawing a part of the card -----------------------------------------------------------------------------------
 // The parts that follow by themselves, each its own box. A box he is typing in waits for the next look.
 const _ND_PARTS = {
+  "nd-savbox": () => _ndSavedBox(),
   "nd-headbox": () => _ndHeadBox(), "nd-heldbox": () => _ndHeld(), "nd-modelbox": () => _ndModelBox(),
   "nd-valbox": () => _ndValBox(), "nd-livebox": () => _ndLive(),
   "nd-setbox": () => _ndSettingsForm((_ND.slate.projections || {}).available, _ND.slate),
@@ -742,8 +744,37 @@ function _ndConfirmAgain(list) {
 // and puts the lineup, with his confirmations among its players, back on the card.
 async function _ndSavedCall(body) {
   const d = await _ndJSON("/api/nba/dfs/saved", body).catch(() => ({ error: "network error" }));
-  if (!d.error && Array.isArray(d.lineups)) _ND.saved = d.lineups;
+  if (!d.error && Array.isArray(d.lineups)) { _ND.saved = d.lineups; _ND.watch = d.watch || null; }
   return d;
+}
+// Before each start time Vigil runs Late swap on every saved lineup by itself, and his PC emails him when there is
+// something to change (the owner, 2026-12-23). One line says when the next look is, what the last one found, and the
+// truth about the email: a look he counts on must never be one that cannot reach him. Both sports' boxes use it.
+function _ndWatchLine(w, rows) {
+  if (!w) return "";
+  const now = Date.now() / 1000, last = rows.map((r) => r.look).filter((x) => x && now - x.ts < 43200).sort((a, b) => b.ts - a.ts)[0];
+  const found = !last ? "" : ` Last look ${_ndMT(last.ts)}: ${last.act ? `<b class="nd-q">something to change, tap the lineup</b>` : last.why ? `<span class="nd-q">it could not run (${_ndEsc(last.why)})</span>` : "nothing better"}.`;
+  if (!w.next_ts && !found) return "";
+  const mail = { on: "and emails you only if there is something to change", failing: `<span class="nd-q">but your PC's last email did not go out</span>`,
+    off: `<span class="nd-q">but email is not set up on your PC, so look here</span>` }[w.email] || `<span class="nd-q">but no email has gone out from your PC yet, so look here too</span>`;
+  const says = !w.next_ts ? "" : !w.pc_on ? `<span class="nd-q">Your PC is off, so Vigil is not checking these: tap Late swap yourself before each start.</span>`
+    : `Vigil runs Late swap on these by itself, ${mail}. Next look <b>${_ndMT(w.next_ts)}</b>.`;
+  return `<p class="small nd-watch">${says}${found}</p>`;
+}
+// the next look has come and gone: time to ask the site what it found
+function _ndWatchPast(w) { return !!(w && w.next_ts && Date.now() / 1000 > w.next_ts + 60); }
+// The email's link: that lineup on the card, Late swap already asked.
+async function _ndAsked(el) {
+  const ask = typeof _askedLineup === "undefined" ? null : _askedLineup;
+  if (!ask || ask.page !== "nba" || !Array.isArray(_ND.saved)) return;
+  _askedLineup = null;
+  if (!_ND.saved.some((r) => r.id === ask.id)) { _ND.msg = "That saved lineup is no longer kept."; _ND.bad = true; _ndDraw(el); return; }
+  await _ndOpenSaved(el, ask.id);
+  const i = _ND.lineups.findIndex((l, k) => _ND.from[k] === ask.id);
+  if (i < 0 || !((_ND.slate || {}).rules || {}).late_swap) return;
+  await _ndLateSwap(el, i);
+  const card = el.querySelectorAll(".nd-lu")[i];
+  if (card) card.scrollIntoView({ block: "start" });
 }
 async function _ndLoadSaved(el) {
   const d = await _ndSavedCall();
@@ -787,7 +818,7 @@ async function _ndSave(el, i) {
   const was = _ndSavedOf(i), ask = { busy: true };
   _ND.saving[i] = ask; _ndDraw(el);
   const d = await _ndSavedCall(_ndReq({ action: "save", lineup: _ND.lineups[i], confirmed: _ND.confirmed.slice(), dg: _ND.dg,
-    source: _ND.source, replace: was ? was.id : "" }));
+    source: _ND.source, replace: was ? was.id : "", settings: _ndSettingsBody() }));
   if (_ND.saving[i] !== ask) { _ndDraw(el); return; }        // another slate or a new build meanwhile: the list has it
   if (d.error) _ND.saving[i] = { error: d.error }; else { delete _ND.saving[i]; _ND.from[i] = d.id; }
   _ndDraw(el);
@@ -824,9 +855,9 @@ function _ndSavedBox() {
   if (all.error) return `<p class="small nd-q">Your saved lineups could not be read: ${_ndEsc(all.error)} <button type="button" class="track-mini" data-nd="resaved">Try again</button></p>`;
   if (!all.length) return "";
   const open = !_ND.slate || _ND.savOpen, last = (n) => n.split(" ").slice(1).join(" ") || n;
-  const rows = !open ? "" : `<ul>${all.map((r) => `<li><button type="button" class="nd-savopen" data-nd="opensaved" data-id="${_ndEsc(r.id)}"><b>${_ndMT(r.ts)}</b> · ${Number(r.games)}-game ${_ndEsc(r.mode)} · ${_ndMoney(r.salary)}${r.over ? ` <span class="nd-q">· every game has started</span>` : ""}<span class="nd-pos">${(r.players || []).filter((p) => p.name).map((p) => _ndEsc(last(p.name))).join(", ")}</span></button><button type="button" class="pk-btn" data-nd="delsaved" data-id="${_ndEsc(r.id)}" title="Delete this saved lineup">✕</button></li>`).join("")}</ul>`;
+  const rows = !open ? "" : `<ul>${all.map((r) => `<li><button type="button" class="nd-savopen" data-nd="opensaved" data-id="${_ndEsc(r.id)}"><b>${_ndMT(r.ts)}</b> · ${Number(r.games)}-game ${_ndEsc(r.mode)} · ${_ndMoney(r.salary)}${r.over ? ` <span class="nd-q">· every game has started</span>` : r.look && r.look.act ? ` <span class="nd-q">· Late swap found a change</span>` : ""}<span class="nd-pos">${(r.players || []).filter((p) => p.name).map((p) => _ndEsc(last(p.name))).join(", ")}</span></button><button type="button" class="pk-btn" data-nd="delsaved" data-id="${_ndEsc(r.id)}" title="Delete this saved lineup">✕</button></li>`).join("")}</ul>`;
   const head = `★ Saved lineups (${all.length})`;
-  return `<div class="nd-saved">${_ND.slate ? `<button type="button" class="track-mini" data-nd="savtoggle" aria-expanded="${open}">${head} ${open ? "▴" : "▾"}</button>` : `<b class="small">${head}</b>`}${open ? ` <span class="small nd-muted">Tap one to bring it back.</span>` : ""}${rows}</div>`;
+  return `<div class="nd-saved">${_ND.slate ? `<button type="button" class="track-mini" data-nd="savtoggle" aria-expanded="${open}">${head} ${open ? "▴" : "▾"}</button>` : `<b class="small">${head}</b>`}${open ? ` <span class="small nd-muted">Tap one to bring it back.</span>` : ""}${rows}${_ndWatchLine(_ND.watch, all)}</div>`;
 }
 
 // ---- events -------------------------------------------------------------------------------------------------------
@@ -1007,7 +1038,7 @@ function _ndDraw(el) {
     <label class="track-mini nd-file">Load salary file<input type="file" accept=".csv,text/csv,text/plain" data-nd="file"/></label>
     <details class="nd-paste"><summary>or paste it</summary><textarea rows="4" data-nd="paste" placeholder="Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame"></textarea></details></div>`;
   if (_ND.msg) h += `<p class="nd-msg${_ND.bad ? " neg" : ""}">${_ndEsc(_ND.msg)}</p>`;
-  h += _ndSavedBox();
+  h += `<div class="nd-savbox">${_ndSavedBox()}</div>`;
   if (s) {
     // each part that follows by itself is its own box (_ndRedraw), so an update never touches what he is typing
     h += `<div class="nd-headbox">${_ndHeadBox()}</div>`;

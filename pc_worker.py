@@ -2794,6 +2794,80 @@ def watch_step(state, snapshot=None, standings=None, relay=None, sync=None):
     return ran
 
 
+# Late swap on the owner's saved lineups, by itself (2026-12-23; the owner: "could you have it actually run the late swap
+# then email me if there's a better lineup option?"). The site knows the lineups, the statuses and the projections and
+# runs the swap (/api/pc/swaps); this PC keeps the time and sends the email. A thread of its own beside the watcher: a
+# standings file can hold the watcher for minutes, and a look is worth nothing after the games start.
+SWAP_POLL_S = 30
+SWAP_TRIES = 3                              # a look the site could not make: again a minute later, then he is told
+SWAP_RETRY_S = 60
+
+
+def swap_step(state, api, now=None):
+    """One pass: what looks are owed (the last list stands while the site restarts), each due one made and mailed when
+    there is something to change. `api(body)` asks /api/pc/swaps (None: the list). `state` is kept between passes.
+    Returns [(lineup id, what happened)]."""
+    import notify
+    now = time.time() if now is None else now
+    try:
+        got = api(None)
+        state["looks"], state["ahead"] = got["looks"], float(got["now"]) - now      # by the site's clock, not this PC's
+    except Exception as e:
+        if now - state.get("said", 0) > WATCH_QUIET_S:
+            state["said"] = now
+            print(f"[vigil-pc] late swap: the site did not answer ({type(e).__name__}) - it keeps asking")
+    t, did = now + state.get("ahead", 0.0), []
+    tries = state["tries"] = {k: v for k, v in (state.get("tries") or {}).items() if k[1] > t}
+    for look in state.get("looks") or []:
+        if not look["due_ts"] <= t < look["wave_ts"]:
+            continue
+        for ident in look["ids"]:
+            key = (ident, look["wave_ts"], look["due_ts"])
+            n, last = tries.get(key, (0, 0))
+            if n >= SWAP_TRIES or now - last < SWAP_RETRY_S:
+                continue
+            n += 1
+            tries[key] = (n, now)
+            try:
+                v = api({"id": ident})
+            except Exception as e:
+                v = {"error": f"the site did not answer ({type(e).__name__})"}
+            v.setdefault("id", ident)
+            if v.get("gone"):
+                got = "deleted"
+            elif v.get("act"):
+                pcstamp.banner("swap", f"{look['sport'].upper()}: something to change, emailing you")
+                got = _notify(lambda N: N.swap_found(look, v))
+            elif not v.get("error"):
+                got = "nothing better"
+            elif n < SWAP_TRIES:
+                got = "again"
+            else:
+                got = _notify(lambda N: N.swap_unrun(look, v))
+            if got not in ("again", "failed"):               # an email Gmail refused is tried again too
+                tries[key] = (SWAP_TRIES, now)
+            did.append((ident, got))
+            print(f"[vigil-pc] late swap, {look['sport'].upper()}, games at {notify._mt_time(look['wave_ts'])}: {got}"
+                  + (f" ({v['error']})" if v.get("error") else ""))
+    return did
+
+
+def _swap_loop(url, tok):
+    import errlog
+    import notify
+
+    def api(body):
+        return _api(url, tok, "/api/pc/swaps", data=None if body is None else json.dumps(body).encode(), timeout=90,
+                    headers={"Content-Type": "application/json", "X-PC-Email": notify.state()})
+    state = {}
+    while True:
+        try:
+            swap_step(state, api)
+        except Exception as e:
+            errlog.note("WATCH-swap", e)
+        time.sleep(SWAP_POLL_S)
+
+
 def watch_main():
     """The watcher's loop (pc_loop._watch_lane). `"watch": false` in vigil-pc.cfg exits at once (0)."""
     if _cfg_value("watch") is False:
@@ -2808,6 +2882,7 @@ def watch_main():
     print(f"[vigil-pc] watcher: pc-standings and the DraftKings relay every {WATCH_POLL_S} s"
           + ("" if relay_on else " (relay off in vigil-pc.cfg)"))
     state, said = {}, 0.0
+    threading.Thread(target=_swap_loop, args=(url, tok), daemon=True).start()
 
     def _sync():
         try:

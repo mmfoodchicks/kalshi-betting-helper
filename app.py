@@ -568,16 +568,17 @@ _PC_STATUS_PATH = os.path.join(os.environ.get("VIGIL_SIM_CACHE_DIR")
 _pc_seen_last = [0.0]           # per-worker write throttle; mtime is the truth
 
 
-def _pc_note_seen(commit, task=None, pull=None, disk=None, fails=None):
+def _pc_note_seen(commit, task=None, pull=None, disk=None, fails=None, email=None):
     """Stamp the PC's check-in. `task` (what the worker is building) and
     `pull` (the loop's last pull error) come only on the loop's ping; None
     keeps what the file has, so a worker upload between pings cannot wipe
     them, and an empty string from the ping clears them. `disk` and `fails`
     (2026-12-17, handoff 10.3) ride the ping too, as pc_loop._diag_headers
     writes them, and are parsed by boardshare.pc_diag (a malformed one is
-    dropped, never stored as text)."""
+    dropped, never stored as text). `email` (2026-12-23) is notify.state's one
+    word, whether an email from the PC would arrive; any other is dropped."""
     if (time.time() - _pc_seen_last[0] < 30 and task is None and pull is None
-            and disk is None and fails is None):
+            and disk is None and fails is None and email is None):
         return
     try:
         import tempfile
@@ -593,6 +594,7 @@ def _pc_note_seen(commit, task=None, pull=None, disk=None, fails=None):
                "task": prev.get("task") if task is None else (task or None),
                "pull": prev.get("pull") if pull is None else (pull or None)}
         import boardshare
+        rec["email"] = email if email in boardshare.PC_EMAIL else prev.get("email")
         dg = boardshare.pc_diag(disk, fails)
         for k in ("disk", "fails"):
             rec[k] = dg[k] if k in dg else prev.get(k)
@@ -631,7 +633,8 @@ def _pc_auth_ok():
         # endpoints use this door, so a workflow can never impersonate it.
         _pc_note_seen(request.headers.get("X-PC-Commit"),
                       request.headers.get("X-PC-Task"), request.headers.get("X-PC-Pull"),
-                      request.headers.get("X-PC-Disk"), request.headers.get("X-PC-Fails"))
+                      request.headers.get("X-PC-Disk"), request.headers.get("X-PC-Fails"),
+                      request.headers.get("X-PC-Email"))
     return ok
 
 
@@ -1145,7 +1148,7 @@ def _api_version_full():
     return jsonify({"v": v, "build_ts": int(v) if str(v).isdigit() else None, "server_commit": srv,
                     "process_started_ts": round(_PROC_START), "pc": {k: st.get(k) for k in (
                         "state", "commit", "seen_s", "behind", "task", "pull_error", "disk", "failing",
-                        "diag_s")},
+                        "diag_s", "email")},
                     "same_code": (None if not (srv and pc) else bool(srv.startswith(pc) or pc.startswith(srv))),
                     "engines": _engine_versions(), "proxy": _proxy_shape(),
                     # yes/no a workflow may publish: nothing here says how strong a secret is (the owner's
@@ -6017,7 +6020,7 @@ def _saved_answer(sport):
         if request.method == "GET":
             ident = request.args.get("id")
             if not ident:
-                return jsonify({"lineups": saved_lineups.listing(sport=sport)})
+                return jsonify(_saved_list(sport))
             got = saved_lineups.file_of(ident)
             return jsonify(got) if got else (jsonify({"error": "that lineup's file is no longer kept"}), 404)
         d = request.get_json(force=True, silent=True) or {}
@@ -6039,13 +6042,64 @@ def _saved_answer(sport):
                 return jsonify({"error": "confirmed: a list of upload ids"}), 400
             slate, text = _nba_dfs_input(d)
             out["id"] = saved_lineups.save(slate, text, lineup, confirmed=conf, dg=d.get("dg"),
-                                           source=d.get("source") or "", replace=replace)
-        return jsonify(dict(out, lineups=saved_lineups.listing(sport=sport)))
+                                           source=d.get("source") or "", replace=replace, settings=d.get("settings"),
+                                           model=d.get("minutes_model"))
+        return jsonify(dict(out, **_saved_list(sport)))
     except (nba_dfs.SlateError, ValueError) as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
         errlog.note("SAVED-route", e, path=sport)
         return jsonify({"error": f"the saved lineups could not be reached ({type(e).__name__})"}), 502
+
+
+def _saved_list(sport):
+    """The sport's saved lineups, when Vigil next runs Late swap on them by itself, and whether the PC (which asks for the
+    look and sends the email) is on and can mail him."""
+    import saved_lineups
+    now, st = time.time(), _pc_status()
+    ahead = [x for x in saved_lineups.looks(now, sport) if x["due_ts"] > now]
+    return {"lineups": saved_lineups.listing(now, sport), "watch": {
+        "next_ts": ahead[0]["due_ts"] if ahead else None, "pc_on": st.get("state") != "off", "email": st.get("email")}}
+
+
+@app.route("/api/pc/swaps", methods=["GET", "POST"])
+def api_pc_swaps():
+    """Late swap on the owner's saved lineups, for the email his own PC sends him (2026-12-23). GET: the looks owed
+    (saved_lineups.looks), times and the lineups' ids only. POST {id}: runs the page's own late swap on that lineup now
+    and answers whether it is worth telling him (swap_watch): the ONE automation answer that holds his players, so it
+    is a POST and no workflow may name this route (SV3). {gone: true}: he deleted it."""
+    if not _pc_auth_ok():
+        return jsonify({"error": "auth"}), 403
+    import saved_lineups
+    try:
+        if request.method == "GET":
+            return jsonify({"now": time.time(), "looks": saved_lineups.looks()})
+        ident = str((request.get_json(force=True, silent=True) or {}).get("id") or "")
+        rec = saved_lineups.get(ident)
+        if rec is None:
+            return jsonify({"gone": True})
+        v = _swap_look(rec)
+        saved_lineups.note_look(ident, v["act"], v["error"])
+        return jsonify(_json_finite(dict(v, id=ident, sport=rec["sport"], saved_ts=rec["ts"])))
+    except Exception as e:
+        errlog.note("SWAP-look", e)
+        return jsonify({"error": f"the look failed ({type(e).__name__})"}), 502
+
+
+def _swap_look(rec):
+    """swap_watch's verdict on one saved lineup, off the pool, statuses and projections the page itself would read."""
+    import nba_dfs
+    import swap_watch
+    try:
+        if rec["sport"] == "nfl":
+            return swap_watch.nfl(rec, time.time())
+        f = rec["file"] or {}
+        slate, _text = _nba_dfs_input({"dg": rec["dg"]} if rec["dg"] else {
+            "csv": f.get("csv"), "csv_ts": f.get("csv_ts"), "csv_undated": f.get("undated")})
+        pj = _nba_dfs_proj(slate, _nba_minutes_model({"minutes_model": rec.get("model")}))
+        return swap_watch.nba(slate, pj, rec, time.time())
+    except (nba_dfs.Busy, nba_dfs.SlateError, ValueError) as e:              # nfl_lateswap.Refused is a ValueError
+        return swap_watch.none(error=str(e))
 
 
 def _nfl_dg(d):

@@ -70,7 +70,7 @@ class _Night(object):
         self.P = NM._PARAMS = G._params()
         L.N_WORLDS, L.READ_EVERY_S = self.worlds, 0.0
         self.pc = "on"
-        boardshare.pc_status = lambda: {"state": self.pc}
+        boardshare.pc_status = lambda *a: {"state": self.pc}
         self.n0 = n0 = time.time()
         real = clock.mt_date
         off = real(n0) - datetime.date.fromisoformat(G.DATE)

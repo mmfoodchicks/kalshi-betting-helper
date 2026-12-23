@@ -2300,7 +2300,8 @@ data-only `sim-history` branch (which never deploys):
     every device has it.
     - The list stands above everything before a slate is loaded. One tap reads that slate again (its draft group, or the
       kept text of a pasted NBA file) and brings back the lineup (NBA: with his confirmations).
-    - The routes refuse the automation token on its presence, and no workflow may pull them: these are his own lineups.
+    - The routes refuse the automation token on its presence, and no workflow may pull them: these are his own lineups
+      (the PC's late-swap door, below, is the one exception).
     - 40 a sport, never dropped behind his back; one goes two days after its slate's last game starts.
     - **A rebuilt lineup never passes for the saved one** (2026-12-23, the owner: "the star kept saying saved by the lineup
       so I assumed it was the same one because most of the people were the same"). The saved copy had not moved (replayed on
@@ -2308,6 +2309,21 @@ data-only `sim-history` branch (which never deploys):
       was "★ Saved" to "☆ Save". Now "✓ Saved" is green; beside a saved lineup of the slate anything else is amber, "Not
       saved · Save", with who is in, who is out and one tap to the saved one (`_ndOther`, `_ndNotMine`; past three lineups
       it is said once). Same people in other spots is not the saved lineup either. NFL: the sheet's lineups only.
+  - **Late swap by itself, and the email** (2026-12-23, the owner: "could you have it actually run the late swap then email
+    me if there's a better lineup option?"; `saved_lineups.looks`, `swap_watch.py`, `/api/pc/swaps`,
+    `pc_worker.swap_step`, `notify.swap_found`; NBA and NFL Classic; guards `tests/guards_auto_swap_watch.py` SW1-SW6, SWU).
+    - Every saved lineup is looked at before each start time at which it still has a man who has not started: basketball
+      12 and 5 minutes before, football 80 and 15. The SITE runs the page's own late swap with the settings and
+      confirmations saved with the lineup; the PC keeps the time (the site's clock) on a thread beside the watcher and
+      sends the email.
+    - It emails only for a reason: a man who is out, an NBA man in doubt he has not confirmed, or one point or more (`WORTH_PTS`,
+      the display rule, not a measurement). The same answer once; about an Out, once a start time. "Nothing better" is
+      silence, and the Saved lineups box says when it last looked, when it looks next and whether an email can come
+      (`notify.state`: off / untested / on / failing, on the heartbeat, `pc.email` in `/api/version/full`).
+    - A man whose status could not be READ is kept, never traded away: that look counts as not made. One the site cannot
+      make is tried three times, then he is told to look himself.
+    - `/api/pc/swaps` POST is the ONE automation answer that holds his players. No workflow may name it (SV3).
+    - The email's link (`#nba/dfs/<id>`) opens that lineup with Late swap already run. Vigil never touches the entry.
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a
     projection on every Washington night (found 2026-12-22 on the owner's paste). `nba_projection._FIRST` holds the
     first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key

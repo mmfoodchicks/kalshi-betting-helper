@@ -692,7 +692,7 @@ def _route_checks(ck):
                 c.get(sv, headers=h), c.post(sv, json={"action": "save", "dg": E.dg, "lineup": lu}, headers=h),
                 c.post(sv, json={"action": "delete", "id": d["id"]}, headers=h))]
             still = len(c.get(sv).get_json()["lineups"]) == 1
-            gone = c.post(sv, json={"action": "delete", "id": d["id"]}).get_json() == {"lineups": []}
+            gone = c.post(sv, json={"action": "delete", "id": d["id"]}).get_json()["lineups"] == []
         finally:
             os.environ.pop("VIGIL_LINEUPS_PATH")
             if keep is not None:

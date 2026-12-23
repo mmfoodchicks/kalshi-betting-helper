@@ -5,7 +5,7 @@
 // drops the page and on the computer too. One tap brings it back with everyone's status, kickoff and projection as they
 // stand, and what late swap would do. Vigil never touches the DraftKings entry. No inline handlers; every string escaped.
 const _NS_SLOTS = ["QB", "RB", "RB", "WR", "WR", "WR", "TE", "FLEX", "DST"];
-const _NS = { el: null, list: null, listTs: 0, open: false, lu: null, ans: null, opt: null, all: false, saving: {}, reg: {}, as: {}, seq: 0 };
+const _NS = { el: null, list: null, listTs: 0, watch: null, open: false, lu: null, ans: null, opt: null, all: false, saving: {}, reg: {}, as: {}, seq: 0 };
 
 function _nsEsc(x) {
   return String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,13 +31,21 @@ function nflSavedShow(el) {
     _NS.el = el;
     el.addEventListener("click", _nsClick);
     document.addEventListener("click", _nsSaveClick);          // ☆ Save sits on lineups all over the page
+    setInterval(() => { if (!document.hidden && el.offsetParent && _ndWatchPast(_NS.watch)) _nsLoad(); }, 60000);
   }
   _nsDraw();
-  if (!Array.isArray(_NS.list) || Date.now() - _NS.listTs > 60000) _nsLoad();
+  if (!Array.isArray(_NS.list) || Date.now() - _NS.listTs > 60000) _nsLoad().then(_nsAsked); else _nsAsked();
+}
+// The link in a late-swap email (#nfl/dfs/<the lineup's id>): that lineup on the card, Late swap already asked.
+function _nsAsked() {
+  const ask = typeof _askedLineup === "undefined" ? null : _askedLineup;
+  if (!ask || ask.page !== "nfl" || !Array.isArray(_NS.list)) return;
+  _askedLineup = null;
+  _nsOpen(ask.id);
 }
 async function _nsCall(body) {
   const d = await _nsJSON("/api/nfl/dfs/saved", body);
-  if (!d.error && Array.isArray(d.lineups)) { _NS.list = d.lineups; _NS.listTs = Date.now(); }
+  if (!d.error && Array.isArray(d.lineups)) { _NS.list = d.lineups; _NS.listTs = Date.now(); _NS.watch = d.watch || null; }
   return d;
 }
 async function _nsLoad() {
@@ -196,8 +204,8 @@ function _nsDraw() {
   else if (all && !all.length) h += `<p class="small nd-muted">★ Saved lineups: none yet. Tap ☆ Save on a classic lineup below to keep it here for Late swap.</p>`;
   else if (all) {
     const open = !_NS.lu || _NS.open, head = `★ Saved lineups (${all.length})`, last = (n) => n.split(" ").slice(1).join(" ") || n;
-    const rows = !open ? "" : `<ul>${all.map((r) => `<li><button type="button" class="nd-savopen" data-ns="open" data-id="${_nsEsc(r.id)}"><b>${_nsMT(r.ts)}</b> · ${Number(r.games)}-game classic · ${_nsMoney(r.salary)}${r.over ? ` <span class="nd-q">· every game has started</span>` : ` · first game ${_nsMT(r.first_ts)}`}<span class="nd-pos">${r.players.map((p) => _nsEsc(last(p.name))).join(", ")}</span></button><button type="button" class="pk-btn" data-ns="del" data-id="${_nsEsc(r.id)}" title="Delete this saved lineup">✕</button></li>`).join("")}</ul>`;
-    h += `<div class="nd-saved">${_NS.lu ? `<button type="button" class="track-mini" data-ns="toggle" aria-expanded="${open}">${head} ${open ? "▴" : "▾"}</button>` : `<b class="small">${head}</b>`}${open ? ` <span class="small nd-muted">Tap one to bring it back.</span>` : ""}${rows}</div>`;
+    const rows = !open ? "" : `<ul>${all.map((r) => `<li><button type="button" class="nd-savopen" data-ns="open" data-id="${_nsEsc(r.id)}"><b>${_nsMT(r.ts)}</b> · ${Number(r.games)}-game classic · ${_nsMoney(r.salary)}${r.over ? ` <span class="nd-q">· every game has started</span>` : ` · first game ${_nsMT(r.first_ts)}${r.look && r.look.act ? ` <span class="nd-q">· Late swap found a change</span>` : ""}`}<span class="nd-pos">${r.players.map((p) => _nsEsc(last(p.name))).join(", ")}</span></button><button type="button" class="pk-btn" data-ns="del" data-id="${_nsEsc(r.id)}" title="Delete this saved lineup">✕</button></li>`).join("")}</ul>`;
+    h += `<div class="nd-saved">${_NS.lu ? `<button type="button" class="track-mini" data-ns="toggle" aria-expanded="${open}">${head} ${open ? "▴" : "▾"}</button>` : `<b class="small">${head}</b>`}${open ? ` <span class="small nd-muted">Tap one to bring it back.</span>` : ""}${rows}${_ndWatchLine(_NS.watch, all)}</div>`;
   }
   if (_NS.lu) {
     const mine = _nsRows().find((r) => r.id === _NS.lu.id), same = !!mine && JSON.stringify(mine.ids) === JSON.stringify(_NS.lu.ids), sv = _NS.saving;

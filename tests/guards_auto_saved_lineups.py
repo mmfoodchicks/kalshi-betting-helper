@@ -291,12 +291,14 @@ def _door_checks(ck):
                          cwd=_ROOT, capture_output=True, text=True).stdout.split()
     users = [os.path.basename(p) for p in glob.glob(os.path.join(_ROOT, "*.py"))
              if "saved_lineups" in open(p, encoding="utf-8").read() and not p.endswith("saved_lineups.py")]
-    ok = [answers, bad == [400] * 5, all(shut) and len(shut) == 8, untouched, dl == {"lineups": []},
+    ok = [answers, bad == [400] * 5, all(shut) and len(shut) == 8, untouched, dl["lineups"] == [],
           "dfs/saved" not in flows and "vigil_lineups" not in flows and "saved_lineups" not in pc and "dfs/saved" not in pc,
+          "pc/swaps" not in flows,                  # the one door that answers the PC with his players
           len(ign) == 3, users == ["app.py"]]
     ck("SV3 the owner's page saves, lists, opens and deletes through one route; the automation token is refused on its "
        "presence, valid or not, reading and writing, with no lineup in the answer and nothing changed; the file is "
-       "gitignored, no workflow or PC code asks for it, and only the route reads it", all(ok), str((ok, bad, shut, ign, users)))
+       "gitignored, no workflow or PC code asks for it, no workflow names the PC's late-swap door (the one automation "
+       "answer that holds his players), and only the routes read it", all(ok), str((ok, bad, shut, ign, users)))
 
 
 def run(ck):
