@@ -524,7 +524,7 @@
   "nba": {
    "abandoned": 0,
    "close": {
-    "avg_capture_c": -0.08,
+    "avg_capture_c": -0.07,
     "flat_pct": 7.8,
     "n": 680,
     "ready": true,
@@ -588,9 +588,9 @@
    "close": {
     "avg_capture_c": 0.88,
     "flat_pct": 9.8,
-    "n": 346,
+    "n": 348,
     "ready": true,
-    "toward_pct": 53.8
+    "toward_pct": 53.4
    },
    "corrected": 2,
    "graded": 378,
@@ -761,7 +761,7 @@
     "toward_pct": 50.1
    },
    "graded": 3138,
-   "logged": 3175,
+   "logged": 3177,
    "vs_market": {
     "beats_market": false,
     "edge": -0.0101,
@@ -833,12 +833,12 @@
      "ready": true
     },
     "KXWTACHALLENGERMATCH": {
-     "edge": -0.0002,
-     "market_brier": 0.2036,
-     "market_logloss": 0.5875,
+     "edge": -0.0004,
+     "market_brier": 0.2034,
+     "market_logloss": 0.5872,
      "model_brier": 0.2033,
-     "model_logloss": 0.5877,
-     "n": 2136,
+     "model_logloss": 0.5876,
+     "n": 2138,
      "ready": true
     },
     "KXWTAMATCH": {
@@ -858,7 +858,7 @@
     "ready": true,
     "toward_pct": 53.8
    },
-   "graded": 59172,
+   "graded": 59174,
    "logged": 60964,
    "vs_market": {
     "beats_market": true,
@@ -867,7 +867,7 @@
     "market_logloss": 0.6371,
     "model_brier": 0.2137,
     "model_logloss": 0.6152,
-    "n": 59170,
+    "n": 59172,
     "ready": true
    }
   },
@@ -911,12 +911,12 @@
      "ready": true
     },
     "KXWTACHALLENGERMATCH": {
-     "edge": -0.0529,
-     "market_brier": 0.1968,
-     "market_logloss": 0.5733,
-     "model_brier": 0.2196,
-     "model_logloss": 0.6262,
-     "n": 538,
+     "edge": -0.0538,
+     "market_brier": 0.1962,
+     "market_logloss": 0.572,
+     "model_brier": 0.2194,
+     "model_logloss": 0.6257,
+     "n": 540,
      "ready": true
     },
     "KXWTAMATCH": {
@@ -933,7 +933,7 @@
     "n": 0,
     "ready": false
    },
-   "graded": 15014,
+   "graded": 15016,
    "logged": 16088,
    "shadow": true,
    "vs_market": {
@@ -943,7 +943,7 @@
     "market_logloss": 0.6011,
     "model_brier": 0.2052,
     "model_logloss": 0.5959,
-    "n": 15014,
+    "n": 15016,
     "ready": true
    }
   },
