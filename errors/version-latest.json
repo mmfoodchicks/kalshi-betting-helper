@@ -1,5 +1,5 @@
 {
- "build_ts": 1797979608,
+ "build_ts": 1798020142,
  "engines": [
   {
    "label": "NBA DFS projections",
@@ -39,12 +39,17 @@
  ],
  "pc": {
   "behind": false,
-  "commit": "098f65b",
+  "commit": "b7c4b7e",
   "disk": {
    "free_gb": 336,
    "total_gb": 2000.4
   },
-  "failing": [],
+  "failing": [
+   {
+    "fails": 1,
+    "job": "deep nightly"
+   }
+  ],
   "pull_error": false,
   "state": "on",
   "task": null
@@ -61,6 +66,6 @@
   "production": true,
   "trusted_ips_honoured": false
  },
- "server_commit": "098f65b16e44",
- "v": "1797979608"
+ "server_commit": "b7c4b7e4be96",
+ "v": "1798020142"
 }
