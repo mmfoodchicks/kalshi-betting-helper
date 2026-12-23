@@ -2,21 +2,19 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 289 | 12-23 13:38 | Rec Yds: the model sits -4.3 points off Kalshi's mid over 109 rungs in 12 games |
-| `CRYPTO-log` | 237 | 12-23 12:25 | HTTPError: HTTP Error 429: Too Many Requests |
-| `CRYPTO-429` | 188 | 12-23 13:13 | Kalshi answered 429 to 1 of 2 crypto reads since the last note; page reads paused 15 s |
-| `UFCP-market-map` | 115 | 12-23 13:37 | HTTPError: HTTP Error 429: Too Many Requests |
+| `NFL-DRIFT` | 293 | 12-23 22:50 | Rec Yds: the model sits -4.6 points off Kalshi's mid over 184 rungs in 15 games |
+| `CRYPTO-log` | 240 | 12-23 22:30 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-429` | 212 | 12-23 22:45 | Kalshi answered 429 to 3 of 10 crypto reads since the last note; page reads paused 15 s |
+| `UFCP-market-map` | 119 | 12-23 22:19 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 96 | 12-23 02:43 | TimeoutError: The read operation timed out |
-| `CRYPTO-grade` | 48 | 12-23 11:04 | HTTPError: HTTP Error 429: Too Many Requests |
+| `CRYPTO-grade` | 49 | 12-23 18:19 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-pred-grade` | 43 | 12-19 17:25 | HTTPError: HTTP Error 503: Service Unavailable |
-| `UFCDIST-tick` | 22 | 12-22 18:03 | HTTPError: HTTP Error 429: Too Many Requests |
+| `UFCDIST-tick` | 23 | 12-23 17:11 | HTTPError: HTTP Error 429: Too Many Requests |
+| `KNFL-index-build` | 11 | 12-23 18:56 | RuntimeError: KXNFLRSHYDS: page 3 failed after 400 markets -- a partial series is not an index |
+| `KNFL-markets-fetch` | 11 | 12-23 18:56 | HTTPError: HTTP Error 429: Too Many Requests |
 | `MXR-params` | 11 | 12-22 01:43 | the refit child was stopped at 1800 s (a normal refit is seconds); last stage: no stage finished |
-| `KNFL-index-build` | 9 | 12-22 15:36 | RuntimeError: KXNFLSPREAD: page 2 failed after 200 markets -- a partial series is not an index |
-| `KNFL-markets-fetch` | 9 | 12-22 15:36 | HTTPError: HTTP Error 429: Too Many Requests |
 | `MXR-grade-fetch` | 9 | 12-22 08:06 | HTTPError: HTTP Error 429: Too Many Requests |
 | `UFCC-rounds` | 4 | 12-20 13:32 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-pred` | 2 | 12-20 22:29 | RemoteDisconnected: Remote end closed connection without response |
-| `SEC-login-block` | 2 | 12-16 21:05 | password attempts from one client blocked 60 s after 10 attempts that did not succeed (block 1) |
-| `SEC-bad-token` | 1 | 12-16 21:03 | a request carried a wrong X-Sim-Token |
-| `SEC-login-global` | 1 | 12-16 21:05 | password attempts from every client blocked 300 s after 60 failures in 600 s |
+| `LEARN-unseen` | 1 | 12-23 20:48 | a tournament board older than 48 h was never staged or frozen (the recorder did not run while it was current) |
 | `UFCC-fights` | 1 | 12-19 12:55 | HTTPError: HTTP Error 429: Too Many Requests |
