@@ -6227,7 +6227,10 @@ def api_nba_dfs_override():
                 done.append(p["name"])
             except ValueError as e:
                 skipped.append({"id": x, "name": p.get("name"), "why": str(e)})
-        return jsonify({"set": done, "skipped": skipped, "live": nba_dfs_live.view(slate)})
+        # five starters of one club, all recorded: they ARE its five, so an earlier tick's sixth man is not
+        five = [slate["players"][nba_dfs._pid_of(slate, x)] for x in ids] if kind == "starting" and not skipped else []
+        replaced = nba_dfs_live.replace_five(five)
+        return jsonify({"set": done, "skipped": skipped, "replaced": replaced, "live": nba_dfs_live.view(slate)})
     pid = nba_dfs._pid_of(slate, d.get("id") or "")
     if pid is None:
         return jsonify({"error": "id: that player is not in this file"}), 400

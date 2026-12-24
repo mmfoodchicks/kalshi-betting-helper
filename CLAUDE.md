@@ -2407,8 +2407,8 @@ data-only `sim-history` branch (which never deploys):
       more.) A change that must be made within `FIVE_NEAR_S` (12 min) is sent NOW: put off twice it would land inside
       the PC's eight-minute rule and never be mailed (the second review's r2c). A wait is not one of the PC's three tries,
       is offered at most `SWAP_WAITS` (3) times a look, carries the answer the look had made (`held`: if the site then
-      stops ANSWERING -- silence only, never a look that ran and failed -- that answer stands instead of "look
-      yourself", its email saying it is minutes old) and is not written on his page as a look that could not be made
+      stops ANSWERING -- no answer, or a refused or failed request (403, 502); never a look that answered it could not
+      be made -- that answer stands instead of "look yourself", its email saying it is minutes old) and is not written on his page as a look that could not be made
       (`pc_worker.swap_step`, `app.api_pc_swaps`). The first version answered the wait BEFORE looking
       and counted it as a try: an Out went unsaid for two minutes and a dropped third call became "look yourself" (the
       review's r1, r2). Whether the PC's simulation lands inside the bound is not measured.
@@ -2416,6 +2416,17 @@ data-only `sim-history` branch (which never deploys):
       / `left_out_of_five` with minutes before and after, and a line under the switch naming the clubs whose five the
       simulation SERVED knew (`minutes_model.five`, kept in that simulation's own file, never the newest answer's). Its
       figures are the read's for THIS fill (bench starters missed by 5.3 before, 1.5 after; 5.4 / 1.2 on the standard).
+    - **His own five** (2026-12-24, "build the starting five ticks before Christmas"; guards
+      `tests/guards_auto_nba_ticks.py` TK1-TK7). Exactly five men of a club he calls starting (Confirm a club, "Ticked: the
+      starting five") are that club's five by the same rule, laid on the rows of the newer-minutes request alone
+      (`fives_in_force` / `with_fives` in `_alt_step`; the standard request and its figures are those of five men called
+      "available"). Where DraftKings has a DIFFERENT five the newer stands: his over an older one, DraftKings' once it
+      marks another after his ticks, his again if he ticks again. Four, six, or a man not in the file are no five; an Out is
+      never lifted (the club is not moved and the card names him). Five ticked at once replace the club's old five: the man
+      left out loses that word alone (`replace_five`). `five_wait` counts his ticks as it does the marks. The card says
+      whose five each club goes by (`fives_said`), "yes (you)" in the starter column. Expires at the tip.
+    - `NBAFIVE-seen` in the ledger: the first dated file that held a club's five, how long before the tip it was read, and
+      the newest one without it (`_note_fives`) -- a bracket as fine as the reads there were.
     - Known limits: an old PC answers a five-carrying request without the five and is not asked again until an input
       moves (its rows say `confirmed_starter_not_modelled`, true); each later five re-simulates the night, so a started
       man shows the standard frozen row (the existing `own_ts` rule); each web worker holds its own ten-minute copy of

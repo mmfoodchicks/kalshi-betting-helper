@@ -87,7 +87,8 @@ player file): the draftables file Vigil ALREADY reads for salaries and statuses 
 file -- `nba_dfs.starting_marks`, the table's Starting column. No request was added for it: the page's load and Reload,
 and a saved lineup's automatic late-swap check, are the reads there already were. The terms point above is unchanged
 and is the owner's to weigh; it is the same file the salaries come from. What is NOT known: how long before a tip
-DraftKings sets the mark (one file, read after its games: five a club, 40 of 40 the box score's starters).
+DraftKings sets the mark (one file, read after its games: five a club, 40 of 40 the box score's starters). The five the
+owner ticks himself for a club (Confirm a club) count the same way, the newer of the two standing.
 
 ### 2.4 Licensed feeds and aggregators
 

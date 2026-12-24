@@ -272,8 +272,8 @@ def _engine_checks(ck):
            and left["meta"]["minutes_projected"] < o1[out_man]["meta"]["minutes_projected"]
            and sorted(spot) == sorted(bench_starter)
            and all(on["worlds"][i] == off["worlds"][i] for i in other_game)
-           and figs(four) == figs(base) and "marks 4 starters, not five" in why_of(four)
-           and figs(six) == figs(base) and "marks 6 starters, not five" in why_of(six)
+           and figs(four) == figs(base) and "4 men are marked starting, not five" in why_of(four)
+           and figs(six) == figs(base) and "6 men are marked starting, not five" in why_of(six)
            and figs(ruled) == figs(base_gone) and "ruled out" in why_of(ruled) and five[0] in why_of(ruled)
            and not ruled["meta"]["starting_five"]["teams"]["BBB"]["applied"]
            and (par["meta"].get("parallel") or {}).get("processes") == 2 and figs(par) == figs(on)
@@ -483,7 +483,7 @@ def _watch_checks(ck):
            "simulation's own file, so a newer run that failed does not take it away), marks each of the club's men in "
            "or out of it with his minutes before and after, and shows DraftKings' own mark; the standard page of the "
            "same file carries no such note and its own figures",
-           mm.get("served") == L.ALT and (mm.get("five") or {}).get("DDD") == {"applied": True, "why": None}
+           mm.get("served") == L.ALT and (mm.get("five") or {}).get("DDD") == {"applied": True, "why": None, "by": "DraftKings"}
            and (mm.get("five") or {}).get("AAA", {}).get("applied") is False and still == mm.get("five")
            and "five" not in new["alt"]
            and [f and f["starting"] for f in five_rows] == [True] * 5 + [False]
@@ -586,7 +586,7 @@ const fs = require("fs");
       left: _ndFlagWhy("left_out_of_five", { starting_five: { starting: false, minutes_before: 31, minutes_after: 25.5 } }),
       not: _ndFlagWhy("confirmed_starter_not_modelled", {}),
       line: _ndFiveLine({ five: { BBB: { applied: true, why: null }, AAA: { applied: false, why: "no starting five in the file yet" },
-        CCC: { applied: false, why: "the file marks 4 starters, not five" }, "D<D": { applied: true, why: null } } }),
+        CCC: { applied: false, why: "4 men are marked starting, not five" }, "D<D": { applied: true, why: null } } }),
       none: _ndFiveLine({ five: { AAA: { applied: false, why: "no starting five in the file yet" } } }),
       old: _ndFiveLine({}),
     };
@@ -626,7 +626,7 @@ def _card_checks(ck):
        and "14.6 to 22.6" in o["spot"] and "usually comes off the bench" in o["spot"] and "5.3 points" in o["spot"]
        and "31.0 to 25.5" in o["left"] and "not in it" in o["left"]
        and "did not use that" in o["not"]
-       and "used for BBB, D&lt;D (2 of 4 clubs)" in o["line"] and "not used: CCC (the file marks 4 starters, not five)" in o["line"]
+       and "used for BBB, D&lt;D (2 of 4 clubs)" in o["line"] and "not used: CCC (4 men are marked starting, not five)" in o["line"]
        and "1 club had no five marked in the file this ran on" in o["line"] and "AAA" not in o["line"]
        and "how long before is not measured yet" in o["line"]
        and "used for no club; 1 club had no five marked" in o["none"] and o["old"] == "",

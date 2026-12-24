@@ -214,7 +214,11 @@ async function _ndConfirmTeam(el, kind) {
   _ND.busy = false;
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   const at = body.source_ts ? ` as of ${_ndMT(body.source_ts)}` : "";
+  const five = kind === "starting" && (d.set || []).length === 5;
   _ND.msg = `${c.team}: ${(d.set || []).length} recorded ${kind} (your word; ${_ND_SOURCES[body.source] || "no source"}${at})` +
+    (five ? (_ndSettings.minutes_model ? ". Your PC now redoes the numbers with this five; the table changes over by itself"
+      : ". Only the newer minutes model counts a starting five, and it is off") : "") +
+    ((d.replaced || []).length ? ` · no longer counted as starting: ${d.replaced.join(", ")}` : "") +
     ((d.skipped || []).length ? ` · not recorded: ${d.skipped.map((x) => `${x.name || x.id} (${x.why})`).join("; ")}` : "");
   _ND.bad = !!(d.skipped || []).length;
   _ND.live = d.live || _ND.live; _ND.cfm = null;
@@ -316,17 +320,18 @@ function _ndFlagWhy(f, p) {
     teammate_questionable: "A teammate in tonight's file is questionable or doubtful. If he sits, this player's minutes and role change; the mean assumes the listed statuses.",
     confirmed_starter_not_modelled: "DraftKings marks him starting, and this simulation did not use that: its starter figure is its own. The newer minutes model uses a club's five once DraftKings has marked all five of them.",
     // nba_dfs_proj._row: only the two cases that are news, on a simulation that knew his club's five
-    spot_start: `DraftKings marks him in tonight's starting five, and he usually comes off the bench. He is taken as sure to play and his projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt. On 2023-24 games such men scored 5.3 points over this model's old projection and 1.5 over this one.`,
-    left_out_of_five: `DraftKings has marked his club's starting five and he is not in it, though he usually starts. His projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt.`,
+    spot_start: `${p.starting_by === "you" ? "You ticked him as one of" : "DraftKings marks him in"} tonight's starting five, and he usually comes off the bench. He is taken as sure to play and his projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt. On 2023-24 games such men scored 5.3 points over this model's old projection and 1.5 over this one.`,
+    left_out_of_five: `${p.starting_by === "you" ? "You ticked" : "DraftKings has marked"} his club's starting five and he is not in it, though he usually starts. His projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt.`,
     not_projected: "No projection for him: shown, never built.",
     "role?": "His rotation role is uncertain (a chance he does not play, low minutes, or returning from absence): see his other flags.",
   };
   return why[f] || "No explanation recorded for this flag yet.";
 }
-// "yes" / "no" / "": DraftKings' mark in the file loaded now; where that file says nothing, the note of the simulation
+// "yes" / "no" / "", or "yes (you)": the five he ticked for the club where it is the one in force (the server's
+// `starting_by`), else DraftKings' mark in the file loaded now; where that file says nothing, the note of the simulation
 // shown, which knew his club's five from a newer file (a saved lineup's automatic check reads one between his visits).
 function _ndStarter(p) {
-  if (p.starting === true) return "yes";
+  if (p.starting === true) return p.starting_by === "you" ? "yes (you)" : "yes";
   if (p.starting === false) return "no";
   const f = p.starting_five;
   if (f) return f.starting ? "yes" : "no";
@@ -342,10 +347,17 @@ function _ndFiveLine(mm) {
   const clubs = Object.keys(f).sort(), on = clubs.filter((t) => f[t].applied);
   const none = clubs.filter((t) => !f[t].applied && /no starting five/.test(f[t].why || ""));
   const odd = clubs.filter((t) => !f[t].applied && !none.includes(t));
-  const parts = [on.length ? `used for ${_ndEsc(on.join(", "))} (${on.length} of ${clubs.length} clubs)` : `used for no club`];
+  const mine = (t) => t + (f[t].by === "you" ? " (your ticks)" : "");
+  const parts = [on.length ? `used for ${_ndEsc(on.map(mine).join(", "))} (${on.length} of ${clubs.length} clubs)` : `used for no club`];
   if (none.length) parts.push(`${none.length} club${none.length > 1 ? "s" : ""} had no five marked in the file this ran on`);
   if (odd.length) parts.push(`not used: ${_ndEsc(odd.map((t) => `${t} (${f[t].why || "no reason given"})`).join("; "))}`);
-  return `<p class="nd-q">Starting fives: ${parts.join("; ")}. DraftKings marks a club's five before its game (how long before is not measured yet); ↻ Reload near a tip reads them, and a saved lineup's automatic check does too.</p>`;
+  return `<p class="nd-q">Starting fives: ${parts.join("; ")}. DraftKings marks a club's five before its game (how long before is not measured yet); ↻ Reload near a tip reads them, and a saved lineup's automatic check does too. If it is slow, tick a club's five yourself: League injury reports, Confirm a club, "Ticked: the starting five".</p>`;
+}
+// What the server says about the fives he ticked (nba_dfs_live.fives_said): whose five each club goes by, and a count
+// that is not five. Shown whether or not the simulation that reads them has landed.
+function _ndFiveNotes() {
+  const notes = (_ND.live && _ND.live.fives) || [];
+  return notes.length ? `<ul class="nd-fives nd-q">${notes.map((x) => `<li>${_ndEsc(x)}</li>`).join("")}</ul>` : "";
 }
 function _ndFlagList(p) {
   const flags = (p.uncertain ? ["role?"] : []).concat((p.flags || []).map(String));
@@ -420,9 +432,9 @@ function _ndModelBox() {
   const st = !on ? "" : mm.served === "headroom"
     ? `<p class="nd-q">On: this table and your next build use it (simulated ${_ndMT(mm.ts)}).${why ? ` A newer run is on its way: ${_ndEsc(why)}.` : ""}</p>${_ndFiveLine(mm)}`
     : `<p class="nd-warn">Not ready yet, so the table still shows the standard minutes: ${_ndEsc(why || mm.why || "its simulation has not landed")}. It changes over by itself.</p>`;
-  return `<div class="nd-model small"><label><input type="checkbox" data-nd="mm"${on ? " checked" : ""}${_ND.busy ? " disabled" : ""}/> 🧪 Use Vigil's newer minutes model <b>(unproven)</b></label>${st}
+  return `<div class="nd-model small"><label><input type="checkbox" data-nd="mm"${on ? " checked" : ""}${_ND.busy ? " disabled" : ""}/> 🧪 Use Vigil's newer minutes model <b>(unproven)</b></label>${st}${on ? _ndFiveNotes() : ""}
     <details class="nd-help"><summary>What this changes</summary><p>When a team is short-handed, the standard model stretches every healthy player's minutes by the same share, so its stars come out too high: about 12 minutes too many on the most depleted teams. On a crowded team it squeezes them too low. The newer model gives the extra minutes mostly to the bench, and takes spare ones mostly from it. On last season's games it missed by 4.9 minutes a player on average, against 5.2.</p>
-    <p>It also uses tonight's starters once DraftKings has marked all five of a club: a starter is taken as sure to play, a bench man who starts gets closer to starter minutes, and a regular left out loses some. That rule passed its one test, on 2023-24 games: on this minutes model, bench men who started were missed by 5.3 points before and 1.5 after. How long before a tip DraftKings marks the five has not been measured yet.</p>
+    <p>It also uses tonight's starters once DraftKings has marked all five of a club, or you have ticked them yourself (the newer of the two counts): a starter is taken as sure to play, a bench man who starts gets closer to starter minutes, and a regular left out loses some. That rule passed its one test, on 2023-24 games: on this minutes model, bench men who started were missed by 5.3 points before and 1.5 after. How long before a tip DraftKings marks the five has not been measured yet.</p>
     <p>Its one fair test covers this season's games from December 3 to January 31 and is read on February 3. Until then it is unproven. It is on because you asked for it on December 23; untick it for the standard model. Neither choice touches that test. Your PC runs it after the standard simulation and any injury update, so give it a couple of minutes.</p></details></div>`;
 }
 
@@ -476,7 +488,7 @@ function _ndCfmForm() {
       <button type="button" class="pk-btn" data-nd="cfmgo" data-kind="out"${_ND.busy || !c.ids.length ? " disabled" : ""}>Ticked: out</button>
       <button type="button" class="pk-btn" data-nd="cfmnone">Untick all</button>
       <button type="button" class="pk-btn" data-nd="cfmcancel">Close</button></div>
-    <p class="nd-muted">Recorded as YOUR word (OWNER-CONFIRMED) with the source and its time, until each game's tip. "Available" lets a doubtful or questionable man in; it never lifts an OUT. "The starting five" takes exactly five: they are recorded as starting (in play); the model's minutes are its own either way -- it does not use confirmed starters.</p></div>`;
+    <p class="nd-muted">Recorded as YOUR word (OWNER-CONFIRMED) with the source and its time, until each game's tip. "Available" lets a doubtful or questionable man in; it never lifts an OUT. "The starting five" takes exactly five: they are in play, and the newer minutes model takes them as the club's starters until DraftKings marks a different five. Ticking a new five replaces the old one.</p></div>`;
 }
 function _ndTeamReports(v) {
   const reps = (v && v.team_reports) || [];
@@ -1376,7 +1388,7 @@ function _ndOwnerControls(p) {
       <label class="small">minutes limit <input type="number" min="1" max="48" step="0.5" data-nd="ovmin" data-id="${_ndEsc(p.id)}" value="${_ndEsc(mv)}"/></label>
       <button type="button" class="pk-btn" data-nd="ov" data-kind="minutes" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Set</button>
       ${o ? `<button type="button" class="pk-btn" data-nd="ov" data-kind="clear" data-id="${_ndEsc(p.id)}"${_ND.busy ? " disabled" : ""}>Clear</button>` : ""}</div>
-    <div class="nd-muted">Only what you type here is OWNER-CONFIRMED; no automatic source confirms a starter. Available and starting both put him in play (the model's minutes are its own either way); your source and its time are kept beside the word.</div>
+    <div class="nd-muted">Only what you type here is OWNER-CONFIRMED; Available and starting both put him in play. Starting moves minutes only when exactly five of his club are marked starting, and only on the newer minutes model; your source and its time are kept beside the word.</div>
   </div>`;
 }
 

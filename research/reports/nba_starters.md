@@ -150,7 +150,14 @@ and P(play) before `simulate`, which stays byte for byte.
 - **Reviewed** (an independent pass before it went anywhere): the first version answered "wait" before it looked, so an
   Out went unsaid for two minutes and could end as "look yourself"; a newer file without the column blanked the marks; the
   card quoted the standard fill's figures and a timing nobody measured. All fixed above, each with a check.
-- **What is still not known.** When DraftKings sets the mark before a tip; a look more than a few minutes before it finds
+- **The owner's own five** (2026-12-24; "build the starting five ticks before Christmas"; guards
+  `tests/guards_auto_nba_ticks.py` TK1-TK7). DraftKings may be slow, so exactly five men of a club he calls starting on the
+  card are that club's five by the same rule, in the same one simulation. Where DraftKings marks a different five the newer
+  of the two stands. Four, six, or a man not in the file are no five, an Out is never lifted, and his words expire at the
+  tip. Ticking five at once replaces the club's old five. The rule was read on box-score starters, so a five he ticks early
+  and wrong costs what a wrong mark would.
+- **What is still not known.** When DraftKings sets the mark before a tip (each first sighting is now ledgered,
+  `NBAFIVE-seen`, with the newest read that did not have it); a look more than a few minutes before it finds
   nothing and the simulation is the one there was. To be measured on the 2026-12-25 slate. The read above was on box-score
   starters: a starter scratched after the mark is the same miss it always was.
 - **What it is not.** Evidence the newer minutes model is better (its own test is February's), or that either makes money.

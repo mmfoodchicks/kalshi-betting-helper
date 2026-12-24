@@ -69,8 +69,9 @@ CHANGE_MIN = 0.5
 CHANGES_KEPT = 400
 POOL_MAX = 700             # players kept a date from the owner's loaded files (a 15-game night's file is ~450)
 OWNER = "OWNER-CONFIRMED"
-# "available" and "starting" both put him in play (the model's minutes are its own either way: it does not use
-# confirmed starters); "starting" also records what the owner saw. "out" is out.
+# "available" and "starting" both put him in play. Exactly five men of one club "starting" are that club's starting
+# five for the newer minutes model (fives_in_force), as DraftKings' own marks are; the standard model's minutes are its
+# own either way. "out" is out.
 STATUS_KINDS = ("starting", "available", "out")
 # Where the owner read it (the owner, 2026-12-16: "a streamlined manual confirmation system with source attribution
 # and timestamps"). Vigil reads none of these itself: the NBA's report is nba.com's (its terms), the rest are people.
@@ -297,6 +298,32 @@ def set_override(player, kind, minutes=None, now=None, source=None, source_ts=No
     return out
 
 
+def replace_five(players, now=None):
+    """A club's five ticked at once (the card's "Ticked: the starting five", or five starting words sent together)
+    replace the five he ticked before: any OTHER man of that club he had called starting loses that word -- his
+    minutes limit stays, and whether he plays goes back to what the reads say, never to a word the owner did not
+    give. Without it six men were starting, which is no five at all. Returns their names, sorted."""
+    now = time.time() if now is None else now
+    keep = {key_of(p["name"], p["team"]) for p in players}
+    clubs = {k.rsplit("|", 1)[-1] for k in keep}
+    if len(keep) != 5 or len(clubs) != 1:
+        return []
+    gone = []
+    with _FileLock(OVERRIDES_FILE):
+        d = active_overrides(now, _load(OVERRIDES_FILE))
+        for k, v in list(d.items()):
+            if k in keep or k.rsplit("|", 1)[-1] not in clubs or (v.get("status") or {}).get("kind") != "starting":
+                continue
+            gone.append(v.get("name") or k)
+            if v.get("minutes") is None:
+                d.pop(k)
+            else:
+                d[k] = dict(v, status=None)
+        if gone:
+            _save(OVERRIDES_FILE, d)
+    return sorted(gone)
+
+
 def merge_status(rec, ov, now=None):
     """The status a player is gated (and his teammates projected) on, given the automatic read `rec` (a status
     record or None) and the owner's override `ov` (None, or his entry from active_overrides):
@@ -411,6 +438,14 @@ def register_pool(date, players, now=None, file_ts=None, dated=True, marks=True)
             cur["sig"] = _sig(sorted(by) + sorted(f"{k}={str(x['status']).upper()}" for k, x in by.items()
                                                   if x.get("status")))
         if grew or touched:                      # the table reads itself again by itself: no write when nothing moved
+            if fts is not None and dated and marks:      # a file with no Starting column says nothing about when
+                _note_fives(cur, rows, fts)
+            # each club's five as DraftKings' file marks it, and the read that first held THAT five: the owner's own
+            # ticks stand against it by time (fives_in_force)
+            was = cur.get("fives") or {}
+            cur["fives"] = {t: (was[t] if (was.get(t) or {}).get("names") == names else
+                                {"names": names, "ts": fts if fts is not None else now})
+                            for t, names in _marked_fives(cur["players"]).items()}
             fs = five_sig(cur["players"])
             if fs != (cur.get("five") or ""):
                 # the night's starting fives as the newer-minutes simulation will read them, and when they last
@@ -425,6 +460,35 @@ def register_pool(date, players, now=None, file_ts=None, dated=True, marks=True)
 def _sig(items):
     import hashlib
     return hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def _note_fives(cur, rows, fts):
+    """How long before a tip DraftKings marks a club's five was NOT measured when this was built (one file, read
+    after its games). So each dated file that is read keeps, per club with a tip still ahead, the newest read WITHOUT
+    its five and the first read WITH it (`cur["fives_seen"]`), and the first sighting is ledgered once a club a night,
+    `NBAFIVE-seen`: "DEN: five marked in the file read 27 min before its tip; not in the one read 41 min before". A
+    bracket, not an instant -- it is only as fine as the reads there were (a load, a Reload, a saved lineup's looks)."""
+    by = {}
+    for x in rows:
+        t = espn_team(x.get("team"))
+        if t and isinstance(x.get("start_ts"), (int, float)):
+            e = by.setdefault(t, {"tip": x["start_ts"], "n": 0})
+            e["n"] += x.get("starter") is True
+    seen, said = cur.setdefault("fives_seen", {}), []
+    for t, e in sorted(by.items()):
+        if fts >= e["tip"]:
+            continue                                 # a file read after the tip says nothing about how early
+        s = seen.setdefault(t, {})
+        if e["n"] != 5:
+            if not s.get("first_ts"):
+                s["none_ts"] = max(fts, s.get("none_ts") or 0)
+        elif not s.get("first_ts"):
+            s["first_ts"], s["tip"], none = fts, e["tip"], s.get("none_ts")
+            said.append(f"{t}: five marked in the file read {(e['tip'] - fts) / 60:.0f} min before its tip"
+                        + (f"; not in the one read {(e['tip'] - none) / 60:.0f} min before" if none and none < fts
+                           else "; no earlier file without it"))
+    if said:
+        errlog.note("NBAFIVE-seen", msg=" | ".join(said), detail="\n".join(said))      # a message is cut at 500 characters
 
 
 # ---- the watch --------------------------------------------------------------------------------------------------
@@ -1224,17 +1288,107 @@ def _alt_answered(r, res):
     return bool(res) and res.get("sig") == r.get("sig") and (res.get("req_ts") or 0) >= (r.get("req_ts") or 0)
 
 
-def five_sig(players):
-    """The starting fives a file's rows hold, as the model reads them (nba_dfs_proj._apply_five): {club: its five
-    marked men, sorted} for every club with exactly five marked, hashed -- "" when no club has one, so a night with
-    no marks keeps the request signature it always had. The newer-minutes request adds it to req_sig: a five that
-    lands, or changes, is a new input of THAT simulation and of nothing else."""
+def _marked_fives(players):
+    """{club: its five marked men, sorted} for every club whose rows mark exactly five."""
     by = {}
     for p in players or []:
         if isinstance(p, dict) and p.get("starter") is True and p.get("name"):
             by.setdefault(espn_team(p.get("team")), set()).add(_norm(p["name"]))
-    fives = {t: sorted(v) for t, v in by.items() if len(v) == 5}
+    return {t: sorted(v) for t, v in by.items() if len(v) == 5}
+
+
+def five_sig(players):
+    """The starting fives a file's rows hold, as the model reads them (nba_dfs_proj._apply_five): _marked_fives,
+    hashed -- "" when no club has one, so a night with no marks keeps the request signature it always had. The
+    newer-minutes request adds it to req_sig: a five that lands, or changes, is a new input of THAT simulation and of
+    nothing else."""
+    fives = _marked_fives(players)
     return _sig(sorted(fives.items())) if fives else ""
+
+
+def ticked(ovs):
+    """{club: {"names": the men he calls starting, sorted, "ts": his newest such word}} off the owner's words in
+    force -- however many there are. The same word typed again counts from the second time (`reconfirmed_ts`)."""
+    out = {}
+    for k, v in (ovs or {}).items():
+        st = (v or {}).get("status") or {}
+        if st.get("kind") != "starting" or "|" not in k:
+            continue
+        name, team = k.rsplit("|", 1)
+        e = out.setdefault(team, {"names": [], "ts": 0})
+        e["names"] = sorted(e["names"] + [name])
+        e["ts"] = max(e["ts"], st.get("ts") or 0, st.get("reconfirmed_ts") or 0)
+    return out
+
+
+def fives_in_force(cur, ovs):
+    """Whose starting five the newer minutes model takes for each club of a night (`cur`, its loaded file; `ovs`, the
+    owner's words in force): {club: {"names", "by": "you" | "DraftKings", "ts", "other": the other source's five when
+    the two differ}}. The owner's (2026-12-24, "build the starting five ticks before Christmas") is exactly five men
+    of the club he calls starting, all of them in the file; four or six are no five, as with DraftKings' marks. Where
+    both have one and they differ the NEWER stands: his ticks while DraftKings still shows an older five (or none), and
+    DraftKings' once it marks a different one after them -- he overrules that by ticking his again."""
+    dk, at = _marked_fives(cur.get("players")), cur.get("fives") or {}
+    out = {t: {"names": names, "by": "DraftKings", "ts": (at.get(t) or {}).get("ts") or 0, "other": None}
+           for t, names in dk.items()}
+    his = {t: e for t, e in ticked(ovs).items() if len(e["names"]) == 5}
+    if his:
+        have = {}
+        for p in cur.get("players") or []:
+            have.setdefault(espn_team(p.get("team")), set()).add(_norm(p.get("name") or ""))
+        for t, e in his.items():
+            if not set(e["names"]) <= have.get(t, set()) or e["names"] == dk.get(t):
+                continue
+            if t not in out or e["ts"] >= out[t]["ts"]:
+                out[t] = {"names": e["names"], "by": "you", "ts": e["ts"], "other": dk.get(t)}
+            else:
+                out[t]["other"] = e["names"]
+    return out
+
+
+def with_fives(players, fives):
+    """The file's rows as the newer minutes model takes them: a club standing on the owner's five carries his marks
+    (every other man of it is not in the five), every other row is the file's own."""
+    out = []
+    for p in players or []:
+        f = fives.get(espn_team(p.get("team")))
+        out.append(dict(p, starter=_norm(p.get("name") or "") in f["names"]) if f and f["by"] == "you" else p)
+    return out
+
+
+def fives_said(date, ovs, teams=None, pools=None):
+    """The card's words about his ticks for one night: {"notes": [a line for each club whose ticks need saying],
+    "yours": {club: the five's names}}. Opens the loaded file only when he has called somebody starting."""
+    his = {t: e for t, e in ticked(ovs).items() if teams is None or t in teams}
+    if not his or not date:
+        return {"notes": [], "yours": {}}
+    cur = (pools if pools is not None else _load(POOLS_FILE)).get(date) or {}
+    fives, shown = fives_in_force(cur, ovs), {}
+    for p in cur.get("players") or []:
+        shown[(espn_team(p.get("team")), _norm(p.get("name") or ""))] = p.get("name")
+
+    def only(t, a, b):
+        return ", ".join(shown.get((t, n)) or n for n in a if n not in b)
+    notes = []
+    for t, e in sorted(his.items()):
+        f, n = fives.get(t) or {}, len(e["names"])
+        if n != 5:
+            notes.append(f"{t}: you ticked {n} as starting, and only exactly five make a starting five"
+                         + ("; going by DraftKings' five." if f else "."))
+        elif f.get("by") == "you" and f["other"]:
+            notes.append(f"{t}: going by your five. DraftKings' older one has {only(t, f['other'], f['names'])} "
+                         f"instead of {only(t, f['names'], f['other'])}.")
+        elif f.get("by") == "you":
+            notes.append(f"{t}: going by your five.")
+        elif f and f["other"]:
+            notes.append(f"{t}: DraftKings marked its five after your ticks and it has {only(t, f['names'], f['other'])} "
+                         f"instead of {only(t, f['other'], f['names'])}, so going by DraftKings'. Tick yours again to "
+                         "overrule it.")
+        elif f:
+            notes.append(f"{t}: DraftKings marks the same five you ticked.")
+        else:
+            notes.append(f"{t}: your five cannot be used: not all of them are in the file loaded for tonight.")
+    return {"notes": notes, "yours": {t: f["names"] for t, f in fives.items() if f["by"] == "you" and t in his}}
 
 
 def _alt_step(live, gl, ovs, pools, now):
@@ -1250,7 +1404,11 @@ def _alt_step(live, gl, ovs, pools, now):
                 or not any(g.get("date") == d and (g.get("start_ts") or 0) > now for g in gl):
             continue
         payload = dict(_payload(d, live, gl, ovs, now, pools[d]), prev={})
-        fs = five_sig(payload.get("pool"))
+        # the owner's own five for a club stands in the rows as DraftKings' marks do: this request alone carries it
+        fives = fives_in_force(pools[d], ovs)
+        payload["pool"] = with_fives(payload["pool"], fives)
+        payload["five_by"] = {t: f["by"] for t, f in fives.items()}
+        fs = five_sig(payload["pool"])
         sig = req_sig(payload) + ("+" + fs if fs else "")
         on_file = reqs.get(d) or {}
         res, age = alt_result(d)
@@ -1289,9 +1447,9 @@ FIVE_WAIT_S = 100
 FIVE_NEAR_S = 12 * 60
 
 
-def five_wait(date, now=None, pools=None, teams=None):
+def five_wait(date, now=None, pools=None, teams=None, overrides=None):
     """Why a look at a saved lineup on the newer minutes model should be made again in a minute, or None: DraftKings'
-    file has just marked a starting five (or changed one) for `date`, the PC is on, and the simulation that reads it
+    file has just marked a starting five (or changed one) for `date`, or the owner has just ticked one, the PC is on, and the simulation that reads it
     has not landed yet. Bounded by FIVE_WAIT_S from the moment the marks arrived here, so a slow or failed simulation
     never costs him the look: after that it is answered on the numbers at hand, and the next look has the new ones.
     Without it the 15-minute look mailed a change off the old minutes and the 5-minute look, on the new ones, could
@@ -1305,23 +1463,22 @@ def five_wait(date, now=None, pools=None, teams=None):
     if not date or not _load(ALT_WANT).get(date):
         return None
     cur = (pools if pools is not None else _load(POOLS_FILE)).get(date) or {}
-    fs, ts = cur.get("five") or "", cur.get("five_ts")
-    if not fs or not isinstance(ts, (int, float)) or not 0 <= now - ts < FIVE_WAIT_S:
+    fives = fives_in_force(cur, active_overrides(now) if overrides is None else overrides)
+    fs = five_sig(with_fives(cur.get("players"), fives))         # what the request on file carries (_alt_step)
+    dk_ts = cur["five_ts"] if isinstance(cur.get("five_ts"), (int, float)) else 0
+    his_ts = max((f["ts"] for f in fives.values() if f["by"] == "you"), default=0)
+    if not fs or not 0 <= now - max(dk_ts, his_ts) < FIVE_WAIT_S:
         return None
-    if teams is not None:
-        mine, n = {espn_team(t) for t in teams}, {}
-        for p in cur.get("players") or []:
-            if p.get("starter") is True:
-                n.setdefault(espn_team(p.get("team")), set()).add(_norm(p.get("name") or ""))
-        if not any(len(v) == 5 for t, v in n.items() if t in mine):
-            return None
+    if teams is not None and not {espn_team(t) for t in teams} & set(fives):
+        return None
     res, _age = alt_result(date)
     if res and not res.get("why") and str(res.get("sig") or "").endswith("+" + fs):
         return None                                  # the simulation that read these fives is the one being served
     import boardshare
     if boardshare.pc_status().get("state") not in ("on", "behind"):
         return None                                  # nobody will play it: answer on what there is
-    return "DraftKings just marked the starters: your PC is redoing the numbers with them, and this is looked at again in a minute"
+    return (("You just ticked a starting five" if his_ts > dk_ts else "DraftKings just marked the starters")
+            + ": your PC is redoing the numbers with them, and this is looked at again in a minute")
 
 
 def alt_state(date, now=None):
@@ -1353,7 +1510,7 @@ def recalc_alt(date, payload, state=None, boards=None, entries=None, workers=1, 
     fill="headroom", no baseline and no change log. The PC only (pc_worker's NBA lane, in a child it can stop).
 
     It is also the ONE simulation that reads tonight's starting fives (starting_five=True: DraftKings' marks in the
-    file's rows, nba_dfs_proj._apply_five) -- the owner's "Build starter fix", 2026-12-24. The standard recalculation
+    file's rows, or the owner's own ticks laid on them by _alt_step, nba_dfs_proj._apply_five) -- the owner's "Build starter fix", 2026-12-24. The standard recalculation
     above never does, so the store, the watch's change log, nba_prelock and the registered tests are as they were."""
     import nba_dfs_proj as X
     now, t0 = payload.get("now") or time.time(), time.time()
@@ -1367,7 +1524,8 @@ def recalc_alt(date, payload, state=None, boards=None, entries=None, workers=1, 
     if meta.get("error") or meta.get("fill") != ALT:
         return _alt_answer(date, req, why=meta.get("error") or "the model did not play the headroom fill")
     # whose five this simulation knew, kept IN the file the page is served from (and in the small answer)
-    five = {str(t): {"applied": bool(v.get("applied")), "why": v.get("why")}
+    by = payload.get("five_by") or {}
+    five = {str(t): {"applied": bool(v.get("applied")), "why": v.get("why"), "by": by.get(str(t))}
             for t, v in ((meta.get("starting_five") or {}).get("teams") or {}).items()}
     if not _save_pickle(ALT_FILE + date, dict(_record(date, after, players, _figs(after), rts, _seed(date), now),
                                               model=ALT, five=five)):
@@ -1526,7 +1684,11 @@ def overlay(slate, joined, now=None, live=None, overrides=None):
         notes.append("the projection shown still holds " + ", ".join(f"{x['name']} at {x['limit']:g} minutes"
                                                                     for x in stale)
                      + " (a limit since cleared or changed): the next recalculation drops it")
-    j["live"] = {"recalc_ts": m.get("live_recalc_ts"), "refreshed": refreshed, "overrides": applied_ov,
+    his = fives_said(board_date(slate["first_start_ts"]) if slate.get("first_start_ts") else None, ovs,
+                     teams={espn_team(p["team"]) for p in slate["players"]})["yours"]
+    j["live"] = {"starting": {p["pid"]: _norm(p["name"]) in his[espn_team(p["team"])]      # his five, not the file's
+                              for p in slate["players"] if espn_team(p["team"]) in his},
+                 "recalc_ts": m.get("live_recalc_ts"), "refreshed": refreshed, "overrides": applied_ov,
                  "minutes_caps": caps, "caps_applied": bool(caps) and all(c["applied"] for c in caps),
                  "caps_stale": stale, "caps_note": " · ".join(notes) or None}
     return j
@@ -1617,8 +1779,10 @@ def view(slate, now=None, since=None, live=None, overrides=None, minutes_model=N
             "team_reports": team_reports(slate, live, now), "report_rule": _NR_RULE, "not_read": _NR_NOT_READ,
             # the league's own report, for the owner to open and read himself (Vigil never fetches it: its terms)
             "official_url": _NR_URL, "sources": SOURCES,
-            "starters": "no automatic source of CONFIRMED starters exists (research/reports/nba_lineup_sources.md); "
-                        "only your OWNER-CONFIRMED words say who starts"}
+            "fives": fives_said(date, ovs, teams)["notes"],
+            "starters": "Who starts tonight: DraftKings' own mark in its player list, or the five you tick for a club "
+                        "(Confirm a club, then \"Ticked: the starting five\"). Where both have a five, the newer one "
+                        "counts. Only the newer minutes model uses it."}
 
 
 # ---- the background owner -----------------------------------------------------------------------------------

@@ -800,6 +800,7 @@ def _second_minutes(slate, model, now):
                 "asked": L.ALT, "served": L.ALT, "ts": rc["ts"], "landed_ts": landed, "why": None,
                 # whose starting five THIS simulation knew ({club: {applied, why}}); None: made before it could know
                 "five": ({str(t)[:6]: {"applied": bool((v or {}).get("applied")),
+                                       "by": "you" if (v or {}).get("by") == "you" else "DraftKings",
                                        "why": str(v["why"])[:120] if (v or {}).get("why") else None}
                           for t, v in list(five.items())[:40]} if isinstance(five, dict) else None)}
             _PROJ_CACHE[key] = (now, joined)
@@ -2709,7 +2710,9 @@ def pool_view(slate, proj_joined, gates=None):
     gate's word on him (gate_pool with no confirmations: the screen holds the owner's)."""
     proj = (proj_joined or {}).get("players") or {}
     gates = gates if gates is not None else gate_pool(slate, proj_joined)
-    owner = {o.get("pid"): o for o in (((proj_joined or {}).get("live") or {}).get("overrides") or [])}
+    live = (proj_joined or {}).get("live") or {}
+    owner = {o.get("pid"): o for o in (live.get("overrides") or [])}
+    his = live.get("starting") or {}                 # {pid: in the five the owner ticked for his club}, where it stands
     espn = (proj_joined or {}).get("statuses") or {}
     out = []
     for p in slate["players"]:
@@ -2729,7 +2732,9 @@ def pool_view(slate, proj_joined, gates=None):
                     "starter": (pr or {}).get("starter") if pr else p["starting"], "hist_fppg": p["hist_fppg"],
                     # DraftKings' own mark in the file loaded NOW (True, False once his club's five are marked, None),
                     # and what the simulation shown did with its club's five, if it knew it
-                    "starting": p["starting"], "starting_five": (pr or {}).get("starting_five"),
+                    # -- or the owner's own five for his club, where it is the one in force
+                    "starting": his.get(p["pid"], p["starting"]), "starting_by": "you" if p["pid"] in his else None,
+                    "starting_five": (pr or {}).get("starting_five"),
                     "projected": pr is not None, "minutes": mins or None, "mean": fp.get("mean"),
                     "median": fp.get("median"), "floor": fp.get("p25"), "p10": fp.get("p10"),
                     "ceiling": fp.get("p90"), "p95": fp.get("p95"), "sd": fp.get("sd"),

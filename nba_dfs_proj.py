@@ -1602,7 +1602,7 @@ def _fill_rank(parts):
 # function equal to the registered one, and the research file is never imported here.
 FIVE_TARGET, FIVE_UP, FIVE_UP_ST, FIVE_DOWN = 28.0, 0.60, 0.67, 5.5
 FIVE_N = 5
-FIVE_NOTE = ("a club whose DraftKings file marks exactly five men starting is played with that five known: a starter "
+FIVE_NOTE = ("a club with exactly five men marked starting (DraftKings' file, or the owner's ticks) is played with that five known: a starter "
              "is sure to play and his minutes move toward 28 (less the more he usually starts), a man left out loses "
              "5.5 minutes x how often he starts; the 240 minutes are then dealt as ever. The rule passed its one "
              "registered read on 2023-24 (research/reports/nba_starters.md), on box-score starters; how early "
@@ -1633,7 +1633,7 @@ def _apply_five(ti, players, AV):
     said = {"applied": False, "marked": len(marked), "why": None, "starters": names}
     if len(marked) != FIVE_N:
         said["why"] = ("no starting five in the file yet" if not marked else
-                       f"the file marks {len(marked)} starters, not five")
+                       f"{len(marked)} men are marked starting, not five")
         return said
     for key, j in marked.items():
         gone = (ti["is_out"](key) if not isinstance(key, tuple) else AV.level_of(ti["pool_status"][j]) == "out")
