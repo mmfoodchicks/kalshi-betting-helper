@@ -21,6 +21,7 @@ import sys
 import time
 
 os.environ.setdefault("VIGIL_NO_BG", "1")
+os.environ["VIGIL_UFC"] = os.environ["VIGIL_TENNIS"] = "on"      # paused in production (sport_pause): its code is still guarded
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, _ROOT)
 

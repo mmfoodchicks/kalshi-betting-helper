@@ -4983,6 +4983,12 @@ async function loadUFC() {
       return;
     }
     const d = await r.json();
+    if (d.paused) {                       // sport_pause: the slips' old record stays, nothing new is built
+      if (_ufcPoll) { clearInterval(_ufcPoll); _ufcPoll = null; }
+      for (const id of ["ufcResults", "ufcComboMaker"]) $(id).innerHTML = `<div class="empty">${escapeHtml(d.error)}</div>`;
+      loadUfcWall();
+      return;
+    }
     if (d.error) { $("ufcResults").innerHTML = `<div class="empty">${d.error}</div>`; return; }
     if (_ufcPoll) { clearInterval(_ufcPoll); _ufcPoll = null; }
     _ufcData = d;
@@ -5611,6 +5617,13 @@ async function loadTennis() {
       return;
     }
     const d = await r.json();
+    if (d.paused) {                       // sport_pause
+      if (_tnPoll) { clearInterval(_tnPoll); _tnPoll = null; }
+      for (const id of ["tnSubtabs", "tnSearchRow", "tnMakerBox"]) $(id).classList.add("hidden");
+      $("tnResults").classList.remove("hidden");
+      $("tnResults").innerHTML = `<div class="empty">${escapeHtml(d.error)}</div>`;
+      return;
+    }
     if (d.error) { $("tnResults").innerHTML = `<div class="empty">${d.error}</div>`; return; }
     if (_tnPoll) { clearInterval(_tnPoll); _tnPoll = null; }
     _tnData = d;

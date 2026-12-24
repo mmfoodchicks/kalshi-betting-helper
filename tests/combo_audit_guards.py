@@ -12,6 +12,9 @@ import os, sys, datetime, collections, time as _tm
 # checkout, graded them for real, and the accumulated rows eventually crossed
 # a calibration earn-floor and flipped a guard's expected behaviour mid-week.
 os.environ["VIGIL_NO_BG"] = "1"
+# UFC and tennis are paused in production (sport_pause, 2026-12-23); their code is still held to its guards, so the
+# suite runs with both turned on. tests/guards_auto_sport_pause.py checks the pause itself.
+os.environ["VIGIL_UFC"] = os.environ["VIGIL_TENNIS"] = "on"
 # The worlds' disk cache is the PC's (pool_cache): importing pc_worker below
 # would point it inside the checkout. An empty value keeps it off for the whole
 # suite; tests/guards_pool_cache.py points it at a temporary directory itself.

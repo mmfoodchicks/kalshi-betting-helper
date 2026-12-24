@@ -36,6 +36,7 @@ import store
 import baseball
 import tiers
 import errlog
+import sport_pause
 
 app = Flask(__name__)
 # Respect the X-Forwarded-* headers from the hosting platform's reverse proxy so
@@ -4309,6 +4310,8 @@ def api_simulate_dfs():
     if locked:
         return locked
     d = request.get_json(force=True, silent=True) or {}
+    if (d.get("sport") or "ufc") == "ufc" and sport_pause.paused("ufc"):
+        return jsonify({"paused": True, "error": sport_pause.message("ufc")}), 409
     text = d.get("csv", "")
     # No CSV pasted? Pull the live slate from DK's public lobby instead, so the
     # builder works straight from the sport (and auto-drops anyone DK has marked
@@ -5164,7 +5167,7 @@ def api_futures():
 @app.route("/api/combine/meta")
 def api_combine_meta():
     import combine
-    return jsonify({"categories": combine.CATEGORIES, "types": combine.CATEGORY_TYPES})
+    return jsonify({"categories": combine.open_categories(), "types": combine.CATEGORY_TYPES})
 
 
 @app.route("/api/combine")
@@ -5176,7 +5179,7 @@ def api_combine():
     season = date[:4]
     cats = [c for c in (request.args.get("cats", "") or "").split(",") if c]
     if not cats:
-        cats = list(combine.CATEGORIES.keys())
+        cats = list(combine.open_categories())
     try:
         legs = tiers.cap_legs(_tier(), request.args.get("legs", 3))
         target = float(request.args.get("target", 65))
@@ -5641,6 +5644,8 @@ def api_ufc():
     """UFC card simulator: per-bout win odds, method/round and each fighter's DK
     projection, with live Kalshi prices + edges. The board (model) is cached; a
     cold start computes in the background and returns 202 until ready."""
+    if sport_pause.paused("ufc"):
+        return jsonify({"paused": True, "error": sport_pause.message("ufc")})
     try:
         import ufc_sim
         board = ufc_sim.board()
@@ -6747,6 +6752,8 @@ def api_ufc_parlay():
     locked = _locked("mixed_parlay")
     if locked:
         return locked
+    if sport_pause.paused("ufc"):
+        return jsonify({"paused": True, "error": sport_pause.message("ufc")}), 409
     try:
         legs = tiers.cap_legs(_tier(), request.args.get("legs", 3))
         target = float(request.args.get("target", 55))
@@ -6924,6 +6931,8 @@ def api_ufc_presets():
     except Exception as _e:
         errlog.note("APP-ufc-presets-wins", _e)
         best_wins = {}
+    if sport_pause.paused("ufc"):
+        return jsonify({"paused": True, "error": sport_pause.message("ufc"), "records": records, "best_wins": best_wins})
     if not payload:
         # First call before the recorder's first tick (fresh deploy, or the
         # board is still simulating): build once in a claimed background
@@ -7156,6 +7165,8 @@ def api_tennis():
     """Tennis match board: per-match model win% vs the de-vig Kalshi price (with a
     confidence blend), the coherent derived markets (total games / sets / aces),
     and plain-English angles. Non-blocking: 202 while the first board computes."""
+    if sport_pause.paused("tennis"):
+        return jsonify({"paused": True, "error": sport_pause.message("tennis")})
     try:
         import tennis_prices
         board = tennis_prices.board()
@@ -7202,6 +7213,8 @@ def api_tennis_parlay():
     Which matches are eligible is Kalshi's call, per match, read off its
     multivariate event collections (kalshi.combo_events) -- ITF very much
     included."""
+    if sport_pause.paused("tennis"):
+        return jsonify({"paused": True, "error": sport_pause.message("tennis")}), 409
     import combine
     date = request.args.get("date") or clock.today_et().isoformat()
     try:

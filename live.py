@@ -86,6 +86,9 @@ def confirmed_live():
             games.extend(r)
     # Tennis uses a different (groupings) scoreboard shape, so it has its own
     # parser — it was missing from this tab entirely before.
+    import sport_pause
+    if sport_pause.paused("tennis"):
+        return games
     try:
         import tennis_live, tennis_prices
         # Pass the cached board so Challenger/ITF matches (no scoreboard feed,

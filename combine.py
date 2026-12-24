@@ -13,6 +13,7 @@ import baseball
 import kalshi
 import sports
 import errlog
+import sport_pause
 
 # Only the categories Kalshi actually allows in multi-leg parlays.
 SPORT_KEYS = {"ufc", "tennis", "wta", "golf"}
@@ -26,6 +27,12 @@ CATEGORIES = {
     "tennis": "🎾 Tennis",   # eligibility is per-match, from Kalshi (see _tennis_legs)
     "ufc": "🥊 UFC",
 }
+
+
+def open_categories():
+    """The categories on offer: a paused sport (sport_pause) has no board to draw a leg from."""
+    return {k: v for k, v in CATEGORIES.items() if not sport_pause.paused(k)}
+
 
 # The leg TYPES each category can contribute, as [type_value, chip_label]. The
 # type_value must match exactly what that category's leg builder stamps on

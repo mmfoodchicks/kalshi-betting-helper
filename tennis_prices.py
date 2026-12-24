@@ -811,8 +811,11 @@ def _compute(n_sims=12000):
 
 def board():
     """Cached tennis board. Non-blocking: returns the cached board if fresh, else
-    kicks off a background compute and returns None until ready."""
+    kicks off a background compute and returns None until ready. Paused (sport_pause): None, nothing read or built."""
     import boardshare
+    import sport_pause
+    if sport_pause.paused("tennis"):
+        return None
     return boardshare.nonblocking("tennis_board", 1200, _form,
                                   ("tennis_board",), _compute,
                                   "TEN-board-build")

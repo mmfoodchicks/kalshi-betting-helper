@@ -14,6 +14,7 @@ edge you'd actually bank. Sources are best-effort and independently degradable;
 import os
 import time
 import clock
+import sport_pause
 
 
 def _fee(cents):
@@ -359,9 +360,11 @@ def board(date=None, season=None, sims=2500):
     pull("nba", _nba_rows)
     pull("nhl", _nhl_rows)
     pull("cfb_futures", _cfb_futures_rows)
-    pull("ufc", _ufc_rows)
+    if not sport_pause.paused("ufc"):
+        pull("ufc", _ufc_rows)
     pull("golf", _golf_rows)
-    pull("tennis", _tennis_rows)
+    if not sport_pause.paused("tennis"):
+        pull("tennis", _tennis_rows)
     pull("arbitrage", _arb_rows)
 
     keep = [r for r in rows if r["net_edge"] > 0]

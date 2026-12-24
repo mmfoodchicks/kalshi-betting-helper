@@ -1611,6 +1611,13 @@ data-only `sim-history` branch (which never deploys):
   for the five 15-minute markets; `CRYPTO-429` once per ten minutes. Replay (`research/crypto_kalshi_rate.py`):
   recorder 108 -> 34 reads an hour, a fully throttled look 15 -> 3 requests, an open tab 16.2 -> 6.7 reads a minute.
   `KAL-candles` is `kalshi.price_move`, not crypto.
+- **UFC and tennis are PAUSED** (2026-12-23, `sport_pause.py`, guards `tests/guards_auto_sport_pause.py` SP1-SP4; the owner:
+  "Yea, pause UFC and Tennis, once/if Kalshi ever comes back to utah ill turn them both back on"). Paused in code, for the
+  server and the PC alike; to turn one back on take it out of `PAUSED` (or `VIGIL_UFC=on` / `VIGIL_TENNIS=on` on both machines).
+  - `ufc_sim.board` and `tennis_prices.board` answer None, so nothing is simulated, priced, logged or read from Kalshi for them:
+    pages, slip builders, UFC's DraftKings builder, best bets, the live tab, the recorder's three UFC passes, the PC's builds.
+  - Records stay and what was already logged is still graded. `ufc_reg` stopped at 24 of 300 fights, and the tennis blend's
+    December read (13.2) was not made: gaps, not verdicts. The suite runs with both switched ON, so their guards still hold.
 - **UFC, the deep dive** (2026-12-03, `research/reports/ufc_deep_dive.md`, scripts `research/ufc_dd_*.py`, a Fable
   agent's audit reproduced byte for byte offline by the orchestrator). The winner model LOSES to the book: 1,107 bouts
   2024-26 against ESPN's de-vigged close, +0.0896 nats a bout (SE 0.0110, by card), held-out blend weight 0.00 on 2025

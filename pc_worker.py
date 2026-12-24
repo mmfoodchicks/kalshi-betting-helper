@@ -567,13 +567,16 @@ def _task_boards():
         cfb_board.board(cfb_board.current_week())
     builders = [("nfl", _nfl_tasks), ("cfb", _cfb_tasks)]
 
-    def _add(label, fn):
-        builders.append((label, fn))
+    import sport_pause
+
+    def _add(label, fn, sport=None):
+        if not (sport and sport_pause.paused(sport)):          # a paused sport's board is None for good: nothing to wait for
+            builders.append((label, fn))
     import clock
     date = clock.today_et().isoformat()
     _add("golf", lambda: __import__("golf").board("pga"))
-    _add("tennis", lambda: __import__("tennis_prices").board())
-    _add("ufc", lambda: __import__("ufc_sim").board())
+    _add("tennis", lambda: __import__("tennis_prices").board(), sport="tennis")
+    _add("ufc", lambda: __import__("ufc_sim").board(), sport="ufc")
     _add("lol", lambda: __import__("lol").board(6))
     _add("nba", lambda: __import__("basket").board("nba", date))
     _add("wnba", lambda: __import__("basket").board("wnba", date))
@@ -599,7 +602,7 @@ def _task_boards():
     # rebuilds were 505 + 596 runs over the two weeks before; it now files
     # the PC's slips and builds only when the PC is off or not delivering.
     _add("nfl-presets", lambda: __import__("nfl_presets").pc_build())
-    _add("ufc-presets", lambda: __import__("ufc_presets").pc_build())
+    _add("ufc-presets", lambda: __import__("ufc_presets").pc_build(), sport="ufc")
     # The Matchups tab's boards (index + one piece a game, matchups.py), for
     # the owner's Mountain-time today. pc_board, not board(): synchronous, and
     # an empty slate (no book on this machine yet) is never published, so it

@@ -383,6 +383,9 @@ def pc_build():
     import boardshare
     import ufc_combo
     import ufc_sim
+    import sport_pause
+    if sport_pause.paused("ufc"):
+        return {"skipped": "UFC is paused"}
     board = ufc_combo._board()
     if not board:
         raw = ufc_sim.board()

@@ -348,9 +348,12 @@ def _degraded_ttl():
 def board(n=15000):
     """Whole-card simulator board. NON-BLOCKING: returns the cached board if fresh,
     else kicks a background compute (rating every fighter from history is slow the
-    first time) and returns None until it's ready. Cached 6h."""
+    first time) and returns None until it's ready. Cached 6h. Paused (sport_pause): None, nothing read or built."""
     import racing
     import boardshare
+    import sport_pause
+    if sport_pause.paused("ufc"):
+        return None
     # "ufc_board2": the payload grew per-sample end-round/method arrays for
     # the combo maker, and a cached pre-change board would have left it
     # without round legs for the rest of the TTL. A new name is a cold start
