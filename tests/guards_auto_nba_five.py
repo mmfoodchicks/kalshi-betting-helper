@@ -505,8 +505,10 @@ def _pc_checks(ck):
     quiet = {"act": False, "error": None, "out": [], "doubt": []}
     better = {"act": True, "error": None, "out": [], "doubt": [], "by_ts": t + 3600}
 
+    mailed = []
+
     class _Mail(object):
-        swap_found = staticmethod(lambda look, v: "found")
+        swap_found = staticmethod(lambda look, v: mailed.append(v) or "found")
         swap_unrun = staticmethod(lambda look, v: "unrun")
 
     def api(body):
@@ -516,10 +518,12 @@ def _pc_checks(ck):
         m = mode[0]
         if m.startswith("wait") and body.get("wait_ok") is True:
             held = {"wait": quiet, "waitact": better}.get(m)                 # "waitbare": a site that sends none
-            return dict({"act": False, "error": "DraftKings just marked the starters", "wait": True},
-                        **({"held": held} if held else {}))
+            return dict({"act": False, "error": "DraftKings just marked the starters", "wait": True, "saved_ts": t - 7200,
+                         "sport": "nba", "next_ts": t}, **({"held": held} if held else {}))
         if m == "down":
             raise OSError("restarting")
+        if m == "unread":                            # the look ran again and could not be made
+            return {"act": False, "error": "no fresh injury read for A Man"}
         return dict(quiet)
 
     def run(steps, modes):
@@ -539,21 +543,28 @@ def _pc_checks(ck):
             # one wait, then the site stops answering: three real tries, and then the answer the look HAD made --
             # nothing to change is silence, a better lineup is his email, and with no such answer he is told to look
             dropped = run(6, ["wait", "down"]), run(6, ["waitact", "down"]), run(6, ["waitbare", "down"])
+            # one wait, then the look runs three times and cannot be made: that is not silence, and he is told
+            unread = run(6, ["wait", "unread"])
             # one wait, then the answer
             once = run(3, ["wait", "ok"])
     finally:
         PW._notify, PW.pcstamp.banner = keep
     ck("FV6b the PC's side: an answer that says wait is not one of its tries -- it asks again a minute later with all "
        f"three left -- it offers a wait at most SWAP_WAITS ({PW.SWAP_WAITS}) times a look, and the look after that is "
-       "made; when the site stops answering after a wait, the answer the look had made stands (nothing to change: "
-       "silence; a better lineup: his email) and only a look with no such answer tells him to look himself",
+       "made; when the site stops ANSWERING after a wait, the answer the look had made stands (nothing to change: "
+       "silence; a better lineup: his email, with when he saved the lineup and that the answer is minutes old) and "
+       "only a look with no such answer tells him to look himself; a look that ran again and could not be made is "
+       "told whatever was held",
        forever == (["waiting"] * PW.SWAP_WAITS + ["nothing better"], [True] * PW.SWAP_WAITS + [False])
        and dropped[0][0] == ["waiting", "again", "again", "nothing better"]
        and dropped[1][0] == ["waiting", "again", "again", "found"]
        and dropped[2][0] == ["waiting", "again", "again", "unrun"]
        and all(len(d[1]) == 1 + PW.SWAP_TRIES for d in dropped)
+       and unread[0] == ["waiting", "again", "again", "unrun"]
+       and len(mailed) == 1 and mailed[0].get("saved_ts") == t - 7200 and mailed[0].get("id") == "a"
+       and "min ago; the site has not answered since" in str(mailed[0].get("note"))
        and once == (["waiting", "nothing better"], [True, True]) and PW.SWAP_WAITS * PW.SWAP_RETRY_S <= 300,
-       str((forever, dropped, once))[:600])
+       str((forever, dropped, unread, mailed, once))[:700])
 
 
 _DRIVE = r"""

@@ -2381,7 +2381,7 @@ data-only `sim-history` branch (which never deploys):
     P(play) 1 and his minutes toward 28, a left-out man 5.5 x his starter rate off; block 1529a780) **PASSED** its one read on
     2023-24 (946 games: points z 11.4, on the headroom fill z 9.4; bench starters missed by +5.4 before, +1.2 after).
   - **The starting five, built** (2026-12-24; the owner: "Build starter fix"; guards `tests/guards_auto_nba_five.py` FV1-FV8
-    and FV6b; reviewed twice by an independent agent before it shipped, every finding reproduced first).
+    and FV6b; reviewed three times by an independent agent before it shipped, its blocking findings reproduced first).
     - The five come from the draftables file the card ALREADY reads: DraftKings' game attribute "In Starting Lineup", found by
       that name (`nba_dfs.starting_marks` -> the table's Starting column: Y, and N only once exactly five of a club are
       marked). No request was added; `nba_lineup_sources.md` 2.3 records the owner's call and the terms point. When
@@ -2407,8 +2407,9 @@ data-only `sim-history` branch (which never deploys):
       more.) A change that must be made within `FIVE_NEAR_S` (12 min) is sent NOW: put off twice it would land inside
       the PC's eight-minute rule and never be mailed (the second review's r2c). A wait is not one of the PC's three tries,
       is offered at most `SWAP_WAITS` (3) times a look, carries the answer the look had made (`held`: if the site then
-      stops answering, that answer stands instead of "look yourself") and is not written on his page as a look that
-      could not be made (`pc_worker.swap_step`, `app.api_pc_swaps`). The first version answered the wait BEFORE looking
+      stops ANSWERING -- silence only, never a look that ran and failed -- that answer stands instead of "look
+      yourself", its email saying it is minutes old) and is not written on his page as a look that could not be made
+      (`pc_worker.swap_step`, `app.api_pc_swaps`). The first version answered the wait BEFORE looking
       and counted it as a try: an Out went unsaid for two minutes and a dropped third call became "look yourself" (the
       review's r1, r2). Whether the PC's simulation lands inside the bound is not measured.
     - The card: the starter column (`_ndStarter`: the loaded file's mark, else the simulation's note), flags `spot_start`

@@ -2841,22 +2841,28 @@ def swap_step(state, api, now=None):
                 # this PC is still playing it). That is not a try, and after SWAP_WAITS of them it is not offered.
                 v = api({"id": ident, "wait_ok": waits.get(key, 0) < SWAP_WAITS})
             except Exception as e:
-                v = {"error": f"the site did not answer ({type(e).__name__})"}
+                v = {"error": f"the site did not answer ({type(e).__name__})", "silent": True}
             v.setdefault("id", ident)
             if v.get("wait") is True and not v.get("act") and waits.get(key, 0) < SWAP_WAITS:
                 waits[key] = waits.get(key, 0) + 1
                 if isinstance(v.get("held"), dict):
-                    held[key] = v["held"]                    # what the look found before it was put off
+                    # what the look found before it was put off, with what an email about it says (when he saved the
+                    # lineup, the slate's next start) and when it was made
+                    held[key] = dict(v["held"], held_ts=now,
+                                     **{k: v[k] for k in ("saved_ts", "sport", "next_ts") if v.get(k) is not None})
                 tries[key] = (n - 1, now)                    # asked again in a minute, with every try it had
                 did.append((ident, "waiting"))
                 print(f"[vigil-pc] late swap, {look['sport'].upper()}, games at {notify._mt_time(look['wave_ts'])}: "
                       "the starters were just marked, looking again in a minute")
                 continue
-            if v.get("error") and not v.get("gone") and n >= SWAP_TRIES and key in held:
-                # the site put this look off and then stopped answering: the answer it had made is the look's, not
+            if v.get("silent") and n >= SWAP_TRIES and key in held:
+                # the site put this look off and then stopped ANSWERING: the answer it had made is the look's, not
                 # "run Late swap yourself" (the second review: two waits, three dropped calls, and a look that had
-                # found nothing to change mailed him to look himself)
-                v = dict(held[key], id=ident)
+                # found nothing to change mailed him to look himself). Only silence: a look that ran again and could
+                # not be made (no fresh injury read, no projections) is still told, whatever was held.
+                h = held[key]
+                age = f"this answer was made {max(1, round((now - h.get('held_ts', now)) / 60))} min ago; the site has not answered since"
+                v = dict(h, id=ident, note="; ".join(x for x in (h.get("note"), age) if x))
             if v.get("gone"):
                 got = "deleted"
             elif v.get("act") and not (v.get("out") or v.get("doubt")) and (v.get("by_ts") or look["wave_ts"]) - t < SWAP_HURRY_S:
