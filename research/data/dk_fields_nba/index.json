@@ -102,5 +102,18 @@
   "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
   "sport": "nba",
   "starts": "2026-12-22T00:00:00.0000000Z"
+ },
+ "199114666": {
+  "cash_line": 270.75,
+  "draft_group_id": 158664,
+  "entries": 13071,
+  "final": true,
+  "first": 335.0,
+  "kind": "classic",
+  "name": "NBA $200K Fadeaway [$50K to 1st]",
+  "sha256": "5f21bd1d2d152bc765d692d09d20f0e68489c6281bcdc0998e3d3919019e8ed2",
+  "source": "the owner's export, summarized off the PC by research/nba_fields_build.py; the export itself stays out of git",
+  "sport": "nba",
+  "starts": "2026-12-24T00:00:00.0000000Z"
  }
 }
