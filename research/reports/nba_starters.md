@@ -134,12 +134,20 @@ and P(play) before `simulate`, which stays byte for byte.
   FV2). A club with exactly five marked men, none of them ruled out: every projected man's minutes are moved before the 240
   are dealt, and the five are sure to play. Four or six marked, or a marked man the statuses rule out, move nothing and the
   simulation says why. `simulate` and the fills are untouched.
-- **How it reaches a lineup.** A newer file's marks replace an older file's in the remembered pool; a club's five landing (or
-  changing) is a new input of the newer-minutes request, and the PC plays it. A saved lineup's automatic check remembers the
-  file it just read, so the marks arrive between the owner's visits, and on the newer model it asks to be made again -- for at
-  most 100 seconds -- while the PC plays a five that has just come in (FV6).
+- **How it reaches a lineup.** A newer file's marks replace an older file's in the remembered pool (a file with no Starting
+  column, DraftKings' own export, says nothing and changes nothing); a club's five landing (or changing) is a new input of
+  the newer-minutes request, and the PC plays it. A saved lineup's automatic check remembers the file it just read, so the
+  marks arrive between the owner's visits. The check is always made first -- a man who is out or in doubt is told at once.
+  Only when nothing in the answer is urgent, on a classic lineup on the newer model, may it be put off while the PC plays a
+  five of that slate marked in the last 100 seconds; the PC asks again a minute later, the wait is not one of its three
+  tries, and it is offered at most three times (FV6, FV6b). Whether the simulation lands inside that is not measured.
 - **On the card.** The starter column; `spot_start` (a bench man in the five) and `left_out_of_five` (a regular who is not),
-  each with his minutes before and after; a line under the minutes switch naming the clubs whose five the simulation knew.
+  each with his minutes before and after; a line under the minutes switch naming the clubs whose five the simulation shown
+  knew. The card quotes the read's figures for the fill this is built on: bench men who started were missed by 5.3 points
+  before and 1.5 after (headroom; 5.4 and 1.2 on the standard fill, where it is not built).
+- **Reviewed** (an independent pass before it went anywhere): the first version answered "wait" before it looked, so an
+  Out went unsaid for two minutes and could end as "look yourself"; a newer file without the column blanked the marks; the
+  card quoted the standard fill's figures and a timing nobody measured. All fixed above, each with a check.
 - **What is still not known.** When DraftKings sets the mark before a tip; a look more than a few minutes before it finds
   nothing and the simulation is the one there was. To be measured on the 2026-12-25 slate. The read above was on box-score
   starters: a starter scratched after the mark is the same miss it always was.

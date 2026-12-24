@@ -1597,8 +1597,9 @@ def _fill_rank(parts):
 # who started scored 5.0 DraftKings points over the projection and a regular left out 2.5 under. The rule below was
 # registered before 2023-24 was opened for it and PASSED its one read there (research/nba_starter_read.py `moved`,
 # research/reports/nba_starters.md, block 1529a780: 946 games, points z 11.4, on the headroom fill z 9.4; bench men
-# who started missed by +5.4 points before and +1.2 after). These four numbers are that rule's, copied: guard SR3
-# holds this function equal to the registered one, and the research file is never imported here.
+# who started missed by +5.4 points before and +1.2 after, on the headroom fill -- the only one this is built into --
+# +5.3 and +1.5). These four numbers are that rule's, copied: guard FV2 (tests/guards_auto_nba_five.py) holds this
+# function equal to the registered one, and the research file is never imported here.
 FIVE_TARGET, FIVE_UP, FIVE_UP_ST, FIVE_DOWN = 28.0, 0.60, 0.67, 5.5
 FIVE_N = 5
 FIVE_NOTE = ("a club whose DraftKings file marks exactly five men starting is played with that five known: a starter "

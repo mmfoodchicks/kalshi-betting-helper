@@ -316,28 +316,36 @@ function _ndFlagWhy(f, p) {
     teammate_questionable: "A teammate in tonight's file is questionable or doubtful. If he sits, this player's minutes and role change; the mean assumes the listed statuses.",
     confirmed_starter_not_modelled: "DraftKings marks him starting, and this simulation did not use that: its starter figure is its own. The newer minutes model uses a club's five once DraftKings has marked all five of them.",
     // nba_dfs_proj._row: only the two cases that are news, on a simulation that knew his club's five
-    spot_start: `DraftKings marks him in tonight's starting five, and he usually comes off the bench. He is taken as sure to play and his projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt. On 2023-24 games such men scored 5.4 points over the old projection and 1.2 over this one.`,
+    spot_start: `DraftKings marks him in tonight's starting five, and he usually comes off the bench. He is taken as sure to play and his projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt. On 2023-24 games such men scored 5.3 points over this model's old projection and 1.5 over this one.`,
     left_out_of_five: `DraftKings has marked his club's starting five and he is not in it, though he usually starts. His projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt.`,
     not_projected: "No projection for him: shown, never built.",
     "role?": "His rotation role is uncertain (a chance he does not play, low minutes, or returning from absence): see his other flags.",
   };
   return why[f] || "No explanation recorded for this flag yet.";
 }
-// "yes" / "no" / "": the simulation shown, when it knew his club's five; else DraftKings' mark in the file loaded.
+// "yes" / "no" / "": DraftKings' mark in the file loaded now; where that file says nothing, the note of the simulation
+// shown, which knew his club's five from a newer file (a saved lineup's automatic check reads one between his visits).
 function _ndStarter(p) {
+  if (p.starting === true) return "yes";
+  if (p.starting === false) return "no";
   const f = p.starting_five;
   if (f) return f.starting ? "yes" : "no";
-  if (p.starting === true || p.starter === true || p.starter === "confirmed") return "yes";
-  if (p.starting === false || p.starter === false || p.starter === "bench") return "no";
+  if (p.starter === true || p.starter === "confirmed") return "yes";
+  if (p.starter === false || p.starter === "bench") return "no";
   return "";
 }
-// The minutes box's line on tonight's starting fives (alt_state's `five`: whose five the newer simulation knew).
-function _ndFiveLine(alt) {
-  const f = alt && alt.five;
+// The minutes box's line on tonight's starting fives: whose five the simulation SERVED knew (minutes_model.five, kept
+// in that simulation's own file), and why another club's was not used. Nothing for a simulation from before this.
+function _ndFiveLine(mm) {
+  const f = mm && mm.five;
   if (!f) return "";
   const clubs = Object.keys(f).sort(), on = clubs.filter((t) => f[t].applied);
-  const odd = clubs.filter((t) => !f[t].applied && f[t].why && !/no starting five/.test(f[t].why));
-  return `<p class="nd-q">Starting fives: ${on.length ? `${_ndEsc(on.join(", "))} known and used (${on.length} of ${clubs.length} clubs)` : `none of the ${clubs.length} clubs' fives were in DraftKings' file when this ran`}. DraftKings marks a club's five shortly before its game; ↻ Reload near a tip reads them, and a saved lineup's automatic check does too.${odd.length ? ` Not used: ${_ndEsc(odd.map((t) => `${t} (${f[t].why})`).join("; "))}.` : ""}</p>`;
+  const none = clubs.filter((t) => !f[t].applied && /no starting five/.test(f[t].why || ""));
+  const odd = clubs.filter((t) => !f[t].applied && !none.includes(t));
+  const parts = [on.length ? `used for ${_ndEsc(on.join(", "))} (${on.length} of ${clubs.length} clubs)` : `used for no club`];
+  if (none.length) parts.push(`${none.length} club${none.length > 1 ? "s" : ""} had no five marked in the file this ran on`);
+  if (odd.length) parts.push(`not used: ${_ndEsc(odd.map((t) => `${t} (${f[t].why || "no reason given"})`).join("; "))}`);
+  return `<p class="nd-q">Starting fives: ${parts.join("; ")}. DraftKings marks a club's five before its game (how long before is not measured yet); ↻ Reload near a tip reads them, and a saved lineup's automatic check does too.</p>`;
 }
 function _ndFlagList(p) {
   const flags = (p.uncertain ? ["role?"] : []).concat((p.flags || []).map(String));
@@ -410,11 +418,11 @@ function _ndModelBox() {
   const mm = (s.projections || {}).minutes_model || {}, alt = (_ND.live && _ND.live.alt) || s.alt || {};
   const why = alt.pending && alt.why ? alt.why : "";
   const st = !on ? "" : mm.served === "headroom"
-    ? `<p class="nd-q">On: this table and your next build use it (simulated ${_ndMT(mm.ts)}).${why ? ` A newer run is on its way: ${_ndEsc(why)}.` : ""}</p>${_ndFiveLine(alt)}`
+    ? `<p class="nd-q">On: this table and your next build use it (simulated ${_ndMT(mm.ts)}).${why ? ` A newer run is on its way: ${_ndEsc(why)}.` : ""}</p>${_ndFiveLine(mm)}`
     : `<p class="nd-warn">Not ready yet, so the table still shows the standard minutes: ${_ndEsc(why || mm.why || "its simulation has not landed")}. It changes over by itself.</p>`;
   return `<div class="nd-model small"><label><input type="checkbox" data-nd="mm"${on ? " checked" : ""}${_ND.busy ? " disabled" : ""}/> 🧪 Use Vigil's newer minutes model <b>(unproven)</b></label>${st}
     <details class="nd-help"><summary>What this changes</summary><p>When a team is short-handed, the standard model stretches every healthy player's minutes by the same share, so its stars come out too high: about 12 minutes too many on the most depleted teams. On a crowded team it squeezes them too low. The newer model gives the extra minutes mostly to the bench, and takes spare ones mostly from it. On last season's games it missed by 4.9 minutes a player on average, against 5.2.</p>
-    <p>It also uses tonight's starters once DraftKings has marked all five of a club: a starter is taken as sure to play, a bench man who starts gets closer to starter minutes, and a regular left out loses some. That rule passed its one test, on 2023-24 games: bench men who started were missed by 5.4 points before and 1.2 after. How long before a tip DraftKings marks the five has not been measured yet.</p>
+    <p>It also uses tonight's starters once DraftKings has marked all five of a club: a starter is taken as sure to play, a bench man who starts gets closer to starter minutes, and a regular left out loses some. That rule passed its one test, on 2023-24 games: on this minutes model, bench men who started were missed by 5.3 points before and 1.5 after. How long before a tip DraftKings marks the five has not been measured yet.</p>
     <p>Its one fair test covers this season's games from December 3 to January 31 and is read on February 3. Until then it is unproven. It is on because you asked for it on December 23; untick it for the standard model. Neither choice touches that test. Your PC runs it after the standard simulation and any injury update, so give it a couple of minutes.</p></details></div>`;
 }
 

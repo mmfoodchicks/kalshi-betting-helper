@@ -354,6 +354,8 @@ def parse_csv(text):
         for r in raw)).encode()).hexdigest()[:16]
     first = min((g["start_ts"] for g in games.values() if g["start_ts"]), default=None)
     return {"mode": mode, "slots": list(slots), "players": players, "games": games, "rows": rows,
+            # whether the file HAS a Starting column: DraftKings' own export has none, and then says nothing of starters
+            "starting_col": "starting" in col,
             "signature": sig, "n_rows": len(raw), "notes": notes[:30], "n_notes": len(notes),
             "first_start_ts": first, "game_type_id": GAME_TYPES[mode]}
 
@@ -421,7 +423,13 @@ def csv_from_draftables(d):
             raise SlateError(f"DraftKings lists roster slot {x.get('rosterSlotId')} this module does not know")
         per.setdefault(x.get("playerId") or x["displayName"], []).append((x.get("rosterSlotId"), slot, x))
     showdown = any(s == "CPT" for v in per.values() for _i, s, _x in v)
-    marks = starting_marks(d, per)
+    try:
+        marks = starting_marks(d, per)
+    except Exception as e:
+        # the marks are an extra: a shape this does not expect (the attribute list was seen on one file) must never
+        # take the salaries and statuses down with it -- fetch_pool would answer "no such slate" with nothing said
+        errlog.note("NBADFS-marks", e)
+        marks = {}
     out = []
     for _pid, lst in per.items():
         x0 = lst[0][2]             # the player's first row: a classic player's upload id (all 318 checked)
@@ -787,7 +795,13 @@ def _second_minutes(slate, model, now):
             if not joined.get("available"):
                 return {"available": False, "why": joined.get("why") or "its simulation matched no player of this file"}
             joined["statuses"] = _newest_statuses(slate, date, joined.get("statuses") or {}, now)
-            joined["minutes_model"] = {"asked": L.ALT, "served": L.ALT, "ts": rc["ts"], "landed_ts": landed, "why": None}
+            five = rc.get("five")
+            joined["minutes_model"] = {
+                "asked": L.ALT, "served": L.ALT, "ts": rc["ts"], "landed_ts": landed, "why": None,
+                # whose starting five THIS simulation knew ({club: {applied, why}}); None: made before it could know
+                "five": ({str(t)[:6]: {"applied": bool((v or {}).get("applied")),
+                                       "why": str(v["why"])[:120] if (v or {}).get("why") else None}
+                          for t, v in list(five.items())[:40]} if isinstance(five, dict) else None)}
             _PROJ_CACHE[key] = (now, joined)
             while len(_PROJ_CACHE) > _PROJ_KEEP:
                 _PROJ_CACHE.popitem(last=False)

@@ -5841,7 +5841,8 @@ def api_nba_dfs_slate():
     try:
         import nba_dfs_live
         date = nba_dfs.slate_date(slate)
-        nba_dfs_live.register_pool(date, slate["players"], file_ts=slate.get("file_ts"), dated=slate["file_dated"])
+        nba_dfs_live.register_pool(date, slate["players"], file_ts=slate.get("file_ts"), dated=slate["file_dated"],
+                                   marks=slate.get("starting_col") is True)
         if mm or d.get("minutes_switch") == "off":
             nba_dfs_live.want_alt(date, on=bool(mm))
         alt = nba_dfs_live.alt_state(date) if mm else None
@@ -6090,10 +6091,9 @@ def api_pc_swaps():
         rec = saved_lineups.get(ident)
         if rec is None:
             return jsonify({"gone": True})
-        # the PC says which try this is (pc_worker.swap_step): only one that is known NOT to be its last may be asked
-        # to come back for a starting five the PC is still playing
-        n, of = body.get("n"), body.get("of")
-        more = all(isinstance(x, int) and not isinstance(x, bool) for x in (n, of)) and 0 < n < of
+        # only a PC that says it understands "again in a minute" (pc_worker.swap_step: such an answer is not one of
+        # its three tries, and it stops saying so after SWAP_WAITS of them) may be asked to come back
+        more = body.get("wait_ok") is True
         v = _swap_look(rec, may_wait=True) if more else _swap_look(rec)
         if not saved_lineups.note_look(ident, v["act"], v["error"], of=rec["ts"]):
             v = {"act": False, "error": "the lineup was changed while it was being checked"}       # the PC asks again
@@ -6106,8 +6106,10 @@ def api_pc_swaps():
 
 def _swap_look(rec, may_wait=False):
     """swap_watch's verdict on one saved lineup, off the pool, statuses and projections the page itself would read.
-    `may_wait`: the caller will ask again (the PC, on a try that is not its last), so a look may answer "again in a
-    minute" while the PC plays a starting five that has just been marked (nba_dfs_live.five_wait)."""
+    `may_wait`: the caller understands "again in a minute" (a PC that says so), so a classic look on the newer minutes
+    model with NOTHING urgent in it may be put off while the PC plays a starting five that has just been marked
+    (nba_dfs_live.five_wait). The look is always made first: a man who is out, or in doubt, is told at once -- the
+    first version answered the wait before it looked, and an Out went unsaid for two minutes (the review's r1, r2)."""
     import nba_dfs
     import swap_watch
     try:
@@ -6117,6 +6119,7 @@ def _swap_look(rec, may_wait=False):
         slate, _text = _nba_dfs_input({"dg": rec["dg"]} if rec["dg"] else {
             "csv": f.get("csv"), "csv_ts": f.get("csv_ts"), "csv_undated": f.get("undated")})
         mm = _nba_minutes_model({"minutes_model": rec.get("model")})
+        date = None
         if rec["dg"]:
             # DraftKings' file as this look just read it is the newest there is: remember it as a load of the page
             # does, so the starters it marks (and a status word it moved) reach the PC's simulations between his
@@ -6125,14 +6128,23 @@ def _swap_look(rec, may_wait=False):
                 import nba_dfs_live
                 date = nba_dfs.slate_date(slate)
                 nba_dfs_live.register_pool(date, slate["players"], file_ts=slate.get("file_ts"),
-                                           dated=slate["file_dated"])
-                wait = nba_dfs_live.five_wait(date) if mm and may_wait else None
-                if wait:
-                    return swap_watch.none(error=wait)                       # the PC asks again in a minute
+                                           dated=slate["file_dated"], marks=slate.get("starting_col") is True)
             except Exception as e:
                 errlog.note("SWAP-five", e, path=str(rec.get("dg"))[:12])
+                date = None
         pj = _nba_dfs_proj(slate, mm)
-        return swap_watch.nba(slate, pj, rec, time.time())
+        v = swap_watch.nba(slate, pj, rec, time.time())
+        if may_wait and mm and date and slate["mode"] == "classic" and not (v.get("error") or v.get("out") or v.get("doubt")):
+            # nothing in this answer cannot wait a minute (a better lineup, or none): if one of this slate's clubs has
+            # just had its five marked and the PC has not played it yet, the answer on those minutes is the one to send
+            try:
+                wait = nba_dfs_live.five_wait(date, teams={p["team"] for p in slate["players"]})
+            except Exception as e:
+                errlog.note("SWAP-five", e, path=str(rec.get("dg"))[:12])
+                wait = None
+            if wait:
+                return swap_watch.none(error=wait, wait=True)
+        return v
     except (nba_dfs.Busy, nba_dfs.SlateError, ValueError) as e:              # nfl_lateswap.Refused is a ValueError
         return swap_watch.none(error=str(e))
 

@@ -2804,6 +2804,7 @@ def watch_step(state, snapshot=None, standings=None, relay=None, sync=None):
 SWAP_POLL_S = 30
 SWAP_TRIES = 3                              # a look the site could not make: again a minute later, then he is told
 SWAP_RETRY_S = 60
+SWAP_WAITS = 3                              # a look put off for a starting five the PC is still playing: this often at most
 SWAP_HURRY_S = 8 * 60                       # a few points are not worth a scramble: a merely better lineup he would have
                                             # less than this to enter is left on his page. A man who is out is always told
 
@@ -2823,6 +2824,7 @@ def swap_step(state, api, now=None):
             print(f"[vigil-pc] late swap: the site did not answer ({type(e).__name__}) - it keeps asking")
     t, did = now + state.get("ahead", 0.0), []
     tries = state["tries"] = {k: v for k, v in (state.get("tries") or {}).items() if k[1] > t}
+    waits = state["waits"] = {k: v for k, v in (state.get("waits") or {}).items() if k[1] > t}
     for look in state.get("looks") or []:
         if not look["due_ts"] <= t < look["wave_ts"]:
             continue
@@ -2834,12 +2836,19 @@ def swap_step(state, api, now=None):
             n += 1
             tries[key] = (n, now)
             try:
-                # which try this is: the site may ask for one more (the PC is playing a starting five that has just
-                # been marked) on any try but the last, which it always answers
-                v = api({"id": ident, "n": n, "of": SWAP_TRIES})
+                # wait_ok: the site may answer "again in a minute" (DraftKings has just marked a starting five and
+                # this PC is still playing it). That is not a try, and after SWAP_WAITS of them it is not offered.
+                v = api({"id": ident, "wait_ok": waits.get(key, 0) < SWAP_WAITS})
             except Exception as e:
                 v = {"error": f"the site did not answer ({type(e).__name__})"}
             v.setdefault("id", ident)
+            if v.get("wait") is True and not v.get("act") and waits.get(key, 0) < SWAP_WAITS:
+                waits[key] = waits.get(key, 0) + 1
+                tries[key] = (n - 1, now)                    # asked again in a minute, with every try it had
+                did.append((ident, "waiting"))
+                print(f"[vigil-pc] late swap, {look['sport'].upper()}, games at {notify._mt_time(look['wave_ts'])}: "
+                      "the starters were just marked, looking again in a minute")
+                continue
             if v.get("gone"):
                 got = "deleted"
             elif v.get("act") and not (v.get("out") or v.get("doubt")) and (v.get("by_ts") or look["wave_ts"]) - t < SWAP_HURRY_S:

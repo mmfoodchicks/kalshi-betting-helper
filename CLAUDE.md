@@ -2394,12 +2394,25 @@ data-only `sim-history` branch (which never deploys):
       research -- SR2). Exactly five marked, none ruled out: else nothing moves and `meta["starting_five"]` says why.
     - A newer file's marks replace an older file's (`register_pool`, with the status word); a five landing or changing is a
       new input of the newer-minutes request only (`five_sig`, "+" on `req_sig`).
-    - A saved lineup's automatic look registers the file it read (`app._swap_look`: the marks arrive between his visits)
-      and, on the newer model, asks to be made again for at most `FIVE_WAIT_S` (100 s, under two of the PC's retries) while
-      the PC plays a five that just arrived -- else the 15-minute look mailed the old minutes' change and the 5-minute look
-      took it back.
-    - The card: the starter column (`_ndStarter`), flags `spot_start` / `left_out_of_five` with minutes before and after,
-      and a line under the switch naming the clubs whose five the simulation knew (`alt_state`'s `five`).
+    - A file with no Starting column at all (DraftKings' own export) says nothing about starters: `parse_csv` says so
+      (`starting_col`) and `register_pool(marks=False)` leaves the marks alone. `starting_marks` failing on a shape never
+      seen is ledgered `NBADFS-marks` and marks nobody; the salaries still read.
+    - A saved lineup's automatic look registers the file it read (`app._swap_look`: the marks arrive between his visits).
+      **The look is always made first**: an Out, a man in doubt or a failed look is answered at once. Only a CLASSIC look on
+      the newer model with nothing urgent, from a PC that says `wait_ok`, may be answered `wait` while the PC plays a five
+      of THAT slate marked under `FIVE_WAIT_S` (100 s) ago (`five_wait`) -- else the 15-minute look mailed the old minutes'
+      change and the 5-minute look took it back. A wait is not one of the PC's three tries and is offered at most
+      `SWAP_WAITS` (3) times a look (`pc_worker.swap_step`). The first version answered the wait BEFORE looking and counted
+      it as a try: an Out went unsaid for two minutes and a dropped third call became "look yourself" (the review's r1, r2).
+      Whether the PC's simulation lands inside the bound is not measured.
+    - The card: the starter column (`_ndStarter`: the loaded file's mark, else the simulation's note), flags `spot_start`
+      / `left_out_of_five` with minutes before and after, and a line under the switch naming the clubs whose five the
+      simulation SERVED knew (`minutes_model.five`, kept in that simulation's own file, never the newest answer's). Its
+      figures are the read's for THIS fill (bench starters missed by 5.3 before, 1.5 after; 5.4 / 1.2 on the standard).
+    - Known limits: an old PC answers a five-carrying request without the five and is not asked again until an input
+      moves (its rows say `confirmed_starter_not_modelled`, true); each later five re-simulates the night, so a started
+      man shows the standard frozen row (the existing `own_ts` rule); two web workers hold different ten-minute copies of
+      DraftKings' file, so "the file this look read" can be the earlier look's.
   - **A stopped lane takes its workers with it** (`nba_dfs_proj._end_with_parent`, MS6). An update ends the lane with
     terminate(), one process; a simulation's pool workers played on, then waited for good with their books in memory
     (three of three, reproduced). Any other pool a lane can be stopped in the middle of needs the same initializer.

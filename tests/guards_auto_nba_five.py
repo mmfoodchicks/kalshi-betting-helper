@@ -7,22 +7,25 @@ the letter of the registered rule.
   FV1  DraftKings' "In Starting Lineup" mark becomes the table's Starting column: Y for a marked man, N for his
        teammates only when exactly five of the club are marked, found by DraftKings' own name for the attribute
   FV2  production's move is the registered one (every value on a grid, the constants the read's), copied, not imported
-  FV3  off (the default, and everything standard): marks in the file move no figure and no world; the night's store,
-       the watch's recalculation and its request never read them
+  FV3  off (the default, and everything standard): marks in the file move no figure and no world on either minutes
+       fill, nor in the injury watch's own recalculation (run here on a marked pool); the standard paths never ask
   FV4  on: a club with exactly five marked is moved man by man by the rule, its starters sure to play, the other game
        untouched world for world; four, six, or a marked man who is ruled out move nothing and say why; several
        processes give the one-process answer
-  FV5  the remembered file keeps the marks (a newer file replaces them, an older never), they are not in the standard
-       request's signature, and they are in the newer-minutes request's only once a club has five
-  FV6  a look at a saved lineup remembers the file it read, waits (bounded, under two of the PC's retries) while the
-       PC plays a five that has just arrived, and never waits on the standard model, with the PC off, or afterwards
-  FV7  through the routes: the newer-minutes page shows whose five the simulation knew and each moved man's note; the
-       standard page is figure for figure the page of a night with no marks
+  FV5  the remembered file keeps the marks (a newer file WITH the column replaces them; an older one, or one with no
+       such column, never), they are not in the standard request's signature, and they are in the newer-minutes
+       request's only once a club has five
+  FV6  a look at a saved lineup remembers the file it read and is always MADE: an Out is told at once; only a classic
+       look with nothing urgent, from a PC that says it understands, is put off (bounded) while the PC plays a five of
+       that slate that has just arrived -- and a wait is never one of the PC's three tries
+  FV7  through the routes: the newer-minutes page shows whose five the simulation SERVED knew and each moved man's note
   FV8  the card: the starter column, the two flags' explanations and the line on whose five was used
 
     python3 tests/guards_auto_nba_five.py      # exits 1 on any failed check
 """
+import contextlib
 import inspect
+import io
 import json
 import os
 import re
@@ -36,7 +39,7 @@ _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, _ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-N_CHECKS = 8
+N_CHECKS = 9
 
 
 def _mark(text, ys, ns=()):
@@ -91,10 +94,24 @@ def _marks_checks(ck):
     bare = read(_draftables({"AAA": 5}, defs=False))
     sd = read(_draftables({"AAA": 5, "BBB": 5}, showdown=True), parse=True)
     text = N.csv_from_draftables(_draftables({"AAA": 5}))
+    # an attribute list of a shape never seen: the salaries and statuses still read, nobody is marked, and it is said
+    import errlog
+    said, keep = [], errlog.note
+    errlog.note = lambda code, *a, **k: said.append(code)
+    try:
+        odd = read(dict(_draftables({"AAA": 5, "BBB": 5}), playerGameAttributes={"id": 100, "name": "In Starting Lineup"}))
+    except Exception as e:                           # the file did not read at all
+        odd = f"raised {type(e).__name__}"
+    finally:
+        errlog.note = keep
+    cols = (N.parse_csv(N.csv_from_draftables(_draftables({"AAA": 5}, showdown=True)))["starting_col"],
+            N.parse_csv("\n".join(ln.rsplit(",", 1)[0] for ln in N.csv_from_draftables(
+                _draftables({"AAA": 5}, showdown=True)).splitlines()) + "\n")["starting_col"])
     ck("FV1 DraftKings' starting mark fills the Starting column: Y for a marked man, N for his teammates only once "
        "exactly five of the club are marked (four or six say nothing of the rest), nothing while none is marked; the "
        "attribute is found by DraftKings' name for it (a list that does not name it marks nobody; only a file with no "
-       "list uses the id), a showdown's two rows are one man, and the column is the header's last",
+       "list uses the id), a showdown's two rows are one man, and the column is the header's last; a list of a shape "
+       "never seen marks nobody, is ledgered, and the file still reads; the reader says whether a file HAS the column",
        five == {("AAA", True): 5, ("AAA", False): 2, ("BBB", True): 5, ("BBB", False): 2}
        and four == {("AAA", True): 4, ("AAA", None): 3, ("BBB", True): 5, ("BBB", False): 2}
        and six == {("AAA", True): 6, ("AAA", None): 1, ("BBB", None): 7}
@@ -102,8 +119,9 @@ def _marks_checks(ck):
        and bare == {("AAA", True): 5, ("AAA", False): 2, ("BBB", None): 7}
        and sd == five and N.HEADER[-1] == "Starting" and sum(ln.endswith(",Y") for ln in text.splitlines()) == 5
        and sum(ln.endswith(",N") for ln in text.splitlines()) == 2
-       and N.STARTING_ATTR == "in starting lineup" and N.FIVE == 5,
-       str((five, four, six, none, other, bare, sd))[:400])
+       and N.STARTING_ATTR == "in starting lineup" and N.FIVE == 5
+       and odd == none and said == ["NBADFS-marks"] and cols == (True, False),
+       str((five, four, six, none, other, bare, sd, odd, said, cols))[:500])
 
 
 def _rule_checks(ck):
@@ -133,6 +151,7 @@ def _players(N, text):
 
 
 def _engine_checks(ck):
+    import app as A
     import guards_auto_nba_held as H
     import nba_dfs as N
     import nba_dfs_live as L
@@ -142,11 +161,11 @@ def _engine_checks(ck):
         G, nm, now = E.G, E.nm, time.time()
         text = E.csv()
 
-        def night(t, five, **kw):
+        def night(t, five, fill="headroom", **kw):
             pl = _players(N, t)
             recs = NP.for_pool(G.DATE, pl, now=now, engine_fill=True, state=E.state)
             return X.build(pl, G.DATE, records=recs, now=now, n_worlds=300, seed=11, simulate=True, state=E.state,
-                           entries=E.entries, fill="headroom", starting_five=five, **kw)
+                           entries=E.entries, fill=fill, starting_five=five, **kw)
 
         def figs(o):
             return [(r.get("fp"), r.get("minutes")) for r in o["players"]]
@@ -163,10 +182,28 @@ def _engine_checks(ck):
         o1, o2 = {r["name"]: r for r in off["players"]}, {r["name"]: r for r in on["players"]}
         std_src = inspect.getsource(L.recalc) + inspect.getsource(X.precompute) + inspect.getsource(X._web_build)
         flags_off = sorted({f for r in off["players"] for f in r["flags"]} - {f for r in base["players"] for f in r["flags"]})
+        # the standard fill, and the injury watch's own recalculation (L.recalc) on a pool that carries the marks
+        p_base, p_off = night(text, False, fill="proportional"), night(t5, False, fill="proportional")
+        c = A.app.test_client()
+        H._post(c, "slate", csv=text, csv_ts=now - 600)
+        E.tick()
+        r0 = L._load(L.REQ_FILE)[G.DATE]
+        marked_pool = [dict(q, starter=(q["name"] in five) if q["name"] in bbb else None) for q in r0["payload"]["pool"]]
+
+        def recalced(pool):
+            L.recalc(G.DATE, dict(r0["payload"], pool=pool), state=E.state, entries=E.entries)
+            o = L.published(G.DATE)["out"]
+            return ([(q.get("fp"), q.get("minutes")) for q in o["players"]], [bytes(w) if w is not None else None for w in o["worlds"]],
+                    sorted({f for q in o["players"] for f in q.get("flags") or []}))
+        w0, w1 = recalced(r0["payload"]["pool"]), recalced(marked_pool)
         ck("FV3 off, the default: a file with a club's five marked gives the figures and the worlds of a file with none, "
-           "man for man (the marked men only say the simulation did not use it), and the standard paths -- the night's "
-           "store, the injury recalculation, the server's read -- never ask for it",
+           "man for man, on BOTH minutes fills, and so does the injury watch's own recalculation run on a marked pool "
+           "(the marked men only say the simulation did not use it); the standard paths -- the night's store, the "
+           "injury recalculation, the server's read -- never ask for it",
            figs(off) == figs(base) and off["worlds"] == base["worlds"] and flags_off == ["confirmed_starter_not_modelled"]
+           and figs(p_off) == figs(p_base) and p_off["worlds"] == p_base["worlds"] and figs(p_base) != figs(base)
+           and w1[0] == w0[0] and w1[1] == w0[1] and len(w0[0]) > 10
+           and sorted(set(w1[2]) - set(w0[2])) == ["confirmed_starter_not_modelled"]
            and "starting_five" not in off["meta"] and all(r.get("starting_five") is None for r in off["players"])
            and "starting_five" not in std_src
            and inspect.signature(X.build).parameters["starting_five"].default is False,
@@ -251,7 +288,7 @@ def _watch_checks(ck):
         text = E.csv()
         bbb = [nm(1010 + j) for j in range(6)]
         t5, t4 = _mark(text, set(bbb[:5]), {bbb[5]}), _mark(text, set(bbb[:4]))
-        t5b = _mark(text, set(bbb[1:]), {bbb[0]})
+        t5b, blank = _mark(text, set(bbb[1:]), {bbb[0]}), _mark(text, set())
         t0 = time.time() - 600
 
         def pool():
@@ -259,35 +296,48 @@ def _watch_checks(ck):
 
         def marks():
             return sorted(p["name"] for p in pool()["players"] if p.get("starter") is True)
+
+        def alt_sig():
+            return L._load(L.ALT_REQ)[G.DATE]["sig"]
         H._post(c, "slate", csv=text, csv_ts=t0, minutes_model=L.ALT)
         sig0, five0 = pool()["sig"], pool().get("five")
         E.tick()
-        std0 = L._load(L.REQ_FILE)[G.DATE]["sig"]
-        alt0 = L._load(L.ALT_REQ)[G.DATE]["sig"]
+        std0, alt0 = L._load(L.REQ_FILE)[G.DATE]["sig"], alt_sig()
         H._post(c, "slate", csv=t4, csv_ts=t0 + 60, minutes_model=L.ALT)
         E.tick()
-        alt4, m4 = L._load(L.ALT_REQ)[G.DATE]["sig"], marks()
+        alt4, m4 = alt_sig(), marks()
         H._post(c, "slate", csv=t5, csv_ts=t0 + 120, minutes_model=L.ALT)
         E.tick()
-        sig5, alt5, m5, std5 = pool()["sig"], L._load(L.ALT_REQ)[G.DATE]["sig"], marks(), L._load(L.REQ_FILE)[G.DATE]["sig"]
+        sig5, alt5, m5, std5 = pool()["sig"], alt_sig(), marks(), L._load(L.REQ_FILE)[G.DATE]["sig"]
         ts5 = pool().get("five_ts")
-        H._post(c, "slate", csv=text, csv_ts=t0 + 30, minutes_model=L.ALT)          # an OLDER file: nothing moves
+        H._post(c, "slate", csv=blank, csv_ts=t0 + 30, minutes_model=L.ALT)         # an OLDER file with the column, blank
         older = marks()
         H._post(c, "slate", csv=t5b, csv_ts=t0 + 180, minutes_model=L.ALT)          # the five changed
         E.tick()
-        alt5b, m5b = L._load(L.ALT_REQ)[G.DATE]["sig"], marks()
+        alt5b, m5b = alt_sig(), marks()
         payload = L._load(L.ALT_REQ)[G.DATE]["payload"]
         sent = sorted(p["name"] for p in payload["pool"] if p.get("starter") is True)
-        ck("FV5 the remembered file keeps DraftKings' marks -- a newer file replaces them, an older one never -- outside "
-           "the pool's signature: the standard recalculation's request is the same with and without them, and the "
-           "newer-minutes request changes only when a club has five (four marked is the old signature), again when "
-           "the five change, and carries the marked men to the PC",
+        # a NEWER file with no Starting column at all (DraftKings' own export): it says nothing about starters
+        H._post(c, "slate", csv=text, csv_ts=t0 + 240, minutes_model=L.ALT)
+        E.tick()
+        nocol, alt_nocol = marks(), alt_sig()
+        # a NEWER file WITH the column and nobody marked: DraftKings took the marks back
+        H._post(c, "slate", csv=blank, csv_ts=t0 + 300, minutes_model=L.ALT)
+        E.tick()
+        gone, alt_gone = marks(), alt_sig()
+        ck("FV5 the remembered file keeps DraftKings' marks -- a newer file with the column replaces them (a blank one "
+           "takes them back), an older one never does, and one with no such column says nothing -- outside the pool's "
+           "signature: the standard recalculation's request is the same with and without them, and the newer-minutes "
+           "request changes only when a club has five (four marked is the old signature), again when the five change, "
+           "and carries the marked men to the PC",
            five0 in (None, "") and m4 == sorted(bbb[:4]) and alt4 == alt0 and "+" not in alt0
            and m5 == sorted(bbb[:5]) == older and sig5 == sig0 and std5 == std0
            and alt5 == alt0 + "+" + L.five_sig(_players(N, t5)) and isinstance(ts5, float)
            and m5b == sorted(bbb[1:]) == sent and alt5b not in (alt5, alt0) and alt5b.startswith(alt0 + "+")
+           and nocol == m5b and alt_nocol == alt5b and gone == [] and alt_gone == alt0
            and "starter" in L.POOL_FIELDS and L.five_sig([]) == "" and L.five_sig(_players(N, t4)) == "",
-           str((five0, m4, alt4 == alt0, m5, sig5 == sig0, std5 == std0, alt5, alt5b))[:400])
+           str((five0, m4, alt4 == alt0, m5, older, sig5 == sig0, std5 == std0, alt5, alt5b, nocol, alt_nocol == alt5b, gone,
+                alt_gone == alt0))[:500])
 
     # ---- the automatic look at a saved lineup -------------------------------------------------------------------
     with H._Night(worlds=200) as E:
@@ -301,23 +351,52 @@ def _watch_checks(ck):
         E.tick()
         E.lane()
         E.lane()
-        keep = (N.fetch_pool, swap_watch.nba)
+        # a real lineup, built on the newer model before any mark: nobody in it is out or in doubt
+        built = H._post(c, "build", settings={"n": 1}, minutes_model=L.ALT, csv=text, csv_ts=time.time() - 900)
+        ids = [x["id"] for x in built["lineups"][0]["lineup"]]
+        rec_real = {"sport": "nba", "dg": 4242, "file": None, "model": L.ALT, "ts": 1.0, "ids": ids, "confirmed": [],
+                    "settings": {}}
+        late_man = next(x for x in built["lineups"][0]["lineup"] if x["team"] in ("BBB", "CCC"))     # the later game
+        keep = (N.fetch_pool, swap_watch.nba, A._nba_dfs_input)
         served = {"csv": text}
         N.fetch_pool = lambda dg: {"csv": served["csv"], "draft_group_id": int(dg), "source": "draftkings", "age_s": 0.0,
                                    "fetched_ts": time.time()}
-        swap_watch.nba = lambda slate, pj, rec, now: {"act": False, "error": None, "looked": True,
-                                                      "model": ((pj or {}).get("minutes_model") or {}).get("served")}
+        stub = {}
+        fake = lambda slate, pj, rec, now: dict({"act": False, "error": None, "out": [], "doubt": [], "looked": True,
+                                                 "model": ((pj or {}).get("minutes_model") or {}).get("served")}, **stub)
         pcw = open(os.path.join(_ROOT, "pc_worker.py"), encoding="utf-8").read()
         rec_new = {"sport": "nba", "dg": 4242, "file": None, "model": L.ALT, "ts": 1.0}
         rec_std = dict(rec_new, model=None)
         try:
+            swap_watch.nba = fake
             plain = A._swap_look(rec_new, may_wait=True)     # no marks anywhere: looked at once
             served["csv"] = t5                               # DraftKings marks DDD's five
             first = A._swap_look(rec_new, may_wait=True)
             held = sorted(p["name"] for p in L._load(L.POOLS_FILE)[G.DATE]["players"] if p.get("starter") is True)
             std = A._swap_look(rec_std, may_wait=True)       # a lineup on the standard model never waits
-            last = A._swap_look(rec_new)                     # nor the PC's last try, nor a caller that will not ask again
-            # the route: the PC says which try it is, and only one that is not its last may be asked to come back
+            last = A._swap_look(rec_new)                     # nor a caller that does not say it understands a wait
+            urgent = []
+            for k in ({"out": ["A Man"]}, {"doubt": ["A Man (questionable)"]}, {"error": "no store tonight"}):
+                stub.clear()
+                stub.update(k)
+                urgent.append(A._swap_look(rec_new, may_wait=True).get("wait"))        # told at once, never put off
+            stub.clear()
+            A._nba_dfs_input = lambda d: (dict(keep[2](d)[0], mode="showdown"), "")
+            showdown = A._swap_look(rec_new, may_wait=True)  # one game: its answer never reads minutes
+            A._nba_dfs_input = keep[2]
+            other_slate = L.five_wait(G.DATE, teams={"AAA", "BBB", "CCC"})      # none of THIS slate's clubs has a five
+            this_slate = L.five_wait(G.DATE, teams={"DDD", "AAA"})
+            # the real look (swap_watch.nba itself): nothing urgent -> put off; then DraftKings rules one of his men
+            # out in the same file -> he is named at once, wait or no wait
+            swap_watch.nba = keep[1]
+            real_wait = A._swap_look(dict(rec_real), may_wait=True)
+            served["csv"] = "\n".join((ln.rsplit(",", 2)[0] + ",O," + ln.rsplit(",", 1)[1])
+                                      if ln.split(",")[2:3] == [late_man["name"]] else ln for ln in t5.splitlines()) + "\n"
+            N._PROJ_CACHE.clear()
+            real_out = A._swap_look(dict(rec_real), may_wait=True)
+            served["csv"] = t5
+            swap_watch.nba = fake
+            # the route: only a PC that says it understands a wait is given one
             import saved_lineups
             keep_sv = (saved_lineups.get, saved_lineups.note_look, saved_lineups.starts_ahead, A._SIM_TOKEN)
             saved_lineups.get = lambda ident: dict(rec_new, id=ident) if ident == "L1" else None
@@ -327,9 +406,10 @@ def _watch_checks(ck):
             try:
                 def ask(**body):
                     v = c.post("/api/pc/swaps", json=dict(id="L1", **body), headers={"X-Sim-Token": "guard-token"}).get_json()
-                    return "wait" if "marked the starters" in str(v.get("error")) else "looked" if v.get("looked") else str(v)[:80]
-                route = [ask(**b) for b in ({"n": 1, "of": 3}, {"n": 2, "of": 3}, {"n": 3, "of": 3}, {}, {"n": True, "of": 3},
-                                            {"n": 0, "of": 3}, {"n": "1", "of": "3"})]
+                    return "wait" if v.get("wait") is True and "marked the starters" in str(v.get("error")) \
+                        else "looked" if v.get("looked") else str(v)[:80]
+                route = [ask(**b) for b in ({"wait_ok": True}, {}, {"wait_ok": False}, {"wait_ok": "yes"}, {"wait_ok": 1},
+                                            {"n": 1, "of": 3})]
             finally:
                 saved_lineups.get, saved_lineups.note_look, saved_lineups.starts_ahead, A._SIM_TOKEN = keep_sv
             E.pc = "off"
@@ -343,47 +423,102 @@ def _watch_checks(ck):
             after = A._swap_look(rec_new, may_wait=True)
             answered = L.alt_result(G.DATE)[0] or {}
         finally:
-            N.fetch_pool, swap_watch.nba = keep
+            N.fetch_pool, swap_watch.nba, A._nba_dfs_input = keep
         retry = int(re.search(r"^SWAP_RETRY_S = (\d+)", pcw, re.M).group(1))
-        tries = int(re.search(r"^SWAP_TRIES = (\d+)", pcw, re.M).group(1))
         ck("FV6 a look at a saved lineup remembers DraftKings' file as it read it, so the marks reach the PC between his "
-           "visits; on the newer minutes model it asks to be made again while the PC plays a five that has just "
-           "arrived -- for less than two of the PC's retries, and never on the try the PC says is its last (or from a "
-           "caller that does not say) -- and never on the standard model, with the PC off, afterwards, or once that "
-           "simulation has landed",
-           plain.get("looked") is True and first.get("error") and "marked the starters" in first["error"]
+           "visits, and is always MADE: a man who is out or in doubt, or a look that failed, is answered at once, with "
+           "the real late swap too. Only a classic look on the newer minutes model with nothing urgent in it, from a "
+           "PC that says it understands, is put off while the PC plays a five of THAT slate that has just arrived -- "
+           "never on the standard model, a showdown, with the PC off, past the bound, or once that simulation landed",
+           plain.get("looked") is True and first.get("wait") is True and "marked the starters" in first["error"]
            and first["act"] is False and held == sorted(ddd[:5]) and std.get("looked") is True
-           and last.get("looked") is True and route == ["wait", "wait"] + ["looked"] * 5
-           and '"n": n, "of": SWAP_TRIES' in pcw
+           and last.get("looked") is True and urgent == [None, None, None] and showdown.get("looked") is True
+           and other_slate is None and "marked the starters" in str(this_slate)
+           and real_wait.get("wait") is True and real_wait["act"] is False
+           and real_out.get("wait") is None and real_out["act"] is True and late_man["name"] in real_out["out"]
+           and route == ["wait"] + ["looked"] * 5
            and pc_off is None and late is None and no_want is None and "alt" in did
            and after.get("looked") is True and after.get("model") == L.ALT
            and (answered.get("five") or {}).get("DDD", {}).get("applied") is True
-           and 0 < L.FIVE_WAIT_S < 2 * retry and tries >= 3,
-           str((plain, first, held, std, last, route, pc_off, late, did, after, answered.get("five")))[:600])
+           and 0 < L.FIVE_WAIT_S < 2 * retry,
+           str((plain, first, held, std, last, urgent, showdown, other_slate, this_slate, real_wait, real_out, route,
+                pc_off, late, did, after, answered.get("five")))[:900])
 
         # ---- FV7: what the pages show ------------------------------------------------------------------------------
         q5 = dict(csv=t5, csv_ts=time.time())
         new = H._post(c, "slate", minutes_model=L.ALT, **q5)
         std_marks = H._post(c, "slate", **q5)
-        std_plain = H._post(c, "slate", csv=text, csv_ts=time.time())
         rows = {p["name"]: p for p in new["players"]}
+        mm = new["projections"]["minutes_model"] or {}
 
         def fig(s):
             return {p["name"]: (p["mean"], (p["minutes"] or {}).get("mean"), p["floor"], p["ceiling"]) for p in s["players"]}
         five_rows = [rows[n].get("starting_five") for n in ddd]
-        ck("FV7 through the routes: the newer-minutes page says whose five its simulation knew, marks each of the club's "
-           "men in or out of it with his minutes before and after, and shows DraftKings' own mark; the standard page of "
-           "the same file is figure for figure the page of a file with no marks, and carries no such note",
-           (new["projections"]["minutes_model"] or {}).get("served") == L.ALT
-           and (new["alt"]["five"] or {}).get("DDD") == {"applied": True, "why": None}
-           and (new["alt"]["five"] or {}).get("AAA", {}).get("applied") is False
+        # a newer run that FAILS says nothing about the simulation on the page: its five stay
+        L._alt_answer(G.DATE, L._load(L.ALT_REQ)[G.DATE], why="the simulation failed (ValueError)")
+        N._PROJ_CACHE.clear()
+        still = (H._post(c, "slate", minutes_model=L.ALT, **q5)["projections"]["minutes_model"] or {}).get("five")
+        ck("FV7 through the routes: the newer-minutes page says whose five the simulation it SERVES knew (read from that "
+           "simulation's own file, so a newer run that failed does not take it away), marks each of the club's men in "
+           "or out of it with his minutes before and after, and shows DraftKings' own mark; the standard page of the "
+           "same file carries no such note and its own figures",
+           mm.get("served") == L.ALT and (mm.get("five") or {}).get("DDD") == {"applied": True, "why": None}
+           and (mm.get("five") or {}).get("AAA", {}).get("applied") is False and still == mm.get("five")
+           and "five" not in new["alt"]
            and [f and f["starting"] for f in five_rows] == [True] * 5 + [False]
            and all(isinstance(f["minutes_before"], float) and isinstance(f["minutes_after"], float) for f in five_rows)
            and [rows[n]["starting"] for n in ddd] == [True] * 5 + [False]
            and [rows[n]["starter"] for n in ddd] == ["confirmed"] * 5 + ["bench"]
-           and fig(std_marks) == fig(std_plain) and all(p.get("starting_five") is None for p in std_marks["players"])
-           and fig(new) != fig(std_marks),
-           str((new["alt"], five_rows[:2], fig(std_marks) == fig(std_plain)))[:400])
+           and all(p.get("starting_five") is None for p in std_marks["players"])
+           and (std_marks["projections"]["minutes_model"] or {}).get("five") is None and fig(new) != fig(std_marks),
+           str((mm, still, new["alt"], five_rows[:2]))[:500])
+
+
+def _pc_checks(ck):
+    """The PC's side of a wait (pc_worker.swap_step), with the site played by a function."""
+    import pc_worker as PW
+    t = 2000000000.0
+    look = {"sport": "nba", "wave_ts": t, "due_ts": t - 900, "ids": ["a"]}
+    asked, clock, mode = [], [0.0], ["wait"]
+    keep = (PW._notify, PW.pcstamp.banner)
+
+    def api(body):
+        if body is None:
+            return {"now": clock[0], "looks": [look]}
+        asked.append(body.get("wait_ok"))
+        if mode[0] == "wait" and body.get("wait_ok") is True:
+            return {"act": False, "error": "DraftKings just marked the starters", "wait": True}
+        if mode[0] == "down":
+            return {"act": False, "error": "no store tonight"}
+        return {"act": False, "error": None}
+
+    def run(steps, modes):
+        state, out = {}, []
+        asked.clear()
+        for k in range(steps):
+            clock[0] = t - 900 + 61 * k
+            mode[0] = modes[min(k, len(modes) - 1)]
+            out += [g for _i, g in PW.swap_step(state, api, now=clock[0])]
+        return out, list(asked)
+    PW._notify = lambda fn: "told"
+    PW.pcstamp.banner = lambda *a, **k: None
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):          # the PC's console lines are not this suite's output
+            # the site keeps saying wait: after SWAP_WAITS the PC stops offering, and the look is made
+            forever = run(6, ["wait"])
+            # one wait, then the site fails three times: the wait cost none of the three tries
+            tries = run(6, ["wait", "down"])
+            # one wait, then the answer
+            once = run(3, ["wait", "ok"])
+    finally:
+        PW._notify, PW.pcstamp.banner = keep
+    ck("FV6b the PC's side: an answer that says wait is not one of its tries -- it asks again a minute later with all "
+       f"three left -- it offers a wait at most SWAP_WAITS ({PW.SWAP_WAITS}) times a look, and the look after that is made",
+       forever == (["waiting"] * PW.SWAP_WAITS + ["nothing better"], [True] * PW.SWAP_WAITS + [False])
+       and tries[0][0] == "waiting" and tries[0][1:3] == ["again", "again"] and len(tries[0]) == 4
+       and tries[0][3] not in ("again", "waiting") and len(tries[1]) == 1 + PW.SWAP_TRIES
+       and once == (["waiting", "nothing better"], [True, True]) and PW.SWAP_WAITS * PW.SWAP_RETRY_S <= 300,
+       str((forever, tries, once))[:500])
 
 
 _DRIVE = r"""
@@ -398,7 +533,7 @@ const fs = require("fs");
     const five = { starting: true, minutes_before: 14.6, minutes_after: 22.64 };
     const men = [{ starting_five: five }, { starting_five: { starting: false } }, { starting: true }, { starting: false },
       { starter: "confirmed" }, { starter: "bench" }, { starter: "projected" }, { starter: "unknown" }, {},
-      { starting_five: { starting: false }, starting: true }];
+      { starting_five: { starting: false }, starting: true }, { starting_five: five, starting: false }];
     return {
       col: men.map(_ndStarter),
       spot: _ndFlagWhy("spot_start", { starting_five: five }),
@@ -419,9 +554,11 @@ const fs = require("fs");
 def _card_checks(ck):
     import guards_auto_mobile as MB
     js = open(os.path.join(_ROOT, "static", "nbadfs.js"), encoding="utf-8").read()
-    static = (js.count("_ndStarter(p)") >= 2 and "p.starter === true ? \"yes\"" not in js and "${_ndFiveLine(alt)}" in js
+    static = (js.count("_ndStarter(p)") >= 2 and "p.starter === true ? \"yes\"" not in js and "${_ndFiveLine(mm)}" in js
               and "spot_start:" in js and "left_out_of_five:" in js and "passed its one test, on 2023-24 games" in js
-              and "has not been measured yet" in js)
+              and "has not been measured yet" in js and "shortly before" not in js
+              and "5.3 points before and 1.5 after" in js
+              and "5.4" not in js[js.index("function _ndFlagWhy"):js.index("function _ndOfficialLink")])
     node, path = MB._playwright()
     if not node:
         ck(f"FV8 the browser run is skipped here ({path}); the card's starter column, flags and line are in the page's "
@@ -435,15 +572,18 @@ def _card_checks(ck):
                            timeout=120, env=dict(os.environ, NODE_PATH=path))
     line = next((ln for ln in r.stdout.splitlines() if ln.startswith("RESULT ")), None)
     o = json.loads(line[7:]) if line else {}
-    ck("FV8 the card: the starter column reads the simulation's own note first, then DraftKings' mark, and is blank "
-       "where neither says; the two flags say what moved, from and to; the minutes box names the clubs whose five was "
-       "used and why another's was not, and says nothing for a simulation from before this",
-       static and bool(o) and o["col"] == ["yes", "no", "yes", "no", "yes", "no", "", "", "", "no"]
-       and "14.6 to 22.6" in o["spot"] and "usually comes off the bench" in o["spot"]
+    ck("FV8 the card: the starter column reads DraftKings' mark in the file loaded, then the simulation's own note, and "
+       "is blank where neither says; the two flags say what moved, from and to, with the read's figures for THIS "
+       "minutes model; the minutes box names the clubs whose five was used, how many had none marked and why "
+       "another's was not used, claims no timing that was not measured, and says nothing for an older simulation",
+       static and bool(o) and o["col"] == ["yes", "no", "yes", "no", "yes", "no", "", "", "", "yes", "no"]
+       and "14.6 to 22.6" in o["spot"] and "usually comes off the bench" in o["spot"] and "5.3 points" in o["spot"]
        and "31.0 to 25.5" in o["left"] and "not in it" in o["left"]
        and "did not use that" in o["not"]
-       and "BBB, D&lt;D known and used (2 of 4 clubs)" in o["line"] and "CCC (the file marks 4 starters, not five)" in o["line"]
-       and "AAA (" not in o["line"] and "none of the 1 clubs' fives" in o["none"] and o["old"] == "",
+       and "used for BBB, D&lt;D (2 of 4 clubs)" in o["line"] and "not used: CCC (the file marks 4 starters, not five)" in o["line"]
+       and "1 club had no five marked in the file this ran on" in o["line"] and "AAA" not in o["line"]
+       and "how long before is not measured yet" in o["line"]
+       and "used for no club; 1 club had no five marked" in o["none"] and o["old"] == "",
        (r.stdout + r.stderr)[-400:])
 
 
@@ -452,6 +592,7 @@ def run(ck):
     _rule_checks(ck)
     _engine_checks(ck)
     _watch_checks(ck)
+    _pc_checks(ck)
     _card_checks(ck)
 
 
