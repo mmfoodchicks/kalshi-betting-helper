@@ -6085,11 +6085,16 @@ def api_pc_swaps():
     try:
         if request.method == "GET":
             return jsonify({"now": time.time(), "looks": saved_lineups.looks()})
-        ident = str((request.get_json(force=True, silent=True) or {}).get("id") or "")
+        body = request.get_json(force=True, silent=True) or {}
+        ident = str(body.get("id") or "")
         rec = saved_lineups.get(ident)
         if rec is None:
             return jsonify({"gone": True})
-        v = _swap_look(rec)
+        # the PC says which try this is (pc_worker.swap_step): only one that is known NOT to be its last may be asked
+        # to come back for a starting five the PC is still playing
+        n, of = body.get("n"), body.get("of")
+        more = all(isinstance(x, int) and not isinstance(x, bool) for x in (n, of)) and 0 < n < of
+        v = _swap_look(rec, may_wait=True) if more else _swap_look(rec)
         if not saved_lineups.note_look(ident, v["act"], v["error"], of=rec["ts"]):
             v = {"act": False, "error": "the lineup was changed while it was being checked"}       # the PC asks again
         return jsonify(_json_finite(dict(v, id=ident, sport=rec["sport"], saved_ts=rec["ts"],
@@ -6099,8 +6104,10 @@ def api_pc_swaps():
         return jsonify({"error": f"the look failed ({type(e).__name__})"}), 502
 
 
-def _swap_look(rec):
-    """swap_watch's verdict on one saved lineup, off the pool, statuses and projections the page itself would read."""
+def _swap_look(rec, may_wait=False):
+    """swap_watch's verdict on one saved lineup, off the pool, statuses and projections the page itself would read.
+    `may_wait`: the caller will ask again (the PC, on a try that is not its last), so a look may answer "again in a
+    minute" while the PC plays a starting five that has just been marked (nba_dfs_live.five_wait)."""
     import nba_dfs
     import swap_watch
     try:
@@ -6109,7 +6116,22 @@ def _swap_look(rec):
         f = rec["file"] or {}
         slate, _text = _nba_dfs_input({"dg": rec["dg"]} if rec["dg"] else {
             "csv": f.get("csv"), "csv_ts": f.get("csv_ts"), "csv_undated": f.get("undated")})
-        pj = _nba_dfs_proj(slate, _nba_minutes_model({"minutes_model": rec.get("model")}))
+        mm = _nba_minutes_model({"minutes_model": rec.get("model")})
+        if rec["dg"]:
+            # DraftKings' file as this look just read it is the newest there is: remember it as a load of the page
+            # does, so the starters it marks (and a status word it moved) reach the PC's simulations between his
+            # visits -- the fives come out half an hour before a tip, when he is usually not looking. No new read.
+            try:
+                import nba_dfs_live
+                date = nba_dfs.slate_date(slate)
+                nba_dfs_live.register_pool(date, slate["players"], file_ts=slate.get("file_ts"),
+                                           dated=slate["file_dated"])
+                wait = nba_dfs_live.five_wait(date) if mm and may_wait else None
+                if wait:
+                    return swap_watch.none(error=wait)                       # the PC asks again in a minute
+            except Exception as e:
+                errlog.note("SWAP-five", e, path=str(rec.get("dg"))[:12])
+        pj = _nba_dfs_proj(slate, mm)
         return swap_watch.nba(slate, pj, rec, time.time())
     except (nba_dfs.Busy, nba_dfs.SlateError, ValueError) as e:              # nfl_lateswap.Refused is a ValueError
         return swap_watch.none(error=str(e))

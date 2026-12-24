@@ -116,7 +116,31 @@ The rule was committed (6ab5cae) before the read. 946 games, 19,409 men.
 - **What this does not show.** That it wins money. That the five are known in time: the box score's five stand in for a list
   known 30 minutes before a tip, and when DraftKings sets its flag was not measured. A starter scratched after the list is in.
 
-**Nothing is in production.** By the rule a PASS makes it a change that MAY go into the projection for games whose five are
-known, on the owner's word about where the five come from. A build keeps the standard store as it is (the registered
-tournament capture and the frozen pre-lock rows read that one) and moves only parts' minutes and P(play) before `simulate`,
-which stays byte for byte.
+**Nothing is in production** was true when this was read. By the rule a PASS makes it a change that MAY go into the
+projection for games whose five are known, on the owner's word about where the five come from. A build keeps the standard
+store as it is (the registered tournament capture and the frozen pre-lock rows read that one) and moves only parts' minutes
+and P(play) before `simulate`, which stays byte for byte.
+
+## The build (2026-12-24; the owner: "Build starter fix"; guards `tests/guards_auto_nba_five.py` FV1-FV8)
+
+- **Where the five come from.** DraftKings' draftables file, the one the card already reads for salaries and statuses, marks
+  each starter (game attribute "In Starting Lineup"). `nba_dfs.starting_marks` writes it into the table's Starting column: Y
+  for a marked man, N for his teammates only once exactly five of the club are marked. No request was added.
+- **Who reads it.** Only the owner's newer-minutes simulation on the PC (`nba_dfs_live.recalc_alt`,
+  `nba_dfs_proj.build(starting_five=True)`). The night's store, the injury watch's recalculation and its request, the frozen
+  pre-lock rows, the contest grade and the registered tournament capture never do: with the marks in the file their figures
+  and worlds are those of a file with none (FV3), and the marks are outside the standard request's signature (FV5).
+- **What it does** (`nba_dfs_proj._apply_five`, `five_minutes`: the registered `moved`, copied and held equal on a grid,
+  FV2). A club with exactly five marked men, none of them ruled out: every projected man's minutes are moved before the 240
+  are dealt, and the five are sure to play. Four or six marked, or a marked man the statuses rule out, move nothing and the
+  simulation says why. `simulate` and the fills are untouched.
+- **How it reaches a lineup.** A newer file's marks replace an older file's in the remembered pool; a club's five landing (or
+  changing) is a new input of the newer-minutes request, and the PC plays it. A saved lineup's automatic check remembers the
+  file it just read, so the marks arrive between the owner's visits, and on the newer model it asks to be made again -- for at
+  most 100 seconds -- while the PC plays a five that has just come in (FV6).
+- **On the card.** The starter column; `spot_start` (a bench man in the five) and `left_out_of_five` (a regular who is not),
+  each with his minutes before and after; a line under the minutes switch naming the clubs whose five the simulation knew.
+- **What is still not known.** When DraftKings sets the mark before a tip; a look more than a few minutes before it finds
+  nothing and the simulation is the one there was. To be measured on the 2026-12-25 slate. The read above was on box-score
+  starters: a starter scratched after the mark is the same miss it always was.
+- **What it is not.** Evidence the newer minutes model is better (its own test is February's), or that either makes money.

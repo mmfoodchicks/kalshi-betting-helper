@@ -2834,7 +2834,9 @@ def swap_step(state, api, now=None):
             n += 1
             tries[key] = (n, now)
             try:
-                v = api({"id": ident})
+                # which try this is: the site may ask for one more (the PC is playing a starting five that has just
+                # been marked) on any try but the last, which it always answers
+                v = api({"id": ident, "n": n, "of": SWAP_TRIES})
             except Exception as e:
                 v = {"error": f"the site did not answer ({type(e).__name__})"}
             v.setdefault("id", ident)

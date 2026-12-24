@@ -79,7 +79,15 @@ that is rare and visible only on fast sources.
 
 Its draftables carry a status per player and, for NBA, lineup-confirmation flags in the app. The server is answered
 403 on draftables (the relay, 2026-11-28), and DraftKings' terms bar automated interaction (see
-`dk_battle_royale.md` 1.4). Not a source for this.
+`dk_battle_royale.md` 1.4). ~~Not a source for this.~~
+
+**Since 2026-12-24, the owner's call** ("Build starter fix", to the question of reading the mark from DraftKings'
+player file): the draftables file Vigil ALREADY reads for salaries and statuses also carries game attribute 100,
+"In Starting Lineup" (found by that name in the file's own attribute list), and the NBA card reads it out of that same
+file -- `nba_dfs.starting_marks`, the table's Starting column. No request was added for it: the page's load and Reload,
+and a saved lineup's automatic late-swap check, are the reads there already were. The terms point above is unchanged
+and is the owner's to weigh; it is the same file the salaries come from. What is NOT known: how long before a tip
+DraftKings sets the mark (one file, read after its games: five a club, 40 of 40 the box score's starters).
 
 ### 2.4 Licensed feeds and aggregators
 

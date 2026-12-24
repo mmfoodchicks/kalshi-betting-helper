@@ -335,7 +335,7 @@ def merge_status(rec, ov, now=None):
 
 # ---- the owner's pools (the night's recalculation projects HIS files, cheap value plays included) ---------------
 POOL_FIELDS = ("dk_id", "cpt_id", "name", "team", "opp", "positions", "salary", "status", "start_ts", "game",
-               "status_ts", "status_dated")
+               "status_ts", "status_dated", "starter")
 
 
 def board_date(ts):
@@ -356,7 +356,12 @@ def register_pool(date, players, now=None, file_ts=None, dated=True):
     still took his minutes in the recalculation, and one it cleared stayed out of it, however often the owner
     reloaded (his 2026-12-21 export: six men flagged for a DraftKings word his file no longer carried). An older
     file, or one whose time is not known, never changes a word. `dated` False: `file_ts` is only when the text was
-    PASTED -- its words may be the morning's -- so it never replaces a dated file's word, and gives way to any."""
+    PASTED -- its words may be the morning's -- so it never replaces a dated file's word, and gives way to any.
+
+    `starter` (2026-12-24): DraftKings' "In Starting Lineup" mark as the file gave it (True, False once his club's
+    five are marked, None), replaced with the status word by a newer file and never by an older one. It is NOT part
+    of the pool's signature: the standard recalculation does not read it, so a mark alone asks the PC for nothing
+    there. Only the newer-minutes request carries it (five_sig)."""
     now = time.time() if now is None else now
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date or "")):
         return 0, False
@@ -372,7 +377,8 @@ def register_pool(date, players, now=None, file_ts=None, dated=True):
                      "salary": p.get("salary") if isinstance(p.get("salary"), int) else None,
                      "status": str(p.get("status") or "")[:12] or None,
                      "start_ts": p.get("start_ts") if isinstance(p.get("start_ts"), (int, float)) else None,
-                     "game": str(p.get("game") or "")[:12] or None, "status_ts": fts, "status_dated": bool(dated)})
+                     "game": str(p.get("game") or "")[:12] or None, "status_ts": fts, "status_dated": bool(dated),
+                     "starter": next((v for v in (p.get("starter"), p.get("starting")) if isinstance(v, bool)), None)})
     if not rows:
         return 0, False
     with _FileLock(POOLS_FILE):
@@ -393,7 +399,7 @@ def register_pool(date, players, now=None, file_ts=None, dated=True):
             elif fts is not None and (bool(dated), fts) > (
                     (old.get("status_dated", True), old["status_ts"]) if old.get("status_ts") else (False, 0)):
                 moved = moved or (x["status"] or "") != (old.get("status") or "")
-                old.update(status=x["status"], status_ts=fts, status_dated=bool(dated))
+                old.update(status=x["status"], status_ts=fts, status_dated=bool(dated), starter=x["starter"])
                 touched = True
         if grew or moved:
             # DraftKings' words are inputs of the recalculation (an Out gives his minutes away): a moved word is a
@@ -401,6 +407,11 @@ def register_pool(date, players, now=None, file_ts=None, dated=True):
             cur["sig"] = _sig(sorted(by) + sorted(f"{k}={str(x['status']).upper()}" for k, x in by.items()
                                                   if x.get("status")))
         if grew or touched:                      # the table reads itself again by itself: no write when nothing moved
+            fs = five_sig(cur["players"])
+            if fs != (cur.get("five") or ""):
+                # the night's starting fives as the newer-minutes simulation will read them, and when they last
+                # changed here (five_wait: a look at a saved lineup gives the PC a moment to play them first)
+                cur["five"], cur["five_ts"] = fs, now
             cur["ts"] = now
             d[date] = cur
             _save(POOLS_FILE, d)
@@ -1209,6 +1220,19 @@ def _alt_answered(r, res):
     return bool(res) and res.get("sig") == r.get("sig") and (res.get("req_ts") or 0) >= (r.get("req_ts") or 0)
 
 
+def five_sig(players):
+    """The starting fives a file's rows hold, as the model reads them (nba_dfs_proj._apply_five): {club: its five
+    marked men, sorted} for every club with exactly five marked, hashed -- "" when no club has one, so a night with
+    no marks keeps the request signature it always had. The newer-minutes request adds it to req_sig: a five that
+    lands, or changes, is a new input of THAT simulation and of nothing else."""
+    by = {}
+    for p in players or []:
+        if isinstance(p, dict) and p.get("starter") is True and p.get("name"):
+            by.setdefault(espn_team(p.get("team")), set()).add(_norm(p["name"]))
+    fives = {t: sorted(v) for t, v in by.items() if len(v) == 5}
+    return _sig(sorted(fives.items())) if fives else ""
+
+
 def _alt_step(live, gl, ovs, pools, now):
     """The background pass's part: for each night the switch is on with a game ahead and a file loaded, keep the PC's
     request on the inputs the standard recalculation would take NOW (req_sig: the listing, the owner's words, the
@@ -1222,7 +1246,8 @@ def _alt_step(live, gl, ovs, pools, now):
                 or not any(g.get("date") == d and (g.get("start_ts") or 0) > now for g in gl):
             continue
         payload = dict(_payload(d, live, gl, ovs, now, pools[d]), prev={})
-        sig = req_sig(payload)
+        fs = five_sig(payload.get("pool"))
+        sig = req_sig(payload) + ("+" + fs if fs else "")
         on_file = reqs.get(d) or {}
         res, age = alt_result(d)
         failed = _alt_answered(on_file, res) and res.get("why") and (age or 0) >= FAIL_RETRY_S
@@ -1249,9 +1274,40 @@ def alt_requests(now=None):
     return out
 
 
+# Under two of the PC's one-minute retries (pc_worker.SWAP_RETRY_S). The route also never waits on the PC's LAST try
+# (app.api_pc_swaps: the PC says which try it is): two web workers hold different ten-minute copies of DraftKings' file,
+# so a five can "just arrive" on the second try, and a wait on the third would have been a look he is told to make
+# himself.
+FIVE_WAIT_S = 100
+
+
+def five_wait(date, now=None, pools=None):
+    """Why a look at a saved lineup on the newer minutes model should be made again in a minute, or None: DraftKings'
+    file has just marked a starting five (or changed one) for `date`, the PC is on, and the simulation that reads it
+    has not landed yet. Bounded by FIVE_WAIT_S from the moment the marks arrived here, so a slow or failed simulation
+    never costs him the look: after that it is answered on the numbers at hand, and the next look has the new ones.
+    Without it the 15-minute look mailed a change off the old minutes and the 5-minute look, on the new ones, could
+    only take it back -- the first night's back-and-forth."""
+    now = time.time() if now is None else now
+    if not date or not _load(ALT_WANT).get(date):
+        return None
+    cur = (pools if pools is not None else _load(POOLS_FILE)).get(date) or {}
+    fs, ts = cur.get("five") or "", cur.get("five_ts")
+    if not fs or not isinstance(ts, (int, float)) or not 0 <= now - ts < FIVE_WAIT_S:
+        return None
+    res, _age = alt_result(date)
+    if res and not res.get("why") and str(res.get("sig") or "").endswith("+" + fs):
+        return None                                  # the simulation that read these fives is the one being served
+    import boardshare
+    if boardshare.pc_status().get("state") not in ("on", "behind"):
+        return None                                  # nobody will play it: answer on what there is
+    return "DraftKings just marked the starters: your PC is redoing the numbers with them (about a minute)"
+
+
 def alt_state(date, now=None):
     """What the card says about the switch for one night: {"on", "ts" (the inputs' time of the simulation that landed
-    last), "pending", "why" (why the newest is not here yet)}."""
+    last), "pending", "why" (why the newest is not here yet), "five" ({club: {"applied", "why"}}: whose starting five
+    that simulation knew)}."""
     want = bool(_load(ALT_WANT).get(date)) if date else False
     r = _load(ALT_REQ).get(date) or {}
     res, _age = alt_result(date)
@@ -1268,12 +1324,19 @@ def alt_state(date, now=None):
             why = "asked for; your PC starts it within about a minute"
         else:
             why = "your PC is playing it, after any injury recalculation"
-    return {"on": want, "ts": (res or {}).get("ts"), "pending": pending, "why": why}
+    five = (res or {}).get("five")
+    return {"on": want, "ts": (res or {}).get("ts"), "pending": pending, "why": why,
+            "five": ({str(t)[:6]: {"applied": bool((v or {}).get("applied")), "why": (str(v["why"])[:120] if (v or {}).get("why") else None)}
+                      for t, v in list(five.items())[:40]} if isinstance(five, dict) else None)}
 
 
 def recalc_alt(date, payload, state=None, boards=None, entries=None, workers=1, req=None):
     """The night on the second minutes model: the recalculation's own inputs (_night) and seed, one simulation with
-    fill="headroom", no baseline and no change log. The PC only (pc_worker's NBA lane, in a child it can stop)."""
+    fill="headroom", no baseline and no change log. The PC only (pc_worker's NBA lane, in a child it can stop).
+
+    It is also the ONE simulation that reads tonight's starting fives (starting_five=True: DraftKings' marks in the
+    file's rows, nba_dfs_proj._apply_five) -- the owner's "Build starter fix", 2026-12-24. The standard recalculation
+    above never does, so the store, the watch's change log, nba_prelock and the registered tests are as they were."""
     import nba_dfs_proj as X
     now, t0 = payload.get("now") or time.time(), time.time()
     if not payload.get("pool"):
@@ -1281,14 +1344,16 @@ def recalc_alt(date, payload, state=None, boards=None, entries=None, workers=1, 
     state, players, recs, caps, rts, _ch = _night(date, payload, state, boards, now)
     after = X.build(players, date, records=recs, minutes_caps=caps or None, now=now, n_worlds=N_WORLDS,
                     seed=_seed(date), simulate=True, state=state, boards=boards, entries=entries, workers=workers,
-                    fill=ALT)
+                    fill=ALT, starting_five=True)
     meta = after.get("meta") or {}
     if meta.get("error") or meta.get("fill") != ALT:
         return _alt_answer(date, req, why=meta.get("error") or "the model did not play the headroom fill")
     if not _save_pickle(ALT_FILE + date, dict(_record(date, after, players, _figs(after), rts, _seed(date), now),
                                               model=ALT)):
         return _alt_answer(date, req, why="the simulation could not be saved (NBALIVE-write)")
-    return _alt_answer(date, req, ts=now, n=len(players), secs=round(time.time() - t0, 1))
+    five = (meta.get("starting_five") or {}).get("teams") or {}
+    return _alt_answer(date, req, ts=now, n=len(players), secs=round(time.time() - t0, 1),
+                       five={t: {"applied": bool(v.get("applied")), "why": v.get("why")} for t, v in five.items()})
 
 
 def _alt_answer(date, req, **res):

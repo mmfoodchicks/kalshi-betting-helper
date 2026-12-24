@@ -368,10 +368,46 @@ def _player(pid, r, slots):
 
 
 # ---- DraftKings' draftables feed -> the same file ----------------------------------------------------------------
+STARTING_ATTR = "in starting lineup"      # DraftKings' own name for the mark in a draftables file's attribute list
+STARTING_ATTR_ID = 100                    # ... and its id, used only when the file carries no attribute list at all
+FIVE = 5
+
+
+def starting_marks(d, per):
+    """{player key of `per`: "Y" | "N"} from DraftKings' "In Starting Lineup" game attribute (2026-12-24, the owner:
+    "Build starter fix"). Read on one file fetched after its games (2026-12-16): five marked a club, 40 of 40 the box
+    score's starters. "Y": DraftKings marks him (on any of his rows). "N": it does not, and it marks exactly FIVE of
+    his club -- only then is not being marked news. No entry: his club's five are not in the file (none marked yet, or
+    a count that is not five, which is never read as a lineup).
+
+    The attribute is found by DraftKings' NAME for it in the file's own attribute list; a list that does not name it
+    marks nobody (an id means whatever the list says it means). Only a file with no list at all falls back to the
+    id seen under that name."""
+    defs = (d or {}).get("playerGameAttributes")
+    if defs:
+        sid = next((a.get("id") for a in defs if str(a.get("name") or "").strip().lower() == STARTING_ATTR), None)
+    else:
+        sid = STARTING_ATTR_ID
+    if sid is None:
+        return {}
+
+    def marked(x):
+        return any(a.get("id") == sid and str(a.get("value")).strip().lower() == "true"
+                   for a in (x.get("playerGameAttributes") or []))
+    team = {pid: (lst[0][2].get("teamAbbreviation") or "") for pid, lst in per.items()}
+    on = {pid for pid, lst in per.items() if any(marked(x) for _i, _s, x in lst)}
+    n_on = collections.Counter(team[pid] for pid in on)
+    return {pid: ("Y" if pid in on else "N") for pid in per if pid in on or (team[pid] and n_on.get(team[pid]) == FIVE)}
+
+
 def csv_from_draftables(d):
     """DraftKings' draftables JSON for one NBA draft group -> DKSalaries.csv text, row for row the file DraftKings'
     own export writes (ids, Roster Position in the feed's slot order, salary, Eastern Game Info, team, FPPG,
-    status). SlateError when the feed holds a slot this module does not know (DraftKings changed the template)."""
+    status). SlateError when the feed holds a slot this module does not know (DraftKings changed the template).
+
+    The last column, Starting, is DraftKings' own "In Starting Lineup" mark (starting_marks): Y for a man it marks,
+    N for his teammates once it marks exactly five of the club, blank while it does not (the export DraftKings
+    itself writes has no such column, so a pasted file leaves it blank)."""
     import dk
     rows = [x for x in (d or {}).get("draftables") or [] if x.get("displayName") and x.get("draftableId")]
     if not rows:
@@ -385,6 +421,7 @@ def csv_from_draftables(d):
             raise SlateError(f"DraftKings lists roster slot {x.get('rosterSlotId')} this module does not know")
         per.setdefault(x.get("playerId") or x["displayName"], []).append((x.get("rosterSlotId"), slot, x))
     showdown = any(s == "CPT" for v in per.values() for _i, s, _x in v)
+    marks = starting_marks(d, per)
     out = []
     for _pid, lst in per.items():
         x0 = lst[0][2]             # the player's first row: a classic player's upload id (all 318 checked)
@@ -403,13 +440,14 @@ def csv_from_draftables(d):
         if showdown:
             for _i, slot, x in lst:
                 out.append([pos, f"{x['displayName']} ({x['draftableId']})", x["displayName"], str(x["draftableId"]),
-                            slot, int(x.get("salary") or 0), game, x.get("teamAbbreviation") or "", ppg, st, ""])
+                            slot, int(x.get("salary") or 0), game, x.get("teamAbbreviation") or "", ppg, st,
+                            marks.get(_pid, "")])
         else:
             out.append([pos, f"{x0['displayName']} ({x0['draftableId']})", x0["displayName"],
                         # DraftKings' file lists the slots in roster-slot id order (PG/SF/F/G/UTIL: F is 463, G 464)
                         str(x0["draftableId"]), "/".join(s for _i, s, _x in sorted(lst, key=lambda t: t[0])),
                         int(x0.get("salary") or 0), game,
-                        x0.get("teamAbbreviation") or "", ppg, st, ""])
+                        x0.get("teamAbbreviation") or "", ppg, st, marks.get(_pid, "")])
     out.sort(key=lambda r: -r[5])          # DraftKings' own file runs salary high to low (stable on feed order)
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
@@ -853,6 +891,16 @@ def live_overlay(slate, joined, now=None):
         return j
 
 
+def _five_of(x):
+    """A projection row's starting-five note (nba_dfs_proj._row: only a simulation that knew his club's five writes
+    one), as three plain values, or None."""
+    f = x.get("starting_five")
+    if not isinstance(f, dict) or not isinstance(f.get("starting"), bool):
+        return None
+    return {"starting": f["starting"], "minutes_before": _num(f.get("minutes_before")),
+            "minutes_after": _num(f.get("minutes_after"))}
+
+
 def _clean_proj(x):
     fp = x.get("fp") if isinstance(x.get("fp"), dict) else {}
     f = {k: _num(fp.get(k)) for k in _FP_KEYS}
@@ -868,6 +916,7 @@ def _clean_proj(x):
     word = (st.get("level") or st.get("value") or "") if isinstance(st, dict) else (st or "")
     return {"fp": f, "minutes": m, "stats": {k: v for k, v in list(stats.items())[:16] if v is not None},
             "status": str(word).upper()[:20], "status_record": _status_rec_of(x), "starter": x.get("starter"),
+            "starting_five": _five_of(x),
             "dd_prob": _num(x.get("dd_prob")), "td_prob": _num(x.get("td_prob")),
             "fp_per_min": _num(x.get("fp_per_min")), "value_per_k": _num(x.get("value_per_k")),
             "flags": flags, "salary": _num(x.get("salary")),
@@ -2664,6 +2713,9 @@ def pool_view(slate, proj_joined, gates=None):
                     "gate": {k: g.get(k) for k in ("decision", "level", "flag", "stale", "reason", "source", "read_ts",
                                                    "cleared")},
                     "starter": (pr or {}).get("starter") if pr else p["starting"], "hist_fppg": p["hist_fppg"],
+                    # DraftKings' own mark in the file loaded NOW (True, False once his club's five are marked, None),
+                    # and what the simulation shown did with its club's five, if it knew it
+                    "starting": p["starting"], "starting_five": (pr or {}).get("starting_five"),
                     "projected": pr is not None, "minutes": mins or None, "mean": fp.get("mean"),
                     "median": fp.get("median"), "floor": fp.get("p25"), "p10": fp.get("p10"),
                     "ceiling": fp.get("p90"), "p95": fp.get("p95"), "sd": fp.get("sd"),

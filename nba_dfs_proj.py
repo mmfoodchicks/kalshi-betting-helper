@@ -1136,7 +1136,7 @@ def board_date(game_date=None, players=(), tip_ts=None, date_basis="mt"):
 
 def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=None, *, simulate=False, state=None,
           questionable="play", keep_worlds=True, entries=None, boards=None, records=None, fill="proportional",
-          date_basis="mt", tip_ts=None, minutes_caps=None, workers=1):
+          date_basis="mt", tip_ts=None, minutes_caps=None, workers=1, starting_five=False):
     """The projections for one DraftKings NBA pool on the Matchups board's date.
     `game_date` is the owner's Mountain-time date of the slate (date_basis="mt",
     the default) or the Eastern date of its first tip (date_basis="et", what the
@@ -1194,7 +1194,13 @@ def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=Non
     workers (simulate=True only): play the games on this many processes (_build_parallel). Every game draws on its
     own seed (_game_seed), so a game's rows and worlds do not depend on which process plays it or on the other
     games: the answer is the one-process answer, row for row and world for world (guard NW4). The PC passes
-    pc_workers(); one (the default) is the old path."""
+    pc_workers(); one (the default) is the old path.
+
+    starting_five (simulate=True only; False, THE DEFAULT, is the engine as it always was): a club whose pool rows
+    mark exactly five men `starter` True is played with that five known (_apply_five: the rule registered and read
+    once on 2023-24, research/reports/nba_starters.md). Only the owner's newer-minutes simulation passes True
+    (nba_dfs_live.recalc_alt); the night's store, the injury watch's recalculation and everything the registered
+    tests read never do. meta["starting_five"] says which clubs were moved and why the others were not."""
     t0 = time.time()
     now = time.time() if now is None else now
     date_note = {"game_date_in": game_date, "date_basis": date_basis}
@@ -1210,10 +1216,12 @@ def build(players, game_date=None, now=None, n_worlds=N_WORLDS_DEFAULT, seed=Non
         elif workers and int(workers) > 1:
             out = _build_parallel(players or [], game_date, now, int(n_worlds), seed, state, questionable,
                                   keep_worlds, entries, boards, records, t0, fill,
-                                  _clean_caps(minutes_caps, len(players or [])), int(workers))
+                                  _clean_caps(minutes_caps, len(players or [])), int(workers),
+                                  starting_five=starting_five is True)
         else:
             out = _build(players or [], game_date, now, int(n_worlds), seed, state, questionable, keep_worlds,
-                         entries, boards, records, t0, fill, minutes_caps=_clean_caps(minutes_caps, len(players or [])))
+                         entries, boards, records, t0, fill, minutes_caps=_clean_caps(minutes_caps, len(players or [])),
+                         starting_five=starting_five is True)
         out["meta"]["date"] = date_note
         return out
     except Exception as e:
@@ -1317,7 +1325,7 @@ def _clean_caps(minutes_caps, n_rows):
 
 
 def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, entries, boards, records, t0,
-           fill="proportional", minutes_caps=None):
+           fill="proportional", minutes_caps=None, starting_five=False):
     import nba_availability as AV
     import nba_matchup as NM
     import nba_matchup_data as D
@@ -1411,6 +1419,7 @@ def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, e
     board_out = (lambda pid: (listed.get(pid) or {}).get("value") == "out")
     worlds = [None] * len(players)
     caps_applied = {}
+    fives = {}
     seed_used = seed if seed is not None else random.SystemRandom().randrange(2 ** 31)
     meta["seed"] = seed_used
     for g in sorted({str(g["game_id"]): g for g in games}.values(), key=lambda g: str(g["game_id"])):
@@ -1423,6 +1432,8 @@ def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, e
             ti = _team_inputs(P, X, NM, AV, book, logs, app, team, sides[1 - s], s, game_date, by_team.get(team, []),
                               players, board_status, board_out, questionable, listed)
             ti["fill"] = fill
+            if starting_five:
+                fives[team] = _apply_five(ti, players, AV)
             team_info[team] = ti
             game_parts[s] = ti["parts"]
             inputs.update(ti["inputs"])
@@ -1482,6 +1493,8 @@ def _build(players, game_date, now, n, seed, state, questionable, keep_worlds, e
             "not_applied": {str(j): "he is not in tonight's simulation (ruled out, no game on the board, or no "
                                     "snapshot in the book)" for j in sorted(minutes_caps) if j not in caps_applied},
             "note": CAPS_NOTE + "; his if-out scenario figures are played without the limit"}
+    if starting_five:
+        meta["starting_five"] = {"on": True, "teams": fives, "note": FIVE_NOTE}
     meta["worlds_index"] = [j for j in range(len(players)) if worlds[j] is not None]
     meta["sim_se_note"] = ("each row's sim_se.mean is its SD / sqrt(n_worlds); quantiles move by about "
                            "sd x sqrt(q (1 - q) / n) / density")
@@ -1564,14 +1577,83 @@ def _team_inputs(P, X, NM, AV, book, logs, app, team, opp, s, game_date, pool, p
         if pid is None and AV.level_of(pool_status[j]) != "out" and nm not in seen:
             seen.add(nm)
             parts.append(_ghost_part(X, ("g", nm), s))
-    # how far the fill must stretch (>1) or squeeze (<1) this team, and each man's minutes rank: the measured
-    # bias of the default fill depends on both (fill_headroom.json by_bin)
+    scale, rank = _fill_rank(parts)
+    return {"fill_scale": scale, "rank": rank,
+            "parts": parts, "inputs": inputs, "pool": pool, "pool_status": pool_status, "status": status,
+            "is_out": is_out, "ctx": ctx, "same_set": same_set, "rec_of": rec_of}
+
+
+def _fill_rank(parts):
+    """How far the fill must stretch (>1) or squeeze (<1) this team, and each man's minutes rank: the measured
+    bias of the default fill depends on both (fill_headroom.json by_bin)."""
     raw = sum(p.pp * p.m_hat * sum(p.nodes) / len(p.nodes) for p in parts)
     order = sorted((p for p in parts if p.proj), key=lambda p: (-p.m_hat, str(p.key)))
     rank = {p.key[1]: ("top" if k == 0 else "next2" if k < 3 else "rest") for k, p in enumerate(order)}
-    return {"fill_scale": REG_MINUTES / raw if raw > 0 else 1.0, "rank": rank,
-            "parts": parts, "inputs": inputs, "pool": pool, "pool_status": pool_status, "status": status,
-            "is_out": is_out, "ctx": ctx, "same_set": same_set, "rec_of": rec_of}
+    return (REG_MINUTES / raw if raw > 0 else 1.0), rank
+
+
+# ---- tonight's starting five (2026-12-24; the owner: "Test starter fix", then "Build starter fix") -------------------
+# The engine knows how often a man HAS started (st_e) and never who starts tonight. On the seen seasons a bench man
+# who started scored 5.0 DraftKings points over the projection and a regular left out 2.5 under. The rule below was
+# registered before 2023-24 was opened for it and PASSED its one read there (research/nba_starter_read.py `moved`,
+# research/reports/nba_starters.md, block 1529a780: 946 games, points z 11.4, on the headroom fill z 9.4; bench men
+# who started missed by +5.4 points before and +1.2 after). These four numbers are that rule's, copied: guard SR3
+# holds this function equal to the registered one, and the research file is never imported here.
+FIVE_TARGET, FIVE_UP, FIVE_UP_ST, FIVE_DOWN = 28.0, 0.60, 0.67, 5.5
+FIVE_N = 5
+FIVE_NOTE = ("a club whose DraftKings file marks exactly five men starting is played with that five known: a starter "
+             "is sure to play and his minutes move toward 28 (less the more he usually starts), a man left out loses "
+             "5.5 minutes x how often he starts; the 240 minutes are then dealt as ever. The rule passed its one "
+             "registered read on 2023-24 (research/reports/nba_starters.md), on box-score starters; how early "
+             "DraftKings marks them before a tip is not measured")
+
+
+def five_minutes(m_hat, st_e, starting):
+    """A man's projected minutes once his club's five are known (the registered rule, to the letter)."""
+    if starting:
+        return m_hat + FIVE_UP * (1.0 - FIVE_UP_ST * st_e) * max(0.0, FIVE_TARGET - m_hat)
+    return max(1.0, m_hat - FIVE_DOWN * st_e)
+
+
+def _apply_five(ti, players, AV):
+    """Move one club's parts for its known five, in place, and say what happened: {"applied", "marked", "why",
+    "starters"}. Applied only when the club's pool rows mark exactly FIVE_N different men and none of them is ruled
+    out (a count that is not five is never read as a lineup, and a marked man the statuses rule out means one of the
+    two reads is wrong: nothing moves). Every projected man of the club is then moved -- the men outside the pool too,
+    who are not in the five -- his inputs keep what he had before (`five`), and the club's fill scale and ranks are
+    read again. A man with no history (a debut's minutes share) is left as he was, as in the registered read."""
+    marked, names = {}, []
+    for j, pid, _rec in ti["pool"]:
+        if players[j].get("starter") is True:
+            key = pid if pid is not None else ("g", _norm_name(players[j].get("name")))
+            if key not in marked:
+                names.append(players[j].get("name"))
+            marked[key] = j
+    said = {"applied": False, "marked": len(marked), "why": None, "starters": names}
+    if len(marked) != FIVE_N:
+        said["why"] = ("no starting five in the file yet" if not marked else
+                       f"the file marks {len(marked)} starters, not five")
+        return said
+    for key, j in marked.items():
+        gone = (ti["is_out"](key) if not isinstance(key, tuple) else AV.level_of(ti["pool_status"][j]) == "out")
+        if gone:
+            said["why"] = f"{players[j].get('name')} is marked starting and ruled out: one of the two reads is wrong"
+            return said
+    for part in ti["parts"]:
+        if not part.proj:
+            continue
+        pid = part.key[1]
+        inp = ti["inputs"][pid]
+        on = pid in marked
+        before, pp_before = inp["m_hat"], inp["p_play"]
+        part.m_hat = five_minutes(before, inp["st_e"], on)
+        if on:
+            part.pp = 1.0
+        ti["inputs"][pid] = dict(inp, m_hat=part.m_hat, p_play=part.pp,
+                                 five={"starting": on, "minutes_before": before, "p_play_before": pp_before})
+    ti["fill_scale"], ti["rank"] = _fill_rank(ti["parts"])
+    said["applied"] = True
+    return said
 
 
 def _season_entries(season, game_date):
@@ -1614,6 +1696,8 @@ def _if_out(P, X, NM, book, logs, app, ti, team, sides, s, q_pid, game_date, n, 
             rate = dict(inp["rate"])
             rate.update(rates_b)
             inp = dict(inp, rate=rate, m_hat=inp0["m_hat"], nodes=inp0["nodes"])
+        elif inp0.get("five"):
+            inp = dict(inp, m_hat=inp0["m_hat"])     # the club's five are known: the scenario starts from the same minutes
         parts.append(Part(("p", pid), 0, inp["m_hat"], inp["nodes"], inp0["p_play"], rate=inp["rate"],
                           disp=inp["disp"], out=pid in pool_pids, st_e=inp["st_e"]))
         keys.append(pid)
@@ -1672,8 +1756,15 @@ def _row(pl, pid, status, inp, sm, ti, hist, season_dn, started, scen, players, 
         flags.append("teammate_questionable")
     confirmed = pl.get("starter") is True
     st_e = inp["st_e"]
-    starter = "confirmed" if confirmed else ("projected" if st_e >= 0.5 else "unknown")
-    if confirmed:
+    five = inp.get("five")
+    starter = ("confirmed" if confirmed else "bench" if five else "projected" if st_e >= 0.5 else "unknown")
+    if five:
+        # only the two cases that are news: a man who usually comes off the bench starts, a regular does not
+        if five["starting"] and st_e < 0.5:
+            flags.append("spot_start")
+        elif not five["starting"] and st_e >= 0.5:
+            flags.append("left_out_of_five")
+    elif confirmed:
         flags.append("confirmed_starter_not_modelled")
     # the parameter band: every rate moved by its own sampling SE together (the engine's own band), read off
     # the mean through the DK weights
@@ -1694,11 +1785,18 @@ def _row(pl, pid, status, inp, sm, ti, hist, season_dn, started, scen, players, 
         {"name": "usage_conservation (eta fitted 2024-25)",
          "note": "world-to-world: a team's expected volume per stat (which already excludes the ruled-out men) is "
                  "kept when a man plays more or less than his draw; not an absence adjustment"}]
+    if five:
+        adjustments.append({"name": "starting_five (registered rule, read once on 2023-24)",
+                            "starting": five["starting"], "minutes_before": round(five["minutes_before"], 2),
+                            "minutes_after": round(inp["m_hat"], 2), "p_play_before": round(five["p_play_before"], 4),
+                            "starter_rate": round(st_e, 3), "note": FIVE_NOTE})
     return {"dk_id": pl.get("dk_id"), "cpt_id": pl.get("cpt_id"), "player_id": str(pid), "name": pl.get("name"),
             "team": pl.get("team"), "opp": pl.get("opp"), "positions": list(pl.get("positions") or []),
             "salary": pl.get("salary"), "status": cstat, "status_level": AV.level_of(cstat),
             "pool_status": pl.get("status"), "availability": AV.classify(cstat, now=now),
             "gate": AV.gate(cstat, now=now), "starter": starter, "starter_prob": round(st_e, 3),
+            "starting_five": ({"starting": five["starting"], "minutes_before": round(five["minutes_before"], 2),
+                               "minutes_after": round(inp["m_hat"], 2)} if five else None),
             "minutes": sm["minutes"], "stats": sm["stats"], "dd_prob": sm["dd_prob"], "td_prob": sm["td_prob"],
             "fp": sm["fp"], "fp_per_min": sm["fp_per_min"], "value_per_k": sm["value_per_k"],
             "hist_fppg": dict(hist_fppg(hist, season_dn),
@@ -1738,7 +1836,7 @@ def _chunk_build(task):
         NM._PARAMS = task["nm_params"]
     out = _build(task["players"], task["game_date"], task["now"], task["n"], task["seed"], task["state"],
                  task["questionable"], task["keep_worlds"], task["entries"], None, task["records"], time.time(),
-                 task["fill"], minutes_caps=task["caps"] or None)
+                 task["fill"], minutes_caps=task["caps"] or None, starting_five=bool(task.get("five")))
     import array
     # doubles cross the process boundary as one buffer a man, not 50,000 pickled floats
     out["worlds"] = ([None if w is None else array.array("d", w) for w in out["worlds"]]
@@ -1771,7 +1869,7 @@ def _pool_run(fn, tasks, workers):
 
 
 def _build_parallel(players, game_date, now, n, seed, state, questionable, keep_worlds, entries, boards, records,
-                    t0, fill, minutes_caps, workers, runner=None):
+                    t0, fill, minutes_caps, workers, runner=None, starting_five=False):
     """_build with the games split over processes. Exact: each game draws on its own seed (_game_seed of the build's
     seed and the matchup), a team's inputs read only its own game's players, and the records are computed ONCE over
     the whole pool as _build computes them, then split -- so every row and every world is the one-process build's
@@ -1784,7 +1882,7 @@ def _build_parallel(players, game_date, now, n, seed, state, questionable, keep_
 
     def serial():
         return _build(players, game_date, now, n, seed, state, questionable, keep_worlds, entries, boards, records,
-                      t0, fill, minutes_caps=minutes_caps)
+                      t0, fill, minutes_caps=minutes_caps, starting_five=starting_five)
     if seed is None or boards is not None:
         return serial()
     X = params()
@@ -1828,7 +1926,7 @@ def _build_parallel(players, game_date, now, n, seed, state, questionable, keep_
                       "caps": {local[j]: v for j, v in (minutes_caps or {}).items() if j in local},
                       "game_date": game_date, "now": now, "n": n, "seed": seed, "state": state,
                       "questionable": questionable, "keep_worlds": keep_worlds, "entries": entries, "fill": fill,
-                      "boards_dir": boardshare._DIR, "nm_params": P})
+                      "boards_dir": boardshare._DIR, "nm_params": P, "five": bool(starting_five)})
     try:
         outs = (runner or _pool_run)(_chunk_build, tasks, len(tasks))
     except Exception as e:
@@ -1856,6 +1954,12 @@ def _build_parallel(players, game_date, now, n, seed, state, questionable, keep_
         meta["minutes_caps"] = dict(base,
                                     applied=dict(sorted(applied.items(), key=lambda t: int(t[0]))),
                                     not_applied=dict(sorted(not_applied.items(), key=lambda t: int(t[0]))))
+    if starting_five:
+        # each process moved the clubs of its own games: the night's list is all of them
+        teams = {}
+        for o in outs:
+            teams.update(((o.get("meta") or {}).get("starting_five") or {}).get("teams") or {})
+        meta["starting_five"] = {"on": True, "teams": dict(sorted(teams.items())), "note": FIVE_NOTE}
     meta["timing_s"] = round(time.time() - t0, 2)
     meta["worlds_index"] = [j for j in range(len(players)) if worlds[j] is not None]
     meta["parallel"] = {"processes": len(tasks), "games": len(games),

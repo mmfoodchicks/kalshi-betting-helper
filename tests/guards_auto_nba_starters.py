@@ -2,13 +2,15 @@
 
   SR1  the rule is frozen (the report's block hashes to the script's), `moved` is the registered one, a side without
        exactly five flagged starters is left alone, and a second read is refused
-  SR2  the stored read's verdict is the rule applied to its own figures, and nothing in production imports the candidate
+  SR2  the stored read's verdict is the rule applied to its own figures, and nothing in production imports the
+       candidate (the build holds its OWN copy of the move, equal to this one: tests/guards_auto_nba_five.py FV2)
 
     python3 tests/guards_auto_nba_starters.py      # exits 1 on any failed check
 """
 import glob
 import json
 import os
+import re
 import sys
 
 os.environ.setdefault("VIGIL_NO_BG", "1")
@@ -37,8 +39,11 @@ def run(check):
           and fives == [True, False, False] and "has been read" in again
           and (d["TARGET"], d["UP"], d["UP_ST"], d["DOWN"], d["worlds"]) == (R.TARGET, R.UP, R.UP_ST, R.DOWN, R.WORLDS),
           f"{got} {fives} {again}")
+    # a production module may NAME the read (the build's comments say where its rule came from); none may import it
     prod = [os.path.basename(p) for p in glob.glob(os.path.join(_ROOT, "*.py"))
-            if "nba_starter" in open(p, encoding="utf-8").read()]
+            if re.search(r"^\s*(?:from|import)\s[^#\n]*nba_starter", open(p, encoding="utf-8").read(), re.M)
+            or re.search(r"import_module\([^)]*nba_starter|__import__\([^)]*nba_starter",
+                         open(p, encoding="utf-8").read())]
     tails = d["tails_below_p10_above_p90"]
     flip = dict(d, points_everyone=dict(d["points_everyone"], z=1.9))
     wide = dict(d, tails_below_p10_above_p90=dict(tails, new=[0.2, tails["new"][1]]))
