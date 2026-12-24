@@ -2713,6 +2713,13 @@ def pool_view(slate, proj_joined, gates=None):
     live = (proj_joined or {}).get("live") or {}
     owner = {o.get("pid"): o for o in (live.get("overrides") or [])}
     his = live.get("starting") or {}                 # {pid: in the five the owner ticked for his club}, where it stands
+    # whose five the simulation shown was played with, by ESPN's code of the club (the file writes DraftKings')
+    import nba_projection as NP
+    knew = ((proj_joined or {}).get("minutes_model") or {}).get("five") or {}
+
+    def five_of(p, pr):
+        f = (pr or {}).get("starting_five")
+        return dict(f, by=(knew.get(NP._DK_TEAM.get(p["team"], p["team"])) or {}).get("by")) if f else None
     espn = (proj_joined or {}).get("statuses") or {}
     out = []
     for p in slate["players"]:
@@ -2734,7 +2741,7 @@ def pool_view(slate, proj_joined, gates=None):
                     # and what the simulation shown did with its club's five, if it knew it
                     # -- or the owner's own five for his club, where it is the one in force
                     "starting": his.get(p["pid"], p["starting"]), "starting_by": "you" if p["pid"] in his else None,
-                    "starting_five": (pr or {}).get("starting_five"),
+                    "starting_five": five_of(p, pr),
                     "projected": pr is not None, "minutes": mins or None, "mean": fp.get("mean"),
                     "median": fp.get("median"), "floor": fp.get("p25"), "p10": fp.get("p10"),
                     "ceiling": fp.get("p90"), "p95": fp.get("p95"), "sd": fp.get("sd"),

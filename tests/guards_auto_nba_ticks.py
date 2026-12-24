@@ -71,6 +71,9 @@ def _rule_checks(ck):
     tomorrow = {k: dict(v, tip_ts=t + 30 * 3600) for k, v in ovs(his).items()}        # the club's next game's file
     two = got(cur(dk, t - 60, club="BBB"), ovs(his))
     raw = ovs(his)
+    wiz = cur()                                      # DraftKings' file writes WAS, ESPN's code is WSH
+    wiz["players"] = [dict(r, team="WAS") if r["team"] == "AAA" else r for r in wiz["players"]]
+    was = L.fives_said(day, ovs(his, team="WAS"), pools={day: wiz})
     expired = got(cur(), L.active_overrides(t + 3601, raw))
     base = cur(dk, t - 60)
     before = json.dumps(base, sort_keys=True)
@@ -93,6 +96,7 @@ def _rule_checks(ck):
        and stranger_dk[0] == {"AAA": ("DraftKings", sorted(dk))} and "going by DraftKings' five" in stranger_dk[1][0]
        and "not all of them are in the file" in stranger_dk[1][0] and pair == ({}, [], [])
        and got(cur(), tomorrow) == ({}, [], [])
+       and was == {"notes": ["WAS: going by your five."], "yours": {"WSH": sorted(L._norm(n) for n in his)}}
        and expired == ({}, [], []) and others == [True] * 5 + [False] * 2
        and json.dumps(base, sort_keys=True) == before,
        str((alone, older, newer, again, same, four, six, avail, stranger, two, expired))[:900])
@@ -100,6 +104,7 @@ def _rule_checks(ck):
 
 def _night_checks(ck):
     import app as A
+    import guards_auto_nba_five as FV
     import guards_auto_nba_held as H
     import nba_dfs as N
     import nba_dfs_live as L
@@ -149,6 +154,12 @@ def _night_checks(ck):
         mm = new["projections"]["minutes_model"] or {}
         moved = [rows[n].get("starting_five") for n in ddd]
         polled = H._post(c, "live", minutes_model=L.ALT, **q)
+        # a club DraftKings and ESPN write differently: the simulation's five is kept under ESPN's code
+        two = [dict(p, pid=i, team=t) for i, (p, t) in enumerate(zip(N.parse_csv(text)["players"], ("WAS", "UTA")))]
+        note = {"starting": True, "minutes_before": 20.0, "minutes_after": 24.0}
+        view = N.pool_view({"players": two}, {"players": {i: {"starting_five": note} for i in (0, 1)}, "minutes_model": {
+            "five": {"WSH": {"applied": True, "by": "you"}, "UTAH": {"applied": True, "by": "DraftKings"}}}}, gates={})
+        coded = [(p["team"], p["starting_five"]["by"]) for p in view]
         ck("TK2 his five ticks are played as DraftKings' marks are: the newer-minutes request carries exactly them and "
            "whose they are, its simulation moves each of the club's men by the rule, and the page shows them in the "
            "starter column as his and says whose five was used; the standard request carries no starter, and its "
@@ -157,7 +168,8 @@ def _night_checks(ck):
            and std_sent == ([], None) and new_sent == (sorted(ddd[:5]), {"DDD": "you"})
            and (mm.get("five") or {}).get("DDD") == {"applied": True, "why": None, "by": "you"}
            and mm["five"]["AAA"]["applied"] is False and mm["five"]["AAA"]["by"] == "DraftKings"
-           and [f and f["starting"] for f in moved] == [True] * 5 + [False]
+           and [f and f["starting"] for f in moved] == [True] * 5 + [False] and {f["by"] for f in moved} == {"you"}
+           and r["five"] == {"used": True, "note": "DDD: going by your five."} and coded == [("WAS", "you"), ("UTA", "DraftKings")]
            and [rows[n]["starting"] for n in ddd] == [True] * 5 + [False]
            and {rows[n]["starting_by"] for n in ddd} == {"you"}
            and {p["starting_by"] for p in new["players"] if p["team"] != "DDD"} == {None}
@@ -191,15 +203,20 @@ def _night_checks(ck):
         still = L.active_overrides()[L.key_of(ddd[0], "DDD")]["status"]["kind"]
         words(ddd[1:6], "starting")                  # and five starters never take back a man's "available"
         still2 = L.active_overrides()[L.key_of(ddd[0], "DDD")]["status"]["kind"]
+        H._post(c, "slate", csv=FV._mark(text, set(ddd[1:6]), {ddd[0]}), csv_ts=time.time(), minutes_model=L.ALT)
+        agreed = words(ddd[1:6], "starting")         # DraftKings has marked those very five by now
         ck("TK3 five men of one club ticked at once replace the five before: the man left out loses that word alone -- "
            "his minutes limit stays, another club's words stay, and his \"available\" is never taken back -- and he is "
-           "named; four men, two clubs' men or a send with a man refused replace nobody",
+           "named; four men, two clubs' men or a send with a man refused replace nobody; and the answer says whether "
+           "his five is the one that counts",
            (limit.get("override") or {}).get("minutes", {}).get("limit") == 30.0
            and fewer["replaced"] == [] and mixed["replaced"] == [] and bad["replaced"] == [] and len(bad["skipped"]) == 1
            and len(kept) == 5 and all(v["status"]["kind"] == "starting" for v in kept.values())
            and swap["replaced"] == [ddd[0]] and first.get("status") is None and first["minutes"]["limit"] == 30.0
            and starters == sorted(ddd[1:6]) and other == {bbb[0]: "available", bbb[1]: "starting", bbb[2]: "starting"}
-           and after == (sorted(ddd[1:6]), {"DDD": "you"}) and still == still2 == "available",
+           and after == (sorted(ddd[1:6]), {"DDD": "you"}) and still == still2 == "available"
+           and agreed["five"] == {"used": False, "note": "DDD: DraftKings marks the same five you ticked."}
+           and "five" not in fewer and "five" not in mixed and "five" not in bad,
            str((fewer.get("replaced"), mixed.get("replaced"), bad, len(kept), swap.get("replaced"), first, starters, other,
                 after, still, still2))[:800])
 
@@ -278,7 +295,7 @@ const fs = require("fs");
     const five = { starting: true, minutes_before: 14.6, minutes_after: 22.6 };
     const box = document.getElementById("nbaDfs"), posts = [];
     const men = Array.from({ length: 7 }, (_x, i) => ({ id: "p" + i, name: "Man " + i, team: "ATL", start_ts: Date.now() / 1000 + 3600, avail: "ok" }));
-    const answer = { set: ["Man 0", "Man 1", "Man 2", "Man 3", "Man 4"], skipped: [], replaced: ["Man <6>"], live: { fives: ["ATL: going by your <five>."] } };
+    const answer = { set: ["Man 0", "Man 1", "Man 2", "Man 3", "Man 4"], skipped: [], replaced: ["Man <6>"], live: { fives: ["ATL: going by your <five>."] }, five: { used: true, note: "ATL: going by your five." } };
     _ndJSON = async (u, body) => { posts.push([u, body && body.kind, body && body.ids]); return JSON.parse(JSON.stringify(answer)); };
     _ndReadSlate = async () => {}; _ndDraw = () => {};
     const press = async (on, ids) => {
@@ -289,17 +306,16 @@ const fs = require("fs");
       return { msg: _ND.msg, box: _ndModelBox(), form };
     };
     const on = await press(true), off = await press(false);
-    answer.live.fives = ["ATL: DraftKings marks the same five you ticked."];
+    answer.five = { used: false, note: "ATL: DraftKings marks the same five you ticked." };
     const same = await press(true);
-    answer.set = ["Man 0"]; answer.replaced = []; answer.live.fives = [];
+    answer.set = ["Man 0"]; answer.replaced = []; delete answer.five;
     const one = await press(true, ["p0"]);
-    // the page's simulation was played with his five for ATL and DraftKings' for BOS, whoever's stands this minute
-    _ND.slate = { players: men, projections: { minutes_model: { five: { ATL: { applied: true, by: "you" }, BOS: { applied: true, by: "DraftKings" } } } } };
+    const his = Object.assign({ by: "you" }, five);
     return {
       col: [{ starting: true, starting_by: "you" }, { starting: false, starting_by: "you" }, { starting: true }].map(_ndStarter),
-      spot: _ndFlagWhy("spot_start", { team: "ATL", starting_five: five, starting_by: null }),
-      left: _ndFlagWhy("left_out_of_five", { team: "ATL", starting_five: five }),
-      dk: _ndFlagWhy("spot_start", { team: "BOS", starting_five: five, starting_by: "you" }),
+      spot: _ndFlagWhy("spot_start", { starting_five: his, starting_by: null }),
+      left: _ndFlagWhy("left_out_of_five", { starting_five: his }),
+      dk: _ndFlagWhy("spot_start", { starting_five: Object.assign({ by: "DraftKings" }, five), starting_by: "you" }),
       line: _ndFiveLine({ five: { ATL: { applied: true, by: "you" }, BOS: { applied: true, by: "DraftKings" } } }),
       on, off, one, same, posts,
     };

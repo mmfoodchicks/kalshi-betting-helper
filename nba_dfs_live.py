@@ -1366,32 +1366,33 @@ def fives_said(date, ovs, teams=None, pools=None):
     if not his:
         return {"notes": [], "yours": {}}
     cur = (pools if pools is not None else _load(POOLS_FILE)).get(date) or {}
-    fives, shown = fives_in_force(cur, ovs, date), {}
+    fives, shown, code = fives_in_force(cur, ovs, date), {}, {}
     for p in cur.get("players") or []:
         shown[(espn_team(p.get("team")), _norm(p.get("name") or ""))] = p.get("name")
+        code[espn_team(p.get("team"))] = p.get("team")          # the club as his file writes it (WAS, not ESPN's WSH)
 
     def only(t, a, b):
         return ", ".join(shown.get((t, n)) or n for n in a if n not in b)
     notes = []
     for t, e in sorted(his.items()):
-        f, n = fives.get(t) or {}, len(e["names"])
+        f, n, c = fives.get(t) or {}, len(e["names"]), code.get(t) or t
         going = "; going by DraftKings' five." if f else "."
         if n != 5:
             if n > 2:                                # one or two is a word on a man, not a try at a five
-                notes.append(f"{t}: you ticked {n} as starting, and only exactly five make a starting five{going}")
+                notes.append(f"{c}: you ticked {n} as starting, and only exactly five make a starting five{going}")
         elif any((t, x) not in shown for x in e["names"]):
-            notes.append(f"{t}: your five cannot be used: not all of them are in the file loaded for tonight{going}")
+            notes.append(f"{c}: your five cannot be used: not all of them are in the file loaded for tonight{going}")
         elif f.get("by") == "you" and f["other"]:
-            notes.append(f"{t}: going by your five. DraftKings' older one has {only(t, f['other'], f['names'])} "
+            notes.append(f"{c}: going by your five. DraftKings' older one has {only(t, f['other'], f['names'])} "
                          f"instead of {only(t, f['names'], f['other'])}.")
         elif f.get("by") == "you":
-            notes.append(f"{t}: going by your five.")
+            notes.append(f"{c}: going by your five.")
         elif f and f["other"]:
-            notes.append(f"{t}: DraftKings marked its five after your ticks and it has {only(t, f['names'], f['other'])} "
+            notes.append(f"{c}: DraftKings marked its five after your ticks and it has {only(t, f['names'], f['other'])} "
                          f"instead of {only(t, f['other'], f['names'])}, so going by DraftKings'. Tick yours again to "
                          "overrule it.")
         else:
-            notes.append(f"{t}: DraftKings marks the same five you ticked.")
+            notes.append(f"{c}: DraftKings marks the same five you ticked.")
     return {"notes": notes, "yours": {t: f["names"] for t, f in fives.items() if f["by"] == "you" and t in his}}
 
 

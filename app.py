@@ -6230,7 +6230,12 @@ def api_nba_dfs_override():
         # five starters of one club, all recorded: they ARE its five, so an earlier tick's sixth man is not
         five = [slate["players"][nba_dfs._pid_of(slate, x)] for x in ids] if kind == "starting" and not skipped else []
         replaced = nba_dfs_live.replace_five(five)
-        return jsonify({"set": done, "skipped": skipped, "replaced": replaced, "live": nba_dfs_live.view(slate)})
+        out = {"set": done, "skipped": skipped, "replaced": replaced, "live": nba_dfs_live.view(slate)}
+        if len({p["pid"] for p in five}) == 5 and len({p["team"] for p in five}) == 1:
+            club = nba_dfs_live.espn_team(five[0]["team"])      # whether HIS five is the one that now counts, and why not
+            said = nba_dfs_live.fives_said(nba_dfs.slate_date(slate), nba_dfs_live.active_overrides(), teams={club})
+            out["five"] = {"used": club in said["yours"], "note": next(iter(said["notes"]), None)}
+        return jsonify(out)
     pid = nba_dfs._pid_of(slate, d.get("id") or "")
     if pid is None:
         return jsonify({"error": "id: that player is not in this file"}), 400

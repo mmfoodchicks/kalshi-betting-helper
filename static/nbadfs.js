@@ -214,11 +214,11 @@ async function _ndConfirmTeam(el, kind) {
   _ND.busy = false;
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   const at = body.source_ts ? ` as of ${_ndMT(body.source_ts)}` : "";
-  const five = kind === "starting" && (d.set || []).length === 5;
-  const same = ((d.live || {}).fives || []).some((x) => x.startsWith(`${c.team}: DraftKings marks the same five`));
+  const f = d.five;                        // a whole five: whether it is the one that now counts, and the server's word on it
   _ND.msg = `${c.team}: ${(d.set || []).length} recorded ${kind} (your word; ${_ND_SOURCES[body.source] || "no source"}${at})` +
-    (!five ? "" : !_ndSettings.minutes_model ? ". Only the newer minutes model counts a starting five, and it is off"
-      : same ? ". DraftKings marks the same five" : ". Your PC redoes the numbers with this five next (it has to be on); the table changes over by itself") +
+    (!f ? "" : !_ndSettings.minutes_model ? ". Only the newer minutes model counts a starting five, and it is off"
+      : f.used ? ". Your PC redoes the numbers with this five next (it has to be on); the table changes over by itself"
+      : f.note ? ` · ${f.note}` : "") +
     ((d.replaced || []).length ? ` · no longer counted as starting: ${d.replaced.join(", ")} (if he is held again and still plays, confirm him as available)` : "") +
     ((d.skipped || []).length ? ` · not recorded: ${d.skipped.map((x) => `${x.name || x.id} (${x.why})`).join("; ")}` : "");
   _ND.bad = !!(d.skipped || []).length;
@@ -290,8 +290,7 @@ function _ndFlagWhy(f, p) {
   const file = `DraftKings' file (read ${_ndMT(_ND.csvTs || s.read_ts)})`;
   const newer = _ND.csvTs && g.read_ts > _ND.csvTs ? ` ESPN's read is NEWER than the file: ${_ND.dg ? "tap ↻ Reload beside the slate" : "load a fresh file"} to get DraftKings' latest word.` : "";
   const five = p.starting_five || {};
-  // whose five the simulation on the page was played with, not whose stands this minute
-  const his = ((((((_ND.slate || {}).projections || {}).minutes_model || {}).five || {})[p.team]) || {}).by === "you";
+  const his = five.by === "you";          // whose five the simulation on the page was played with, not whose stands now
   const why = {
     out: `${espn} says he will not play. He never enters a new lineup.`,
     doubtful: `${espn} lists him doubtful. He enters a lineup only once you confirm him.`,
