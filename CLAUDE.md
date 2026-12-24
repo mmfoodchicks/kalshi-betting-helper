@@ -2363,6 +2363,10 @@ data-only `sim-history` branch (which never deploys):
     minutes, and 35+ minutes cost about a minute the next day. The registered correction (0.148 minutes off for every minute
     over 26 played the day before) FAILED its one read on 2023-24 (minutes z 0.61, points z -0.01): the engine keeps its one
     back-to-back constant. Not confirmed, not shown to be zero; a retry is a new registration on fresh games.
+  - **No cut for starters on underdogs** (2026-12-23, `research/nba_lopsided_dev.py`, `research/reports/nba_lopsided.md`; the owner:
+    "Test underdog cut"). Development seasons only, no registered read: the projection already has them right (being the weaker side
+    is worth +0.005 points per point of expected margin, z 0.5). Lopsided games cost starters on BOTH sides ~0.4 of a point at 6.5
+    points; a term for that is a new registration. 2023-24 was not opened for it.
   - **A stopped lane takes its workers with it** (`nba_dfs_proj._end_with_parent`, MS6). An update ends the lane with
     terminate(), one process; a simulation's pool workers played on, then waited for good with their books in memory
     (three of three, reproduced). Any other pool a lane can be stopped in the middle of needs the same initializer.
