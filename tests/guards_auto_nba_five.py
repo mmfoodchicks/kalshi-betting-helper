@@ -228,7 +228,15 @@ def _engine_checks(ck):
                          for ln in t5.splitlines()) + "\n"
         ruled = night(gone, True)
         base_gone = night(gone, False)
-        par = night(t5, True, workers=2)
+        # the several-process path, its two shares played here one after the other (`runner`): inside the suite a
+        # spawned process re-imports the whole suite and the pool falls back to one process, which is the serial
+        # answer and would prove nothing (the first version passed alone and failed in CI for exactly that). Real
+        # spawned processes are NW4's, from a clean child.
+        pl5 = _players(N, t5)
+        par = X._build_parallel(pl5, G.DATE, now, 300, 11, E.state, "play", True, E.entries, None,
+                                NP.for_pool(G.DATE, pl5, now=now, engine_fill=True, state=E.state), time.time(),
+                                "headroom", None, 2, runner=lambda fn, tasks, w: [fn(t) for t in tasks],
+                                starting_five=True)
         # AAA: one man out, one questionable and in the five -- his "if he sits" scenario starts every teammate from
         # the minutes the five gave him (the men under the board's floor too, whose minutes are the engine's own)
         seen, real = [], X.simulate
@@ -256,7 +264,7 @@ def _engine_checks(ck):
         ck("FV4 on: a club with exactly five marked is played with them known -- every projected man's minutes moved by "
            "the rule, the five sure to play, a regular left out flagged and lower, a bench man who starts flagged -- "
            "and the other game is the same world for world; four or six marked, or a marked man who is ruled out, "
-           "move nothing and say why; two processes give the one-process answer; a questionable man's \"if he sits\" "
+           "move nothing and say why; the several-process path's two shares give the one-process answer; a questionable man's \"if he sits\" "
            "scenario starts his teammates from the same moved minutes",
            moved_ok and teams["BBB"]["applied"] and teams["BBB"]["marked"] == 5 and not teams["AAA"]["applied"]
            and "no starting five" in teams["AAA"]["why"]
