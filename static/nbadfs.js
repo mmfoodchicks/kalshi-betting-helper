@@ -215,10 +215,11 @@ async function _ndConfirmTeam(el, kind) {
   if (d.error) { _ND.msg = d.error; _ND.bad = true; _ndDraw(el); return; }
   const at = body.source_ts ? ` as of ${_ndMT(body.source_ts)}` : "";
   const five = kind === "starting" && (d.set || []).length === 5;
+  const same = ((d.live || {}).fives || []).some((x) => x.startsWith(`${c.team}: DraftKings marks the same five`));
   _ND.msg = `${c.team}: ${(d.set || []).length} recorded ${kind} (your word; ${_ND_SOURCES[body.source] || "no source"}${at})` +
-    (five ? (_ndSettings.minutes_model ? ". Your PC now redoes the numbers with this five; the table changes over by itself"
-      : ". Only the newer minutes model counts a starting five, and it is off") : "") +
-    ((d.replaced || []).length ? ` · no longer counted as starting: ${d.replaced.join(", ")}` : "") +
+    (!five ? "" : !_ndSettings.minutes_model ? ". Only the newer minutes model counts a starting five, and it is off"
+      : same ? ". DraftKings marks the same five" : ". Your PC redoes the numbers with this five next (it has to be on); the table changes over by itself") +
+    ((d.replaced || []).length ? ` · no longer counted as starting: ${d.replaced.join(", ")} (if he is held again and still plays, confirm him as available)` : "") +
     ((d.skipped || []).length ? ` · not recorded: ${d.skipped.map((x) => `${x.name || x.id} (${x.why})`).join("; ")}` : "");
   _ND.bad = !!(d.skipped || []).length;
   _ND.live = d.live || _ND.live; _ND.cfm = null;
@@ -289,6 +290,8 @@ function _ndFlagWhy(f, p) {
   const file = `DraftKings' file (read ${_ndMT(_ND.csvTs || s.read_ts)})`;
   const newer = _ND.csvTs && g.read_ts > _ND.csvTs ? ` ESPN's read is NEWER than the file: ${_ND.dg ? "tap ↻ Reload beside the slate" : "load a fresh file"} to get DraftKings' latest word.` : "";
   const five = p.starting_five || {};
+  // whose five the simulation on the page was played with, not whose stands this minute
+  const his = ((((((_ND.slate || {}).projections || {}).minutes_model || {}).five || {})[p.team]) || {}).by === "you";
   const why = {
     out: `${espn} says he will not play. He never enters a new lineup.`,
     doubtful: `${espn} lists him doubtful. He enters a lineup only once you confirm him.`,
@@ -320,8 +323,8 @@ function _ndFlagWhy(f, p) {
     teammate_questionable: "A teammate in tonight's file is questionable or doubtful. If he sits, this player's minutes and role change; the mean assumes the listed statuses.",
     confirmed_starter_not_modelled: "DraftKings marks him starting, and this simulation did not use that: its starter figure is its own. The newer minutes model uses a club's five once DraftKings has marked all five of them.",
     // nba_dfs_proj._row: only the two cases that are news, on a simulation that knew his club's five
-    spot_start: `${p.starting_by === "you" ? "You ticked him as one of" : "DraftKings marks him in"} tonight's starting five, and he usually comes off the bench. He is taken as sure to play and his projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt. On 2023-24 games such men scored 5.3 points over this model's old projection and 1.5 over this one.`,
-    left_out_of_five: `${p.starting_by === "you" ? "You ticked" : "DraftKings has marked"} his club's starting five and he is not in it, though he usually starts. His projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt.`,
+    spot_start: `${his ? "You ticked him as one of" : "DraftKings marks him in"} tonight's starting five, and he usually comes off the bench. He is taken as sure to play and his projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt. On 2023-24 games such men scored 5.3 points over this model's old projection and 1.5 over this one.`,
+    left_out_of_five: `${his ? "You ticked" : "DraftKings has marked"} his club's starting five and he is not in it, though he usually starts. His projected minutes were moved from ${_ndNum(five.minutes_before)} to ${_ndNum(five.minutes_after)} before the team's 240 were dealt.`,
     not_projected: "No projection for him: shown, never built.",
     "role?": "His rotation role is uncertain (a chance he does not play, low minutes, or returning from absence): see his other flags.",
   };

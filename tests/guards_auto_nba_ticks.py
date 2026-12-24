@@ -40,6 +40,7 @@ MEN = ["Al One", "Bo Two", "Cy Three", "Di Four", "Ed Five", "Flo Six", "Gus Sev
 def _rule_checks(ck):
     import nba_dfs_live as L
     t = 1_000_000.0
+    day = L.board_date(t + 3600)
 
     def cur(dk=None, ts=None, club="AAA"):
         rows = [{"name": n, "team": c, "starter": (n in dk if dk is not None and c == club else None)}
@@ -51,9 +52,9 @@ def _rule_checks(ck):
                                     "status": dict({"kind": kind, "ts": ts}, **more)} for n in names}
 
     def got(c, o):
-        f = L.fives_in_force(c, o)
+        f = L.fives_in_force(c, o, day)
         rows = L.with_fives(c["players"], f)
-        said = L.fives_said("d", o, pools={"d": c})
+        said = L.fives_said(day, o, pools={day: c})
         return ({k: (v["by"], sorted(x["name"] for x in rows if x["team"] == k and x["starter"] is True))
                  for k, v in f.items()}, said["notes"], sorted(said["yours"]))
     his, dk = MEN[:5], MEN[1:6]                      # he has Al, DraftKings has Flo
@@ -65,17 +66,20 @@ def _rule_checks(ck):
     four, six = got(cur(), ovs(his[:4])), got(cur(dk, t - 60), ovs(MEN[:6]))
     avail = got(cur(), ovs(his, kind="available"))
     stranger = got(cur(), ovs(his[:4] + ["Not Here"]))
+    stranger_dk = got(cur(dk, t - 60), ovs(his[:4] + ["Not Here"]))
+    pair = got(cur(), ovs(his[:2]))
+    tomorrow = {k: dict(v, tip_ts=t + 30 * 3600) for k, v in ovs(his).items()}        # the club's next game's file
     two = got(cur(dk, t - 60, club="BBB"), ovs(his))
     raw = ovs(his)
     expired = got(cur(), L.active_overrides(t + 3601, raw))
     base = cur(dk, t - 60)
     before = json.dumps(base, sort_keys=True)
-    row0 = L.with_fives(base["players"], L.fives_in_force(base, ovs(his)))
+    row0 = L.with_fives(base["players"], L.fives_in_force(base, ovs(his), day))
     others = [r["starter"] for r in row0 if r["team"] == "AAA"]
     ck("TK1 the five he calls starting are the club's five, every other man of it out of it, and no other club is "
        "touched; where DraftKings marks a different five the newer of the two stands and ticking his again overrules "
-       "it; the same five is DraftKings'; four, six, five called available, a man not in the file and words past the "
-       "tip are no five; each case is said on the card by name, and the loaded file is not changed",
+       "it; the same five is DraftKings'; four, six, five called available, a man not in the file, words past the tip "
+       "and words on another night's game are no five; each case is said on the card by name, and the loaded file is not changed",
        alone[0] == {"AAA": ("you", sorted(his))} and alone[2] == ["AAA"] and alone[1] == ["AAA: going by your five."]
        and older[0] == {"AAA": ("you", sorted(his))} and "has Flo Six instead of Al One" in older[1][0]
        and newer[0] == {"AAA": ("DraftKings", sorted(dk))} and newer[2] == []
@@ -86,6 +90,9 @@ def _rule_checks(ck):
        and six[0] == {"AAA": ("DraftKings", sorted(dk))} and "going by DraftKings' five" in six[1][0]
        and avail == ({}, [], []) and stranger[0] == {} and "not all of them are in the file" in stranger[1][0]
        and two[0] == {"BBB": ("DraftKings", sorted(dk)), "AAA": ("you", sorted(his))}
+       and stranger_dk[0] == {"AAA": ("DraftKings", sorted(dk))} and "going by DraftKings' five" in stranger_dk[1][0]
+       and "not all of them are in the file" in stranger_dk[1][0] and pair == ({}, [], [])
+       and got(cur(), tomorrow) == ({}, [], [])
        and expired == ({}, [], []) and others == [True] * 5 + [False] * 2
        and json.dumps(base, sort_keys=True) == before,
        str((alone, older, newer, again, same, four, six, avail, stranger, two, expired))[:900])
@@ -243,16 +250,19 @@ def _seen_checks(ck):
         finally:
             errlog.note = keep
         cur = L._load(L.POOLS_FILE)[G.DATE]
+        load(FV._mark(text, set(bbb[:4])), -6)
+        load(FV._mark(text, set(bbb[:5]), {bbb[5]}), -7)
+        flick = L._load(L.POOLS_FILE)[G.DATE]["fives"]["BBB"]["ts"]
     lines = [m for code, m in said if code == "NBAFIVE-seen"]
     ck("TK6 the first dated file that holds a club's five is ledgered once, with how long before the tip it was read and "
        "the newest file without it; a file with no Starting column, pasted text and a file read after the tip say "
-       "nothing about when",
+       "nothing about when; a five that goes and comes back the same keeps the time it first stood",
        n0 == 0 and lines == ["DDD: five marked in the file read 35 min before its tip; not in the one read 58 min before",
                              lines[1] if len(lines) == 2 else None]
        and lines[1].startswith("BBB: five marked in the file read") and lines[1].count("not in the one read") == 1
        and abs(cur["fives_seen"]["DDD"]["first_ts"] - (tip - 2100)) < 1
        and not cur["fives_seen"]["AAA"].get("first_ts") and cur["fives"]["AAA"]["ts"] == tip + 300
-       and cur["fives"]["DDD"]["ts"] == tip + 300 and cur["fives"]["BBB"]["ts"] == tip - 1200,
+       and cur["fives"]["DDD"]["ts"] == tip + 300 and cur["fives"]["BBB"]["ts"] == tip - 1200 == flick,
        str((n0, lines, cur.get("fives_seen"), cur.get("fives")))[:600])
 
 
@@ -279,15 +289,19 @@ const fs = require("fs");
       return { msg: _ND.msg, box: _ndModelBox(), form };
     };
     const on = await press(true), off = await press(false);
-    answer.set = ["Man 0"]; answer.replaced = [];
+    answer.live.fives = ["ATL: DraftKings marks the same five you ticked."];
+    const same = await press(true);
+    answer.set = ["Man 0"]; answer.replaced = []; answer.live.fives = [];
     const one = await press(true, ["p0"]);
+    // the page's simulation was played with his five for ATL and DraftKings' for BOS, whoever's stands this minute
+    _ND.slate = { players: men, projections: { minutes_model: { five: { ATL: { applied: true, by: "you" }, BOS: { applied: true, by: "DraftKings" } } } } };
     return {
       col: [{ starting: true, starting_by: "you" }, { starting: false, starting_by: "you" }, { starting: true }].map(_ndStarter),
-      spot: _ndFlagWhy("spot_start", { starting_five: five, starting_by: "you" }),
-      left: _ndFlagWhy("left_out_of_five", { starting_five: five, starting_by: "you" }),
-      dk: _ndFlagWhy("spot_start", { starting_five: five }),
+      spot: _ndFlagWhy("spot_start", { team: "ATL", starting_five: five, starting_by: null }),
+      left: _ndFlagWhy("left_out_of_five", { team: "ATL", starting_five: five }),
+      dk: _ndFlagWhy("spot_start", { team: "BOS", starting_five: five, starting_by: "you" }),
       line: _ndFiveLine({ five: { ATL: { applied: true, by: "you" }, BOS: { applied: true, by: "DraftKings" } } }),
-      on, off, one, posts,
+      on, off, one, same, posts,
     };
   });
   console.log("RESULT " + JSON.stringify(o));
@@ -316,12 +330,13 @@ def _card_checks(ck):
     ck("TK7 the card: his five read \"yes (you)\" in the starter column and the flags say it was his tick; the button "
        "sends exactly the five, says the numbers are being redone with them (or that the standard model does not count "
        "them), and names who no longer counts as starting; the minutes box says whose five each club goes by, with the "
-       "newer model on only; the button needs exactly five ticked",
+       "newer model on only; a player's flags name whose five the simulation on the page was played with; the button needs exactly five ticked",
        static and bool(o) and o["col"] == ["yes (you)", "no", "yes"]
        and o["spot"].startswith("You ticked him as one of tonight's starting five") and o["left"].startswith("You ticked his club's")
        and o["dk"].startswith("DraftKings marks him in tonight's starting five")
        and "used for ATL (your ticks), BOS (2 of 2 clubs)" in o["line"]
-       and "Your PC now redoes the numbers with this five" in o["on"]["msg"] and "no longer counted as starting: Man <6>" in o["on"]["msg"]
+       and "Your PC redoes the numbers with this five next (it has to be on)" in o["on"]["msg"] and "no longer counted as starting: Man <6> (if he is held" in o["on"]["msg"]
+       and "DraftKings marks the same five" in o["same"]["msg"] and "redoes" not in o["same"]["msg"]
        and "Only the newer minutes model counts a starting five, and it is off" in o["off"]["msg"]
        and "going by your &lt;five&gt;." in o["on"]["box"] and "going by your" not in o["off"]["box"]
        and "redoes" not in o["one"]["msg"] and "no longer" not in o["one"]["msg"]

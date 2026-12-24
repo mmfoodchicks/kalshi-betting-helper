@@ -441,11 +441,12 @@ def register_pool(date, players, now=None, file_ts=None, dated=True, marks=True)
             if fts is not None and dated and marks:      # a file with no Starting column says nothing about when
                 _note_fives(cur, rows, fts)
             # each club's five as DraftKings' file marks it, and the read that first held THAT five: the owner's own
-            # ticks stand against it by time (fives_in_force)
+            # ticks stand against it by time (fives_in_force). A five that goes and comes back the same keeps its time:
+            # it is the one he may already have overruled
             was = cur.get("fives") or {}
-            cur["fives"] = {t: (was[t] if (was.get(t) or {}).get("names") == names else
-                                {"names": names, "ts": fts if fts is not None else now})
-                            for t, names in _marked_fives(cur["players"]).items()}
+            cur["fives"] = dict(was, **{t: {"names": names, "ts": fts if fts is not None else now}
+                                        for t, names in _marked_fives(cur["players"]).items()
+                                        if (was.get(t) or {}).get("names") != names})
             fs = five_sig(cur["players"])
             if fs != (cur.get("five") or ""):
                 # the night's starting fives as the newer-minutes simulation will read them, and when they last
@@ -1306,13 +1307,15 @@ def five_sig(players):
     return _sig(sorted(fives.items())) if fives else ""
 
 
-def ticked(ovs):
+def ticked(ovs, date):
     """{club: {"names": the men he calls starting, sorted, "ts": his newest such word}} off the owner's words in
-    force -- however many there are. The same word typed again counts from the second time (`reconfirmed_ts`)."""
+    force -- however many there are -- for the games of `date` alone: a word is kept by name and club, and the club may
+    play the next night too (both files loaded, tonight's five moved tomorrow's minutes until tonight's tip). The same
+    word typed again counts from the second time (`reconfirmed_ts`)."""
     out = {}
     for k, v in (ovs or {}).items():
         st = (v or {}).get("status") or {}
-        if st.get("kind") != "starting" or "|" not in k:
+        if st.get("kind") != "starting" or "|" not in k or board_date(v.get("tip_ts") or 0) != date:
             continue
         name, team = k.rsplit("|", 1)
         e = out.setdefault(team, {"names": [], "ts": 0})
@@ -1321,9 +1324,9 @@ def ticked(ovs):
     return out
 
 
-def fives_in_force(cur, ovs):
+def fives_in_force(cur, ovs, date):
     """Whose starting five the newer minutes model takes for each club of a night (`cur`, its loaded file; `ovs`, the
-    owner's words in force): {club: {"names", "by": "you" | "DraftKings", "ts", "other": the other source's five when
+    owner's words in force; `date`): {club: {"names", "by": "you" | "DraftKings", "ts", "other": the other source's five when
     the two differ}}. The owner's (2026-12-24, "build the starting five ticks before Christmas") is exactly five men
     of the club he calls starting, all of them in the file; four or six are no five, as with DraftKings' marks. Where
     both have one and they differ the NEWER stands: his ticks while DraftKings still shows an older five (or none), and
@@ -1331,7 +1334,7 @@ def fives_in_force(cur, ovs):
     dk, at = _marked_fives(cur.get("players")), cur.get("fives") or {}
     out = {t: {"names": names, "by": "DraftKings", "ts": (at.get(t) or {}).get("ts") or 0, "other": None}
            for t, names in dk.items()}
-    his = {t: e for t, e in ticked(ovs).items() if len(e["names"]) == 5}
+    his = {t: e for t, e in ticked(ovs, date).items() if len(e["names"]) == 5}
     if his:
         have = {}
         for p in cur.get("players") or []:
@@ -1359,11 +1362,11 @@ def with_fives(players, fives):
 def fives_said(date, ovs, teams=None, pools=None):
     """The card's words about his ticks for one night: {"notes": [a line for each club whose ticks need saying],
     "yours": {club: the five's names}}. Opens the loaded file only when he has called somebody starting."""
-    his = {t: e for t, e in ticked(ovs).items() if teams is None or t in teams}
-    if not his or not date:
+    his = {t: e for t, e in ticked(ovs, date).items() if teams is None or t in teams}
+    if not his:
         return {"notes": [], "yours": {}}
     cur = (pools if pools is not None else _load(POOLS_FILE)).get(date) or {}
-    fives, shown = fives_in_force(cur, ovs), {}
+    fives, shown = fives_in_force(cur, ovs, date), {}
     for p in cur.get("players") or []:
         shown[(espn_team(p.get("team")), _norm(p.get("name") or ""))] = p.get("name")
 
@@ -1372,9 +1375,12 @@ def fives_said(date, ovs, teams=None, pools=None):
     notes = []
     for t, e in sorted(his.items()):
         f, n = fives.get(t) or {}, len(e["names"])
+        going = "; going by DraftKings' five." if f else "."
         if n != 5:
-            notes.append(f"{t}: you ticked {n} as starting, and only exactly five make a starting five"
-                         + ("; going by DraftKings' five." if f else "."))
+            if n > 2:                                # one or two is a word on a man, not a try at a five
+                notes.append(f"{t}: you ticked {n} as starting, and only exactly five make a starting five{going}")
+        elif any((t, x) not in shown for x in e["names"]):
+            notes.append(f"{t}: your five cannot be used: not all of them are in the file loaded for tonight{going}")
         elif f.get("by") == "you" and f["other"]:
             notes.append(f"{t}: going by your five. DraftKings' older one has {only(t, f['other'], f['names'])} "
                          f"instead of {only(t, f['names'], f['other'])}.")
@@ -1384,10 +1390,8 @@ def fives_said(date, ovs, teams=None, pools=None):
             notes.append(f"{t}: DraftKings marked its five after your ticks and it has {only(t, f['names'], f['other'])} "
                          f"instead of {only(t, f['other'], f['names'])}, so going by DraftKings'. Tick yours again to "
                          "overrule it.")
-        elif f:
-            notes.append(f"{t}: DraftKings marks the same five you ticked.")
         else:
-            notes.append(f"{t}: your five cannot be used: not all of them are in the file loaded for tonight.")
+            notes.append(f"{t}: DraftKings marks the same five you ticked.")
     return {"notes": notes, "yours": {t: f["names"] for t, f in fives.items() if f["by"] == "you" and t in his}}
 
 
@@ -1405,7 +1409,7 @@ def _alt_step(live, gl, ovs, pools, now):
             continue
         payload = dict(_payload(d, live, gl, ovs, now, pools[d]), prev={})
         # the owner's own five for a club stands in the rows as DraftKings' marks do: this request alone carries it
-        fives = fives_in_force(pools[d], ovs)
+        fives = fives_in_force(pools[d], ovs, d)
         payload["pool"] = with_fives(payload["pool"], fives)
         payload["five_by"] = {t: f["by"] for t, f in fives.items()}
         fs = five_sig(payload["pool"])
@@ -1463,7 +1467,7 @@ def five_wait(date, now=None, pools=None, teams=None, overrides=None):
     if not date or not _load(ALT_WANT).get(date):
         return None
     cur = (pools if pools is not None else _load(POOLS_FILE)).get(date) or {}
-    fives = fives_in_force(cur, active_overrides(now) if overrides is None else overrides)
+    fives = fives_in_force(cur, active_overrides(now) if overrides is None else overrides, date)
     fs = five_sig(with_fives(cur.get("players"), fives))         # what the request on file carries (_alt_step)
     dk_ts = cur["five_ts"] if isinstance(cur.get("five_ts"), (int, float)) else 0
     his_ts = max((f["ts"] for f in fives.values() if f["by"] == "you"), default=0)

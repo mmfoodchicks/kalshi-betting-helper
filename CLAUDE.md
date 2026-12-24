@@ -2421,7 +2421,8 @@ data-only `sim-history` branch (which never deploys):
       starting five") are that club's five by the same rule, laid on the rows of the newer-minutes request alone
       (`fives_in_force` / `with_fives` in `_alt_step`; the standard request and its figures are those of five men called
       "available"). Where DraftKings has a DIFFERENT five the newer stands: his over an older one, DraftKings' once it
-      marks another after his ticks, his again if he ticks again. Four, six, or a man not in the file are no five; an Out is
+      marks another after his ticks (a five that goes and comes back the same keeps its first time), his again if he ticks
+      again. Four, six, a man not in the file, or words on another night's game are no five; an Out is
       never lifted (the club is not moved and the card names him). Five ticked at once replace the club's old five: the man
       left out loses that word alone (`replace_five`). `five_wait` counts his ticks as it does the marks. The card says
       whose five each club goes by (`fives_said`), "yes (you)" in the starter column. Expires at the tip.
