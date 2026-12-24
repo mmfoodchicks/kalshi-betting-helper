@@ -1,10 +1,10 @@
-# Error ledger — updated 2026-12-23
+# Error ledger — updated 2026-12-24
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 293 | 12-23 22:50 | Rec Yds: the model sits -4.6 points off Kalshi's mid over 184 rungs in 15 games |
+| `NFL-DRIFT` | 293 | 12-23 23:56 | Rec Yds: the model sits -4.6 points off Kalshi's mid over 176 rungs in 15 games |
 | `CRYPTO-log` | 240 | 12-23 22:30 | HTTPError: HTTP Error 429: Too Many Requests |
-| `CRYPTO-429` | 212 | 12-23 22:45 | Kalshi answered 429 to 3 of 10 crypto reads since the last note; page reads paused 15 s |
+| `CRYPTO-429` | 214 | 12-23 23:45 | Kalshi answered 429 to 1 of 16 crypto reads since the last note; page reads paused 15 s |
 | `UFCP-market-map` | 119 | 12-23 22:19 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 96 | 12-23 02:43 | TimeoutError: The read operation timed out |
 | `CRYPTO-grade` | 49 | 12-23 18:19 | HTTPError: HTTP Error 429: Too Many Requests |
