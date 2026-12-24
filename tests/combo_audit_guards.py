@@ -9440,8 +9440,9 @@ ck("new slips carry their display legs into the ledger",
 _apy43 = open(_os.path.join(_root, "app.py")).read()
 _js43 = open(_os.path.join(_root, "static", "app.js")).read()
 ck("the endpoint serves the wall on both return shapes, and the tab draws it",
-   # Six: baseball, UFC and the NFL recipes each answer on both shapes.
-   _apy43.count('"best_wins": best_wins') == 6
+   # Seven: baseball, UFC and the NFL recipes each answer on both shapes, and UFC's a third time while it is paused
+   # (sport_pause, 2026-12-23: the wall of old wins stays).
+   _apy43.count('"best_wins": best_wins') == 7
    and "await _fetchPresets()"
    in _js43.split("async function loadHits")[1][:500]
    and "No win yet" in _js43

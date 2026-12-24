@@ -230,7 +230,9 @@ def _nba_checks(ck):
         without = [next(p["id"] for p in P if p["name"] == x["name"]) for x in q["lineup"]]
         may = [star in [next(p["id"] for p in P if p["name"] == x["name"]) for x in ask(without, pj3, settings=c)["lineup"]]
                for c in ({"confirmed": [star]}, {})]
-        doubt = doubt and may == [True, False]
+        # the card too: a man who may not play makes the change worth showing though it costs points, the bar however high
+        x = N.late_swap(s, pj3, best, {}, now=now, changed_ts=now - 60)
+        doubt = doubt and may == [True, False] and x["worth"] is True and x["gain"] < 0 and x["held"] == [by[star]["name"]]
         # a status nobody could read lately: he is kept, and the look was not made; a real change is still told
         pid = by[star]["pid"]
         dim = dict(pj, statuses={k: dict(x, read_ts=now - 9000) if k == pid else x for k, x in pj["statuses"].items()})
