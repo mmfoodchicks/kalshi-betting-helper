@@ -2367,6 +2367,12 @@ data-only `sim-history` branch (which never deploys):
     "Test underdog cut"). Development seasons only, no registered read: the projection already has them right (being the weaker side
     is worth +0.005 points per point of expected margin, z 0.5). Lopsided games cost starters on BOTH sides ~0.4 of a point at 6.5
     points; a term for that is a new registration. 2023-24 was not opened for it.
+  - **Missing players** (2026-12-23, `research/nba_absence_dev.py`, `research/reports/nba_absences.md`; the owner: "Test missing
+    opponents"). Development seasons only, nothing ships. The OPPONENT's absences are worth nothing to a starter (z -0.1 to 1.1). His
+    OWN club's are the standard fill's fault: starters come in 1.9 points over the projection with nobody out, 2.6 under with three
+    out, 3.9 under with four or more (headroom fill: +0.4, -0.4, -1.6; better squared error in all three seasons). The optimizer picks
+    exactly those men, so a standard lineup's total reads ~25 points high (headroom ~6); the headroom picks' real points are +0.29
+    +/- 0.20 a man, not established. The default still waits for the registered February read; the switch is the owner's.
   - **A stopped lane takes its workers with it** (`nba_dfs_proj._end_with_parent`, MS6). An update ends the lane with
     terminate(), one process; a simulation's pool workers played on, then waited for good with their books in memory
     (three of three, reproduced). Any other pool a lane can be stopped in the middle of needs the same initializer.
