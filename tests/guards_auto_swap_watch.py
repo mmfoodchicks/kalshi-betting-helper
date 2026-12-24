@@ -195,7 +195,7 @@ def _nba_checks(ck):
         finally:
             N.SWAP_WORTH_PTS, N.SWAP_AGAIN_PTS = worth, 5.0
         bar_ok = (got == [False, True] and card == [(False, cost + 0.2, [], True), (True, cost - 0.2, [], True)] and late == [False, True, True, False, True]
-                  and worth == 3.0 and again == 5.0 and [N.swap_bar(c, now) for c in (None, now - 10, now - 3600, now + 50)] == [3.0, 5.0, 3.0, 3.0]
+                  and worth == 3.0 and again == 5.0 and [N.swap_bar(c, now) for c in (None, now - 10, now - 3600, now + 50, now + 9e6)] == [3.0, 5.0, 3.0, 5.0, 3.0]
                   and N.late_swap(s, pj, best, {}, now=now)["worth"] is None)
         hi = ask(poor, settings={"objective": "ceiling", "ceil_q": 95})
         goal = hi["act"] and "ceilings" in hi["measure"] and hi["gain"] != v["gain"]

@@ -2420,9 +2420,10 @@ SWAP_AGAIN_S = 3600
 
 
 def swap_bar(changed_ts=None, now=None):
-    """The projected points a late swap has to add; `changed_ts`: when he last changed this lineup's players."""
+    """The projected points a late swap has to add; `changed_ts`: when he last changed this lineup's players (by his phone's
+    clock when he took it on the page, so one a little ahead of ours still counts)."""
     now = time.time() if now is None else now
-    return SWAP_AGAIN_PTS if changed_ts and 0 <= now - changed_ts < SWAP_AGAIN_S else SWAP_WORTH_PTS
+    return SWAP_AGAIN_PTS if changed_ts and abs(now - changed_ts) < SWAP_AGAIN_S else SWAP_WORTH_PTS
 
 
 def _swap_size(slate, proj, S, gates, pids, new, now, changed_ts):

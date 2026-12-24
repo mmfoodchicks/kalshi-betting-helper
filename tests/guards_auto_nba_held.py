@@ -1033,23 +1033,29 @@ const { chromium } = require("playwright");
     window.confirm = (t) => { asks.push(t); return asks.length > 1; };
     _ND.lineups = [a, b, c]; _ND.checks = [null, null, null]; _ND.from = {}; _ND.swap = { 0: { error: "s0" }, 1: { error: "s1" }, 2: { error: "s2" } };
     _ND.res = { lineups: [{ n: 0 }, { n: 1 }, { n: 2 }], portfolio: { entries: 3 } }; _ndKeepLineups();
-    const all = JSON.parse(localStorage.getItem(_ND_LU_KEY)); all.older = JSON.parse(JSON.stringify(Object.values(all)[0])); localStorage.setItem(_ND_LU_KEY, JSON.stringify(all));
+    const all = JSON.parse(localStorage.getItem(_ND_LU_KEY)); all.older = { ts: 1, until: 9e12, confirmed: [], lineups: [[...a.slice(3), ...a.slice(0, 3)]] }; all.next = { ts: 1, until: 9e12, confirmed: [], lineups: [["another", "slate"]] }; localStorage.setItem(_ND_LU_KEY, JSON.stringify(all));
     const x = (i) => { const n = document.createElement("button"); n.dataset.nd = "rmlu"; n.dataset.i = i; el.querySelector(".nd-body").appendChild(n); const d = window._ndDraw; window._ndDraw = () => {}; n.click(); window._ndDraw = d; n.remove(); };
     x(1); got.no = _ND.lineups.length;
     x(1); got.yes = [_ND.lineups.length, _ND.lineups[1] === c, _ND.swap[1].error, _ND.swap[2] === undefined, _ND.res.lineups.map((y) => y.n), _ND.res.portfolio, localStorage.getItem(_ND_LU_KEY).includes(JSON.stringify(b))];
     got.msg = _ND.msg; _ND.lineups = []; _ndRestoreLineups(); got.back = _ND.lineups.length;
-    x(1); x(0); got.last = [_ND.lineups.length, _ND.res, localStorage.getItem(_ND_LU_KEY), asks.length]; _ndRestoreLineups(); got.none = _ND.lineups.length; got.saved = JSON.stringify(_ND.saved) === was;
+    x(1); x(0); got.last = [_ND.lineups.length, _ND.res, Object.keys(JSON.parse(localStorage.getItem(_ND_LU_KEY))), asks.length]; _ndRestoreLineups(); got.none = _ND.lineups.length; got.saved = JSON.stringify(_ND.saved) === was;
+    // an answer on its way for #2 finds it as #1; one for a lineup that is gone goes nowhere
+    const real = window._ndJSON, dr = window._ndDraw; let go = []; window._ndDraw = () => {}; window._ndJSON = () => new Promise((r) => go.push(r)); window.confirm = () => true;
+    _ND.lineups = [a, b, c]; _ND.checks = [null, null, null]; _ND.from = {}; _ND.swap = {}; _ND.saving = {};
+    const call = window._ndSavedCall; window._ndSavedCall = () => new Promise((r) => go.push(r));
+    const p2 = _ndLateSwap(el, 1), p3 = _ndLateSwap(el, 2), p4 = _ndSave(el, 1); x(0); x(1); go[0]({ error: "two" }); go[1]({ error: "three" }); go[2]({ id: "new" }); await p2; await p3; await p4;
+    got.flight = [_ND.swap[0].error, Object.keys(_ND.swap).length, _ND.from[0], Object.keys(_ND.saving).length]; window._ndSavedCall = call; window._ndJSON = real; window._ndDraw = dr;
     [_ND.lineups, _ND.checks, _ND.from, _ND.swap, _ND.res, _ND.keptTs, _ND.msg] = keep; localStorage.setItem(_ND_LU_KEY, keep[7]); window.confirm = keep[8]; _ndDraw(el);
     got.btn = [...document.querySelectorAll('[data-nd="rmlu"]')].map((y) => [y.innerText, y.getAttribute("aria-label")]);
     return got; });
   // a change too small to matter is "leave it"; his last change goes with the question
   out.small = await page.evaluate(async () => {
-    const was = _ND.swap, real = window._ndJSON, took = _ND.tookTs, base = { locked: [{ name: "L" }], changes: [{ slot: "C", out: "A", in: "B" }], lineup: { proven: true }, held: [], gain: 1.3, bar: 3, worth: false };
+    const was = _ND.swap, real = window._ndJSON, took = _ND.took, base = { locked: [{ name: "L" }], changes: [{ slot: "C", out: "A", in: "B" }], lineup: { proven: true }, held: [], gain: 1.3, bar: 3, worth: false };
     const say = (o) => { _ND.swap = { 0: Object.assign({}, base, o) }; const d = document.createElement("div"); d.innerHTML = _ndSwapBox(0); return [d.textContent.replace(/\s+/g, " "), !!d.querySelector("details [data-nd=takeswap]"), !!d.querySelector("[data-nd=takeswap]")]; };
-    const got = [say({}), say({ bar: 5, locked: [] }), say({ worth: true, gain: 4.2 }), say({ worth: true, gain: -2, held: ["Hurt <Man>"] }), say({ worth: null, gain: 0 })];
-    let body = null; window._ndJSON = async (u, b) => { body = b; return { error: "x" }; }; _ND.tookTs = 123; await _ndLateSwap(window.__el, 0); const sent = [body.changed_ts];
+    const got = [say({}), say({ bar: 5, locked: [] }), say({ worth: true, gain: 4.2 }), say({ worth: true, gain: -2, held: ["Hurt <Man>"] }), say({ worth: null, gain: 0 }), say({ gain: -2 })];
+    let body = null; window._ndJSON = async (u, b) => { body = b; return { error: "x" }; }; _ND.took = { [JSON.stringify(_ND.lineups[0])]: 123, other: 999 }; await _ndLateSwap(window.__el, 0); const sent = [body.changed_ts];
     const r = _ndSavedOf(0), had = r && r.changed_ts; if (r) { r.changed_ts = 456; await _ndLateSwap(window.__el, 0); sent.push(body.changed_ts); r.changed_ts = had; }
-    window._ndJSON = real; _ND.tookTs = took; _ND.swap = was; _ndDraw(window.__el); return [got, sent, !!r]; });
+    window._ndJSON = real; _ND.took = took; _ND.swap = was; _ndDraw(window.__el); return [got, sent, !!r]; });
   await page.click('[data-nd="savtoggle"]'); await page.click('.nd-saved li:nth-child(1) [data-nd="delsaved"]'); await page.waitForFunction(() => _ND.saved.length === 1, null, { timeout: 20000 }); out.deleted = [await list(), await btn()];
   // a taken change says Save change only while there is a saved copy to change; and a read that failed in between never
   // leaves one slate's lineups and confirmations on the next one
@@ -1201,13 +1207,14 @@ def _browser_checks(ck):
             "off DraftKings' slate, read again": o["opened2"] == [True, "4242", "✓ Saved"] and o["both"] == 2,
             "deleted": len(o["deleted"][0]) == 1 and o["deleted"][1] == "Not saved · Save", "Save change only with a copy": o["words"] == [True, False],
             "✕ takes a lineup off the page": o["rm"]["no"] == 3 and o["rm"]["yes"] == [2, True, "s2", True, [0, 2], None, False]
-            and "Your saved lineups are still in the list" in o["rm"]["msg"] and o["rm"]["back"] == 2 and o["rm"]["last"] == [0, None, "{}", 3]
+            and "Your saved lineups are still in the list" in o["rm"]["msg"] and o["rm"]["back"] == 2 and o["rm"]["last"] == [0, None, ["next"], 3] and o["rm"]["flight"] == ["two", 1, "new", 0]
             and o["rm"]["none"] == 0 and o["rm"]["saved"] is True and o["rm"]["btn"] == [["✕", f"Remove lineup #{k} from this page"] for k in (1, 2)],
             "too small to matter: leave it": o["small"][0][0][0].startswith("Late swap: 1 locked (L). Leave it. The best change left is only 1.3 projected points better, too little to matter. See it anyway")
             and o["small"][0][0][1] is True and "you changed this lineup within the hour, so the next change has to be worth 5 points" in o["small"][0][1][0]
             and "Better for the open slots by 4.2 points: C A → B. Use it" in o["small"][0][2][0] and o["small"][0][2][1:] == [False, True]
             and "Hurt <Man> may not play" in o["small"][0][3][0] and "Better for the open slots: C A → B." in o["small"][0][3][0]
-            and "Better for the open slots: C A → B." in o["small"][0][4][0],
+            and "Better for the open slots: C A → B." in o["small"][0][4][0]
+            and "Leave it. Nothing left adds projected points. See it anyway" in o["small"][0][5][0],
             "his last change goes with the question": o["small"][1:] == [[123, 456], True],
             "a failed read between two slates": o["failed"][0][0] == 2 and o["failed"][0][1] >= 1 and o["failed"][1:] == [True, 0, 0],
             "the screen": o["width"] <= 412 and o["errors"] == [], "no network": reached == []}
