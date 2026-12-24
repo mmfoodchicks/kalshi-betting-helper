@@ -25,12 +25,12 @@ VERSION = 1
 MAX_SAVED = 40                    # a sport: he plays a handful a night; past it he is told, and nothing is dropped
 KEEP_AFTER_S = 2 * 86400          # a lineup goes two days after its slate's last game started
 # When Vigil runs Late swap on a saved lineup by itself: seconds before each start time (the owner, 2026-12-23: "could you
-# have it actually run the late swap then email me if there's a better lineup option?"). Basketball's starters are due
-# half an hour before a tip, the injury watch reads every five minutes and the PC needs a minute or two to simulate a
-# change: at twelve minutes the news is in and he has time to change the entry, and five minutes catches the late
-# scratch. Football's inactive lists come out 90 minutes before each kickoff; the second look catches a name DraftKings
-# marked late.
-LOOKS_S = {"nba": (12 * 60, 5 * 60), "nfl": (80 * 60, 15 * 60)}
+# have it actually run the late swap then email me if there's a better lineup option?"). Basketball: half an hour before a
+# tip most injury news is in and he has time to act; at fifteen minutes the starters are (due at thirty, the watch reads
+# every five, the PC simulates a change in one or two); five minutes catches the late scratch. It was twelve and five, and
+# the first night's email came five minutes before the lock ("I wish I would have seen it earlier"). Football's inactive
+# lists come out 90 minutes before each kickoff; the second look catches a name DraftKings marked late.
+LOOKS_S = {"nba": (30 * 60, 15 * 60, 5 * 60), "nfl": (80 * 60, 15 * 60)}
 _LOCK = "nba_saved"               # the first version's name: an old worker and a new one lock the same file at a swap
 
 

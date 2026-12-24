@@ -386,18 +386,21 @@ def nightly(jobs, now=None, **kw):
 
 
 def _swap_steps(look, v, at):
-    return ["", f"To do it: make the change in your DraftKings entry before {at}. Vigil never touches the entry. Then "
-            f"open the lineup here, tap Use it and Save change, so the next look starts from what you entered:",
+    why = "nobody in this change starts before then" if v["lineup"] else "that is when his game starts"
+    return ["", f"You have until {at}: DraftKings locks each player when his own game starts, and {why}.",
+            "To do it: make the change in your DraftKings entry. Vigil never touches the entry. Then "
+            "open the lineup here, tap Use it and Save change, so the next look starts from what you entered:",
             f"{SITE}/#{look['sport']}/dfs/{v['id']}"]
 
 
 def swap_found(look, v, **kw):
     """Vigil ran Late swap on a saved lineup by itself and there is a reason to change it (swap_watch's verdict `v` on
-    the look it was made for). The time to do it by is the NEXT start of the slate (`by_ts`): with two starts closer
-    than the lead, the later one's look runs while the earlier is still ahead. The same answer is sent once; one about a
-    man who is out, once a start time."""
+    the look it was made for). The time to do it by is the first start among the men the change touches (`by_ts`,
+    swap_watch._by). The same answer is sent once; one about a man who is out, once for each start time of the slate
+    (`next_ts`: with two starts closer than the lead, the later one's look runs while the earlier is still ahead)."""
     import hashlib
-    by = v.get("by_ts") or look["wave_ts"]
+    nxt = v.get("next_ts") or look["wave_ts"]
+    by = v.get("by_ts") or nxt
     sport, at = str(look["sport"]), _mt_time(by)
     gain, moved = v.get("gain"), [r for r in v["lineup"] if r["was"]]
     was, now_in = [r["was"] for r in moved], [r["name"] for r in moved]
@@ -416,7 +419,7 @@ def swap_found(look, v, **kw):
         lines += ["", f"Note: {v['note']}."]
     lines += _swap_steps(look, v, at) + ["", "Projections are not results."]
     sig = hashlib.sha1("|".join(v["out"] + v["doubt"] + [r["name"] for r in v["lineup"]]).encode()).hexdigest()[:12]
-    return send("swap", f"swap:{v['id']}:{sig}" + (f":{int(by)}" if v["out"] else ""),
+    return send("swap", f"swap:{v['id']}:{sig}" + (f":{int(nxt)}" if v["out"] else ""),
                 f"{sport.upper()} {title}", lines, **kw)
 
 

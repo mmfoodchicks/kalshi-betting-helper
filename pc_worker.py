@@ -2801,6 +2801,8 @@ def watch_step(state, snapshot=None, standings=None, relay=None, sync=None):
 SWAP_POLL_S = 30
 SWAP_TRIES = 3                              # a look the site could not make: again a minute later, then he is told
 SWAP_RETRY_S = 60
+SWAP_HURRY_S = 8 * 60                       # a few points are not worth a scramble: a merely better lineup he would have
+                                            # less than this to enter is left on his page. A man who is out is always told
 
 
 def swap_step(state, api, now=None):
@@ -2835,6 +2837,8 @@ def swap_step(state, api, now=None):
             v.setdefault("id", ident)
             if v.get("gone"):
                 got = "deleted"
+            elif v.get("act") and not (v.get("out") or v.get("doubt")) and (v.get("by_ts") or look["wave_ts"]) - t < SWAP_HURRY_S:
+                got = "better, but too late to act on"
             elif v.get("act"):
                 pcstamp.banner("swap", f"{look['sport'].upper()}: something to change, emailing you")
                 got = _notify(lambda N: N.swap_found(look, v))
@@ -2842,6 +2846,9 @@ def swap_step(state, api, now=None):
                 got = "nothing better"
             elif n < SWAP_TRIES:
                 got = "again"
+            elif any(x["sport"] == look["sport"] and x["wave_ts"] == look["wave_ts"] and ident in x["ids"]
+                     and t < x["due_ts"] <= min(t + 1200, look["wave_ts"] - 600) for x in state["looks"]):
+                got = "not made, the next look is soon"       # half an hour before, with another at fifteen minutes
             else:
                 got = _notify(lambda N: N.swap_unrun(look, v))
             if got not in ("again", "failed"):               # an email Gmail refused is tried again too

@@ -5,8 +5,8 @@ then "could you have it actually run the late swap then email me if there's a be
 lineups and runs the page's own late swap on them (saved_lineups.looks, swap_watch, /api/pc/swaps); his PC keeps the
 time and mails him (pc_worker.swap_step, notify.swap_found).
 
-  SW1  when it looks: before every start time at which a lineup still has somebody who has not started, twice (basketball
-       12 and 5 minutes, football 80 and 15), never for a lineup with an empty slot, never again for a look he saved
+  SW1  when it looks: before every start time at which a lineup still has somebody who has not started (basketball 30, 15
+       and 5 minutes, football 80 and 15), never for a lineup with an empty slot, never again for a look he saved
        after; a row saved before the times were kept uses its slate's first and last
   SW2  basketball, a night through the app's own reads: the best lineup is left alone; a better one is told from WORTH_PTS
        up and is the page's own late swap; a man who is Out is always told, with who replaces him; a questionable man he
@@ -84,26 +84,27 @@ def _time_checks(ck):
     with _File() as F:
         a = V.save(s, "", ["0", "1", "2"], dg="5", now=day)
         # every start up to his last man's, the 7:00 game nobody of his plays in left out
-        full = when(day) == [(m, w, [a]) for w in (0, 30, 60) for m in (-12, -5)]
-        due = when(t - 600)[:2] == [(-12, 0, [a]), (-5, 0, [a])]               # owed and not past its start: still listed
-        later = when(t + 1) == [(m, w, [a]) for w in (30, 60) for m in (-12, -5)]
+        # (its first look falls on the start before)
+        full = when(day) == [(m, w, [a]) for m, w in ((-30, 0), (-15, 0), (-5, 0), (-30, 30), (-15, 30), (-5, 30), (-30, 60), (-15, 60), (-5, 60))]
+        due = when(t - 600)[:3] == [(-30, 0, [a]), (-15, 0, [a]), (-5, 0, [a])]          # owed and not past its start: still listed
+        later = when(t + 1) == [(m, w, [a]) for w in (30, 60) for m in (-30, -15, -5)]
         over = when(t + 3600) == []
         # two lineups share a look; one saved after it was due is not asked about again for that start
         b = V.save(s, "", ["2", "1", "0"], dg="5", now=t + 1800 - 400)
-        shared = when(t + 1800 - 390) == [(-12, 30, [a]), (-5, 30, [a, b]), (-12, 60, [a, b]), (-5, 60, [a, b])]
+        shared = when(t + 1800 - 390) == [(-30, 30, [a]), (-15, 30, [a]), (-5, 30, [a, b])] + [(m, 60, [a, b]) for m in (-30, -15, -5)]
         V.delete(b, t)
         half = V.save(s, "", ["0", "", "2"], dg="6", now=day)
         empty = all(half not in x[2] for x in when(day))
         V.delete(half, t)
         sd = V.save(_slate([t, t, t], "showdown"), "", ["0", "1", "2"], dg="7", now=day)
-        one = [x[:2] for x in when(day) if sd in x[2]] == [(-12, 0), (-5, 0)]
+        one = [x[:2] for x in when(day) if sd in x[2]] == [(-30, 0), (-15, 0), (-5, 0)]
         V.delete(sd, t)
         # football's leads; the first version's row (no times kept) has its slate's first and last
         men = [{"id": str(i), "name": f"P{i}", "team": "A", "salary": 5000, "start_ts": t if i < 8 else t + 12600} for i in range(9)]
         f = V.save_nfl(men, {"games": 2, "first_ts": t, "last_ts": t + 12600, "waves": [t, t + 12600]}, 9, now=day)
         nfl = when(day, "nfl") == [(-80, 0, [f]), (-15, 0, [f]), (-80, 210, [f]), (-15, 210, [f])]
         F.edit(lambda rows: [r.pop(k) for r in rows for k in ("waves", "starts")])
-        old = when(day, "nba") == [(-12, 0, [a]), (-5, 0, [a]), (-12, 120, [a]), (-5, 120, [a])] and len(when(day, "nfl")) == 4
+        old = when(day, "nba") == [(m, w, [a]) for w in (0, 120) for m in (-30, -15, -5)] and len(when(day, "nfl")) == 4
         # what the last look found, on his page's row, until he saves a change
         mine = next(x for x in V.listing(t - 800) if x["id"] == a)["ts"]
         marks = [V.note_look(a, True, None, now=t - 700, of=mine), V.note_look("gone", True, None),
@@ -112,8 +113,8 @@ def _time_checks(ck):
         V.save(s, "", ["0", "2", "1"], dg="5", replace=a, now=t - 500)
         reset = V.listing(t - 400)[0]["look"] is None
     ok = [full, due, later, over, shared, empty, one, nfl, old, marks, found, reset]
-    ck("SW1 Vigil looks at a saved lineup before every start time at which somebody of his has not started, basketball 12 "
-       "and 5 minutes before and football 80 and 15, one list a start however many lineups wait on it; a start later than "
+    ck("SW1 Vigil looks at a saved lineup before every start time at which somebody of his has not started, basketball 30, "
+       "15 and 5 minutes before and football 80 and 15, one list a start however many lineups wait on it; a start later than "
        "his last man's is none of his, a lineup with an empty slot is not one yet, a look he saved after is not made "
        "again, a showdown has its one start, a row saved before the times were kept uses its slate's first and last; "
        "what a look found stands on his page until he saves a change, and never lands on a lineup saved again since", all(ok), str(ok))
@@ -159,6 +160,17 @@ def _nba_checks(ck):
                 and [r["name"] for r in v["lineup"]] == [r["name"] for r in page["lineup"]["lineup"]]
                 and {(r["slot"], r["was"], r["name"]) for r in v["lineup"] if r["was"]}
                 == {(c["slot"], c["out"], c["in"]) for c in page["changes"]})
+        # the time to do it by: the first start among the men the change touches, theirs alone, not the slate's next
+        S0 = lambda ids: [by[x]["start_ts"] for x in ids]
+        new = [next(p["id"] for p in P if p["name"] == r["name"]) for r in v["lineup"]]
+        want = min(t for a, b in zip(poor, new) if a != b for t in S0((a, b)))
+        near = {by[x]["pid"] for a, b in zip(poor, new) if a != b for x in (a, b)}
+        s2 = dict(s, players=[dict(p, start_ts=p["start_ts"] + (3600 if p["pid"] in near else 0)) for p in P])
+        w2 = W.nba(s2, pj, {"ids": list(poor), "confirmed": [], "settings": None}, now)
+        moved = [(a, b) for a, b in zip(poor, [next(p["id"] for p in P if p["name"] == r["name"]) for r in w2["lineup"]]) if a != b]
+        S1 = {p["id"]: p["start_ts"] for p in s2["players"]}
+        clock = v["by_ts"] == want and w2["by_ts"] == min(S1[x] for ab in moved for x in ab) and min(S1.values()) < w2["by_ts"] \
+            and calm["by_ts"] is None and W._by(now, [None, now - 5, now, now + 9, now + 7]) == now + 7
         worth, got = W.WORTH_PTS, []
         try:
             for bar in (cost + 0.2, cost - 0.2):
@@ -176,7 +188,7 @@ def _nba_checks(ck):
         pj2 = A._nba_dfs_proj(s)
         o = ask(best, pj2)
         out = (o["act"] and o["out"] == [by[star]["name"]] and not o["doubt"] and by[star]["name"] not in [r["name"] for r in o["lineup"]]
-               and o["gain"] > 0 and any(r["was"] == by[star]["name"] for r in o["lineup"]))
+               and o["gain"] > 0 and any(r["was"] == by[star]["name"] for r in o["lineup"]) and o["by_ts"] <= by[star]["start_ts"])
         # nobody can come in: still told
         real = N.late_swap
         N.late_swap = lambda *a, **k: {"error": "no legal swap: the cap"}
@@ -186,7 +198,7 @@ def _nba_checks(ck):
         finally:
             N.late_swap = real
         none_fits = stuck["act"] and stuck["out"] and not stuck["lineup"] and "no replacement was found" in stuck["note"] \
-            and broke["error"] == "no legal swap: the cap" and not broke["act"]
+            and broke["error"] == "no legal swap: the cap" and not broke["act"] and stuck["by_ts"] == by[star]["start_ts"]
         # questionable now, and he has not confirmed him; then he has
         E.rows[gid] = [(by[star]["team"], by[star]["name"], "Questionable")]
         E.tick()
@@ -214,10 +226,10 @@ def _nba_checks(ck):
         a = W.nba(sd, pj2, {"ids": best, "confirmed": []}, now)
         b = W.nba(sd, pj, {"ids": best, "confirmed": []}, now)
         showdown = a["act"] and a["out"] == [by[star]["name"]] and not a["lineup"] and b == W.none()
-    ok = [left, told, bar_ok, goal, out, none_fits, doubt, unread, said, done, gone, showdown]
+    ok = [left, told, clock, bar_ok, goal, out, none_fits, doubt, unread, said, done, gone, showdown]
     ck("SW2 basketball, through the app's own reads: the best lineup is left alone; a worse one is told with the page's own "
        "late swap, player for player and slot for slot, from one point up, in the terms of the objective he saved it "
-       "with; a man the watch reads Out is always told, with who replaces him, or that nobody fits; a questionable man he "
+       "with, and the time to do it by is the first start among the men it touches, not the slate's next; a man the watch reads Out is always told, with who replaces him, or that nobody fits; a questionable man he "
        "has not confirmed is told even though leaving him out costs points, and not once he has confirmed him; one he had confirmed may come in, as "
        "his own button lets him; a man "
        "whose status could not be read lately is never traded away, the look counts as not made unless there is a real "
@@ -241,14 +253,18 @@ def _nfl_checks(ck):
         v, a = W.nfl(rec, now), E.L.answer(E.dg, E.lineup(_NINE), now=now)
         pick = a["better"] if (a["better"] or {}).get("worth") else a["fix"]
         name = E.by["A1RB0"]["name"]
+        kick = {str(r["dk_id"]): E.D.iso_ts(r["starts"]) for r in E.rows}
+        kicks = [kick[str(i)] for i in pick["ids"]] == pick["starts"] and pick["ids"] != ids and \
+            [kick[str(i)] for i in pick["ids"]] != [kick[i] for i in ids]
         had = sum(r["proj"] for r in a["rows"] if not r["out"])
         out = (v["act"] and v["out"] == [name] and [r["name"] for r in v["lineup"]] == pick["names"] and name not in pick["names"]
                and abs(v["gain"] - (pick["proj"] - had)) < 0.06 and v["gain"] > 0 and [r["slot"] for r in v["lineup"]] == E.L.SLOTS)
-    row = lambda i, **k: dict({"name": f"P{i}", "slot": "WR", "locked": False, "out": None, "proj": 10.0}, **k)
+    row = lambda i, **k: dict({"id": str(i), "name": f"P{i}", "slot": "WR", "locked": False, "out": None, "proj": 10.0,
+                               "start_ts": now + 600 * (i + 1)}, **k)
     rows = [row(i) for i in range(9)]
     base = {"rows": rows, "out": [], "fix": None, "better": None, "read": {"status_ts": now}}
     names = [f"P{i}" for i in range(8)] + ["New"]
-    big = {"ids": ["x"], "names": names, "proj": 92.0, "gain": 2.0, "worth": True}
+    big = {"ids": [str(i) for i in range(8)] + ["x"], "starts": [now + 600 * (i + 1) for i in range(8)] + [now + 4000], "names": names, "proj": 92.0, "gain": 2.0, "worth": True}
     ask = lambda **k: W.nfl_verdict(dict(base, **k), now)
     small = ask(better=dict(big, gain=0.4, worth=False)) == W.none()
     told = ask(better=big)
@@ -261,12 +277,14 @@ def _nfl_checks(ck):
     # a man whose game has started counts the same before and after, out or not
     lost = ask(rows=[row(0, locked=True, out="Out")] + rows[1:], better=big)["gain"] == 2.0
     over = ask(rows=[row(i, locked=True, out="Out") for i in range(9)], out=["P1"], better=big) == W.none()
-    ok = [same, out, small, better, none, aged, lost, over]
+    clock = kicks and told["by_ts"] == now + 4000 and stuck["by_ts"] == now + 5400 and v["by_ts"] == min(
+        t for r, i, t2 in zip(a["rows"], pick["ids"], pick["starts"]) if r["id"] != i for t in (r["start_ts"], t2))
+    ok = [same, out, small, better, none, aged, lost, over, clock]
     ck("SW3 football, through the late swap's own reads: a man DraftKings lists out is always told, with the card's own "
        "replacement (the better lineup when that is worth a change) and the points against his lineup without him, or that "
        "no legal one was found; with nobody out only a change the card itself calls worth making; statuses ten minutes "
        "old are said, and off those \"nothing better\" is a look not made; a man whose game has started counts the same before "
-       "and after; with every game started nothing is", all(ok), str((ok, calm, v, stuck, old))[:1500])
+       "and after; the time to do it by is the first kickoff among the men it touches; with every game started nothing is", all(ok), str((ok, calm, v, stuck, old))[:1500])
 
 
 # ---- SW4 ----------------------------------------------------------------------------------------------------------------
@@ -332,16 +350,35 @@ def _pc_checks(ck):
         st, asked[:] = {}, []
         step(st, t - 719)
         off = step(st, t - 600) == [] and asked == ["a", "b"]
+        # the first of two looks that cannot be made waits for the second when that one is minutes away (not football's hour)
+        two = lambda sport, a, b: [{"sport": sport, "wave_ts": t, "due_ts": t - x, "ids": ["a"]} for x in (a, b)]
+        said = {}
+        for sport, a, b in (("nba", 1800, 900), ("nba", 900, 300), ("nfl", 4800, 900)):
+            say.update(looks=two(sport, a, b), a={"act": False, "error": "x"}, mail="sent")
+            st, sent[:] = {}, []
+            said[a] = [x for i in range(5) for _i, x in step(st, t - a + 1 + 30 * i)][-1], len(sent)
+        soon = said == {1800: ("not made, the next look is soon", 0), 900: ("sent", 1), 4800: ("sent", 1)}
+        # merely better and under eight minutes to do it: left on his page; with time, or about a man who is out, told
+        hurried = []
+        for k in ({"by_ts": t - 890 + 470}, {"by_ts": t - 890 + 490}, {"by_ts": t - 890 + 100, "out": ["X"]}, {"by_ts": t - 890 + 100, "doubt": ["X"]}):
+            say.update(looks=[{"sport": "nba", "wave_ts": t, "due_ts": t - 900, "ids": ["a"]}], a=dict(act, **k))
+            sent[:] = []
+            hurried.append((step({}, t - 890)[0][1], len(sent)))
+        hurry = hurried == [("better, but too late to act on", 0)] + [("sent", 1)] * 3
+        say.update(looks=[look], a=act, b=calm, mail="off")
+        st = {}
+        step(st, t - 719)
         small = len(st["tries"]) == 2 and step(st, t + 5) == [] and st["tries"] == {}
     finally:
         N.swap_found, N.swap_unrun, PW.pcstamp.banner = keep
     src = open(os.path.join(_ROOT, "pc_worker.py"), encoding="utf-8").read()
     wired = "threading.Thread(target=_swap_loop, args=(url, tok), daemon=True).start()" in src[src.index("def watch_main("):] \
         and '"X-PC-Email": notify.state()' in src
-    ok = [early, once, held, late, slow, tries, refused, off, small, wired]
+    ok = [early, once, held, late, slow, tries, refused, off, small, soon, hurry, wired]
     ck("SW4 the PC makes each look once, when it is due by the SITE's clock and never after the games start; nothing better "
        "is silence; while the site restarts the last list stands and the look is tried again; one it cannot make is tried "
-       "three times a minute apart and then he is told to look himself, once; an email Gmail refused is tried again; a "
+       "three times a minute apart and then he is told to look himself, once, unless the next look is minutes away; a lineup "
+       "that is only better is not emailed with under eight minutes to enter it, a man who is out always is; an email Gmail refused is tried again; a "
        "deleted lineup is dropped; with emailing off the looks are still made for his page; it runs on a thread of its "
        "own beside the watcher and tells the site whether an email would arrive", all(ok), str((ok, did, runs[:6], sent)))
 
@@ -366,19 +403,25 @@ def _mail_checks(ck):
     says = s == "Vigil: NBA Hurt Star OUT, swap before Thu 5:30 PM MT" and "OUT: Hurt Star\nTake out: Hurt Star\nPut in: Third\n" in b \
         and "+31.4 projected points" in b \
         and "  PG   New Guard   (was Hurt Star)\n  SG   Same Man\n" in b and f"{N.SITE}/#nba/dfs/abc123" in b \
-        and "DraftKings entry before Thu 5:30 PM MT" in b and "Vigil never touches the entry" in b
+        and "You have until Thu 5:30 PM MT: DraftKings locks each player when his own game starts, and nobody in this change starts before then." in b and "Vigil never touches the entry" in b
     better = dict(v, out=[], gain=2.3)
     c = [N.swap_found(look, better, **kw), N.swap_found(dict(look, wave_ts=t + 1800), better, **kw),
          N.swap_found(look, dict(better, id="other"), **kw)]
     better_ok = c == ["sent", "dup", "sent"] and box[2][0] == "Vigil: NBA better lineup, +2.3 projected points, before Thu 5:30 PM MT"
-    # two starts closer than the lead: the later one's look, run before the earlier, is due by the earlier and is no second email
-    soon = [N.swap_found(dict(look, wave_ts=t + 600), dict(v, by_ts=t), **kw), N.swap_found(dict(look, wave_ts=t + 600), dict(v, id="z", by_ts=t), **kw)]
+    # two starts closer than the lead: the later one's look, run before the earlier, is no second email
+    soon = [N.swap_found(dict(look, wave_ts=t + 600), dict(v, by_ts=t, next_ts=t), **kw), N.swap_found(dict(look, wave_ts=t + 600), dict(v, id="z", by_ts=t, next_ts=t), **kw)]
     near = soon == ["dup", "sent"] and "before Thu 5:30 PM MT" in box[-1][0] and "5:40" not in box[-1][1]
+    # the first night: a look before the 5:30 start, a change nobody in it plays before 6:00: he has until 6:00, and it is told
+    # again before the next start only when somebody is out
+    late6 = [N.swap_found(look, dict(x, id="six", by_ts=t + 1800, next_ts=t), **kw) for x in (better, v)]
+    six = late6 == ["sent", "sent"] and all("before Thu 6:00 PM MT" in x[0] and "You have until Thu 6:00 PM MT" in x[1] and "5:30" not in x[0] + x[1] for x in box[-2:]) \
+        and [N.swap_found(dict(look, wave_ts=t + 1800), dict(x, id="six", by_ts=t + 1800, next_ts=t + 1800), **kw) for x in (better, v)] == ["dup", "sent"]
     N.swap_found({"sport": "nfl", "wave_ts": t}, dict(v, id="q", out=[], doubt=["Hurt Star (questionable)"], gain=-4.0, note="no fresh injury read for X"), **kw)
     doubt = "NFL check Hurt Star (questionable) before" in box[-1][0] and "you have not confirmed him: Hurt Star (questionable)" in box[-1][1] \
         and "-4.0 projected points" in box[-1][1] and "Note: no fresh injury read for X." in box[-1][1]
     N.swap_found(look, dict(v, id="none", lineup=[], gain=None, note="no replacement was found: the cap"), **kw)
-    bare = "OUT: Hurt Star" in box[-1][1] and "Take out" not in box[-1][1] and "no replacement was found" in box[-1][1]
+    bare = "OUT: Hurt Star" in box[-1][1] and "Take out" not in box[-1][1] and "no replacement was found" in box[-1][1] \
+        and "that is when his game starts" in box[-1][1]
     u = [N.swap_unrun(look, {"id": "abc123", "error": "no store tonight"}, **kw) for _ in range(2)]
     unrun = u == ["sent", "dup"] and "run Late swap yourself before Thu 5:30 PM MT" in box[-1][0] and "Why: no store tonight" in box[-1][1] \
         and "#nba/dfs/abc123" in box[-1][1]
@@ -405,9 +448,9 @@ def _mail_checks(ck):
         errlog.note = keep
     word = states == [("untested", "off", "off", "untested"), "on", "failing", "on"]
     private = "mnop" not in json.dumps([open(os.path.join(tmp, f), encoding="utf-8").read() for f in os.listdir(tmp)])
-    ok = [a == ["sent", "dup", "sent"], says, better_ok, near, doubt, bare, unrun, capped, word, private]
+    ok = [a == ["sent", "dup", "sent"], says, better_ok, near, six, doubt, bare, unrun, capped, word, private]
     ck("SW5 the email says it all: who is out or in doubt, who to take out and put in, the points, the whole lineup after "
-       "it with who each new man replaces, the time to do it by (the next start, though the look was for a later one), that Vigil never touches the entry, and the link; the "
+       "it with who each new man replaces, the time to do it by (the first start among the men it touches, though the slate's next is sooner), that Vigil never touches the entry, and the link; the "
        "same better lineup is told once, a man who is out once a start time, a look Vigil could not make once a start "
        "with why; past the day's cap the simulations' emails stop and these have room of their own; the word the site "
        "shows is off, untested, on or failing, and a send that works clears a failure; a list of events written before "
@@ -459,7 +502,7 @@ def _door_checks(ck):
             E.rows = keep_rows
             E.fresh()
             failed = bad["act"] is False and "did not return" in bad["error"]
-            due = v["by_ts"] == min(x["wave_ts"] for x in d["looks"])
+            due = v["next_ts"] == min(x["wave_ts"] for x in d["looks"]) and v["by_ts"] and v["by_ts"] >= v["next_ts"]
             # the heartbeat's word, and what his page is told
             says = []
             for w in ("on", None, "<b>", "failing"):

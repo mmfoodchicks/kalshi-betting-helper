@@ -20,9 +20,17 @@ _MEASURE = {"mean": "projected points", "median": "points (sum of medians)", "fl
 
 
 def none(**k):
-    """A verdict with nothing to tell him; `error`: the look could not be made."""
+    """A verdict with nothing to tell him; `error`: the look could not be made. `by_ts`, on one with something to change:
+    when he has to have done it by (_by)."""
     return dict({"act": False, "lineup": [], "out": [], "doubt": [], "gain": None, "measure": _MEASURE["mean"],
-                 "note": None, "error": None}, **k)
+                 "note": None, "error": None, "by_ts": None}, **k)
+
+
+def _by(now, starts):
+    """The first start still ahead among the men a change touches: DraftKings locks each man at his own game's start, so
+    that is when the change can no longer be made whole. Not the slate's next start: the first night's email said "before
+    5:00" of a change nobody in it played before 5:30."""
+    return min((t for t in starts if t and t > now), default=None)
 
 
 def _rows(slots, was, names):
@@ -50,7 +58,7 @@ def nba(slate, pj, rec, now):
     doubt = [pid for pid in held if gates[pid]["level"] in ("doubtful", "questionable")]
     unread = [pid for pid in held if pid not in out and pid not in doubt]
     v = none(out=[P[x]["name"] for x in out], doubt=[f"{P[x]['name']} ({gates[x]['level']})" for x in doubt],
-               act=bool(out or doubt))
+               act=bool(out or doubt), by_ts=_by(now, [P[x]["start_ts"] for x in out + doubt]))
     if unread:
         v["note"] = "no fresh injury read for " + ", ".join(P[x]["name"] for x in unread)
     if slate["mode"] != "classic":                # one game: no late swap, only who will not play
@@ -68,7 +76,8 @@ def nba(slate, pj, rec, now):
     v["gain"] = round(total(new) - total(pids), 1)
     v["measure"] = _MEASURE[goal]
     if set(new) != set(pids) and (v["act"] or v["gain"] >= WORTH_PTS):
-        v.update(act=True, lineup=_rows(slate["slots"], [P[x]["name"] for x in pids], [P[x]["name"] for x in new]))
+        v.update(act=True, lineup=_rows(slate["slots"], [P[x]["name"] for x in pids], [P[x]["name"] for x in new]),
+                 by_ts=_by(now, [P[x]["start_ts"] for a, b in zip(pids, new) if a != b for x in (a, b)]))
     return v if v["act"] or not unread else dict(v, error=v["note"])
 
 
@@ -82,14 +91,17 @@ def nfl_verdict(a, now):
     rows, fix, better = a["rows"], a["fix"] or {}, a["better"] or {}
     if all(r["locked"] for r in rows):
         return none()
-    v = none(out=list(a["out"]), act=bool(a["out"]))
+    v = none(out=list(a["out"]), act=bool(a["out"]),
+             by_ts=_by(now, [r["start_ts"] for r in rows if r["name"] in a["out"]]))
     old = int((now - (a["read"].get("status_ts") or now)) / 60)
     if old >= 10:
         v["note"] = f"DraftKings' statuses here are {old} minutes old: check your open players on DraftKings too"
     pick = better if better.get("worth") else fix if fix.get("ids") else None
     if pick:
         v.update(act=True, gain=round(pick["proj"] - sum(r["proj"] or 0.0 for r in rows if r["locked"] or not r["out"]), 1),
-                 lineup=_rows(nfl_lateswap.SLOTS, [r["name"] for r in rows], pick["names"]))
+                 lineup=_rows(nfl_lateswap.SLOTS, [r["name"] for r in rows], pick["names"]),
+                 by_ts=_by(now, [t for r, i, s in zip(rows, pick["ids"], pick["starts"]) if r["id"] != i
+                                 for t in (r["start_ts"], s)]))
     elif v["act"]:
         v["note"] = "no legal replacement was found" + (f"; {v['note']}" if v["note"] else "")
     # "nothing better" off statuses from before the inactives is not an answer

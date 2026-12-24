@@ -245,7 +245,7 @@ def swap(lineup, pool, now, time_s=SOLVE_S):
 
     def pack(after, proven):
         return {"ids": [p["id"] for p in after], "names": [p["name"] for p in after], "changes": _changes(lu, after),
-                "proj": total(after),
+                "proj": total(after), "starts": [p.get("start_ts") for p in after],
                 "salary": sum(p["salary"] for p in after), "proven": proven, "stack": list(shape(after))}
     val = [dict(p, proj=p.get("proj") or 0.0) for p in fine]       # an unprojected player of his is kept, worth 0 here
     base = lu

@@ -2313,7 +2313,8 @@ data-only `sim-history` branch (which never deploys):
     me if there's a better lineup option?"; `saved_lineups.looks`, `swap_watch.py`, `/api/pc/swaps`,
     `pc_worker.swap_step`, `notify.swap_found`; NBA and NFL Classic; guards `tests/guards_auto_swap_watch.py` SW1-SW6, SWU).
     - Every saved lineup is looked at before each start time at which it still has a man who has not started: basketball
-      12 and 5 minutes before, football 80 and 15. The SITE runs the page's own late swap with the settings and
+      30, 15 and 5 minutes before (12 and 5 until the first night, whose email came five minutes before the lock: "I wish I
+      would have seen it earlier"), football 80 and 15. The SITE runs the page's own late swap with the settings and
       confirmations saved with the lineup; the PC keeps the time (the site's clock) on a thread beside the watcher and
       sends the email.
     - It emails only for a reason: a man who is out, an NBA man in doubt he has not confirmed, or one point or more (`WORTH_PTS`,
@@ -2324,7 +2325,11 @@ data-only `sim-history` branch (which never deploys):
       `"swap": false` in the email block switches these off; an old "events" list does not.
     - A man whose status could not be READ is kept, never traded away: that look counts as not made, as football's "nothing
       better" off statuses 10+ minutes old does. One the site cannot make is tried three times, then he is told to look himself.
-    - The email's deadline is the slate's NEXT start (`by_ts`), not the start the look was for.
+    - The email's deadline (`by_ts`, `swap_watch._by`) is the first start among the men the change touches, in or out or moved:
+      DraftKings locks each man at his own game's start. The first night's said "before 5:00" of a change nobody in it played
+      before 5:30, and the owner thought it was too late. `next_ts` (the slate's next start) only paces the reminders about an Out.
+    - A merely better lineup with under eight minutes to enter it is left on the page (`SWAP_HURRY_S`); an Out or a doubt is
+      always told. A look that cannot be made says nothing while another is minutes away.
     - `/api/pc/swaps` POST is the ONE automation answer that holds his players. No workflow may name it (SV3).
     - The email's link (`#nba/dfs/<id>`) opens that lineup with Late swap already run. Vigil never touches the entry.
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a

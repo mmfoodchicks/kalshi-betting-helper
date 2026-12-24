@@ -6087,7 +6087,7 @@ def api_pc_swaps():
         if not saved_lineups.note_look(ident, v["act"], v["error"], of=rec["ts"]):
             v = {"act": False, "error": "the lineup was changed while it was being checked"}       # the PC asks again
         return jsonify(_json_finite(dict(v, id=ident, sport=rec["sport"], saved_ts=rec["ts"],
-                                         by_ts=min(saved_lineups.starts_ahead(rec), default=None))))
+                                         next_ts=min(saved_lineups.starts_ahead(rec), default=None))))
     except Exception as e:
         errlog.note("SWAP-look", e)
         return jsonify({"error": f"the look failed ({type(e).__name__})"}), 502
