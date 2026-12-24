@@ -1026,10 +1026,10 @@
  "trust": {
   "default": 0.2,
   "note": "weight = how much the board may follow OUR model instead of the market price; fitted on point-in-time backtests and shrunk toward the default until the sample earns it.",
-  "updated": 1798075627.789548,
+  "updated": 1798092502.6451674,
   "weights": {
    "mlb": {
-    "at": 1798075597.019411,
+    "at": 1798092471.699762,
     "effective_weight": 0.101,
     "market_logloss": 0.6605,
     "model_logloss": 0.6697,
@@ -1038,7 +1038,7 @@
     "weight": 0.05
    },
    "nba": {
-    "at": 1798075533.335903,
+    "at": 1798092411.396188,
     "effective_weight": 0.066,
     "market_logloss": 0.5499,
     "model_logloss": 0.5905,
@@ -1047,7 +1047,7 @@
     "weight": 0.0
    },
    "nfl": {
-    "at": 1798075627.7895439,
+    "at": 1798092502.6451626,
     "effective_weight": 0.099,
     "market_logloss": 0.5521,
     "model_logloss": 0.5902,
@@ -1056,7 +1056,7 @@
     "weight": 0.0
    },
    "nhl": {
-    "at": 1798075470.397423,
+    "at": 1798092345.7365122,
     "effective_weight": 0.065,
     "market_logloss": 0.6637,
     "model_logloss": 0.6909,
@@ -1065,7 +1065,7 @@
     "weight": 0.0
    },
    "ufc": {
-    "at": 1798075409.9966733,
+    "at": 1798092285.727804,
     "effective_weight": 0.1,
     "market_logloss": 0.5961,
     "model_logloss": 0.668,

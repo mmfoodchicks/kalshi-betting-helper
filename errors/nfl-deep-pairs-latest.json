@@ -6652,7 +6652,7 @@
   },
   {
    "close_mkt": 0.755,
-   "close_mkt_ts": 1798091225,
+   "close_mkt_ts": 1798092577,
    "close_time": 1798334100,
    "event_ts": 1798161300,
    "graded": 0,
@@ -6676,7 +6676,7 @@
   },
   {
    "close_mkt": 0.245,
-   "close_mkt_ts": 1798091225,
+   "close_mkt_ts": 1798092577,
    "close_time": 1798334100,
    "event_ts": 1798161300,
    "graded": 0,
@@ -6699,8 +6699,8 @@
    "ts": 1797916488
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.625,
+   "close_mkt_ts": 1798092577,
    "close_time": 1798394400,
    "event_ts": 1798221600,
    "graded": 0,
@@ -6723,8 +6723,8 @@
    "ts": 1797916488
   },
   {
-   "close_mkt": null,
-   "close_mkt_ts": null,
+   "close_mkt": 0.375,
+   "close_mkt_ts": 1798092577,
    "close_time": 1798394400,
    "event_ts": 1798221600,
    "graded": 0,
