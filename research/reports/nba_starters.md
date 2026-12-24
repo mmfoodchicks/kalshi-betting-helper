@@ -92,3 +92,31 @@ A PASS makes it a change that may go into the projection for games whose five ar
 read (their rows and `simulate` stay as they are), on the owner's word about the source of the five. A FAIL leaves the engine
 as it is; another shape is a new registration on fresh games.
 <!-- STARTPREREG END -->
+
+## The read (2026-12-24 03:46 UTC, once; `research/data/nba_starters/read.json`): PASS
+
+The rule was committed (6ab5cae) before the read. 946 games, 19,409 men.
+
+| Registered criterion | Result | |
+|---|---|---|
+| P1 minutes, everyone, z >= 2 | +4.20 +/- 0.28, z 15.1 | holds |
+| P2 points, everyone, z >= 2 | +3.85 +/- 0.34, z 11.4 | holds |
+| P3 points, everyone, headroom fill, z >= 2 | +2.89 +/- 0.31, z 9.4 | holds |
+| P4 points, bench men who started (692), z >= 2 | +37.5 +/- 4.8, z 7.8 | holds |
+| P5 points, regulars left out (246), z >= -1 | +24.2 +/- 7.8, z 3.1 | holds |
+| P6 tails under "new" | 0.120 / 0.108 (the engine's: 0.117 / 0.111) | holds |
+
+| What was missed (real less projected) | The engine: minutes, points | The candidate | On the headroom fill |
+|---|---|---|---|
+| Bench men who started | +6.1, +5.4 | +1.2, +1.2 | +1.6, +1.5 |
+| Regulars left out | -4.4, -4.0 | -0.2, -0.1 | +0.7, +0.7 |
+
+- The gains are the size development showed (points z 10.8 there, 11.4 here), on a season the constants never saw.
+- The candidate still leaves a bench starter about a point low: fitted on later seasons, where the jump was a little smaller.
+- **What this does not show.** That it wins money. That the five are known in time: the box score's five stand in for a list
+  known 30 minutes before a tip, and when DraftKings sets its flag was not measured. A starter scratched after the list is in.
+
+**Nothing is in production.** By the rule a PASS makes it a change that MAY go into the projection for games whose five are
+known, on the owner's word about where the five come from. A build keeps the standard store as it is (the registered
+tournament capture and the frozen pre-lock rows read that one) and moves only parts' minutes and P(play) before `simulate`,
+which stays byte for byte.

@@ -2375,6 +2375,14 @@ data-only `sim-history` branch (which never deploys):
     out, 3.9 under with four or more (headroom fill: +0.4, -0.4, -1.6; better squared error in all three seasons). The optimizer picks
     exactly those men, so a standard lineup's total reads ~25 points high (headroom ~6); the headroom picks' real points are +0.29
     +/- 0.20 a man, not established. The default still waits for the registered February read; the switch is the owner's.
+  - **Who starts** (2026-12-24 UTC, `research/nba_starter_read.py`, `research/reports/nba_starters.md`, guards SR1-SR2; the owner:
+    "Test starter fix"). The engine never knows tonight's five (`confirmed_starter_not_modelled`): on the seen seasons a bench man
+    who started scored 5.0 points over the projection, a regular left out 2.5 under. The registered candidate (`moved`: a starter's
+    P(play) 1 and his minutes toward 28, a left-out man 5.5 x his starter rate off; block 1529a780) **PASSED** its one read on
+    2023-24 (946 games: points z 11.4, on the headroom fill z 9.4; bench starters missed by +5.4 before, +1.2 after). **NOT in
+    production.** It needs the five before a tip: DraftKings' draftables carry game attribute 100 "In Starting Lineup" (40 of 40
+    box starters on one file fetched AFTER the games; when it is set before a tip is unmeasured), a source
+    `nba_lineup_sources.md` 2.3 ruled out on its terms -- the OWNER'S call. A build stays off the standard store.
   - **A stopped lane takes its workers with it** (`nba_dfs_proj._end_with_parent`, MS6). An update ends the lane with
     terminate(), one process; a simulation's pool workers played on, then waited for good with their books in memory
     (three of three, reproduced). Any other pool a lane can be stopped in the middle of needs the same initializer.

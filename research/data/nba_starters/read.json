@@ -1,0 +1,108 @@
+{
+ "DOWN": 5.5,
+ "TARGET": 28.0,
+ "UP": 0.6,
+ "UP_ST": 0.67,
+ "games": 946,
+ "minutes_everyone": {
+  "gain": 4.203082920294707,
+  "n": 19409,
+  "se": 0.27797815518533964,
+  "z": 15.120191431921464
+ },
+ "missed_minutes_points": {
+  "bench_men_who_started": {
+   "new": [
+    1.24,
+    1.17
+   ],
+   "new_h": [
+    1.56,
+    1.53
+   ],
+   "now": [
+    6.05,
+    5.41
+   ],
+   "now_h": [
+    5.91,
+    5.34
+   ]
+  },
+  "regulars_left_out": {
+   "new": [
+    -0.16,
+    -0.11
+   ],
+   "new_h": [
+    0.72,
+    0.65
+   ],
+   "now": [
+    -4.44,
+    -4.0
+   ],
+   "now_h": [
+    -4.67,
+    -4.2
+   ]
+  }
+ },
+ "points_bench_men_who_started": {
+  "gain": 37.51644035404627,
+  "n": 692,
+  "se": 4.838345832727343,
+  "z": 7.753980730413911
+ },
+ "points_everyone": {
+  "gain": 3.8478354473182503,
+  "n": 19409,
+  "se": 0.3367564648218267,
+  "z": 11.426166530623512
+ },
+ "points_everyone_headroom": {
+  "gain": 2.887538725539696,
+  "n": 19409,
+  "se": 0.30567013279907645,
+  "z": 9.446584457231669
+ },
+ "points_regulars_left_out": {
+  "gain": 24.247613634146347,
+  "n": 246,
+  "se": 7.788548155403169,
+  "z": 3.113239226405115
+ },
+ "read_utc": "2026-12-24T03:46:47",
+ "rows_sha256": "e61c70d090650dd4db4b9a0fdc0af698af81d30731bc361b6e518aa4cc2aedaa",
+ "rule": {
+  "P1 minutes, everyone": true,
+  "P2 points, everyone": true,
+  "P3 points, everyone, headroom fill": true,
+  "P4 points, bench men who started": true,
+  "P5 points, regulars left out": true,
+  "P6 tails": true,
+  "verdict": "PASS"
+ },
+ "rule_sha256": "1529a7802398a70270710abc4afed9143f02562aa861f1e331453ba657784bfa",
+ "season": 2023,
+ "since": "2023-12-01",
+ "tails_below_p10_above_p90": {
+  "new": [
+   0.12025349064866814,
+   0.10814570560049462
+  ],
+  "new_h": [
+   0.1101293214488124,
+   0.10144778195682415
+  ],
+  "now": [
+   0.11693029007161626,
+   0.1108763975475295
+  ],
+  "now_h": [
+   0.10685764336132722,
+   0.10237518676902468
+  ]
+ },
+ "worlds": 200
+}
