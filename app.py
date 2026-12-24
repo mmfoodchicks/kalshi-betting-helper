@@ -6095,7 +6095,8 @@ def api_pc_swaps():
         # its three tries, and it stops saying so after SWAP_WAITS of them) may be asked to come back
         more = body.get("wait_ok") is True
         v = _swap_look(rec, may_wait=True) if more else _swap_look(rec)
-        if not saved_lineups.note_look(ident, v["act"], v["error"], of=rec["ts"]):
+        # a look put off is not a look that could not be made: his page keeps what the last finished one found
+        if v.get("wait") is not True and not saved_lineups.note_look(ident, v["act"], v["error"], of=rec["ts"]):
             v = {"act": False, "error": "the lineup was changed while it was being checked"}       # the PC asks again
         return jsonify(_json_finite(dict(v, id=ident, sport=rec["sport"], saved_ts=rec["ts"],
                                          next_ts=min(saved_lineups.starts_ahead(rec), default=None))))
@@ -6136,14 +6137,19 @@ def _swap_look(rec, may_wait=False):
         v = swap_watch.nba(slate, pj, rec, time.time())
         if may_wait and mm and date and slate["mode"] == "classic" and not (v.get("error") or v.get("out") or v.get("doubt")):
             # nothing in this answer cannot wait a minute (a better lineup, or none): if one of this slate's clubs has
-            # just had its five marked and the PC has not played it yet, the answer on those minutes is the one to send
+            # a five marked, the night's fives have just changed and the PC has not played them yet, the answer on
+            # those minutes is the one to send. A change that must be made within FIVE_NEAR_S is sent NOW: put off,
+            # it would land inside the PC's eight-minute rule and never be mailed.
             try:
-                wait = nba_dfs_live.five_wait(date, teams={p["team"] for p in slate["players"]})
+                by = v.get("by_ts")
+                soon = bool(v.get("act")) and not (isinstance(by, (int, float)) and by - time.time() >= nba_dfs_live.FIVE_NEAR_S)
+                wait = None if soon else nba_dfs_live.five_wait(date, teams={p["team"] for p in slate["players"]})
             except Exception as e:
                 errlog.note("SWAP-five", e, path=str(rec.get("dg"))[:12])
                 wait = None
             if wait:
-                return swap_watch.none(error=wait, wait=True)
+                # `held`: the answer it has now, for a PC the site then stops answering (pc_worker.swap_step)
+                return swap_watch.none(error=wait, wait=True, held=v)
         return v
     except (nba_dfs.Busy, nba_dfs.SlateError, ValueError) as e:              # nfl_lateswap.Refused is a ValueError
         return swap_watch.none(error=str(e))

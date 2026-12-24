@@ -138,9 +138,11 @@ and P(play) before `simulate`, which stays byte for byte.
   column, DraftKings' own export, says nothing and changes nothing); a club's five landing (or changing) is a new input of
   the newer-minutes request, and the PC plays it. A saved lineup's automatic check remembers the file it just read, so the
   marks arrive between the owner's visits. The check is always made first -- a man who is out or in doubt is told at once.
-  Only when nothing in the answer is urgent, on a classic lineup on the newer model, may it be put off while the PC plays a
-  five of that slate marked in the last 100 seconds; the PC asks again a minute later, the wait is not one of its three
-  tries, and it is offered at most three times (FV6, FV6b). Whether the simulation lands inside that is not measured.
+  Only when nothing in the answer is urgent, on a classic lineup on the newer model, may it be put off: the night's fives
+  changed in the last 100 seconds, one of the slate's clubs has a five, and the PC has not played them yet. A change that
+  must be made within twelve minutes is sent at once. The PC asks again a minute later; the wait is not one of its three
+  tries, is offered at most three times, and carries the answer the check had made, which stands if the site then stops
+  answering (FV6, FV6b). Whether the simulation lands inside that is not measured.
 - **On the card.** The starter column; `spot_start` (a bench man in the five) and `left_out_of_five` (a regular who is not),
   each with his minutes before and after; a line under the minutes switch naming the clubs whose five the simulation shown
   knew. The card quotes the read's figures for the fill this is built on: bench men who started were missed by 5.3 points

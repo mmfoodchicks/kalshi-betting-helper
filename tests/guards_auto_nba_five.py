@@ -388,6 +388,14 @@ def _watch_checks(ck):
                 stub.clear()
                 stub.update(k)
                 urgent.append(A._swap_look(rec_new, may_wait=True).get("wait"))        # told at once, never put off
+            # a better lineup: put off when there is time to act on the newer answer, sent NOW when the change must
+            # be made within FIVE_NEAR_S (or says no time at all) -- two waits would carry it past the PC's hurry rule
+            near = []
+            for by in (time.time() + L.FIVE_NEAR_S + 600, time.time() + L.FIVE_NEAR_S - 60, None):
+                stub.clear()
+                stub.update(act=True, by_ts=by)
+                got = A._swap_look(rec_new, may_wait=True)
+                near.append((got.get("wait"), (got.get("held") or {}).get("by_ts") == by if got.get("wait") else got.get("act")))
             stub.clear()
             A._nba_dfs_input = lambda d: (dict(keep[2](d)[0], mode="showdown"), "")
             showdown = A._swap_look(rec_new, may_wait=True)  # one game: its answer never reads minutes
@@ -407,8 +415,9 @@ def _watch_checks(ck):
             # the route: only a PC that says it understands a wait is given one
             import saved_lineups
             keep_sv = (saved_lineups.get, saved_lineups.note_look, saved_lineups.starts_ahead, A._SIM_TOKEN)
+            noted = []
             saved_lineups.get = lambda ident: dict(rec_new, id=ident) if ident == "L1" else None
-            saved_lineups.note_look = lambda *a, **k: True
+            saved_lineups.note_look = lambda ident, act, why=None, **k: noted.append(why) or True
             saved_lineups.starts_ahead = lambda *a, **k: []
             A._SIM_TOKEN = "guard-token"
             try:
@@ -437,20 +446,24 @@ def _watch_checks(ck):
            "visits, and is always MADE: a man who is out or in doubt, or a look that failed, is answered at once, with "
            "the real late swap too. Only a classic look on the newer minutes model with nothing urgent in it, from a "
            "PC that says it understands, is put off while the PC plays a five of THAT slate that has just arrived -- "
-           "never on the standard model, a showdown, with the PC off, past the bound, or once that simulation landed",
+           "never on the standard model, a showdown, with the PC off, past the bound, or once that simulation landed; a "
+           "change that must be made within twelve minutes is sent now; a look put off carries the answer it had and "
+           "is not written on his page as one that could not be made",
            plain.get("looked") is True and first.get("wait") is True and "marked the starters" in first["error"]
            and first["act"] is False and held == sorted(ddd[:5]) and std.get("looked") is True
            and last.get("looked") is True and urgent == [None, None, None] and showdown.get("looked") is True
            and other_slate is None and "marked the starters" in str(this_slate)
            and real_wait.get("wait") is True and real_wait["act"] is False
            and real_out.get("wait") is None and real_out["act"] is True and late_man["name"] in real_out["out"]
-           and route == ["wait"] + ["looked"] * 5
+           and route == ["wait"] + ["looked"] * 5 and noted == [None] * 5
+           and near == [(True, True), (None, True), (None, True)] and first.get("held", {}).get("looked") is True
+           and 480 + 2 * retry <= L.FIVE_NEAR_S
            and pc_off is None and late is None and no_want is None and "alt" in did
            and after.get("looked") is True and after.get("model") == L.ALT
            and (answered.get("five") or {}).get("DDD", {}).get("applied") is True
            and 0 < L.FIVE_WAIT_S < 2 * retry,
-           str((plain, first, held, std, last, urgent, showdown, other_slate, this_slate, real_wait, real_out, route,
-                pc_off, late, did, after, answered.get("five")))[:900])
+           str((plain, first, held, std, last, urgent, near, showdown, other_slate, this_slate, real_wait, real_out, route,
+                noted, pc_off, late, did, after, answered.get("five")))[:1100])
 
         # ---- FV7: what the pages show ------------------------------------------------------------------------------
         q5 = dict(csv=t5, csv_ts=time.time())
@@ -489,16 +502,25 @@ def _pc_checks(ck):
     look = {"sport": "nba", "wave_ts": t, "due_ts": t - 900, "ids": ["a"]}
     asked, clock, mode = [], [0.0], ["wait"]
     keep = (PW._notify, PW.pcstamp.banner)
+    quiet = {"act": False, "error": None, "out": [], "doubt": []}
+    better = {"act": True, "error": None, "out": [], "doubt": [], "by_ts": t + 3600}
+
+    class _Mail(object):
+        swap_found = staticmethod(lambda look, v: "found")
+        swap_unrun = staticmethod(lambda look, v: "unrun")
 
     def api(body):
         if body is None:
             return {"now": clock[0], "looks": [look]}
         asked.append(body.get("wait_ok"))
-        if mode[0] == "wait" and body.get("wait_ok") is True:
-            return {"act": False, "error": "DraftKings just marked the starters", "wait": True}
-        if mode[0] == "down":
-            return {"act": False, "error": "no store tonight"}
-        return {"act": False, "error": None}
+        m = mode[0]
+        if m.startswith("wait") and body.get("wait_ok") is True:
+            held = {"wait": quiet, "waitact": better}.get(m)                 # "waitbare": a site that sends none
+            return dict({"act": False, "error": "DraftKings just marked the starters", "wait": True},
+                        **({"held": held} if held else {}))
+        if m == "down":
+            raise OSError("restarting")
+        return dict(quiet)
 
     def run(steps, modes):
         state, out = {}, []
@@ -508,25 +530,30 @@ def _pc_checks(ck):
             mode[0] = modes[min(k, len(modes) - 1)]
             out += [g for _i, g in PW.swap_step(state, api, now=clock[0])]
         return out, list(asked)
-    PW._notify = lambda fn: "told"
+    PW._notify = lambda fn: fn(_Mail)
     PW.pcstamp.banner = lambda *a, **k: None
     try:
         with contextlib.redirect_stdout(io.StringIO()):          # the PC's console lines are not this suite's output
             # the site keeps saying wait: after SWAP_WAITS the PC stops offering, and the look is made
             forever = run(6, ["wait"])
-            # one wait, then the site fails three times: the wait cost none of the three tries
-            tries = run(6, ["wait", "down"])
+            # one wait, then the site stops answering: three real tries, and then the answer the look HAD made --
+            # nothing to change is silence, a better lineup is his email, and with no such answer he is told to look
+            dropped = run(6, ["wait", "down"]), run(6, ["waitact", "down"]), run(6, ["waitbare", "down"])
             # one wait, then the answer
             once = run(3, ["wait", "ok"])
     finally:
         PW._notify, PW.pcstamp.banner = keep
     ck("FV6b the PC's side: an answer that says wait is not one of its tries -- it asks again a minute later with all "
-       f"three left -- it offers a wait at most SWAP_WAITS ({PW.SWAP_WAITS}) times a look, and the look after that is made",
+       f"three left -- it offers a wait at most SWAP_WAITS ({PW.SWAP_WAITS}) times a look, and the look after that is "
+       "made; when the site stops answering after a wait, the answer the look had made stands (nothing to change: "
+       "silence; a better lineup: his email) and only a look with no such answer tells him to look himself",
        forever == (["waiting"] * PW.SWAP_WAITS + ["nothing better"], [True] * PW.SWAP_WAITS + [False])
-       and tries[0][0] == "waiting" and tries[0][1:3] == ["again", "again"] and len(tries[0]) == 4
-       and tries[0][3] not in ("again", "waiting") and len(tries[1]) == 1 + PW.SWAP_TRIES
+       and dropped[0][0] == ["waiting", "again", "again", "nothing better"]
+       and dropped[1][0] == ["waiting", "again", "again", "found"]
+       and dropped[2][0] == ["waiting", "again", "again", "unrun"]
+       and all(len(d[1]) == 1 + PW.SWAP_TRIES for d in dropped)
        and once == (["waiting", "nothing better"], [True, True]) and PW.SWAP_WAITS * PW.SWAP_RETRY_S <= 300,
-       str((forever, tries, once))[:500])
+       str((forever, dropped, once))[:600])
 
 
 _DRIVE = r"""

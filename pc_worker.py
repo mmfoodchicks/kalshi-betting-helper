@@ -2825,6 +2825,7 @@ def swap_step(state, api, now=None):
     t, did = now + state.get("ahead", 0.0), []
     tries = state["tries"] = {k: v for k, v in (state.get("tries") or {}).items() if k[1] > t}
     waits = state["waits"] = {k: v for k, v in (state.get("waits") or {}).items() if k[1] > t}
+    held = state["held"] = {k: v for k, v in (state.get("held") or {}).items() if k[1] > t}
     for look in state.get("looks") or []:
         if not look["due_ts"] <= t < look["wave_ts"]:
             continue
@@ -2844,11 +2845,18 @@ def swap_step(state, api, now=None):
             v.setdefault("id", ident)
             if v.get("wait") is True and not v.get("act") and waits.get(key, 0) < SWAP_WAITS:
                 waits[key] = waits.get(key, 0) + 1
+                if isinstance(v.get("held"), dict):
+                    held[key] = v["held"]                    # what the look found before it was put off
                 tries[key] = (n - 1, now)                    # asked again in a minute, with every try it had
                 did.append((ident, "waiting"))
                 print(f"[vigil-pc] late swap, {look['sport'].upper()}, games at {notify._mt_time(look['wave_ts'])}: "
                       "the starters were just marked, looking again in a minute")
                 continue
+            if v.get("error") and not v.get("gone") and n >= SWAP_TRIES and key in held:
+                # the site put this look off and then stopped answering: the answer it had made is the look's, not
+                # "run Late swap yourself" (the second review: two waits, three dropped calls, and a look that had
+                # found nothing to change mailed him to look himself)
+                v = dict(held[key], id=ident)
             if v.get("gone"):
                 got = "deleted"
             elif v.get("act") and not (v.get("out") or v.get("doubt")) and (v.get("by_ts") or look["wave_ts"]) - t < SWAP_HURRY_S:

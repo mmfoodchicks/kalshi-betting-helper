@@ -1283,6 +1283,10 @@ def alt_requests(now=None):
 # the PC's three tries (pc_worker.swap_step), only a PC that says it understands one is given one (app.api_pc_swaps),
 # and the look itself is made first: an Out or a man in doubt is never put off (app._swap_look).
 FIVE_WAIT_S = 100
+# A change that must be made within this long is never put off: two waits and the PC's own eight-minute rule
+# (pc_worker.SWAP_HURRY_S) would turn "there is a better lineup" into silence (the second review's r2c: a man starting
+# in nine minutes, mailed at once on the standard model and never on the newer one).
+FIVE_NEAR_S = 12 * 60
 
 
 def five_wait(date, now=None, pools=None, teams=None):
@@ -1291,10 +1295,12 @@ def five_wait(date, now=None, pools=None, teams=None):
     has not landed yet. Bounded by FIVE_WAIT_S from the moment the marks arrived here, so a slow or failed simulation
     never costs him the look: after that it is answered on the numbers at hand, and the next look has the new ones.
     Without it the 15-minute look mailed a change off the old minutes and the 5-minute look, on the new ones, could
-    only take it back -- the first night's back-and-forth. `teams`: the lineup's slate; a night whose only marked
-    fives are other slates' clubs is no reason to put this one off. Whether the simulation lands inside the bound
-    (a pass of the watch, the PC's lane, 50,000 worlds, the upload) is NOT measured: when it does not, the look is
-    answered on the old minutes, as before this existed."""
+    only take it back -- the first night's back-and-forth. `teams`: the lineup's slate; a night on which none of
+    ITS clubs has a five marked is no reason to put this one off. What is asked is whether the NIGHT's fives changed
+    under FIVE_WAIT_S ago and this slate has one -- not whether this slate's own five is the one that changed: with
+    two slates loaded, another slate's five landing can put this one off once more (a minute, nothing urgent).
+    Whether the simulation lands inside the bound (a pass of the watch, the PC's lane, 50,000 worlds, the upload) is
+    NOT measured: when it does not, the look is answered on the old minutes, as before this existed."""
     now = time.time() if now is None else now
     if not date or not _load(ALT_WANT).get(date):
         return None
@@ -1315,7 +1321,7 @@ def five_wait(date, now=None, pools=None, teams=None):
     import boardshare
     if boardshare.pc_status().get("state") not in ("on", "behind"):
         return None                                  # nobody will play it: answer on what there is
-    return "DraftKings just marked the starters: your PC is redoing the numbers with them (about a minute)"
+    return "DraftKings just marked the starters: your PC is redoing the numbers with them, and this is looked at again in a minute"
 
 
 def alt_state(date, now=None):
