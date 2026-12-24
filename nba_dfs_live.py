@@ -1166,7 +1166,8 @@ def recalc_mtime(date, model=None):
 # ---- the second minutes model (the owner's switch, 2026-12-22) --------------------------------------------------
 # nba_dfs_proj's registered alternative to the proportional 240-minute fill, fill="headroom" (PRE-REGISTRATION 2 in
 # research/reports/nba_dfs_proj.md: games of 2026-12-03 to 2027-01-31, read ONCE, not before 2027-02-03), as something
-# the owner can look at and build on before its test: off by default, labelled unproven wherever it shows. Nothing the
+# the owner can look at and build on before its test: the card's switch (on since 2026-12-23, at his word), labelled
+# unproven wherever it shows; a request that does not ask for it gets the standard model. Nothing the
 # standard model feeds reads it -- the night's store, the injury watch's recalculation and change log, nba_prelock's
 # frozen rows, the contest grade, the registered tournament capture (nba_gpp_capture) -- and the registered read
 # simulates both fills itself, from its own rows, so nothing here can move it.

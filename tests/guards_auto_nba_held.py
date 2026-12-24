@@ -21,7 +21,8 @@
   MS6  a lane stopped in the middle of a simulation takes the simulation's worker processes with it
   MS7  the second model's night goes through the PC's own upload and the site's own door
   UI1  the real page in Chromium: ESPN's clearance reaches the table, the strip and the CSV without a tap, never
-       touching what he is typing or a built lineup; one tap confirms; the switch changes over by itself
+       touching what he is typing or a built lineup; one tap confirms; the switch is on until he unticks it himself and
+       changes over by itself
 
 Hermetic: no network, a temporary boards folder, the projection audit's synthetic league.
 
@@ -928,7 +929,8 @@ const { chromium } = require("playwright");
   const get = (w) => page.evaluate((u) => fetch(u).then((r) => r.text()), "/__guard/" + w);
   const settle = async () => { await page.waitForFunction(() => !_ND.busy && !_ND.refreshing, null, { timeout: 20000 }); await page.waitForTimeout(120); };
   await page.goto(base + "/", { waitUntil: "load" }); await page.waitForTimeout(500);
-  await page.evaluate(() => { localStorage.removeItem("vigil.nbadfs.settings"); showPage("nba", "dfs"); }); await page.waitForTimeout(500);
+  out.mm0 = await page.evaluate(() => [_ndSettings.minutes_model, _ndSettings.mm_by]);   // the file's own default, before anything is read
+  await page.evaluate(() => { localStorage.setItem("vigil.nbadfs.settings", '{"minutes_model":"","mm_by":"me"}'); showPage("nba", "dfs"); }); await page.waitForTimeout(500);
   const N = JSON.parse(await get("names")), csv = await get("csv");
   await page.evaluate((t) => { window.__el = document.querySelector(".nd-body").parentElement; const x = document.querySelector('[data-nd="paste"]'); x.value = t; x.dispatchEvent(new Event("change", { bubbles: true })); }, csv);
   await page.waitForTimeout(250); await settle();
@@ -956,11 +958,17 @@ const { chromium } = require("playwright");
   out.csv = await page.evaluate(async (nm) => { let t = null; const o = URL.createObjectURL; URL.createObjectURL = (bl) => { bl.text().then((x) => { t = x; }); return "blob:x"; };
     HTMLAnchorElement.prototype.click = function () {}; await _ndPoolCsvNow(window.__el); await new Promise((r) => setTimeout(r, 150)); URL.createObjectURL = o;
     const L = t.split("\n"), H = L[0].split(","), V = L.find((x) => x.startsWith(nm)).split(","); return Object.fromEntries(H.map((k, i) => [k, V[i]])); }, N.cleared);
+  // the switch is on until he unticks it himself: a new device, one that kept "" from before 12-23, his own untick, his tick
+  out.mmdef = await page.evaluate(() => { const keep = _ndSettings, was = localStorage.getItem(_ND_KEY); const fresh = { n: "1", minutes_model: "headroom", mm_by: "" };
+    const got = [null, '{"n":"3","minutes_model":""}', '{"n":"3","minutes_model":"","mm_by":"me"}', '{"minutes_model":"headroom","mm_by":"me"}', '{"minutes_model":"headroom"}'].map((v) => {
+      if (v == null) localStorage.removeItem(_ND_KEY); else localStorage.setItem(_ND_KEY, v);
+      _ndSettings = Object.assign({}, fresh); _ndLoadSettings(); return [_ndSettings.n, _ndSettings.minutes_model, _ndReq({}).minutes_model || ""]; });
+    _ndSettings = Object.assign(keep, { mm_by: "" }); localStorage.setItem(_ND_KEY, was); return got; });   // his taps below must mark themselves
   out.off = await page.$eval('[data-nd="mm"]', (x) => x.checked); const std = await means();
   await page.click('[data-nd="mm"]'); await page.waitForTimeout(150); await settle(); out.waiting = [await page.$eval(".nd-modelbox", (x) => x.innerText.replace(/\s+/g, " ")), (await means()) === std];
   await get("tick"); await get("lane"); await poll(); out.on = [await page.$eval(".nd-modelbox", (x) => x.innerText.replace(/\s+/g, " ")), await page.$eval(".nd-headbox", (x) => x.innerText), (await means()) !== std];
   await page.evaluate(() => _ndBuild(window.__el)); await settle(); out.builton = await page.$eval(".nd-lubox", (x) => x.innerText);
-  await page.click('[data-nd="mm"]'); await page.waitForTimeout(150); await settle(); out.offagain = [(await means()) === std, await get("wanted")];
+  await page.click('[data-nd="mm"]'); await page.waitForTimeout(150); await settle(); out.offagain = [(await means()) === std, await get("wanted"), await page.evaluate(() => { const k = JSON.parse(localStorage.getItem(_ND_KEY)); return [k.minutes_model, k.mm_by]; })];
   await get("relist"); await get("tick"); await poll(); out.relisted = await held();
   await page.click(".nd-held .nd-conf"); await page.waitForTimeout(120); out.tap = await page.$eval(".nd-held .nd-conf", (x) => x.textContent);
   await page.evaluate(() => { _ndSettings.team_max = ""; }); await page.evaluate(() => _ndBuild(window.__el)); await settle();
@@ -1001,7 +1009,7 @@ const { chromium } = require("playwright");
   await page.evaluate(() => _ndBuild(window.__el)); await settle(); out.rebuilt = await page.$$eval(".nd-kept", (x) => x.length);
   // Save (2026-12-22, the owner: his phone resets the page; "I can just tap or click it and it brings it back up")
   const btn = () => txt(".nd-save"), list = () => page.evaluate(() => _ND.saved.map((r) => [r.dg, r.ids.join(","), r.confirmed.length]));
-  const reopen = async () => { await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: "load" }); await page.waitForTimeout(400);
+  const reopen = async () => { await page.evaluate(() => { localStorage.clear(); localStorage.setItem("vigil.nbadfs.settings", '{"minutes_model":"","mm_by":"me"}'); }); await page.reload({ waitUntil: "load" }); await page.waitForTimeout(400);
     await page.evaluate(() => { showPage("nba", "dfs"); window.__el = document.querySelector(".nd-body").parentElement; }); await page.waitForFunction(() => Array.isArray(_ND.saved), null, { timeout: 20000 }); await page.waitForTimeout(100); };
   await page.evaluate(() => { const b0 = document.querySelectorAll(".nd-lubox .nd-conf:not(.pk-on)"); for (const b of b0) b.click(); });
   out.save = [await btn()]; await page.click('[data-nd="save"]'); await page.waitForFunction(() => /Saved/.test(document.querySelector(".nd-save").innerText), null, { timeout: 20000 }); out.save.push(await btn(), await txt(".nd-saved")); out.mark = await page.$eval(".nd-save", (x) => getComputedStyle(x).color);
@@ -1170,7 +1178,9 @@ def _browser_checks(ck):
             "the switch waits": o["off"] is False and "Not ready yet" in o["waiting"][0] and o["waiting"][1] is True,
             "the switch lands": "this table and your next build use it" in o["on"][0]
             and o["on"][2] is True and "newer minutes model (unproven)" in o["on"][1] and "Built on the newer minutes model (unproven)" in o["builton"],
-            "the switch goes back": o["offagain"][0] is True and json.loads(o["offagain"][1]) == {},
+            "the switch goes back": o["offagain"][0] is True and json.loads(o["offagain"][1]) == {} and o["offagain"][2] == ["", "me"],
+            "the switch is on until he unticks it": o["mm0"] == ["headroom", ""] and o["mmdef"] == [["1", "headroom", "headroom"], ["3", "headroom", "headroom"], ["3", "", ""],
+                                                                   ["1", "headroom", "headroom"], ["1", "headroom", "headroom"]],
             "one tap": nm(1002) in o["relisted"] and "Confirmed" in o["tap"] and o["allowed"] is True,
             "the reload": o["repool"][0] is True and o["repool"][1]["avail"] == "out" and "DK file" in o["repool"][1]["cell"]
             and o["repool"][2] is True, "the paste": o["pasted"][0] == "O" and "pasted text (loaded " in o["pasted"][1],

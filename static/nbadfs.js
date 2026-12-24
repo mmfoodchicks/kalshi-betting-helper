@@ -41,8 +41,10 @@ const _ND_OBJ = [["mean", "", "Mean (projected points)"], ["median", "", "Median
   ["floor", "25", "Floor (sum of p25s)"], ["floor", "10", "Floor (sum of p10s)"],
   ["ceiling", "90", "Ceiling (sum of p90s)"], ["ceiling", "95", "Ceiling (sum of p95s)"],
   ["value", "", "Value (points per $1K)"]];
-// minutes_model: "" the standard model, "headroom" the owner's switch to the registered, unproven one (nba_dfs_live.ALT)
-let _ndSettings = Object.assign({}, _ND_DEF, { obj_q: "", minutes_model: "" });
+// minutes_model: "" the standard model, "headroom" the owner's switch to the registered, unproven one (nba_dfs_live.ALT).
+// ON until he unticks it himself (2026-12-23, "Just turn it on for me"): mm_by "me" marks his own tap, so an "" a device
+// kept from before that day is no choice. The server's default, and what the registered tests read, stay the standard model.
+let _ndSettings = Object.assign({}, _ND_DEF, { obj_q: "", minutes_model: "headroom", mm_by: "" });
 
 // What every request carries: the file's text, when DraftKings' words in it were read (only a file OLDER than ESPN
 // clearing a man gives way to it, nba_dfs.status_record) and the minutes model his switch is on.
@@ -89,7 +91,7 @@ function _ndLobbyMT(s) {
 function _ndLoadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(_ND_KEY) || "null");
-    if (s && typeof s === "object") for (const k of _ND_SET.concat(["obj_q", "minutes_model"])) if (k in s) _ndSettings[k] = String(s[k]);
+    if (s && typeof s === "object") for (const k of _ND_SET.concat(["obj_q"], s.mm_by === "me" ? ["minutes_model", "mm_by"] : [])) if (k in s) _ndSettings[k] = String(s[k]);
   } catch (e) { /* a private window: the defaults */ }
 }
 function _ndSaveSettings() {
@@ -392,7 +394,7 @@ function _ndModelBox() {
     : `<p class="nd-warn">Not ready yet, so the table still shows the standard minutes: ${_ndEsc(why || mm.why || "its simulation has not landed")}. It changes over by itself.</p>`;
   return `<div class="nd-model small"><label><input type="checkbox" data-nd="mm"${on ? " checked" : ""}${_ND.busy ? " disabled" : ""}/> 🧪 Use Vigil's newer minutes model <b>(unproven)</b></label>${st}
     <details class="nd-help"><summary>What this changes</summary><p>When a team is short-handed, the standard model stretches every healthy player's minutes by the same share, so its stars come out too high: about 12 minutes too many on the most depleted teams. On a crowded team it squeezes them too low. The newer model gives the extra minutes mostly to the bench, and takes spare ones mostly from it. On last season's games it missed by 4.9 minutes a player on average, against 5.2.</p>
-    <p>Its one fair test covers this season's games from December 3 to January 31 and is read on February 3. Until then it is unproven, and off unless you turn it on; turning it on does not touch that test. Your PC runs it after the standard simulation and any injury update, so give it a couple of minutes.</p></details></div>`;
+    <p>Its one fair test covers this season's games from December 3 to January 31 and is read on February 3. Until then it is unproven. It is on because you asked for it on December 23; untick it for the standard model. Neither choice touches that test. Your PC runs it after the standard simulation and any injury update, so give it a couple of minutes.</p></details></div>`;
 }
 
 // The league's report, for the owner to read himself (Vigil never fetches it), and the club-at-a-time confirmation:
@@ -544,7 +546,7 @@ async function _ndReadSlate(el, extra) {
 // The switch between the two minutes models: the table answers on the other one at once when its simulation is on the
 // server; else it keeps the standard figures, says so, and changes over by itself when the PC's lands (_ndPoll).
 async function _ndMinutes(el, on) {
-  _ndSettings.minutes_model = on ? "headroom" : ""; _ndSaveSettings();
+  _ndSettings.minutes_model = on ? "headroom" : ""; _ndSettings.mm_by = "me"; _ndSaveSettings();
   if (!_ND.slate) return;
   const open = Object.assign({}, _ND.open), shown = _ND.shown;
   await _ndReadSlate(el, on ? {} : { minutes_switch: "off" });

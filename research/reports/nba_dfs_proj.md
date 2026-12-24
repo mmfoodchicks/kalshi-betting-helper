@@ -339,6 +339,8 @@ research/nba_dfs_proj_backtest.py as FILL_PREREG_SHA256; `readfill` refuses any 
 The NBA DFS card can show this fill before its test is read: a switch, off by default, labelled unproven wherever its
 figures appear. The owner asked for it after the players of short-handed teams kept coming out high and those of
 crowded teams low, which is the weakness tabled above. Turning it on changes no rule, no window and no default.
+**On since 2026-12-23** on his card until he unticks it himself: shown what the fault costs in points
+(`research/reports/nba_absences.md`), "Just turn it on for me". The server's default stays the standard fill.
 
 - **What it plays.** `nba_dfs_live.recalc_alt`: `build(fill="headroom")` on exactly the recalculation's own inputs (the
   pool, the statuses, the owner's words and minutes limits) and the same seed, 50,000 worlds, on the PC only. It runs

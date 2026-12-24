@@ -2349,7 +2349,9 @@ data-only `sim-history` branch (which never deploys):
     first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key
     now. The card names every priced ($4,000+) player DraftKings does not list as out who has no projection
     (`_ndUnmatched`): that line is how the next pair is found.
-  - **The second minutes model** is the switch "newer minutes model (unproven)", OFF by default: PREREG 2's
+  - **The second minutes model** is the switch "newer minutes model (unproven)", ON on the card since 2026-12-23 (the owner,
+    shown the missing-players figures below: "Just turn it on for me") until he unticks it himself (`mm_by`); the server's
+    default, and everything the registered tests read, stay the standard model. PREREG 2's
     `fill="headroom"` on the same inputs and seed (`nba_dfs_live.recalc_alt`), in its own files (`nbadfs_alt_*`).
     - It runs on the PC only, for a night the switch is on, after every recalculation the watch owes, in a child the
       lane stops within ~5 s when the watch asks for another (`pc_worker._nba_alt`). An injury rebuild never waits.
