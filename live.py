@@ -81,12 +81,13 @@ def confirmed_live():
         label, path = item
         return _parse(label, _scoreboard(path))
 
-    with _cf.ThreadPoolExecutor(max_workers=len(_LEAGUES)) as ex:
-        for r in ex.map(one, _LEAGUES):
+    import sport_pause
+    leagues = [x for x in _LEAGUES if not (x[1].startswith("soccer/") and sport_pause.paused("soccer"))]
+    with _cf.ThreadPoolExecutor(max_workers=len(leagues)) as ex:
+        for r in ex.map(one, leagues):
             games.extend(r)
     # Tennis uses a different (groupings) scoreboard shape, so it has its own
     # parser — it was missing from this tab entirely before.
-    import sport_pause
     if sport_pause.paused("tennis"):
         return games
     try:

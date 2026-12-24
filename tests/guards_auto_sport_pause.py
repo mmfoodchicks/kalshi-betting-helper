@@ -1,8 +1,8 @@
 """Guards for the paused sports (2026-12-23; section SP). The owner: "Yea, pause UFC and Tennis, once/if Kalshi ever comes
-back to utah ill turn them both back on".
+back to utah ill turn them both back on", then "Keep crypto drop soccer".
 
-  SP1  both are paused in the code, with nothing set on the server or the PC; VIGIL_UFC / VIGIL_TENNIS turn one back on
-       without the other; no other sport can be caught by it
+  SP1  all three are paused in the code, with nothing set on the server or the PC; VIGIL_UFC / VIGIL_TENNIS / VIGIL_SOCCER
+       turn one back on without the others; no other sport (crypto among them) can be caught by it
   SP2  paused, nothing of theirs runs: the boards answer None without touching the shared store or the network, the
        prediction log takes no row, the recipes, the lineup comparison and the distance log do nothing, best bets, the live
        tab and the combo maker leave both out, the PC never queues their builds; turned on, the boards are asked for again
@@ -29,8 +29,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 class _Env(object):
     """The two switches as given (None: not set), put back after."""
 
-    def __init__(self, ufc=None, tennis=None):
-        self.want = {"VIGIL_UFC": ufc, "VIGIL_TENNIS": tennis}
+    def __init__(self, ufc=None, tennis=None, soccer=None):
+        self.want = {"VIGIL_UFC": ufc, "VIGIL_TENNIS": tennis, "VIGIL_SOCCER": soccer}
 
     def __enter__(self):
         self.keep = {k: os.environ.pop(k, None) for k in self.want}
@@ -47,13 +47,13 @@ class _Env(object):
 def _switch(ck):
     import sport_pause as S
     got = {}
-    for name, env in (("unset", {}), ("ufc on", {"ufc": "on"}), ("tennis on", {"tennis": " ON "}), ("junk", {"ufc": "maybe"}), ("off", {"ufc": "off"})):
+    for name, env in (("unset", {}), ("ufc on", {"ufc": "on"}), ("tennis on", {"tennis": " ON "}), ("soccer on", {"soccer": "1"}), ("junk", {"ufc": "maybe"}), ("off", {"ufc": "off"})):
         with _Env(**env):
-            got[name] = [S.paused(x) for x in ("ufc", "tennis", "nfl", "golf")]
-    want = {"unset": [True, True, False, False], "ufc on": [False, True, False, False], "tennis on": [True, False, False, False],
-            "junk": [True, True, False, False], "off": [True, True, False, False]}
-    says = "UFC is paused" in S.message("ufc") and "Tennis is paused" in S.message("tennis") and "<" not in S.message("ufc") + S.message("tennis")
-    ck("SP1 UFC and tennis are paused in the code itself, with nothing set on either machine; each has its own switch, which only "
+            got[name] = [S.paused(x) for x in ("ufc", "tennis", "soccer", "nfl", "crypto")]
+    want = {"unset": [True, True, True, False, False], "ufc on": [False, True, True, False, False], "tennis on": [True, False, True, False, False],
+            "soccer on": [True, True, False, False, False], "junk": [True, True, True, False, False], "off": [True, True, True, False, False]}
+    says = all(f"{n} is paused" in S.message(k) and "<" not in S.message(k) for k, n in (("ufc", "UFC"), ("tennis", "Tennis"), ("soccer", "Soccer")))
+    ck("SP1 UFC, tennis and soccer are paused in the code itself, with nothing set on either machine; each has its own switch, which only "
        "a clear \"on\" turns on, and no other sport is caught", got == want and says, str(got))
 
 
@@ -64,6 +64,7 @@ def _quiet(ck):
     import combine
     import live
     import predlog
+    import soccer
     import tennis_prices
     import ufc_dfs_cmp
     import ufc_distance_log
@@ -81,7 +82,7 @@ def _quiet(ck):
     was = {n: getattr(bestbets, n) for n in pulls}
     try:
         with _Env():
-            boards = ufc_sim.board() is None and tennis_prices.board() is None
+            boards = ufc_sim.board() is None and tennis_prices.board() is None and soccer.board() is None
             log = [predlog._harvest_ufc(), predlog._harvest_tennis()] == [0, 0]
             jobs = [ufc_presets.tick(), ufc_presets.tick(force=True), ufc_dfs_cmp.tick(), ufc_distance_log.tick()] == [0, 0, None, 0]
             pc = ufc_presets.pc_build() == {"skipped": "UFC is paused"}
@@ -92,12 +93,13 @@ def _quiet(ck):
             bestbets._memo["out"] = None
             src = set(bestbets.board("2026-12-23", "2026")["sources"])
             best = not src & {"ufc", "tennis"} and "golf" in src
-            live._LEAGUES, live._scoreboard = [("NFL", "x")], lambda p: {}
-            quiet_live = live.confirmed_live() == []
+            tried = []
+            live._scoreboard = lambda p: tried.append(p) or {}
+            quiet_live = live.confirmed_live() == [] and "football/nfl" in tried and not [p for p in tried if p.startswith("soccer/")]
             silent = asked == [] and net == []
-        with _Env(ufc="on", tennis="on"):
-            ufc_sim.board(), tennis_prices.board()
-            back = asked == [ufc_sim.BOARD_NAME, "tennis_board"] and combine.open_categories() == combine.CATEGORIES
+        with _Env(ufc="on", tennis="on", soccer="on"):
+            ufc_sim.board(), tennis_prices.board(), soccer.board()
+            back = asked == [ufc_sim.BOARD_NAME, "tennis_board", "soccer_board"] and combine.open_categories() == combine.CATEGORIES
             bestbets._memo["out"] = None
             back = back and {"ufc", "tennis"} <= set(bestbets.board("2026-12-24", "2026")["sources"])
     finally:
@@ -108,8 +110,8 @@ def _quiet(ck):
     # the PC's boards pass: a paused sport's builder answers None for good, so queued it would hold the pass its whole 300 s
     src = open(os.path.join(_ROOT, "pc_worker.py"), encoding="utf-8").read()
     body = src[src.index("def _task_boards():"):src.index("deadline = time.time() + 300")]
-    named = [ln.strip() for ln in body.splitlines() if re.search(r"_add\(.*(ufc|tennis)", ln)]
-    tagged = len(named) == 3 and all(re.search(r'sport="(ufc|tennis)"\)$', ln) for ln in named)
+    named = [ln.strip() for ln in body.splitlines() if re.search(r"_add\(.*(ufc|tennis|soccer)", ln)]
+    tagged = len(named) == 4 and all(re.search(r'sport="(ufc|tennis|soccer)"\)$', ln) for ln in named)
     add = re.search(r"    def _add\(label, fn, sport=None\):\n(?:        .*\n)+", body).group(0)
     import textwrap
     import sport_pause
@@ -123,7 +125,7 @@ def _quiet(ck):
         q[name] = [x for x, _f in box["builders"]]
     queue = tagged and q == {"paused": ["golf"], "on": ["golf", "ufc"]}
     ok = [boards, log, jobs, pc, legs, cats, best, quiet_live, silent, back, queue]
-    ck("SP2 paused, nothing of UFC's or tennis's runs: the boards answer None without a look at the shared store or a request, "
+    ck("SP2 paused, nothing of UFC's, tennis's or soccer's runs: the boards answer None without a look at the shared store or a request, "
        "the prediction log takes no row, the recipes, the lineup comparison and the distance log do nothing, best bets, the live "
        "tab and the combo maker leave them out, the PC never queues their builds; turned on, both are asked for again",
        all(ok), str((ok, asked, net[:3], sorted(src if isinstance(src, set) else []), named, q))[:1500])
@@ -134,10 +136,10 @@ def _routes(ck):
     import sport_pause as S
     c = A.app.test_client()
     with _Env():
-        u, t = c.get("/api/ufc"), c.get("/api/tennis")
-        pages = [r.status_code == 200 and r.get_json() == {"paused": True, "error": S.message(k)} for r, k in ((u, "ufc"), (t, "tennis"))]
-        slips = [c.get("/api/ufc/parlay?legs=3"), c.get("/api/tennis/parlay?legs=3")]
-        refused = [r.status_code == 409 and r.get_json()["error"] == S.message(k) for r, k in zip(slips, ("ufc", "tennis"))]
+        u, t, f = c.get("/api/ufc"), c.get("/api/tennis"), c.get("/api/soccer/board")
+        pages = [r.status_code == 200 and r.get_json() == {"paused": True, "error": S.message(k)} for r, k in ((u, "ufc"), (t, "tennis"), (f, "soccer"))]
+        slips = [c.get("/api/ufc/parlay?legs=3"), c.get("/api/tennis/parlay?legs=3"), c.get("/api/soccer/combo?n=4")]
+        refused = [r.status_code == 409 and r.get_json()["error"] == S.message(k) for r, k in zip(slips, ("ufc", "tennis", "soccer"))]
         p = c.get("/api/ufc/presets").get_json()
         record = p["paused"] and "records" in p and "best_wins" in p and p.get("status") != "building"
         dfs = [c.post("/api/simulate/dfs", json=b) for b in ({"sport": "ufc", "csv": "x"}, {"csv": "x"}, {"sport": "f1", "csv": "x"})]
@@ -148,7 +150,7 @@ def _routes(ck):
     with _Env(ufc="on"):
         on = "ufc" in c.get("/api/combine/meta").get_json()["categories"]
     ok = pages + refused + [record, builder, chips, on]
-    ck("SP3 the pages say a sport is paused instead of \"computing\" for ever: both boards, both slip builders, the UFC "
+    ck("SP3 the pages say a sport is paused instead of \"computing\" for ever: the three boards, their slip builders, the UFC "
        "DraftKings builder (its default sport too); another sport's builder still answers; the old slips' record is still "
        "served; the cross-sport maker offers neither", all(ok), str((ok, said, u.status_code, t.status_code)))
 
@@ -162,19 +164,20 @@ def _page(ck):
     import app as A
     c = A.app.test_client()
     with _Env():
-        api = {k: c.get(k).get_json() for k in ("/api/tiers", "/api/ufc", "/api/tennis", "/api/ufc/presets")}
+        api = {k: c.get(k).get_json() for k in ("/api/tiers", "/api/ufc", "/api/tennis", "/api/ufc/presets", "/api/soccer/board")}
     js = """
   const real = window.fetch; let n = 0;
-  window.fetch = (u, ...a) => { if (String(u).split("?")[0] === "/api/" + __F.p) n++; return real(u, ...a); };
+  window.fetch = (u, ...a) => { if (String(u).split("?")[0] === (__F.p === "soccer" ? "/api/soccer/board" : "/api/" + __F.p)) n++; return real(u, ...a); };
   showPage(__F.p, __F.v); await __sleep(700);
   const vis = (id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; };
-  window.__probe = { text: document.querySelector("main").innerText, n, tabs: vis("tnSubtabs"), search: vis("tnSearchRow"),
+  window.__probe = { text: document.querySelector("main").innerText, n, tabs: vis("tnSubtabs"), search: vis("tnSearchRow"), soccer: vis("soccerFind") || vis("soccerAllBtn"),
     polls: [typeof _ufcPoll === "undefined" ? null : _ufcPoll, typeof _tnPoll === "undefined" ? null : _tnPoll] };
 """
     html = c.get("/").get_data(as_text=True)
     views = re.findall(r'data-view="(\w+)"', html[html.index('id="tab-ufc"'):html.index('id="tab-tennis"')])
     cards = [{"name": f"ufc-{v}", "root": "main", "js": js, "fixture": {"p": "ufc", "v": v}} for v in dict.fromkeys(views) if v != "dfs"] \
-        + [{"name": "tennis", "root": "main", "js": js, "fixture": {"p": "tennis", "v": "main"}}]
+        + [{"name": "tennis", "root": "main", "js": js, "fixture": {"p": "tennis", "v": "main"}},
+           {"name": "soccer", "root": "main", "js": js.replace("__sleep(700)", "__sleep(7000)"), "fixture": {"p": "soccer", "v": "main"}}]
     tmp = tempfile.mkdtemp(prefix="vigil-pause-")
     try:
         sp = os.path.join(tmp, "spec.json")
@@ -190,14 +193,14 @@ def _page(ck):
     for x in cards:
         m = res.get(x["name"]) or {}
         p = m.get("probe") or {}
-        text, name = p.get("text") or "", "Tennis" if x["name"] == "tennis" else "UFC"
+        text, name = p.get("text") or "", {"tennis": "Tennis", "soccer": "Soccer"}.get(x["name"], "UFC")
         good = (not m.get("snippet_error") and not m.get("errors") and (m.get("sw") or 999) <= 412 and p.get("n") == 1
                 and p.get("polls") == [None, None] and "Loading the" not in text and "Waiting for the card" not in text)
         wall = x["name"].startswith("ufc") and x["fixture"]["v"] not in ("main", "games", "fights", "combos")
-        good = good and (wall or f"{name} is paused" in text) and not (name == "Tennis" and (p.get("tabs") or p.get("search")))
+        good = good and (wall or f"{name} is paused" in text) and not (p.get("tabs") or p.get("search") or p.get("soccer"))
         if not good:
             bad.append((x["name"], m.get("snippet_error"), m.get("errors"), m.get("sw"), {k: v for k, v in p.items() if k != "text"}, text[:300]))
-    ck(f"SP4 the real page at 412 px: UFC's views and tennis say the sport is paused, ask once and stop, and show no sort, search "
+    ck(f"SP4 the real page at 412 px: UFC's views, tennis and soccer say the sport is paused, ask once and stop, and show no sort, search "
        f"or tab that cannot work ({len(res)} views)", len(res) == len(cards) and not bad, str(bad)[:1500])
 
 

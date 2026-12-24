@@ -1235,7 +1235,12 @@ def predict_match(art, home, away, comp, neutral=False):
 
 
 def board():
+    """The shared board, or None while the first one builds -- and while the sport is paused (sport_pause): nothing is read,
+    fitted or priced then."""
     import boardshare
+    import sport_pause
+    if sport_pause.paused("soccer"):
+        return None
     return boardshare.nonblocking("soccer_board", 600, _cache, ("soccer_board",),
                                   _build_board, "SOC-board-build")
 

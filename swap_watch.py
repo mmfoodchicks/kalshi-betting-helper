@@ -7,14 +7,14 @@ nfl_lateswap.answer for football. What is decided here is only whether it is wor
   - somebody of his who has not started is OUT: always, with the replacement (or that none fits);
   - basketball: somebody of his is doubtful or questionable now and he has not confirmed him: always, because Late swap
     leaves such a man out and he may not know;
-  - otherwise the open slots can hold WORTH_PTS more. Under that a change is noise: every projection misses by more.
+  - otherwise the change is worth making by the card's own rule (nba_dfs.swap_bar, nfl_lateswap.WORTH_PTS). Under that it is
+    noise: every projection misses by more.
 
 A man whose status could not be READ is not news about him. He is kept in the lineup, and the look counts as one that
 could not be made, so the email says to look himself instead of trading a healthy player away.
 """
 import nfl_lateswap
 
-WORTH_PTS = nfl_lateswap.WORTH_PTS
 _MEASURE = {"mean": "projected points", "median": "points (sum of medians)", "floor": "points (sum of floors)",
             "ceiling": "points (sum of ceilings)"}
 
@@ -75,7 +75,7 @@ def nba(slate, pj, rec, now):
     new = [r["pid"] for r in res["lineup"]["lineup"]]
     v["gain"] = round(total(new) - total(pids), 1)
     v["measure"] = _MEASURE[goal]
-    if set(new) != set(pids) and (v["act"] or v["gain"] >= WORTH_PTS):
+    if set(new) != set(pids) and (v["act"] or v["gain"] >= N.swap_bar(rec.get("changed_ts"), now)):
         v.update(act=True, lineup=_rows(slate["slots"], [P[x]["name"] for x in pids], [P[x]["name"] for x in new]),
                  by_ts=_by(now, [P[x]["start_ts"] for a, b in zip(pids, new) if a != b for x in (a, b)]))
     return v if v["act"] or not unread else dict(v, error=v["note"])

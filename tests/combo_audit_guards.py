@@ -12,9 +12,9 @@ import os, sys, datetime, collections, time as _tm
 # checkout, graded them for real, and the accumulated rows eventually crossed
 # a calibration earn-floor and flipped a guard's expected behaviour mid-week.
 os.environ["VIGIL_NO_BG"] = "1"
-# UFC and tennis are paused in production (sport_pause, 2026-12-23); their code is still held to its guards, so the
-# suite runs with both turned on. tests/guards_auto_sport_pause.py checks the pause itself.
-os.environ["VIGIL_UFC"] = os.environ["VIGIL_TENNIS"] = "on"
+# UFC, tennis and soccer are paused in production (sport_pause, 2026-12-23); their code is still held to its guards, so the
+# suite runs with all three turned on. tests/guards_auto_sport_pause.py checks the pause itself.
+os.environ["VIGIL_UFC"] = os.environ["VIGIL_TENNIS"] = os.environ["VIGIL_SOCCER"] = "on"
 # The worlds' disk cache is the PC's (pool_cache): importing pc_worker below
 # would point it inside the checkout. An empty value keeps it off for the whole
 # suite; tests/guards_pool_cache.py points it at a temporary directory itself.
@@ -24706,7 +24706,7 @@ ck("the eight inline nightlies hand off to the PC first, then run in one niced c
    and "_pc_or_child(\"nhl_deep\"" in _insp.getsource(_pf_app._register_deep_sims)
    and "_pc_or_child(\"nba_deep\"" in _insp.getsource(_pf_app._register_deep_sims),
    f"deferred {_pf_def} calls {_pf_child_calls}")
-ck("soccer is on the PC's boards pass", '_add("soccer", lambda: __import__("soccer").board())'
+ck("soccer is on the PC's boards pass", '_add("soccer", lambda: __import__("soccer").board(), sport="soccer")'
    in _insp.getsource(_pcw_pf._task_boards))
 # the tournament list reads each board once per file version in a worker
 _pf_tmp6 = _tf_pf.mkdtemp()

@@ -2408,13 +2408,45 @@ def _explain(slate, proj, lu, sol, S, prev, lock_pids, cpt_pids, force):
 
 
 # ---- late swap -----------------------------------------------------------------------------------------------
+# What a change has to gain before Late swap suggests it (the owner, 2026-12-23, after the first night: "it changed like 3
+# times within 2 minutes and went back and forth between 2 lineups until it changed again at 5:29 and had no time to change
+# back"; the last was worth 1.3 points). The two lineups were level and a teammate's status moved a club's projections by two
+# points and back, so the best of the two flipped each time. A lineup's own spread is ~35 points: three is about three
+# points of cash chance in a hundred, and under it he is only being moved around. Once he has changed it, more for an
+# hour. Display rules, not measurements. A man of his who may not play is always worth a change, whatever the size.
+SWAP_WORTH_PTS = 3.0
+SWAP_AGAIN_PTS = 5.0
+SWAP_AGAIN_S = 3600
+
+
+def swap_bar(changed_ts=None, now=None):
+    """The projected points a late swap has to add; `changed_ts`: when he last changed this lineup's players."""
+    now = time.time() if now is None else now
+    return SWAP_AGAIN_PTS if changed_ts and 0 <= now - changed_ts < SWAP_AGAIN_S else SWAP_WORTH_PTS
+
+
+def _swap_size(slate, proj, S, gates, pids, new, now, changed_ts):
+    """How much a swap from the players `pids` to `new` is worth, and whether it is worth making: {gain (points, a man who is
+    out counted 0), bar, held (his men still to play whom the gate keeps out), worth (None: the same men in other slots)}."""
+    P = slate["players"]
+    goal = "mean" if S["objective"] == "value" else S["objective"]          # points per $1K is not a size in points
+    out = {x for x in pids if gates[x]["level"] == "out"}
+
+    def total(xs):
+        return sum(_obj_value(goal, proj[x], S["floor_q"], S["ceil_q"]) or 0.0 for x in xs if x in proj and x not in out)
+    held = [P[x]["name"] for x in pids if P[x]["start_ts"] and P[x]["start_ts"] > now and not gates[x]["allowed"]]
+    gain, bar = round(total(new) - total(pids), 1), swap_bar(changed_ts, now)
+    return {"gain": gain, "bar": bar, "held": held, "worth": None if set(new) == set(pids) else bool(held) or gain >= bar}
+
+
 @_one_search
-def late_swap(slate, proj_joined, current, settings=None, now=None):
+def late_swap(slate, proj_joined, current, settings=None, now=None, changed_ts=None):
     """Re-optimize a classic lineup after some games have started. `current`: the lineup's eight upload ids in
     DraftKings' slot order. A player whose game has started (or whose start the file does not give) is LOCKED in
     his slot; the open slots take the best lineup from players whose games have not started, with the salary
     left, every DraftKings rule checked on the whole lineup, and the latest starters placed in UTIL, then G/F.
-    Showdown has no late swap (DraftKings' game type 81: allowLateSwap false)."""
+    Showdown has no late swap (DraftKings' game type 81: allowLateSwap false). `changed_ts`: when he last changed this
+    lineup, for whether the answer is worth making (`worth`, `gain`, `bar`; _swap_size)."""
     if slate["mode"] != "classic" or not LATE_SWAP["classic"]:
         return {"error": "DraftKings allows no late swap in Showdown Captain Mode (game type 81)"}
     now = time.time() if now is None else now
@@ -2464,7 +2496,9 @@ def late_swap(slate, proj_joined, current, settings=None, now=None):
              if a["id"] != b["id"]]
     lu.update(proven=sol["proven"], objective=S["objective"], objective_value=round(sol["value"], 4),
               seconds=sol["seconds"])
-    return {"lineup": lu, "locked": locked, "before": before, "changes": moved,
+    size = _swap_size(slate, proj, S, gates, [_pid_of(slate, x) for x in entries], [r["pid"] for r in lu["lineup"]], now,
+                      changed_ts)
+    return {"lineup": lu, "locked": locked, "before": before, "changes": moved, **size,
             "explain": [("Proven optimal" if sol["proven"] else "NOT proven optimal (time limit)") +
                         f" for {_OBJ_LABEL[S['objective']]} with {len(locked)} player(s) locked where they are.",
                         "Locked players never move; open slots take players whose games have not started and who "

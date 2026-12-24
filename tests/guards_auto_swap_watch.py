@@ -112,12 +112,20 @@ def _time_checks(ck):
         found = V.listing(t - 600)[0]["look"] == {"ts": t - 700, "act": True, "why": None}
         V.save(s, "", ["0", "2", "1"], dg="5", replace=a, now=t - 500)
         reset = V.listing(t - 400)[0]["look"] is None
+        # other players in it: when he changed it stands with it; the same players in other slots, or saved again, is no change
+        ch = lambda: next(x for x in V.listing(t - 300) if x["id"] == a)["changed_ts"]
+        when_ = [ch()]
+        V.save(_slate(tips), "", ["0", "1", "3"], dg="5", replace=a, now=t - 450)
+        when_.append(ch())
+        V.save(_slate(tips), "", ["1", "0", "3"], dg="5", replace=a, now=t - 420)
+        when_.append(ch())
+        reset = reset and when_ == [None, t - 450, t - 450]
     ok = [full, due, later, over, shared, empty, one, nfl, old, marks, found, reset]
     ck("SW1 Vigil looks at a saved lineup before every start time at which somebody of his has not started, basketball 30, "
        "15 and 5 minutes before and football 80 and 15, one list a start however many lineups wait on it; a start later than "
        "his last man's is none of his, a lineup with an empty slot is not one yet, a look he saved after is not made "
        "again, a showdown has its one start, a row saved before the times were kept uses its slate's first and last; "
-       "what a look found stands on his page until he saves a change, and never lands on a lineup saved again since", all(ok), str(ok))
+       "what a look found stands on his page until he saves a change, and never lands on a lineup saved again since; when he last changed its players is kept with it", all(ok), str(ok))
 
 
 # ---- SW2 ----------------------------------------------------------------------------------------------------------------
@@ -171,14 +179,24 @@ def _nba_checks(ck):
         S1 = {p["id"]: p["start_ts"] for p in s2["players"]}
         clock = v["by_ts"] == want and w2["by_ts"] == min(S1[x] for ab in moved for x in ab) and min(S1.values()) < w2["by_ts"] \
             and calm["by_ts"] is None and W._by(now, [None, now - 5, now, now + 9, now + 7]) == now + 7
-        worth, got = W.WORTH_PTS, []
+        # worth making: from three points, five within an hour of his last change, the card's own rule and the email's alike
+        worth, got, card = N.SWAP_WORTH_PTS, [], []
         try:
             for bar in (cost + 0.2, cost - 0.2):
-                W.WORTH_PTS = bar
+                N.SWAP_WORTH_PTS = bar
                 got.append(ask(poor)["act"])
+                x = N.late_swap(s, pj, poor, {}, now=now)
+                card.append((x["worth"], x["bar"], x["held"], abs(x["gain"] - cost) < 0.06))
+            N.SWAP_WORTH_PTS, again = cost - 0.2, N.SWAP_AGAIN_PTS
+            N.SWAP_AGAIN_PTS = cost + 0.2
+            late = [W.nba(s, pj, {"ids": list(poor), "confirmed": [], "settings": None, "changed_ts": c}, now)["act"] for c in (now - 60, now - 3700, None)]
+            late += [N.late_swap(s, pj, poor, {}, now=now, changed_ts=c)["worth"] for c in (now - 60, now - 3700)]
+            N.SWAP_AGAIN_PTS = again
         finally:
-            W.WORTH_PTS = worth
-        bar_ok = got == [False, True] and worth == 1.0
+            N.SWAP_WORTH_PTS, N.SWAP_AGAIN_PTS = worth, 5.0
+        bar_ok = (got == [False, True] and card == [(False, cost + 0.2, [], True), (True, cost - 0.2, [], True)] and late == [False, True, True, False, True]
+                  and worth == 3.0 and again == 5.0 and [N.swap_bar(c, now) for c in (None, now - 10, now - 3600, now + 50)] == [3.0, 5.0, 3.0, 3.0]
+                  and N.late_swap(s, pj, best, {}, now=now)["worth"] is None)
         hi = ask(poor, settings={"objective": "ceiling", "ceil_q": 95})
         goal = hi["act"] and "ceilings" in hi["measure"] and hi["gain"] != v["gain"]
         # his man is ruled out: the watch's own read, no new simulation needed
@@ -189,6 +207,8 @@ def _nba_checks(ck):
         o = ask(best, pj2)
         out = (o["act"] and o["out"] == [by[star]["name"]] and not o["doubt"] and by[star]["name"] not in [r["name"] for r in o["lineup"]]
                and o["gain"] > 0 and any(r["was"] == by[star]["name"] for r in o["lineup"]) and o["by_ts"] <= by[star]["start_ts"])
+        x = N.late_swap(s, pj2, best, {}, now=now, changed_ts=now - 60)
+        out = out and x["worth"] is True and x["held"] == [by[star]["name"]] and x["gain"] == o["gain"]
         # nobody can come in: still told
         real = N.late_swap
         N.late_swap = lambda *a, **k: {"error": "no legal swap: the cap"}
@@ -228,7 +248,7 @@ def _nba_checks(ck):
         showdown = a["act"] and a["out"] == [by[star]["name"]] and not a["lineup"] and b == W.none()
     ok = [left, told, clock, bar_ok, goal, out, none_fits, doubt, unread, said, done, gone, showdown]
     ck("SW2 basketball, through the app's own reads: the best lineup is left alone; a worse one is told with the page's own "
-       "late swap, player for player and slot for slot, from one point up, in the terms of the objective he saved it "
+       "late swap, player for player and slot for slot, from three points up (five within an hour of his last change; the card says to leave it by the same rule), in the terms of the objective he saved it "
        "with, and the time to do it by is the first start among the men it touches, not the slate's next; a man the watch reads Out is always told, with who replaces him, or that nobody fits; a questionable man he "
        "has not confirmed is told even though leaving him out costs points, and not once he has confirmed him; one he had confirmed may come in, as "
        "his own button lets him; a man "

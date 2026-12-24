@@ -586,7 +586,7 @@ def _task_boards():
     # (a ~120 MB child) always ran on the server (Fable's review, 2026-10-29).
     # Built here, the board and the refit's soccer_model ship with the boards
     # and deep syncs, and the server's copy stays inside its PC grace.
-    _add("soccer", lambda: __import__("soccer").board())
+    _add("soccer", lambda: __import__("soccer").board(), sport="soccer")
     # Racing DFS boards: correlated race sims + DK lineup search. Cheap on a
     # desktop, and the server then serves the uploaded board instead of
     # simulating on the shared CPU.

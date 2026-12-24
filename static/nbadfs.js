@@ -647,8 +647,9 @@ async function _ndExport(el) {
 
 async function _ndLateSwap(el, i, settings) {
   const ask = { busy: true }, table = _ND.slate.read_ts;
+  const changed_ts = Math.max((_ndSavedOf(i) || {}).changed_ts || 0, _ND.tookTs || 0) || null;
   _ND.swap[i] = ask; _ndDraw(el);          // the press answers at once, beside the button
-  const d = await _ndJSON("/api/nba/dfs/lateswap", _ndReq({ lineup: _ND.lineups[i], settings: settings || _ndSettingsBody() }))
+  const d = await _ndJSON("/api/nba/dfs/lateswap", _ndReq({ lineup: _ND.lineups[i], settings: settings || _ndSettingsBody(), changed_ts }))
     .catch(() => ({ error: "network error" }));
   if (_ND.swap[i] !== ask) return;         // a new build, his own edit or a second press while the server worked
   _ND.swap[i] = Object.assign(d, { table });
@@ -681,12 +682,17 @@ function _ndSwapBox(i) {
   if (sw.done) return box("nd-ok", `Changed here: ${list}. Now make the same change in your DraftKings entry: Vigil never touches it.${_ndSavedOf(i) ? " Tap Save change to keep this version." : ""}${since}`);
   const locked = sw.locked || [], proven = !!(sw.lineup || {}).proven;
   const use = list ? ` <button type="button" class="track-mini" data-nd="takeswap" data-i="${i}">Use it</button>` : "";
+  // a change too small to matter is not a suggestion: said as "leave it", the names one tap away (nba_dfs.swap_bar)
+  const small = list && sw.worth === false, by = Number(sw.gain) > 0 ? ` by ${Number(sw.gain).toFixed(1)} points` : "";
+  const held = (sw.held || []).length ? `<b class="nd-q">${sw.held.map((x) => _ndEsc(x)).join(", ")}</b> may not play (see the status in the table). ` : "";
+  const leave = small ? `<b>Leave it.</b> The best change left is only ${Number(sw.gain).toFixed(1)} projected points better, too little to matter${sw.bar > 3
+    ? ` (you changed this lineup within the hour, so the next change has to be worth ${sw.bar} points)` : ""}. <details class="nd-anyway"><summary>See it anyway</summary>${list}.${use}</details>` : "";
   if (!locked.length) {
     const tips = ((_ND.slate || {}).players || []).filter((p) => ids.includes(p.id) && p.start_ts).map((p) => p.start_ts);
-    return box("", `Late swap: none of this lineup's games has started, so nobody is locked. ${list ? `On the newest numbers a better one is ${list}.${use}`
+    return box("", `Late swap: none of this lineup's games has started, so nobody is locked. ${held}${small ? leave : list ? `On the newest numbers a better one${by} is ${list}.${use}`
       : proven ? "On the newest numbers this is still the best one." : "Nothing better was found in the time allowed."} Until the first tip${tips.length ? ` (${_ndMT(Math.min(...tips))})` : ""} it does the same job as Build; after it, players whose games have started stay and the rest are chosen again.${since}`);
   }
-  return box("", `Late swap: ${locked.length} locked (${locked.map((x) => _ndEsc(x.name)).join(", ")}). ${list ? `Better for the open slots: ${list}.${use}`
+  return box("", `Late swap: ${locked.length} locked (${locked.map((x) => _ndEsc(x.name)).join(", ")}). ${held}${small ? leave : list ? `Better for the open slots${by}: ${list}.${use}`
     : proven ? "The open slots already hold the best players left." : "Nothing better was found in the time allowed."}${since}`);
 }
 
@@ -713,6 +719,26 @@ function _ndKeepLineups() {
   all[s.signature] = { ts: old ? old.ts : Date.now() / 1000, until: Math.max(0, ...(s.players || []).map((p) => p.start_ts || 0)),
     lineups: lus, confirmed: conf };
   try { localStorage.setItem(_ND_LU_KEY, JSON.stringify(all)); } catch (e) { /* not kept: fine */ }
+}
+// Takes lineup i off the page for good (the owner, 2026-12-23: "how do I get rid of them theres like 3 lineups down here"):
+// out of the list, everything kept by its number, and every copy this browser holds, or a reload would bring it back. His
+// saved lineups are on the site and are not touched.
+function _ndRemove(i) {
+  const gone = _ND.lineups[i];
+  if (!gone) return;
+  const key = JSON.stringify(gone), later = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => Number(k) !== i)
+    .map(([k, v]) => [Number(k) > i ? Number(k) - 1 : k, v]));
+  _ND.lineups.splice(i, 1); _ND.checks.splice(i, 1);
+  _ND.swap = later(_ND.swap); _ND.from = later(_ND.from); _ND.saving = later(_ND.saving); _ND.edit = null;
+  // the build's own figures follow their lineups; a report on the whole set is no longer about this one
+  if (_ND.res && Array.isArray(_ND.res.lineups)) _ND.res = Object.assign({}, _ND.res, { lineups: _ND.res.lineups.filter((_x, k) => k !== i), portfolio: null, concentration: null });
+  try {
+    const all = _ndKept();
+    for (const [k, v] of Object.entries(all)) { v.lineups = v.lineups.filter((l) => JSON.stringify(l) !== key); if (!v.lineups.length) delete all[k]; }
+    localStorage.setItem(_ND_LU_KEY, JSON.stringify(all));
+  } catch (e) { /* nothing kept: fine */ }
+  if (!_ND.lineups.length) { _ND.res = null; _ND.keptTs = null; }
+  _ND.msg = `Lineup removed from this page.${_ndMine().length ? " Your saved lineups are still in the list at the top." : ""}`; _ND.bad = false;
 }
 function _ndRestoreLineups() {
   const s = _ND.slate;
@@ -923,6 +949,9 @@ function _ndClick(el, ev) {
     _ndCheck(el, i); return;
   } else if (act === "save") {
     _ndSave(el, i); return;
+  } else if (act === "rmlu") {
+    if (!_ndSavedOf(i) && !confirm(`Remove lineup #${i + 1} from this page? It is not saved.`)) return;
+    _ndRemove(i);
   } else if (act === "opensaved") {
     _ndOpenSaved(el, id); return;
   } else if (act === "delsaved") {
@@ -936,7 +965,7 @@ function _ndClick(el, ev) {
     _ndLateSwap(el, i); return;
   } else if (act === "takeswap") {
     const d = _ND.swap[i];
-    if (d && d.lineup) { _ND.lineups[i] = d.lineup.lineup.map((x) => x.id); _ND.checks[i] = null; _ND.swap[i] = { done: d.changes || [], table: d.table }; _ndCheck(el, i); }
+    if (d && d.lineup) { if (d.worth !== null) _ND.tookTs = Date.now() / 1000; _ND.lineups[i] = d.lineup.lineup.map((x) => x.id); _ND.checks[i] = null; _ND.swap[i] = { done: d.changes || [], table: d.table }; _ndCheck(el, i); }
     return;
   } else if (act === "reslates") {
     _ndLoadSlates(el); return;
@@ -1413,7 +1442,7 @@ function _ndLineups() {
     const nowTxt = built && !edited && lu.sum_mean != null && filled === ids.length && Math.abs(pts - lu.sum_mean) >= 0.05
       ? ` when built, <b>${_ndNum(pts)}</b> on the table now` : "";
     h += `<div class="matchup-card nd-lu"><div class="nd-luhead"><b>#${i + 1}</b> ${head} · ${capTxt} · mean ${_ndNum(built && !edited ? lu.sum_mean : filled ? pts : null)}${nowTxt}
-      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="After a game has started: keep the players who have started where they are and choose the rest again">Late swap</button>` : ""}${saveBtn}</div>${saveErr}${few || _ND.swap[i] ? _ndNotMine(i, mineAll) : ""}${_ndSwapBox(i)}
+      <button type="button" class="track-mini" data-nd="check" data-i="${i}">Check</button>${s.rules.late_swap ? `<button type="button" class="track-mini" data-nd="swap" data-i="${i}" title="After a game has started: keep the players who have started where they are and choose the rest again">Late swap</button>` : ""}${saveBtn}<button type="button" class="track-mini nd-rm" data-nd="rmlu" data-i="${i}" aria-label="Remove lineup #${i + 1} from this page" title="Take this lineup off the page. A lineup you saved stays in Saved lineups at the top">✕</button></div>${saveErr}${few || _ND.swap[i] ? _ndNotMine(i, mineAll) : ""}${_ndSwapBox(i)}
       <div class="nd-scroll"><table class="nd-table nd-lutable"><tbody>${cells}${foot}</tbody></table></div>${check}${sim}${whyHtml}</div>`;
   });
   return h + _ND_HAND;

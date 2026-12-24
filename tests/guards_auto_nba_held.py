@@ -1025,6 +1025,31 @@ const { chromium } = require("playwright");
   await reopen(); await page.click(".nd-saved li:nth-child(1) .nd-savopen"); await page.waitForFunction(() => _ND.lineups.length > 0, null, { timeout: 20000 }); await settle();
   out.opened2 = [(await lus()) === sv2, await page.evaluate(() => _ND.dg), await btn()];
   await page.click('[data-nd="savtoggle"]'); await page.click(".nd-saved li:nth-child(2) .nd-savopen"); await page.waitForTimeout(150); await settle(); out.both = await page.evaluate(() => _ND.lineups.length);
+  // the ✕ on a lineup: gone from the page and from every copy this browser keeps, its neighbours' own things follow them, an
+  // unsaved one is asked about first; the saved lineups on the site are not touched
+  out.rm = await page.evaluate(async () => {
+    const el = window.__el, keep = [_ND.lineups, _ND.checks, _ND.from, _ND.swap, _ND.res, _ND.keptTs, _ND.msg, localStorage.getItem(_ND_LU_KEY), window.confirm], asks = [], got = {};
+    const a = _ND.saved[0].ids.slice(), b = [...a.slice(1), a[0]], c = [...a.slice(2), ...a.slice(0, 2)], was = JSON.stringify(_ND.saved);
+    window.confirm = (t) => { asks.push(t); return asks.length > 1; };
+    _ND.lineups = [a, b, c]; _ND.checks = [null, null, null]; _ND.from = {}; _ND.swap = { 0: { error: "s0" }, 1: { error: "s1" }, 2: { error: "s2" } };
+    _ND.res = { lineups: [{ n: 0 }, { n: 1 }, { n: 2 }], portfolio: { entries: 3 } }; _ndKeepLineups();
+    const all = JSON.parse(localStorage.getItem(_ND_LU_KEY)); all.older = JSON.parse(JSON.stringify(Object.values(all)[0])); localStorage.setItem(_ND_LU_KEY, JSON.stringify(all));
+    const x = (i) => { const n = document.createElement("button"); n.dataset.nd = "rmlu"; n.dataset.i = i; el.querySelector(".nd-body").appendChild(n); const d = window._ndDraw; window._ndDraw = () => {}; n.click(); window._ndDraw = d; n.remove(); };
+    x(1); got.no = _ND.lineups.length;
+    x(1); got.yes = [_ND.lineups.length, _ND.lineups[1] === c, _ND.swap[1].error, _ND.swap[2] === undefined, _ND.res.lineups.map((y) => y.n), _ND.res.portfolio, localStorage.getItem(_ND_LU_KEY).includes(JSON.stringify(b))];
+    got.msg = _ND.msg; _ND.lineups = []; _ndRestoreLineups(); got.back = _ND.lineups.length;
+    x(1); x(0); got.last = [_ND.lineups.length, _ND.res, localStorage.getItem(_ND_LU_KEY), asks.length]; _ndRestoreLineups(); got.none = _ND.lineups.length; got.saved = JSON.stringify(_ND.saved) === was;
+    [_ND.lineups, _ND.checks, _ND.from, _ND.swap, _ND.res, _ND.keptTs, _ND.msg] = keep; localStorage.setItem(_ND_LU_KEY, keep[7]); window.confirm = keep[8]; _ndDraw(el);
+    got.btn = [...document.querySelectorAll('[data-nd="rmlu"]')].map((y) => [y.innerText, y.getAttribute("aria-label")]);
+    return got; });
+  // a change too small to matter is "leave it"; his last change goes with the question
+  out.small = await page.evaluate(async () => {
+    const was = _ND.swap, real = window._ndJSON, took = _ND.tookTs, base = { locked: [{ name: "L" }], changes: [{ slot: "C", out: "A", in: "B" }], lineup: { proven: true }, held: [], gain: 1.3, bar: 3, worth: false };
+    const say = (o) => { _ND.swap = { 0: Object.assign({}, base, o) }; const d = document.createElement("div"); d.innerHTML = _ndSwapBox(0); return [d.textContent.replace(/\s+/g, " "), !!d.querySelector("details [data-nd=takeswap]"), !!d.querySelector("[data-nd=takeswap]")]; };
+    const got = [say({}), say({ bar: 5, locked: [] }), say({ worth: true, gain: 4.2 }), say({ worth: true, gain: -2, held: ["Hurt <Man>"] }), say({ worth: null, gain: 0 })];
+    let body = null; window._ndJSON = async (u, b) => { body = b; return { error: "x" }; }; _ND.tookTs = 123; await _ndLateSwap(window.__el, 0); const sent = [body.changed_ts];
+    const r = _ndSavedOf(0), had = r && r.changed_ts; if (r) { r.changed_ts = 456; await _ndLateSwap(window.__el, 0); sent.push(body.changed_ts); r.changed_ts = had; }
+    window._ndJSON = real; _ND.tookTs = took; _ND.swap = was; _ndDraw(window.__el); return [got, sent, !!r]; });
   await page.click('[data-nd="savtoggle"]'); await page.click('.nd-saved li:nth-child(1) [data-nd="delsaved"]'); await page.waitForFunction(() => _ND.saved.length === 1, null, { timeout: 20000 }); out.deleted = [await list(), await btn()];
   // a taken change says Save change only while there is a saved copy to change; and a read that failed in between never
   // leaves one slate's lineups and confirmations on the next one
@@ -1175,6 +1200,15 @@ def _browser_checks(ck):
             and "Saved lineups (2)" in o["opened"][5],
             "off DraftKings' slate, read again": o["opened2"] == [True, "4242", "✓ Saved"] and o["both"] == 2,
             "deleted": len(o["deleted"][0]) == 1 and o["deleted"][1] == "Not saved · Save", "Save change only with a copy": o["words"] == [True, False],
+            "✕ takes a lineup off the page": o["rm"]["no"] == 3 and o["rm"]["yes"] == [2, True, "s2", True, [0, 2], None, False]
+            and "Your saved lineups are still in the list" in o["rm"]["msg"] and o["rm"]["back"] == 2 and o["rm"]["last"] == [0, None, "{}", 3]
+            and o["rm"]["none"] == 0 and o["rm"]["saved"] is True and o["rm"]["btn"] == [["✕", f"Remove lineup #{k} from this page"] for k in (1, 2)],
+            "too small to matter: leave it": o["small"][0][0][0].startswith("Late swap: 1 locked (L). Leave it. The best change left is only 1.3 projected points better, too little to matter. See it anyway")
+            and o["small"][0][0][1] is True and "you changed this lineup within the hour, so the next change has to be worth 5 points" in o["small"][0][1][0]
+            and "Better for the open slots by 4.2 points: C A → B. Use it" in o["small"][0][2][0] and o["small"][0][2][1:] == [False, True]
+            and "Hurt <Man> may not play" in o["small"][0][3][0] and "Better for the open slots: C A → B." in o["small"][0][3][0]
+            and "Better for the open slots: C A → B." in o["small"][0][4][0],
+            "his last change goes with the question": o["small"][1:] == [[123, 456], True],
             "a failed read between two slates": o["failed"][0][0] == 2 and o["failed"][0][1] >= 1 and o["failed"][1:] == [True, 0, 0],
             "the screen": o["width"] <= 412 and o["errors"] == [], "no network": reached == []}
         ok = bool(want) and static and all(want.values())
@@ -1182,7 +1216,7 @@ def _browser_checks(ck):
             {k: o.get(k) for k in ("held", "held2", "busybox", "later", "head", "waiting", "offagain", "relisted", "tap",
                                    "allowed", "repool", "pasted", "nswap", "swap", "swapsame", "swapped", "taken",
                                    "moved", "moves", "mean", "conf", "kept", "rebuilt", "since", "edited", "save", "lists",
-                                   "other", "others", "back", "mark", "strip", "opened", "opened2", "both", "deleted", "words", "failed")}) + str(reached[:3])
+                                   "other", "others", "back", "mark", "strip", "opened", "opened2", "both", "deleted", "words", "failed", "rm", "small")}) + str(reached[:3])
     ck("UI1 the real page at 412 px, the app's own routes, a night played through: the held players lead the card, best "
        "value first; when ESPN drops one the table, the strip and the next build let him in without a tap, while "
        "DraftKings' own Out stays out; the setting he is typing, a minutes limit typed inside the table and the folds he "
@@ -1198,7 +1232,8 @@ def _browser_checks(ck):
        "after the page is closed and opened; Save keeps a lineup on the site: after a reload that empties the browser the "
        "list stands above everything with no slate loaded, one tap reads that slate again and brings back the lineup and "
        "his confirmations; a rebuilt lineup never passes for the saved one (amber, who is in and who is out, once over a "
-       "portfolio, and one tap to the saved one), a change is saved over its own copy, and ✕ deletes it; nothing wider than the screen, no "
+       "portfolio, and one tap to the saved one), a change is saved over its own copy, and ✕ deletes it; ✕ on a lineup takes it off the page and out of the browser for good, asked first when it is not saved, "
+       "the others keeping what is theirs; a change too small to matter reads \"Leave it\", the names one tap away; nothing wider than the screen, no "
        "script error", ok, why if not ok else "")
 
 

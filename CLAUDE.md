@@ -1611,13 +1611,14 @@ data-only `sim-history` branch (which never deploys):
   for the five 15-minute markets; `CRYPTO-429` once per ten minutes. Replay (`research/crypto_kalshi_rate.py`):
   recorder 108 -> 34 reads an hour, a fully throttled look 15 -> 3 requests, an open tab 16.2 -> 6.7 reads a minute.
   `KAL-candles` is `kalshi.price_move`, not crypto.
-- **UFC and tennis are PAUSED** (2026-12-23, `sport_pause.py`, guards `tests/guards_auto_sport_pause.py` SP1-SP4; the owner:
-  "Yea, pause UFC and Tennis, once/if Kalshi ever comes back to utah ill turn them both back on"). Paused in code, for the
-  server and the PC alike; to turn one back on take it out of `PAUSED` (or `VIGIL_UFC=on` / `VIGIL_TENNIS=on` on both machines).
-  - `ufc_sim.board` and `tennis_prices.board` answer None, so nothing is simulated, priced, logged or read from Kalshi for them:
+- **UFC, tennis and soccer are PAUSED** (2026-12-23, `sport_pause.py`, guards `tests/guards_auto_sport_pause.py` SP1-SP4; the
+  owner: "Yea, pause UFC and Tennis, once/if Kalshi ever comes back to utah ill turn them both back on", then "Keep crypto drop
+  soccer"). Paused in code, for the server and the PC alike; to turn one back on take it out of `PAUSED` (or `VIGIL_UFC=on` /
+  `VIGIL_TENNIS=on` / `VIGIL_SOCCER=on` on both machines). Crypto stays on.
+  - `ufc_sim.board`, `tennis_prices.board` and `soccer.board` (and with it the six-hourly refit) answer None, so nothing is simulated, priced, logged or read from Kalshi for them:
     pages, slip builders, UFC's DraftKings builder, best bets, the live tab, the recorder's three UFC passes, the PC's builds.
   - Records stay and what was already logged is still graded. `ufc_reg` stopped at 24 of 300 fights, and the tennis blend's
-    December read (13.2) was not made: gaps, not verdicts. The suite runs with both switched ON, so their guards still hold.
+    December read (13.2) was not made: gaps, not verdicts. The suite runs with all three switched ON, so their guards still hold.
 - **UFC, the deep dive** (2026-12-03, `research/reports/ufc_deep_dive.md`, scripts `research/ufc_dd_*.py`, a Fable
   agent's audit reproduced byte for byte offline by the orchestrator). The winner model LOSES to the book: 1,107 bouts
   2024-26 against ESPN's de-vigged close, +0.0896 nats a bout (SE 0.0110, by card), held-out blend weight 0.00 on 2025
@@ -2309,6 +2310,7 @@ data-only `sim-history` branch (which never deploys):
       kept text of a pasted NBA file) and brings back the lineup (NBA: with his confirmations).
     - The routes refuse the automation token on its presence, and no workflow may pull them: these are his own lineups
       (the PC's late-swap door, below, is the one exception).
+    - ✕ on a lineup of the card takes it off the page and out of the browser's own copies (`_ndRemove`); saved ones stay.
     - 40 a sport, never dropped behind his back; one goes two days after its slate's last game starts.
     - **A rebuilt lineup never passes for the saved one** (2026-12-23, the owner: "the star kept saying saved by the lineup
       so I assumed it was the same one because most of the people were the same"). The saved copy had not moved (replayed on
@@ -2324,8 +2326,11 @@ data-only `sim-history` branch (which never deploys):
       would have seen it earlier"), football 80 and 15. The SITE runs the page's own late swap with the settings and
       confirmations saved with the lineup; the PC keeps the time (the site's clock) on a thread beside the watcher and
       sends the email.
-    - It emails only for a reason: a man who is out, an NBA man in doubt he has not confirmed, or one point or more (`WORTH_PTS`,
-      the display rule, not a measurement). The same answer once; about an Out, once a start time. "Nothing better" is
+    - It emails only for a reason: a man who is out, an NBA man in doubt he has not confirmed, or a change worth making.
+      Basketball (`nba_dfs.swap_bar`, the card and the email alike): three projected points, five within an hour of his last
+      change; football one (`nfl_lateswap.WORTH_PTS`). Display rules, not measurements. The first night it was one, and none on
+      the card: "it changed like 3 times within 2 minutes and went back and forth between 2 lineups", the last for 1.3 points.
+      Under the bar the card says "Leave it", the names one tap away. The same answer once; about an Out, once a start time. "Nothing better" is
       silence, and the Saved lineups box says when it last looked, when it looks next and whether an email can come
       (`notify.state`: off / untested / on / failing, `pc.email` in `/api/version/full`). It promises a look only while the
       PC is asking for them (`swap_s`, its last ask), not while its light is on: the light is on for hours on older code.

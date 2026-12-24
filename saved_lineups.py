@@ -85,7 +85,7 @@ def _live(d, now):
 def _row(r, now):
     """One line of the list: everything the page needs to name it and open it, never the file's text."""
     out = {k: r.get(k) for k in ("id", "ts", "mode", "dg", "ids", "players", "salary", "games", "first_ts", "last_ts",
-                                 "confirmed")}
+                                 "confirmed", "changed_ts")}
     out["over"] = bool(r.get("last_ts") and r["last_ts"] <= now)
     out["look"], out["settings"] = r.get("look"), r.get("settings")
     return out
@@ -235,6 +235,8 @@ def _keep(rec, replace, now, file=None):
                 raise ValueError(f"{MAX_SAVED} lineups are saved already: delete one first")
             at = {"id": secrets.token_hex(6)}
             rows.append(at)
+        elif set(at["ids"]) != set(ids):
+            at["changed_ts"] = now                 # other players: Late swap asks more of the next change (nba_dfs.swap_bar)
         at.update(rec)
         if file is not None:
             d["files"][rec["sig"]] = file

@@ -4055,6 +4055,11 @@ async function loadSoccer(attempt) {
   if (!attempt) box.innerHTML = `<div class="empty">Pricing every Kalshi soccer match - eighty leagues read from Kalshi, two years of results from ESPN, the goals model fitted (~1 min cold, ~20s warm). Auto-refreshes.</div>`;
   try {
     const d = await (await fetch("/api/soccer/board")).json();
+    if (d.paused) {                       // sport_pause: nothing to sort, find or build from
+      document.querySelectorAll("#tab-soccer .row, #tab-soccer .combomaker, #tab-soccer .sub").forEach((x) => x.classList.add("hidden"));
+      box.innerHTML = `<div class="empty">${escapeHtml(d.error)}</div>`;
+      return;
+    }
     if (d.error) {
       if (attempt < 40) { setTimeout(() => loadSoccer(attempt + 1), 6000); return; }
       box.innerHTML = `<div class="empty">${escapeHtml(d.error)}</div>`;

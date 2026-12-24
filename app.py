@@ -5982,7 +5982,8 @@ def api_nba_dfs_lateswap():
         return jsonify({"error": "lineup: the eight upload ids in DraftKings' slot order"}), 400
     pj = _nba_dfs_proj(slate, _nba_minutes_model(d))
     try:
-        res = nba_dfs.late_swap(slate, pj, lineup, d.get("settings") if isinstance(d.get("settings"), dict) else {})
+        res = nba_dfs.late_swap(slate, pj, lineup, d.get("settings") if isinstance(d.get("settings"), dict) else {},
+                                changed_ts=d["changed_ts"] if isinstance(d.get("changed_ts"), (int, float)) else None)
     except nba_dfs.Busy as e:
         return jsonify({"error": f"busy, try again: {e}", "busy": True}), 429
     except ValueError as e:
@@ -6236,6 +6237,8 @@ def api_soccer_board():
     """Every Kalshi soccer match priced by the goals model (soccer.board):
     built in a background thread and shared on disk, like the NBA and NHL
     slates; 502 while the first build runs."""
+    if sport_pause.paused("soccer"):
+        return jsonify({"paused": True, "error": sport_pause.message("soccer")})
     try:
         import soccer
         data = soccer.board()
@@ -6256,6 +6259,8 @@ def api_soccer_combo():
     locked = _locked("mixed_parlay")
     if locked:
         return locked
+    if sport_pause.paused("soccer"):
+        return jsonify({"paused": True, "error": sport_pause.message("soccer")}), 409
     n = tiers.cap_legs(_tier(), request.args.get("n", 4))
     day = request.args.get("day") or None
     if day:
