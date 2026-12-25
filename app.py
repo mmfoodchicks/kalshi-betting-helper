@@ -3238,9 +3238,9 @@ def api_dfs_tourney_request():
                 # $0 slate: one timed-out read refused a classic Build ("the biggest is $0") while a showdown pressed in
                 # the same minute was queued (reproduced 2026-12-25). A lobby that answered without this slate has
                 # locked or pulled it: queued, it would be owed and refused every cycle for days
-                pools = [(str(c.get("draft_group_id")), float(c.get("prize_pool") or 0)) for c in dk.contests(sport)]
-                top = max((p for g, p in pools if g == str(dg)), default=0.0) if pools else None
-                if pools and all(g != str(dg) for g, _p in pools):
+                pools = [float(c.get("prize_pool") or 0) for c in dk.contests(sport, draft_group_id=dg)]
+                top = max(pools, default=None)
+                if not pools and dk.contests(sport):
                     _tourney_press(dg, kind, "refused - DraftKings no longer lists this slate")
                     return jsonify({"error": "DraftKings no longer lists this slate (it has locked, or was pulled)"}), 400
             except Exception as e:

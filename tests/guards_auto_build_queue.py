@@ -59,7 +59,11 @@ def _site_checks(ck):
         sd, cl = press(1583, "showdown").get_json(), press(1579).get_json()
         on_list = sorted((r["dg"], r["kind"]) for r in A._tourney_pending())
         dk.slates = lambda sport: []
-        dk.contests = lambda sport, draft_group_id=None: [{"prize_pool": 250000.0, "draft_group_id": 1600}]
+
+        def lobby(dg, pool):                         # dk.contests on a lobby that lists one slate
+            row = {"prize_pool": pool, "draft_group_id": dg}
+            return lambda sport, draft_group_id=None: [row] if draft_group_id in (None, dg) else []
+        dk.contests = lobby(1600, 250000.0)
         small, locked = press(1600), press(1601)
         ck("BQ1 a classic Build pressed while DraftKings' lobby does not answer is queued like a showdown's, for the PC to "
            "decide; a slate whose biggest contest is $250,000 is still refused, with the figure, and so is one a lobby that "
@@ -71,7 +75,7 @@ def _site_checks(ck):
            str((sd, cl, on_list, small.get_json(), locked.get_json())))
 
         # ---- BQ2 ------------------------------------------------------------------------------------------------
-        dk.contests = lambda sport, draft_group_id=None: [{"prize_pool": 2.5e6, "draft_group_id": 1579}]
+        dk.contests = lobby(1579, 2.5e6)
         again = press(1579).get_json()
         bad = press(1579, pick={"force": "Secret Name"})
         press(1583, "showdown", cancel=True)
