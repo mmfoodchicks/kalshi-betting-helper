@@ -122,18 +122,20 @@ improved") is what is left in reach; "showdown field calibrated" is not: P2 can 
 changes a board, and nothing about the candidates changes between reads (`sd_field.py` and the protocol are pinned).
 
 **Skipped** (protocol section 1: a slate missing an input is skipped with its reason, never replaced by choice).
-The owner tried all three on 2026-12-22 and DraftKings served an empty file (0 bytes): it had cleared them.
+The first three the owner had entered: on 2026-12-22 DraftKings served an empty file (0 bytes) for each, so it had
+cleared them. The last two the owner never entered, and DraftKings shows standings only to a contest's entrants.
 
 | slate | contest | why |
 |---|---|---|
 | HOU @ PIT, 12-06 | 198502028 | no export: cleared by DraftKings before it was downloaded |
 | DAL @ SEA, 12-07 | 198502097 | the same |
 | MIN @ NE, 12-10 | 198629234 | the same |
+| DET @ MIN, 12-20 | 198946261 | no export: the owner had no entry in it |
+| NE @ KC, 12-21 | 198946367 | the same |
 
-**Waiting for an export**: DET @ MIN (12-20, 198946261) and NE @ KC (12-21, 198946367), both $1M with a board built
-before lock. In the calendar's order they come before HOU @ PHI (12-24), read as soon as its export came: each contest is read
-once, on its own, so the order they arrive in decides nothing. The reads, the skips and these two are every
-showdown whose largest contest was $1M or more among the boards on the data branch since the registration (the PC
-builds one for each of $500,000 or more). How long DraftKings keeps an export is not known
-exactly: 12-10's was gone twelve days later, and the two of 12-13 and 12-14 were written on game night, so they may
-have been downloaded then. Ask the morning after each game.
+A game the owner does not enter is a skip, recorded here, and nobody is asked to enter one for the test: with fewer than
+eight reads by the Super Bowl the test is INCOMPLETE and claims nothing (protocol section 1). The reads and the skips
+are every showdown whose largest contest was $1M or more among the boards on the data branch since the registration (the
+PC builds one for each of $500,000 or more). How long DraftKings keeps an export is not known exactly: 12-10's was gone
+twelve days later, and the two of 12-13 and 12-14 were written on game night, so they may have been downloaded then. For
+a game the owner entered, ask the morning after.

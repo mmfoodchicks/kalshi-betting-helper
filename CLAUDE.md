@@ -1300,11 +1300,12 @@ data-only `sim-history` branch (which never deploys):
   ownership better on 7 of 9 (S2: 0 of 9), copies within 2x on 1 of 7. Test: the next EIGHT $1M+ NFL showdowns
   locking after 2026-12-02 17:42 UTC, each read once from the served board (data branch, built before lock) and
   the committed final summary; P1 collision, P2 the 20 builds, P3 ownership, each needing 6 of 8; P2 is EXPECTED
-  to fail. The owner must send every such contest's export. Nothing changes a board. **Read so far (2026-12-25, 5 of
+  to fail. The owner sends the export of each such contest he entered. Nothing changes a board. **Read so far (2026-12-25, 5 of
   8, guard SF6)**: S1 held P1 and P3 on all five (KC @ LAR, BUF @ GB, PIT @ JAX, SF @ LAC, HOU @ PHI) and P2 on none, so
   "calibrated" is out of reach and "concentration and ownership improved" needs 1 of the next 3. HOU @ PIT, DAL @ SEA
   and MIN @ NE are skips: DraftKings clears an export after a while and serves a 0-BYTE file, so get each one the
-  morning after. DET @ MIN (12-20) and NE @ KC (12-21) are still owed.
+  morning after. DET @ MIN and NE @ KC are skips too: DraftKings shows standings only to a contest's ENTRANTS and the
+  owner was not in them -- ask only for a contest he entered, and never ask him to enter one.
 - **Owner decisions, 2026-11-27** (coaching and C3).
   - The 5% family-wise one-sided false-positive rate for R1's criterion 4 and its confirmatory test is
     APPROVED, on the condition that the calculation covers every scheduled look and the conditional

@@ -232,7 +232,7 @@ def run(ck):
     reads = [json.load(open(os.path.join(ddir, f))) for f in sorted(os.listdir(ddir)) if f.startswith("read_")]
     idx_f = json.load(open(os.path.join(fdir, "index.json")))
     import nfl_dfs as _nd6
-    skipped = {198502028, 198502097, 198629234}
+    skipped = {198502028, 198502097, 198629234, 198946261, 198946367}
     off = []
     for r in reads:
         c = str(r["contest_id"])
