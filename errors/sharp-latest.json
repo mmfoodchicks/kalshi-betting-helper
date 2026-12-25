@@ -586,8 +586,8 @@
   "nfl": {
    "abandoned": 0,
    "close": {
-    "avg_capture_c": 0.88,
-    "flat_pct": 10.0,
+    "avg_capture_c": 0.89,
+    "flat_pct": 10.3,
     "n": 350,
     "ready": true,
     "toward_pct": 53.7
@@ -738,16 +738,16 @@
     "ready": true,
     "toward_pct": 49.0
    },
-   "graded": 11166,
+   "graded": 11169,
    "logged": 11742,
    "vs_market": {
     "beats_market": false,
-    "edge": -0.0359,
+    "edge": -0.036,
     "market_brier": 0.1921,
     "market_logloss": 0.5674,
     "model_brier": 0.2077,
     "model_logloss": 0.6033,
-    "n": 11166,
+    "n": 11169,
     "ready": true
    }
   },
@@ -758,7 +758,7 @@
     "flat_pct": 9.1,
     "n": 2617,
     "ready": true,
-    "toward_pct": 50.0
+    "toward_pct": 49.9
    },
    "graded": 3153,
    "logged": 3211,
@@ -827,9 +827,9 @@
      "edge": 0.0364,
      "market_brier": 0.2282,
      "market_logloss": 0.6452,
-     "model_brier": 0.2106,
+     "model_brier": 0.2105,
      "model_logloss": 0.6088,
-     "n": 21018,
+     "n": 21020,
      "ready": true
     },
     "KXWTACHALLENGERMATCH": {
@@ -858,7 +858,7 @@
     "ready": true,
     "toward_pct": 53.8
    },
-   "graded": 59734,
+   "graded": 59736,
    "logged": 61016,
    "vs_market": {
     "beats_market": true,
@@ -867,7 +867,7 @@
     "market_logloss": 0.6362,
     "model_brier": 0.2134,
     "model_logloss": 0.6145,
-    "n": 59732,
+    "n": 59734,
     "ready": true
    }
   },
@@ -904,10 +904,10 @@
     "KXITFWMATCH": {
      "edge": 0.0434,
      "market_brier": 0.2109,
-     "market_logloss": 0.607,
+     "market_logloss": 0.6069,
      "model_brier": 0.1907,
-     "model_logloss": 0.5636,
-     "n": 5678,
+     "model_logloss": 0.5635,
+     "n": 5680,
      "ready": true
     },
     "KXWTACHALLENGERMATCH": {
@@ -933,7 +933,7 @@
     "n": 0,
     "ready": false
    },
-   "graded": 15512,
+   "graded": 15514,
    "logged": 16138,
    "shadow": true,
    "vs_market": {
@@ -943,7 +943,7 @@
     "market_logloss": 0.5996,
     "model_brier": 0.2047,
     "model_logloss": 0.5949,
-    "n": 15512,
+    "n": 15514,
     "ready": true
    }
   },
