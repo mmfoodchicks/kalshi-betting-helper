@@ -4,7 +4,7 @@ name: windows
 on:
   push:
     branches: ["claude/kalshi-crypto-predictor-explore-5x0lvp"]
-    paths: ["tests/win_nba_child.py", ".github/workflows/windows.yml", "nba_dfs_live.py", "nba_dfs_proj.py"]
+    paths: ["tests/win_nba_child.py", ".github/workflows/windows.yml", "nba_dfs_live.py", "nba_dfs_proj.py", "pc_worker.py"]
   workflow_dispatch:
 
 jobs:

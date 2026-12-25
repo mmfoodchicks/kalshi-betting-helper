@@ -422,14 +422,14 @@ def _mail_checks(ck):
         N.state(cfg=dict(CFG, events=["nba"]), state_path=sp)
     a = [N.swap_found(look, v, **kw), N.swap_found(look, v, **kw), N.swap_found(dict(look, wave_ts=t + 1800), v, **kw)]
     s, b = box[0]
-    says = s == "Vigil: NBA Hurt Star OUT, swap before Thu 5:30 PM MT" and "OUT: Hurt Star\nTake out: Hurt Star\nPut in: Third\n" in b \
-        and "+31.4 projected points" in b \
-        and "  PG   New Guard   (was Hurt Star)\n  SG   Same Man\n" in b and f"{N.SITE}/#nba/dfs/abc123" in b \
+    says = s == "Vigil: NBA Hurt Star OUT, swap before Thu 5:30 PM MT" and "OUT: Hurt Star\nPoint change: +31.4 projected points\n" in b \
+        and f"{N.SITE}/#nba/dfs/abc123" in b and 0 < b.index("Tap Use it, then Save change") < b.index("in your DraftKings entry") \
         and "You have until Thu 5:30 PM MT: DraftKings locks each player when his own game starts, and nobody in this change starts before then." in b and "Vigil never touches the entry" in b
     better = dict(v, out=[], gain=2.3)
     c = [N.swap_found(look, better, **kw), N.swap_found(dict(look, wave_ts=t + 1800), better, **kw),
          N.swap_found(look, dict(better, id="other"), **kw)]
-    better_ok = c == ["sent", "dup", "sent"] and box[2][0] == "Vigil: NBA better lineup, +2.3 projected points, before Thu 5:30 PM MT"
+    better_ok = c == ["sent", "dup", "sent"] and box[2][0] == "Vigil: NBA better lineup, +2.3 projected points, before Thu 5:30 PM MT" \
+        and "Point change: +2.3 projected points\n" in box[2][1]
     # two starts closer than the lead: the later one's look, run before the earlier, is no second email
     soon = [N.swap_found(dict(look, wave_ts=t + 600), dict(v, by_ts=t, next_ts=t), **kw), N.swap_found(dict(look, wave_ts=t + 600), dict(v, id="z", by_ts=t, next_ts=t), **kw)]
     near = soon == ["dup", "sent"] and "before Thu 5:30 PM MT" in box[-1][0] and "5:40" not in box[-1][1]
@@ -442,11 +442,13 @@ def _mail_checks(ck):
     doubt = "NFL check Hurt Star (questionable) before" in box[-1][0] and "you have not confirmed him: Hurt Star (questionable)" in box[-1][1] \
         and "-4.0 projected points" in box[-1][1] and "Note: no fresh injury read for X." in box[-1][1]
     N.swap_found(look, dict(v, id="none", lineup=[], gain=None, note="no replacement was found: the cap"), **kw)
-    bare = "OUT: Hurt Star" in box[-1][1] and "Take out" not in box[-1][1] and "no replacement was found" in box[-1][1] \
+    bare = "OUT: Hurt Star" in box[-1][1] and "Point change:" not in box[-1][1] and "Use it" not in box[-1][1] and "no replacement was found" in box[-1][1] \
         and "that is when his game starts" in box[-1][1]
     u = [N.swap_unrun(look, {"id": "abc123", "error": "no store tonight"}, **kw) for _ in range(2)]
     unrun = u == ["sent", "dup"] and "run Late swap yourself before Thu 5:30 PM MT" in box[-1][0] and "Why: no store tonight" in box[-1][1] \
         and "#nba/dfs/abc123" in box[-1][1]
+    # the lineup itself is never in an email (2026-12-25): one had been entered from it and never saved here
+    unnamed = len(box) >= 9 and not [n for n in ("New Guard", "Same Man", "Moved Man", "Third") for m in box if n in m[0] + m[1]]
     # past the day's cap the simulations stop and these do not, up to their own
     cp = os.path.join(tmp, "cap.json")
     with open(cp, "w", encoding="utf-8") as fh:
@@ -470,9 +472,9 @@ def _mail_checks(ck):
         errlog.note = keep
     word = states == [("untested", "off", "off", "untested"), "on", "failing", "on"]
     private = "mnop" not in json.dumps([open(os.path.join(tmp, f), encoding="utf-8").read() for f in os.listdir(tmp)])
-    ok = [a == ["sent", "dup", "sent"], says, better_ok, near, six, doubt, bare, unrun, capped, word, private]
-    ck("SW5 the email says it all: who is out or in doubt, who to take out and put in, the points, the whole lineup after "
-       "it with who each new man replaces, the time to do it by (the first start among the men it touches, though the slate's next is sooner), that Vigil never touches the entry, and the link; the "
+    ok = [unnamed, a == ["sent", "dup", "sent"], says, better_ok, near, six, doubt, bare, unrun, capped, word, private]
+    ck("SW5 the email says it all: who is out or in doubt, what the change is worth in points and never who goes in "
+       "or comes out, so nothing is entered that was not saved here first, the time to do it by (the first start among the men it touches, though the slate's next is sooner), that Vigil never touches the entry, and the link; the "
        "same better lineup is told once, a man who is out once a start time, a look Vigil could not make once a start "
        "with why; past the day's cap the simulations' emails stop and these have room of their own; the word the site "
        "shows is off, untested, on or failing, and a send that works clears a failure; a list of events written before "

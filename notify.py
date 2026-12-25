@@ -386,35 +386,39 @@ def nightly(jobs, now=None, **kw):
 
 
 def _swap_steps(look, v, at):
-    why = "nobody in this change starts before then" if v["lineup"] else "that is when his game starts"
-    return ["", f"You have until {at}: DraftKings locks each player when his own game starts, and {why}.",
-            "To do it: make the change in your DraftKings entry. Vigil never touches the entry. Then "
-            "open the lineup here, tap Use it and Save change, so the next look starts from what you entered:",
-            f"{SITE}/#{look['sport']}/dfs/{v['id']}"]
+    link = f"{SITE}/#{look['sport']}/dfs/{v['id']}"
+    if not v["lineup"]:
+        return ["", f"You have until {at}: DraftKings locks each player when his own game starts, and that is when his game starts.",
+                "Open your lineup here. Vigil never touches your DraftKings entry:", link]
+    return ["", "The new lineup is on Vigil, not in this email. Open it here:", link,
+            "1. Tap Use it, then Save change. Vigil then watches the lineup you really have.",
+            "2. Make the same change in your DraftKings entry. Vigil never touches the entry.", "",
+            f"You have until {at}: DraftKings locks each player when his own game starts, and nobody in this change starts before then."]
 
 
 def swap_found(look, v, **kw):
     """Vigil ran Late swap on a saved lineup by itself and there is a reason to change it (swap_watch's verdict `v` on
     the look it was made for). The time to do it by is the first start among the men the change touches (`by_ts`,
     swap_watch._by). The same answer is sent once; one about a man who is out, once for each start time of the slate
-    (`next_ts`: with two starts closer than the lead, the later one's look runs while the earlier is still ahead)."""
+    (`next_ts`: with two starts closer than the lead, the later one's look runs while the earlier is still ahead).
+
+    It never says who goes in or comes out, only what the change is worth (2026-12-25, the owner: "Remove the players from
+    the email so I don't do it again. But still tell me the point gain"). The emailed lineup had been
+    entered on DraftKings and never saved here, so every later look was at a lineup no longer played. A man who is out or in doubt is still
+    named: that is the news, and nobody can enter a lineup from it."""
     import hashlib
     nxt = v.get("next_ts") or look["wave_ts"]
     by = v.get("by_ts") or nxt
     sport, at = str(look["sport"]), _mt_time(by)
-    gain, moved = v.get("gain"), [r for r in v["lineup"] if r["was"]]
-    was, now_in = [r["was"] for r in moved], [r["name"] for r in moved]
-    leave, come = [x for x in was if x not in now_in], [x for x in now_in if x not in was]
+    gain = v.get("gain")
     size = f"{gain:+.1f} {v['measure']}" if gain is not None else ""
     title = (f"{', '.join(v['out'])} OUT, swap before {at}" if v["out"] else
              f"check {', '.join(v['doubt'])} before {at}" if v["doubt"] else f"better lineup, {size}, before {at}")
     lines = [f"Vigil ran Late swap on the {sport.upper()} lineup you saved {_mt_time(v.get('saved_ts'))}.", ""]
     lines += [f"OUT: {x}" for x in v["out"]]
     lines += [f"In doubt, and you have not confirmed him: {x}. Late swap leaves him out until you do." for x in v["doubt"]]
-    if moved:
-        lines += [f"Take out: {', '.join(leave)}", f"Put in: {', '.join(come)}", f"Change: {size}", "",
-                  "The whole lineup after it:"]
-        lines += [f"  {r['slot']:<5}{r['name']}" + (f"   (was {r['was']})" if r["was"] else "") for r in v["lineup"]]
+    if v["lineup"]:
+        lines.append(f"Point change: {size}")
     if v.get("note"):
         lines += ["", f"Note: {v['note']}."]
     lines += _swap_steps(look, v, at) + ["", "Projections are not results."]

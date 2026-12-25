@@ -2345,6 +2345,10 @@ data-only `sim-history` branch (which never deploys):
       always told. A look that cannot be made says nothing while another is minutes away.
     - `/api/pc/swaps` POST is the ONE automation answer that holds his players. No workflow may name it (SV3).
     - The email's link (`#nba/dfs/<id>`) opens that lineup with Late swap already run. Vigil never touches the entry.
+    - The email never says who goes in or comes out, only the point change, the deadline and the link (2026-12-25, the owner:
+      "Remove the players from the email so I don't do it again. But still tell me the point gain"): the emailed lineup had been
+      entered on DraftKings and never saved here, so the later looks were at a lineup no longer played. A man who is out or
+      in doubt is still named (guard SW5).
   - **One name key** (guards NN1-NN6): DraftKings' "Alexandre Sarr" is ESPN's "Alex Sarr", so he had a dash for a
     projection on every Washington night (found 2026-12-22 on the owner's paste). `nba_projection._FIRST` holds the
     first names the two spell differently, a pair only once seen on both sides; the engine's own join uses the same key
