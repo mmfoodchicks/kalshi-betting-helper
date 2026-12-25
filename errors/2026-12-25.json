@@ -1,6 +1,28 @@
 {
  "errors": [
   {
+   "code": "FIELDCAP-snapshot",
+   "id": 5035,
+   "last_ts": 1798217749.2853415,
+   "msg": "URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
+   "n": 1,
+   "path": null,
+   "pid": 166,
+   "tb": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1361, in do_open\n    h.request(req.get_method(), req.selector, req.data, headers,\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1351, in request\n    self._send_request(method, url, body, headers, encode_chunked)\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1397, in _send_request\n    self.endheaders(body, encode_chunked=encode_chunked)\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1346, in endheaders\n    self._send_output(message_body, encode_chunked=encode_chunked)\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1106, in _send_output\n    self.send(msg)\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1044, in send\n    self.connect()\n  File \"/usr/local/lib/python3.11/http/client.py\", line 1523, in connect\n    self.sock = self._context.wrap_socket(self.sock,\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 517, in wrap_socket\n    return self.sslsocket_class._create(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1117, in _create\n    self.do_handshake()\n  File \"/usr/local/lib/python3.11/ssl.py\", line 1395, in do_handshake\n    self._sslobj.do_handshake()\nTimeoutError: _ssl.c:1001: The handshake operation timed out\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/app/dfs_field_capture.py\", line 247, in tick\n    return snapshot(now)\n           ^^^^^^^^^^^^^\n  File \"/app/dfs_field_capture.py\", line 141, in snapshot\n    payload = racing._get_json(nfl_props_log._ESPN) or {}\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/racing.py\", line 51, in _get_json\n    with urllib.request.urlopen(req, timeout=timeout) as resp:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 216, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 519, in open\n    response = self._open(req, data)\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 536, in _open\n    result = self._call_chain(self.handle_open, protocol, protocol +\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 496, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1404, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/urllib/request.py\", line 1364, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>\n",
+   "ts": 1798217749.2853415
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 5034,
+   "last_ts": 1798217737.1909604,
+   "msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 269 rungs in 15 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 166,
+   "tb": "",
+   "ts": 1798217737.1909604
+  },
+  {
    "code": "NBAFIVE-seen",
    "id": 5033,
    "last_ts": 1798217122.9117877,
@@ -8394,15 +8416,15 @@
    "ts": 1797614347.0923195
   }
  ],
- "generated_at": 1798217562.930295,
+ "generated_at": 1798217885.613287,
  "summary": [
   {
    "code": "NFL-DRIFT",
    "first_ts": 1797614440.2586734,
-   "last_msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 268 rungs in 15 games",
-   "last_ts": 1798216834.8929942,
-   "n": 331,
-   "variants": 205
+   "last_msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 269 rungs in 15 games",
+   "last_ts": 1798217737.1909604,
+   "n": 332,
+   "variants": 206
   },
   {
    "code": "CRYPTO-429",
@@ -8507,6 +8529,14 @@
    "last_ts": 1797805744.7959182,
    "n": 2,
    "variants": 2
+  },
+  {
+   "code": "FIELDCAP-snapshot",
+   "first_ts": 1798217749.2853415,
+   "last_msg": "URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
+   "last_ts": 1798217749.2853415,
+   "n": 1,
+   "variants": 1
   },
   {
    "code": "LEARN-unseen",
