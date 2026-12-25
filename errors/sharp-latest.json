@@ -525,7 +525,7 @@
    "abandoned": 0,
    "close": {
     "avg_capture_c": -0.07,
-    "flat_pct": 8.0,
+    "flat_pct": 8.1,
     "n": 690,
     "ready": true,
     "toward_pct": 47.1
@@ -797,12 +797,12 @@
    "abandoned": 148,
    "by_series": {
     "KXATPCHALLENGERMATCH": {
-     "edge": -0.0054,
-     "market_brier": 0.21,
-     "market_logloss": 0.6056,
-     "model_brier": 0.2124,
-     "model_logloss": 0.611,
-     "n": 9438,
+     "edge": -0.0053,
+     "market_brier": 0.2101,
+     "market_logloss": 0.6058,
+     "model_brier": 0.2125,
+     "model_logloss": 0.6111,
+     "n": 9444,
      "ready": true
     },
     "KXATPMATCH": {
@@ -858,16 +858,16 @@
     "ready": true,
     "toward_pct": 53.8
    },
-   "graded": 59716,
+   "graded": 59722,
    "logged": 61016,
    "vs_market": {
     "beats_market": true,
     "edge": 0.0217,
-    "market_brier": 0.224,
+    "market_brier": 0.2241,
     "market_logloss": 0.6362,
-    "model_brier": 0.2134,
+    "model_brier": 0.2135,
     "model_logloss": 0.6145,
-    "n": 59714,
+    "n": 59720,
     "ready": true
    }
   },
@@ -875,12 +875,12 @@
    "abandoned": 0,
    "by_series": {
     "KXATPCHALLENGERMATCH": {
-     "edge": -0.0378,
-     "market_brier": 0.2039,
-     "market_logloss": 0.5911,
-     "model_brier": 0.2205,
-     "model_logloss": 0.6289,
-     "n": 3640,
+     "edge": -0.0374,
+     "market_brier": 0.2041,
+     "market_logloss": 0.5917,
+     "model_brier": 0.2206,
+     "model_logloss": 0.6291,
+     "n": 3644,
      "ready": true
     },
     "KXATPMATCH": {
@@ -933,17 +933,17 @@
     "n": 0,
     "ready": false
    },
-   "graded": 15496,
+   "graded": 15500,
    "logged": 16138,
    "shadow": true,
    "vs_market": {
     "beats_market": true,
-    "edge": 0.0046,
-    "market_brier": 0.2076,
-    "market_logloss": 0.5995,
+    "edge": 0.0047,
+    "market_brier": 0.2077,
+    "market_logloss": 0.5997,
     "model_brier": 0.2047,
-    "model_logloss": 0.5949,
-    "n": 15496,
+    "model_logloss": 0.595,
+    "n": 15500,
     "ready": true
    }
   },

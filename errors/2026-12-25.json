@@ -2,6 +2,28 @@
  "errors": [
   {
    "code": "NFL-DRIFT",
+   "id": 5031,
+   "last_ts": 1798216834.8929942,
+   "msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 268 rungs in 15 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 123,
+   "tb": "",
+   "ts": 1798216834.8929942
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 5030,
+   "last_ts": 1798215000.5821261,
+   "msg": "Rush Yds: the model sits -4.6 points off Kalshi's mid over 270 rungs in 15 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 123,
+   "tb": "",
+   "ts": 1798215000.5821261
+  },
+  {
+   "code": "NFL-DRIFT",
    "id": 5029,
    "last_ts": 1798213330.5450194,
    "msg": "Rush Yds: the model sits -4.7 points off Kalshi's mid over 268 rungs in 15 games",
@@ -8370,50 +8392,17 @@
    "pid": 1205,
    "tb": "",
    "ts": 1797612304.2004874
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4268,
-   "last_ts": 1797611786.4664485,
-   "msg": "Rush Yds: the model sits -5.6 points off Kalshi's mid over 214 rungs in 15 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 1205,
-   "tb": "",
-   "ts": 1797611786.4664485
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4267,
-   "last_ts": 1797609961.976724,
-   "msg": "Rush Yds: the model sits -6.1 points off Kalshi's mid over 212 rungs in 15 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 1205,
-   "tb": "",
-   "ts": 1797609961.976724
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4266,
-   "last_ts": 1797609595.7037392,
-   "msg": "Rush Yds: the model sits -6.0 points off Kalshi's mid over 213 rungs in 15 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 1179,
-   "tb": "",
-   "ts": 1797609595.7037392
   }
  ],
- "generated_at": 1798214248.6681836,
+ "generated_at": 1798217044.505031,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1797609595.7037392,
-   "last_msg": "Rush Yds: the model sits -4.7 points off Kalshi's mid over 268 rungs in 15 games",
-   "last_ts": 1798213330.5450194,
-   "n": 335,
-   "variants": 207
+   "first_ts": 1797612618.4426243,
+   "last_msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 268 rungs in 15 games",
+   "last_ts": 1798216834.8929942,
+   "n": 332,
+   "variants": 206
   },
   {
    "code": "CRYPTO-429",
