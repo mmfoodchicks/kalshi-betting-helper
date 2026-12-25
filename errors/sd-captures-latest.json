@@ -1049,6 +1049,21 @@
    "replay": "exact",
    "started_ts": 1798139757.396935,
    "status": "captured"
+  },
+  {
+   "bytes": 71548349,
+   "commit": "e66172db14c0a484d2046034a18c191771bfd72b",
+   "dg": 158538,
+   "dir": "158538_close_1798158897",
+   "ended_ts": 1798159074.0681307,
+   "label": "close",
+   "lock_ts": 1798161300,
+   "manifest_sha256": "4167efc829c83d703fe6380e7a7e9548ce9a5970d16c6869d6223e89b47897ed",
+   "net_requests": 64,
+   "received_ts": 1798159207.2285068,
+   "replay": "exact",
+   "started_ts": 1798158898.1483738,
+   "status": "captured"
   }
  ]
 }
