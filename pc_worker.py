@@ -889,13 +889,6 @@ _CL_FULL_GUESS_S = 2700         # no timed board to scale from yet
 # The Sunday main slate builds against every contest with a seven-figure
 # pool (the $5, $100 and $4,444 Millionaires share one board). Owner: "as a
 # rule only list and do Sunday ones that are over 1 Mil in pool."
-_STATUS_WINDOWS = (("nightly", 3, 0, 3, 59, None), ("sunday", 11, 35, 12, 15, 6))
-# When a SHOWDOWN board is re-checked for STATUS changes (Eastern): every
-# night at 3:00, and Sunday 11:35-12:15 after the inactives post at 11:30.
-# Owner: "let it run nightly to check ONLY for players changing their status
-# ... yes Sunday before the games run rebuild it." The Sunday main slate's
-# board no longer reads these: it runs on _CL_WEEK_WINDOWS below.
-
 # The Sunday main slate's board (the Millionaires) is the better part of an
 # hour of the PC (2,578 s on 2026-10-22, 180,000 worlds). It built the moment
 # the slate posted and then on every name DraftKings dropped from the pool
@@ -1063,24 +1056,6 @@ def _tourney_state_save(state):
         print(f"[vigil-pc] tourney: state not saved ({e})")
 
 
-def _status_window_key():
-    """The status-check window we are in right now, as a once-per-window
-    key ('2026-09-13 sunday'), or None outside the windows."""
-    import datetime
-    try:
-        from zoneinfo import ZoneInfo
-        now = datetime.datetime.now(ZoneInfo("America/New_York"))
-    except Exception:
-        now = datetime.datetime.now()
-    hm = (now.hour, now.minute)
-    for name, h1, m1, h2, m2, wd in _STATUS_WINDOWS:
-        if wd is not None and now.weekday() != wd:
-            continue
-        if (h1, m1) <= hm <= (h2, m2):
-            return f"{now.date().isoformat()} {name}"
-    return None
-
-
 def _status_changed(board):
     """(changed, detail) -- the board's pivotal players re-read from Sleeper.
     A class change in either direction counts: playing -> questionable ->
@@ -1109,13 +1084,10 @@ def _expected_engine(kind):
     return dfs_tourney.SD_ENGINE if kind == "showdown" else dfs_tourney.ENGINE
 
 
-# Minutes before kickoff, and the name of the window. A showdown board built
-# on Thursday was being served at Sunday kickoff unchanged, because the only
-# rebuild triggers were pool MEMBERSHIP and an explicit request -- neither of
-# which fires for a price move, a demotion, or news. These windows make a
-# refresh mandatory as lock approaches, at a cadence a twenty-minute build can
-# actually keep: four hours out, two hours out, one hour out, and a last look
-# ~25 minutes before kickoff.
+# Minutes before kickoff, and the name of the window. The PC builds a showdown for itself only inside these four hours
+# (the owner, 2026-12-25: "showdowns run far too often ... there's about to be a ton of showdown runs and I don't want my
+# computer to be inundated"). Until then every price or status DraftKings moved rebuilt the board as much as eight days
+# before the game: 46 builds seen for 12 games since 12-10, 33 of them before game day, about six hours of the PC.
 _PRELOCK_WINDOWS = ((240, 121, "T-4h"), (120, 61, "T-2h"), (60, 26, "T-1h"), (25, 6, "T-25m"))
 
 
@@ -1133,46 +1105,37 @@ def _prelock_window(starts_ts, now_ts=None):
     return None, mins
 
 
-def _rebuild_reason(board, pool_sig, req, state, dg, status_key, prelock_key=None):
-    """(why to rebuild now or None, the once-per-window key this decision
-    used or None).
+# What each window owes: a board built no longer than this many minutes before lock. So one build at four hours and one
+# in the last hour (after the inactives, posted 90 minutes out); the two-hour window builds only when the first was
+# missed (the PC off), the last look only when the hour's was, or when a player's status moved since.
+_SD_BUILT_WITHIN = {"T-4h": 240, "T-2h": 240, "T-1h": 60, "T-25m": 60}
 
-    PURE: it reads state and never writes it. The window is consumed by the
-    caller, and only after the outcome is known. It used to be stamped here,
-    before the build was even attempted, so a build that then threw -- a DK
-    timeout, a bad slate -- burned the window and the board sat unrebuilt
-    until the next one. A failed rebuild is now retried on the next cycle."""
+
+def _rebuild_reason(board, pool_sig, req, prelock_key=None, mins_left=None):
+    """Why this showdown is built now, or None. A press of Build always; the PC's own only on game day, inside
+    _PRELOCK_WINDOWS (`prelock_key`, `mins_left` from _prelock_window), by _SD_BUILT_WITHIN. Read off the board's own
+    build time, so nothing is kept between looks: a build that fails is owed again on the next one."""
+    built = (board or {}).get("built_ts") or 0
+    if req and (not board or (req.get("ts") or 0) > built):
+        return "queued from the tab"
+    if not prelock_key:
+        return None
     if not board:
-        return "no board yet", None
-    kind = board.get("kind") or "classic"
-    if (board.get("engine") or 0) < _expected_engine(kind):
-        # an artifact with no engine stamp at all reads as 0 and rebuilds,
-        # which is what every showdown board written before SD_ENGINE existed
-        # should do rather than stay quietly authoritative
-        return "engine updated", None
-    if pool_sig and board.get("pool_sig") and board.get("pool_sig") != pool_sig:
-        return "the DraftKings pool changed", None
-    if req and (req.get("ts") or 0) > (board.get("built_ts") or 0):
-        return "queued from the tab", None
-    if prelock_key:
-        done = state.get("prelock_checks", {})
-        if done.get(str(dg)) != prelock_key:
-            # mandatory: the board is remade on the pool and prices as they
-            # stand, whether or not anything we can see has changed
-            return f"pre-lock refresh ({prelock_key})", prelock_key
-    if status_key:
-        done = state.get("status_checks", {})
-        if done.get(str(dg)) != status_key:
-            changed, detail = _status_changed(board)
-            print(f"[vigil-pc] tourney {dg}: status check ({status_key}): "
-                  f"{'changed - ' + detail if changed else 'no change'}")
-            # a clean "no change" still consumes the window; a rebuild
-            # consumes it only once it has succeeded
-            return (f"status changed: {detail}" if changed else None), status_key
-    return None, None
+        return "no board yet"
+    if (board.get("engine") or 0) < _expected_engine(board.get("kind") or "classic"):
+        return "engine updated"                 # no stamp reads as 0
+    if mins_left + (time.time() - built) / 60.0 > _SD_BUILT_WITHIN[prelock_key]:
+        return f"pre-lock refresh ({prelock_key})"
+    if prelock_key == "T-25m":
+        if pool_sig and board.get("pool_sig") and board.get("pool_sig") != pool_sig:
+            return "the DraftKings pool changed"
+        changed, detail = _status_changed(board)
+        if changed:
+            return f"status changed: {detail}"
+    return None
 
 
-def _consume_window(state, dg, key, kind="status_checks"):
+def _consume_window(state, dg, key, kind):
     """Mark a once-per-window check done. Called only after the outcome is
     known: a successful build, or a look that found nothing to do."""
     if not key:
@@ -1771,11 +1734,10 @@ def _task_showdown_tourney(url, tok):
     because it is a desktop's job (numpy, a few gigabytes, minutes), and
     shipped as a board the tab serves; the server never computes it.
 
-    Builds: every showdown slate in the next eight days whose richest
-    contest clears _SD_MIN_POOL, plus anything the owner queued from the
-    tab (requests first). Rebuilds only when the DraftKings pool changes (a
-    scratch, a price) or a request is newer than the board -- never on age:
-    the sims do not get better by being re-drawn.
+    Builds: anything the owner queued from the tab, in its last eight days
+    (requests first); and on its own, on game day only, every showdown whose
+    richest contest clears _SD_MIN_POOL: about four hours before kickoff and
+    again in the last hour (_rebuild_reason).
 
     Boards are synced HERE, before the first build and after each one, not
     only at the cycle's end: the first NE @ SEA board (1,241s to build,
@@ -1839,14 +1801,20 @@ def _task_showdown_tourney(url, tok):
               "skipped (the tab's Build button queues any of them)")
     if soon:
         _ship_boards(url, tok)
-    state = _tourney_state()
-    status_key = _status_window_key()
+    later = 0
     for _pri, _rts, _st, sl in soon:
         dg = int(sl["draft_group_id"])
         name = f"sd_tourney_nfl_{dg}"
+        pl_key, mins_left = _prelock_window(_st)
+        if dg not in wanted and pl_key is None:
+            cur, _age = boardshare.get(name, None)
+            if cur:
+                _tourney_resave(name, cur, url, tok)
+            later += 1                        # not game day yet, or past its last look: nothing is read or built
+            continue
         if dg not in wanted and _st - time.time() > _SD_BEFORE_PRESS_S and _press_waiting(url, tok, "classic"):
             print(f"[vigil-pc] tourney {dg} {sl.get('tag') or ''}: after the classic board you queued")
-            continue                          # the schedule's own: its windows are not consumed, the next look builds it
+            continue                          # the schedule's own: still owed, the next look builds it
         try:
             slate = dk.slate_for("nfl", draft_group_id=dg)
         except Exception as e:
@@ -1861,15 +1829,9 @@ def _task_showdown_tourney(url, tok):
                                 kind="showdown")
             continue
         cur, age = boardshare.get(name, None)
-        # showdown reads the price- and status-sensitive signature, and its
-        # own pre-lock refresh windows
-        pl_key, mins_left = _prelock_window(_dt_ts(sl.get("starts")))
-        why, window = _rebuild_reason(cur, _sd_pool_sig(slate), wanted.get(dg), state, dg,
-                                      status_key, prelock_key=pl_key)
+        # the price- and status-sensitive signature
+        why = _rebuild_reason(cur, _sd_pool_sig(slate), wanted.get(dg), prelock_key=pl_key, mins_left=mins_left)
         if why is None:
-            _consume_window(state, dg, window)
-            if pl_key:
-                _consume_window(state, dg, pl_key, kind="prelock_checks")
             if not _tourney_resave(name, cur, url, tok):
                 left = "" if mins_left is None else f", {mins_left:.0f} min to lock"
                 print(f"[vigil-pc] tourney {dg} {sl.get('tag') or ''}: current ({age/60:.0f} min old{left})")
@@ -1881,7 +1843,6 @@ def _task_showdown_tourney(url, tok):
         try:
             art = dfs_tourney.build_nfl_showdown(dg, n_sims=60000, log=print)
         except Exception as e:
-            # neither window is consumed: the refresh is owed again next cycle
             print(f"[vigil-pc] tourney {dg}: failed ({type(e).__name__}: {e})")
             _report_attempt(url, tok, dg, wanted.get(dg), f"the build failed ({type(e).__name__}: {e})",
                             kind="showdown")
@@ -1893,15 +1854,15 @@ def _task_showdown_tourney(url, tok):
             continue
         art["requested_by"] = {"by": _requested_by(why), "why": why}
         boardshare.put(name, art)
-        _consume_window(state, dg, window)
-        if pl_key:
-            _consume_window(state, dg, pl_key, kind="prelock_checks")
         print(f"[vigil-pc] tourney {dg}: done in {time.time() - t0:.0f}s, "
               f"{art['lineups_legal']:,} lineups x {art['worlds']:,} worlds"
               + ("" if art.get("mins_before_lock") is None
                  else f", {art['mins_before_lock']} min before lock"))
         _ship_boards(url, tok)
         _notify(lambda N: N.board_ready(art, dg, secs=time.time() - t0))
+    if later:
+        print(f"[vigil-pc] tourney: {later} showdown(s) not due (the PC builds one for itself only in the four hours before "
+              "kickoff; the tab's Build button queues any of them)")
 
 
 # One standings pass at a time on this PC: the cycle's and the watcher's (watch_main) both read the deep

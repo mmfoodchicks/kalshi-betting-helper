@@ -8987,7 +8987,7 @@ function renderDfsTourneyBuild(msg) {
   // $1M+ contest) greyed out at the bottom.
   const off = (x) => (x.games || 1) !== 1 && x.top_pool != null && x.top_pool < 1e6;
   const shortName = (n) => String(n || "").replace(/^NFL\s+/, "").replace(/\s*\[.*$/, "");
-  const opt = (x) => `<option value="${x.draft_group_id}"${off(x) ? " disabled" : ""}>${escapeHtml(_dfsSlateWhat(x))}${x.auto === "main" && x.top_name ? ` - ${escapeHtml(shortName(x.top_name))}` : ""} · ${_dfsDkWhen(x.starts)}${off(x) ? " · no $1M+ contest" : ""}</option>`;
+  const opt = (x) => `<option value="${x.draft_group_id}"${off(x) ? " disabled" : ""}>${escapeHtml(_dfsSlateWhat(x))}${x.auto === "main" && x.top_name ? ` - ${escapeHtml(shortName(x.top_name))}` : ""} · ${_dfsDkWhen(x.starts)}${off(x) ? " · no $1M+ contest" : x.auto === "showdown" ? " · by itself on game day only" : ""}</option>`;
   const auto = nfl.filter((x) => x.auto).sort((a, b) => (a.auto === "main") - (b.auto === "main"));
   const rest = nfl.filter((x) => !x.auto && !off(x)), none = nfl.filter((x) => !x.auto && off(x));
   const group = (label, xs) => xs.length ? `<optgroup label="${label}">${xs.map(opt).join("")}</optgroup>` : "";

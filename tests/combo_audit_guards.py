@@ -13098,10 +13098,10 @@ ck("the PC builds only the primetime showdown Millionaires on its own (richest c
    "_SD_MIN_POOL = 500_000" in _pcw15 and "pool_by_dg.get(dg, 0.0) >= _SD_MIN_POOL" in _tt15
    and '"/api/dfs/tourney/requests"' in _pcw15 and "soon.append((0, wanted[dg]" in _tt15
    and "3 * 3600" not in _tt15
-   and "_rebuild_reason(cur, _sd_pool_sig(slate), wanted.get(dg), state, dg,\n                                      status_key, prelock_key=pl_key)" in _tt15
+   and "_rebuild_reason(cur, _sd_pool_sig(slate), wanted.get(dg), prelock_key=pl_key, mins_left=mins_left)" in _tt15
    # still no rebuild for age ALONE; the refreshes are lock-relative, bounded
    # and fire once each, which is a different thing from "the board is old"
-   and "_prelock_window(_dt_ts(sl.get(\"starts\")))" in _tt15
+   and "_prelock_window(_st)" in _tt15 and "if dg not in wanted and pl_key is None:" in _tt15
    and 'return "queued from the tab"' in _pcw15
    and 'return "the DraftKings pool changed"' in _pcw15 and "soon[:2]" not in _tt15
    and "now - 30 * 60 <= st" in _tt15,
@@ -13146,13 +13146,12 @@ finally:
 # ---- the classic-slate tournament ------------------------------------------
 _pcw16 = open(_os.path.join(_root, "pc_worker.py")).read()
 ck("the PC builds the Sunday main slate against its seven-figure contests on its own only Saturday night and after "
-   "Sunday's inactives (the owner, 2026-10-22); the showdowns keep their status checks nightly at 3 ET and Sunday "
-   "11:35-12:15 ET; nothing rebuilds on age",
+   "Sunday's inactives (the owner, 2026-10-22); a showdown on its own only on game day (the owner, 2026-12-25: BQ9)",
    '("classic tourney", lambda: _task_classic_tourney(url, tok))' in _pcw16
    and "_CL_MIN_POOL = 1_000_000" in _pcw16
-   and '("nightly", 3, 0, 3, 59, None)' in _pcw16 and '("sunday", 11, 35, 12, 15, 6)' in _pcw16
+   and "_STATUS_WINDOWS" not in _pcw16
    and 'return "the DraftKings pool changed"' in _pcw16 and 'return "queued from the tab"' in _pcw16
-   and 'return (f"status changed: {detail}" if changed else None), status_key' in _pcw16
+   and 'return f"status changed: {detail}"' in _pcw16
    and '_CL_WEEK_WINDOWS = (("saturday night", 5, (18, 0), (23, 59)),)' in _pcw16
    and "_CL_PREGAME_MIN = (85, 40)" in _pcw16
    and "3 * 3600" not in _pcw16
@@ -13162,33 +13161,30 @@ ck("the PC builds the Sunday main slate against its seven-figure contests on its
    # the main slate's rule moved to dk.main_slate (2026-10-28), read by the tab too
    and "return dk.main_slate(slates, now=time.time())" in _pcw16
    and 'sl.get("contest_type") != 21 or (sl.get("games") or 0) < _MAIN_MIN_GAMES or sl.get("tag")' in open(_os.path.join(_root, "dk.py")).read(),
-   "owner: nightly for status changes only, Sunday before the games, only the Sunday ones over $1M")
+   "owner: only the Sunday ones over $1M")
 import pc_worker as _pcw16m
 _old16 = _bs14._DIR
 _tmp16 = _tf14.mkdtemp(prefix="vigil-classic-guard-")
 try:
     _bs14._DIR = _os.path.join(_tmp16, "boards")
     _os.makedirs(_bs14._DIR)
-    _st16 = {}
-    _b16 = {"kind": "classic", "engine": _dt14.ENGINE, "pool_sig": "abc", "built_ts": 100,
-            "status": {"Guard Player One": "q", "Guard Player Two": "in"}}
-    _r16 = [_pcw16m._rebuild_reason(None, "abc", None, _st16, 1, None)[0],
-            _pcw16m._rebuild_reason(_b16, "zzz", None, _st16, 1, None)[0],
-            _pcw16m._rebuild_reason(_b16, "abc", {"ts": 200}, _st16, 1, None)[0],
-            _pcw16m._rebuild_reason(_b16, "abc", {"ts": 50}, _st16, 1, None)[0],
-            _pcw16m._rebuild_reason(_b16, "abc", None, _st16, 1, "2026-09-13 sunday")[0],
-            (_pcw16m._consume_window(_st16, 1, "2026-09-13 sunday")
-             or _pcw16m._rebuild_reason(_b16, "abc", None, _st16, 1, "2026-09-13 sunday")[0]),
-            _pcw16m._rebuild_reason({"kind": "classic", "engine": _dt14.ENGINE, "pool_sig": "abc",
-                                     "built_ts": 100, "status": {"Guard Player Three": "in"}},
-                                    "abc", None, _st16, 2, "2026-09-13 sunday")[0]]
-    ck("rebuild reasons: no board, a pool change, a newer request, a pivotal status change inside a window; an older request, a repeated window and an unchanged status are not reasons",
+    _now16 = __import__("time").time()
+
+    def _b16(built_at, **kw):                        # a board built `built_at` minutes before lock, seen at T-20
+        return dict({"kind": "classic", "engine": _dt14.ENGINE, "pool_sig": "abc", "built_ts": _now16 - (built_at - 20) * 60,
+                     "status": {"Guard Player One": "in"}}, **kw)
+    _last16 = {"prelock_key": "T-25m", "mins_left": 20}
+    _r16 = [_pcw16m._rebuild_reason(None, "abc", None, **_last16),
+            _pcw16m._rebuild_reason(_b16(50), "zzz", None, **_last16),
+            _pcw16m._rebuild_reason(_b16(50), "abc", {"ts": _now16}, **_last16),
+            _pcw16m._rebuild_reason(_b16(50), "abc", {"ts": 50}, **_last16),
+            _pcw16m._rebuild_reason(_b16(50, status={"Guard Player One": "q"}), "abc", None, **_last16),
+            _pcw16m._rebuild_reason(_b16(50), "abc", None, **_last16)]
+    ck("rebuild reasons at the last look: no board, a pool change, a newer request, a pivotal status change; an older request and an unchanged status are not reasons",
        _r16[0] == "no board yet" and _r16[1] == "the DraftKings pool changed"
        and _r16[2] == "queued from the tab" and _r16[3] is None
        and (_r16[4] or "").startswith("status changed: Guard Player One q->")
-       and _r16[5] is None and _r16[6] is None
-       and (_st16.get("status_checks") or {}).get("1") == "2026-09-13 sunday"
-       and _os.path.exists(_pcw16m._tourney_state_path()))
+       and _r16[5] is None, str(_r16))
     import datetime as _dt16
     _day16 = (_dt16.datetime.now() + _dt16.timedelta(days=2)).strftime("%Y-%m-%dT13:00:00")
     _sl16 = [{"draft_group_id": 1, "contest_type": 21, "games": 12, "tag": None, "starts": _day16},
@@ -13570,13 +13566,13 @@ ck("the board stamps its engine semantics, the field's targets and achieved rece
    # repinned 2026-09-18: the field size is DraftKings' maximumEntries via
    # contest_capacity, never `entered` (the current fill) or a made-up 10000
    and '"experimental": money_gate(M, max(contest_capacity(c) for c in contests)),' in _dts1
-   and _pcw16m._rebuild_reason({"kind": "classic", "engine": 1, "pool_sig": "abc", "built_ts": 100}, "abc", None, {}, 7, None)[0] == "engine updated"
-   and _pcw16m._rebuild_reason({"kind": "classic", "pool_sig": "abc", "built_ts": 100}, "abc", None, {}, 7, None)[0] == "engine updated"
-   and _pcw16m._rebuild_reason({"kind": "classic", "engine": _dt14.ENGINE, "pool_sig": "abc", "built_ts": 100}, "abc", None, {}, 7, None)[0] is None
+   and _pcw16m._rebuild_reason(_b16(50, engine=1), "abc", None, **_last16) == "engine updated"
+   and _pcw16m._rebuild_reason(_b16(50, engine=None), "abc", None, **_last16) == "engine updated"
+   and _pcw16m._rebuild_reason(_b16(50), "abc", None, **_last16) is None
    # a showdown board with no engine stamp USED to pass here, which was the
    # defect: it now rebuilds like any other artifact whose meaning is older
-   and _pcw16m._rebuild_reason({"kind": "showdown", "pool_sig": "abc", "built_ts": 100}, "abc", None, {}, 7, None)[0] == "engine updated"
-   and _pcw16m._rebuild_reason({"kind": "showdown", "engine": _dt14.SD_ENGINE, "pool_sig": "abc", "built_ts": 100}, "abc", None, {}, 7, None)[0] is None)
+   and _pcw16m._rebuild_reason(_b16(50, kind="showdown", engine=None), "abc", None, **_last16) == "engine updated"
+   and _pcw16m._rebuild_reason(_b16(50, kind="showdown", engine=_dt14.SD_ENGINE), "abc", None, **_last16) is None)
 _js_s1 = open(_os.path.join(_root, "static", "app.js")).read()
 ck("the tab labels the experimental columns from the board (experimental win, experimental EV, the list names) with the reason, and says which Sundays are held out",
    "const exp = d.experimental && Array.isArray(d.experimental.columns) ? d.experimental : null;" in _js_s1
@@ -14138,20 +14134,23 @@ def _sdb(**kw):
     return b
 
 
+def _why_s1(board, req=None, sig="AAA", key="T-4h", mins=150):
+    return _pw_s1._rebuild_reason(board, sig, req, prelock_key=key, mins_left=mins)
+
+
 _b_noeng = _sdb()
 _b_noeng.pop("engine")
 ck("a showdown board rebuilds when its engine is older than the showdown engine, and an artifact with no engine stamp at all rebuilds rather than staying authoritative",
-   _pw_s1._rebuild_reason(_sdb(), "AAA", None, {}, 1, None)[0] is None
-   and _pw_s1._rebuild_reason(_sdb(engine=_dt14.SD_ENGINE - 1), "AAA", None, {}, 1, None)[0] == "engine updated"
-   and _pw_s1._rebuild_reason(_b_noeng, "AAA", None, {}, 1, None)[0] == "engine updated"
+   _why_s1(_sdb()) is None
+   and _why_s1(_sdb(engine=_dt14.SD_ENGINE - 1)) == "engine updated"
+   and _why_s1(_b_noeng) == "engine updated"
    and _dt14.SD_ENGINE >= 2)
 ck("classic and showdown version separately, so one kind's rebuild is never forced by the other kind's change",
    _pw_s1._expected_engine("showdown") == _dt14.SD_ENGINE
    and _pw_s1._expected_engine("classic") == _dt14.ENGINE
-   and _pw_s1._rebuild_reason({"kind": "classic", "engine": _dt14.ENGINE, "pool_sig": "AAA", "built_ts": _now_s1},
-                              "AAA", None, {}, 1, None)[0] is None
-   and _pw_s1._rebuild_reason({"kind": "classic", "engine": _dt14.ENGINE - 1, "pool_sig": "AAA", "built_ts": _now_s1},
-                              "AAA", None, {}, 1, None)[0] == "engine updated")
+   and _why_s1({"kind": "classic", "engine": _dt14.ENGINE, "pool_sig": "AAA", "built_ts": _now_s1}) is None
+   and _why_s1({"kind": "classic", "engine": _dt14.ENGINE - 1, "pool_sig": "AAA", "built_ts": _now_s1})
+       == "engine updated")
 
 # The signature was playable NAMES ONLY, so a captain's price could double and
 # the board would be called current. On classic that tradeoff is deliberate
@@ -14193,28 +14192,11 @@ _wins = [_pw_s1._prelock_window(_now_s1 + m * 60, now_ts=_now_s1)[0] for m in (6
 ck("a showdown board is forced to refresh as lock approaches -- four hours, two hours, one hour and a last look before kickoff -- and is left alone outside those windows",
    _wins == [None, "T-4h", "T-2h", "T-1h", "T-25m", None],
    str(_wins))
-ck("and the pre-lock refresh fires once per window even when nothing visible has changed, then stops",
-   _pw_s1._rebuild_reason(_sdb(), "AAA", None, {}, 1, None, prelock_key="T-2h")[0] == "pre-lock refresh (T-2h)"
-   and _pw_s1._rebuild_reason(_sdb(), "AAA", None, {"prelock_checks": {"1": "T-2h"}}, 1, None,
-                              prelock_key="T-2h")[0] is None)
-
-# The window used to be stamped INSIDE the decision, before the build ran, so
-# a build that threw burned the window and the board sat unrebuilt until the
-# next one came round.
-_st_s1 = {}
-_why_s1, _win_s1 = _pw_s1._rebuild_reason(_sdb(), "AAA", None, _st_s1, 1, None, prelock_key="T-1h")
-_why2_s1, _ = _pw_s1._rebuild_reason(_sdb(), "AAA", None, _st_s1, 1, None, prelock_key="T-1h")
-ck("deciding to rebuild writes no state at all, so a build that fails is owed again on the next cycle rather than silently skipped until the window closes",
-   _why_s1 == "pre-lock refresh (T-1h)" and _win_s1 == "T-1h" and _st_s1 == {}
-   and _why2_s1 == "pre-lock refresh (T-1h)",
-   f"state after deciding: {_st_s1}")
-_st_ok_s1 = {"prelock_checks": {"1": "T-1h"}}
-ck("and once the build has actually succeeded the caller consumes the window, which is the only thing that stops the retry",
-   _pw_s1._rebuild_reason(_sdb(), "AAA", None, _st_ok_s1, 1, None, prelock_key="T-1h")[0] is None
-   and "_consume_window(state, dg, window)" in _insp.getsource(_pw_s1._task_showdown_tourney)
-   and _insp.getsource(_pw_s1._task_showdown_tourney).index("art = dfs_tourney.build_nfl_showdown")
-       < _insp.getsource(_pw_s1._task_showdown_tourney).rindex("_consume_window(state, dg, window)"),
-   "the consume must come after the build, not before it")
+ck("a pre-lock refresh is owed whether or not anything visible has changed, and a board built inside the window's reach ends it (nothing is stamped before the build, so one that fails is owed again)",
+   _why_s1(_sdb(built_ts=_now_s1 - 7200)) == "pre-lock refresh (T-4h)"
+   and _why_s1(_sdb(built_ts=_now_s1 - 7200), key="T-1h", mins=50) == "pre-lock refresh (T-1h)"
+   and _why_s1(_sdb(built_ts=_now_s1 - 300), key="T-1h", mins=50) is None
+   and "state" not in _insp.signature(_pw_s1._rebuild_reason).parameters)
 
 # ======================================================================
 # Showdown stage S2: authority. The money columns had no gate at all.
@@ -14627,8 +14609,8 @@ ck("and the showdown engine moved, so every board built under the old scorer is 
    and "# 6: the money curve and its ranked list (top_money)" in open(_os.path.join(_root, "dfs_tourney.py")).read()
    and "# 5: the engine's passing volume anchored" in open(_os.path.join(_root, "dfs_tourney.py")).read()
    and _pw_s1._expected_engine("showdown") == _dt14.SD_ENGINE
-   and _pw_s1._rebuild_reason(_sdb(engine=2), "AAA", None, {}, 1, None)[0] == "engine updated"
-   and _pw_s1._rebuild_reason(_sdb(engine=4), "AAA", None, {}, 1, None)[0] == "engine updated"
+   and _why_s1(_sdb(engine=2)) == "engine updated"
+   and _why_s1(_sdb(engine=4)) == "engine updated"
    and _dt14.ENGINE == 11,         # classic's own reasons: the engine model, its anchor, the money list, the optimizer field, the stack mix
    "showdown's numbers mean something new; classic's do not")
 ck("and it stamps itself differently, so a board built with it could never be mistaken for a production one",

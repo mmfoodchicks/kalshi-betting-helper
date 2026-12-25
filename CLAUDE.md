@@ -2522,8 +2522,13 @@ posts, on a dropped player, a status move or an engine bump (8+ builds of
 week 7's 43-minute board by Thursday) -- the owner: "no reason to have it
 automatically run on like monday or tuesday". **Since 2026-12-25 any other classic slate he
 has built is rebuilt once in its own 85-40 minutes before lock** (`pc_worker._cl_after_inactives`,
-guards `tests/guards_auto_build_queue.py` BQ1-BQ8): Christmas's three games would have locked on
-the morning's statuses. **A classic Build is never refused because DraftKings' lobby did not
+guards `tests/guards_auto_build_queue.py` BQ1-BQ9): Christmas's three games would have locked on
+the morning's statuses. **A showdown builds by itself on game day only** (2026-12-25, `pc_worker._rebuild_reason`, guard
+BQ9; the owner: "showdowns run far too often ... I don't want my computer to be inundated"): once about four hours before
+kickoff, once in the last hour after the inactives, and at the last look (25 minutes) only for a status or pool that moved;
+a missed or failed one is made up, and before the four hours its DraftKings pool is not even read. Until then any price or
+status DraftKings moved rebuilt it up to eight days early, and it was checked at 3 AM and Sunday morning: at least 46
+builds for 12 games since 12-10, 33 of them before game day, about six hours of the PC. A press of Build is built any day. **A classic Build is never refused because DraftKings' lobby did not
 answer** (it read as "the biggest is $0" while a showdown pressed the same minute was queued), and
 every press and what became of it is ledgered (`TOURN-press`, `TOURN-handed`). **Nothing the PC does for itself goes ahead of a press** (guard BQ7; the owner: "I
 sat there for hours watching the PC not pick it up, then for a showdown to trip it immediately"). Sunday 2026-12-20,

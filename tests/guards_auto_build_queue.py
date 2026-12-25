@@ -21,10 +21,15 @@ watching the PC not pick it up, then for a showdown to trip it immediately" (Sun
        the rebuild after the inactives), a scheduled showdown more than two hours from its lock waits for a pressed
        classic; a press the PC has already tried and could not build holds nothing back; a queue that did not answer is
        asked again and then shown as failing, never read as empty in silence
+  BQ9  the PC builds a showdown for itself only on game day (the owner, 2026-12-25: "showdowns run far too often ... I don't
+       want my computer to be inundated"; 46 builds seen for 12 games since 12-10, 33 of them days early, because
+       DraftKings moved a price or a status): four hours out, again in the last hour, then only for a status that moved
 
     python3 tests/guards_auto_build_queue.py      # exits 1 on any failed check
 """
+import contextlib
 import datetime
+import io
 import json
 import os
 import shutil
@@ -37,7 +42,7 @@ os.environ.setdefault("VIGIL_NO_BG", "1")
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, _ROOT)
 
-N_CHECKS = 8
+N_CHECKS = 9
 
 
 def _est(ts):
@@ -413,7 +418,7 @@ def _first_checks(ck):
     import pc_worker as W
     import sd_capture
     names = ("_api", "_yield_point", "_cfg_value", "_protect_safe", "_job_result", "_ship_boards", "_notify", "_report_attempt",
-             "_picked_builds", "_build_banner", "_tourney_state_path", "_rebuild_reason", "_sd_pool_sig", "_status_window_key",
+             "_picked_builds", "_build_banner", "_tourney_state_path", "_sd_pool_sig",
              "_cl_profile", "_mem_watch", "_mem_report", "_stamp_profile", "_ckpt_landed", "_cl_sims")
     keep = {n: getattr(W, n) for n in names}
     old = (dk.slates, dk.contests, dk.slate_for, sd_capture.due, sd_capture.captured, sd_capture.capture, boardshare._DIR,
@@ -451,7 +456,7 @@ def _first_checks(ck):
         W.time = _T()
         main = {"draft_group_id": 7, "contest_type": 21, "games": 11, "tag": None, "starts": _est(lock)}
         sds = [{"draft_group_id": g, "contest_type": 96, "games": 1, "tag": None, "starts": _est(lock + h * 3600)}
-               for g, h in ((21, 0), (22, 3), (23, 7))]
+               for g, h in ((21, 0), (22, 1), (23, 7))]
         dk.slates = lambda sport: [main] + sds
         dk.contests = lambda sport, draft_group_id=None: [{"draft_group_id": g, "prize_pool": 1e6} for g in (21, 22, 23)]
         dk.slate_for = lambda sport, draft_group_id=None: {"csv": "x", "starts": _est(lock)}
@@ -476,9 +481,7 @@ def _first_checks(ck):
         cap = {"free": shots([]), "pressed": shots([press]), "mid": shots([], arrives=21),
                "tried": shots([dict(press, attempt={"ts": 1, "why": "no pool"})]), "showdown": shots([dict(press, kind="showdown", dg=22)]),
                "inactives": shots([], at=80), "rebuilt": shots([], at=80, done="2026-12-20 pregame")}
-        # the schedule's showdowns beside a pressed classic
-        W._rebuild_reason = lambda cur, sig, req, state, dg, key, prelock_key=None: (
-            "queued from the tab" if req else "the DraftKings pool changed", None)
+        # the schedule's showdowns beside a pressed classic (23 starts too late to be the schedule's own yet)
         dfs_tourney.available = lambda: True
 
         def showdown(dg, **k):
@@ -524,10 +527,100 @@ def _first_checks(ck):
        "queue that did not answer is asked again, then shown as failing",
        cap == {"free": [21, 22, 23], "pressed": [], "mid": [21], "tried": [21, 22, 23], "showdown": [], "inactives": [],
                "rebuilt": [21, 22, 23]}
-       and sd == {"alone": [21, 22, 23], "classic pressed": [], "near lock": [21], "both pressed": [23],
-                      "showdown pressed": [23, 21, 22], "tried": [21, 22, 23]}
+       and sd == {"alone": [21, 22], "classic pressed": [], "near lock": [21], "both pressed": [23],
+                  "showdown pressed": [23, 21, 22], "tried": [21, 22]}
        and sized == {"sims": 85, "profile": 85} and once == ([7], [("Build queue", True)], [2])
        and never == ({}, [("Build queue", False)]), str((cap, sd, sized, once, never)))
+
+
+def _game_day_checks(ck):
+    """BQ9: the owner, 2026-12-25: "showdowns run far too often ... I don't want my computer to be inundated". The real
+    task over a week of ten-minute looks, DraftKings moving a price every day."""
+    import clock
+    import dfs_tourney
+    import dk
+    import boardshare
+    import pc_worker as W
+    names = ("_yield_point", "_ship_boards", "_notify", "_report_attempt", "_picked_builds", "_build_banner",
+             "_tourney_requests", "_press_waiting", "_sd_pool_sig", "_status_changed")
+    keep = {n: getattr(W, n) for n in names}
+    old = (dk.slates, dk.contests, dk.slate_for, dfs_tourney.build_nfl_showdown, dfs_tourney.available, boardshare._DIR,
+           boardshare.get, boardshare.put)
+    lock = datetime.datetime(2026, 12, 27, 18, 20, tzinfo=clock.MT).timestamp()
+    now, boards, built, reads, wanted, moved, fail, quiet = [0], {}, [], [], {}, [False], [0], [False]
+    day = lambda: "same" if quiet[0] else str(int(now[0] // 86400))      # DraftKings moves something every day
+    try:
+        for n in names:
+            setattr(W, n, lambda *a, **k: None)
+        W._tourney_requests = lambda url, tok: wanted
+        W._sd_pool_sig = lambda slate: slate["csv"]
+        W._status_changed = lambda board: (moved[0] and board["built_ts"] < lock - 25 * 60, "Some Player in->out")
+
+        class _T:
+            def __getattr__(self, k):
+                return getattr(time, k)
+
+            def time(self):
+                return now[0]
+        W.time = _T()
+        dk.slates = lambda sport: [{"draft_group_id": g, "contest_type": 96, "games": 1, "starts": _est(lock)} for g in (5, 6)]
+        dk.contests = lambda sport: [{"draft_group_id": 5, "prize_pool": 1e6}, {"draft_group_id": 6, "prize_pool": 2e4}]
+
+        def slate_for(sport, draft_group_id=None):
+            reads.append(draft_group_id)
+            return {"csv": day(), "starts": _est(lock)}
+        dk.slate_for = slate_for
+        boardshare.get = lambda name, ttl=None: (boards.get(name), 0)
+        boardshare.put = boards.__setitem__
+        dfs_tourney.available = lambda: True
+
+        def build(dg, **k):
+            if fail[0]:
+                fail[0] -= 1
+                raise OSError("DraftKings did not answer")
+            now[0] += 8 * 60
+            built.append((dg, round((lock - now[0]) / 60)))
+            return {"kind": "showdown", "engine": dfs_tourney.SD_ENGINE, "version": dfs_tourney.VERSION, "pool_sig": day(),
+                    "built_ts": int(now[0]), "lineups_legal": 1, "worlds": 1}
+        dfs_tourney.build_nfl_showdown = build
+
+        def week(off=(), press=None, status=False, fails=0, days=7, still=False):
+            """(minutes before lock each board landed, DraftKings pools read before game day). `off`: minutes-before-lock
+            spans the PC was off; `press`: (dg, minutes before lock) a Build pressed, left on file one look after it was
+            built (the site drops it when the board arrives); `still`: DraftKings moves nothing."""
+            boards.clear(), wanted.clear()
+            del built[:], reads[:]
+            moved[0], fail[0], quiet[0], early = status, fails, still, None
+            now[0] = lock - days * 86400
+            while now[0] < lock + 40 * 60:
+                left = (lock - now[0]) / 60
+                if press and left <= press[1] and not wanted and not any(b[0] == press[0] and b[1] <= press[1] for b in built):
+                    wanted[press[0]] = {"dg": press[0], "ts": int(now[0]), "kind": "showdown"}
+                if early is None and left <= 240:
+                    early = len(reads)
+                arrived = press and any(b[0] == press[0] and b[1] <= press[1] for b in built)
+                if not any(lo <= left <= hi for hi, lo in off):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        W._task_showdown_tourney("u", "t")
+                if arrived:
+                    wanted.clear()
+                now[0] += 600
+            return [m if dg == 5 else (dg, m) for dg, m in built], early
+        got = {"plain": week(), "status": week(status=True), "off at four hours": week(off=((250, 115),)),
+               "off in the last hour": week(off=((65, 24),), still=True), "pressed on Tuesday": week(press=(5, 5 * 1440)),
+               "small one pressed": week(press=(6, 3000)), "failed once": week(fails=1), "off all day": week(off=((9999, 0),))}
+    finally:
+        W.time = time
+        for n, f in keep.items():
+            setattr(W, n, f)
+        (dk.slates, dk.contests, dk.slate_for, dfs_tourney.build_nfl_showdown, dfs_tourney.available, boardshare._DIR,
+         boardshare.get, boardshare.put) = old
+    ck("BQ9 the PC builds a showdown for itself only on game day, however often DraftKings moves a price: once four hours "
+       "out and once in the last hour, a third time only for a status that moved, a missed or failed one made up; its "
+       "pool is not even read before that; a press of Build is built any day, a small contest's only by a press",
+       got == {"plain": ([232, 44], 0), "status": ([232, 44, 16], 0), "off at four hours": ([102, 44], 0),
+               "off in the last hour": ([232, 14], 0), "pressed on Tuesday": ([7192, 224, 46], 2),
+               "small one pressed": ([(6, 2992), 224, 46], 2), "failed once": ([222, 44], 0), "off all day": ([], 0)}, str(got))
 
 
 def _tried_checks(ck):
@@ -572,6 +665,7 @@ def run(ck):
     _nightly_checks(ck)
     _page_checks(ck)
     _first_checks(ck)
+    _game_day_checks(ck)
     _tried_checks(ck)
 
 

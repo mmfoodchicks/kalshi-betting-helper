@@ -3131,9 +3131,9 @@ def api_dfs_tourney():
                                 "Build; the PC builds it first in its next cycle (the schedule never builds "
                                 "one)" if picked else
                                 "not built yet - on its own the PC builds the Sunday main slate "
-                                "Saturday night and after Sunday's inactives, and the Thursday, "
-                                "Sunday and Monday night showdowns before their games; Build on "
-                                "the PC queues any slate")})
+                                "Saturday night and after Sunday's inactives, and the big showdowns "
+                                "on game day (about four hours before kickoff, again in the last "
+                                "hour); Build on the PC queues any slate")})
     out = dict(payload)
     out["status"] = "ok"
     out["age_s"] = int(age or 0)
