@@ -2,6 +2,39 @@
  "errors": [
   {
    "code": "NFL-DRIFT",
+   "id": 5029,
+   "last_ts": 1798213330.5450194,
+   "msg": "Rush Yds: the model sits -4.7 points off Kalshi's mid over 268 rungs in 15 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 105,
+   "tb": "",
+   "ts": 1798213330.5450194
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 5028,
+   "last_ts": 1798212370.0987213,
+   "msg": "Rush Yds: the model sits -4.7 points off Kalshi's mid over 269 rungs in 15 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 67,
+   "tb": "",
+   "ts": 1798212370.0987213
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 5027,
+   "last_ts": 1798210540.5565393,
+   "msg": "Rush Yds: the model sits -4.9 points off Kalshi's mid over 266 rungs in 15 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 67,
+   "tb": "",
+   "ts": 1798210540.5565393
+  },
+  {
+   "code": "NFL-DRIFT",
    "id": 5026,
    "last_ts": 1798208736.1234257,
    "msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 262 rungs in 15 games",
@@ -8370,113 +8403,25 @@
    "pid": 1179,
    "tb": "",
    "ts": 1797609595.7037392
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4265,
-   "last_ts": 1797609306.8861685,
-   "msg": "Kalshi answered 429 to 3 of 16 crypto reads since the last note; page reads paused 15 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1179,
-   "tb": "",
-   "ts": 1797609306.8861685
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4264,
-   "last_ts": 1797608581.1108592,
-   "msg": "Kalshi answered 429 to 1 of 10 crypto reads since the last note; page reads paused 15 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1179,
-   "tb": "",
-   "ts": 1797608581.1108592
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4263,
-   "last_ts": 1797607769.085568,
-   "msg": "Rush Yds: the model sits -6.0 points off Kalshi's mid over 207 rungs in 15 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 1179,
-   "tb": "",
-   "ts": 1797607769.085568
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4262,
-   "last_ts": 1797606961.3119628,
-   "msg": "Rush Yds: the model sits -6.0 points off Kalshi's mid over 209 rungs in 15 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 1150,
-   "tb": "",
-   "ts": 1797606961.3119628
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4261,
-   "last_ts": 1797605701.187968,
-   "msg": "Kalshi answered 429 to 1 of 3 crypto reads since the last note; page reads paused 15 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1150,
-   "tb": "",
-   "ts": 1797605701.187968
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4260,
-   "last_ts": 1797605140.2479126,
-   "msg": "Rush Yds: the model sits -5.9 points off Kalshi's mid over 208 rungs in 15 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 1150,
-   "tb": "",
-   "ts": 1797605140.2479126
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4259,
-   "last_ts": 1797605101.7569406,
-   "msg": "Kalshi answered 429 to 1 of 24 crypto reads since the last note; page reads paused 15 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1116,
-   "tb": "",
-   "ts": 1797605101.7569406
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4258,
-   "last_ts": 1797604042.7550342,
-   "msg": "Rush Yds: the model sits -5.9 points off Kalshi's mid over 210 rungs in 15 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 1116,
-   "tb": "",
-   "ts": 1797604042.7550342
   }
  ],
- "generated_at": 1798208795.9037757,
+ "generated_at": 1798214248.6681836,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1797604042.7550342,
-   "last_msg": "Rush Yds: the model sits -5.0 points off Kalshi's mid over 262 rungs in 15 games",
-   "last_ts": 1798208736.1234257,
-   "n": 338,
-   "variants": 208
+   "first_ts": 1797609595.7037392,
+   "last_msg": "Rush Yds: the model sits -4.7 points off Kalshi's mid over 268 rungs in 15 games",
+   "last_ts": 1798213330.5450194,
+   "n": 335,
+   "variants": 207
   },
   {
    "code": "CRYPTO-429",
-   "first_ts": 1797605101.7569406,
+   "first_ts": 1797612304.2004874,
    "last_msg": "Kalshi answered 429 to 1 of 25 crypto reads since the last note; page reads paused 15 s",
    "last_ts": 1798208346.5762143,
-   "n": 291,
-   "variants": 291
+   "n": 287,
+   "variants": 287
   },
   {
    "code": "CRYPTO-log",
