@@ -2364,8 +2364,12 @@ data-only `sim-history` branch (which never deploys):
       simulation had landed before his tip.
     - A night waiting for it says since when, how often the inputs started it over and what the table shows meanwhile, and
       is ledgered once past ten minutes (`first_ts` / `n` in the request, `NBAALT-slow`, guard MS8). On Christmas
-      morning the card read "pending since –" minutes before the lock beside an NFL build on every core; what held the
-      simulation (the shared cores, or injury news stopping it) was not recorded. The slate picker names each slate's
+      morning the card read "pending since –" minutes before the lock. **The child hung on Windows** and no night had ever been
+      seen to land there: it watches the pipe it was started with, Windows hands its workers the same pipe and lets one call
+      at a time use it, so each worker stopped at its first look while every Linux check passed. The child now watches a
+      copy, its standard input the null device (guard MS9; `tests/win_nba_child.py` on a Windows runner,
+      `.github/workflows/windows.yml`: the old code no answer in 60 s, the new one 0.2 s). Any child that reads a pipe while
+      it starts processes needs the same. The slate picker names each slate's
       biggest contest (the owner looked for "Holiday BBall Special").
     - `readfill` simulates both fills itself, so the switch cannot touch the February read. It becomes the default only
       if that read says so.

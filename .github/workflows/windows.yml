@@ -13,19 +13,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 30
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: python -m pip install -r requirements.txt -r requirements-pc.txt
-      - name: the child before the fix (for the record, may fail)
-        continue-on-error: true
-        shell: bash
-        run: |
-          cp nba_dfs_live.py fixed.py
-          git show 2d9bfe7:nba_dfs_live.py > nba_dfs_live.py
-          python tests/win_nba_child.py || echo "BEFORE THE FIX: no answer"
-          mv fixed.py nba_dfs_live.py
       - name: the child answers, and ends with the lane
         run: python tests/win_nba_child.py

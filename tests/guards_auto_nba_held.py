@@ -22,6 +22,8 @@
   MS7  the second model's night goes through the PC's own upload and the site's own door
   MS8  a night waiting for the second model says since when, how often it was started over and what the table shows
        meanwhile, and is ledgered once past ten minutes; the slate picker names each slate's biggest contest
+  MS9  the lane's real child starts its worker processes with the null device as its standard input, never the pipe it
+       watches: on Windows, the owner's PC, the workers stopped at that pipe and no night ever came back (2026-12-25)
   UI1  the real page in Chromium: ESPN's clearance reaches the table, the strip and the CSV without a tap, never
        touching what he is typing or a built lineup; one tap confirms; the switch is on until he unticks it himself and
        changes over by itself
@@ -1362,10 +1364,19 @@ console.log(JSON.stringify(out));
        and got["moved2"] == (980, 960, 2, True) and got["older landed"] == (980, 980, 1, True) and got["next"] == (1000, 1000, 1, True) and words, str((got, said))[:1700])
 
 
+def _windows_checks(ck):
+    import win_nba_child
+    got = win_nba_child.main()
+    ck("MS9 the lane's real child, started as the lane starts it, answers after using the simulation's own worker processes, "
+       "with the null device as its standard input by then (on Windows they stopped at the pipe it watches: "
+       ".github/workflows/windows.yml runs this there), and still ends when the lane goes away in the middle of it",
+       got["ok"] and got["end_secs"] < 10, str(got))
+
+
 def run(ck):
     import traceback
     for label, fn in (("HS1", _cleared_checks), ("HS2/HS3", _gate_checks), ("HS4", _pool_checks), ("HS5/HS6", _sig_checks),
-                      ("MS1-MS3", _switch_checks), ("MS4-MS6", _lane_checks), ("MS7", _upload_checks), ("MS8", _waiting_checks), ("UI1", _browser_checks)):
+                      ("MS1-MS3", _switch_checks), ("MS4-MS6", _lane_checks), ("MS7", _upload_checks), ("MS8", _waiting_checks), ("MS9", _windows_checks), ("UI1", _browser_checks)):
         try:
             fn(ck)
         except Exception as e:
