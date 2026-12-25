@@ -1,0 +1,880 @@
+{
+ "board_built_ts": 1798160316,
+ "board_sha256": "6b3d854a3bc7d4f220398637d840ca71e36ea5ded97106dc201ad3072987b81a",
+ "contest_id": 199081351,
+ "entries": 57805,
+ "fields": {
+  "F0": {
+   "beta": 0.4,
+   "builds": {
+    "geomean_copies_ratio": 0.0623,
+    "in_top_k": 3,
+    "median_copies_ratio": 0.0559,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Texans",
+      "copies": 344,
+      "expected": 17.29,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Woody Marks"
+      ],
+      "rank": 299
+     },
+     {
+      "captain": "Texans",
+      "copies": 242,
+      "expected": 11.59,
+      "flex": [
+       "C.J. Stroud",
+       "Eagles",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Woody Marks"
+      ],
+      "rank": 600
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 217,
+      "expected": 5.87,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Tank Bigsby",
+       "Texans"
+      ],
+      "rank": 1788
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 199,
+      "expected": 31.51,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Tank Bigsby"
+      ],
+      "rank": 86
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 167,
+      "expected": 7.03,
+      "flex": [
+       "Jake Elliott",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Nico Collins",
+       "Texans"
+      ],
+      "rank": 1405
+     },
+     {
+      "captain": "Texans",
+      "copies": 162,
+      "expected": 12.07,
+      "flex": [
+       "C.J. Stroud",
+       "Dallas Goedert",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Woody Marks"
+      ],
+      "rank": 556
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 147,
+      "expected": 115.61,
+      "flex": [
+       "DeVonta Smith",
+       "Emari Demercado",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Tank Bigsby"
+      ],
+      "rank": 3
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 138,
+      "expected": 6.76,
+      "flex": [
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Nico Collins",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 1502
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 135,
+      "expected": 31.51,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Tank Bigsby"
+      ],
+      "rank": 87
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 125,
+      "expected": 2.54,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 4756
+     },
+     {
+      "captain": "Texans",
+      "copies": 122,
+      "expected": 4.26,
+      "flex": [
+       "C.J. Stroud",
+       "Dallas Goedert",
+       "Nico Collins",
+       "Woody Marks",
+       "Xavier Hutchinson"
+      ],
+      "rank": 2609
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 121,
+      "expected": 10.92,
+      "flex": [
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Kayshon Boutte",
+       "Nico Collins",
+       "Xavier Hutchinson"
+      ],
+      "rank": 659
+     },
+     {
+      "captain": "Tank Bigsby",
+      "copies": 119,
+      "expected": 7.32,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Woody Marks",
+       "Xavier Hutchinson"
+      ],
+      "rank": 1360
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 117,
+      "expected": 10.08,
+      "flex": [
+       "Dalton Schultz",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 799
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 116,
+      "expected": 15.34,
+      "flex": [
+       "C.J. Stroud",
+       "DeVonta Smith",
+       "Emari Demercado",
+       "Tank Bigsby",
+       "Xavier Hutchinson"
+      ],
+      "rank": 380
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 115,
+      "expected": 2.64,
+      "flex": [
+       "C.J. Stroud",
+       "Jake Elliott",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Texans"
+      ],
+      "rank": 4507
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 112,
+      "expected": 10.7,
+      "flex": [
+       "C.J. Stroud",
+       "Kayshon Boutte",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Texans"
+      ],
+      "rank": 683
+     },
+     {
+      "captain": "Texans",
+      "copies": 112,
+      "expected": 15.96,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Nico Collins"
+      ],
+      "rank": 345
+     },
+     {
+      "captain": "Texans",
+      "copies": 111,
+      "expected": 1.19,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Marvin Harrison Jr.",
+       "Nico Collins"
+      ],
+      "rank": 9369
+     },
+     {
+      "captain": "Marvin Harrison Jr.",
+      "copies": 105,
+      "expected": 1.88,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Tank Bigsby",
+       "Texans",
+       "Woody Marks"
+      ],
+      "rank": 6374
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 0.3923847893549887,
+   "cpt_mae": 1.6287,
+   "flex_mae": 3.7092,
+   "own_players": 40,
+   "pair_collision": 0.00017602684689038223,
+   "salary_mean": 47205.1,
+   "top_copies": 115.6
+  },
+  "S1": {
+   "beta": 0.4484,
+   "builds": {
+    "geomean_copies_ratio": 0.1361,
+    "in_top_k": 5,
+    "median_copies_ratio": 0.1288,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Texans",
+      "copies": 344,
+      "expected": 40.17,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Woody Marks"
+      ],
+      "rank": 138
+     },
+     {
+      "captain": "Texans",
+      "copies": 242,
+      "expected": 30.72,
+      "flex": [
+       "C.J. Stroud",
+       "Eagles",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Woody Marks"
+      ],
+      "rank": 212
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 217,
+      "expected": 13.11,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Tank Bigsby",
+       "Texans"
+      ],
+      "rank": 755
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 199,
+      "expected": 71.95,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Tank Bigsby"
+      ],
+      "rank": 56
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 167,
+      "expected": 17.54,
+      "flex": [
+       "Jake Elliott",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Nico Collins",
+       "Texans"
+      ],
+      "rank": 499
+     },
+     {
+      "captain": "Texans",
+      "copies": 162,
+      "expected": 22.41,
+      "flex": [
+       "C.J. Stroud",
+       "Dallas Goedert",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Woody Marks"
+      ],
+      "rank": 354
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 147,
+      "expected": 337.98,
+      "flex": [
+       "DeVonta Smith",
+       "Emari Demercado",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Tank Bigsby"
+      ],
+      "rank": 4
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 138,
+      "expected": 16.77,
+      "flex": [
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Nico Collins",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 534
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 135,
+      "expected": 86.13,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Tank Bigsby"
+      ],
+      "rank": 37
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 125,
+      "expected": 4.27,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 2658
+     },
+     {
+      "captain": "Texans",
+      "copies": 122,
+      "expected": 10.01,
+      "flex": [
+       "C.J. Stroud",
+       "Dallas Goedert",
+       "Nico Collins",
+       "Woody Marks",
+       "Xavier Hutchinson"
+      ],
+      "rank": 1087
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 121,
+      "expected": 28.72,
+      "flex": [
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Kayshon Boutte",
+       "Nico Collins",
+       "Xavier Hutchinson"
+      ],
+      "rank": 234
+     },
+     {
+      "captain": "Tank Bigsby",
+      "copies": 119,
+      "expected": 18.34,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Woody Marks",
+       "Xavier Hutchinson"
+      ],
+      "rank": 470
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 117,
+      "expected": 15.3,
+      "flex": [
+       "Dalton Schultz",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 612
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 116,
+      "expected": 38.43,
+      "flex": [
+       "C.J. Stroud",
+       "DeVonta Smith",
+       "Emari Demercado",
+       "Tank Bigsby",
+       "Xavier Hutchinson"
+      ],
+      "rank": 147
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 115,
+      "expected": 4.48,
+      "flex": [
+       "C.J. Stroud",
+       "Jake Elliott",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Texans"
+      ],
+      "rank": 2538
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 112,
+      "expected": 25.67,
+      "flex": [
+       "C.J. Stroud",
+       "Kayshon Boutte",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Texans"
+      ],
+      "rank": 279
+     },
+     {
+      "captain": "Texans",
+      "copies": 112,
+      "expected": 25.63,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Nico Collins"
+      ],
+      "rank": 284
+     },
+     {
+      "captain": "Texans",
+      "copies": 111,
+      "expected": 2.38,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Marvin Harrison Jr.",
+       "Nico Collins"
+      ],
+      "rank": 4533
+     },
+     {
+      "captain": "Marvin Harrison Jr.",
+      "copies": 105,
+      "expected": 3.05,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Tank Bigsby",
+       "Texans",
+       "Woody Marks"
+      ],
+      "rank": 3635
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.2658641038836032,
+   "cpt_mae": 1.2483,
+   "flex_mae": 3.0805,
+   "own_players": 40,
+   "pair_collision": 0.0005678764132642262,
+   "salary_mean": 48367.9,
+   "top_copies": 404.6
+  },
+  "S2": {
+   "beta": 0.3388,
+   "builds": {
+    "geomean_copies_ratio": 0.2229,
+    "in_top_k": 7,
+    "median_copies_ratio": 0.1999,
+    "n": 20,
+    "not_in_universe": 0,
+    "rows": [
+     {
+      "captain": "Texans",
+      "copies": 344,
+      "expected": 54.59,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Woody Marks"
+      ],
+      "rank": 125
+     },
+     {
+      "captain": "Texans",
+      "copies": 242,
+      "expected": 49.45,
+      "flex": [
+       "C.J. Stroud",
+       "Eagles",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Woody Marks"
+      ],
+      "rank": 148
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 217,
+      "expected": 24.66,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Tank Bigsby",
+       "Texans"
+      ],
+      "rank": 451
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 199,
+      "expected": 80.47,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Tank Bigsby"
+      ],
+      "rank": 54
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 167,
+      "expected": 32.38,
+      "flex": [
+       "Jake Elliott",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Nico Collins",
+       "Texans"
+      ],
+      "rank": 310
+     },
+     {
+      "captain": "Texans",
+      "copies": 162,
+      "expected": 31.65,
+      "flex": [
+       "C.J. Stroud",
+       "Dallas Goedert",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Woody Marks"
+      ],
+      "rank": 326
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 147,
+      "expected": 272.83,
+      "flex": [
+       "DeVonta Smith",
+       "Emari Demercado",
+       "Ka'imi Fairbairn",
+       "Nico Collins",
+       "Tank Bigsby"
+      ],
+      "rank": 4
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 138,
+      "expected": 31.3,
+      "flex": [
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Nico Collins",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 331
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 135,
+      "expected": 102.3,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Tank Bigsby"
+      ],
+      "rank": 28
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 125,
+      "expected": 9.52,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 1379
+     },
+     {
+      "captain": "Texans",
+      "copies": 122,
+      "expected": 21.2,
+      "flex": [
+       "C.J. Stroud",
+       "Dallas Goedert",
+       "Nico Collins",
+       "Woody Marks",
+       "Xavier Hutchinson"
+      ],
+      "rank": 575
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 121,
+      "expected": 47.0,
+      "flex": [
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Kayshon Boutte",
+       "Nico Collins",
+       "Xavier Hutchinson"
+      ],
+      "rank": 160
+     },
+     {
+      "captain": "Tank Bigsby",
+      "copies": 119,
+      "expected": 33.5,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Woody Marks",
+       "Xavier Hutchinson"
+      ],
+      "rank": 296
+     },
+     {
+      "captain": "C.J. Stroud",
+      "copies": 117,
+      "expected": 21.38,
+      "flex": [
+       "Dalton Schultz",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Texans",
+       "Xavier Hutchinson"
+      ],
+      "rank": 567
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 116,
+      "expected": 55.6,
+      "flex": [
+       "C.J. Stroud",
+       "DeVonta Smith",
+       "Emari Demercado",
+       "Tank Bigsby",
+       "Xavier Hutchinson"
+      ],
+      "rank": 120
+     },
+     {
+      "captain": "Nico Collins",
+      "copies": 115,
+      "expected": 9.85,
+      "flex": [
+       "C.J. Stroud",
+       "Jake Elliott",
+       "Ka'imi Fairbairn",
+       "Marvin Harrison Jr.",
+       "Texans"
+      ],
+      "rank": 1324
+     },
+     {
+      "captain": "Woody Marks",
+      "copies": 112,
+      "expected": 40.99,
+      "flex": [
+       "C.J. Stroud",
+       "Kayshon Boutte",
+       "Nico Collins",
+       "Tank Bigsby",
+       "Texans"
+      ],
+      "rank": 210
+     },
+     {
+      "captain": "Texans",
+      "copies": 112,
+      "expected": 31.56,
+      "flex": [
+       "C.J. Stroud",
+       "Dalton Schultz",
+       "DeVonta Smith",
+       "Ka'imi Fairbairn",
+       "Nico Collins"
+      ],
+      "rank": 327
+     },
+     {
+      "captain": "Texans",
+      "copies": 111,
+      "expected": 7.17,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Makai Lemon",
+       "Marvin Harrison Jr.",
+       "Nico Collins"
+      ],
+      "rank": 1804
+     },
+     {
+      "captain": "Marvin Harrison Jr.",
+      "copies": 105,
+      "expected": 7.39,
+      "flex": [
+       "C.J. Stroud",
+       "Ka'imi Fairbairn",
+       "Tank Bigsby",
+       "Texans",
+       "Woody Marks"
+      ],
+      "rank": 1759
+     }
+    ],
+    "top_k": 200
+   },
+   "collision_ratio": 1.396983359173317,
+   "cpt_mae": 1.5392,
+   "flex_mae": 3.325,
+   "own_players": 40,
+   "pair_collision": 0.0006266975238205341,
+   "salary_mean": 49336.4,
+   "top_copies": 346.8
+  }
+ },
+ "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (HOU @ PHI)",
+ "read_utc": "2026-12-25T17:46:48Z",
+ "real": {
+  "builds": 20,
+  "max_copies": 344,
+  "pair_collision": 0.0004486077229949185,
+  "salary_mean": 48584.2
+ },
+ "registration_block": "a4e635c6004e02ad512e3f6df2707fbf3f31711485235720310d60ac82fb72f4",
+ "starts": "2026-12-25T01:15:00.0000000Z",
+ "summary_sha256": "4a3405861d23a9c4176b50836a6178d69bde9f2a0e173d21589d5a927f25dfd5",
+ "universe": {
+  "lineups": 433682,
+  "players": 22
+ },
+ "verdicts": {
+  "F0": {
+   "P1": false,
+   "P2": false,
+   "P3": false
+  },
+  "S1": {
+   "P1": true,
+   "P2": false,
+   "P3": true
+  },
+  "S2": {
+   "P1": true,
+   "P2": false,
+   "P3": false
+  }
+ }
+}

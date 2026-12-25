@@ -1278,6 +1278,136 @@
  },
  "contest_cards": [
   {
+   "built_ts": 1798160316,
+   "capture": "retro: the last board the data branch holds (errors/tourney-158538.json), built 16.4 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
+   "contest_id": 199081351,
+   "entries": 57970,
+   "entry_fee": 20.0,
+   "kind": "showdown",
+   "lists": {
+    "chalk": {
+     "best": 59.85,
+     "best_rank": 13919,
+     "cashed": 0,
+     "fees": 20.0,
+     "first": 0,
+     "median": 59.85,
+     "n": 1,
+     "paid": 0.0,
+     "scored": 1,
+     "top01": 0,
+     "top1": 0
+    },
+    "portfolio_10": {
+     "best": 76.21,
+     "best_rank": 568,
+     "cashed": 2,
+     "fees": 200.0,
+     "first": 0,
+     "median": 54.39,
+     "n": 10,
+     "paid": 87.96,
+     "scored": 10,
+     "top01": 0,
+     "top1": 1
+    },
+    "portfolio_20": {
+     "best": 76.21,
+     "best_rank": 568,
+     "cashed": 4,
+     "fees": 400.0,
+     "first": 0,
+     "median": 54.08,
+     "n": 20,
+     "paid": 167.96,
+     "scored": 20,
+     "top01": 0,
+     "top1": 1
+    },
+    "portfolio_5": {
+     "best": 58.81,
+     "best_rank": 15431,
+     "cashed": 0,
+     "fees": 100.0,
+     "first": 0,
+     "median": 53.81,
+     "n": 5,
+     "paid": 0.0,
+     "scored": 5,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_ev": {
+     "best": 76.21,
+     "best_rank": 568,
+     "cashed": 6,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 50.21,
+     "n": 60,
+     "paid": 237.96,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_money": {
+     "best": 68.29,
+     "best_rank": 4150,
+     "cashed": 13,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 56.75,
+     "n": 60,
+     "paid": 390.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    },
+    "top_top1": {
+     "best": 76.21,
+     "best_rank": 568,
+     "cashed": 8,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 53.91,
+     "n": 60,
+     "paid": 267.96,
+     "scored": 60,
+     "top01": 0,
+     "top1": 1
+    },
+    "top_win": {
+     "best": 66.45,
+     "best_rank": 6104,
+     "cashed": 5,
+     "fees": 1200.0,
+     "first": 0,
+     "median": 50.41,
+     "n": 60,
+     "paid": 150.0,
+     "scored": 60,
+     "top01": 0,
+     "top1": 0
+    }
+   },
+   "lock_ts": 1798161300,
+   "mins_before_lock": 16.4,
+   "model": {
+    "board_version": 3,
+    "engine": 7,
+    "simulator_version": 3
+   },
+   "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (HOU @ PHI)",
+   "points_source": "the export's player table (every player DraftKings listed)",
+   "server_seen": {
+    "before_lock": false,
+    "how": "first pulled from the server by the error-log workflow (data branch commit 98848ad5d2e9)",
+    "ts": 1798178223
+   },
+   "source": "board",
+   "tier": "exact"
+  },
+  {
    "built_ts": 1797787307,
    "capture": "retro: the last board the data branch holds (errors/tourney-157983.json), built 38.2 min before lock -- not a lock-time capture -- not seen by the server before lock (graded, never pooled)",
    "contest_id": 198794564,
@@ -4085,85 +4215,85 @@
     "bins": [
      {
       "claim_inside": true,
-      "claimed": 0.093625,
+      "claimed": 0.093727,
       "from": 0.05,
       "hits": 1,
-      "n": 8,
-      "observed": 0.125,
+      "n": 11,
+      "observed": 0.090909,
       "to": 0.1,
       "wilson95": [
-       0.022417,
-       0.470895
+       0.016232,
+       0.377365
       ]
      },
      {
-      "claim_inside": true,
-      "claimed": 0.163153,
+      "claim_inside": false,
+      "claimed": 0.163157,
       "from": 0.1,
-      "hits": 43,
-      "n": 346,
-      "observed": 0.124277,
+      "hits": 46,
+      "n": 382,
+      "observed": 0.120419,
       "to": 0.2,
       "wilson95": [
-       0.093588,
-       0.163219
+       0.091505,
+       0.156891
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.25127,
+      "claimed": 0.251278,
       "from": 0.2,
-      "hits": 77,
-      "n": 651,
-      "observed": 0.11828,
+      "hits": 84,
+      "n": 694,
+      "observed": 0.121037,
       "to": 0.3,
       "wilson95": [
-       0.095683,
-       0.145355
+       0.098833,
+       0.147414
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.348711,
+      "claimed": 0.349105,
       "from": 0.3,
-      "hits": 151,
-      "n": 703,
-      "observed": 0.214794,
+      "hits": 154,
+      "n": 743,
+      "observed": 0.207268,
       "to": 0.4,
       "wilson95": [
-       0.186028,
-       0.246659
+       0.179663,
+       0.237884
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.448829,
+      "claimed": 0.448102,
       "from": 0.4,
-      "hits": 140,
-      "n": 492,
-      "observed": 0.284553,
+      "hits": 153,
+      "n": 540,
+      "observed": 0.283333,
       "to": 0.5,
       "wilson95": [
-       0.246472,
-       0.325972
+       0.24696,
+       0.322768
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.532086,
+      "claimed": 0.532052,
       "from": 0.5,
       "hits": 70,
-      "n": 245,
-      "observed": 0.285714,
+      "n": 251,
+      "observed": 0.278884,
       "to": 1.0,
       "wilson95": [
-       0.232795,
-       0.34525
+       0.227057,
+       0.337378
       ]
      }
     ],
-    "brier": 0.176029,
-    "brier_flat": 0.177059,
+    "brier": 0.174972,
+    "brier_flat": 0.175609,
     "by_kind": {
      "classic": {
       "claimed_hits": 236.167,
@@ -4175,32 +4305,32 @@
       "rows": 492
      },
      "showdown": {
-      "claimed_hits": 580.939,
-      "contests": 11,
-      "hits": 318,
+      "claimed_hits": 636.482,
+      "contests": 12,
+      "hits": 344,
       "judged": true,
-      "observed_over_claimed": 0.5474,
-      "ratio_se_by_contest": 0.1081,
-      "rows": 1953
+      "observed_over_claimed": 0.5405,
+      "ratio_se_by_contest": 0.0985,
+      "rows": 2129
      }
     },
-    "claimed_hits": 817.106,
-    "contests": 16,
-    "hits": 482,
+    "claimed_hits": 872.649,
+    "contests": 17,
+    "hits": 508,
     "judged": true,
-    "observed_over_claimed": 0.5899,
-    "ratio_se_by_contest": 0.1093,
-    "rows": 2445,
+    "observed_over_claimed": 0.5821,
+    "ratio_se_by_contest": 0.1025,
+    "rows": 2621,
     "splits": {
      "contest_size": {
       "50k-150k entries": {
-       "claimed_hits": 613.812,
-       "contests": 12,
-       "hits": 330,
+       "claimed_hits": 669.355,
+       "contests": 13,
+       "hits": 356,
        "judged": true,
-       "observed_over_claimed": 0.5376,
-       "ratio_se_by_contest": 0.1278,
-       "rows": 1732
+       "observed_over_claimed": 0.5319,
+       "ratio_se_by_contest": 0.1169,
+       "rows": 1908
       },
       "under 50k entries": {
        "claimed_hits": 203.294,
@@ -4214,13 +4344,13 @@
      },
      "entry_limit": {
       "21+ entries an entrant": {
-       "claimed_hits": 191.508,
-       "contests": 4,
-       "hits": 52,
-       "judged": false,
-       "observed_over_claimed": 0.2715,
-       "ratio_se_by_contest": 0.066,
-       "rows": 606
+       "claimed_hits": 247.051,
+       "contests": 5,
+       "hits": 78,
+       "judged": true,
+       "observed_over_claimed": 0.3157,
+       "ratio_se_by_contest": 0.0663,
+       "rows": 782
       },
       "entry limit unknown": {
        "claimed_hits": 625.598,
@@ -4288,13 +4418,13 @@
        "rows": 714
       },
       "engine 7 / simulator 3": {
-       "claimed_hits": 150.713,
-       "contests": 3,
-       "hits": 38,
+       "claimed_hits": 206.256,
+       "contests": 4,
+       "hits": 64,
        "judged": false,
-       "observed_over_claimed": 0.2521,
-       "ratio_se_by_contest": 0.0842,
-       "rows": 517
+       "observed_over_claimed": 0.3103,
+       "ratio_se_by_contest": 0.0818,
+       "rows": 693
       }
      },
      "slate": {
@@ -4308,13 +4438,13 @@
        "rows": 89
       },
       "showdown (1 game)": {
-       "claimed_hits": 580.939,
-       "contests": 11,
-       "hits": 318,
+       "claimed_hits": 636.482,
+       "contests": 12,
+       "hits": 344,
        "judged": true,
-       "observed_over_claimed": 0.5474,
-       "ratio_se_by_contest": 0.1081,
-       "rows": 1953
+       "observed_over_claimed": 0.5405,
+       "ratio_se_by_contest": 0.0985,
+       "rows": 2129
       },
       "slate size unknown": {
        "claimed_hits": 195.372,
@@ -4328,7 +4458,7 @@
      }
     },
     "tiers": {
-     "exact": 1526,
+     "exact": 1702,
      "summary": 919
     },
     "what": "finishes in a paid place (rank <= places paid)"
@@ -4337,85 +4467,85 @@
     "bins": [
      {
       "claim_inside": true,
-      "claimed": 0.093625,
+      "claimed": 0.093727,
       "from": 0.05,
       "hits": 1,
-      "n": 8,
-      "observed": 0.125,
+      "n": 11,
+      "observed": 0.090909,
       "to": 0.1,
       "wilson95": [
-       0.022417,
-       0.470895
+       0.016232,
+       0.377365
       ]
      },
      {
-      "claim_inside": true,
-      "claimed": 0.163153,
+      "claim_inside": false,
+      "claimed": 0.163157,
       "from": 0.1,
-      "hits": 43,
-      "n": 346,
-      "observed": 0.124277,
+      "hits": 46,
+      "n": 382,
+      "observed": 0.120419,
       "to": 0.2,
       "wilson95": [
-       0.093588,
-       0.163219
+       0.091505,
+       0.156891
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.25127,
+      "claimed": 0.251278,
       "from": 0.2,
-      "hits": 77,
-      "n": 651,
-      "observed": 0.11828,
+      "hits": 84,
+      "n": 694,
+      "observed": 0.121037,
       "to": 0.3,
       "wilson95": [
-       0.095683,
-       0.145355
+       0.098833,
+       0.147414
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.348711,
+      "claimed": 0.349105,
       "from": 0.3,
-      "hits": 151,
-      "n": 703,
-      "observed": 0.214794,
+      "hits": 154,
+      "n": 743,
+      "observed": 0.207268,
       "to": 0.4,
       "wilson95": [
-       0.186028,
-       0.246659
+       0.179663,
+       0.237884
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.448829,
+      "claimed": 0.448102,
       "from": 0.4,
-      "hits": 140,
-      "n": 492,
-      "observed": 0.284553,
+      "hits": 153,
+      "n": 540,
+      "observed": 0.283333,
       "to": 0.5,
       "wilson95": [
-       0.246472,
-       0.325972
+       0.24696,
+       0.322768
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.532086,
+      "claimed": 0.532052,
       "from": 0.5,
       "hits": 70,
-      "n": 245,
-      "observed": 0.285714,
+      "n": 251,
+      "observed": 0.278884,
       "to": 1.0,
       "wilson95": [
-       0.232795,
-       0.34525
+       0.227057,
+       0.337378
       ]
      }
     ],
-    "brier": 0.176029,
-    "brier_flat": 0.177059,
+    "brier": 0.174972,
+    "brier_flat": 0.175609,
     "by_kind": {
      "classic": {
       "claimed_hits": 236.167,
@@ -4427,32 +4557,32 @@
       "rows": 492
      },
      "showdown": {
-      "claimed_hits": 580.939,
-      "contests": 11,
-      "hits": 318,
+      "claimed_hits": 636.482,
+      "contests": 12,
+      "hits": 344,
       "judged": true,
-      "observed_over_claimed": 0.5474,
-      "ratio_se_by_contest": 0.1081,
-      "rows": 1953
+      "observed_over_claimed": 0.5405,
+      "ratio_se_by_contest": 0.0985,
+      "rows": 2129
      }
     },
-    "claimed_hits": 817.106,
-    "contests": 16,
-    "hits": 482,
+    "claimed_hits": 872.649,
+    "contests": 17,
+    "hits": 508,
     "judged": true,
-    "observed_over_claimed": 0.5899,
-    "ratio_se_by_contest": 0.1093,
-    "rows": 2445,
+    "observed_over_claimed": 0.5821,
+    "ratio_se_by_contest": 0.1025,
+    "rows": 2621,
     "splits": {
      "contest_size": {
       "50k-150k entries": {
-       "claimed_hits": 613.812,
-       "contests": 12,
-       "hits": 330,
+       "claimed_hits": 669.355,
+       "contests": 13,
+       "hits": 356,
        "judged": true,
-       "observed_over_claimed": 0.5376,
-       "ratio_se_by_contest": 0.1278,
-       "rows": 1732
+       "observed_over_claimed": 0.5319,
+       "ratio_se_by_contest": 0.1169,
+       "rows": 1908
       },
       "under 50k entries": {
        "claimed_hits": 203.294,
@@ -4466,13 +4596,13 @@
      },
      "entry_limit": {
       "21+ entries an entrant": {
-       "claimed_hits": 191.508,
-       "contests": 4,
-       "hits": 52,
-       "judged": false,
-       "observed_over_claimed": 0.2715,
-       "ratio_se_by_contest": 0.066,
-       "rows": 606
+       "claimed_hits": 247.051,
+       "contests": 5,
+       "hits": 78,
+       "judged": true,
+       "observed_over_claimed": 0.3157,
+       "ratio_se_by_contest": 0.0663,
+       "rows": 782
       },
       "entry limit unknown": {
        "claimed_hits": 625.598,
@@ -4540,13 +4670,13 @@
        "rows": 714
       },
       "engine 7 / simulator 3": {
-       "claimed_hits": 150.713,
-       "contests": 3,
-       "hits": 38,
+       "claimed_hits": 206.256,
+       "contests": 4,
+       "hits": 64,
        "judged": false,
-       "observed_over_claimed": 0.2521,
-       "ratio_se_by_contest": 0.0842,
-       "rows": 517
+       "observed_over_claimed": 0.3103,
+       "ratio_se_by_contest": 0.0818,
+       "rows": 693
       }
      },
      "slate": {
@@ -4560,13 +4690,13 @@
        "rows": 89
       },
       "showdown (1 game)": {
-       "claimed_hits": 580.939,
-       "contests": 11,
-       "hits": 318,
+       "claimed_hits": 636.482,
+       "contests": 12,
+       "hits": 344,
        "judged": true,
-       "observed_over_claimed": 0.5474,
-       "ratio_se_by_contest": 0.1081,
-       "rows": 1953
+       "observed_over_claimed": 0.5405,
+       "ratio_se_by_contest": 0.0985,
+       "rows": 2129
       },
       "slate size unknown": {
        "claimed_hits": 195.372,
@@ -4580,7 +4710,7 @@
      }
     },
     "tiers": {
-     "exact": 1526,
+     "exact": 1702,
      "summary": 919
     },
     "what": "finishes where the prize beats the fee (rank <= money places)"
@@ -4602,72 +4732,72 @@
      },
      {
       "claim_inside": true,
-      "claimed": 0.000792,
+      "claimed": 0.000777,
       "from": 0.0005,
       "hits": 0,
-      "n": 15,
+      "n": 24,
       "observed": 0.0,
       "to": 0.001,
       "wilson95": [
        0.0,
-       0.203889
+       0.137981
       ]
      },
      {
       "claim_inside": true,
-      "claimed": 0.001821,
+      "claimed": 0.001806,
       "from": 0.001,
       "hits": 0,
-      "n": 101,
+      "n": 117,
       "observed": 0.0,
       "to": 0.0025,
       "wilson95": [
        0.0,
-       0.036642
+       0.03179
       ]
      },
      {
       "claim_inside": true,
-      "claimed": 0.003785,
+      "claimed": 0.003769,
       "from": 0.0025,
       "hits": 0,
-      "n": 250,
+      "n": 297,
       "observed": 0.0,
       "to": 0.005,
       "wilson95": [
        0.0,
-       0.015134
+       0.01277
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.007076,
+      "claimed": 0.007053,
       "from": 0.005,
       "hits": 1,
-      "n": 836,
-      "observed": 0.001196,
+      "n": 931,
+      "observed": 0.001074,
       "to": 0.01,
       "wilson95": [
-       0.000211,
-       0.006744
+       0.00019,
+       0.006059
       ]
      },
      {
       "claim_inside": true,
-      "claimed": 0.01188,
+      "claimed": 0.011903,
       "from": 0.01,
       "hits": 0,
-      "n": 161,
+      "n": 170,
       "observed": 0.0,
       "to": 1.0,
       "wilson95": [
        0.0,
-       0.023305
+       0.022098
       ]
      }
     ],
-    "brier": 0.00077,
-    "brier_flat": 0.000766,
+    "brier": 0.000687,
+    "brier_flat": 0.000682,
     "by_kind": {
      "classic": {
       "claimed_hits": 3.456,
@@ -4679,32 +4809,32 @@
       "rows": 492
      },
      "showdown": {
-      "claimed_hits": 5.516,
-      "contests": 5,
+      "claimed_hits": 6.484,
+      "contests": 6,
       "hits": 0,
       "judged": false,
       "observed_over_claimed": 0.0,
       "ratio_se_by_contest": null,
-      "rows": 874
+      "rows": 1050
      }
     },
-    "claimed_hits": 8.972,
-    "contests": 10,
+    "claimed_hits": 9.94,
+    "contests": 11,
     "hits": 1,
     "judged": false,
-    "observed_over_claimed": 0.1115,
-    "ratio_se_by_contest": 0.115,
-    "rows": 1366,
+    "observed_over_claimed": 0.1006,
+    "ratio_se_by_contest": 0.1035,
+    "rows": 1542,
     "splits": {
      "contest_size": {
       "50k-150k entries": {
-       "claimed_hits": 7.275,
-       "contests": 8,
+       "claimed_hits": 8.244,
+       "contests": 9,
        "hits": 1,
        "judged": false,
-       "observed_over_claimed": 0.1375,
-       "ratio_se_by_contest": 0.1433,
-       "rows": 995
+       "observed_over_claimed": 0.1213,
+       "ratio_se_by_contest": 0.1258,
+       "rows": 1171
       },
       "under 50k entries": {
        "claimed_hits": 1.696,
@@ -4718,13 +4848,13 @@
      },
      "entry_limit": {
       "21+ entries an entrant": {
-       "claimed_hits": 3.873,
-       "contests": 4,
+       "claimed_hits": 4.841,
+       "contests": 5,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 606
+       "rows": 782
       },
       "entry limit unknown": {
        "claimed_hits": 5.099,
@@ -4774,13 +4904,13 @@
        "rows": 357
       },
       "engine 7 / simulator 3": {
-       "claimed_hits": 3.286,
-       "contests": 3,
+       "claimed_hits": 4.254,
+       "contests": 4,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 517
+       "rows": 693
       }
      },
      "slate": {
@@ -4794,13 +4924,13 @@
        "rows": 89
       },
       "showdown (1 game)": {
-       "claimed_hits": 5.516,
-       "contests": 5,
+       "claimed_hits": 6.484,
+       "contests": 6,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 874
+       "rows": 1050
       },
       "slate size unknown": {
        "claimed_hits": 2.869,
@@ -4814,7 +4944,7 @@
      }
     },
     "tiers": {
-     "exact": 1169,
+     "exact": 1345,
      "summary": 197
     },
     "what": "finishes in the top 0.1% (rank <= int(0.1% x maximum entries))"
@@ -4836,59 +4966,59 @@
      },
      {
       "claim_inside": true,
-      "claimed": 0.015895,
+      "claimed": 0.015884,
       "from": 0.01,
       "hits": 1,
-      "n": 282,
-      "observed": 0.003546,
+      "n": 306,
+      "observed": 0.003268,
       "to": 0.02,
       "wilson95": [
-       0.000626,
-       0.01981
+       0.000577,
+       0.018276
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.025125,
+      "claimed": 0.025051,
       "from": 0.02,
       "hits": 6,
-      "n": 558,
-      "observed": 0.010753,
+      "n": 620,
+      "observed": 0.009677,
       "to": 0.03,
       "wilson95": [
-       0.004937,
-       0.023259
+       0.004443,
+       0.020951
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.039207,
+      "claimed": 0.039107,
       "from": 0.03,
-      "hits": 14,
-      "n": 1235,
-      "observed": 0.011336,
+      "hits": 15,
+      "n": 1320,
+      "observed": 0.011364,
       "to": 0.05,
       "wilson95": [
-       0.006764,
-       0.018938
+       0.006898,
+       0.018665
       ]
      },
      {
       "claim_inside": false,
-      "claimed": 0.057074,
+      "claimed": 0.057045,
       "from": 0.05,
       "hits": 8,
-      "n": 357,
-      "observed": 0.022409,
+      "n": 362,
+      "observed": 0.022099,
       "to": 0.1,
       "wilson95": [
-       0.011398,
-       0.043589
+       0.01124,
+       0.042996
       ]
      }
     ],
-    "brier": 0.012316,
-    "brier_flat": 0.012291,
+    "brier": 0.011905,
+    "brier_flat": 0.011889,
     "by_kind": {
      "classic": {
       "claimed_hits": 24.705,
@@ -4900,32 +5030,32 @@
       "rows": 492
      },
      "showdown": {
-      "claimed_hits": 62.711,
-      "contests": 11,
-      "hits": 14,
+      "claimed_hits": 68.077,
+      "contests": 12,
+      "hits": 15,
       "judged": true,
-      "observed_over_claimed": 0.2232,
-      "ratio_se_by_contest": 0.0705,
-      "rows": 1953
+      "observed_over_claimed": 0.2203,
+      "ratio_se_by_contest": 0.0647,
+      "rows": 2129
      }
     },
-    "claimed_hits": 87.415,
-    "contests": 16,
-    "hits": 29,
+    "claimed_hits": 92.781,
+    "contests": 17,
+    "hits": 30,
     "judged": true,
-    "observed_over_claimed": 0.3318,
-    "ratio_se_by_contest": 0.1189,
-    "rows": 2445,
+    "observed_over_claimed": 0.3233,
+    "ratio_se_by_contest": 0.112,
+    "rows": 2621,
     "splits": {
      "contest_size": {
       "50k-150k entries": {
-       "claimed_hits": 66.266,
-       "contests": 12,
-       "hits": 22,
+       "claimed_hits": 71.632,
+       "contests": 13,
+       "hits": 23,
        "judged": true,
-       "observed_over_claimed": 0.332,
-       "ratio_se_by_contest": 0.152,
-       "rows": 1732
+       "observed_over_claimed": 0.3211,
+       "ratio_se_by_contest": 0.1404,
+       "rows": 1908
       },
       "under 50k entries": {
        "claimed_hits": 21.15,
@@ -4939,13 +5069,13 @@
      },
      "entry_limit": {
       "21+ entries an entrant": {
-       "claimed_hits": 21.609,
-       "contests": 4,
-       "hits": 1,
-       "judged": false,
-       "observed_over_claimed": 0.0463,
-       "ratio_se_by_contest": 0.05,
-       "rows": 606
+       "claimed_hits": 26.975,
+       "contests": 5,
+       "hits": 2,
+       "judged": true,
+       "observed_over_claimed": 0.0741,
+       "ratio_se_by_contest": 0.0493,
+       "rows": 782
       },
       "entry limit unknown": {
        "claimed_hits": 65.806,
@@ -5013,13 +5143,13 @@
        "rows": 714
       },
       "engine 7 / simulator 3": {
-       "claimed_hits": 17.485,
-       "contests": 3,
-       "hits": 0,
+       "claimed_hits": 22.851,
+       "contests": 4,
+       "hits": 1,
        "judged": false,
-       "observed_over_claimed": 0.0,
-       "ratio_se_by_contest": null,
-       "rows": 517
+       "observed_over_claimed": 0.0438,
+       "ratio_se_by_contest": 0.0447,
+       "rows": 693
       }
      },
      "slate": {
@@ -5033,13 +5163,13 @@
        "rows": 89
       },
       "showdown (1 game)": {
-       "claimed_hits": 62.711,
-       "contests": 11,
-       "hits": 14,
+       "claimed_hits": 68.077,
+       "contests": 12,
+       "hits": 15,
        "judged": true,
-       "observed_over_claimed": 0.2232,
-       "ratio_se_by_contest": 0.0705,
-       "rows": 1953
+       "observed_over_claimed": 0.2203,
+       "ratio_se_by_contest": 0.0647,
+       "rows": 2129
       },
       "slate size unknown": {
        "claimed_hits": 20.581,
@@ -5053,7 +5183,7 @@
      }
     },
     "tiers": {
-     "exact": 1526,
+     "exact": 1702,
      "summary": 919
     },
     "what": "finishes in the top 1% (rank <= int(1% x maximum entries))"
@@ -5065,12 +5195,12 @@
       "claimed": 0.0,
       "from": 0,
       "hits": 0,
-      "n": 872,
+      "n": 954,
       "observed": 0.0,
       "to": 1e-05,
       "wilson95": [
        0.0,
-       0.004386
+       0.004011
       ]
      },
      {
@@ -5078,25 +5208,25 @@
       "claimed": 5.8e-05,
       "from": 1e-05,
       "hits": 0,
-      "n": 481,
+      "n": 494,
       "observed": 0.0,
       "to": 0.0001,
       "wilson95": [
        0.0,
-       0.007923
+       0.007717
       ]
      },
      {
       "claim_inside": true,
-      "claimed": 0.000307,
+      "claimed": 0.000309,
       "from": 0.0001,
       "hits": 0,
-      "n": 1071,
+      "n": 1152,
       "observed": 0.0,
       "to": 0.001,
       "wilson95": [
        0.0,
-       0.003574
+       0.003324
       ]
      },
      {
@@ -5126,32 +5256,32 @@
       "rows": 492
      },
      "showdown": {
-      "claimed_hits": 0.336,
-      "contests": 11,
+      "claimed_hits": 0.365,
+      "contests": 12,
       "hits": 0,
       "judged": false,
       "observed_over_claimed": 0.0,
       "ratio_se_by_contest": null,
-      "rows": 1953
+      "rows": 2129
      }
     },
-    "claimed_hits": 0.382,
-    "contests": 16,
+    "claimed_hits": 0.411,
+    "contests": 17,
     "hits": 0,
     "judged": false,
     "observed_over_claimed": 0.0,
     "ratio_se_by_contest": null,
-    "rows": 2445,
+    "rows": 2621,
     "splits": {
      "contest_size": {
       "50k-150k entries": {
-       "claimed_hits": 0.276,
-       "contests": 12,
+       "claimed_hits": 0.305,
+       "contests": 13,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 1732
+       "rows": 1908
       },
       "under 50k entries": {
        "claimed_hits": 0.106,
@@ -5165,13 +5295,13 @@
      },
      "entry_limit": {
       "21+ entries an entrant": {
-       "claimed_hits": 0.121,
-       "contests": 4,
+       "claimed_hits": 0.15,
+       "contests": 5,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 606
+       "rows": 782
       },
       "entry limit unknown": {
        "claimed_hits": 0.261,
@@ -5239,13 +5369,13 @@
        "rows": 714
       },
       "engine 7 / simulator 3": {
-       "claimed_hits": 0.112,
-       "contests": 3,
+       "claimed_hits": 0.141,
+       "contests": 4,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 517
+       "rows": 693
       }
      },
      "slate": {
@@ -5259,13 +5389,13 @@
        "rows": 89
       },
       "showdown (1 game)": {
-       "claimed_hits": 0.336,
-       "contests": 11,
+       "claimed_hits": 0.365,
+       "contests": 12,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 1953
+       "rows": 2129
       },
       "slate size unknown": {
        "claimed_hits": 0.037,
@@ -5279,7 +5409,7 @@
      }
     },
     "tiers": {
-     "exact": 1526,
+     "exact": 1702,
      "summary": 919
     },
     "what": "outright first place (nobody above or level)"
@@ -5304,38 +5434,38 @@
       "claimed": 6.9e-05,
       "from": 1e-05,
       "hits": 0,
-      "n": 296,
+      "n": 298,
       "observed": 0.0,
       "to": 0.0001,
       "wilson95": [
        0.0,
-       0.012812
+       0.012727
       ]
      },
      {
       "claim_inside": true,
-      "claimed": 0.000468,
+      "claimed": 0.00047,
       "from": 0.0001,
       "hits": 0,
-      "n": 1944,
+      "n": 2088,
       "observed": 0.0,
       "to": 0.001,
       "wilson95": [
        0.0,
-       0.001972
+       0.001836
       ]
      },
      {
       "claim_inside": true,
-      "claimed": 0.001342,
+      "claimed": 0.001344,
       "from": 0.001,
       "hits": 0,
-      "n": 202,
+      "n": 232,
       "observed": 0.0,
       "to": 0.01,
       "wilson95": [
        0.0,
-       0.018663
+       0.016289
       ]
      }
     ],
@@ -5352,32 +5482,32 @@
       "rows": 492
      },
      "showdown": {
-      "claimed_hits": 1.154,
-      "contests": 11,
+      "claimed_hits": 1.266,
+      "contests": 12,
       "hits": 0,
       "judged": false,
       "observed_over_claimed": 0.0,
       "ratio_se_by_contest": null,
-      "rows": 1953
+      "rows": 2129
      }
     },
-    "claimed_hits": 1.201,
-    "contests": 16,
+    "claimed_hits": 1.313,
+    "contests": 17,
     "hits": 0,
     "judged": false,
     "observed_over_claimed": 0.0,
     "ratio_se_by_contest": null,
-    "rows": 2445,
+    "rows": 2621,
     "splits": {
      "contest_size": {
       "50k-150k entries": {
-       "claimed_hits": 0.767,
-       "contests": 12,
+       "claimed_hits": 0.878,
+       "contests": 13,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 1732
+       "rows": 1908
       },
       "under 50k entries": {
        "claimed_hits": 0.434,
@@ -5391,13 +5521,13 @@
      },
      "entry_limit": {
       "21+ entries an entrant": {
-       "claimed_hits": 0.321,
-       "contests": 4,
+       "claimed_hits": 0.433,
+       "contests": 5,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 606
+       "rows": 782
       },
       "entry limit unknown": {
        "claimed_hits": 0.88,
@@ -5465,13 +5595,13 @@
        "rows": 714
       },
       "engine 7 / simulator 3": {
-       "claimed_hits": 0.312,
-       "contests": 3,
+       "claimed_hits": 0.423,
+       "contests": 4,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 517
+       "rows": 693
       }
      },
      "slate": {
@@ -5485,13 +5615,13 @@
        "rows": 89
       },
       "showdown (1 game)": {
-       "claimed_hits": 1.154,
-       "contests": 11,
+       "claimed_hits": 1.266,
+       "contests": 12,
        "hits": 0,
        "judged": false,
        "observed_over_claimed": 0.0,
        "ratio_se_by_contest": null,
-       "rows": 1953
+       "rows": 2129
       },
       "slate size unknown": {
        "claimed_hits": 0.038,
@@ -5505,55 +5635,55 @@
      }
     },
     "tiers": {
-     "exact": 1526,
+     "exact": 1702,
      "summary": 919
     },
     "what": "first place or a share of it (nobody strictly above)"
    }
   },
-  "contests": 16,
+  "contests": 17,
   "copies": {
    "bins": [
     {
      "from": 0.0,
      "mean_expected": 0.09,
-     "mean_real": 4.73,
-     "n": 666,
+     "mean_real": 4.89,
+     "n": 715,
      "to": 0.5
     },
     {
      "from": 0.5,
-     "mean_expected": 1.05,
-     "mean_real": 16.47,
-     "n": 210,
+     "mean_expected": 1.03,
+     "mean_real": 16.97,
+     "n": 242,
      "to": 2.0
     },
     {
      "from": 2.0,
-     "mean_expected": 3.12,
-     "mean_real": 20.57,
-     "n": 136,
+     "mean_expected": 3.08,
+     "mean_real": 20.17,
+     "n": 150,
      "to": 5.0
     },
     {
      "from": 5.0,
-     "mean_expected": 12.05,
-     "mean_real": 32.28,
-     "n": 279,
+     "mean_expected": 11.98,
+     "mean_real": 31.75,
+     "n": 302,
      "to": 20.0
     },
     {
      "from": 20.0,
-     "mean_expected": 38.42,
-     "mean_real": 63.75,
-     "n": 226,
+     "mean_expected": 38.94,
+     "mean_real": 56.51,
+     "n": 277,
      "to": 100.0
     },
     {
      "from": 100.0,
-     "mean_expected": 113.91,
-     "mean_real": 273.33,
-     "n": 9,
+     "mean_expected": 113.56,
+     "mean_real": 168.19,
+     "n": 16,
      "to": null
     }
    ],
@@ -5569,18 +5699,18 @@
      "rows": 295
     },
     "showdown": {
-     "contests": 7,
-     "expected": 13755.2,
+     "contests": 8,
+     "expected": 16982.4,
      "judged": true,
-     "ratio": 2.563,
-     "ratio_high": 2.852,
+     "ratio": 2.269,
+     "ratio_high": 2.328,
      "ratio_low": 2.152,
-     "real": 35251,
-     "rows": 1231
+     "real": 38531,
+     "rows": 1407
     }
    },
-   "claimed_zero": 373,
-   "claimed_zero_copied_2plus": 51,
+   "claimed_zero": 391,
+   "claimed_zero_copied_2plus": 59,
    "groups": [
     {
      "claimed_zero": 280,
@@ -5597,17 +5727,17 @@
      "size": "50k-150k entries"
     },
     {
-     "claimed_zero": 66,
-     "contests": 4,
-     "expected": 8065.6,
-     "geomean_ratio": 2.763,
-     "geomean_rows": 445,
+     "claimed_zero": 84,
+     "contests": 5,
+     "expected": 11292.8,
+     "geomean_ratio": 2.379,
+     "geomean_rows": 566,
      "kind": "showdown",
-     "log_ratio": 1.048,
-     "ratio": 2.852,
-     "real": 23007,
-     "rows": 689,
-     "rows_incl_ours": 689,
+     "log_ratio": 0.845,
+     "ratio": 2.328,
+     "real": 26287,
+     "rows": 865,
+     "rows_incl_ours": 865,
      "size": "50k-150k entries"
     },
     {
@@ -5625,7 +5755,7 @@
      "size": "under 50k entries"
     }
    ],
-   "rows": 1526
+   "rows": 1702
   },
   "ev": {
    "by_kind": {
@@ -5639,29 +5769,29 @@
      "rows": 492
     },
     "showdown": {
-     "claimed": 230830.25,
-     "contests": 11,
+     "claimed": 250437.09,
+     "contests": 12,
      "judged": false,
-     "paid": 13187.62,
-     "paid_over_claimed": 0.0571,
-     "ratio_se_by_contest": 0.014,
-     "rows": 1953
+     "paid": 14045.58,
+     "paid_over_claimed": 0.0561,
+     "ratio_se_by_contest": 0.0129,
+     "rows": 2129
     }
    },
-   "claimed": 299299.26,
-   "claimed_roi_pct": 470.5,
-   "contests": 16,
-   "fees": 52465.0,
-   "paid": 20257.62,
-   "paid_over_claimed": 0.0677,
-   "paper_roi_pct": -61.4,
-   "ratio_se_by_contest": 0.0154,
-   "rows": 2445
+   "claimed": 318906.1,
+   "claimed_roi_pct": 469.6,
+   "contests": 17,
+   "fees": 55985.0,
+   "paid": 21115.58,
+   "paid_over_claimed": 0.0662,
+   "paper_roi_pct": -62.3,
+   "ratio_se_by_contest": 0.0144,
+   "rows": 2621
   },
   "judge_rule": "a claim is judged once the boards expected 10+ hits of it over 5+ contests",
   "kinds": {
    "classic": 5,
-   "showdown": 11
+   "showdown": 12
   },
   "portfolio_top1": {
    "by_kind": {
@@ -5675,18 +5805,18 @@
      "rows": 5
     },
     "showdown": {
-     "claimed_hits": 6.22,
-     "contests": 11,
-     "hits": 3,
+     "claimed_hits": 6.796,
+     "contests": 12,
+     "hits": 4,
      "judged": false,
-     "observed_over_claimed": 0.4823,
-     "ratio_se_by_contest": 0.248,
-     "rows": 11
+     "observed_over_claimed": 0.5886,
+     "ratio_se_by_contest": 0.2496,
+     "rows": 12
     }
    },
    "what": "at least one of the largest portfolio's entries in the top 1% (the board's in-sample coverage figure)"
   },
-  "small_sample": "16 contests. Rows within a contest share one game, so the contest count is the honest sample size; the bin intervals treat rows as independent and read too narrow, the by-contest standard errors do not.",
+  "small_sample": "17 contests. Rows within a contest share one game, so the contest count is the honest sample size; the bin intervals treat rows as independent and read too narrow, the by-contest standard errors do not.",
   "splits_note": "each claim split one dimension at a time -- slate (showdown, classic 2-6 games, classic 7+ games), entry limit, contest size, model version -- over the same rows; a cell's verdict waits for its own sample (the judge rule), and nothing here assumes small slates differ",
   "version": 1,
   "what": "graded the same way, but the server has no record of these builds before lock: that they came before lock rests on the PC's own clock. Reported apart; no verdict reads them."

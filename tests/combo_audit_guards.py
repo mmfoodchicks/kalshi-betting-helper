@@ -22766,9 +22766,12 @@ ck("the committed summaries are the final exports the owner sent from away -- th
                     "197897298", "198130093", "198107824", "198174394", "198214967", "198215064",
                     "198416490", "198386148",
                     "198824677", "198814546", "198794564",       # sent 2026-12-22, each checked against every handle in it
-                    "198706562", "198706630"}                    # the same day's second batch, the same checks
-   and [(_cs_sums[c]["kind"], _cs_sums[c]["entries"]) for c in ("198824677", "198814546", "198794564", "198706562", "198706630")]
-   == [("showdown", 58823), ("classic", 47058), ("classic", 117349), ("showdown", 47058), ("showdown", 58823)]
+                    "198706562", "198706630",                    # the same day's second batch, the same checks
+                    "199081351"}                                 # HOU @ PHI, sent 2026-12-25, checked against every handle in it
+   and [(_cs_sums[c]["kind"], _cs_sums[c]["entries"])
+        for c in ("198824677", "198814546", "198794564", "198706562", "198706630", "199081351")]
+   == [("showdown", 58823), ("classic", 47058), ("classic", 117349), ("showdown", 47058), ("showdown", 58823),
+       ("showdown", 57970)]
    and _cs_sums["198386148"]["kind"] == "classic" and _cs_sums["198386148"]["entries"] == 117647
    and abs(_cs_sums["198386148"]["points"]["first"] - 213.3) < 0.01
    and _cs_sums["198416490"]["kind"] == "showdown" and _cs_sums["198416490"]["entries"] == 70349
@@ -22805,7 +22808,7 @@ ck("listing merges the deep store's index with the committed one, one row a cont
    sorted(r["contest_id"] for r in _cs_list) == [555, 196653900, 196786588, 196786690, 197645153, 197882014,
                                                   197897298, 197912905, 198005475, 198107824, 198130093, 198150093,
                                                   198174394, 198214967, 198215064, 198386148, 198416490, 198706562,
-                                                  198706630, 198794564, 198814546, 198824677]
+                                                  198706630, 198794564, 198814546, 198824677, 199081351]
    and next(r for r in _cs_list if r["contest_id"] == 196653900)["name"].startswith("NFL $2.75M")
    and (_cs_s1 or {}).get("entries") == 158904 and (_cs_s2 or {}).get("from") == "deep",
    str([(r["contest_id"], r.get("name")) for r in _cs_list]))

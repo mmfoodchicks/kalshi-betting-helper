@@ -98,7 +98,7 @@ P1 and P3. Reads and skips are recorded below as they fall; nothing above is edi
 
 ## 6. Reads
 
-**4 of 8 (2026-12-22). No verdict until all eight.** Each from the served board on the data branch (built before
+**5 of 8 (2026-12-25; the first four 2026-12-22). No verdict until all eight.** Each from the served board on the data branch (built before
 lock, the last automatic build) and the owner's final export, summarized as the PC does; `research/data/sd_field/
 read_<contest>.json` holds every figure. The columns are section 4's.
 
@@ -108,16 +108,17 @@ read_<contest>.json` holds every figure. The columns are section 4's.
 | BUF @ GB, 12-13 | 3.20e-4 | 0.52 | 1.78 | 1.99 | 1.47 / 0.93 / 1.49 | 2.88 / 2.27 / 2.95 | 6 / 6 / 6 | 0.09 / 0.15 / 0.23 |
 | PIT @ JAX, 12-14 | 4.66e-4 | 0.31 | 1.28 | 1.55 | 1.98 / 1.42 / 1.95 | 4.15 / 3.40 / 4.06 | 9 / 10 / 10 | 0.11 / 0.23 / 0.32 |
 | SF @ LAC, 12-17 | 4.75e-4 | 0.40 | 1.59 | 1.79 | 1.43 / 1.17 / 1.44 | 4.54 / 3.37 / 4.56 | 7 / 7 / 7 | 0.10 / 0.15 / 0.20 |
+| HOU @ PHI, 12-24 | 4.49e-4 | 0.39 | 1.27 | 1.40 | 1.63 / 1.25 / 1.54 | 3.71 / 3.08 / 3.33 | 3 / 5 / 7 | 0.06 / 0.13 / 0.20 |
 
 | | P1 collision within 2x | P2 covered 10+ and copies within 2x | P3 captain -0.12 and flex -0.25 vs F0 |
 |---|---|---|---|
-| F0 (served) | 2 of 4 | 0 of 4 | - |
-| **S1 (primary)** | 4 of 4 | 0 of 4 | 4 of 4 |
-| S2 | 3 of 4 | 0 of 4 | 0 of 4 |
+| F0 (served) | 2 of 5 | 0 of 5 | - |
+| **S1 (primary)** | 5 of 5 | 0 of 5 | 5 of 5 |
+| S2 | 4 of 5 | 0 of 5 | 0 of 5 |
 
 So far, as registered: S1 holds P1 and P3 everywhere and P2 nowhere (P2 was expected to fail). To pass, P1 and P3
-must each hold on 6 of the 8, so on 2 of the 4 still to come. The smaller claim ("concentration and ownership
-improved") is what is left in reach; "showdown field calibrated" is not: P2 can reach at most 4 of 8. Nothing
+must each hold on 6 of the 8, so on 1 of the 3 still to come. The smaller claim ("concentration and ownership
+improved") is what is left in reach; "showdown field calibrated" is not: P2 can reach at most 3 of 8. Nothing
 changes a board, and nothing about the candidates changes between reads (`sd_field.py` and the protocol are pinned).
 
 **Skipped** (protocol section 1: a slate missing an input is skipped with its reason, never replaced by choice).
@@ -130,7 +131,8 @@ The owner tried all three on 2026-12-22 and DraftKings served an empty file (0 b
 | MIN @ NE, 12-10 | 198629234 | the same |
 
 **Waiting for an export**: DET @ MIN (12-20, 198946261) and NE @ KC (12-21, 198946367), both $1M with a board built
-before lock. In the calendar's order they come before any later game. The reads, the skips and these two are every
+before lock. In the calendar's order they come before HOU @ PHI (12-24), read as soon as its export came: each contest is read
+once, on its own, so the order they arrive in decides nothing. The reads, the skips and these two are every
 showdown whose largest contest was $1M or more among the boards on the data branch since the registration (the PC
 builds one for each of $500,000 or more). How long DraftKings keeps an export is not known
 exactly: 12-10's was gone twelve days later, and the two of 12-13 and 12-14 were written on game night, so they may

@@ -617,8 +617,8 @@ def run(ck):
        and seen_ids == {197897298, 198416490, 198814546} and seen_how and seen_true
        and again_pc["claims"] == pc_c["claims"] and again_pc["ev"] == pc_c["ev"] and again_pc["copies"] == pc_c["copies"]
        and again["portfolio_top1"] == rec_c["portfolio_top1"] and again_pc["portfolio_top1"] == pc_c["portfolio_top1"]
-       and pc_c["portfolio_top1"]["by_kind"]["showdown"]["contests"] == 11
-       and pc_c["contests"] == 16 and "PC's own clock" in pc_c["what"]
+       and pc_c["portfolio_top1"]["by_kind"]["showdown"]["contests"] == 12
+       and pc_c["contests"] == 17 and "PC's own clock" in pc_c["what"]
        and "after lock" in excl.get(196653900, "") and "did not price" in excl.get(198005475, "")
        and not rec_c["claims"]["cash"]["judged"] and pc_c["claims"]["cash"]["judged"] and pc_c["claims"]["top1"]["judged"]
        and {"win", "win_any"} <= set(rec_c["cannot_judge_yet"]) and {"win", "win_any"} <= set(pc_c["cannot_judge_yet"])

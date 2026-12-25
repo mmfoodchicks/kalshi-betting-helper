@@ -1131,7 +1131,7 @@ data-only `sim-history` branch (which never deploys):
   PAPER: our entries are not in the field; a tie is split only over the ranks the knots show at one exact score
   (DAL @ GB's portfolio held the lineup tied from 5th to past 200th: 5th place read $15,000, the split $517). The PC
   makes one after each intake (`tick`, the export read for its player table only, deep store `dk_postgame_<cid>`);
-  the committed ones (21 by 2026-12-22; `research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
+  the committed ones (22 by 2026-12-25; `research/data/dk_postgame/`, made by `research/dk_postgame_build.py` against the boards
   on sim-history; three classics without an export at hand are scored off Sleeper and say so) win, as committed
   summaries do. `/api/dfs/fields?cid=` only loads it; the Real fields card folds it out, kickoff in Mountain time.
   Player names and counts only -- never a handle.
@@ -1167,7 +1167,7 @@ data-only `sim-history` branch (which never deploys):
       my git username is mmfoodchicks"); vigil-pc.cfg's `dk_username` overrides it.
     - Verified record: 3 contests (Thanksgiving's Millionaire; KC @ LAR 2026-12-03, its board first pulled from the
       server 34 minutes before lock; the 12-19 Saturday Special); the 12-06 Millionaire's board was first pulled after
-      lock, so it sits in the PC-clock tier (16 contests). NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
+      lock, so it sits in the PC-clock tier (17 contests by 2026-12-25). NEVER commit anything tying a LINEUP to the owner: the name is his choice, his
       entries are not.
   - **NFL projection map** (`nfl_projection.py`, `static/nflproj.js`, `research/reports/nfl_projection_map.md`, guards
     `tests/guards_auto_nfl_projection.py`): every NFL payload (slate, combo, presets, week board, Pick 6, DFS sheet,
@@ -1300,9 +1300,9 @@ data-only `sim-history` branch (which never deploys):
   ownership better on 7 of 9 (S2: 0 of 9), copies within 2x on 1 of 7. Test: the next EIGHT $1M+ NFL showdowns
   locking after 2026-12-02 17:42 UTC, each read once from the served board (data branch, built before lock) and
   the committed final summary; P1 collision, P2 the 20 builds, P3 ownership, each needing 6 of 8; P2 is EXPECTED
-  to fail. The owner must send every such contest's export. Nothing changes a board. **Read so far (2026-12-22, 4 of
-  8, guard SF6)**: S1 held P1 and P3 on all four (KC @ LAR, BUF @ GB, PIT @ JAX, SF @ LAC) and P2 on none, so
-  "calibrated" is out of reach and "concentration and ownership improved" needs 2 of the next 4. HOU @ PIT, DAL @ SEA
+  to fail. The owner must send every such contest's export. Nothing changes a board. **Read so far (2026-12-25, 5 of
+  8, guard SF6)**: S1 held P1 and P3 on all five (KC @ LAR, BUF @ GB, PIT @ JAX, SF @ LAC, HOU @ PHI) and P2 on none, so
+  "calibrated" is out of reach and "concentration and ownership improved" needs 1 of the next 3. HOU @ PIT, DAL @ SEA
   and MIN @ NE are skips: DraftKings clears an export after a while and serves a 0-BYTE file, so get each one the
   morning after. DET @ MIN (12-20) and NE @ KC (12-21) are still owed.
 - **Owner decisions, 2026-11-27** (coaching and C3).

@@ -1,0 +1,1309 @@
+{
+ "best": {
+  "captain": {
+   "name": "Marvin Harrison Jr.",
+   "points": 27.9,
+   "team": "HOU"
+  },
+  "finish": {
+   "cashed": true,
+   "of": 57970,
+   "prize": 25725.0,
+   "rank": 1,
+   "tied": {
+    "from": 1,
+    "to_at_least": 20
+   },
+   "top_pct": 0.002
+  },
+  "flex": [
+   {
+    "name": "C.J. Stroud",
+    "points": 14.06,
+    "team": "HOU"
+   },
+   {
+    "name": "Tank Bigsby",
+    "points": 13.7,
+    "team": "PHI"
+   },
+   {
+    "name": "Woody Marks",
+    "points": 9.9,
+    "team": "HOU"
+   },
+   {
+    "name": "Jake Elliott",
+    "points": 9.0,
+    "team": "PHI"
+   },
+   {
+    "name": "Texans",
+    "points": 9.0,
+    "team": "HOU"
+   }
+  ],
+  "points": 83.56,
+  "rules": "DraftKings': captain at 1.5x salary and points, $50,000, both teams (exact search)",
+  "salary": 49300,
+  "unknown": 7
+ },
+ "board": {
+  "built_ts": 1798160316,
+  "draft_group_id": 158538,
+  "mins_before_lock": 16,
+  "priced_this_contest": true,
+  "requested_by": "Schedule"
+ },
+ "computed_ts": 1798220776,
+ "contest_id": 199081351,
+ "duplication": {
+  "board_pair_collision": 0.00017602684689038228,
+  "distinct_lineups": 13493,
+  "entries": 57805,
+  "max_copies": 344,
+  "most_copied": {
+   "copies": 344,
+   "lineup": [
+    "Texans (CPT)",
+    "C.J. Stroud",
+    "Dalton Schultz",
+    "Nico Collins",
+    "Tank Bigsby",
+    "Woody Marks"
+   ]
+  },
+  "on_board": [
+   {
+    "copies": 217,
+    "expected_copies": 6.0,
+    "lineup": [
+     "Woody Marks (CPT)",
+     "C.J. Stroud",
+     "Ka'imi Fairbairn",
+     "Marvin Harrison Jr.",
+     "Tank Bigsby",
+     "Texans"
+    ],
+    "list": "top_top1"
+   },
+   {
+    "copies": 199,
+    "expected_copies": 32.1,
+    "lineup": [
+     "Woody Marks (CPT)",
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "Ka'imi Fairbairn",
+     "Nico Collins",
+     "Tank Bigsby"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 147,
+    "expected_copies": 117.6,
+    "lineup": [
+     "C.J. Stroud (CPT)",
+     "DeVonta Smith",
+     "Emari Demercado",
+     "Ka'imi Fairbairn",
+     "Nico Collins",
+     "Tank Bigsby"
+    ],
+    "list": "top_money"
+   },
+   {
+    "copies": 135,
+    "expected_copies": 32.1,
+    "lineup": [
+     "Woody Marks (CPT)",
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "DeVonta Smith",
+     "Ka'imi Fairbairn",
+     "Tank Bigsby"
+    ],
+    "list": "top_money"
+   }
+  ],
+  "pair_collision": 0.0004486077229949185,
+  "real_builds_listed": 20,
+  "served_field": {
+   "geomean_expected_over_real": 0.062,
+   "in_universe": 20,
+   "rows": [
+    {
+     "copies": 344,
+     "expected_copies": 17.29,
+     "field_rank": 299,
+     "lineup": [
+      "Texans (CPT)",
+      "C.J. Stroud",
+      "Dalton Schultz",
+      "Nico Collins",
+      "Tank Bigsby",
+      "Woody Marks"
+     ]
+    },
+    {
+     "copies": 242,
+     "expected_copies": 11.59,
+     "field_rank": 600,
+     "lineup": [
+      "Texans (CPT)",
+      "C.J. Stroud",
+      "Eagles",
+      "Nico Collins",
+      "Tank Bigsby",
+      "Woody Marks"
+     ]
+    },
+    {
+     "copies": 217,
+     "expected_copies": 5.87,
+     "field_rank": 1788,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "C.J. Stroud",
+      "Ka'imi Fairbairn",
+      "Marvin Harrison Jr.",
+      "Tank Bigsby",
+      "Texans"
+     ]
+    },
+    {
+     "copies": 199,
+     "expected_copies": 31.51,
+     "field_rank": 86,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "C.J. Stroud",
+      "Dalton Schultz",
+      "Ka'imi Fairbairn",
+      "Nico Collins",
+      "Tank Bigsby"
+     ]
+    },
+    {
+     "copies": 167,
+     "expected_copies": 7.03,
+     "field_rank": 1405,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Jake Elliott",
+      "Ka'imi Fairbairn",
+      "Marvin Harrison Jr.",
+      "Nico Collins",
+      "Texans"
+     ]
+    },
+    {
+     "copies": 162,
+     "expected_copies": 12.07,
+     "field_rank": 556,
+     "lineup": [
+      "Texans (CPT)",
+      "C.J. Stroud",
+      "Dallas Goedert",
+      "Ka'imi Fairbairn",
+      "Nico Collins",
+      "Woody Marks"
+     ]
+    },
+    {
+     "copies": 147,
+     "expected_copies": 115.61,
+     "field_rank": 3,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "DeVonta Smith",
+      "Emari Demercado",
+      "Ka'imi Fairbairn",
+      "Nico Collins",
+      "Tank Bigsby"
+     ]
+    },
+    {
+     "copies": 138,
+     "expected_copies": 6.76,
+     "field_rank": 1502,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Ka'imi Fairbairn",
+      "Makai Lemon",
+      "Nico Collins",
+      "Texans",
+      "Xavier Hutchinson"
+     ]
+    },
+    {
+     "copies": 135,
+     "expected_copies": 31.51,
+     "field_rank": 87,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "C.J. Stroud",
+      "Dalton Schultz",
+      "DeVonta Smith",
+      "Ka'imi Fairbairn",
+      "Tank Bigsby"
+     ]
+    },
+    {
+     "copies": 125,
+     "expected_copies": 2.54,
+     "field_rank": 4756,
+     "lineup": [
+      "Nico Collins (CPT)",
+      "C.J. Stroud",
+      "Ka'imi Fairbairn",
+      "Makai Lemon",
+      "Texans",
+      "Xavier Hutchinson"
+     ]
+    },
+    {
+     "copies": 122,
+     "expected_copies": 4.26,
+     "field_rank": 2609,
+     "lineup": [
+      "Texans (CPT)",
+      "C.J. Stroud",
+      "Dallas Goedert",
+      "Nico Collins",
+      "Woody Marks",
+      "Xavier Hutchinson"
+     ]
+    },
+    {
+     "copies": 121,
+     "expected_copies": 10.92,
+     "field_rank": 659,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "DeVonta Smith",
+      "Ka'imi Fairbairn",
+      "Kayshon Boutte",
+      "Nico Collins",
+      "Xavier Hutchinson"
+     ]
+    },
+    {
+     "copies": 119,
+     "expected_copies": 7.32,
+     "field_rank": 1360,
+     "lineup": [
+      "Tank Bigsby (CPT)",
+      "C.J. Stroud",
+      "Dalton Schultz",
+      "DeVonta Smith",
+      "Woody Marks",
+      "Xavier Hutchinson"
+     ]
+    },
+    {
+     "copies": 117,
+     "expected_copies": 10.08,
+     "field_rank": 799,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Dalton Schultz",
+      "Nico Collins",
+      "Tank Bigsby",
+      "Texans",
+      "Xavier Hutchinson"
+     ]
+    },
+    {
+     "copies": 116,
+     "expected_copies": 15.34,
+     "field_rank": 380,
+     "lineup": [
+      "Nico Collins (CPT)",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Emari Demercado",
+      "Tank Bigsby",
+      "Xavier Hutchinson"
+     ]
+    },
+    {
+     "copies": 115,
+     "expected_copies": 2.64,
+     "field_rank": 4507,
+     "lineup": [
+      "Nico Collins (CPT)",
+      "C.J. Stroud",
+      "Jake Elliott",
+      "Ka'imi Fairbairn",
+      "Marvin Harrison Jr.",
+      "Texans"
+     ]
+    },
+    {
+     "copies": 112,
+     "expected_copies": 10.7,
+     "field_rank": 683,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "C.J. Stroud",
+      "Kayshon Boutte",
+      "Nico Collins",
+      "Tank Bigsby",
+      "Texans"
+     ]
+    },
+    {
+     "copies": 112,
+     "expected_copies": 15.96,
+     "field_rank": 345,
+     "lineup": [
+      "Texans (CPT)",
+      "C.J. Stroud",
+      "Dalton Schultz",
+      "DeVonta Smith",
+      "Ka'imi Fairbairn",
+      "Nico Collins"
+     ]
+    },
+    {
+     "copies": 111,
+     "expected_copies": 1.19,
+     "field_rank": 9369,
+     "lineup": [
+      "Texans (CPT)",
+      "C.J. Stroud",
+      "Ka'imi Fairbairn",
+      "Makai Lemon",
+      "Marvin Harrison Jr.",
+      "Nico Collins"
+     ]
+    },
+    {
+     "copies": 105,
+     "expected_copies": 1.88,
+     "field_rank": 6374,
+     "lineup": [
+      "Marvin Harrison Jr. (CPT)",
+      "C.J. Stroud",
+      "Ka'imi Fairbairn",
+      "Tank Bigsby",
+      "Texans",
+      "Woody Marks"
+     ]
+    }
+   ],
+   "what": "each real most-copied build's expected copies under the field the board served (entries x its field weight), rebuilt exactly from the board's players"
+  },
+  "unique_entries_pct": 11.61
+ },
+ "entries": 57970,
+ "entry_fee": 20.0,
+ "kind": "showdown",
+ "lists": {
+  "portfolio": {
+   "best": 76.21,
+   "best_rank": 750,
+   "cashed": 4,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Texans",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "Marvin Harrison Jr.",
+      "Tank Bigsby"
+     ],
+     "points": 76.21,
+     "prize": 60.0,
+     "proj": 67.7,
+     "rank": 750,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Marvin Harrison Jr. (CPT)",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Tanner McKee",
+      "Emari Demercado",
+      "Tank Bigsby"
+     ],
+     "points": 75.52,
+     "prize": 50.0,
+     "proj": 64.7,
+     "rank": 1074,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Tank Bigsby (CPT)",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Tanner McKee",
+      "Woody Marks",
+      "Emari Demercado"
+     ],
+     "points": 64.37,
+     "prize": 30.0,
+     "proj": 72.2,
+     "rank": 8290,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Jake Elliott",
+      "C.J. Stroud",
+      "Tanner McKee",
+      "Tank Bigsby",
+      "Dallas Goedert"
+     ],
+     "points": 63.77,
+     "prize": 30.0,
+     "proj": 67.7,
+     "rank": 8939,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Nico Collins (CPT)",
+      "Texans",
+      "C.J. Stroud",
+      "Woody Marks",
+      "Emari Demercado",
+      "Tank Bigsby"
+     ],
+     "points": 60.31,
+     "prize": 0.0,
+     "proj": 71.8,
+     "rank": 13918,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tank Bigsby (CPT)",
+      "Jake Elliott",
+      "Eagles",
+      "C.J. Stroud",
+      "Nico Collins",
+      "Woody Marks"
+     ],
+     "points": 58.81,
+     "prize": 0.0,
+     "proj": 67.5,
+     "rank": 16288,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Texans",
+      "Ka'imi Fairbairn",
+      "DeVonta Smith",
+      "Nico Collins",
+      "Emari Demercado"
+     ],
+     "points": 54.99,
+     "prize": 0.0,
+     "proj": 74.0,
+     "rank": 23267,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "DeVonta Smith (CPT)",
+      "Ka'imi Fairbairn",
+      "Jake Elliott",
+      "Tanner McKee",
+      "Woody Marks",
+      "Tank Bigsby"
+     ],
+     "points": 54.96,
+     "prize": 0.0,
+     "proj": 65.3,
+     "rank": 23333,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Nico Collins (CPT)",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Emari Demercado",
+      "Tank Bigsby"
+     ],
+     "points": 54.81,
+     "prize": 0.0,
+     "proj": 72.7,
+     "rank": 23667,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "DeVonta Smith",
+      "Xavier Hutchinson",
+      "Tanner McKee",
+      "Woody Marks",
+      "Emari Demercado"
+     ],
+     "points": 54.35,
+     "prize": 0.0,
+     "proj": 72.4,
+     "rank": 24689,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Nico Collins",
+      "Emari Demercado"
+     ],
+     "points": 53.81,
+     "prize": 0.0,
+     "proj": 74.2,
+     "rank": 25889,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Ka'imi Fairbairn",
+      "Jake Elliott",
+      "Nico Collins",
+      "Xavier Hutchinson",
+      "Woody Marks"
+     ],
+     "points": 53.79,
+     "prize": 0.0,
+     "proj": 71.1,
+     "rank": 25933,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "DeVonta Smith (CPT)",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "Tanner McKee",
+      "Woody Marks",
+      "Emari Demercado"
+     ],
+     "points": 53.52,
+     "prize": 0.0,
+     "proj": 72.5,
+     "rank": 26533,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "C.J. Stroud",
+      "Makai Lemon",
+      "Nico Collins",
+      "Tanner McKee",
+      "Emari Demercado"
+     ],
+     "points": 53.07,
+     "prize": 0.0,
+     "proj": 69.8,
+     "rank": 27533,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "Nico Collins",
+      "Tank Bigsby",
+      "Dalton Schultz"
+     ],
+     "points": 52.91,
+     "prize": 0.0,
+     "proj": 71.8,
+     "rank": 27889,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Texans",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Dalton Schultz"
+     ],
+     "points": 51.31,
+     "prize": 0.0,
+     "proj": 70.8,
+     "rank": 31444,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Nico Collins (CPT)",
+      "C.J. Stroud",
+      "Tanner McKee",
+      "Woody Marks",
+      "Emari Demercado",
+      "Dallas Goedert"
+     ],
+     "points": 49.77,
+     "prize": 0.0,
+     "proj": 70.4,
+     "rank": 34867,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Nico Collins (CPT)",
+      "Jake Elliott",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Tanner McKee",
+      "Emari Demercado"
+     ],
+     "points": 49.37,
+     "prize": 0.0,
+     "proj": 71.2,
+     "rank": 35756,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "DeVonta Smith",
+      "Nico Collins",
+      "Tanner McKee",
+      "Emari Demercado",
+      "Dalton Schultz"
+     ],
+     "points": 45.25,
+     "prize": 0.0,
+     "proj": 73.6,
+     "rank": 44911,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tanner McKee (CPT)",
+      "Jake Elliott",
+      "Eagles",
+      "DeVonta Smith",
+      "Nico Collins",
+      "Woody Marks"
+     ],
+     "points": 39.49,
+     "prize": 0.0,
+     "proj": 63.9,
+     "rank": 50644,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 54.08,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 170.0,
+   "scored": 20
+  },
+  "top_ev": {
+   "best": 69.41,
+   "best_rank": 3824,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Texans",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "Marvin Harrison Jr.",
+      "Dallas Goedert"
+     ],
+     "points": 69.41,
+     "prize": 30.0,
+     "proj": 64.3,
+     "rank": 3824,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tank Bigsby (CPT)",
+      "Jake Elliott",
+      "DeVonta Smith",
+      "Makai Lemon",
+      "Tanner McKee",
+      "Woody Marks"
+     ],
+     "points": 59.51,
+     "prize": 0.0,
+     "proj": 61.6,
+     "rank": 15182,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Jake Elliott",
+      "DeVonta Smith",
+      "Tanner McKee",
+      "Tank Bigsby",
+      "Dallas Goedert"
+     ],
+     "points": 57.11,
+     "prize": 0.0,
+     "proj": 62.7,
+     "rank": 18973,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 52.3,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 30.0,
+   "scored": 20
+  },
+  "top_money": {
+   "best": 65.29,
+   "best_rank": 7294,
+   "cashed": 3,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Ka'imi Fairbairn",
+      "DeVonta Smith",
+      "Woody Marks",
+      "Emari Demercado",
+      "Tank Bigsby"
+     ],
+     "points": 65.29,
+     "prize": 30.0,
+     "proj": 74.1,
+     "rank": 7294,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Texans",
+      "Nico Collins",
+      "Woody Marks",
+      "Emari Demercado",
+      "Tank Bigsby"
+     ],
+     "points": 65.19,
+     "prize": 30.0,
+     "proj": 74.2,
+     "rank": 7403,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "C.J. Stroud (CPT)",
+      "Ka'imi Fairbairn",
+      "Nico Collins",
+      "Woody Marks",
+      "Emari Demercado",
+      "Tank Bigsby"
+     ],
+     "points": 62.19,
+     "prize": 30.0,
+     "proj": 74.1,
+     "rank": 10948,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 56.75,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 90.0,
+   "scored": 20
+  },
+  "top_top1": {
+   "best": 76.21,
+   "best_rank": 750,
+   "cashed": 2,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Texans",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "Marvin Harrison Jr.",
+      "Tank Bigsby"
+     ],
+     "points": 76.21,
+     "prize": 60.0,
+     "proj": 67.7,
+     "rank": 750,
+     "tied": null
+    },
+    {
+     "cashed": true,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Texans",
+      "C.J. Stroud",
+      "Nico Collins",
+      "Emari Demercado",
+      "Tank Bigsby"
+     ],
+     "points": 63.11,
+     "prize": 30.0,
+     "proj": 71.2,
+     "rank": 9654,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Texans",
+      "Ka'imi Fairbairn",
+      "C.J. Stroud",
+      "DeVonta Smith",
+      "Emari Demercado"
+     ],
+     "points": 58.51,
+     "prize": 0.0,
+     "proj": 70.0,
+     "rank": 16761,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 53.67,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 90.0,
+   "scored": 20
+  },
+  "top_win": {
+   "best": 62.01,
+   "best_rank": 11232,
+   "cashed": 1,
+   "entries": [
+    {
+     "cashed": true,
+     "lineup": [
+      "Woody Marks (CPT)",
+      "Jake Elliott",
+      "DeVonta Smith",
+      "Marvin Harrison Jr.",
+      "Tanner McKee",
+      "Dallas Goedert"
+     ],
+     "points": 62.01,
+     "prize": 30.0,
+     "proj": 59.1,
+     "rank": 11232,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "Tank Bigsby (CPT)",
+      "Jake Elliott",
+      "DeVonta Smith",
+      "Makai Lemon",
+      "Tanner McKee",
+      "Woody Marks"
+     ],
+     "points": 59.51,
+     "prize": 0.0,
+     "proj": 61.6,
+     "rank": 15182,
+     "tied": null
+    },
+    {
+     "cashed": false,
+     "lineup": [
+      "DeVonta Smith (CPT)",
+      "Jake Elliott",
+      "Eagles",
+      "Marvin Harrison Jr.",
+      "Tanner McKee",
+      "Tank Bigsby"
+     ],
+     "points": 58.66,
+     "prize": 0.0,
+     "proj": 56.2,
+     "rank": 16524,
+     "tied": null
+    }
+   ],
+   "fees": 400.0,
+   "median": 50.41,
+   "n": 20,
+   "not_scored": 0,
+   "paid": 30.0,
+   "scored": 20
+  }
+ },
+ "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (HOU @ PHI)",
+ "ownership": {
+  "captain": {
+   "board_over": [
+    {
+     "field": 39.6,
+     "name": "C.J. Stroud",
+     "on_board": true,
+     "opt": 15.21,
+     "real": 18.58
+    },
+    {
+     "field": 5.6,
+     "name": "Tanner McKee",
+     "on_board": true,
+     "opt": 4.1,
+     "real": 2.15
+    },
+    {
+     "field": 4.9,
+     "name": "Ka'imi Fairbairn",
+     "on_board": true,
+     "opt": 2.63,
+     "real": 2.14
+    },
+    {
+     "field": 1.9,
+     "name": "Emari Demercado",
+     "on_board": true,
+     "opt": 3.94,
+     "real": 0.33
+    },
+    {
+     "field": 1.8,
+     "name": "Jake Elliott",
+     "on_board": true,
+     "opt": 1.74,
+     "real": 0.44
+    },
+    {
+     "field": 1.7,
+     "name": "AJ Dillon",
+     "on_board": true,
+     "opt": 2.86,
+     "real": 0.34
+    },
+    {
+     "field": 2.0,
+     "name": "Dalton Schultz",
+     "on_board": true,
+     "opt": 1.95,
+     "real": 1.55
+    },
+    {
+     "field": 0.4,
+     "name": "Eli Stowers",
+     "on_board": true,
+     "opt": 0.14,
+     "real": 0.16
+    },
+    {
+     "field": 0.2,
+     "name": "Foster Moreau",
+     "on_board": true,
+     "opt": 0.04,
+     "real": 0.02
+    },
+    {
+     "field": 0.3,
+     "name": "Elijah Moore",
+     "on_board": true,
+     "opt": 0.07,
+     "real": 0.13
+    }
+   ],
+   "board_under": [
+    {
+     "field": 4.8,
+     "name": "Tank Bigsby",
+     "on_board": true,
+     "opt": 8.61,
+     "real": 12.66
+    },
+    {
+     "field": 4.0,
+     "name": "Texans",
+     "on_board": true,
+     "opt": 3.22,
+     "real": 9.52
+    },
+    {
+     "field": 8.7,
+     "name": "Nico Collins",
+     "on_board": true,
+     "opt": 13.42,
+     "real": 13.52
+    },
+    {
+     "field": 0.6,
+     "name": "Marvin Harrison Jr.",
+     "on_board": true,
+     "opt": 2.2,
+     "real": 4.9
+    },
+    {
+     "field": 1.1,
+     "name": "Xavier Hutchinson",
+     "on_board": true,
+     "opt": 2.05,
+     "real": 5.28
+    },
+    {
+     "field": 9.5,
+     "name": "Woody Marks",
+     "on_board": true,
+     "opt": 21.33,
+     "real": 12.1
+    },
+    {
+     "field": 8.8,
+     "name": "DeVonta Smith",
+     "on_board": true,
+     "opt": 11.52,
+     "real": 9.74
+    },
+    {
+     "field": 1.0,
+     "name": "Makai Lemon",
+     "on_board": true,
+     "opt": 1.28,
+     "real": 1.86
+    },
+    {
+     "field": 0.0,
+     "name": "Jawhar Jordan",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 0.59
+    },
+    {
+     "field": 0.5,
+     "name": "Kayshon Boutte",
+     "on_board": true,
+     "opt": 0.54,
+     "real": 0.84
+    }
+   ],
+   "field_mae": 1.63,
+   "opt_mae": 1.08,
+   "players": 40
+  },
+  "flex": {
+   "board_over": [
+    {
+     "field": 30.2,
+     "name": "Emari Demercado",
+     "on_board": true,
+     "opt": 28.44,
+     "real": 8.39
+    },
+    {
+     "field": 19.6,
+     "name": "AJ Dillon",
+     "on_board": true,
+     "opt": 19.75,
+     "real": 4.58
+    },
+    {
+     "field": 43.7,
+     "name": "Woody Marks",
+     "on_board": true,
+     "opt": 37.96,
+     "real": 35.84
+    },
+    {
+     "field": 33.4,
+     "name": "Tanner McKee",
+     "on_board": true,
+     "opt": 38.61,
+     "real": 26.65
+    },
+    {
+     "field": 7.3,
+     "name": "Foster Moreau",
+     "on_board": true,
+     "opt": 3.35,
+     "real": 1.72
+    },
+    {
+     "field": 42.9,
+     "name": "DeVonta Smith",
+     "on_board": true,
+     "opt": 38.07,
+     "real": 39.12
+    },
+    {
+     "field": 4.9,
+     "name": "Zach Ertz",
+     "on_board": true,
+     "opt": 1.24,
+     "real": 1.32
+    },
+    {
+     "field": 8.8,
+     "name": "Elijah Moore",
+     "on_board": true,
+     "opt": 4.01,
+     "real": 5.46
+    },
+    {
+     "field": 8.7,
+     "name": "Eli Stowers",
+     "on_board": true,
+     "opt": 4.92,
+     "real": 5.64
+    },
+    {
+     "field": 19.0,
+     "name": "Jake Elliott",
+     "on_board": true,
+     "opt": 27.31,
+     "real": 16.22
+    }
+   ],
+   "board_under": [
+    {
+     "field": 8.2,
+     "name": "Marvin Harrison Jr.",
+     "on_board": true,
+     "opt": 15.3,
+     "real": 21.51
+    },
+    {
+     "field": 13.4,
+     "name": "Xavier Hutchinson",
+     "on_board": true,
+     "opt": 16.71,
+     "real": 26.0
+    },
+    {
+     "field": 30.4,
+     "name": "Tank Bigsby",
+     "on_board": true,
+     "opt": 28.24,
+     "real": 41.29
+    },
+    {
+     "field": 53.1,
+     "name": "C.J. Stroud",
+     "on_board": true,
+     "opt": 56.08,
+     "real": 63.17
+    },
+    {
+     "field": 11.9,
+     "name": "Makai Lemon",
+     "on_board": true,
+     "opt": 15.38,
+     "real": 18.36
+    },
+    {
+     "field": 0.0,
+     "name": "Jawhar Jordan",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 5.7
+    },
+    {
+     "field": 28.0,
+     "name": "Texans",
+     "on_board": true,
+     "opt": 27.21,
+     "real": 31.62
+    },
+    {
+     "field": 15.1,
+     "name": "Dallas Goedert",
+     "on_board": true,
+     "opt": 17.11,
+     "real": 18.08
+    },
+    {
+     "field": 42.9,
+     "name": "Nico Collins",
+     "on_board": true,
+     "opt": 39.19,
+     "real": 45.23
+    },
+    {
+     "field": 0.0,
+     "name": "Joshua Pitsenberger",
+     "on_board": false,
+     "opt": 0.0,
+     "real": 1.15
+    }
+   ],
+   "field_mae": 3.71,
+   "opt_mae": 3.21,
+   "players": 40
+  }
+ },
+ "paper_note": "paper: our entries are not added to the field and ties are not split (except across the ranks the summary itself shows at one exact score), so a rank is approximate and a payout is what that rank paid",
+ "points_source": "the export's player table (every player DraftKings listed)",
+ "pool_source": "DraftKings' player pool for the draft group",
+ "result": {
+  "cash_line": 60.86,
+  "first": 83.56,
+  "first_prize": 250000.0,
+  "median": 52.910004,
+  "places_paid": 12400,
+  "top_1pct": 76.21,
+  "winner": {
+   "lineup": [
+    "Marvin Harrison Jr. (CPT)",
+    "C.J. Stroud",
+    "Woody Marks",
+    "Tank Bigsby",
+    "Texans",
+    "Jake Elliott"
+   ],
+   "points": 83.56
+  }
+ },
+ "starts_mt": "Thu Dec 24, 6:15 PM MT",
+ "starts_utc": "2026-12-25T01:15:00.0000000Z",
+ "version": 1
+}
