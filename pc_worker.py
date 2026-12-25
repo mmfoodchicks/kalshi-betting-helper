@@ -1578,7 +1578,9 @@ def _task_classic_tourney(url, tok):
     main = _main_slate(slates)
     if main:
         todo.append((int(main["draft_group_id"]), main))
-    todo += _cl_after_inactives(slates, {d for d, _sl in todo})
+    late = _cl_after_inactives(slates, {d for d, _sl in todo})
+    todo += late
+    late = {d for d, _sl in late} - set(wanted)
     by_dg = {int(sl["draft_group_id"]): sl for sl in slates if sl.get("draft_group_id")}
     for dg, r in sorted(wanted.items(), key=lambda kv: kv[1].get("ts") or 0):
         if r.get("kind") != "classic":
@@ -1597,6 +1599,8 @@ def _task_classic_tourney(url, tok):
         # schedule's (wanted.get(dg) None)
         board, age = boardshare.get(name, None)
         window = _cl_window_key(_dt_ts(sl.get("starts")))
+        if dg in late and not (window or "").endswith(" pregame"):
+            window = None               # its minutes ran out behind a longer build; Saturday night is the main slate's
         why = _cl_rebuild_reason(board, wanted.get(dg), state, dg, window)
         if why is None:
             if board is None:

@@ -3234,10 +3234,15 @@ def api_dfs_tourney_request():
         if kind == "classic":
             import dk
             try:
-                # no contest at all is a lobby that did not answer, never a $0 slate (a posted slate always carries
-                # contests; dk.contests swallows its own failure): one timed-out read refused a classic Build ("the
-                # biggest is $0") while a showdown pressed in the same minute was queued (reproduced 2026-12-25)
-                top = max((float(c.get("prize_pool") or 0) for c in dk.contests(sport, draft_group_id=dg)), default=None)
+                # no contest on ANY slate is a lobby that did not answer (dk.contests swallows its own failure), never a
+                # $0 slate: one timed-out read refused a classic Build ("the biggest is $0") while a showdown pressed in
+                # the same minute was queued (reproduced 2026-12-25). A lobby that answered without this slate has
+                # locked or pulled it: queued, it would be owed and refused every cycle for days
+                pools = [(str(c.get("draft_group_id")), float(c.get("prize_pool") or 0)) for c in dk.contests(sport)]
+                top = max((p for g, p in pools if g == str(dg)), default=0.0) if pools else None
+                if pools and all(g != str(dg) for g, _p in pools):
+                    _tourney_press(dg, kind, "refused - DraftKings no longer lists this slate")
+                    return jsonify({"error": "DraftKings no longer lists this slate (it has locked, or was pulled)"}), 400
             except Exception as e:
                 errlog.note("TOURN-req-pool", e)
                 top = None                     # the lobby blinked: let the PC decide

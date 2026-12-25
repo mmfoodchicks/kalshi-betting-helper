@@ -59,16 +59,19 @@ def _site_checks(ck):
         sd, cl = press(1583, "showdown").get_json(), press(1579).get_json()
         on_list = sorted((r["dg"], r["kind"]) for r in A._tourney_pending())
         dk.slates = lambda sport: []
-        dk.contests = lambda sport, draft_group_id=None: [{"prize_pool": 250000.0, "draft_group_id": draft_group_id}]
-        small = press(1600)
+        dk.contests = lambda sport, draft_group_id=None: [{"prize_pool": 250000.0, "draft_group_id": 1600}]
+        small, locked = press(1600), press(1601)
         ck("BQ1 a classic Build pressed while DraftKings' lobby does not answer is queued like a showdown's, for the PC to "
-           "decide; a slate whose biggest contest is $250,000 is still refused, with the figure",
+           "decide; a slate whose biggest contest is $250,000 is still refused, with the figure, and so is one a lobby that "
+           "did answer no longer lists",
            sd.get("queued") is True and cl.get("queued") is True and on_list == [(1579, "classic"), (1583, "showdown")]
            and small.status_code == 400 and "$250,000" in small.get_json()["error"]
-           and all(r["dg"] != 1600 for r in A._tourney_pending()), str((sd, cl, on_list, small.get_json())))
+           and locked.status_code == 400 and "no longer lists" in locked.get_json()["error"]
+           and all(r["dg"] not in (1600, 1601) for r in A._tourney_pending()),
+           str((sd, cl, on_list, small.get_json(), locked.get_json())))
 
         # ---- BQ2 ------------------------------------------------------------------------------------------------
-        dk.contests = lambda sport, draft_group_id=None: [{"prize_pool": 2.5e6, "draft_group_id": draft_group_id}]
+        dk.contests = lambda sport, draft_group_id=None: [{"prize_pool": 2.5e6, "draft_group_id": 1579}]
         again = press(1579).get_json()
         bad = press(1579, pick={"force": "Secret Name"})
         press(1583, "showdown", cancel=True)
@@ -80,6 +83,7 @@ def _site_checks(ck):
            "cancelled -- and when the PC was handed it, once; a pick's names never reach it",
            p == ["dg 1583 showdown: queued", "dg 1579 classic: queued",
                  "dg 1600 classic: refused - its biggest contest is $250,000",
+                 "dg 1601 classic: refused - DraftKings no longer lists this slate",
                  "dg 1579 classic: queued, replacing the one queued",
                  "dg 1579 classic: refused - the player picks could not be read", "dg 1583 showdown: cancelled"]
            and again["replaced"] is True and bad.status_code == 400
@@ -146,6 +150,19 @@ def _pc_checks(ck):
         evening = (W._cl_window_key(sat + 15 * 3600, now=sat), W._cl_after_inactives(sunday, set(), now=sat),
                    W._cl_after_inactives(sunday, set(), now=sat + 15 * 3600 - 60 * 70),
                    W._cl_after_inactives(sunday, {3}, now=sat + 15 * 3600 - 60 * 70))
+        # a Saturday classic listed 42 minutes before its lock whose turn comes after 6 pm, behind a longer build
+        S6, turn = [dict(S[0], starts=_est(sat + 1200))], [sat - 60 * 22, sat + 60]
+        dk.slates, keep_key = (lambda sport: S6), W._cl_window_key
+        asked = []
+
+        def ticking(st, now=None):
+            asked.append(turn[min(len(asked), 1)])
+            return keep_key(st, now=asked[-1])
+        W._cl_window_key = ticking
+        clock_[0] = sat + 60
+        W._task_classic_tourney("u", "t")
+        behind, W._cl_window_key = list(built), keep_key
+        dk.slates = lambda sport: S
         early, inside, after, past = at(300), at(80, n=2), at(30), at(-10)
         # his press inside the next slate's window is that window's build
         lock2 = lock + 86400
@@ -161,8 +178,8 @@ def _pc_checks(ck):
            "one he never built, a showdown and the hours outside the window (the main slate's Saturday night too) build nothing, nor does a second pass; his "
            "own press inside the window is that window's build",
            evening == ("2027-01-02 saturday night", [], [(3, sunday[0])], [])
-           and early == [] and inside == [(3, True)] and after == [] and past == [] and pressed == [(7, True)] and then == [],
-           str((evening, early, inside, after, past, pressed, then)))
+           and behind == [] and len(asked) == 2 and early == [] and inside == [(3, True)] and after == [] and past == [] and pressed == [(7, True)] and then == [],
+           str((evening, behind, asked, early, inside, after, past, pressed, then)))
     finally:
         W.time = time
         for n, f in keep.items():
