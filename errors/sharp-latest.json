@@ -525,7 +525,7 @@
    "abandoned": 0,
    "close": {
     "avg_capture_c": -0.07,
-    "flat_pct": 8.0,
+    "flat_pct": 8.1,
     "n": 690,
     "ready": true,
     "toward_pct": 47.1
@@ -730,7 +730,7 @@
    }
   },
   "soccer": {
-   "abandoned": 84,
+   "abandoned": 87,
    "close": {
     "avg_capture_c": 0.46,
     "flat_pct": 6.1,
@@ -738,16 +738,16 @@
     "ready": true,
     "toward_pct": 49.0
    },
-   "graded": 11163,
-   "logged": 11745,
+   "graded": 11166,
+   "logged": 11742,
    "vs_market": {
     "beats_market": false,
-    "edge": -0.036,
+    "edge": -0.0359,
     "market_brier": 0.1921,
-    "market_logloss": 0.5673,
+    "market_logloss": 0.5674,
     "model_brier": 0.2077,
     "model_logloss": 0.6033,
-    "n": 11163,
+    "n": 11166,
     "ready": true
    }
   },
@@ -760,36 +760,36 @@
     "ready": true,
     "toward_pct": 50.0
    },
-   "graded": 3152,
+   "graded": 3153,
    "logged": 3211,
    "vs_market": {
     "beats_market": false,
-    "edge": -0.0101,
-    "market_brier": 0.2452,
+    "edge": -0.0102,
+    "market_brier": 0.2451,
     "market_logloss": 0.6837,
     "model_brier": 0.2503,
     "model_logloss": 0.6938,
-    "n": 3152,
+    "n": 3153,
     "ready": true
    }
   },
   "soccer_dk": {
-   "abandoned": 72,
+   "abandoned": 75,
    "close": {
     "n": 0,
     "ready": false
    },
-   "graded": 9936,
-   "logged": 10335,
+   "graded": 9939,
+   "logged": 10332,
    "shadow": true,
    "vs_market": {
     "beats_market": false,
     "edge": -0.0005,
     "market_brier": 0.1915,
-    "market_logloss": 0.5659,
+    "market_logloss": 0.566,
     "model_brier": 0.1917,
-    "model_logloss": 0.5664,
-    "n": 9936,
+    "model_logloss": 0.5665,
+    "n": 9939,
     "ready": true
    }
   },
@@ -798,11 +798,11 @@
    "by_series": {
     "KXATPCHALLENGERMATCH": {
      "edge": -0.0053,
-     "market_brier": 0.21,
-     "market_logloss": 0.6057,
-     "model_brier": 0.2124,
-     "model_logloss": 0.611,
-     "n": 9448,
+     "market_brier": 0.2101,
+     "market_logloss": 0.6058,
+     "model_brier": 0.2125,
+     "model_logloss": 0.6111,
+     "n": 9450,
      "ready": true
     },
     "KXATPMATCH": {
@@ -826,10 +826,10 @@
     "KXITFWMATCH": {
      "edge": 0.0364,
      "market_brier": 0.2282,
-     "market_logloss": 0.6453,
+     "market_logloss": 0.6452,
      "model_brier": 0.2106,
-     "model_logloss": 0.6089,
-     "n": 21012,
+     "model_logloss": 0.6088,
+     "n": 21014,
      "ready": true
     },
     "KXWTACHALLENGERMATCH": {
@@ -858,16 +858,16 @@
     "ready": true,
     "toward_pct": 53.8
    },
-   "graded": 59726,
+   "graded": 59730,
    "logged": 61016,
    "vs_market": {
     "beats_market": true,
     "edge": 0.0217,
-    "market_brier": 0.224,
+    "market_brier": 0.2241,
     "market_logloss": 0.6362,
     "model_brier": 0.2134,
     "model_logloss": 0.6145,
-    "n": 59724,
+    "n": 59728,
     "ready": true
    }
   },
@@ -875,12 +875,12 @@
    "abandoned": 0,
    "by_series": {
     "KXATPCHALLENGERMATCH": {
-     "edge": -0.0374,
-     "market_brier": 0.204,
-     "market_logloss": 0.5914,
+     "edge": -0.0372,
+     "market_brier": 0.2041,
+     "market_logloss": 0.5917,
      "model_brier": 0.2205,
-     "model_logloss": 0.6288,
-     "n": 3648,
+     "model_logloss": 0.6289,
+     "n": 3650,
      "ready": true
     },
     "KXATPMATCH": {
@@ -902,12 +902,12 @@
      "ready": true
     },
     "KXITFWMATCH": {
-     "edge": 0.0435,
+     "edge": 0.0434,
      "market_brier": 0.211,
-     "market_logloss": 0.6072,
-     "model_brier": 0.1908,
-     "model_logloss": 0.5637,
-     "n": 5672,
+     "market_logloss": 0.6071,
+     "model_brier": 0.1907,
+     "model_logloss": 0.5636,
+     "n": 5674,
      "ready": true
     },
     "KXWTACHALLENGERMATCH": {
@@ -933,7 +933,7 @@
     "n": 0,
     "ready": false
    },
-   "graded": 15504,
+   "graded": 15508,
    "logged": 16138,
    "shadow": true,
    "vs_market": {
@@ -943,7 +943,7 @@
     "market_logloss": 0.5996,
     "model_brier": 0.2047,
     "model_logloss": 0.5949,
-    "n": 15504,
+    "n": 15508,
     "ready": true
    }
   },
