@@ -2512,7 +2512,15 @@ cancelled. **The Sunday main slate's board builds on its own only Saturday
 `pc_worker._CL_WEEK_WINDOWS`, `_CL_PREGAME_MIN`): never when the slate
 posts, on a dropped player, a status move or an engine bump (8+ builds of
 week 7's 43-minute board by Thursday) -- the owner: "no reason to have it
-automatically run on like monday or tuesday". **Every board records who asked
+automatically run on like monday or tuesday". **Since 2026-12-25 any other classic slate he
+has built is rebuilt once in its own 85-40 minutes before lock** (`pc_worker._cl_after_inactives`,
+guards `tests/guards_auto_build_queue.py` BQ1-BQ3): Christmas's three games would have locked on
+the morning's statuses. **A classic Build is never refused because DraftKings' lobby did not
+answer** (it read as "the biggest is $0" while a showdown pressed the same minute was queued), and
+every press and what became of it is ledgered (`TOURN-press`, `TOURN-handed`): the owner sat for
+hours on 2026-12-20 beside a classic his PC never picked up, and nothing could say why -- the
+cause of THAT morning is not established. A classic board is named by its size and day; only
+Sunday's big slate is "Sunday main" (`app._classic_label`). **Every board records who asked
 for it** (`requested_by`: "PC request" for a Build from the tab, "Schedule"
 with the reason), and the PC's building-now note says the same. **The main
 slate is the NEAREST week's** (`dk.main_slate`, the one rule the PC and the

@@ -1217,6 +1217,26 @@ def _mt_zone():
         return None
 
 
+def _cl_after_inactives(slates, have, now=None):
+    """[(dg, slate)]: the classic slates besides the Sunday main one that this PC has already built a board for -- the
+    owner asked for it: nothing builds one on its own -- and that are in their own 85-40 minutes before lock. They are
+    rebuilt once after the inactives, as the main slate is (_cl_rebuild_reason's window). Until 2026-12-25 only the main
+    slate was: Christmas's three games would have gone to lock on the morning's statuses unless he pressed Build again
+    inside those 45 minutes. A board is looked for only inside the window (a file time, never opened)."""
+    import boardshare
+    out = []
+    for sl in slates or []:
+        if sl.get("contest_type") != 21 or (sl.get("games") or 0) < 2 or not sl.get("draft_group_id"):
+            continue
+        dg = int(sl["draft_group_id"])
+        st = _dt_ts(sl.get("starts"))
+        if dg in have or st is None or not (_cl_window_key(st, now=now) or "").endswith(" pregame"):
+            continue
+        if boardshare.mtime(f"cl_tourney_nfl_{dg}"):
+            out.append((dg, sl))
+    return out
+
+
 def _cl_rebuild_reason(board, req, state, dg, window):
     """Why the main slate's board builds now, or None: a press of Build on
     the PC newer than the board, or a scheduled window not yet built in
@@ -1558,6 +1578,7 @@ def _task_classic_tourney(url, tok):
     main = _main_slate(slates)
     if main:
         todo.append((int(main["draft_group_id"]), main))
+    todo += _cl_after_inactives(slates, {d for d, _sl in todo})
     by_dg = {int(sl["draft_group_id"]): sl for sl in slates if sl.get("draft_group_id")}
     for dg, r in sorted(wanted.items(), key=lambda kv: kv[1].get("ts") or 0):
         if r.get("kind") != "classic":

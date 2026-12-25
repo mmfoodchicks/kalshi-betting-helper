@@ -3157,6 +3157,17 @@ def api_dfs_tourney():
     return jsonify(out)
 
 
+def _tourney_press(dg, kind, what):
+    """One ledger row for every press of Build (or cancel) and what became of it, `TOURN-press`: on 2026-12-20 the owner
+    sat for hours beside a classic slate his PC never picked up while a showdown went straight through, and nothing on
+    the site could say whether that press had been queued, refused or taken back. Never whose names a pick holds (the
+    ledger is pulled to a public branch)."""
+    errlog.note("TOURN-press", msg=f"dg {dg} {kind}: {what}", path=str(dg))
+
+
+_TOURNEY_SEEN = {}          # {dg: the newest request this worker handed the PC}: its ledger row is written once
+
+
 @app.route("/api/dfs/tourney/request", methods=["POST"])
 def api_dfs_tourney_request():
     """The tab's Build button: queue one slate for the PC. The PC reads the
@@ -3196,6 +3207,7 @@ def api_dfs_tourney_request():
         try:
             pp = nfl_dfs.pick_parse(body.get("pick"))
         except ValueError as e:
+            _tourney_press(dg, kind, "refused - the player picks could not be read")
             return jsonify({"error": f"player picker: {e}", "pick_refused": True}), 400
         if pp:
             try:
@@ -3204,10 +3216,12 @@ def api_dfs_tourney_request():
                 errlog.note("TOURN-req-pick", e)
                 sl = None
             if not sl:
+                _tourney_press(dg, kind, "refused - DraftKings' pool for the player picks did not load")
                 return jsonify({"error": "player picker: DraftKings' pool for this slate did not load; try again",
                                 "pick_refused": True}), 502
             pk, why = nfl_dfs.pick_resolve(pp, simulate.parse_dk_csv(sl["csv"]), kind, board=True, queued=True)
             if why:
+                _tourney_press(dg, kind, "refused - the player picks do not fit this slate")
                 return jsonify({"error": f"player picker: {why}", "pick_refused": True}), 400
             # the request keeps the whole pick -- the names, and the owner's roster rules and portfolio caps
             # (2026-11-26) -- in its JSON shape; the PC parses it again (pc_worker._picked_builds)
@@ -3220,11 +3234,15 @@ def api_dfs_tourney_request():
         if kind == "classic":
             import dk
             try:
-                top = max((float(c.get("prize_pool") or 0) for c in dk.contests(sport, draft_group_id=dg)), default=0.0)
+                # no contest at all is a lobby that did not answer, never a $0 slate (a posted slate always carries
+                # contests; dk.contests swallows its own failure): one timed-out read refused a classic Build ("the
+                # biggest is $0") while a showdown pressed in the same minute was queued (reproduced 2026-12-25)
+                top = max((float(c.get("prize_pool") or 0) for c in dk.contests(sport, draft_group_id=dg)), default=None)
             except Exception as e:
                 errlog.note("TOURN-req-pool", e)
                 top = None                     # the lobby blinked: let the PC decide
             if top is not None and top < _TOURNEY_CL_MIN_POOL:
+                _tourney_press(dg, kind, f"refused - its biggest contest is ${top:,.0f}")
                 return jsonify({"error": f"no contest on this slate has a ${_TOURNEY_CL_MIN_POOL:,.0f}+ prize pool "
                                          f"(the biggest is ${top:,.0f}); the PC builds classic boards only for those",
                                 "min_pool": _TOURNEY_CL_MIN_POOL}), 400
@@ -3234,7 +3252,10 @@ def api_dfs_tourney_request():
                          **({"pick": pick, "pick_names": pick_names} if pick else {})}
     reqs = {k: v for k, v in reqs.items() if _tourney_req_live(v, now)}
     if not _tourney_json_save(_TOURNEY_REQ, reqs):
+        _tourney_press(dg, kind, "refused - the queue could not be saved")
         return jsonify({"error": "could not queue the request"}), 500
+    _tourney_press(dg, kind, "cancelled" if body.get("cancel") else "queued" + (" with player picks" if pick else "")
+                   + (", replacing the one queued" if replaced else ""))
     if body.get("cancel"):
         return jsonify({"cancelled": True, "dg": dg, "pending": len(_tourney_pending())})
     return jsonify({"queued": True, "dg": dg, "kind": kind, "ts": now, "replaced": replaced,
@@ -3251,7 +3272,14 @@ def api_dfs_tourney_requests():
     board has answered yet."""
     if not _pc_auth_ok():
         return jsonify({"error": "auth"}), 403
-    return jsonify({"requests": _tourney_pending()})
+    rows, new = _tourney_pending(), []
+    for r in rows:
+        if _TOURNEY_SEEN.get(r["dg"]) != r.get("ts"):          # this worker's memory: at most one row a worker a press
+            _TOURNEY_SEEN[r["dg"]] = r.get("ts")
+            new.append(f"dg {r['dg']} {r.get('kind')} {max(0, int(time.time()) - int(r.get('ts') or 0))} s after its press")
+    if new:                                                    # one row for all: the ledger keeps one a code every 2 s
+        errlog.note("TOURN-handed", msg="handed to the PC: " + "; ".join(new))
+    return jsonify({"requests": rows})
 
 
 # ---- The lineup evaluator (2026-11-26, dfs_evaluate; research/reports/dfs_cache_evaluator.md) ----
