@@ -8370,28 +8370,17 @@
    "pid": 1355,
    "tb": "",
    "ts": 1797626108.0852695
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4292,
-   "last_ts": 1797625315.133164,
-   "msg": "Rush Yds: the model sits -6.1 points off Kalshi's mid over 240 rungs in 15 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 1355,
-   "tb": "",
-   "ts": 1797625315.133164
   }
  ],
- "generated_at": 1798230088.085821,
+ "generated_at": 1798230367.9343264,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1797625315.133164,
+   "first_ts": 1797627133.2308347,
    "last_msg": "Receptions: the model sits -5.4 points off Kalshi's mid over 197 rungs in 13 games",
    "last_ts": 1798229731.227291,
-   "n": 332,
-   "variants": 207
+   "n": 330,
+   "variants": 206
   },
   {
    "code": "CRYPTO-429",

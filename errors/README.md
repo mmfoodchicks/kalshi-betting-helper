@@ -2,7 +2,7 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 332 | 12-25 20:15 | Receptions: the model sits -5.4 points off Kalshi's mid over 197 rungs in 13 games |
+| `NFL-DRIFT` | 330 | 12-25 20:15 | Receptions: the model sits -5.4 points off Kalshi's mid over 197 rungs in 13 games |
 | `CRYPTO-429` | 282 | 12-25 18:35 | Kalshi answered 429 to 1 of 2 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-log` | 247 | 12-24 07:13 | HTTPError: HTTP Error 429: Too Many Requests |
 | `UFCP-market-map` | 125 | 12-24 05:53 | HTTPError: HTTP Error 429: Too Many Requests |

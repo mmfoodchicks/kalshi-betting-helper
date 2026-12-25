@@ -45,16 +45,7 @@
    "total_gb": 2000.4
   },
   "email": "on",
-  "failing": [
-   {
-    "fails": 2,
-    "job": "Build queue"
-   },
-   {
-    "fails": 1,
-    "job": "deep nightly"
-   }
-  ],
+  "failing": [],
   "pull_error": false,
   "state": "on",
   "task": null
