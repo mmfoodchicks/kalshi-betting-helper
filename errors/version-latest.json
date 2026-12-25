@@ -41,14 +41,14 @@
   "behind": false,
   "commit": "e66172d",
   "disk": {
-   "free_gb": 584,
+   "free_gb": 585,
    "total_gb": 2000.4
   },
   "email": "on",
   "failing": [],
   "pull_error": false,
   "state": "on",
-  "task": "classic board 158575 (3 games) - requested by PC request: queued from the tab, 20 min in"
+  "task": null
  },
  "proxy": {
   "cf_connecting_ip": true,
