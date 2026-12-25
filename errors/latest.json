@@ -1,6 +1,17 @@
 {
  "errors": [
   {
+   "code": "CRYPTO-429",
+   "id": 5022,
+   "last_ts": 1798205401.5594115,
+   "msg": "Kalshi answered 429 to 1 of 12 crypto reads since the last note; page reads paused 15 s",
+   "n": 1,
+   "path": "rec",
+   "pid": 974,
+   "tb": "",
+   "ts": 1798205401.5594115
+  },
+  {
    "code": "NFL-DRIFT",
    "id": 5021,
    "last_ts": 1798203847.0233588,
@@ -8427,7 +8438,7 @@
    "ts": 1797601813.5608413
   }
  ],
- "generated_at": 1798205278.3173096,
+ "generated_at": 1798205494.7453232,
  "summary": [
   {
    "code": "NFL-DRIFT",
@@ -8440,10 +8451,10 @@
   {
    "code": "CRYPTO-429",
    "first_ts": 1797605101.7569406,
-   "last_msg": "Kalshi answered 429 to 3 of 8 crypto reads since the last note; page reads paused 30 s",
-   "last_ts": 1798187401.57472,
-   "n": 289,
-   "variants": 289
+   "last_msg": "Kalshi answered 429 to 1 of 12 crypto reads since the last note; page reads paused 15 s",
+   "last_ts": 1798205401.5594115,
+   "n": 290,
+   "variants": 290
   },
   {
    "code": "CRYPTO-log",

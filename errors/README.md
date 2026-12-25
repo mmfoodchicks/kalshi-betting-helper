@@ -3,7 +3,7 @@
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
 | `NFL-DRIFT` | 334 | 12-25 13:04 | Rush Yds: the model sits -5.2 points off Kalshi's mid over 249 rungs in 15 games |
-| `CRYPTO-429` | 289 | 12-25 08:30 | Kalshi answered 429 to 3 of 8 crypto reads since the last note; page reads paused 30 s |
+| `CRYPTO-429` | 290 | 12-25 13:30 | Kalshi answered 429 to 1 of 12 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-log` | 251 | 12-24 07:13 | HTTPError: HTTP Error 429: Too Many Requests |
 | `UFCP-market-map` | 128 | 12-24 05:53 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 99 | 12-24 19:10 | TimeoutError: The read operation timed out |
