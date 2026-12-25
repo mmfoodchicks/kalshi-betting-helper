@@ -3131,7 +3131,11 @@ def _upload_nba(url, tok, date):
 # default sim ... so pre-lock injury rebuilds don't get slowed down"). Played only when a look finds nothing else to
 # do, in a child of its own, and the lane keeps asking the server while it runs: an injury recalculation owed, the
 # switch turned off or the night's inputs moved stops it at once (it is asked again on the new inputs).
+# Once, not for ever: with news every few minutes it was stopped each time and never landed, on the one set of numbers
+# he builds on (Christmas 2026-12-25; the owner: "I'd rather have it working before the next games than miss out").
+# Stopped once, a night's next try is played to its end, at most NBA_ALT_HOLD_S; the injury recalculation follows it.
 NBA_ALT_LOOK_S = 5
+NBA_ALT_HOLD_S = 420
 NBA_ALT_MAX_S = 900
 
 
@@ -3154,10 +3158,12 @@ def _nba_owed(q, done):
                 and done.get(q["date"]) != (q["sig"], q.get("req_ts")))
 
 
-def _nba_alt(r, api, done, spawn=None, stop=None, sleep=time.sleep, clock=time.time):
+def _nba_alt(r, api, done, spawn=None, stop=None, sleep=time.sleep, clock=time.time, hold=False):
     """Play one request of the second minutes model: "played" (its answer is on disk, a failure's included), or why it
     was stopped -- "injury" (the watch owes a recalculation: that comes first) or "moved" (this request is no longer
-    the one asked for). The child never outlives this call. `spawn` / `stop` / `sleep` / `clock` are for the guards."""
+    the one asked for). `hold`: this night's last try was stopped, so for NBA_ALT_HOLD_S neither stops this one while
+    the night is still asked for. The child never outlives this call. `spawn` / `stop` / `sleep` / `clock` are for the
+    guards."""
     import subprocess
     import nba_dfs_live
     d, me = r["date"], (r["date"], r["sig"], r.get("req_ts"))
@@ -3172,6 +3178,8 @@ def _nba_alt(r, api, done, spawn=None, stop=None, sleep=time.sleep, clock=time.t
                 got = api("/api/pc/nba/recalc")
             except (OSError, ValueError):
                 continue                         # the site is restarting: nobody can ask for anything meanwhile
+            if hold and clock() - t <= NBA_ALT_HOLD_S and any(q.get("date") == d for q in got.get("alt") or []):
+                continue
             if any(_nba_owed(q, done) for q in got.get("requests") or []):
                 why = "injury"
             elif not any((q.get("date"), q.get("sig"), q.get("req_ts")) == me for q in got.get("alt") or []):
@@ -3258,8 +3266,10 @@ def _alt_look(url, tok, asked, api, done, alt, play=None, upload=None):
                                "it stops at once if the injury watch needs a recalculation"])
         t = time.time()
         import pc_activity
+        stops = alt.setdefault("stops", {})
         with pc_activity.busy("nba", f"NBA second minutes model {d} (50,000 worlds)"):
-            how = (play or _nba_alt)(r, api, done)
+            how = (play or _nba_alt)(r, api, done, hold=bool(stops.get(d)))
+        stops[d] = 0 if how == "played" else stops.get(d, 0) + 1
         if how != "played":
             print(f"[vigil-pc] NBA lane: {d} second minutes model stopped after {time.time() - t:.0f} s: "
                   + ("an injury recalculation comes first" if how == "injury" else "the night's inputs moved"))

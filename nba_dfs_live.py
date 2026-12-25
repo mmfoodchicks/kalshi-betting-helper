@@ -1252,7 +1252,8 @@ def recalc_mtime(date, model=None):
 # frozen rows, the contest grade, the registered tournament capture (nba_gpp_capture) -- and the registered read
 # simulates both fills itself, from its own rows, so nothing here can move it.
 # It is played on the PC only, only for a night the switch is on, AFTER every recalculation the watch owes, in a child
-# the lane stops at once when the watch asks for another (pc_worker._nba_alt): an injury rebuild never waits for it.
+# the lane stops when the watch asks for another -- once: the night's next try is then played to its end
+# (pc_worker.NBA_ALT_HOLD_S), or news every few minutes kept it from ever landing (2026-12-25, the owner's word).
 ALT = "headroom"
 ALT_FILE = "nbadfs_alt_"             # + date: the night on this model (published(date, ALT))
 ALT_RES = "nbadfs_altres_"           # + date: the PC's small answer {"sig", "req_ts", "ts" or "why"}
@@ -1425,6 +1426,12 @@ def _alt_step(live, gl, ovs, pools, now):
         waiting = bool(on_file) and not (answered and not res.get("why"))
         first = (on_file.get("first_ts") or on_file.get("req_ts") or now) if waiting else now
         n = int(on_file.get("n") or 1) if waiting else 0
+        if waiting and res and not res.get("why") and first <= (res.get("req_ts") or 0) < on_file.get("req_ts", 0):
+            # one that worked has landed since, on inputs an update old (the lane played it to its end): the wait is
+            # the newer request's own
+            first, n = on_file["req_ts"], 1
+            on_file.update(first_ts=first, n=n, told=False)
+            moved = True
         if on_file.get("sig") != sig or failed:
             reqs[d] = {"sig": sig, "req_ts": now, "payload": payload, "first_ts": first, "n": n + 1,
                        "told": bool(waiting and on_file.get("told"))}

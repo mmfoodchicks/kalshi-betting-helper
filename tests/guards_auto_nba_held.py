@@ -641,7 +641,7 @@ def _lane_checks(ck):
     inj = {"date": "2026-12-22", "sig": "inj", "req_ts": 5.0, "payload": {"pool": []}}
     alt = {"date": "2026-12-22", "sig": "alt", "req_ts": 3.0, "payload": {"pool": []}}
 
-    def play(answers, looks=6, rc=0, clock=None, api=None):
+    def play(answers, looks=6, rc=0, clock=None, api=None, hold=False):
         """_nba_alt against the server's successive answers -> (what it says, the child, the summary on disk)."""
         p, seq = _Proc(looks, rc), list(answers)
 
@@ -654,7 +654,7 @@ def _lane_checks(ck):
         def stop(proc):
             proc.stopped, proc.returncode = True, -9
         with _Tmp():
-            kw = {"clock": clock} if clock else {}
+            kw = dict({"clock": clock} if clock else {}, hold=hold)
             try:
                 how = W._nba_alt(alt, api or ask, {}, spawn=lambda r: p, stop=stop, sleep=p.tick, **kw)
             except RuntimeError as e:
@@ -666,6 +666,13 @@ def _lane_checks(ck):
     gone = play([idle, {"requests": [], "alt": []}])
     moved = play([idle, {"requests": [], "alt": [dict(alt, sig="alt2")]}])
     down = play([OSError("restarting"), idle])
+    # a night whose last try was stopped: played to its end past an injury recalculation and moved inputs alike, for
+    # NBA_ALT_HOLD_S at most, and still stopped at once when the switch goes off
+    newer = {"requests": [inj], "alt": [dict(alt, sig="alt2")]}
+    held = play([idle, newer], hold=True)
+    off = play([idle, {"requests": [], "alt": []}], hold=True)
+    t2 = iter(range(0, 100000, 150))
+    long_ = play([newer], looks=99, clock=lambda: next(t2), hold=True)
     crash = play([idle], rc=1)
     t = iter(range(0, 100000, 400))
     late = play([idle], looks=99, clock=lambda: next(t))
@@ -674,7 +681,7 @@ def _lane_checks(ck):
         raise RuntimeError("a bug")
     broke = play([idle], api=boom)
     # a whole look: the injury recalculation first, and only then, on a later look, the second model
-    log = []
+    log, holds = [], []
 
     def refuse(*a):
         raise OSError("the site is restarting")
@@ -682,7 +689,8 @@ def _lane_checks(ck):
     def step(asks, mem, played=lambda r, a, d: "played", unsent=None, up=None, wait=True, send=None):
         import pc_worker
         keep, keep_n = pc_worker._nba_alt, pc_worker._notify
-        pc_worker._nba_alt = lambda r, a, d: (log.append(("alt", r["sig"])), played(r, a, d))[1]
+        pc_worker._nba_alt = lambda r, a, d, hold=False: (log.append(("alt", r["sig"])), holds.append(hold),
+                                                           played(r, a, d))[2]
         pc_worker._notify = lambda fn: None
         out = io.StringIO()
         std, sys.stdout = sys.stdout, out
@@ -706,7 +714,9 @@ def _lane_checks(ck):
         again = mem["alt"]["again"]
         step(idle, mem)
         step(idle, mem)                                       # answered: not played twice
-        b = log[len(a):]
+        b, first_holds = log[len(a):], list(holds)
+        step({"requests": [], "alt": [dict(alt, sig="next")]}, mem)   # it landed: the next one is not held
+        first_holds.append(holds[-1])
         log.clear()
         step(idle, {"done": {}})                              # a caller that gave no memory for it: never
         step(idle, {"done": {}, "alt": {"done": {}, "unsent": set()}}, unsent={"2026-12-21"}, up=refuse)
@@ -736,11 +746,14 @@ def _lane_checks(ck):
     ck("MS4 the PC lane: the second minutes model is played only by a look that recalculated nothing and owes no upload, "
        "one a look, once a request; while it runs the lane asks the server every five seconds and stops it at once when "
        "an injury recalculation is owed (and looks again without waiting), when the switch goes off or the night's "
-       "inputs move; a site restarting does not stop it; a crash, or fifteen minutes, is a failure's answer the card "
+       "inputs move; stopped once, the night's next try is played to its end past both, seven minutes at most, and the one "
+       "after it can be stopped again; a site restarting does not stop it; a crash, or fifteen minutes, is a failure's answer the card "
        "can show; whatever goes wrong the child never outlives the call; its upload never holds up an injury "
        "recalculation, and a refused one is sent again",
        fine[0] == "played" and not fine[1].stopped and fine[2] is None and hurt[0] == "injury" and hurt[1].stopped
        and gone[0] == moved[0] == "moved" and gone[1].stopped and down[0] == "played" and not down[1].stopped
+       and held[0] == "played" and not held[1].stopped and off[0] == "moved" and off[1].stopped
+       and long_[0] == "injury" and long_[1].stopped and first_holds == [False, True, False] and W.NBA_ALT_HOLD_S == 420
        and crash[0] == "played" and "exit 1" in crash[2] and late[0] == "played" and late[1].stopped and "15 minutes" in late[2]
        and broke[0] == "raised a bug" and broke[1].stopped
        and a == [("recalc", "inj"), ("up", "2026-12-22")] and again is True
@@ -1289,6 +1302,13 @@ def _waiting_checks(ck):
             got["still told once"] = (step(t + 900, set(men[1:6])), len(notes))
             L._alt_answer(d, L._load(L.ALT_REQ)[d], ts=t + 850, n=1)
             got["landed"] = step(t + 950, set(men[1:6]))
+            got["moved"] = step(t + 960, set(men[:5]))                  # ... then two updates, the first played to its
+            older = dict(L._load(L.ALT_REQ)[d])                          # end after the second came
+            got["moved2"] = step(t + 980, set(men[1:6]))
+            L._alt_answer(d, older, ts=t + 990, n=1)
+            got["older landed"] = step(t + 995, set(men[1:6]))
+            L._alt_answer(d, L._load(L.ALT_REQ)[d], ts=t + 997, n=1)
+            step(t + 998, set(men[1:6]))
             got["next"] = step(t + 1000, set(men[:5]))
         finally:
             errlog.note = keep
@@ -1338,7 +1358,8 @@ console.log(JSON.stringify(out));
        got["asked"] == (0, 0, 1, True) and got["five"] == (200, 0, 2, True) and got["same"] == (200, 0, 2, True)
        and got["slow"] == got["again"] == (200, 0, 2, True) and got["told"] == (0, ["no newer-minutes simulation in 10 min over 2 request(s)"])
        and got["six"] == (800, 0, 3, True) and got["still told once"] == ((800, 0, 3, True), 1)
-       and got["landed"] == (800, None, None, False) and got["next"] == (1000, 1000, 1, True) and words, str((got, said))[:1700])
+       and got["landed"] == (800, None, None, False) and got["moved"] == (960, 960, 1, True)
+       and got["moved2"] == (980, 960, 2, True) and got["older landed"] == (980, 980, 1, True) and got["next"] == (1000, 1000, 1, True) and words, str((got, said))[:1700])
 
 
 def run(ck):

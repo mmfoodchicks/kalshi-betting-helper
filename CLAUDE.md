@@ -2354,7 +2354,10 @@ data-only `sim-history` branch (which never deploys):
     default, and everything the registered tests read, stay the standard model. PREREG 2's
     `fill="headroom"` on the same inputs and seed (`nba_dfs_live.recalc_alt`), in its own files (`nbadfs_alt_*`).
     - It runs on the PC only, for a night the switch is on, after every recalculation the watch owes, in a child the
-      lane stops within ~5 s when the watch asks for another (`pc_worker._nba_alt`). An injury rebuild never waits.
+      lane stops within ~5 s when the watch asks for another (`pc_worker._nba_alt`). Stopped once, a night's next try is
+      played to its end (`NBA_ALT_HOLD_S`, 420 s at most) and the injury rebuild follows it: with news every few minutes it
+      was stopped each time (2026-12-25, the owner: "I'd rather have it working before the next games than miss out",
+      over his 12-22 word that an injury rebuild never waits).
     - **Nothing standard may read it**: not the store, the watch's log, `nba_prelock`, the contest grade or
       `nba_gpp_capture`. A started player shows the standard model's frozen row (flag `standard_minutes`) unless this
       simulation had landed before his tip.
