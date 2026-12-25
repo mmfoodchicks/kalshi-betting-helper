@@ -305,7 +305,7 @@ def run(ck):
        first == ["a_lead"] and kept == ["a_lead", "e_lead"] and survived == ["a_lead", "e_lead"]
        and json.loads(body) == {"d": "a_lead"}
        and pw_src.index("_protect_safe()") < pw_src.index("sd_capture.capture(dg, label, lock)")
-       and pw_src.count("_protect_safe()") == 2, str((first, kept, survived)))
+       and pw_src.count("_protect_safe()") == 2 and saved >= 100, str((first, kept, survived, saved)))
 
 
 if __name__ == "__main__":

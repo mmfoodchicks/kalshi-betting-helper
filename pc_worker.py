@@ -2437,9 +2437,12 @@ def _task_profile_probe(url, tok, run=None, now_left=None, slate=None, free_gb=N
 # would have gone partway through Sunday 12-06 (found 2026-12-03). So every exact lead look locking inside the
 # registrations' window is hard-linked (copied where a link fails) into pc-simcache/sd-captures-primary/ BEFORE a
 # capture can prune, and kept there: a link costs no disk while the original lives, and an earliest-first cap
-# (_PRIMARY_KEEP, twice the 12-slate sample) bounds what is left once the originals go. Close looks, inexact replays
-# and refusals are never the primary snapshot, so they are not kept.
-_PRIMARY_KEEP = 24
+# (_PRIMARY_KEEP) bounds what is left once the originals go. Close looks, inexact replays and refusals are never the
+# primary snapshot, so they are not kept. The cap was 24, "twice the 12-slate sample", but the sample is the $500K+
+# showdowns alone and every showdown is captured (about 14 a week, 3 of them the sample's): Sunday 12-06's small games
+# had filled it, and the big ones since lived only in the pruned store (found 2026-12-25). 120 holds every showdown to
+# the last read date, about 8 GB (70 MB each) of the 584 GB free.
+_PRIMARY_KEEP = 120
 _PRIMARY_REGS = ("research/data/dfs_eligibility/prereg.json", "research/data/dfs_house_rules/prereg.json")
 
 
