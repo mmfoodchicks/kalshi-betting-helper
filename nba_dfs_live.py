@@ -1576,12 +1576,19 @@ def alt_child():
     simulation nobody will send."""
     import sys
     r = json.loads(sys.stdin.buffer.readline().decode("utf-8"))
+    # The pipe is watched on a copy, and standard input becomes the null device: Windows gives this process's standard
+    # input to every worker the simulation starts, lets one call at a time use such a pipe, and the watching thread's
+    # read never returns -- so each worker stopped at its first look at it and the simulation never ran (2026-12-25:
+    # 17 minutes with no answer; tests/win_nba_child.py runs it on Windows).
+    fd = os.dup(sys.stdin.fileno())
+    null = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null, sys.stdin.fileno())
+    os.close(null)
 
     def _with_the_lane():
         # the raw descriptor: a thread waiting inside sys.stdin's own lock aborts the interpreter as it shuts down
         # (exit -6 after a perfectly good answer, which the lane then recorded as a failure -- guard MS5)
         try:
-            fd = sys.stdin.fileno()
             while os.read(fd, 4096):
                 pass
         finally:                                     # a pipe that errors is as gone as one that ends
