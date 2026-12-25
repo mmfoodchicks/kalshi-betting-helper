@@ -1,6 +1,17 @@
 {
  "errors": [
   {
+   "code": "NFL-DRIFT",
+   "id": 5023,
+   "last_ts": 1798205895.1774523,
+   "msg": "Rush Yds: the model sits -5.3 points off Kalshi's mid over 253 rungs in 15 games",
+   "n": 3,
+   "path": "Rush Yds",
+   "pid": 999,
+   "tb": "",
+   "ts": 1798205691.7149556
+  },
+  {
    "code": "CRYPTO-429",
    "id": 5022,
    "last_ts": 1798205401.5594115,
@@ -8438,15 +8449,15 @@
    "ts": 1797601813.5608413
   }
  ],
- "generated_at": 1798205665.7544825,
+ "generated_at": 1798206068.5616217,
  "summary": [
   {
    "code": "NFL-DRIFT",
    "first_ts": 1797601813.5608413,
-   "last_msg": "Rush Yds: the model sits -5.2 points off Kalshi's mid over 249 rungs in 15 games",
-   "last_ts": 1798203847.0233588,
-   "n": 334,
-   "variants": 207
+   "last_msg": "Rush Yds: the model sits -5.3 points off Kalshi's mid over 253 rungs in 15 games",
+   "last_ts": 1798205895.1774523,
+   "n": 337,
+   "variants": 208
   },
   {
    "code": "CRYPTO-429",
