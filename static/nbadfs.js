@@ -516,7 +516,12 @@ function _ndLive() {
   let h = `<div class="small nd-head">Injury watch: ESPN's listing every ${Math.round((v.every_s || 300) / 60)} min from ${Math.round((v.window_s || 5400) / 60)} min before each tip${v.recalc_ts ? ` · projections recalculated ${_ndMT(v.recalc_ts)}` : ""}</div>`;
   if (games) h += `<p class="small nd-muted">${games}</p>`;
   h += _ndTeamReports(v) + _ndFresh(v);
-  if (v.recalc_pending) {
+  if (v.recalc_pending && v.alt) {
+    // the second minutes model (his switch): say what the table shows meanwhile and that he can build on it -- the
+    // standard wording ("since –", "retried every minute") read as something broken, minutes before a lock (2026-12-25)
+    const mm = ((_ND.slate || {}).projections || {}).minutes_model || {}, p = v.recalc_pending;
+    h += `<p class="small nd-warn">Newer minutes model: the latest numbers are not here yet${p.since ? ` (asked for ${_ndMT(p.since)}${Number(v.alt.tries) > 1 ? `, started over ${Number(v.alt.tries) - 1}× by new injury or starter news` : ""})` : ""}: ${_ndEsc(p.why || "")}. <b>You can build now</b>: the table shows ${mm.served === "headroom" ? `this model's last finished numbers, from ${_ndMT(mm.ts)}` : "the standard model's numbers"}, and changes by itself when the new ones land.</p>`;
+  } else if (v.recalc_pending) {
     // a recalculation the watch owes (refused while the server was busy, failed, or not saved): it is asked again
     // every pass until it lands or the games tip -- until then the projections below are the older ones
     h += `<p class="small nd-warn">Recalculation pending since ${_ndMT(v.recalc_pending.since)} (${_ndEsc(v.recalc_pending.why || "")}): the projections below predate the newest injury read; it is retried every minute until it lands or the games tip.</p>`;
@@ -1197,8 +1202,11 @@ function _ndSlatePicker() {
   const opts = sl.map((x) => {
     const kind = x.contest_type === 81 ? `${x.matchup || "one game"} showdown` : `Classic, ${x.games} games`;
     const tag = x.tag && x.contest_type !== 81 ? ` ${x.tag}` : "";
+    // the slate's biggest contest by name: he looks for the one he entered ("Holiday BBall Special", 2026-12-25)
+    const top = String(x.top_name || "").replace(/^NBA\s+(Showdown\s+)?/i, "").replace(/\s*\[.*$/, "")
+      .replace(/(\s*\([^)]*\))+\s*$/, "").replace(/\s+/g, " ").trim();
     const tail = x.in_progress ? `in progress · late swap until ${_ndMT(x.last_start_ts)}` : `${Number(x.n_contests || 0)} contests`;
-    return `<option value="${_ndEsc(x.draft_group_id)}"${String(x.draft_group_id) === _ND.dg ? " selected" : ""}>${_ndEsc(_ndLobbyMT(x.starts))} · ${_ndEsc(kind + tag)} · ${_ndEsc(tail)}</option>`;
+    return `<option value="${_ndEsc(x.draft_group_id)}"${String(x.draft_group_id) === _ND.dg ? " selected" : ""}>${_ndEsc(_ndLobbyMT(x.starts))} · ${_ndEsc(kind + tag)}${top ? ` · ${_ndEsc(top)}` : ""} · ${_ndEsc(tail)}</option>`;
   }).join("");
   return `<label class="small nd-slate">DraftKings slate <select data-nd="slate"><option value="">pick a slate</option>${opts}</select></label>`;
 }

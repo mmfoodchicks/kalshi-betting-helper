@@ -2358,6 +2358,11 @@ data-only `sim-history` branch (which never deploys):
     - **Nothing standard may read it**: not the store, the watch's log, `nba_prelock`, the contest grade or
       `nba_gpp_capture`. A started player shows the standard model's frozen row (flag `standard_minutes`) unless this
       simulation had landed before his tip.
+    - A night waiting for it says since when, how often the inputs started it over and what the table shows meanwhile, and
+      is ledgered once past ten minutes (`first_ts` / `n` in the request, `NBAALT-slow`, guard MS8). On Christmas
+      morning the card read "pending since –" minutes before the lock beside an NFL build on every core; what held the
+      simulation (the shared cores, or injury news stopping it) was not recorded. The slate picker names each slate's
+      biggest contest (the owner looked for "Holiday BBall Special").
     - `readfill` simulates both fills itself, so the switch cannot touch the February read. It becomes the default only
       if that read says so.
   - **Minutes on the day after a game** (2026-12-23, `research/nba_b2b_read.py`, `research/reports/nba_b2b.md`, guards B21-B22;

@@ -1257,7 +1257,8 @@ ALT = "headroom"
 ALT_FILE = "nbadfs_alt_"             # + date: the night on this model (published(date, ALT))
 ALT_RES = "nbadfs_altres_"           # + date: the PC's small answer {"sig", "req_ts", "ts" or "why"}
 ALT_WANT = "nbadfs_altwant"          # {date: when the switch was turned on for it}
-ALT_REQ = "nbadfs_altreq"            # {date: {"sig", "req_ts", "payload"}}: what the PC owes
+ALT_REQ = "nbadfs_altreq"            # {date: {"sig", "req_ts", "payload", "first_ts", "n", "told"}}: what the PC owes
+ALT_SLOW_S = 600                     # a night waiting this long for the second model is ledgered, once (NBAALT-slow)
 
 
 def want_alt(date, on=True, now=None):
@@ -1417,10 +1418,21 @@ def _alt_step(live, gl, ovs, pools, now):
         sig = req_sig(payload) + ("+" + fs if fs else "")
         on_file = reqs.get(d) or {}
         res, age = alt_result(d)
-        failed = _alt_answered(on_file, res) and res.get("why") and (age or 0) >= FAIL_RETRY_S
+        answered = _alt_answered(on_file, res)
+        failed = answered and res.get("why") and (age or 0) >= FAIL_RETRY_S
+        # since when this night has waited for a simulation that worked, and over how many requests: an injury
+        # recalculation or a new five stops the one being played, and the card said "pending since -" (Christmas 2026)
+        waiting = bool(on_file) and not (answered and not res.get("why"))
+        first = (on_file.get("first_ts") or on_file.get("req_ts") or now) if waiting else now
+        n = int(on_file.get("n") or 1) if waiting else 0
         if on_file.get("sig") != sig or failed:
-            reqs[d] = {"sig": sig, "req_ts": now, "payload": payload}
+            reqs[d] = {"sig": sig, "req_ts": now, "payload": payload, "first_ts": first, "n": n + 1,
+                       "told": bool(waiting and on_file.get("told"))}
             moved = True
+        elif waiting and now - first >= ALT_SLOW_S and not on_file.get("told"):
+            errlog.note("NBAALT-slow", path=str(d), msg=f"no newer-minutes simulation in {int((now - first) // 60)} min over "
+                                                        f"{n} request(s)")
+            on_file["told"] = moved = True
     if moved:
         cut = board_date(now - 2 * 86400)
         _save(ALT_REQ, {k: v for k, v in reqs.items() if k >= cut})
@@ -1488,7 +1500,8 @@ def five_wait(date, now=None, pools=None, teams=None, overrides=None):
 
 def alt_state(date, now=None):
     """What the card says about the switch for one night: {"on", "ts" (the inputs' time of the simulation that landed
-    last), "pending", "why" (why the newest is not here yet)}. Whose starting five the simulation SERVED knew is in
+    last), "pending", "why" (why the newest is not here yet), "since" / "tries" (since when it is owed, over how many
+    requests: the inputs moving asks again)}. Whose starting five the simulation SERVED knew is in
     that file (`five`, nba_dfs's minutes_model), never read off the newest answer: a newer run that failed says
     nothing about the one on the page."""
     want = bool(_load(ALT_WANT).get(date)) if date else False
@@ -1507,7 +1520,9 @@ def alt_state(date, now=None):
             why = "asked for; your PC starts it within about a minute"
         else:
             why = "your PC is playing it, after any injury recalculation"
-    return {"on": want, "ts": (res or {}).get("ts"), "pending": pending, "why": why}
+    return {"on": want, "ts": (res or {}).get("ts"), "pending": pending, "why": why,
+            "since": (r.get("first_ts") or r.get("req_ts")) if pending and r else None,
+            "tries": int(r.get("n") or 1) if pending and r else None}
 
 
 def recalc_alt(date, payload, state=None, boards=None, entries=None, workers=1, req=None):
@@ -1773,7 +1788,7 @@ def view(slate, now=None, since=None, live=None, overrides=None, minutes_model=N
     rc = ((live.get("recalc") or {}).get(date) or {}) if date else {}
     alt = alt_state(date, now) if minutes_model == ALT else None
     if alt:
-        rc = {"ts": alt["ts"], "pending": alt["pending"], "pending_why": alt["why"], "pending_ts": None}
+        rc = {"ts": alt["ts"], "pending": alt["pending"], "pending_why": alt["why"], "pending_ts": alt["since"]}
     return {"games": games, "changes": ch[-80:], "n_changes": len(ch), "alt": alt,
             "table_sig": table_sig(slate, now, live, ovs, minutes_model),
             "overrides": [dict(v, key=k) for k, v in ovs.items() if k in keys],

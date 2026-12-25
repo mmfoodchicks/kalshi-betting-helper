@@ -20,6 +20,8 @@
   MS5  the real child ends with the lane, and a failure is asked again after five minutes, never sooner
   MS6  a lane stopped in the middle of a simulation takes the simulation's worker processes with it
   MS7  the second model's night goes through the PC's own upload and the site's own door
+  MS8  a night waiting for the second model says since when, how often it was started over and what the table shows
+       meanwhile, and is ledgered once past ten minutes; the slate picker names each slate's biggest contest
   UI1  the real page in Chromium: ESPN's clearance reaches the table, the strip and the CSV without a tap, never
        touching what he is typing or a built lineup; one tap confirms; the switch is on until he unticks it himself and
        changes over by itself
@@ -1254,10 +1256,95 @@ def _browser_checks(ck):
        "script error", ok, why if not ok else "")
 
 
+def _waiting_checks(ck):
+    import errlog
+    import nba_dfs as N
+    import nba_dfs_live as L
+    notes, keep, got = [], errlog.note, {}
+    with _Night() as E:
+        errlog.note = lambda code, *a, **k: notes.append((code, k.get("msg"))) if code == "NBAALT-slow" else keep(code, *a, **k)
+        try:
+            d, s = E.G.DATE, N.parse_csv(E.csv())
+            L.register_pool(d, s["players"])
+            L.want_alt(d)
+            live, ovs, t, pool = {"games": {}}, {}, time.time(), L._load(L.POOLS_FILE)[d]
+
+            def step(at, five=()):
+                """The pass's own part at `at`, the file marking `five` (a club's five men) as starting."""
+                rows = [dict(p, starter=(N._norm(p["name"]) in five)) for p in pool["players"]]
+                L._alt_step(live, E.gl, ovs, {d: dict(pool, players=rows)}, at)
+                r = L._load(L.ALT_REQ)[d]
+                st = L.alt_state(d, at)
+                return round(r["req_ts"] - t), None if st["since"] is None else round(st["since"] - t), st["tries"], st["pending"]
+            club = s["players"][0]["team"]
+            men = [N._norm(p["name"]) for p in s["players"] if p["team"] == club]
+            got["asked"] = step(t)
+            got["five"] = step(t + 200, set(men[:5]))
+            got["same"] = step(t + 300, set(men[:5]))
+            before = len(notes)
+            got["slow"] = step(t + 601, set(men[:5]))
+            got["again"] = step(t + 700, set(men[:5]))
+            got["told"] = (before, [m for _c, m in notes])
+            got["six"] = step(t + 800, set(men[1:6]))
+            got["still told once"] = (step(t + 900, set(men[1:6])), len(notes))
+            L._alt_answer(d, L._load(L.ALT_REQ)[d], ts=t + 850, n=1)
+            got["landed"] = step(t + 950, set(men[1:6]))
+            got["next"] = step(t + 1000, set(men[:5]))
+        finally:
+            errlog.note = keep
+    js = open(os.path.join(_ROOT, "static", "nbadfs.js"), encoding="utf-8").read()
+    said, picker = {}, []
+    if shutil.which("node"):
+        live_fn = js[js.index("function _ndLive() {"):]
+        live_fn = live_fn[:live_fn.index("\n}\n") + 3]
+        pick_fn = js[js.index("function _ndSlatePicker() {"):]
+        pick_fn = pick_fn[:pick_fn.index("\n}\n") + 3]
+        code = """
+const _ND = {dg: "", open: {}}, _ndEsc = (x) => String(x == null ? "" : x), _ndMT = (t) => t == null ? "–" : "T" + t;
+const _ndLobbyMT = () => "Fri 10:00", _ndTeamReports = () => "", _ndFresh = () => "", _ndSettings = {};
+""" + live_fn + pick_fn + """
+const view = (mm, p, alt) => { _ND.slate = {projections: {minutes_model: mm}}; _ND.live = {games: [], changes: [], recalc_pending: p, alt};
+  let h; try { h = _ndLive(); } catch (e) { h = "ERR " + e; } return h.replace(/<[^>]*>/g, ""); };
+const out = {
+  first: view({served: "standard"}, {why: "w", since: 5}, {tries: 1}),
+  again: view({served: "headroom", ts: 3}, {why: "w", since: 5}, {tries: 3}),
+  std: view({}, {why: "busy", since: 7}, null)};
+_ND.slates = [
+  {draft_group_id: 1, contest_type: 70, games: 5, n_contests: 465, top_name: "NBA $400K  Holiday BBall Special [$100K to 1st]"},
+  {draft_group_id: 2, contest_type: 70, games: 2, n_contests: 9, tag: "(Night)", top_name: "NBA $5.7K Courtside Special (Must Fill) (Night)"},
+  {draft_group_id: 3, contest_type: 81, games: 1, matchup: "DEN @ GSW", n_contests: 4, top_name: "NBA Showdown $100K Holiday Finale [$25K to 1st] (DEN @ GSW)"},
+  {draft_group_id: 4, contest_type: 70, games: 3, in_progress: true, last_start_ts: 9, top_name: ""}];
+out.opts = _ndSlatePicker().split("</option>").map((x) => x.replace(/<[^>]*>/g, "")).slice(1, 5);
+console.log(JSON.stringify(out));
+"""
+        r = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30)
+        try:
+            said = json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            said = {"error": (r.stdout + r.stderr)[-500:]}
+        picker = said.get("opts") or []
+    words = not shutil.which("node") or (
+        "asked for T5)" in said.get("first", "") and "started over" not in said["first"] and "You can build now" in said["first"]
+        and "the standard model's numbers" in said["first"] and "started over 2×" in said["again"]
+        and "last finished numbers, from T3" in said["again"] and "Recalculation pending since T7 (busy)" in said["std"]
+        and picker == ["Fri 10:00 · Classic, 5 games · $400K Holiday BBall Special · 465 contests",
+                       "Fri 10:00 · Classic, 2 games (Night) · $5.7K Courtside Special · 9 contests",
+                       "Fri 10:00 · DEN @ GSW showdown · $100K Holiday Finale · 4 contests",
+                       "Fri 10:00 · Classic, 3 games · in progress · late swap until T9"])
+    ck("MS8 a night waiting for the second minutes model says since when it was first asked for, however often the inputs "
+       "moved, and how many times it was started over; past ten minutes it is ledgered, once; a simulation that lands "
+       "ends the wait and the next one starts its own; the card says what the table shows meanwhile and that he can build "
+       "on it; the slate picker names each slate's biggest contest",
+       got["asked"] == (0, 0, 1, True) and got["five"] == (200, 0, 2, True) and got["same"] == (200, 0, 2, True)
+       and got["slow"] == got["again"] == (200, 0, 2, True) and got["told"] == (0, ["no newer-minutes simulation in 10 min over 2 request(s)"])
+       and got["six"] == (800, 0, 3, True) and got["still told once"] == ((800, 0, 3, True), 1)
+       and got["landed"] == (800, None, None, False) and got["next"] == (1000, 1000, 1, True) and words, str((got, said))[:1700])
+
+
 def run(ck):
     import traceback
     for label, fn in (("HS1", _cleared_checks), ("HS2/HS3", _gate_checks), ("HS4", _pool_checks), ("HS5/HS6", _sig_checks),
-                      ("MS1-MS3", _switch_checks), ("MS4-MS6", _lane_checks), ("MS7", _upload_checks), ("UI1", _browser_checks)):
+                      ("MS1-MS3", _switch_checks), ("MS4-MS6", _lane_checks), ("MS7", _upload_checks), ("MS8", _waiting_checks), ("UI1", _browser_checks)):
         try:
             fn(ck)
         except Exception as e:

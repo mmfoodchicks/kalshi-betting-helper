@@ -8597,8 +8597,8 @@ ck("the PC re-simulates when its own copy is nearly as stale as the ask",
    "answering from an aging local pickle re-stamps old work as fresh at "
    "the upload door - the 'simmed in 1s' no-op cycles")
 ck("game sims ship BEFORE anything long in the cycle (the boards run on a pass of their own now)",
-   _pw32.index('_sync_kind(url, tok, "gamesim")')
-   < _pw32.index('("showdown tourney"')
+   _pw32.index('_sync_kind(url, tok, "gamesim")', _pw32.index("def _cycle("))
+   < _pw32.index('("showdown tourney"', _pw32.index("def _cycle("))
    and '("boards", _task_boards)' not in _pw32,
    "the boards task could sit in its wait loop for five minutes while a user "
    "watched the server re-simulate games the PC already finished")
@@ -22539,7 +22539,7 @@ ck("the PC builds classic boards at 180,000 worlds (20,000 generate, 160,000 sco
 _cw_task = _insp.getsource(_pcw_cw._task_classic_tourney)
 ck("wired: the classic task picks its worlds from the slate's kickoff and the board on disk and logs the count; the "
    "showdown boards stay at 60,000 (the test did not cover them)",
-   'n_sims = _cl_sims(_dt_ts(sl.get("starts")), board)' in _cw_task
+   'due = _dt_ts(sl.get("starts"))' in _cw_task and "n_sims = _cl_sims(due, board)" in _cw_task
    and "build_nfl_classic(dg, min_pool=_CL_MIN_POOL, n_sims=n_sims, log=print, **fresh)" in _cw_task
    and "n_sims=60000" not in _cw_task
    and "build_nfl_showdown(dg, n_sims=60000, log=print)" in _insp.getsource(_pcw_cw._task_showdown_tourney))

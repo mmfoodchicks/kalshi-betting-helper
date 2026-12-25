@@ -1191,7 +1191,7 @@ const out = {};
        "another slate's pool, not even while the new slate's pool loads, and a Build pressed while it loads waits "
        "for it and the picks saved for that slate (it went out plain and replaced a queued picked one: round 3)",
        node2_ok is not False and fills == 2
-       and 'if (typeof dfsPickReady === "function") await dfsPickReady(dg);' in app_js, f"{out2} fills={fills}")
+       and "await Promise.race([Promise.resolve(dfsPickReady(dg))" in app_js, f"{out2} fills={fills}")
 
 
 if __name__ == "__main__":
