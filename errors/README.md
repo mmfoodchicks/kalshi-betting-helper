@@ -2,8 +2,8 @@
 
 | id | count (7d) | last seen (UTC) | last message |
 |---|---|---|---|
-| `NFL-DRIFT` | 332 | 12-25 16:40 | Rush Yds: the model sits -5.0 points off Kalshi's mid over 268 rungs in 15 games |
-| `CRYPTO-429` | 287 | 12-25 14:19 | Kalshi answered 429 to 1 of 25 crypto reads since the last note; page reads paused 15 s |
+| `NFL-DRIFT` | 331 | 12-25 16:40 | Rush Yds: the model sits -5.0 points off Kalshi's mid over 268 rungs in 15 games |
+| `CRYPTO-429` | 287 | 12-25 16:45 | Kalshi answered 429 to 1 of 21 crypto reads since the last note; page reads paused 15 s |
 | `CRYPTO-log` | 251 | 12-24 07:13 | HTTPError: HTTP Error 429: Too Many Requests |
 | `UFCP-market-map` | 128 | 12-24 05:53 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-src` | 99 | 12-24 19:10 | TimeoutError: The read operation timed out |
@@ -17,4 +17,5 @@
 | `UFCC-rounds` | 4 | 12-20 13:32 | HTTPError: HTTP Error 429: Too Many Requests |
 | `CRYPTO-pred` | 2 | 12-20 22:29 | RemoteDisconnected: Remote end closed connection without response |
 | `LEARN-unseen` | 1 | 12-23 20:48 | a tournament board older than 48 h was never staged or frozen (the recorder did not run while it was current) |
+| `NBAFIVE-seen` | 1 | 12-25 16:45 | NY: five marked in the file read 15 min before its tip; not in the one read 26 min before \| SA: five marked in the file |
 | `UFCC-fights` | 1 | 12-19 12:55 | HTTPError: HTTP Error 429: Too Many Requests |
