@@ -840,7 +840,7 @@ def _task_deep(url, tok):
     ]
     # (job, shipped?) for the owner's email: True shipped, False failed or refused by its quality gate, None (a skip:
     # out of season, paused, nothing to run) not listed
-    ran, looked = [], time.time()
+    ran, looked = [], 0.0                     # a press since the cycle's own look goes in before the first job too
     for key, fn in jobs:
         if not _due(key):
             continue
@@ -865,6 +865,7 @@ def _task_deep(url, tok):
         _notify(lambda N: N.nightly(ran))
 
 
+_SD_BEFORE_PRESS_S = 2 * 3600    # a scheduled showdown this near its lock still goes before a classic Build he pressed
 _SD_MIN_POOL = 500_000
 # A showdown slate builds on its own only when its richest contest is a real
 # Millionaire -- Thursday, Sunday and Monday night. The Sunday 1:00 and 4:25
@@ -916,11 +917,22 @@ _CL_PREGAME_MIN = (85, 40)
 
 def _tourney_requests(url, tok):
     """{dg: request} the owner queued from the tab and no board has answered
-    yet (the server drops a request once a newer board arrives)."""
-    try:
-        rows = _api(url, tok, "/api/dfs/tourney/requests").get("requests") or []
-    except Exception as e:
-        print(f"[vigil-pc] tourney: request queue unreadable ({type(e).__name__}: {e})")
+    yet (the server drops a request once a newer board arrives). A queue that
+    did not answer is asked once more, and one that stayed silent is a failure
+    the light shows: read as an empty queue it was only a console line."""
+    rows = None
+    for again in (True, False):
+        try:
+            rows = _api(url, tok, "/api/dfs/tourney/requests").get("requests") or []
+            _job_result("Build queue")
+            break
+        except Exception as e:
+            print(f"[vigil-pc] tourney: request queue unreadable ({type(e).__name__}: {e})")
+            if again:
+                time.sleep(2)
+            else:
+                _job_result("Build queue", e)
+    if rows is None:
         return {}
     out = {}
     for r in rows:
@@ -930,6 +942,30 @@ def _tourney_requests(url, tok):
             continue
     out.pop(0, None)
     return out
+
+
+def _press_waiting(url, tok, kind=None):
+    """Whether a Build the owner pressed (of `kind`, or any) waits and has not been tried yet. One the PC tried and could
+    not build is tried again every cycle, but it holds nothing else back."""
+    return any(not r.get("attempt") and (kind is None or (r.get("kind") or "classic") == kind)
+               for r in _tourney_requests(url, tok).values())
+
+
+def _build_ahead(url, tok, slates, now=None):
+    """What goes before a showdown capture, in words, or None: a Build the owner pressed, or a classic slate's rebuild
+    after the inactives. On Sunday 2026-12-20 the PC came back at about 7:45 am with his classic queued and saved
+    single-game showdowns' inputs, five minutes each, until 8:32 before it read the queue; the captures are research
+    and their lead window is four hours long."""
+    if _press_waiting(url, tok):
+        return "a Build is queued"
+    main = _main_slate(slates)
+    rows = [(int(main["draft_group_id"]), main)] if main else []
+    done = _tourney_state().get("cl_windows") or {}
+    for dg, sl in rows + _cl_after_inactives(slates, {d for d, _s in rows}, now=now):
+        window = _cl_window_key(_dt_ts(sl.get("starts")), now=now) or ""
+        if window.endswith(" pregame") and done.get(str(dg)) != window:
+            return "a classic board's rebuild after the inactives is due"
+    return None
 
 
 def _notify(fn):
@@ -1679,10 +1715,13 @@ def _task_classic_tourney(url, tok):
         mem = _mem_watch()              # what the build really holds, stamped beside the estimate
         prof = None
         try:
-            n_sims = _cl_sims(_dt_ts(sl.get("starts")), board)
+            # a left-over build must be done before the after-the-inactives window opens, not just before lock
+            due = _dt_ts(sl.get("starts"))
+            due = due - _CL_PREGAME_MIN[0] * 60 if left and due is not None else due
+            n_sims = _cl_sims(due, board)
             # the build profile (vigil-pc.cfg "profile"; pc_profiles): standard
             # -- every PC with no such key -- is the call below, unchanged
-            prof = _cl_profile(_dt_ts(sl.get("starts")), board, window)
+            prof = _cl_profile(due, board, window)
             fresh = _fresh_kw(window)       # the pre-lock rebuild: always current information
             if prof["name"] != "standard":
                 import pc_profiles
@@ -1696,7 +1735,7 @@ def _task_classic_tourney(url, tok):
                 print(f"[vigil-pc] classic tourney {dg}: {n_sims:,} worlds")
                 art = dfs_tourney.build_nfl_classic(dg, min_pool=_CL_MIN_POOL, n_sims=n_sims, log=print, **fresh)
         except Exception as e:
-            # the window is NOT consumed: a failed build is retried next cycle
+            # the window is NOT consumed: a failed build is retried next cycle while its window is open
             _cl_ended(state, dg)
             _mem_report(url, tok, None, prof, mem, dg, "classic", f"{type(e).__name__}: {e}")
             print(f"[vigil-pc] classic tourney {dg}: failed ({type(e).__name__}: {e})")
@@ -1805,6 +1844,9 @@ def _task_showdown_tourney(url, tok):
     for _pri, _rts, _st, sl in soon:
         dg = int(sl["draft_group_id"])
         name = f"sd_tourney_nfl_{dg}"
+        if dg not in wanted and _st - time.time() > _SD_BEFORE_PRESS_S and _press_waiting(url, tok, "classic"):
+            print(f"[vigil-pc] tourney {dg} {sl.get('tag') or ''}: after the classic board you queued")
+            continue                          # the schedule's own: its windows are not consumed, the next look builds it
         try:
             slate = dk.slate_for("nfl", draft_group_id=dg)
         except Exception as e:
@@ -2186,6 +2228,8 @@ def _task_gpu_bench(url, tok, run=None, now_left=None):
     for cfg, sig, fails in todo:
         if run is None:
             _yield_point(f"GPU benchmark ({cfg['name']})")
+            if _press_waiting(url, tok):
+                break                         # what has run is reported below; the rest is still owed
         out = os.path.join(sdir, f"gpu_bench_{cfg['name']}.json")
         cmd = [sys.executable, os.path.join(_HERE, "research", "gpu_bench.py"), "--source", "cache",
                "--worlds", str(cfg["worlds"]), "--field", str(cfg["field"]), "--gpu-batches", cfg["batches"],
@@ -2379,6 +2423,8 @@ def _task_profile_probe(url, tok, run=None, now_left=None, slate=None, free_gb=N
     if why is None:
         if run is None:
             _yield_point("deep profile probe")      # between builds: newer code waiting goes first
+            if _press_waiting(url, tok):
+                return "a Build is queued"
         _task_note(f"deep profile probe of slate {dg} (interrupted, resumed, fresh; ~{budget / 3600:.1f} h)")
         out = os.path.join(sdir, "profile_probe.json")
         try:
@@ -2545,6 +2591,10 @@ def _task_sd_capture(url, tok, now=None):
     for dg, label, lock in owed:
         if time.time() >= lock - sd_capture.MIN_LEAD_S:
             continue                          # its window closed while an earlier capture ran: never after lock
+        ahead = _build_ahead(url, tok, slates)
+        if ahead:
+            print(f"[vigil-pc] showdown captures: waiting, {ahead}")
+            break
         _yield_point(f"showdown capture {dg} ({label})")
         pcstamp.banner("capture", f"draft group {dg}: the {label} look, {int((lock - time.time()) / 60)} min before lock")
         row = sd_capture.capture(dg, label, lock)

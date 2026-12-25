@@ -9017,7 +9017,7 @@ async function dfsTourneyRequest() {
       let picks = false;
       try { picks = !!localStorage.getItem(`vigil.pick.dg.${dg}`); } catch (e) { /* storage blocked: no saved picks */ }
       if (slow && picks) {
-        renderDfsTourneyBuild("NOT sent: DraftKings' player list has not loaded, so your picks could not go with it. Press Build again.");
+        renderDfsTourneyBuild("NOT sent: DraftKings' player list has not loaded, so your picks could not go with it. Press Build again, or reload the page if it keeps saying this.");
         return;
       }
     }

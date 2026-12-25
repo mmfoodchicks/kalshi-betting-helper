@@ -2514,17 +2514,22 @@ posts, on a dropped player, a status move or an engine bump (8+ builds of
 week 7's 43-minute board by Thursday) -- the owner: "no reason to have it
 automatically run on like monday or tuesday". **Since 2026-12-25 any other classic slate he
 has built is rebuilt once in its own 85-40 minutes before lock** (`pc_worker._cl_after_inactives`,
-guards `tests/guards_auto_build_queue.py` BQ1-BQ6): Christmas's three games would have locked on
+guards `tests/guards_auto_build_queue.py` BQ1-BQ7): Christmas's three games would have locked on
 the morning's statuses. **A classic Build is never refused because DraftKings' lobby did not
 answer** (it read as "the biggest is $0" while a showdown pressed the same minute was queued), and
-every press and what became of it is ledgered (`TOURN-press`, `TOURN-handed`): the owner sat for
-hours on 2026-12-20 beside a classic his PC never picked up, and nothing could say why -- the
-cause of THAT morning is not established. He had closed the terminal 14 minutes into Saturday night's build:
-killed at five points and restarted, the half-finished build never held up a press, but nothing went back to it
-either. Now the PC finishes a Saturday-night build it was closed during as soon as it is back, while a full build
-fits before the after-the-inactives window (`pc_worker._cl_left_over`); the nightly jobs look at the Build queue
-between them (`_owed_builds`, at most every 5 minutes -- a PC back from a night off ran them all first); and the
-page answers a press at once, never waiting on a player pool for good. A classic board is named by its size and day; only
+every press and what became of it is ledgered (`TOURN-press`, `TOURN-handed`). **Nothing the PC does for itself goes ahead of a press** (guard BQ7; the owner: "I
+sat there for hours watching the PC not pick it up, then for a showdown to trip it immediately"). Sunday 2026-12-20,
+from the records: he closed the terminal 14 minutes into Saturday night's build, queued the classic with the PC off,
+and turned it on at about 7:45 am. The cycle's FIRST task saved showdown snapshots for the research (`_task_sd_capture`,
+five minutes each) until 8:32, then built the showdown he had pressed, then two more snapshots until 8:49. Why the
+classic was not built at 8:38 is NOT established (no request on file then, nor at 9:48; presses were not ledgered yet).
+Now: the snapshots stop for an untried press and for a rebuild after the inactives (`_build_ahead`); a scheduled
+showdown over two hours from its lock waits for a pressed classic; the nightly jobs look at the queue before the first
+and between them (`_owed_builds`, at most every 5 minutes), the GPU benchmark and the deep probe before they start; a
+queue that did not answer is asked again, then shown as failing on the light. A Saturday-night build the PC was closed
+during is finished when it is back, while a full build fits before the after-the-inactives window (`_cl_left_over`;
+killed at five points and restarted, a half-finished build never held up a press). The page answers a press at once,
+never waiting on a player pool for good. A classic board is named by its size and day; only
 Sunday's big slate is "Sunday main" (`app._classic_label`). **Every board records who asked
 for it** (`requested_by`: "PC request" for a Build from the tab, "Schedule"
 with the reason), and the PC's building-now note says the same. **The main

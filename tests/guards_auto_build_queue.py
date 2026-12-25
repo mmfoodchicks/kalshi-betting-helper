@@ -11,10 +11,15 @@ watching the PC not pick it up, then for a showdown to trip it immediately" (Sun
   BQ4  the Saturday-night build the PC was closed in the middle of (the owner, that Sunday: "I was playing league the night
        before and was lagging so I closed the terminal") is finished when the PC is back, once, while there is room before
        the after-the-inactives window; a build that failed, or landed, leaves nothing to finish
-  BQ5  the nightly jobs let the Build queue in between them, never more than once in five minutes, and a failure there
-       never stops them
+  BQ5  the nightly jobs let the Build queue in before the first and between them, never more than once in five minutes,
+       and a failure there never stops them
   BQ6  the page says a press is on its way at once; a player pool that never answers no longer swallows it (and every
        press after it): it goes, or says it did not when picks are saved for that slate
+  BQ7  nothing the PC does for itself goes ahead of a press: on 2026-12-20 it came back at about 7:45 am with his classic
+       queued and saved showdown snapshots until 8:32 before it read the queue. The snapshots stop for a press (and for
+       the rebuild after the inactives), a scheduled showdown more than two hours from its lock waits for a pressed
+       classic; a press the PC has already tried and could not build holds nothing back; a queue that did not answer is
+       asked again and then shown as failing, never read as empty in silence
 
     python3 tests/guards_auto_build_queue.py      # exits 1 on any failed check
 """
@@ -31,7 +36,7 @@ os.environ.setdefault("VIGIL_NO_BG", "1")
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, _ROOT)
 
-N_CHECKS = 6
+N_CHECKS = 7
 
 
 def _est(ts):
@@ -351,10 +356,10 @@ def _nightly_checks(ck):
             setattr(W, n, f)
         pro_sim.in_season, nba_matchup.run_job, matchups.nfl_data_job, deep_cache.save, pcstamp.banner = old
     look = ["captures", "showdowns", "classics"]
-    ck("BQ5 the nightly jobs look at the Build queue again between two of them once five minutes have passed (a press used "
+    ck("BQ5 the nightly jobs look at the Build queue before the first and again once five minutes have passed (a press used "
        "to wait for every one), not after quick ones, and a failure in that look is recorded and stops nothing",
-       slow == ["nfl_deep"] + look + ["nba_matchup", "nfl_matchup"]
-       and quick == ["nfl_deep", "nba_matchup"] + look + ["nfl_matchup"] and ("classic tourney", "ValueError") in results,
+       slow == look + ["nfl_deep"] + look + ["nba_matchup", "nfl_matchup"]
+       and quick == look + ["nfl_deep", "nba_matchup"] + look + ["nfl_matchup"] and ("classic tourney", "ValueError") in results,
        str((slow, quick, results[:8])))
 
 
@@ -399,12 +404,138 @@ const fetch = async (u, o) => { sent.push(JSON.parse(o.body).dg); return {json: 
        (r.stdout + r.stderr)[-600:])
 
 
+def _first_checks(ck):
+    import clock
+    import dfs_tourney
+    import dk
+    import boardshare
+    import pc_worker as W
+    import sd_capture
+    names = ("_api", "_yield_point", "_cfg_value", "_protect_safe", "_job_result", "_ship_boards", "_notify", "_report_attempt",
+             "_picked_builds", "_build_banner", "_tourney_state_path", "_rebuild_reason", "_sd_pool_sig", "_status_window_key",
+             "_cl_profile", "_mem_watch", "_mem_report", "_stamp_profile", "_ckpt_landed", "_cl_sims")
+    keep = {n: getattr(W, n) for n in names}
+    old = (dk.slates, dk.contests, dk.slate_for, sd_capture.due, sd_capture.captured, sd_capture.capture, boardshare._DIR,
+           dfs_tourney.build_nfl_showdown, dfs_tourney.build_nfl_classic, dfs_tourney.available)
+    tmp = tempfile.mkdtemp(prefix="vigil-first-guard-")
+    lock = datetime.datetime(2026, 12, 20, 11, 0, tzinfo=clock.MT).timestamp()
+    now, queue, did, results, naps = [lock - 170 * 60], [], [], [], []
+    try:
+        for n in names:
+            setattr(W, n, lambda *a, **k: None)
+        boardshare._DIR = os.path.join(tmp, "boards")
+        os.makedirs(boardshare._DIR)
+        W._tourney_state_path = lambda: os.path.join(tmp, "state.json")
+        W._job_result = lambda label, e=None: results.append((label, e is None))
+        down = [0]
+
+        def api(url, tok, path, **k):
+            if path == "/api/dfs/tourney/requests":
+                if down[0]:
+                    down[0] -= 1
+                    raise OSError("no answer")
+                return {"requests": [dict(r) for r in queue]}
+            return {}
+        W._api = api
+
+        class _T:
+            def __getattr__(self, k):
+                return getattr(time, k)
+
+            def time(self):
+                return now[0]
+
+            def sleep(self, s):
+                naps.append(s)
+        W.time = _T()
+        main = {"draft_group_id": 7, "contest_type": 21, "games": 11, "tag": None, "starts": _est(lock)}
+        sds = [{"draft_group_id": g, "contest_type": 96, "games": 1, "tag": None, "starts": _est(lock + h * 3600)}
+               for g, h in ((21, 0), (22, 3), (23, 7))]
+        dk.slates = lambda sport: [main] + sds
+        dk.contests = lambda sport, draft_group_id=None: [{"draft_group_id": g, "prize_pool": 1e6} for g in (21, 22, 23)]
+        dk.slate_for = lambda sport, draft_group_id=None: {"csv": "x", "starts": _est(lock)}
+        sd_capture.captured = lambda: set()
+        sd_capture.due = lambda slates, t, done: [(g, "lead", lock + 9 * 3600) for g in (21, 22, 23)]
+        arrive = [None]                                  # a press that lands while capture N runs
+
+        def capture(dg, label, lk):
+            did.append(("capture", dg))
+            if arrive[0] == dg:
+                queue.append({"dg": 7, "kind": "classic", "ts": int(now[0])})
+            return {"status": "captured", "replay": "exact"}
+        sd_capture.capture = capture
+        press = {"dg": 7, "kind": "classic", "ts": int(now[0])}
+
+        def shots(q, arrives=None, at=None, done=None):
+            queue[:], arrive[0], now[0] = q, arrives, lock - (at or 170) * 60
+            W._tourney_state_save({"cl_windows": {"7": done}} if done else {})
+            del did[:]
+            W._task_sd_capture("u", "t")
+            return [g for _w, g in did]
+        cap = {"free": shots([]), "pressed": shots([press]), "mid": shots([], arrives=21),
+               "tried": shots([dict(press, attempt={"ts": 1, "why": "no pool"})]), "showdown": shots([dict(press, kind="showdown", dg=22)]),
+               "inactives": shots([], at=80), "rebuilt": shots([], at=80, done="2026-12-20 pregame")}
+        # the schedule's showdowns beside a pressed classic
+        W._rebuild_reason = lambda cur, sig, req, state, dg, key, prelock_key=None: (
+            "queued from the tab" if req else "the DraftKings pool changed", None)
+        dfs_tourney.available = lambda: True
+
+        def showdown(dg, **k):
+            did.append(("showdown", dg))
+        dfs_tourney.build_nfl_showdown = showdown
+
+        def shows(q, at):
+            queue[:], now[0] = q, lock - at * 60
+            del did[:]
+            W._task_showdown_tourney("u", "t")
+            return [g for _w, g in did]
+        sd = {"alone": shows([], 170), "classic pressed": shows([press], 170), "near lock": shows([press], 100),
+              "both pressed": shows([press, dict(press, kind="showdown", dg=23)], 170),
+              "showdown pressed": shows([dict(press, kind="showdown", dg=23)], 170),
+              "tried": shows([dict(press, attempt={"ts": 1, "why": "x"})], 170)}
+        # a left-over build is sized for the after-the-inactives window, not for lock
+        asked = {}
+        W._cl_sims = lambda due, board: asked.setdefault("sims", due) and 1
+        W._cl_profile = lambda due, board, window: (asked.setdefault("profile", due),
+                                                    {"name": "standard", "requested": "standard", "why": ""})[1]
+        queue[:], now[0] = [], lock - 200 * 60
+        W._tourney_state_save({"cl_started": {"7": {"window": "2026-12-19 saturday night", "ts": 1}}})
+        dfs_tourney.build_nfl_classic = lambda dg, **k: None
+        W._task_classic_tourney("u", "t")
+        sized = {k: round((lock - v) / 60) for k, v in asked.items()}
+        # the queue that does not answer
+        del results[:]
+        queue[:], down[0] = [press], 1
+        once = (sorted(W._tourney_requests("u", "t")), list(results), list(naps))
+        del results[:]
+        down[0] = 2
+        never = (W._tourney_requests("u", "t"), list(results))
+    finally:
+        W.time = time
+        for n, f in keep.items():
+            setattr(W, n, f)
+        (dk.slates, dk.contests, dk.slate_for, sd_capture.due, sd_capture.captured, sd_capture.capture, boardshare._DIR,
+         dfs_tourney.build_nfl_showdown, dfs_tourney.build_nfl_classic, dfs_tourney.available) = old
+        shutil.rmtree(tmp, ignore_errors=True)
+    ck("BQ7 a press goes before everything the PC does for itself: showdown snapshots stop for one (even one that lands while "
+       "they run) and for the rebuild after the inactives, a scheduled showdown over two hours from lock waits for a "
+       "pressed classic, a press already tried holds nothing back; a left-over build is sized for the 85-minute window; a "
+       "queue that did not answer is asked again, then shown as failing",
+       cap == {"free": [21, 22, 23], "pressed": [], "mid": [21], "tried": [21, 22, 23], "showdown": [], "inactives": [],
+               "rebuilt": [21, 22, 23]}
+       and sd == {"alone": [21, 22, 23], "classic pressed": [], "near lock": [21], "both pressed": [23],
+                      "showdown pressed": [23, 21, 22], "tried": [21, 22, 23]}
+       and sized == {"sims": 85, "profile": 85} and once == ([7], [("Build queue", True)], [2])
+       and never == ({}, [("Build queue", False)]), str((cap, sd, sized, once, never)))
+
+
 def run(ck):
     _site_checks(ck)
     _pc_checks(ck)
     _closed_checks(ck)
     _nightly_checks(ck)
     _page_checks(ck)
+    _first_checks(ck)
 
 
 if __name__ == "__main__":
