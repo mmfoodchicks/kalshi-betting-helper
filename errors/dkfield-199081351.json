@@ -1,0 +1,1109 @@
+{
+ "contest": {
+  "draft_group_id": 158538,
+  "entry_fee": 20.0,
+  "first_prize": 250000.0,
+  "max_entries": 58823,
+  "name": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (HOU @ PHI)",
+  "places_paid": 12400,
+  "prize_pool": 1000000.0,
+  "starts": "2026-12-25T01:15:00.0000000Z"
+ },
+ "contest_id": 199081351,
+ "duplicates": {
+  "copies_histogram": {
+   "1": 6709,
+   "10": 162,
+   "103": 1,
+   "104": 1,
+   "105": 2,
+   "11": 106,
+   "111": 1,
+   "112": 2,
+   "115": 1,
+   "116": 1,
+   "117": 1,
+   "119": 1,
+   "12": 111,
+   "121": 1,
+   "122": 1,
+   "125": 1,
+   "13": 80,
+   "135": 1,
+   "138": 1,
+   "14": 68,
+   "147": 1,
+   "15": 64,
+   "16": 56,
+   "162": 1,
+   "167": 1,
+   "17": 55,
+   "18": 43,
+   "19": 38,
+   "199": 1,
+   "2": 2129,
+   "20": 37,
+   "21": 25,
+   "217": 1,
+   "22": 30,
+   "23": 24,
+   "24": 27,
+   "242": 1,
+   "25": 23,
+   "26": 13,
+   "27": 15,
+   "28": 22,
+   "29": 10,
+   "3": 1127,
+   "30": 12,
+   "31": 13,
+   "32": 13,
+   "33": 13,
+   "34": 8,
+   "344": 1,
+   "35": 11,
+   "36": 10,
+   "37": 11,
+   "38": 7,
+   "39": 3,
+   "4": 694,
+   "40": 9,
+   "41": 7,
+   "42": 6,
+   "43": 4,
+   "44": 4,
+   "45": 2,
+   "46": 3,
+   "47": 3,
+   "48": 3,
+   "49": 5,
+   "5": 478,
+   "50": 3,
+   "51": 4,
+   "52": 3,
+   "53": 7,
+   "54": 1,
+   "55": 6,
+   "56": 3,
+   "57": 1,
+   "58": 2,
+   "59": 2,
+   "6": 411,
+   "60": 3,
+   "61": 2,
+   "62": 4,
+   "63": 5,
+   "64": 2,
+   "65": 4,
+   "66": 1,
+   "68": 2,
+   "69": 2,
+   "7": 277,
+   "70": 1,
+   "71": 4,
+   "73": 2,
+   "74": 1,
+   "76": 1,
+   "77": 3,
+   "79": 1,
+   "8": 227,
+   "80": 1,
+   "81": 1,
+   "82": 1,
+   "83": 4,
+   "84": 2,
+   "85": 1,
+   "86": 2,
+   "87": 1,
+   "9": 172,
+   "90": 1,
+   "91": 1,
+   "93": 2,
+   "95": 2,
+   "97": 1
+  },
+  "distinct_lineups": 13493,
+  "distinct_pair_collision": 0.0004486077229949185,
+  "entries_in_duplicated_lineups_pct": 88.39,
+  "max_copies": 344,
+  "most_copied": [
+   {
+    "copies": 344,
+    "lineup": [
+     "Texans",
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "Nico Collins",
+     "Tank Bigsby",
+     "Woody Marks"
+    ]
+   },
+   {
+    "copies": 242,
+    "lineup": [
+     "Texans",
+     "C.J. Stroud",
+     "Eagles",
+     "Nico Collins",
+     "Tank Bigsby",
+     "Woody Marks"
+    ]
+   },
+   {
+    "copies": 217,
+    "lineup": [
+     "Woody Marks",
+     "C.J. Stroud",
+     "Ka'imi Fairbairn",
+     "Marvin Harrison Jr.",
+     "Tank Bigsby",
+     "Texans"
+    ]
+   },
+   {
+    "copies": 199,
+    "lineup": [
+     "Woody Marks",
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "Ka'imi Fairbairn",
+     "Nico Collins",
+     "Tank Bigsby"
+    ]
+   },
+   {
+    "copies": 167,
+    "lineup": [
+     "C.J. Stroud",
+     "Jake Elliott",
+     "Ka'imi Fairbairn",
+     "Marvin Harrison Jr.",
+     "Nico Collins",
+     "Texans"
+    ]
+   },
+   {
+    "copies": 162,
+    "lineup": [
+     "Texans",
+     "C.J. Stroud",
+     "Dallas Goedert",
+     "Ka'imi Fairbairn",
+     "Nico Collins",
+     "Woody Marks"
+    ]
+   },
+   {
+    "copies": 147,
+    "lineup": [
+     "C.J. Stroud",
+     "DeVonta Smith",
+     "Emari Demercado",
+     "Ka'imi Fairbairn",
+     "Nico Collins",
+     "Tank Bigsby"
+    ]
+   },
+   {
+    "copies": 138,
+    "lineup": [
+     "C.J. Stroud",
+     "Ka'imi Fairbairn",
+     "Makai Lemon",
+     "Nico Collins",
+     "Texans",
+     "Xavier Hutchinson"
+    ]
+   },
+   {
+    "copies": 135,
+    "lineup": [
+     "Woody Marks",
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "DeVonta Smith",
+     "Ka'imi Fairbairn",
+     "Tank Bigsby"
+    ]
+   },
+   {
+    "copies": 125,
+    "lineup": [
+     "Nico Collins",
+     "C.J. Stroud",
+     "Ka'imi Fairbairn",
+     "Makai Lemon",
+     "Texans",
+     "Xavier Hutchinson"
+    ]
+   },
+   {
+    "copies": 122,
+    "lineup": [
+     "Texans",
+     "C.J. Stroud",
+     "Dallas Goedert",
+     "Nico Collins",
+     "Woody Marks",
+     "Xavier Hutchinson"
+    ]
+   },
+   {
+    "copies": 121,
+    "lineup": [
+     "C.J. Stroud",
+     "DeVonta Smith",
+     "Ka'imi Fairbairn",
+     "Kayshon Boutte",
+     "Nico Collins",
+     "Xavier Hutchinson"
+    ]
+   },
+   {
+    "copies": 119,
+    "lineup": [
+     "Tank Bigsby",
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "DeVonta Smith",
+     "Woody Marks",
+     "Xavier Hutchinson"
+    ]
+   },
+   {
+    "copies": 117,
+    "lineup": [
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "Nico Collins",
+     "Tank Bigsby",
+     "Texans",
+     "Xavier Hutchinson"
+    ]
+   },
+   {
+    "copies": 116,
+    "lineup": [
+     "Nico Collins",
+     "C.J. Stroud",
+     "DeVonta Smith",
+     "Emari Demercado",
+     "Tank Bigsby",
+     "Xavier Hutchinson"
+    ]
+   },
+   {
+    "copies": 115,
+    "lineup": [
+     "Nico Collins",
+     "C.J. Stroud",
+     "Jake Elliott",
+     "Ka'imi Fairbairn",
+     "Marvin Harrison Jr.",
+     "Texans"
+    ]
+   },
+   {
+    "copies": 112,
+    "lineup": [
+     "Woody Marks",
+     "C.J. Stroud",
+     "Kayshon Boutte",
+     "Nico Collins",
+     "Tank Bigsby",
+     "Texans"
+    ]
+   },
+   {
+    "copies": 112,
+    "lineup": [
+     "Texans",
+     "C.J. Stroud",
+     "Dalton Schultz",
+     "DeVonta Smith",
+     "Ka'imi Fairbairn",
+     "Nico Collins"
+    ]
+   },
+   {
+    "copies": 111,
+    "lineup": [
+     "Texans",
+     "C.J. Stroud",
+     "Ka'imi Fairbairn",
+     "Makai Lemon",
+     "Marvin Harrison Jr.",
+     "Nico Collins"
+    ]
+   },
+   {
+    "copies": 105,
+    "lineup": [
+     "Marvin Harrison Jr.",
+     "C.J. Stroud",
+     "Ka'imi Fairbairn",
+     "Tank Bigsby",
+     "Texans",
+     "Woody Marks"
+    ]
+   }
+  ]
+ },
+ "entries": 57970,
+ "final": true,
+ "kind": "showdown",
+ "malformed": 0,
+ "max_entry_users_pct": 27.17,
+ "ownership": [
+  {
+   "cpt_pct": 18.58,
+   "dk_pct": {
+    "CPT": 18.53,
+    "FLEX": 62.98
+   },
+   "fpts": 14.06,
+   "name": "C.J. Stroud",
+   "pct": 81.75,
+   "pos": "QB",
+   "salary": 10400,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 13.52,
+   "dk_pct": {
+    "CPT": 13.48,
+    "FLEX": 45.1
+   },
+   "fpts": 4.3,
+   "name": "Nico Collins",
+   "pct": 58.75,
+   "pos": "WR",
+   "salary": 9800,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 12.66,
+   "dk_pct": {
+    "CPT": 12.63,
+    "FLEX": 41.16
+   },
+   "fpts": 13.7,
+   "name": "Tank Bigsby",
+   "pct": 53.95,
+   "pos": "RB",
+   "salary": 7600,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 9.74,
+   "dk_pct": {
+    "CPT": 9.71,
+    "FLEX": 39.01
+   },
+   "fpts": 7.4,
+   "name": "DeVonta Smith",
+   "pct": 48.86,
+   "pos": "WR",
+   "salary": 10000,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 12.1,
+   "dk_pct": {
+    "CPT": 12.06,
+    "FLEX": 35.75
+   },
+   "fpts": 9.9,
+   "name": "Woody Marks",
+   "pct": 47.94,
+   "pos": "RB",
+   "salary": 8200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 9.52,
+   "dk_pct": {
+    "CPT": 9.5,
+    "FLEX": 31.53
+   },
+   "fpts": 9.0,
+   "name": "Texans",
+   "pct": 41.14,
+   "pos": "DST",
+   "salary": 6400,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 2.14,
+   "dk_pct": {
+    "CPT": 2.13,
+    "FLEX": 34.18
+   },
+   "fpts": 6.0,
+   "name": "Ka'imi Fairbairn",
+   "pct": 36.42,
+   "pos": "K",
+   "salary": 5400,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 5.28,
+   "dk_pct": {
+    "CPT": 5.26,
+    "FLEX": 25.93
+   },
+   "fpts": 3.5,
+   "name": "Xavier Hutchinson",
+   "pct": 31.28,
+   "pos": "WR",
+   "salary": 5800,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 2.15,
+   "dk_pct": {
+    "CPT": 2.14,
+    "FLEX": 26.57
+   },
+   "fpts": 5.26,
+   "name": "Tanner McKee",
+   "pct": 28.8,
+   "pos": "QB",
+   "salary": 8400,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 4.9,
+   "dk_pct": {
+    "CPT": 4.89,
+    "FLEX": 21.45
+   },
+   "fpts": 18.6,
+   "name": "Marvin Harrison Jr.",
+   "pct": 26.41,
+   "pos": "WR",
+   "salary": 7800,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 1.55,
+   "dk_pct": {
+    "CPT": 1.54,
+    "FLEX": 21.97
+   },
+   "fpts": 0.0,
+   "name": "Dalton Schultz",
+   "pct": 23.58,
+   "pos": "TE",
+   "salary": 4200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 1.86,
+   "dk_pct": {
+    "CPT": 1.86,
+    "FLEX": 18.3
+   },
+   "fpts": 7.4,
+   "name": "Makai Lemon",
+   "pct": 20.22,
+   "pos": "WR",
+   "salary": 7000,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 1.43,
+   "dk_pct": {
+    "CPT": 1.42,
+    "FLEX": 18.03
+   },
+   "fpts": 6.9,
+   "name": "Dallas Goedert",
+   "pct": 19.51,
+   "pos": "TE",
+   "salary": 6200,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.44,
+   "dk_pct": {
+    "CPT": 0.44,
+    "FLEX": 16.18
+   },
+   "fpts": 9.0,
+   "name": "Jake Elliott",
+   "pct": 16.66,
+   "pos": "K",
+   "salary": 5000,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 1.44,
+   "dk_pct": {
+    "CPT": 1.44,
+    "FLEX": 14.54
+   },
+   "fpts": 1.0,
+   "name": "Eagles",
+   "pct": 16.03,
+   "pos": "DST",
+   "salary": 4400,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.84,
+   "dk_pct": {
+    "CPT": 0.83,
+    "FLEX": 9.06
+   },
+   "fpts": 0.0,
+   "name": "Kayshon Boutte",
+   "pct": 9.92,
+   "pos": "WR",
+   "salary": 3400,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.33,
+   "dk_pct": {
+    "CPT": 0.33,
+    "FLEX": 8.36
+   },
+   "fpts": 7.2,
+   "name": "Emari Demercado",
+   "pct": 8.72,
+   "pos": "RB",
+   "salary": 1400,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.59,
+   "dk_pct": {
+    "CPT": 0.59,
+    "FLEX": 5.68
+   },
+   "fpts": 0.0,
+   "name": "Jawhar Jordan",
+   "pct": 6.29,
+   "pos": "RB",
+   "salary": 2400,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.16,
+   "dk_pct": {
+    "CPT": 0.16,
+    "FLEX": 5.62
+   },
+   "fpts": 0.0,
+   "name": "Eli Stowers",
+   "pct": 5.8,
+   "pos": "TE",
+   "salary": 2800,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.13,
+   "dk_pct": {
+    "CPT": 0.13,
+    "FLEX": 5.45
+   },
+   "fpts": -0.2,
+   "name": "Elijah Moore",
+   "pct": 5.59,
+   "pos": "WR",
+   "salary": 2000,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.34,
+   "dk_pct": {
+    "CPT": 0.34,
+    "FLEX": 4.57
+   },
+   "fpts": 7.8,
+   "name": "AJ Dillon",
+   "pct": 4.92,
+   "pos": "RB",
+   "salary": 4600,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 1.71
+   },
+   "fpts": 8.6,
+   "name": "Foster Moreau",
+   "pct": 1.74,
+   "pos": "TE",
+   "salary": 1200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.05,
+   "dk_pct": {
+    "CPT": 0.05,
+    "FLEX": 1.31
+   },
+   "fpts": 0.0,
+   "name": "Zach Ertz",
+   "pct": 1.37,
+   "pos": "TE",
+   "salary": 3200,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.07,
+   "dk_pct": {
+    "CPT": 0.07,
+    "FLEX": 1.14
+   },
+   "fpts": 0.0,
+   "name": "Joshua Pitsenberger",
+   "pct": 1.22,
+   "pos": "RB",
+   "salary": 200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.1,
+   "dk_pct": {
+    "CPT": 0.09,
+    "FLEX": 0.75
+   },
+   "fpts": 0.0,
+   "name": "Tank Dell",
+   "pct": 0.85,
+   "pos": "WR",
+   "salary": 5200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.5
+   },
+   "fpts": 0.0,
+   "name": "Carson Steele",
+   "pct": 0.52,
+   "pos": "RB",
+   "salary": 400,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.36
+   },
+   "fpts": -1.0,
+   "name": "Britain Covey",
+   "pct": 0.37,
+   "pos": "WR",
+   "salary": 1000,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.33
+   },
+   "fpts": 0.0,
+   "name": "Cade Stover",
+   "pct": 0.34,
+   "pos": "TE",
+   "salary": 200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.26
+   },
+   "fpts": 0.0,
+   "name": "Erik Ezukanma",
+   "pct": 0.26,
+   "pos": "WR",
+   "salary": 200,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.19
+   },
+   "fpts": 0.0,
+   "name": "Brevin Jordan",
+   "pct": 0.19,
+   "pos": "TE",
+   "salary": 200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.17
+   },
+   "fpts": 0.0,
+   "name": "Johnny Mundt",
+   "pct": 0.17,
+   "pos": "TE",
+   "salary": 600,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.15
+   },
+   "fpts": 0.0,
+   "name": "Nikko Remigio",
+   "pct": 0.15,
+   "pos": "WR",
+   "salary": 800,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.02,
+   "dk_pct": {
+    "CPT": 0.02,
+    "FLEX": 0.07
+   },
+   "fpts": 0.0,
+   "name": "Cole Payton",
+   "pct": 0.09,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.01,
+   "dk_pct": {
+    "CPT": 0.01,
+    "FLEX": 0.05
+   },
+   "fpts": 0.0,
+   "name": "Davis Mills",
+   "pct": 0.06,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "CPT": 0.0,
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Saquon Barkley",
+   "pct": 0.05,
+   "pos": "RB",
+   "salary": 8600,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.04
+   },
+   "fpts": 0.0,
+   "name": "Josh Kelly",
+   "pct": 0.04,
+   "pos": "WR",
+   "salary": 200,
+   "team": "HOU"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Will Shipley",
+   "pct": 0.01,
+   "pos": "RB",
+   "salary": 6600,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Darius Cooper",
+   "pct": 0.01,
+   "pos": "WR",
+   "salary": 3600,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Jalen Hurts",
+   "pct": 0.01,
+   "pos": "QB",
+   "salary": 6000,
+   "team": "PHI"
+  },
+  {
+   "cpt_pct": 0.0,
+   "dk_pct": {
+    "FLEX": 0.01
+   },
+   "fpts": 0.0,
+   "name": "Marlin Klein",
+   "pct": 0.01,
+   "pos": "TE",
+   "salary": 1600,
+   "team": "HOU"
+  }
+ ],
+ "points": {
+  "cash_line": 60.86,
+  "first": 83.56,
+  "median": 52.910004,
+  "top_0_1pct": 80.56,
+  "top_10pct": 66.61,
+  "top_1pct": 76.21
+ },
+ "rank_points": [
+  [
+   1,
+   83.56
+  ],
+  [
+   2,
+   83.56
+  ],
+  [
+   5,
+   83.56
+  ],
+  [
+   10,
+   83.56
+  ],
+  [
+   20,
+   83.56
+  ],
+  [
+   50,
+   80.89
+  ],
+  [
+   100,
+   80.56
+  ],
+  [
+   200,
+   79.509995
+  ],
+  [
+   500,
+   76.66
+  ],
+  [
+   1000,
+   75.759995
+  ],
+  [
+   2000,
+   72.509995
+  ],
+  [
+   5000,
+   67.41
+  ],
+  [
+   10000,
+   62.79
+  ],
+  [
+   20000,
+   56.46
+  ],
+  [
+   50000,
+   42.960003
+  ],
+  [
+   57970,
+   0.0
+  ]
+ ],
+ "sha256": "9a024a1022040c22de9801b399e8d1d5c38999b1f382398a37ecfa7d0f4dd38c",
+ "shape": {
+  "resolved": 57805,
+  "salary_mean": 48584.2,
+  "salary_median": 49300.0,
+  "team_split_pct": {
+   "3-3": 23.11,
+   "4-2": 45.11,
+   "5-1": 31.79
+  },
+  "unresolved": 0
+ },
+ "top_lineups": [
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Marvin Harrison Jr."
+    ],
+    [
+     "FLEX",
+     "C.J. Stroud"
+    ],
+    [
+     "FLEX",
+     "Woody Marks"
+    ],
+    [
+     "FLEX",
+     "Tank Bigsby"
+    ],
+    [
+     "FLEX",
+     "Texans"
+    ],
+    [
+     "FLEX",
+     "Jake Elliott"
+    ]
+   ],
+   "points": 83.56,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Marvin Harrison Jr."
+    ],
+    [
+     "FLEX",
+     "C.J. Stroud"
+    ],
+    [
+     "FLEX",
+     "Woody Marks"
+    ],
+    [
+     "FLEX",
+     "Tank Bigsby"
+    ],
+    [
+     "FLEX",
+     "Texans"
+    ],
+    [
+     "FLEX",
+     "Jake Elliott"
+    ]
+   ],
+   "points": 83.56,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Marvin Harrison Jr."
+    ],
+    [
+     "FLEX",
+     "C.J. Stroud"
+    ],
+    [
+     "FLEX",
+     "Woody Marks"
+    ],
+    [
+     "FLEX",
+     "Tank Bigsby"
+    ],
+    [
+     "FLEX",
+     "Texans"
+    ],
+    [
+     "FLEX",
+     "Jake Elliott"
+    ]
+   ],
+   "points": 83.56,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Marvin Harrison Jr."
+    ],
+    [
+     "FLEX",
+     "C.J. Stroud"
+    ],
+    [
+     "FLEX",
+     "Woody Marks"
+    ],
+    [
+     "FLEX",
+     "Tank Bigsby"
+    ],
+    [
+     "FLEX",
+     "Texans"
+    ],
+    [
+     "FLEX",
+     "Jake Elliott"
+    ]
+   ],
+   "points": 83.56,
+   "rank": 1
+  },
+  {
+   "lineup": [
+    [
+     "CPT",
+     "Marvin Harrison Jr."
+    ],
+    [
+     "FLEX",
+     "C.J. Stroud"
+    ],
+    [
+     "FLEX",
+     "Woody Marks"
+    ],
+    [
+     "FLEX",
+     "Tank Bigsby"
+    ],
+    [
+     "FLEX",
+     "Texans"
+    ],
+    [
+     "FLEX",
+     "Jake Elliott"
+    ]
+   ],
+   "points": 83.56,
+   "rank": 1
+  }
+ ],
+ "with_lineup": 57805
+}

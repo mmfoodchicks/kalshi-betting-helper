@@ -525,7 +525,7 @@
    "abandoned": 0,
    "close": {
     "avg_capture_c": -0.07,
-    "flat_pct": 8.1,
+    "flat_pct": 8.0,
     "n": 690,
     "ready": true,
     "toward_pct": 47.1
@@ -587,7 +587,7 @@
    "abandoned": 0,
    "close": {
     "avg_capture_c": 0.88,
-    "flat_pct": 10.0,
+    "flat_pct": 9.7,
     "n": 350,
     "ready": true,
     "toward_pct": 53.7
