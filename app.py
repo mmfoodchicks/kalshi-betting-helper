@@ -2986,6 +2986,24 @@ def _tourney_built_ts(sport, dg, pick=False):
     return None
 
 
+def _classic_label(games, starts):
+    """A classic board's name in the tab's lists: "Sunday main (11 games)" for the Sunday slate the PC builds on its own
+    (dk.main_slate's size), else what the Build dropdown calls it, "3-game classic (Fri)". Every classic board said
+    "Sunday main": Thanksgiving's three games, Saturday's two and Christmas's three all read as Sunday's Millionaire,
+    and the owner took a build that had failed for one the name was blocking (2026-12-25)."""
+    import datetime
+    import clock
+    import dk
+    import nfl_dfs
+    if not games:
+        return "classic"
+    ts = nfl_dfs.iso_ts(starts)
+    day = datetime.datetime.fromtimestamp(ts, clock.ET).strftime("%a") if ts else None
+    if day == "Sun" and games >= dk._MAIN_MIN_GAMES:
+        return f"Sunday main ({games} games)"
+    return f"{games}-game classic" + (f" ({day})" if day else "")
+
+
 def _tourney_board(sport, dg, pick=False):
     """(payload, age) for a slate's tournament board of either kind (`pick`:
     the player picker's board of the slate)."""
@@ -3610,7 +3628,7 @@ def api_dfs_tourney_list():
             rows.append({"dg": payload.get("draft_group_id"), "kind": "classic",
                          "contest": c.get("name"), "entries": c.get("max_entries"),
                          "entry_fee": c.get("entry_fee"), "teams": None,
-                         **_picked(payload, f"Sunday main ({sl.get('games')} games)" if sl.get("games") else "classic"),
+                         **_picked(payload, _classic_label(sl.get("games"), c.get("starts"))),
                          "n_contests": len(cs), "starts": c.get("starts"),
                          "ends_ts": _tourney_ends("classic", c.get("starts")),
                          "worlds": payload.get("worlds"), "built_ts": payload.get("built_ts"),

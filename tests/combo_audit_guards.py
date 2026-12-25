@@ -13383,7 +13383,8 @@ try:
     _bs14._DIR = _tmp16b
     _c16 = _app14.app.test_client()
     _bs14.put("cl_tourney_nfl_777002", {"version": 2, "kind": "classic", "sport": "nfl", "draft_group_id": 777002,
-                                        "built_ts": 5, "contests": [{"id": 9, "name": "guard milly", "max_entries": 10, "entry_fee": 5.0}],
+                                        "built_ts": 5, "contests": [{"id": 9, "name": "guard milly", "max_entries": 10, "entry_fee": 5.0,
+                                                      "starts": "2026-12-20T18:00:00.0000000Z"}],
                                         "slate": {"games": 12}, "results": {"9": {}}, "players": [], "worlds": 3})
     _r16a = _c16.get("/api/dfs/tourney?sport=nfl&dg=777002").get_json()
     _r16b = _c16.get("/api/dfs/tourney/list?sport=nfl").get_json()
@@ -13391,6 +13392,13 @@ try:
        _r16a.get("status") == "ok" and _r16a.get("kind") == "classic"
        and [b.get("dg") for b in (_r16b.get("boards") or [])] == [777002]
        and _r16b["boards"][0].get("label") == "Sunday main (12 games)" and _r16b["boards"][0].get("n_contests") == 1)
+    ck("only Sunday's big slate is called Sunday main: Christmas's three games, Saturday's two and a small Sunday slate "
+       "carry their own size and day (a late start is its Eastern day), and an unknown start claims none (2026-12-25)",
+       [_app14._classic_label(g, s) for g, s in ((3, "2026-12-25T18:00:00.0000000Z"), (2, "2026-12-19T22:00:00.0000000Z"),
+                                                 (3, "2026-12-20T21:05:00.0000000Z"), (11, "2026-12-20T18:00:00.0000000Z"),
+                                                 (9, "2026-12-26T01:15:00.0000000Z"), (12, None), (None, None))]
+       == ["3-game classic (Fri)", "2-game classic (Sat)", "3-game classic (Sun)", "Sunday main (11 games)",
+           "9-game classic (Fri)", "12-game classic", "classic"])
 finally:
     _bs14._DIR = _old16b
     _shutil.rmtree(_tmp16b, ignore_errors=True)
