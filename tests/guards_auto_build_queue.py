@@ -8,12 +8,21 @@ watching the PC not pick it up, then for a showdown to trip it immediately" (Sun
   BQ3  a classic slate he has built himself is rebuilt once after its inactives, 85-40 minutes before its lock, as the
        Sunday main slate is: never one with no board, a showdown, one outside its window or past lock, never twice, and
        his own press inside the window is that window's build
+  BQ4  the Saturday-night build the PC was closed in the middle of (the owner, that Sunday: "I was playing league the night
+       before and was lagging so I closed the terminal") is finished when the PC is back, once, while there is room before
+       the after-the-inactives window; a build that failed, or landed, leaves nothing to finish
+  BQ5  the nightly jobs let the Build queue in between them, never more than once in five minutes, and a failure there
+       never stops them
+  BQ6  the page says a press is on its way at once; a player pool that never answers no longer swallows it (and every
+       press after it): it goes, or says it did not when picks are saved for that slate
 
     python3 tests/guards_auto_build_queue.py      # exits 1 on any failed check
 """
 import datetime
+import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -22,7 +31,7 @@ os.environ.setdefault("VIGIL_NO_BG", "1")
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, _ROOT)
 
-N_CHECKS = 3
+N_CHECKS = 6
 
 
 def _est(ts):
@@ -192,9 +201,210 @@ def _pc_checks(ck):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+class _Closed(BaseException):
+    """The terminal closed: nothing in the worker catches it, so nothing after the build runs."""
+
+
+def _closed_checks(ck):
+    import boardshare
+    import clock
+    import dfs_tourney
+    import dk
+    import pc_worker as W
+    tmp = tempfile.mkdtemp(prefix="vigil-closed-guard-")
+    names = ("_api", "_picked_builds", "_yield_point", "_mem_watch", "_mem_report", "_mem_stop", "_ship_boards", "_notify",
+             "_ckpt_landed", "_stamp_profile", "_tourney_resave", "_report_attempt", "_cl_profile", "_build_banner")
+    keep = {n: getattr(W, n) for n in names}
+    old = (boardshare._DIR, dk.slates, dk.slate_for, dfs_tourney.build_nfl_classic, dfs_tourney.available)
+    lock = datetime.datetime(2026, 12, 20, 11, 0, tzinfo=clock.MT).timestamp()
+    now, how, built, marks = [0.0], ["land"], [], {}
+    try:
+        for n in names:
+            setattr(W, n, lambda *a, **k: None)
+        W._tourney_resave = lambda *a, **k: True
+        W._cl_profile = lambda *a, **k: {"name": "standard", "requested": "standard", "why": ""}
+        W._api = lambda url, tok, path, **k: {"requests": []}
+
+        def build(dg, **k):
+            built.append(round((lock - now[0]) / 60))
+            if how[0] == "close":
+                raise _Closed()
+            if how[0] == "fail":
+                raise RuntimeError("no projections")
+            if how[0] == "nothing":
+                return None
+            return {"kind": "classic", "built_ts": now[0], "candidates": 1, "worlds": 1, "contests": [], "timings": {}}
+        dfs_tourney.build_nfl_classic, dfs_tourney.available = build, lambda: True
+        dk.slate_for = lambda sport, draft_group_id=None: {"csv": "x"}
+        dk.slates = lambda sport: [{"draft_group_id": 7, "contest_type": 21, "games": 11, "tag": None, "starts": _est(lock)}]
+
+        class _T:
+            def __getattr__(self, k):
+                return getattr(time, k)
+
+            def time(self):
+                return now[0]
+        W.time = _T()
+
+        def story(name, saturday, *later):
+            """Saturday 9:41 pm's build ends as `saturday` says, then one pass at each (minutes to lock): what built."""
+            boardshare._DIR = os.path.join(tmp, name, "boards")
+            os.makedirs(boardshare._DIR)
+            del built[:]
+            now[0], how[0] = lock - 799 * 60, saturday
+            try:
+                W._task_classic_tourney("u", "t")
+            except _Closed:
+                pass
+            how[0], out = "land", []
+            for mins in later:
+                now[0], n = lock - mins * 60, len(built)
+                W._task_classic_tourney("u", "t")
+                b, _age = boardshare.get("cl_tourney_nfl_7", None)
+                out.append((len(built) - n, ((b or {}).get("requested_by") or {}).get("why") if len(built) > n else None))
+            marks[name] = W._tourney_state().get("cl_started")
+            return out
+        full = W._CL_FULL_GUESS_S / 60 + 10 + W._CL_PREGAME_MIN[0]
+        got = {"closed": story("a", "close", 180, 170, 80), "same night": story("b", "close", 780, 180),
+               "no room": story("c", "close", full - 1, 80), "just room": story("d", "close", full + 1),
+               "failed": story("e", "fail", 180), "nothing": story("f", "nothing", 180), "landed": story("g", "land", 180)}
+    finally:
+        W.time = time
+        for n, f in keep.items():
+            setattr(W, n, f)
+        boardshare._DIR, dk.slates, dk.slate_for, dfs_tourney.build_nfl_classic, dfs_tourney.available = old
+        shutil.rmtree(tmp, ignore_errors=True)
+    sat = "scheduled (2026-12-19 saturday night)"
+    left = sat + ": the PC was closed during it, finishing it now"
+    pre = "scheduled (2026-12-20 pregame)"
+    ck("BQ4 a Saturday-night build the PC was closed in the middle of is finished once when the PC is back, and still built "
+       "again after the inactives; with no room before that window it waits for it; one that failed, had nothing to build "
+       "or landed is not started again on Sunday morning",
+       got == {"closed": [(1, left), (0, None), (1, pre)], "same night": [(1, sat), (0, None)],
+               "no room": [(0, None), (1, pre)], "just room": [(1, left)], "failed": [(0, None)], "nothing": [(0, None)],
+               "landed": [(0, None)]} and marks == {k: {} for k in "abcdefg"}, str((got, marks)))
+
+
+def _nightly_checks(ck):
+    import pc_worker as W
+    names = ("_api", "_yield_point", "_task_sd_capture", "_task_showdown_tourney", "_task_classic_tourney", "_job_result",
+             "_notify")
+    keep = {n: getattr(W, n) for n in names}
+    import deep_cache
+    import matchups
+    import nba_matchup
+    import pcstamp
+    import pro_sim
+    seen, clock_, step = [], [1000.0], [400.0, 100.0, 400.0]      # what each job takes
+    old = (pro_sim.in_season, nba_matchup.run_job, matchups.nfl_data_job, deep_cache.save, pcstamp.banner)
+
+    def job(name):
+        def run_(*a, **k):
+            seen.append(name)
+            clock_[0] += step.pop(0)
+        return run_
+    try:
+        for n in names:
+            setattr(W, n, lambda *a, **k: None)
+        # three jobs are due (nfl_deep, nba_matchup, nfl_matchup): the server holds a fresh copy of the rest
+        have = {f"{k}.pkl": 60 for k in ("mlb_deep", "f1", "nascar", "nfl_season", "nhl_deep", "nba_deep", "cfb", "nfl",
+                                         "nba_season", "nhl_season", "model_trust")}
+        W._api = lambda url, tok, path, **k: {"have": have, "requested": {}}
+        results = []
+        W._job_result = lambda label, e=None: results.append((label, type(e).__name__ if e else None))
+        W._task_showdown_tourney = lambda u, t: seen.append("showdowns")
+        W._task_sd_capture = lambda u, t: seen.append("captures")
+
+        def classic(u, t):
+            seen.append("classics")
+            raise ValueError("the lobby is down")
+        W._task_classic_tourney = classic
+        pro_sim.in_season = lambda lg: lg == "nfl"
+        nba_matchup.run_job, matchups.nfl_data_job = job("nba_matchup"), job("nfl_matchup")
+        deep_cache.save = lambda *a, **k: None
+        pcstamp.banner = lambda *a, **k: None
+        import nfl_deep_season
+        import nfl_season
+        o2 = (nfl_deep_season.run_deep, nfl_deep_season.publishable, nfl_season._season)
+        nfl_deep_season.run_deep, nfl_deep_season.publishable = (lambda *a, **k: job("nfl_deep")() or {}), (lambda a: False)
+        nfl_season._season = lambda: 2026
+
+        class _T:
+            def __getattr__(self, k):
+                return getattr(time, k)
+
+            def time(self):
+                return clock_[0]
+        W.time = _T()
+        try:
+            W._task_deep("u", "t")
+            slow = list(seen)
+            del seen[:]
+            step[:] = [100.0, 250.0, 100.0]
+            W._task_deep("u", "t")
+            quick = list(seen)
+        finally:
+            nfl_deep_season.run_deep, nfl_deep_season.publishable, nfl_season._season = o2
+    finally:
+        W.time = time
+        for n, f in keep.items():
+            setattr(W, n, f)
+        pro_sim.in_season, nba_matchup.run_job, matchups.nfl_data_job, deep_cache.save, pcstamp.banner = old
+    look = ["captures", "showdowns", "classics"]
+    ck("BQ5 the nightly jobs look at the Build queue again between two of them once five minutes have passed (a press used "
+       "to wait for every one), not after quick ones, and a failure in that look is recorded and stops nothing",
+       slow == ["nfl_deep"] + look + ["nba_matchup", "nfl_matchup"]
+       and quick == ["nfl_deep", "nba_matchup"] + look + ["nfl_matchup"] and ("classic tourney", "ValueError") in results,
+       str((slow, quick, results[:8])))
+
+
+def _page_checks(ck):
+    app = open(os.path.join(_ROOT, "static", "app.js"), encoding="utf-8").read()
+    fn = app[app.index("async function dfsTourneyRequest() {"):app.index("async function dfsTourneyCancel(")]
+    if not shutil.which("node"):
+        ck("(node absent: the Build button's page check) BQ6", True)
+        return
+    js = """
+const said = [], sent = []; let ready, saved = {};
+let _dfsTourneyBusy = false, _dfsTourneyData = null, _dfsTourneyDg = null, _dfsTourneyPicked = false;
+const $ = () => ({value: "7"}); const localStorage = {getItem: (k) => saved[k] || null};
+const _dfsSlateOf = () => ({games: 3}), _dfsSlateWhat = () => "3-game classic", _dfsDkWhen = () => "Fri";
+const renderDfsTourneyBuild = (m) => said.push(m), renderDfsTourney = () => 0, loadDfsTourneyList = () => 0;
+const dfsPickReady = () => ready, dfsPickPayload = () => null;
+const waits = []; const setTimeout = (f, ms) => { waits.push(ms); Promise.resolve().then(() => Promise.resolve()).then(() => f()); };
+const fetch = async (u, o) => { sent.push(JSON.parse(o.body).dg); return {json: async () => ({queued: true, ts: 1})}; };
+""" + fn + """
+(async () => {
+  const out = {};
+  const press = async (r, s) => { ready = r; saved = s; said.length = 0; sent.length = 0; await dfsTourneyRequest();
+                                  return {first: said[0], last: said[said.length - 1], sent: sent.length, busy: _dfsTourneyBusy}; };
+  out.never = await press(new Promise(() => 0), {});
+  out.neverPicks = await press(new Promise(() => 0), {"vigil.pick.dg.7": "{}"});
+  out.loaded = await press(Promise.resolve(), {"vigil.pick.dg.7": "{}"});
+  out.waits = waits;
+  console.log(JSON.stringify(out));
+})();
+"""
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
+    try:
+        d = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        d = {}
+    first = "sending 3-game classic to the PC's queue..."
+    ck("BQ6 the page says a Build press is on its way at once; a pool that never answers does not hold it (it goes), unless "
+       "picks are saved for that slate, when it says it was NOT sent; and the button works again either way",
+       (d.get("never") or {}).get("first") == first and d["never"]["sent"] == 1 and d["never"]["busy"] is False
+       and d["neverPicks"]["sent"] == 0 and d["neverPicks"]["last"].startswith("NOT sent") and d["neverPicks"]["busy"] is False
+       and d["loaded"]["sent"] == 1 and d["loaded"]["last"].startswith("queued:") and set(d["waits"]) == {20000},
+       (r.stdout + r.stderr)[-600:])
+
+
 def run(ck):
     _site_checks(ck)
     _pc_checks(ck)
+    _closed_checks(ck)
+    _nightly_checks(ck)
+    _page_checks(ck)
 
 
 if __name__ == "__main__":

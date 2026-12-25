@@ -655,6 +655,26 @@ def _task_boards():
               "the pass waits for its own builds before its last upload")
 
 
+_BUILD_LOOK_S = 300          # the nightly jobs let a waiting build in once this long has passed since the last look
+
+
+def _owed_builds(url, tok):
+    """Between two nightly jobs: the captures, showdown boards and classic boards the cycle does first, looked at again.
+    A PC that was off comes back to a dozen of those jobs, and the cycle ran every one before it read the Build queue
+    again: a Build pressed as they began waited for all of them, and so did the rebuild after the inactives. A failure
+    is reported as the cycle reports it, and never stops the nightly jobs."""
+    for label, fn in (("showdown captures", _task_sd_capture), ("showdown tourney", _task_showdown_tourney),
+                      ("classic tourney", _task_classic_tourney)):
+        try:
+            fn(url, tok)
+            _job_result(label)
+        except UpdateWaiting:
+            raise
+        except Exception as e:
+            _job_result(label, e)
+            print(f"[vigil-pc] task {label} failed ({type(e).__name__}: {e}) - moving on")
+
+
 _MIN_CAREER_FRAC = float(os.environ.get("VIGIL_MIN_CAREER_FRAC") or 0.70)
 
 
@@ -820,10 +840,13 @@ def _task_deep(url, tok):
     ]
     # (job, shipped?) for the owner's email: True shipped, False failed or refused by its quality gate, None (a skip:
     # out of season, paused, nothing to run) not listed
-    ran = []
+    ran, looked = [], time.time()
     for key, fn in jobs:
         if not _due(key):
             continue
+        if time.time() - looked >= _BUILD_LOOK_S:
+            _owed_builds(url, tok)
+            looked = time.time()
         _yield_point(f"deep {key}")
         pcstamp.banner("nightly", f"{key}: the season sim the server would otherwise run itself")
         # each nightly job is its own entry in the failure record (Fable: this loop catches every job's failure,
@@ -1237,6 +1260,33 @@ def _cl_after_inactives(slates, have, now=None):
     return out
 
 
+def _cl_started(state, dg, window):
+    """Mark a classic build under way in the state file. Only this process dying leaves the mark behind (the terminal
+    closed, a power cut): every end of a build takes it off (_cl_ended)."""
+    state.setdefault("cl_started", {})[str(dg)] = {"window": window, "ts": time.time()}
+    _tourney_state_save(state)
+
+
+def _cl_ended(state, dg):
+    """Take the mark off: the build landed, failed or had nothing to build."""
+    if (state.get("cl_started") or {}).pop(str(dg), None) is not None:
+        _tourney_state_save(state)
+
+
+def _cl_left_over(state, dg, starts_ts, board, now=None):
+    """The scheduled window whose build of this slate the PC was closed in the middle of, or None. On Saturday
+    2026-12-19 the owner closed the terminal 14 minutes into the Saturday-night build and opened it again on Sunday
+    morning: the window had passed, so nothing went back to it and there was no board until 10:21, after the inactives.
+    It is finished as soon as the PC is back, while a full build and ten minutes still fit before the slate's own
+    after-the-inactives window opens (that build is coming anyway, on newer news)."""
+    window = ((state.get("cl_started") or {}).get(str(dg)) or {}).get("window")
+    if not window or starts_ts is None:
+        return None
+    now = time.time() if now is None else now
+    room = float(starts_ts) - now - _CL_PREGAME_MIN[0] * 60
+    return window if room > _cl_full_estimate(board) + 600 else None
+
+
 def _cl_rebuild_reason(board, req, state, dg, window):
     """Why the main slate's board builds now, or None: a press of Build on
     the PC newer than the board, or a scheduled window not yet built in
@@ -1601,7 +1651,11 @@ def _task_classic_tourney(url, tok):
         window = _cl_window_key(_dt_ts(sl.get("starts")))
         if dg in late and not (window or "").endswith(" pregame"):
             window = None               # its minutes ran out behind a longer build; Saturday night is the main slate's
+        left = None if window else _cl_left_over(state, dg, _dt_ts(sl.get("starts")), board)
+        window = window or left
         why = _cl_rebuild_reason(board, wanted.get(dg), state, dg, window)
+        if left and why and _requested_by(why) != "PC request":
+            why = f"{why}: the PC was closed during it, finishing it now"
         if why is None:
             if board is None:
                 print(f"[vigil-pc] classic tourney {dg} ({sl.get('games')} games): not built - "
@@ -1620,6 +1674,7 @@ def _task_classic_tourney(url, tok):
             continue
         _yield_point(f"classic board {dg} ({sl.get('games')} games) - requested by {_requested_by(why)}: {why}")
         _build_banner(why, "classic board", sl, dg)
+        _cl_started(state, dg, window)
         t0 = time.time()
         mem = _mem_watch()              # what the build really holds, stamped beside the estimate
         prof = None
@@ -1642,11 +1697,13 @@ def _task_classic_tourney(url, tok):
                 art = dfs_tourney.build_nfl_classic(dg, min_pool=_CL_MIN_POOL, n_sims=n_sims, log=print, **fresh)
         except Exception as e:
             # the window is NOT consumed: a failed build is retried next cycle
+            _cl_ended(state, dg)
             _mem_report(url, tok, None, prof, mem, dg, "classic", f"{type(e).__name__}: {e}")
             print(f"[vigil-pc] classic tourney {dg}: failed ({type(e).__name__}: {e})")
             _report_attempt(url, tok, dg, wanted.get(dg), f"the build failed ({type(e).__name__}: {e})")
             continue
         if not art:
+            _cl_ended(state, dg)
             _mem_stop(mem)
             why_not = dfs_tourney.last_refusal() or "nothing to build"
             print(f"[vigil-pc] classic tourney {dg}: nothing to build ({why_not})")
@@ -1660,6 +1717,7 @@ def _task_classic_tourney(url, tok):
         # consumed only now the build stands, whatever started it: a Build
         # pressed inside a window is that window's build
         _consume_window(state, dg, window, kind="cl_windows")
+        _cl_ended(state, dg)
         print(f"[vigil-pc] classic tourney {dg}: done in {time.time() - t0:.0f}s, "
               f"{art['candidates']:,} candidates x {art['worlds']:,} worlds, "
               f"{len(art['contests'])} contest(s)")

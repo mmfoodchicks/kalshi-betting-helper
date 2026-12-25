@@ -9008,7 +9008,19 @@ async function dfsTourneyRequest() {
   try {
     // the picker's pool for this slate (and its saved picks) first: pressed while it loaded, the Build went out
     // plain and replaced a queued picked one (round-3 review)
-    if (typeof dfsPickReady === "function") await dfsPickReady(dg);
+    // ... but never for good, and never in silence: a pool that did not answer left the press waiting with nothing on
+    // the page, and every press after it ignored. Past 20 s it goes without the pool, unless picks are saved for it
+    renderDfsTourneyBuild(`sending ${_dfsSlateWhat(sl)} to the PC's queue...`);
+    if (typeof dfsPickReady === "function") {
+      const slow = await Promise.race([Promise.resolve(dfsPickReady(dg)).then(() => false),
+                                       new Promise((ok) => setTimeout(() => ok(true), 20000))]);
+      let picks = false;
+      try { picks = !!localStorage.getItem(`vigil.pick.dg.${dg}`); } catch (e) { /* storage blocked: no saved picks */ }
+      if (slow && picks) {
+        renderDfsTourneyBuild("NOT sent: DraftKings' player list has not loaded, so your picks could not go with it. Press Build again.");
+        return;
+      }
+    }
     const r = await (await fetch("/api/dfs/tourney/request", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sport: "nfl", dg: Number(dg), kind: showdown ? "showdown" : "classic",
