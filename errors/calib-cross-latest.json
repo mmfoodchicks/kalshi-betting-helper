@@ -3277,9 +3277,9 @@
      },
      {
       "bin": "10-20%",
-      "hit": 0.113,
+      "hit": 0.1129,
       "mean": 0.1531,
-      "n": 1708
+      "n": 1709
      },
      {
       "bin": "20-30%",
@@ -3319,9 +3319,9 @@
      },
      {
       "bin": "80-90%",
-      "hit": 0.8844,
+      "hit": 0.8845,
       "mean": 0.8456,
-      "n": 1739
+      "n": 1740
      },
      {
       "bin": "90-100%",
@@ -3345,9 +3345,9 @@
      },
      {
       "bin": "20-30%",
-      "hit": 0.1928,
+      "hit": 0.1927,
       "mean": 0.2552,
-      "n": 3844
+      "n": 3845
      },
      {
       "bin": "30-40%",
@@ -3377,7 +3377,7 @@
       "bin": "70-80%",
       "hit": 0.8073,
       "mean": 0.7439,
-      "n": 3855
+      "n": 3856
      },
      {
       "bin": "80-90%",
@@ -3396,8 +3396,8 @@
    "days": 136,
    "edge": 0.0217,
    "edge_se": 0.0016,
-   "graded": 59680,
-   "market_brier": 0.2241,
+   "graded": 59682,
+   "market_brier": 0.224,
    "market_ece": 0.0295,
    "market_logloss": 0.6362,
    "missing": "2 graded row(s) had no market price logged beside them: counted, not scored",
@@ -3405,7 +3405,7 @@
    "model_ece": 0.0567,
    "model_logloss": 0.6145,
    "no_market": 2,
-   "paired": 59678,
+   "paired": 59680,
    "verdict": "model better on these rows (2 SE by day)",
    "z": 13.24
   },
@@ -3420,9 +3420,9 @@
      },
      {
       "bin": "10-20%",
-      "hit": 0.1124,
+      "hit": 0.1122,
       "mean": 0.1534,
-      "n": 801
+      "n": 802
      },
      {
       "bin": "20-30%",
@@ -3462,9 +3462,9 @@
      },
      {
       "bin": "80-90%",
-      "hit": 0.8871,
-      "mean": 0.8456,
-      "n": 815
+      "hit": 0.8873,
+      "mean": 0.8455,
+      "n": 816
      },
      {
       "bin": "90-100%",
@@ -3488,9 +3488,9 @@
      },
      {
       "bin": "20-30%",
-      "hit": 0.2217,
+      "hit": 0.2216,
       "mean": 0.2531,
-      "n": 1696
+      "n": 1697
      },
      {
       "bin": "30-40%",
@@ -3518,9 +3518,9 @@
      },
      {
       "bin": "70-80%",
-      "hit": 0.7773,
+      "hit": 0.7775,
       "mean": 0.7459,
-      "n": 1711
+      "n": 1712
      },
      {
       "bin": "80-90%",
@@ -3537,17 +3537,17 @@
     ]
    },
    "days": 44,
-   "edge": 0.0047,
+   "edge": 0.0046,
    "edge_se": null,
-   "graded": 15462,
+   "graded": 15464,
    "market_brier": 0.2076,
    "market_ece": 0.0313,
    "market_logloss": 0.5995,
    "model_brier": 0.2047,
    "model_ece": 0.0165,
-   "model_logloss": 0.5949,
+   "model_logloss": 0.5948,
    "no_market": 0,
-   "paired": 15462,
+   "paired": 15464,
    "registered": "the tennis blend's registered read per series (accuracy_gaps.md 13.2)",
    "verdict": "no verdict here: the tennis blend's registered read per series (accuracy_gaps.md 13.2) decides this bucket",
    "z": null
