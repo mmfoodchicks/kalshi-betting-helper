@@ -3580,7 +3580,14 @@ def api_dfs_tourney_attempt():
     tries = {k: v for k, v in _tourney_json(_TOURNEY_ATTEMPTS).items()
              if isinstance(v, dict) and (v.get("ts") or 0) >= now - _TOURNEY_REQ_TTL_S}
     prev = tries.get(str(dg)) or {}
-    tries[str(dg)] = {"req_ts": req_ts, "ts": now, "why": why}
+    mine = {"req_ts": req_ts, "ts": now, "why": why}
+    asked = _tourney_requests().get(str(dg)) or {}
+    if not req_ts and prev.get("req_ts") and prev["req_ts"] == asked.get("ts") and _tourney_req_live(asked, now):
+        # the schedule's own failure beside a queued Build the PC has already tried: the Build keeps its attempt. Replaced,
+        # it read as untried again and held the PC's snapshots and benchmarks back (pc_worker._press_waiting)
+        tries[str(dg)], prev = dict(prev, sched=mine), prev.get("sched") or {}
+    else:
+        tries[str(dg)] = mine
     # One ledger note an hour for the same failure: a showdown in its eight-day window before
     # Sleeper projects its week is owed (and refused) every ten-minute cycle. The showdowns under
     # their own code: the ledger writes one note per code per two seconds, and a showdown's must

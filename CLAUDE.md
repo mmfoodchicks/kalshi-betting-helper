@@ -2514,7 +2514,7 @@ posts, on a dropped player, a status move or an engine bump (8+ builds of
 week 7's 43-minute board by Thursday) -- the owner: "no reason to have it
 automatically run on like monday or tuesday". **Since 2026-12-25 any other classic slate he
 has built is rebuilt once in its own 85-40 minutes before lock** (`pc_worker._cl_after_inactives`,
-guards `tests/guards_auto_build_queue.py` BQ1-BQ7): Christmas's three games would have locked on
+guards `tests/guards_auto_build_queue.py` BQ1-BQ8): Christmas's three games would have locked on
 the morning's statuses. **A classic Build is never refused because DraftKings' lobby did not
 answer** (it read as "the biggest is $0" while a showdown pressed the same minute was queued), and
 every press and what became of it is ledgered (`TOURN-press`, `TOURN-handed`). **Nothing the PC does for itself goes ahead of a press** (guard BQ7; the owner: "I

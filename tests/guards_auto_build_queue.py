@@ -15,6 +15,7 @@ watching the PC not pick it up, then for a showdown to trip it immediately" (Sun
        and a failure there never stops them
   BQ6  the page says a press is on its way at once; a player pool that never answers no longer swallows it (and every
        press after it): it goes, or says it did not when picks are saved for that slate
+  BQ8  a scheduled build failing beside a queued Build the PC has already tried does not make that Build read as untried
   BQ7  nothing the PC does for itself goes ahead of a press: on 2026-12-20 it came back at about 7:45 am with his classic
        queued and saved showdown snapshots until 8:32 before it read the queue. The snapshots stop for a press (and for
        the rebuild after the inactives), a scheduled showdown more than two hours from its lock waits for a pressed
@@ -36,7 +37,7 @@ os.environ.setdefault("VIGIL_NO_BG", "1")
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, _ROOT)
 
-N_CHECKS = 7
+N_CHECKS = 8
 
 
 def _est(ts):
@@ -529,6 +530,41 @@ def _first_checks(ck):
        and never == ({}, [("Build queue", False)]), str((cap, sd, sized, once, never)))
 
 
+def _tried_checks(ck):
+    import app as A
+    import boardshare
+    import errlog
+    tmp = tempfile.mkdtemp(prefix="vigil-tried-guard-")
+    old = (boardshare._DIR, A._pc_auth_ok, A._auth, errlog.note, A._SIM_TOKEN)
+    notes, ts = [], int(time.time()) - 60
+    try:
+        boardshare._DIR, A._SIM_TOKEN = tmp, "guardtoktried"
+        A._pc_auth_ok = lambda: True
+        errlog.note = lambda code, e=None, path=None, msg=None, **k: notes.append((code, msg or str(e)))
+        c, h = A.app.test_client(), {"X-Sim-Token": "guardtoktried"}
+
+        def tried():
+            rows = c.get("/api/dfs/tourney/requests", headers=h).get_json()["requests"]
+            return [(r["dg"], (r.get("attempt") or {}).get("why")) for r in rows]
+
+        def report(req_ts, why):
+            c.post("/api/dfs/tourney/attempt", headers=h, json={"dg": 21, "req_ts": req_ts, "why": why, "kind": "showdown"})
+            return tried()
+        req = {"sport": "nfl", "kind": "showdown", "ts": ts, "starts_ts": time.time() + 86400, "pick": {"exclude": []}}
+        A._tourney_json_save(A._TOURNEY_REQ, {"21": req})
+        seen = [tried(), report(ts, "player picker: x"), report(0, "no projections yet"), report(0, "no projections yet")]
+        logged = [m for code, m in notes if code == "TOURN-attempt-sd"]
+        A._tourney_json_save(A._TOURNEY_REQ, {"21": dict(req, ts=ts + 30)})       # pressed again: a clean start
+        again = [tried(), report(0, "no projections yet")]
+    finally:
+        boardshare._DIR, A._pc_auth_ok, A._auth, errlog.note, A._SIM_TOKEN = old
+        shutil.rmtree(tmp, ignore_errors=True)
+    ck("BQ8 the schedule's own failure on a slate never erases what became of the Build queued for it (it read as untried again "
+       "and held the PC's own work back for days); a new press starts clean, and each failure is ledgered once an hour",
+       seen == [[(21, None)], [(21, "player picker: x")], [(21, "player picker: x")], [(21, "player picker: x")]]
+       and len(logged) == 2 and again == [[(21, None)], [(21, None)]], str((seen, logged, again)))
+
+
 def run(ck):
     _site_checks(ck)
     _pc_checks(ck)
@@ -536,6 +572,7 @@ def run(ck):
     _nightly_checks(ck)
     _page_checks(ck)
     _first_checks(ck)
+    _tried_checks(ck)
 
 
 if __name__ == "__main__":
