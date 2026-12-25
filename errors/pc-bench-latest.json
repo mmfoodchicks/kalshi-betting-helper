@@ -1,31 +1,6 @@
 {
  "runs": [
   {
-   "kind": "build_memory",
-   "real_data": true,
-   "received_ts": 1796081095.2722235,
-   "results": [
-    {
-     "build": "showdown picked",
-     "build_added_gb": null,
-     "dg": 157087,
-     "error": null,
-     "players": 24,
-     "process_peak_gb": 1.26,
-     "process_scope": "this process only; the build's pool workers are child processes",
-     "process_start_gb": 0.05,
-     "sample_s": 1.0,
-     "seconds": 603.1,
-     "system_peak_used_gb": null,
-     "system_start_used_gb": null,
-     "system_total_gb": null,
-     "system_unreadable_samples": 592,
-     "ts": 1796081094,
-     "worlds": 60000
-    }
-   ]
-  },
-  {
    "commit": "2e21b4607cbf4938c3433cd98d5599f47d3f0684",
    "key": "775b910d62d096ea",
    "real_data": false,
@@ -1073,6 +1048,60 @@
      "tree_scope": "this process and every descendant alive at a sample (the build's pool workers), from the process list, not the machine's counters. tree_peak_gb sums working sets: memory several workers map (the shared score matrix) is counted once per worker -- an upper bound. tree_private_peak_gb counts private memory only, no shared mapping -- a lower bound",
      "tree_unreadable_samples": 0,
      "ts": 1797787308,
+     "worlds": 180000
+    }
+   ]
+  },
+  {
+   "kind": "build_memory",
+   "real_data": true,
+   "received_ts": 1798205579.316008,
+   "results": [
+    {
+     "build": "classic",
+     "build_added_gb": 5.46,
+     "dg": 158575,
+     "error": null,
+     "estimate_gb": 4.2,
+     "players": 66,
+     "process_peak_gb": 1.39,
+     "process_scope": "this process only; the build's pool workers are child processes",
+     "process_start_gb": 0.08,
+     "profile": "standard",
+     "sample_s": 1.0,
+     "seconds": 1229.0,
+     "system_peak_used_gb": 20.77,
+     "system_readers": {
+      "GetPerformanceInfo": {
+       "CommitLimit": 20913155,
+       "CommitTotal": 7162891,
+       "PageSize": 4096,
+       "PhysicalAvailable": 4316170,
+       "PhysicalTotal": 8330243,
+       "cb": 104
+      },
+      "GlobalMemoryStatusEx": {
+       "dwLength": 64,
+       "dwMemoryLoad": 60,
+       "refused": null,
+       "total_gb": 31.777,
+       "ullAvailPageFile": 49898631168,
+       "ullAvailPhys": 13371420672,
+       "ullTotalPageFile": 85660282880,
+       "ullTotalPhys": 34120675328,
+       "used_gb": 19.324
+      },
+      "installed_gb": 32.0
+     },
+     "system_start_used_gb": 15.31,
+     "system_total_gb": 31.78,
+     "system_unreadable_samples": 0,
+     "tree_peak_gb": 5.8,
+     "tree_peak_processes": 21,
+     "tree_private_peak_gb": 13.38,
+     "tree_scope": "this process and every descendant alive at a sample (the build's pool workers), from the process list, not the machine's counters. tree_peak_gb sums working sets: memory several workers map (the shared score matrix) is counted once per worker -- an upper bound. tree_private_peak_gb counts private memory only, no shared mapping -- a lower bound",
+     "tree_unreadable_samples": 0,
+     "ts": 1798205579,
      "worlds": 180000
     }
    ]
