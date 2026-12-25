@@ -2,6 +2,61 @@
  "errors": [
   {
    "code": "NFL-DRIFT",
+   "id": 5053,
+   "last_ts": 1798229731.227291,
+   "msg": "Receptions: the model sits -5.4 points off Kalshi's mid over 197 rungs in 13 games",
+   "n": 2,
+   "path": "Receptions",
+   "pid": 7,
+   "tb": "",
+   "ts": 1798229319.0449858
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 5052,
+   "last_ts": 1798228008.2473156,
+   "msg": "Rush Yds: the model sits -4.1 points off Kalshi's mid over 232 rungs in 14 games",
+   "n": 2,
+   "path": "Rush Yds",
+   "pid": 62,
+   "tb": "",
+   "ts": 1798228008.2473156
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 5051,
+   "last_ts": 1798226179.9126647,
+   "msg": "Rush Yds: the model sits -4.1 points off Kalshi's mid over 228 rungs in 14 games",
+   "n": 1,
+   "path": "Rush Yds",
+   "pid": 62,
+   "tb": "",
+   "ts": 1798226179.9126647
+  },
+  {
+   "code": "NBAFIVE-seen",
+   "id": 5050,
+   "last_ts": 1798226112.995568,
+   "msg": "BOS: five marked in the file read 15 min before its tip; not in the one read 30 min before | MIA: five marked in the file read 15 min before its tip; not in the one read 30 min before",
+   "n": 1,
+   "path": null,
+   "pid": 8,
+   "tb": "BOS: five marked in the file read 15 min before its tip; not in the one read 30 min before\nMIA: five marked in the file read 15 min before its tip; not in the one read 30 min before",
+   "ts": 1798226112.995568
+  },
+  {
+   "code": "NFL-DRIFT",
+   "id": 5049,
+   "last_ts": 1798225937.439286,
+   "msg": "Rush Yds: the model sits -4.1 points off Kalshi's mid over 229 rungs in 14 games",
+   "n": 2,
+   "path": "Rush Yds",
+   "pid": 8,
+   "tb": "",
+   "ts": 1798225937.439286
+  },
+  {
+   "code": "NFL-DRIFT",
    "id": 5048,
    "last_ts": 1798224104.3219676,
    "msg": "Rush Yds: the model sits -4.2 points off Kalshi's mid over 223 rungs in 14 games",
@@ -8326,113 +8381,25 @@
    "pid": 1355,
    "tb": "",
    "ts": 1797625315.133164
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4291,
-   "last_ts": 1797623708.4093099,
-   "msg": "Kalshi answered 429 to 1 of 6 crypto reads since the last note; page reads paused 15 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1355,
-   "tb": "",
-   "ts": 1797623708.4093099
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4290,
-   "last_ts": 1797623483.796754,
-   "msg": "Rush Yds: the model sits -6.1 points off Kalshi's mid over 233 rungs in 15 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 1355,
-   "tb": "",
-   "ts": 1797623483.796754
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4289,
-   "last_ts": 1797623102.154795,
-   "msg": "Kalshi answered 429 to 1 of 19 crypto reads since the last note; page reads paused 15 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1326,
-   "tb": "",
-   "ts": 1797623102.154795
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4288,
-   "last_ts": 1797622699.6548238,
-   "msg": "Rush Yds: the model sits -6.0 points off Kalshi's mid over 234 rungs in 15 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 1326,
-   "tb": "",
-   "ts": 1797622699.6548238
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4287,
-   "last_ts": 1797620871.9345517,
-   "msg": "Rush Yds: the model sits -6.3 points off Kalshi's mid over 230 rungs in 15 games",
-   "n": 1,
-   "path": "Rush Yds",
-   "pid": 1326,
-   "tb": "",
-   "ts": 1797620871.9345517
-  },
-  {
-   "code": "NFL-DRIFT",
-   "id": 4286,
-   "last_ts": 1797620125.8932893,
-   "msg": "Rush Yds: the model sits -6.2 points off Kalshi's mid over 229 rungs in 15 games",
-   "n": 2,
-   "path": "Rush Yds",
-   "pid": 1296,
-   "tb": "",
-   "ts": 1797620125.8932893
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4285,
-   "last_ts": 1797620105.6067224,
-   "msg": "Kalshi answered 429 to 4 of 12 crypto reads since the last note; page reads paused 30 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1296,
-   "tb": "",
-   "ts": 1797620105.6067224
-  },
-  {
-   "code": "CRYPTO-429",
-   "id": 4284,
-   "last_ts": 1797619502.3464,
-   "msg": "Kalshi answered 429 to 1 of 15 crypto reads since the last note; page reads paused 15 s",
-   "n": 1,
-   "path": "rec",
-   "pid": 1296,
-   "tb": "",
-   "ts": 1797619502.3464
   }
  ],
- "generated_at": 1798224146.6068397,
+ "generated_at": 1798229789.4903204,
  "summary": [
   {
    "code": "NFL-DRIFT",
-   "first_ts": 1797620125.8932893,
-   "last_msg": "Rush Yds: the model sits -4.2 points off Kalshi's mid over 223 rungs in 14 games",
-   "last_ts": 1798224104.3219676,
-   "n": 331,
+   "first_ts": 1797625315.133164,
+   "last_msg": "Receptions: the model sits -5.4 points off Kalshi's mid over 197 rungs in 13 games",
+   "last_ts": 1798229731.227291,
+   "n": 332,
    "variants": 207
   },
   {
    "code": "CRYPTO-429",
-   "first_ts": 1797619502.3464,
+   "first_ts": 1797626108.0852695,
    "last_msg": "Kalshi answered 429 to 1 of 2 crypto reads since the last note; page reads paused 15 s",
    "last_ts": 1798223706.4303281,
-   "n": 286,
-   "variants": 286
+   "n": 282,
+   "variants": 282
   },
   {
    "code": "CRYPTO-log",
@@ -8531,6 +8498,14 @@
    "variants": 2
   },
   {
+   "code": "NBAFIVE-seen",
+   "first_ts": 1798217122.9117877,
+   "last_msg": "BOS: five marked in the file read 15 min before its tip; not in the one read 30 min before | MIA: five marked in the file read 15 min before its tip; not in the one read 30 min before",
+   "last_ts": 1798226112.995568,
+   "n": 2,
+   "variants": 2
+  },
+  {
    "code": "FIELDCAP-snapshot",
    "first_ts": 1798217749.2853415,
    "last_msg": "URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
@@ -8551,14 +8526,6 @@
    "first_ts": 1798221935.4588196,
    "last_msg": "no newer-minutes simulation in 17 min over 1 request(s)",
    "last_ts": 1798221935.4588196,
-   "n": 1,
-   "variants": 1
-  },
-  {
-   "code": "NBAFIVE-seen",
-   "first_ts": 1798217122.9117877,
-   "last_msg": "NY: five marked in the file read 15 min before its tip; not in the one read 26 min before | SA: five marked in the file read 15 min before its tip; not in the one read 26 min before",
-   "last_ts": 1798217122.9117877,
    "n": 1,
    "variants": 1
   },
