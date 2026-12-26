@@ -20,19 +20,19 @@
   "wins": 0
  },
  "regular": {
-  "accuracy_pct": 64.2,
-  "brier": 0.2239,
+  "accuracy_pct": 64.5,
+  "brier": 0.2234,
   "brier_baseline": 0.25,
   "calibration": [
    {
-    "actual": 56.2,
-    "n": 96,
+    "actual": 56.7,
+    "n": 97,
     "predicted": 55.4,
     "range": "50-60%"
    },
    {
-    "actual": 64.1,
-    "n": 64,
+    "actual": 64.6,
+    "n": 65,
     "predicted": 64.3,
     "range": "60-70%"
    },
@@ -50,34 +50,34 @@
    }
   ],
   "clv_avg": -0.32,
-  "clv_n": 226,
+  "clv_n": 228,
   "clv_note": "pre-game closes only",
-  "clv_positive_pct": 34.5,
+  "clv_positive_pct": 34.2,
   "edge_bets": 46,
   "edge_threshold": 3.0,
   "fees_included": true,
-  "graded": 226,
+  "graded": 228,
   "losses": 81,
   "market": {
    "basis": "the same graded games; Kalshi's pre-game closing mid for the pick's side (else its price when the pick was logged)",
-   "fav_n": 193,
-   "fav_pct": 68.4,
-   "ll_market": 0.602,
-   "ll_model": 0.6289,
-   "model_pct": 66.8,
-   "n": 193
+   "fav_n": 195,
+   "fav_pct": 68.7,
+   "ll_market": 0.6005,
+   "ll_model": 0.6278,
+   "model_pct": 67.2,
+   "n": 195
   },
-  "pending": 14,
-  "roi_bets": 226,
+  "pending": 12,
+  "roi_bets": 228,
   "roi_edge_pct": -23.0,
-  "roi_pct": -6.7,
+  "roi_pct": -6.2,
   "totals_accuracy": {
-   "actual_avg": 45.88,
-   "bias": -0.16,
-   "mean_abs_error": 10.66,
-   "n": 208,
+   "actual_avg": 45.81,
+   "bias": -0.09,
+   "mean_abs_error": 10.63,
+   "n": 210,
    "predicted_avg": 45.72
   },
-  "wins": 145
+  "wins": 147
  }
 }

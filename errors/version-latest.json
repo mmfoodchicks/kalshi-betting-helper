@@ -47,8 +47,8 @@
   "email": "on",
   "failing": [],
   "pull_error": false,
-  "state": "on",
-  "task": null
+  "state": "off",
+  "task": "showdown capture 158541 (close), 2 min in"
  },
  "proxy": {
   "cf_connecting_ip": true,

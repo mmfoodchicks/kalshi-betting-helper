@@ -3267,10 +3267,10 @@
   "busy": null,
   "commit": "b7b763b104fb",
   "lane": "arena-27996-1798229690",
-  "online": true,
-  "seen": 1798239035.564341,
+  "online": false,
+  "seen": 1798245138.8365078,
   "version": 1
  },
  "lease_s": 1200,
- "now": 1798239049.2824893
+ "now": 1798264161.0735025
 }
