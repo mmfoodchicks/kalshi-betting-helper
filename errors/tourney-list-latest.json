@@ -1,7 +1,7 @@
 {
  "boards": [
   {
-   "age_s": 19145,
+   "age_s": 44856,
    "built_ts": 1798244989,
    "contest": "NFL $600K Merry Showdown [$200K to 1st] (LAR @ SEA)",
    "dg": 158541,
@@ -19,7 +19,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 45877,
+   "age_s": 71588,
    "built_ts": 1798218258,
    "contest": "NFL $2.25M Merry Millionaire [$1M to 1st] (Fri)",
    "dg": 158575,
@@ -35,7 +35,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 103818,
+   "age_s": 129529,
    "built_ts": 1798160316,
    "contest": "NFL Showdown $1M Thursday Night Showdown [$250K to 1st] (HOU @ PHI)",
    "dg": 158538,
@@ -53,7 +53,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 113756,
+   "age_s": 139467,
    "built_ts": 1798150377,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (NYG @ DET)",
    "dg": 158553,
@@ -71,7 +71,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 114691,
+   "age_s": 140402,
    "built_ts": 1798149443,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (JAX @ DAL)",
    "dg": 158552,
@@ -89,7 +89,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 115539,
+   "age_s": 141250,
    "built_ts": 1798148595,
    "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (WAS @ MIN)",
    "dg": 158543,
@@ -107,7 +107,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 364802,
+   "age_s": 390513,
    "built_ts": 1797899333,
    "contest": "NFL Showdown $1M Monday Night Showdown [$250K to 1st] (NE @ KC)",
    "dg": 158301,
@@ -125,7 +125,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 449187,
+   "age_s": 474898,
    "built_ts": 1797814939,
    "contest": "NFL Showdown $1M Sunday Night Showdown [$250K to 1st] (DET @ MIN)",
    "dg": 158300,
@@ -143,7 +143,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 476826,
+   "age_s": 502538,
    "built_ts": 1797787307,
    "contest": "NFL $2.5M Fantasy Football Millionaire [$1M to 1st]",
    "dg": 157983,
@@ -159,7 +159,7 @@
    "worlds": 180000
   },
   {
-   "age_s": 538779,
+   "age_s": 564490,
    "built_ts": 1797725353,
    "contest": "NFL $500K Saturday Night Showdown [$100K to 1st] (CHI @ BUF)",
    "dg": 158288,
@@ -177,7 +177,7 @@
    "worlds": 60000
   },
   {
-   "age_s": 554653,
+   "age_s": 580364,
    "built_ts": 1797709480,
    "contest": "NFL $1M Saturday Special [$250K to 1st] (Sat)",
    "dg": 158320,
